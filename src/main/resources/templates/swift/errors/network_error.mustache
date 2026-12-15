@@ -3,5 +3,5 @@ import Foundation
 
 /// Error for a request that received no HTTP response: connection refused,
 /// DNS failure, TLS failure, or connection reset. The status code is always 0
-/// and the underlying transport error is kept as ``ApiError/underlyingError``.
-public class NetworkError: ApiError, @unchecked Sendable {}
+/// and the underlying transport error is kept as ``ApiException/underlyingError``.
+public class NetworkException: ApiException, @unchecked Sendable {}

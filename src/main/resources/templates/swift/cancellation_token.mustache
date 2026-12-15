@@ -9,7 +9,7 @@ import Foundation
 /// that start afterwards before anything is sent. It is merged with Swift's
 /// per-call cancellation, the cancellation of the `Task` that awaits the call:
 /// either one cancels the call, and the call throws the standard library's
-/// `CancellationError`, never ``NetworkTimeoutError``.
+/// `CancellationError`, never ``NetworkTimeoutException``.
 public final class CancellationToken: @unchecked Sendable {
     private let lock = NSLock()
     private var cancelled = false

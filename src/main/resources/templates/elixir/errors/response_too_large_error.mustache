@@ -1,16 +1,16 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.ResponseTooLargeError do
+defmodule {{moduleName}}.Errors.ResponseTooLargeException do
   @moduledoc """
   Exception for a buffered response whose body passed the transport's
   `max_response_bytes`, counted as received or once decompressed. The response
   arrived, so `status_code` and the lower-cased `response_headers` are the real
   ones; the body is empty because the client stopped reading it and dropped the
-  connection. `limit` is the limit in bytes. It is an `ApiError` (see
-  `ApiError.api_error?/1`) and is never retried.
+  connection. `limit` is the limit in bytes. It is an `ApiException` (see
+  `ApiException.api_error?/1`) and is never retried.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -56,5 +56,5 @@ defmodule {{moduleName}}.Errors.ResponseTooLargeError do
   end
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 end

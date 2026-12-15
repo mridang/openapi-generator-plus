@@ -865,7 +865,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   /**
    * Internal: decodes the undeclared wire keys of this model like the elements of
    * a map of the value type, so a value of the wrong JSON type, or a null where
-   * the value schema is not nullable, fails the decode with a SerializationError.
+   * the value schema is not nullable, fails the decode with a SerializationException.
    * Read by the serializer.
    */
   static readonly __decodeAdditionalProperties = (raw: Record<string, unknown>): Record<string, {{{vendorExtensions.decided.additionalPropertiesType}}}> =>
@@ -983,7 +983,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     ObjectSerializer.deserialize calls this method on the instance it built
     from the payload, so a loose-equality null check (which matches both
     undefined and null) surfaces a missing-or-null required field as a
-    thrown error that deserialize wraps in a SerializationError.
+    thrown error that deserialize wraps in a SerializationException.
     Required-but-nullable fields are excluded so an explicit null is
     accepted for them; optional fields are never checked. }}
 {{#vendorExtensions.decided.hasNotedRequired}}

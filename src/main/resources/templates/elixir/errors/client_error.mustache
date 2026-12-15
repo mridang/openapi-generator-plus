@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.ClientError do
+defmodule {{moduleName}}.Errors.ClientException do
   @moduledoc """
   Exception for HTTP 4xx client errors.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,31 +46,31 @@ defmodule {{moduleName}}.Errors.ClientError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @family [
-    {{moduleName}}.Errors.ClientError,
-    {{moduleName}}.Errors.BadRequestError,
-    {{moduleName}}.Errors.UnauthorizedError,
-    {{moduleName}}.Errors.ForbiddenError,
-    {{moduleName}}.Errors.NotFoundError,
-    {{moduleName}}.Errors.ConflictError,
-    {{moduleName}}.Errors.UnprocessableEntityError,
-    {{moduleName}}.Errors.TooManyRequestsError,
-    {{moduleName}}.Errors.PaymentRequiredError,
-    {{moduleName}}.Errors.MethodNotAllowedError,
-    {{moduleName}}.Errors.RequestTimeoutError,
-    {{moduleName}}.Errors.GoneError,
-    {{moduleName}}.Errors.PayloadTooLargeError,
-    {{moduleName}}.Errors.UnsupportedMediaTypeError,
-    {{moduleName}}.Errors.LockedError
+    {{moduleName}}.Errors.ClientException,
+    {{moduleName}}.Errors.BadRequestException,
+    {{moduleName}}.Errors.UnauthorizedException,
+    {{moduleName}}.Errors.ForbiddenException,
+    {{moduleName}}.Errors.NotFoundException,
+    {{moduleName}}.Errors.ConflictException,
+    {{moduleName}}.Errors.UnprocessableEntityException,
+    {{moduleName}}.Errors.TooManyRequestsException,
+    {{moduleName}}.Errors.PaymentRequiredException,
+    {{moduleName}}.Errors.MethodNotAllowedException,
+    {{moduleName}}.Errors.RequestTimeoutException,
+    {{moduleName}}.Errors.GoneException,
+    {{moduleName}}.Errors.PayloadTooLargeException,
+    {{moduleName}}.Errors.UnsupportedMediaTypeException,
+    {{moduleName}}.Errors.LockedException
   ]
 
   @doc """
-  Returns `true` if `term` is a `ClientError` or one of the 4xx errors that
+  Returns `true` if `term` is a `ClientException` or one of the 4xx errors that
   specialise it, `false` otherwise.
   """
   @spec client_error?(term()) :: boolean()
-  def client_error?(%module{} = error), do: module in @family or ApiError.specialises?(error, __MODULE__)
+  def client_error?(%module{} = error), do: module in @family or ApiException.specialises?(error, __MODULE__)
   def client_error?(_term), do: false
 end

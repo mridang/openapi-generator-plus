@@ -40,61 +40,61 @@ extension ProblemsApiProtocol {
 
   /// The `getFallback` operation with every optional parameter left out.
   public func getFallback(fallbackId: String) async throws -> ModelResult {
-    try await getFallback(fallbackId: fallbackId, options: nil)
+    try await self.getFallback(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getFallbackWithHTTPInfo` operation with every optional parameter left out.
   public func getFallbackWithHTTPInfo(fallbackId: String) async throws -> ApiResult<ModelResult> {
-    try await getFallbackWithHTTPInfo(fallbackId: fallbackId, options: nil)
+    try await self.getFallbackWithHTTPInfo(fallbackId: fallbackId, options: nil)
   }
 
   /// The `getMember` operation with every optional parameter left out.
   public func getMember(memberId: String) async throws -> ModelResult {
-    try await getMember(memberId: memberId, options: nil)
+    try await self.getMember(memberId: memberId, options: nil)
   }
 
   /// The `getMemberWithHTTPInfo` operation with every optional parameter left out.
   public func getMemberWithHTTPInfo(memberId: String) async throws -> ApiResult<ModelResult> {
-    try await getMemberWithHTTPInfo(memberId: memberId, options: nil)
+    try await self.getMemberWithHTTPInfo(memberId: memberId, options: nil)
   }
 
   /// The `getProject` operation with every optional parameter left out.
   public func getProject(projectId: String) async throws -> ModelResult {
-    try await getProject(projectId: projectId, options: nil)
+    try await self.getProject(projectId: projectId, options: nil)
   }
 
   /// The `getProjectWithHTTPInfo` operation with every optional parameter left out.
   public func getProjectWithHTTPInfo(projectId: String) async throws -> ApiResult<ModelResult> {
-    try await getProjectWithHTTPInfo(projectId: projectId, options: nil)
+    try await self.getProjectWithHTTPInfo(projectId: projectId, options: nil)
   }
 
   /// The `getRange` operation with every optional parameter left out.
   public func getRange(rangeId: String) async throws -> ModelResult {
-    try await getRange(rangeId: rangeId, options: nil)
+    try await self.getRange(rangeId: rangeId, options: nil)
   }
 
   /// The `getRangeWithHTTPInfo` operation with every optional parameter left out.
   public func getRangeWithHTTPInfo(rangeId: String) async throws -> ApiResult<ModelResult> {
-    try await getRangeWithHTTPInfo(rangeId: rangeId, options: nil)
+    try await self.getRangeWithHTTPInfo(rangeId: rangeId, options: nil)
   }
 
   /// The `getUpstream` operation with every optional parameter left out.
   public func getUpstream(upstreamId: String) async throws -> ModelResult {
-    try await getUpstream(upstreamId: upstreamId, options: nil)
+    try await self.getUpstream(upstreamId: upstreamId, options: nil)
   }
 
   /// The `getUpstreamWithHTTPInfo` operation with every optional parameter left out.
   public func getUpstreamWithHTTPInfo(upstreamId: String) async throws -> ApiResult<ModelResult> {
-    try await getUpstreamWithHTTPInfo(upstreamId: upstreamId, options: nil)
+    try await self.getUpstreamWithHTTPInfo(upstreamId: upstreamId, options: nil)
   }
 
   /// The `takeLock` operation with every optional parameter left out.
   public func takeLock(lockId: String) async throws -> ModelResult {
-    try await takeLock(lockId: lockId, options: nil)
+    try await self.takeLock(lockId: lockId, options: nil)
   }
 
   /// The `takeLockWithHTTPInfo` operation with every optional parameter left out.
   public func takeLockWithHTTPInfo(lockId: String) async throws -> ApiResult<ModelResult> {
-    try await takeLockWithHTTPInfo(lockId: lockId, options: nil)
+    try await self.takeLockWithHTTPInfo(lockId: lockId, options: nil)
   }
 }

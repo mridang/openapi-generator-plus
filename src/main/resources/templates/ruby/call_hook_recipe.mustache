@@ -35,9 +35,9 @@ class TelemetryCallHook
 
       case outcome.error
       when nil then nil
-      when ::{{moduleName}}::Errors::NetworkTimeoutError then 'timeout'
-      when ::{{moduleName}}::Errors::NetworkError then 'network_error'
-      when ::{{moduleName}}::Errors::SerializationError then 'serialization_error'
+      when ::{{moduleName}}::Errors::NetworkTimeoutException then 'timeout'
+      when ::{{moduleName}}::Errors::NetworkException then 'network_error'
+      when ::{{moduleName}}::Errors::SerializationException then 'serialization_error'
       when ::SignalException then 'cancelled'
       else '_OTHER'
       end

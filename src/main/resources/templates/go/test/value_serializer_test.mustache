@@ -1270,9 +1270,9 @@ func TestValueSerializer_EmptyStringPathParamThrows(t *testing.T) {
 		if !errors.Is(err, ErrMissingRequiredParameter) {
 			t.Errorf("expected ErrMissingRequiredParameter for %#v, got %v", value, err)
 		}
-		var root pkgerrors.{{errorPrefix}}Error
+		var root pkgerrors.{{errorPrefix}}Exception
 		if errors.As(err, &root) {
-			t.Errorf("a caller mistake must not be a {{errorPrefix}}Error, got %T", err)
+			t.Errorf("a caller mistake must not be a {{errorPrefix}}Exception, got %T", err)
 		}
 	}
 	if err := requirePathParam("id", "5"); err != nil {
@@ -1562,21 +1562,21 @@ func TestValueSerializer_AnObjectValuedParameterBuiltFromAModelIsWrittenUnderEac
 func TestValueSerializer_ANestedObjectOrArrayInsideAnObjectValuedParameterIsRefusedWithASerializationError(t *testing.T) {
 	t.Parallel()
 	_, err := serializeDeepObject("filter", map[string]any{"outer": map[string]any{"inner": "1"}})
-	var serErr *SerializationError
+	var serErr *SerializationException
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a nested object, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a nested object, got %T: %v", err, err)
 	}
 	_, err = serializeDeepObject("filter", map[string]any{"tags": []string{"a"}})
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a nested array, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a nested array, got %T: %v", err, err)
 	}
 	_, err = serializeStyledChecked("criteria", &taggedCriteria{Tags: []string{"a", "b"}}, "query", "taggedCriteria", "", "form", true)
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a model with an array property, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a model with an array property, got %T: %v", err, err)
 	}
 	_, err = serializeStyledChecked("criteria", map[string]any{"tags": []int{1, 2}}, "query", "object", "", "form", false)
 	if !errors.As(err, &serErr) {
-		t.Errorf("expected *SerializationError for a map with an array entry, got %T: %v", err, err)
+		t.Errorf("expected *SerializationException for a map with an array entry, got %T: %v", err, err)
 	}
 }
 
@@ -1810,9 +1810,9 @@ func TestValueSerializer_ANestedObjectLeafInAStyledParameterIsRejectedWithASeria
 	t.Parallel()
 	value := map[string]any{"breed": "lab", "nested": map[string]any{"inner": 1}}
 	_, err := serializeStyledChecked("criteria", value, "query", "object", "", "form", true)
-	var serialization *pkgerrors.SerializationError
+	var serialization *pkgerrors.SerializationException
 	if !errors.As(err, &serialization) {
-		t.Fatalf("expected *SerializationError, got %T: %v", err, err)
+		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
 	}
 	if !strings.Contains(err.Error(), "'nested'") {
 		t.Errorf("expected the message to name the property, got %q", err.Error())

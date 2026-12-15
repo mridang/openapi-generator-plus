@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 404 Not Found.
  */
-export class NotFoundError<T = unknown> extends ClientError<T> {
+export class NotFoundException<T = unknown> extends ClientException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class NotFoundError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(404, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'NotFoundError';
+    this.name = 'NotFoundException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   404,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new NotFoundError(message, headers, body, errorBody, options)
+    new NotFoundException(message, headers, body, errorBody, options)
 );

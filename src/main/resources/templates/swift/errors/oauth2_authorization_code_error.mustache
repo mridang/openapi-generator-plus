@@ -7,9 +7,9 @@ import Foundation
 /// gracefully instead of being terminated by a `fatalError`.
 ///
 /// This is a caller mistake, not an API failure, so like
-/// ``ConfigurationError`` it conforms to plain `Error` and is deliberately not
-/// part of the SDK error hierarchy rooted at ``{{errorPrefix}}Error``.
-public enum OAuth2AuthorizationCodeError: Error, Equatable, LocalizedError {
+/// ``ConfigurationException`` it conforms to plain `Error` and is deliberately not
+/// part of the SDK error hierarchy rooted at ``{{errorPrefix}}Exception``.
+public enum OAuth2AuthorizationCodeException: Error, Equatable, LocalizedError {
     /// Auth headers were requested before `exchangeCode(_:)`.
     case codeNotExchanged
     /// `exchangeCode(_:)` was called with an empty or whitespace-only code.

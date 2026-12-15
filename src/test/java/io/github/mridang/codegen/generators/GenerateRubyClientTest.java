@@ -20,7 +20,7 @@ class GenerateRubyClientTest {
    * first segment is also the client class name ({@code Petstore::Client} with
    * client class {@code Petstore}, as {@code Zitadel::Client} with client class
    * {@code Zitadel}). Inside {@code module Petstore::Client} a relative constant
-   * path such as {@code Petstore::Client::ApiError} resolves {@code Petstore} to
+   * path such as {@code Petstore::Client::ApiException} resolves {@code Petstore} to
    * the client class, so any relative path in a template breaks this golden.
    */
   @Test

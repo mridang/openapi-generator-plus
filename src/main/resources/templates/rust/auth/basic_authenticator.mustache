@@ -8,7 +8,7 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
 use super::Authenticator;
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 
 /// Authenticator for HTTP Basic authentication.
 pub struct BasicAuthenticator {
@@ -31,10 +31,10 @@ impl BasicAuthenticator {
     /// from `.env` files or interactive prompts). Credentials are validated
     /// eagerly at construction, so a malformed credential is reported where it
     /// is supplied rather than lazily at first use, as
-    /// [`ConfigurationError::InvalidArgument`].
-    pub fn new(host: &str, username: &str, password: &str) -> Result<Self, ConfigurationError> {
+    /// [`ConfigurationException::InvalidArgument`].
+    pub fn new(host: &str, username: &str, password: &str) -> Result<Self, ConfigurationException> {
         if let Some(problem) = credential_problem(username, password) {
-            return Err(ConfigurationError::InvalidArgument(problem.to_string()));
+            return Err(ConfigurationException::InvalidArgument(problem.to_string()));
         }
         Ok(Self {
             host: host.to_string(),

@@ -43,7 +43,7 @@ The codegen class `BetterKotlinCodegen.java` owns type mapping, reserved words, 
 | Required and nullable | `T?` with no default | the absence of a default is what makes the key required; see S5 |
 | Decimals | bare `format: number` is `java.math.BigDecimal`, precision-preserving | root AGENTS.md "format: number" entry; java and csharp do the same |
 | Dates and ids | `OffsetDateTime`, `LocalDate`, `LocalTime`, `Duration`, `kotlin.uuid.Uuid`, `java.net.URI` through contextual serializers (D97) | the platform types; only absolute `format: uri` maps to `Url`, `uri-reference` and `uri-template` stay `String` |
-| Exceptions | unchecked, cause supported natively | `Throwable.cause` is the platform mechanism, so `SerializationError.cause` and `OAuth2TokenError` constructors are allowed to differ in the API surface check |
+| Exceptions | unchecked, cause supported natively | `Throwable.cause` is the platform mechanism, so `SerializationException.cause` and `OAuth2TokenException` constructors are allowed to differ in the API surface check |
 | Free-form `Any` | `@Contextual Any` | kotlinx-serialization has no built-in serializer for `Any`; the codegen annotates it |
 | Soft keywords | `file` is escaped to `_file` | repository policy, see AGENTS:file-keyword |
 | Resource management | `AutoCloseable`, used with `use { }` | JVM idiom for `close()` |
@@ -193,7 +193,7 @@ Where: `auth/oauth/*.mustache`.
 Test: generated `OAuth2TokenManagerTest`, `OAuth2AuthCodeAuthenticatorTest`, `OAuth2ImplicitAuthenticatorTest`, `OpenIdConnectAuthenticatorTest`.
 
 ### OAuth2 surface differences that are allowed
-Rule: the token manager is internal support code, so `oauth2tokenmanager.exchanged` is internal and `oauth2tokenmanager.setapiclient` is an internal property; `OAuth2TokenError` constructors take an optional cause; `sendRequest` gets its per-request redirect option by inheriting the interface default (`noRedirect: Boolean = false`); `objectserializer`, `valueserializer` and `headerselector` are `internal`; `apierror.gettypederrorbody` takes a reified type parameter with no value argument; `serializationerror.cause` is the platform `Throwable.cause`.
+Rule: the token manager is internal support code, so `oauth2tokenmanager.exchanged` is internal and `oauth2tokenmanager.setapiclient` is an internal property; `OAuth2TokenException` constructors take an optional cause; `sendRequest` gets its per-request redirect option by inheriting the interface default (`noRedirect: Boolean = false`); `objectserializer`, `valueserializer` and `headerselector` are `internal`; `apierror.gettypederrorbody` takes a reified type parameter with no value argument; `serializationerror.cause` is the platform `Throwable.cause`.
 Why: each is the idiomatic kotlin spelling of the same behaviour.
 
 ### Escaping and literals (D40, D41, D46, D45, D43)

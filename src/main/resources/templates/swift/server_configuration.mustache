@@ -84,7 +84,7 @@ public struct ServerConfiguration: Sendable {
     ///
     /// - Parameter overrides: Variable name to value overrides (may be nil for defaults).
     /// - Returns: The fully resolved URL.
-    /// - Throws: ``ConfigurationError/invalidServerVariable(variable:value:allowed:)``
+    /// - Throws: ``ConfigurationException/invalidServerVariable(variable:value:allowed:)``
     ///   if an override value is not in the variable's enum.
     public func url(variables overrides: [String: String]? = nil) throws -> String {
         var resolved: [String: String] = [:]
@@ -96,7 +96,7 @@ public struct ServerConfiguration: Sendable {
 
             if !variable.enumValues.isEmpty {
                 guard variable.enumValues.contains(value) else {
-                    throw ConfigurationError.invalidServerVariable(
+                    throw ConfigurationException.invalidServerVariable(
                         variable: varName, value: value, allowed: variable.enumValues
                     )
                 }

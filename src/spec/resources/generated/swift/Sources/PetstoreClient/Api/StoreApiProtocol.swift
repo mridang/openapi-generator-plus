@@ -109,6 +109,12 @@ public protocol StoreApiProtocol: Sendable {
   func submitAllowance(allowance: Allowance, options: SubmitAllowanceOptions?) async throws
   func submitAllowanceWithHTTPInfo(allowance: Allowance, options: SubmitAllowanceOptions?)
     async throws -> ApiResult<Void>
+  func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions?) async throws
+    -> SubmitTicket
+  func submitTicketWithHTTPInfo(submitTicket: SubmitTicket, options: SubmitTicketOptions?)
+    async throws -> ApiResult<SubmitTicket>
+  func submitTicket_0(options: SubmitTicket0Options?) async throws
+  func submitTicket_0WithHTTPInfo(options: SubmitTicket0Options?) async throws -> ApiResult<Void>
   func traceMemo(memoId: String, options: TraceMemoOptions?) async throws
   func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions?) async throws -> ApiResult<
     Void
@@ -126,315 +132,337 @@ extension StoreApiProtocol {
 
   /// The `createAccount` operation with every optional parameter left out.
   public func createAccount(account: Account) async throws -> Account {
-    try await createAccount(account: account, options: nil)
+    try await self.createAccount(account: account, options: nil)
   }
 
   /// The `createAccountWithHTTPInfo` operation with every optional parameter left out.
   public func createAccountWithHTTPInfo(account: Account) async throws -> ApiResult<Account> {
-    try await createAccountWithHTTPInfo(account: account, options: nil)
+    try await self.createAccountWithHTTPInfo(account: account, options: nil)
   }
 
   /// The `deleteOrder` operation with every optional parameter left out.
   public func deleteOrder(orderId: Int64) async throws {
-    try await deleteOrder(orderId: orderId, options: nil)
+    try await self.deleteOrder(orderId: orderId, options: nil)
   }
 
   /// The `deleteOrderWithHTTPInfo` operation with every optional parameter left out.
   public func deleteOrderWithHTTPInfo(orderId: Int64) async throws -> ApiResult<Void> {
-    try await deleteOrderWithHTTPInfo(orderId: orderId, options: nil)
+    try await self.deleteOrderWithHTTPInfo(orderId: orderId, options: nil)
   }
 
   /// The `exportOrderLinesStream` operation with every optional parameter left out.
   public func exportOrderLinesStream() async throws -> JsonLinesStream<Order> {
-    try await exportOrderLinesStream(options: nil, streamOptions: nil)
+    try await self.exportOrderLinesStream(options: nil, streamOptions: nil)
   }
 
   /// The `exportOrdersStream` operation with every optional parameter left out.
   public func exportOrdersStream() async throws -> JsonLinesStream<Order> {
-    try await exportOrdersStream(options: nil, streamOptions: nil)
+    try await self.exportOrdersStream(options: nil, streamOptions: nil)
   }
 
   /// The `exportOrdersSequenceStream` operation with every optional parameter left out.
   public func exportOrdersSequenceStream() async throws -> JsonLinesStream<Order> {
-    try await exportOrdersSequenceStream(options: nil, streamOptions: nil)
+    try await self.exportOrdersSequenceStream(options: nil, streamOptions: nil)
   }
 
   /// The `getAuditTrail` operation with every optional parameter left out.
   public func getAuditTrail() async throws -> ApiResponse {
-    try await getAuditTrail(options: nil)
+    try await self.getAuditTrail(options: nil)
   }
 
   /// The `getAuditTrailWithHTTPInfo` operation with every optional parameter left out.
   public func getAuditTrailWithHTTPInfo() async throws -> ApiResult<ApiResponse> {
-    try await getAuditTrailWithHTTPInfo(options: nil)
+    try await self.getAuditTrailWithHTTPInfo(options: nil)
   }
 
   /// The `getBySwatch` operation with every optional parameter left out.
   public func getBySwatch(pathSwatch: Swatch) async throws -> Category {
-    try await getBySwatch(pathSwatch: pathSwatch, options: nil)
+    try await self.getBySwatch(pathSwatch: pathSwatch, options: nil)
   }
 
   /// The `getBySwatchWithHTTPInfo` operation with every optional parameter left out.
   public func getBySwatchWithHTTPInfo(pathSwatch: Swatch) async throws -> ApiResult<Category> {
-    try await getBySwatchWithHTTPInfo(pathSwatch: pathSwatch, options: nil)
+    try await self.getBySwatchWithHTTPInfo(pathSwatch: pathSwatch, options: nil)
   }
 
   /// The `getDefaults` operation with every optional parameter left out.
   public func getDefaults() async throws -> Defaults {
-    try await getDefaults(options: nil)
+    try await self.getDefaults(options: nil)
   }
 
   /// The `getDefaultsWithHTTPInfo` operation with every optional parameter left out.
   public func getDefaultsWithHTTPInfo() async throws -> ApiResult<Defaults> {
-    try await getDefaultsWithHTTPInfo(options: nil)
+    try await self.getDefaultsWithHTTPInfo(options: nil)
   }
 
   /// The `getDepartment` operation with every optional parameter left out.
   public func getDepartment() async throws -> Department {
-    try await getDepartment(options: nil)
+    try await self.getDepartment(options: nil)
   }
 
   /// The `getDepartmentWithHTTPInfo` operation with every optional parameter left out.
   public func getDepartmentWithHTTPInfo() async throws -> ApiResult<Department> {
-    try await getDepartmentWithHTTPInfo(options: nil)
+    try await self.getDepartmentWithHTTPInfo(options: nil)
   }
 
   /// The `getGroupedCategories` operation with every optional parameter left out.
   public func getGroupedCategories() async throws -> [[String: Category]] {
-    try await getGroupedCategories(options: nil)
+    try await self.getGroupedCategories(options: nil)
   }
 
   /// The `getGroupedCategoriesWithHTTPInfo` operation with every optional parameter left out.
   public func getGroupedCategoriesWithHTTPInfo() async throws -> ApiResult<[[String: Category]]> {
-    try await getGroupedCategoriesWithHTTPInfo(options: nil)
+    try await self.getGroupedCategoriesWithHTTPInfo(options: nil)
   }
 
   /// The `getInventory` operation with every optional parameter left out.
   public func getInventory() async throws -> [String: Int] {
-    try await getInventory(options: nil)
+    try await self.getInventory(options: nil)
   }
 
   /// The `getInventoryWithHTTPInfo` operation with every optional parameter left out.
   public func getInventoryWithHTTPInfo() async throws -> ApiResult<[String: Int]> {
-    try await getInventoryWithHTTPInfo(options: nil)
+    try await self.getInventoryWithHTTPInfo(options: nil)
   }
 
   /// The `getMatrix` operation with every optional parameter left out.
   public func getMatrix() async throws -> [[Int]] {
-    try await getMatrix(options: nil)
+    try await self.getMatrix(options: nil)
   }
 
   /// The `getMatrixWithHTTPInfo` operation with every optional parameter left out.
   public func getMatrixWithHTTPInfo() async throws -> ApiResult<[[Int]]> {
-    try await getMatrixWithHTTPInfo(options: nil)
+    try await self.getMatrixWithHTTPInfo(options: nil)
   }
 
   /// The `getMemo` operation with every optional parameter left out.
   public func getMemo(memoId: String) async throws -> Memo {
-    try await getMemo(memoId: memoId, server: nil, options: nil)
+    try await self.getMemo(memoId: memoId, server: nil, options: nil)
   }
 
   /// The `getMemoWithHTTPInfo` operation with every optional parameter left out.
   public func getMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Memo> {
-    try await getMemoWithHTTPInfo(memoId: memoId, server: nil, options: nil)
+    try await self.getMemoWithHTTPInfo(memoId: memoId, server: nil, options: nil)
   }
 
   /// The `getNativeAmount` operation with every optional parameter left out.
   public func getNativeAmount() async throws -> ExactDecimal {
-    try await getNativeAmount(options: nil)
+    try await self.getNativeAmount(options: nil)
   }
 
   /// The `getNativeAmountWithHTTPInfo` operation with every optional parameter left out.
   public func getNativeAmountWithHTTPInfo() async throws -> ApiResult<ExactDecimal> {
-    try await getNativeAmountWithHTTPInfo(options: nil)
+    try await self.getNativeAmountWithHTTPInfo(options: nil)
   }
 
   /// The `getNativeValues` operation with every optional parameter left out.
   public func getNativeValues() async throws -> NativeValues {
-    try await getNativeValues(options: nil)
+    try await self.getNativeValues(options: nil)
   }
 
   /// The `getNativeValuesWithHTTPInfo` operation with every optional parameter left out.
   public func getNativeValuesWithHTTPInfo() async throws -> ApiResult<NativeValues> {
-    try await getNativeValuesWithHTTPInfo(options: nil)
+    try await self.getNativeValuesWithHTTPInfo(options: nil)
   }
 
   /// The `getOrderById` operation with every optional parameter left out.
   public func getOrderById(orderId: Int64) async throws -> Order {
-    try await getOrderById(orderId: orderId, options: nil)
+    try await self.getOrderById(orderId: orderId, options: nil)
   }
 
   /// The `getOrderByIdWithHTTPInfo` operation with every optional parameter left out.
   public func getOrderByIdWithHTTPInfo(orderId: Int64) async throws -> ApiResult<Order> {
-    try await getOrderByIdWithHTTPInfo(orderId: orderId, options: nil)
+    try await self.getOrderByIdWithHTTPInfo(orderId: orderId, options: nil)
   }
 
   /// The `getOrderByTrackingId` operation with every optional parameter left out.
   public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
-    try await getOrderByTrackingId(trackingId: trackingId, options: options)
+    try await self.getOrderByTrackingId(trackingId: trackingId, options: options)
   }
 
   /// The `getOrderByTrackingIdWithHTTPInfo` operation with every optional parameter left out.
   public func getOrderByTrackingIdWithHTTPInfo(
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
-    try await getOrderByTrackingIdWithHTTPInfo(trackingId: trackingId, options: options)
+    try await self.getOrderByTrackingIdWithHTTPInfo(trackingId: trackingId, options: options)
   }
 
   /// The `getStockItem` operation with every optional parameter left out.
   public func getStockItem() async throws -> StockItem {
-    try await getStockItem(options: nil)
+    try await self.getStockItem(options: nil)
   }
 
   /// The `getStockItemWithHTTPInfo` operation with every optional parameter left out.
   public func getStockItemWithHTTPInfo() async throws -> ApiResult<StockItem> {
-    try await getStockItemWithHTTPInfo(options: nil)
+    try await self.getStockItemWithHTTPInfo(options: nil)
   }
 
   /// The `getSwatch` operation with every optional parameter left out.
   public func getSwatch() async throws -> Swatch {
-    try await getSwatch(options: nil)
+    try await self.getSwatch(options: nil)
   }
 
   /// The `getSwatchWithHTTPInfo` operation with every optional parameter left out.
   public func getSwatchWithHTTPInfo() async throws -> ApiResult<Swatch> {
-    try await getSwatchWithHTTPInfo(options: nil)
+    try await self.getSwatchWithHTTPInfo(options: nil)
   }
 
   /// The `getSwatchGroups` operation with every optional parameter left out.
   public func getSwatchGroups() async throws -> [[String: Swatch]] {
-    try await getSwatchGroups(options: nil)
+    try await self.getSwatchGroups(options: nil)
   }
 
   /// The `getSwatchGroupsWithHTTPInfo` operation with every optional parameter left out.
   public func getSwatchGroupsWithHTTPInfo() async throws -> ApiResult<[[String: Swatch]]> {
-    try await getSwatchGroupsWithHTTPInfo(options: nil)
+    try await self.getSwatchGroupsWithHTTPInfo(options: nil)
   }
 
   /// The `getTimestampGroups` operation with every optional parameter left out.
   public func getTimestampGroups() async throws -> [[String: Date]] {
-    try await getTimestampGroups(options: nil)
+    try await self.getTimestampGroups(options: nil)
   }
 
   /// The `getTimestampGroupsWithHTTPInfo` operation with every optional parameter left out.
   public func getTimestampGroupsWithHTTPInfo() async throws -> ApiResult<[[String: Date]]> {
-    try await getTimestampGroupsWithHTTPInfo(options: nil)
+    try await self.getTimestampGroupsWithHTTPInfo(options: nil)
   }
 
   /// The `getTree` operation with every optional parameter left out.
   public func getTree() async throws -> TreeNode {
-    try await getTree(options: nil)
+    try await self.getTree(options: nil)
   }
 
   /// The `getTreeWithHTTPInfo` operation with every optional parameter left out.
   public func getTreeWithHTTPInfo() async throws -> ApiResult<TreeNode> {
-    try await getTreeWithHTTPInfo(options: nil)
+    try await self.getTreeWithHTTPInfo(options: nil)
   }
 
   /// The `headMemo` operation with every optional parameter left out.
   public func headMemo(memoId: String) async throws {
-    try await headMemo(memoId: memoId, options: nil)
+    try await self.headMemo(memoId: memoId, options: nil)
   }
 
   /// The `headMemoWithHTTPInfo` operation with every optional parameter left out.
   public func headMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void> {
-    try await headMemoWithHTTPInfo(memoId: memoId, options: nil)
+    try await self.headMemoWithHTTPInfo(memoId: memoId, options: nil)
   }
 
   /// The `listNativeAmounts` operation with every optional parameter left out.
   public func listNativeAmounts() async throws -> [ExactDecimal] {
-    try await listNativeAmounts(options: nil)
+    try await self.listNativeAmounts(options: nil)
   }
 
   /// The `listNativeAmountsWithHTTPInfo` operation with every optional parameter left out.
   public func listNativeAmountsWithHTTPInfo() async throws -> ApiResult<[ExactDecimal]> {
-    try await listNativeAmountsWithHTTPInfo(options: nil)
+    try await self.listNativeAmountsWithHTTPInfo(options: nil)
   }
 
   /// The `optionsMemo` operation with every optional parameter left out.
   public func optionsMemo(memoId: String) async throws {
-    try await optionsMemo(memoId: memoId, options: nil)
+    try await self.optionsMemo(memoId: memoId, options: nil)
   }
 
   /// The `optionsMemoWithHTTPInfo` operation with every optional parameter left out.
   public func optionsMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void> {
-    try await optionsMemoWithHTTPInfo(memoId: memoId, options: nil)
+    try await self.optionsMemoWithHTTPInfo(memoId: memoId, options: nil)
   }
 
   /// The `patchMemo` operation with every optional parameter left out.
   public func patchMemo(memoId: String, memo: Memo) async throws -> Memo {
-    try await patchMemo(memoId: memoId, memo: memo, options: nil)
+    try await self.patchMemo(memoId: memoId, memo: memo, options: nil)
   }
 
   /// The `patchMemoWithHTTPInfo` operation with every optional parameter left out.
   public func patchMemoWithHTTPInfo(memoId: String, memo: Memo) async throws -> ApiResult<Memo> {
-    try await patchMemoWithHTTPInfo(memoId: memoId, memo: memo, options: nil)
+    try await self.patchMemoWithHTTPInfo(memoId: memoId, memo: memo, options: nil)
   }
 
   /// The `placeOrder` operation with every optional parameter left out.
   public func placeOrder() async throws -> Order {
-    try await placeOrder(order: nil, options: nil)
+    try await self.placeOrder(order: nil, options: nil)
   }
 
   /// The `placeOrderWithHTTPInfo` operation with every optional parameter left out.
   public func placeOrderWithHTTPInfo() async throws -> ApiResult<Order> {
-    try await placeOrderWithHTTPInfo(order: nil, options: nil)
+    try await self.placeOrderWithHTTPInfo(order: nil, options: nil)
   }
 
   /// The `reserveStock` operation with every optional parameter left out.
   public func reserveStock() async throws -> ReserveStockResponse {
-    try await reserveStock(options: nil)
+    try await self.reserveStock(options: nil)
   }
 
   /// The `reserveStockWithHTTPInfo` operation with every optional parameter left out.
   public func reserveStockWithHTTPInfo() async throws -> ApiResult<ReserveStockResponse> {
-    try await reserveStockWithHTTPInfo(options: nil)
+    try await self.reserveStockWithHTTPInfo(options: nil)
   }
 
   /// The `searchStore` operation with every optional parameter left out.
   public func searchStore() async throws -> [Order] {
-    try await searchStore(options: nil)
+    try await self.searchStore(options: nil)
   }
 
   /// The `searchStoreWithHTTPInfo` operation with every optional parameter left out.
   public func searchStoreWithHTTPInfo() async throws -> ApiResult<[Order]> {
-    try await searchStoreWithHTTPInfo(options: nil)
+    try await self.searchStoreWithHTTPInfo(options: nil)
   }
 
   /// The `submitAllowance` operation with every optional parameter left out.
   public func submitAllowance(allowance: Allowance) async throws {
-    try await submitAllowance(allowance: allowance, options: nil)
+    try await self.submitAllowance(allowance: allowance, options: nil)
   }
 
   /// The `submitAllowanceWithHTTPInfo` operation with every optional parameter left out.
   public func submitAllowanceWithHTTPInfo(allowance: Allowance) async throws -> ApiResult<Void> {
-    try await submitAllowanceWithHTTPInfo(allowance: allowance, options: nil)
+    try await self.submitAllowanceWithHTTPInfo(allowance: allowance, options: nil)
+  }
+
+  /// The `submitTicket` operation with every optional parameter left out.
+  public func submitTicket(submitTicket: SubmitTicket) async throws -> SubmitTicket {
+    try await self.submitTicket(submitTicket: submitTicket, options: nil)
+  }
+
+  /// The `submitTicketWithHTTPInfo` operation with every optional parameter left out.
+  public func submitTicketWithHTTPInfo(submitTicket: SubmitTicket) async throws -> ApiResult<
+    SubmitTicket
+  > {
+    try await self.submitTicketWithHTTPInfo(submitTicket: submitTicket, options: nil)
+  }
+
+  /// The `submitTicket_0` operation with every optional parameter left out.
+  public func submitTicket_0() async throws {
+    try await self.submitTicket_0(options: nil)
+  }
+
+  /// The `submitTicket_0WithHTTPInfo` operation with every optional parameter left out.
+  public func submitTicket_0WithHTTPInfo() async throws -> ApiResult<Void> {
+    try await self.submitTicket_0WithHTTPInfo(options: nil)
   }
 
   /// The `traceMemo` operation with every optional parameter left out.
   public func traceMemo(memoId: String) async throws {
-    try await traceMemo(memoId: memoId, options: nil)
+    try await self.traceMemo(memoId: memoId, options: nil)
   }
 
   /// The `traceMemoWithHTTPInfo` operation with every optional parameter left out.
   public func traceMemoWithHTTPInfo(memoId: String) async throws -> ApiResult<Void> {
-    try await traceMemoWithHTTPInfo(memoId: memoId, options: nil)
+    try await self.traceMemoWithHTTPInfo(memoId: memoId, options: nil)
   }
 
   /// The `watchNoticesStream` operation with every optional parameter left out.
   public func watchNoticesStream() async throws -> SseStream<String> {
-    try await watchNoticesStream(options: nil, streamOptions: nil)
+    try await self.watchNoticesStream(options: nil, streamOptions: nil)
   }
 
   /// The `watchOrderEnvelopesStream` operation with every optional parameter left out.
   public func watchOrderEnvelopesStream() async throws -> SseStream<Order> {
-    try await watchOrderEnvelopesStream(options: nil, streamOptions: nil)
+    try await self.watchOrderEnvelopesStream(options: nil, streamOptions: nil)
   }
 
   /// The `watchOrdersStream` operation with every optional parameter left out.
   public func watchOrdersStream() async throws -> SseStream<Order> {
-    try await watchOrdersStream(options: nil, streamOptions: nil)
+    try await self.watchOrdersStream(options: nil, streamOptions: nil)
   }
 }

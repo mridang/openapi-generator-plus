@@ -540,9 +540,9 @@ All API methods are asynchronous; call them with `await`.
 Models are generated as TypeScript classes in the `src/models/` directory. Every field is `readonly`; `model.with({ field: value })` returns a copy with the fields replaced. A model constructor validates nothing; a missing required field, a wrong type or an unknown enum string fails when a response is decoded. A `format: date` field or parameter is a plain `YYYY-MM-DD` string (a `Date` is accepted on input and sent as its UTC date); `format: date-time` is a `Date`.
 
 ```typescript file
-import { Account } from "petstore-client";
+import { AccessRefusal } from "petstore-client";
 
-function copyOf(model: Account): Account {
+function copyOf(model: AccessRefusal): AccessRefusal {
   return model.with({});
 }
 ```

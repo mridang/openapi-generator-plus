@@ -4,8 +4,8 @@
 
 require 'json'
 require 'uri'
-require_relative '../../errors/oauth2_token_error'
-require_relative '../../errors/oauth2_server_error'
+require_relative '../../errors/oauth2_token_exception'
+require_relative '../../errors/oauth2_server_exception'
 
 module {{moduleName}}
   module Auth
@@ -63,7 +63,7 @@ module {{moduleName}}
         end
 
         # Stop the manager: the tokens it holds are dropped and every later token
-        # request fails with an OAuth2TokenError. Stopping again does nothing.
+        # request fails with an OAuth2TokenException. Stopping again does nothing.
         #
         # @return [void]
         def stop
@@ -106,8 +106,8 @@ module {{moduleName}}
         # @param refresh_url [String, nil] the refresh endpoint (defaults to token_url)
         # @return [String] a valid access token
         # @raise [RuntimeError] if no API client has been injected
-        # @raise [::{{moduleName}}::Errors::OAuth2ServerError] if the token endpoint answers with a non-2xx status
-        # @raise [::{{moduleName}}::Errors::OAuth2TokenError] if the token endpoint answers 2xx with an unusable body
+        # @raise [::{{moduleName}}::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
+        # @raise [::{{moduleName}}::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
         def get_access_token(token_url, params, extra_headers = {}, refresh_url: nil)
           @mutex.synchronize do
             raise_if_stopped
@@ -170,7 +170,7 @@ module {{moduleName}}
         # @param url [String] the endpoint URL
         # @param params [Hash{String => String}] the form parameters, in order
         # @return [String] the response body
-        # @raise [::{{moduleName}}::Errors::OAuth2ServerError] if the endpoint answers with a non-2xx status
+        # @raise [::{{moduleName}}::Errors::OAuth2ServerException] if the endpoint answers with a non-2xx status
         def post_form(url, params)
           @mutex.synchronize do
             raise_if_stopped
@@ -205,7 +205,7 @@ module {{moduleName}}
 
         # @return [Boolean] true when the cached access token is still valid
         def raise_if_stopped
-          raise ::{{moduleName}}::Errors::OAuth2TokenError, 'The token manager has been stopped.' if @stopped
+          raise ::{{moduleName}}::Errors::OAuth2TokenException, 'The token manager has been stopped.' if @stopped
         end
 
         def token_still_valid?
@@ -239,14 +239,14 @@ module {{moduleName}}
         # @param params [Hash{String => String}] the token request parameters
         # @return [void]
         # @raise [RuntimeError] if no API client has been injected
-        # @raise [::{{moduleName}}::Errors::OAuth2ServerError] if the token endpoint answers with a non-2xx status
-        # @raise [::{{moduleName}}::Errors::OAuth2TokenError] if the token endpoint answers 2xx with an unusable body
+        # @raise [::{{moduleName}}::Errors::OAuth2ServerException] if the token endpoint answers with a non-2xx status
+        # @raise [::{{moduleName}}::Errors::OAuth2TokenException] if the token endpoint answers 2xx with an unusable body
         def fetch_token(token_url, params, extra_headers = {})
           apply_token_response(parse_token_response(post_token_form(token_url, params, extra_headers).body))
         end
 
         # POST the form to +token_url+ and return the 2xx response; a non-2xx
-        # response raises the OAuth2ServerError it describes.
+        # response raises the OAuth2ServerException it describes.
         def post_token_form(token_url, params, extra_headers)
           client = require_api_client
           headers = {
@@ -279,7 +279,7 @@ module {{moduleName}}
           # client credentials / refresh_token to the redirect target.
           # RFC 6749 §5.2: OAuth2 error responses are JSON bodies with
           # `error` (required), `error_description`, `error_uri`. Parse them
-          # into a typed OAuth2ServerError so callers can recover via rescue.
+          # into a typed OAuth2ServerException so callers can recover via rescue.
           # Fall back to the raw body when the response is not a valid error
           # object.
           raise parse_oauth2_server_error(status, response.body) unless (200..299).cover?(status)
@@ -288,16 +288,16 @@ module {{moduleName}}
         end
 
         # A 2xx token response that is not a JSON object cannot yield a
-        # token: surface it as OAuth2TokenError rather than a raw parser error.
+        # token: surface it as OAuth2TokenException rather than a raw parser error.
         # The parser's message quotes the input, which may hold a token, so it
         # is neither put in the message nor kept as the cause.
         def parse_token_response(body)
           parsed = JSON.parse(body.to_s)
-          raise ::{{moduleName}}::Errors::OAuth2TokenError, 'Token response is not a JSON object' unless parsed.is_a?(Hash)
+          raise ::{{moduleName}}::Errors::OAuth2TokenException, 'Token response is not a JSON object' unless parsed.is_a?(Hash)
 
           parsed
         rescue JSON::ParserError
-          raise ::{{moduleName}}::Errors::OAuth2TokenError, 'Token response is not valid JSON', cause: nil
+          raise ::{{moduleName}}::Errors::OAuth2TokenException, 'Token response is not valid JSON', cause: nil
         end
 
         def parse_oauth2_server_error(status_code, body)
@@ -309,9 +309,9 @@ module {{moduleName}}
           if parsed.is_a?(Hash) && parsed['error'].is_a?(String) && !parsed['error'].empty?
             description = parsed['error_description'].is_a?(String) ? parsed['error_description'] : nil
             uri = parsed['error_uri'].is_a?(String) ? parsed['error_uri'] : nil
-            ::{{moduleName}}::Errors::OAuth2ServerError.new(status_code, parsed['error'], description, uri, body)
+            ::{{moduleName}}::Errors::OAuth2ServerException.new(status_code, parsed['error'], description, uri, body)
           else
-            ::{{moduleName}}::Errors::OAuth2ServerError.new(status_code, nil, nil, nil, body)
+            ::{{moduleName}}::Errors::OAuth2ServerException.new(status_code, nil, nil, nil, body)
           end
         end
 
@@ -327,7 +327,7 @@ module {{moduleName}}
         def apply_token_response(parsed)
           access_token = parsed['access_token']
           unless access_token.is_a?(String) && !access_token.empty?
-            raise ::{{moduleName}}::Errors::OAuth2TokenError, 'Token response missing or empty access_token field'
+            raise ::{{moduleName}}::Errors::OAuth2TokenException, 'Token response missing or empty access_token field'
           end
 
           # RFC 6749 section 7.1: a token whose type is not understood must not
@@ -335,7 +335,7 @@ module {{moduleName}}
           # the value is never echoed.
           token_type = parsed['token_type']
           unless token_type.nil? || (token_type.is_a?(String) && token_type.casecmp?('bearer'))
-            raise ::{{moduleName}}::Errors::OAuth2TokenError, 'Unsupported token_type in token response'
+            raise ::{{moduleName}}::Errors::OAuth2TokenException, 'Unsupported token_type in token response'
           end
 
           @access_token = access_token

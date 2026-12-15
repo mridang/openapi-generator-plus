@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { {{errorPrefix}}Error } from '../src/errors/index{{importFileExtension}}';
+import { {{errorPrefix}}Exception } from '../src/errors/index{{importFileExtension}}';
 import { ServerConfiguration, ServerVariable } from '../src/server-configuration{{importFileExtension}}';
 import { Servers } from '../src/servers{{importFileExtension}}';
 
@@ -143,7 +143,7 @@ describe('ServerConfiguration', () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(TypeError);
-    expect(caught).not.toBeInstanceOf({{errorPrefix}}Error);
+    expect(caught).not.toBeInstanceOf({{errorPrefix}}Exception);
     expect((caught as Error).message).toBe(
       "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging"
     );

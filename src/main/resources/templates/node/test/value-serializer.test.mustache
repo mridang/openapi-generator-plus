@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { AllowReservedValue, ExplodedObject, ValueSerializer } from '../src/value-serializer{{importFileExtension}}';
-import { SerializationError } from '../src/errors/serialization-error{{importFileExtension}}';
+import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { Decimal } from '../src/brand{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
@@ -548,7 +548,7 @@ describe('ValueSerializer', () => {
         }
       })();
 
-      expect(error).toBeInstanceOf(SerializationError);
+      expect(error).toBeInstanceOf(SerializationException);
       expect((error as Error).message).toBe(
         "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style"
       );
@@ -556,7 +556,7 @@ describe('ValueSerializer', () => {
 
     // bhv: serialization018
     test('a nested object or array inside an object valued parameter is refused with a serialization error', () => {
-      expect(() => ValueSerializer.toWireMap('criteria', { tags: ['a'] })).toThrow(SerializationError);
+      expect(() => ValueSerializer.toWireMap('criteria', { tags: ['a'] })).toThrow(SerializationException);
     });
 
     // bhv: serialization015
@@ -632,7 +632,7 @@ describe('ValueSerializer', () => {
         'criteria[min_count]': '3'
       });
       expect(() => ValueSerializer.serializeDeepObject('criteria', { inner: { deeper: 1 } })).toThrow(
-        SerializationError
+        SerializationException
       );
     });
   });

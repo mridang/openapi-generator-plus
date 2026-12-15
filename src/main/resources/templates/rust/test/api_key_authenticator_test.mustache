@@ -7,7 +7,7 @@ use {{packageName}}::auth::{
     SessionCookieAuthenticator,
 };
 use {{packageName}}::auth::Authenticator;
-use {{packageName}}::ConfigurationError;
+use {{packageName}}::ConfigurationException;
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authapikey014 */
@@ -67,7 +67,7 @@ fn query_location_accepts_a_non_ascii_key() {
 
 /// Empty or whitespace-only keys and CR/LF/NUL are rejected at every
 /// location; RFC 7230 §3.2.6 also rejects anything outside printable ASCII in
-/// a header key. Every rejection is `ConfigurationError::InvalidArgument`,
+/// a header key. Every rejection is `ConfigurationException::InvalidArgument`,
 /// never a panic.
 #[test]
 /* bhv: auth009 */
@@ -84,11 +84,11 @@ fn an_empty_or_control_character_key_or_token_is_refused_however_it_is_supplied(
         ("kéy", ApiKeyLocation::Header, "printable ASCII"),
     ] {
         match ApiKeyAuthenticator::new("https://api.example.com", "X-API-Key", key, location) {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains(expected), "{}", reason)
             }
             other => panic!(
-                "expected ConfigurationError::InvalidArgument for {:?}, got {:?}",
+                "expected ConfigurationException::InvalidArgument for {:?}, got {:?}",
                 key, other
             ),
         }
@@ -184,10 +184,10 @@ fn wrappers_reject_an_empty_key_at_construction() {
         SessionCookieAuthenticator::new(host, Some("")).map(|_| ()),
     ] {
         match result {
-            Err(ConfigurationError::InvalidArgument(reason)) => {
+            Err(ConfigurationException::InvalidArgument(reason)) => {
                 assert!(reason.contains("must not be empty"), "{}", reason)
             }
-            other => panic!("expected ConfigurationError::InvalidArgument, got {:?}", other),
+            other => panic!("expected ConfigurationException::InvalidArgument, got {:?}", other),
         }
     }
 }
@@ -285,8 +285,8 @@ fn a_unicode_space_is_not_blank_and_is_a_valid_query_key() {
 /// The reason a key is refused at construction, or a panic when it is accepted.
 fn refusal_reason(key: &str, location: ApiKeyLocation) -> String {
     match ApiKeyAuthenticator::new("https://api.example.com", "X-API-Key", key, location) {
-        Err(ConfigurationError::InvalidArgument(reason)) => reason,
-        other => panic!("expected ConfigurationError::InvalidArgument for {:?}, got {:?}", key, other),
+        Err(ConfigurationException::InvalidArgument(reason)) => reason,
+        other => panic!("expected ConfigurationException::InvalidArgument for {:?}, got {:?}", key, other),
     }
 }
 

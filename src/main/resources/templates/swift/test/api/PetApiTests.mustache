@@ -113,38 +113,38 @@ final class PetApiTests {
     // MARK: - Transport failures
 
     /* A request that gets no HTTP response (connection refused) is a
-       NetworkError: an ApiError with status 0 in the {{errorPrefix}}Error hierarchy. */
+       NetworkException: an ApiException with status 0 in the {{errorPrefix}}Exception hierarchy. */
     // bhv: transport087
     @Test("a connection that cannot be established raises the SD ks network error")
     func testAConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() async throws {
         let client = DefaultApiClient()
-        let error = await #expect(throws: NetworkError.self) {
+        let error = await #expect(throws: NetworkException.self) {
             _ = try await client.sendRequest(
                 method: "GET", url: "http://127.0.0.1:1/unreachable", headers: [:], body: nil)
         }
         guard let error else { return }
-        #expect(!(error is NetworkTimeoutError))
-        /* Compile-time proof that a NetworkError is an ApiError and an
-           {{errorPrefix}}Error. */
-        let apiError: ApiError = error
-        let _: any {{errorPrefix}}Error = error
+        #expect(!(error is NetworkTimeoutException))
+        /* Compile-time proof that a NetworkException is an ApiException and an
+           {{errorPrefix}}Exception. */
+        let apiError: ApiException = error
+        let _: any {{errorPrefix}}Exception = error
         #expect(apiError.statusCode == 0)
     }
 
-    /* A request that exceeds the configured timeout is a NetworkTimeoutError,
-       which is a NetworkError with status 0. */
+    /* A request that exceeds the configured timeout is a NetworkTimeoutException,
+       which is a NetworkException with status 0. */
     // bhv: transport072
     @Test("a deadline that expires during connection or body send raises the timeout error not a connection error")
     func testADeadlineThatExpiresDuringConnectionOrBodySendRaisesTheTimeoutErrorNotAConnectionError() async throws {
         let transport = try TransportOptionsBuilder().timeout(1000).build()
         let client = try DefaultApiClient(transportOptions: transport)
-        let error = await #expect(throws: NetworkTimeoutError.self) {
+        let error = await #expect(throws: NetworkTimeoutException.self) {
             _ = try await client.sendRequest(
                 method: "GET", url: "\(chasmHttpUrl)/test/slow", headers: [:], body: nil)
         }
         guard let error else { return }
-        /* Compile-time proof that a NetworkTimeoutError is a NetworkError. */
-        let networkError: NetworkError = error
+        /* Compile-time proof that a NetworkTimeoutException is a NetworkException. */
+        let networkError: NetworkException = error
         #expect(networkError.statusCode == 0)
     }
 
@@ -363,11 +363,11 @@ final class PetApiTests {
         }
         let api = PetApi(apiClient: MockApiClient(), config: ConfigurationBuilder().baseURL("https://example.com").build())
         for refused in ["text/plain", "image/*"] {
-            let error = await #expect(throws: ConfigurationError.self) {
+            let error = await #expect(throws: ConfigurationException.self) {
                 _ = try await api.uploadPetScan(petId: 1, body: BodySource.of(payload), requestContentType: refused)
             }
             guard case .invalidArgument(let message)? = error else {
-                Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+                Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
                 return
             }
             #expect(message == "Unsupported request content-type '\(refused)' for uploadPetScan; declared types are [image/*]")
@@ -821,7 +821,7 @@ final class PetApiTests {
     func testGetPetAvatarThumbnailRejectsMalformedBase64WithASerializationError() async throws {
         let mockApi = petApiForMock(
             statusCode: 200, body: "\"!!not-base64!!\"", contentType: "application/json")
-        await #expect(throws: SerializationError.self) {
+        await #expect(throws: SerializationException.self) {
             _ = try await mockApi.getPetAvatarThumbnail(petId: 1)
         }
     }
@@ -846,7 +846,7 @@ final class PetApiTests {
     @Test("error handling returns a not found error for a missing pet")
     func testErrorHandlingReturnsANotFoundErrorForAMissingPet() async throws {
         let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Pet not found\"}")
-        let error = await #expect(throws: NotFoundError.self) {
+        let error = await #expect(throws: NotFoundException.self) {
             _ = try await mockApi.getPetById(petId: 99999)
         }
         #expect(error?.statusCode == 404)
@@ -856,7 +856,7 @@ final class PetApiTests {
     @Test("error handling raises the server error for a failing pet call")
     func testErrorHandlingRaisesTheServerErrorForAFailingPetCall() async throws {
         let mockApi = petApiForMock(statusCode: 500, body: "{\"message\":\"Internal server error\"}")
-        let error = await #expect(throws: InternalServerError.self) {
+        let error = await #expect(throws: InternalServerErrorException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.statusCode == 500)
@@ -943,7 +943,7 @@ final class PetApiTests {
             mockClient.responseHeaders = ["Content-Type": "application/json"]
             let config = ConfigurationBuilder().baseURL("https://example.com").build()
             let api = PetApi(apiClient: mockClient, config: config)
-            await #expect(throws: ApiError.self) {
+            await #expect(throws: ApiException.self) {
                 _ = try await api.getPetById(petId: 7)
             }
         }
@@ -977,21 +977,21 @@ final class PetApiTests {
 
     // convenience-empty-body-handling: a body-returning operation that
     // receives a 2xx with an empty/undecodable body must throw a typed
-    // ApiError from the plain (non-WithHTTPInfo) convenience method rather
+    // ApiException from the plain (non-WithHTTPInfo) convenience method rather
     // than returning a silent nil or crashing — Swift is the canonical
     // throwing side and this pins that contract.
     // bhv: operations036
     @Test("empty body on a body returning op throws api error")
     func testEmptyBodyOnABodyReturningOpThrowsApiError() async {
         let mockApi = petApiForMock(statusCode: 200, body: "")
-        var caught: ApiError? = nil
+        var caught: ApiException? = nil
         do {
             _ = try await mockApi.getPetById(petId: 1)
-            Issue.record("expected ApiError for an empty body on a body-returning op")
-        } catch let error as ApiError {
+            Issue.record("expected ApiException for an empty body on a body-returning op")
+        } catch let error as ApiException {
             caught = error
         } catch {
-            Issue.record("expected ApiError, got \(error)")
+            Issue.record("expected ApiException, got \(error)")
         }
         #expect(caught?.statusCode == 200)
         #expect(caught?.message.contains("Expected a response body for getPetById but received none") == true)
@@ -1002,17 +1002,17 @@ final class PetApiTests {
     @Test("a malformed 2 xx body fails with a serialization error instead of returning the raw string")
     func testAMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString() async throws {
         let mockApi = petApiForMock(statusCode: 200, body: "{not valid json")
-        await #expect(throws: SerializationError.self) {
+        await #expect(throws: SerializationException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
     }
 
-    /* A bare JSON null body from a model operation is an ApiError that names the operation. */
+    /* A bare JSON null body from a model operation is an ApiException that names the operation. */
     // bhv: operations136
     @Test("a bare JSON null body from a model operation raises an API error naming the operation")
     func testABareJSONNullBodyFromAModelOperationRaisesAnAPIErrorNamingTheOperation() async throws {
         let mockApi = petApiForMock(statusCode: 200, body: "null")
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.message.contains("getPetById") == true)
@@ -1023,7 +1023,7 @@ final class PetApiTests {
     @Test("an error response is thrown as the exception class for its status through the typed routes")
     func testAnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes() async throws {
         let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
-        let error = await #expect(throws: NotFoundError.self) {
+        let error = await #expect(throws: NotFoundException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.statusCode == 404)
@@ -1040,12 +1040,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: "item", options: GetPetByNameOptions(category: "", xCorrelationId: ""))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Missing the required parameter 'category' when calling PetApi.getPetByName")
@@ -1342,7 +1342,7 @@ final class PetApiTests {
 
     // required-nested-param-validation: a missing (empty) REQUIRED path, query,
     // header, form or cookie param must be rejected before the request goes
-    // out with ConfigurationError.invalidArgument. getPetByName.name is a
+    // out with ConfigurationException.invalidArgument. getPetByName.name is a
     // required string path param and getPetByName.category a required string
     // query param; an empty value for either must throw and never reach the
     // transport.
@@ -1356,12 +1356,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: name, options: GetPetByNameOptions(category: category, xCorrelationId: "c-1"))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(
@@ -1381,7 +1381,7 @@ final class PetApiTests {
     func testACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent() async throws {
         let mockClient = MockApiClient()
         let api = PetApi(apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.findPetsBornOn(bornOn: DateComponents())
         }
         guard case .invalidArgument(let message)? = error else {
@@ -1397,7 +1397,7 @@ final class PetApiTests {
     func testACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing() async throws {
         let mockClient = MockApiClient()
         let api = PetApi(apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-        await #expect(throws: ConfigurationError.self) {
+        await #expect(throws: ConfigurationException.self) {
             _ = try await api.findPetsBornOn(bornOn: DateComponents())
         }
         #expect(mockClient.lastURL.isEmpty)
@@ -1409,7 +1409,7 @@ final class PetApiTests {
     func testCallingAnOperationWithRequiredFieldsAndNoOptionsObjectNamesTheFirstMissingField() async throws {
         let mockClient = MockApiClient()
         let api = PetApi(apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
         }
@@ -1425,7 +1425,7 @@ final class PetApiTests {
     func testAnOperationWhoseOptionsHaveRequiredFieldsRefusesACallThatOmitsTheOptions() async throws {
         let mockClient = MockApiClient()
         let api = PetApi(apiClient: mockClient, config: ConfigurationBuilder().baseURL("https://example.com").build())
-        await #expect(throws: ConfigurationError.self) {
+        await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
         }
@@ -1442,11 +1442,11 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.findPetsBornOn(bornOn: DateComponents())
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(
@@ -1468,12 +1468,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: "item-1", options: GetPetByNameOptions(category: "", xCorrelationId: "c-1"))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Missing the required parameter 'category' when calling PetApi.getPetByName")
@@ -1524,12 +1524,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: name, options: GetPetByNameOptions(category: "dog", xCorrelationId: "c-1"))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Path parameter 'name' must not be '.' or '..'")
@@ -1638,12 +1638,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetByName(
                 name: "x", options: GetPetByNameOptions(category: "dog", xCorrelationId: ""))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
@@ -1657,12 +1657,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetSummary(
                 petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15), options: GetPetSummaryOptions(session: ""))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message == "Missing the required parameter 'session' when calling PetApi.getPetSummary")
@@ -1695,12 +1695,12 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetSummary(
                 petId: 5, asOf: DateComponents(year: 2024, month: 1, day: 15), options: GetPetSummaryOptions(session: value))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(
@@ -1762,13 +1762,13 @@ final class PetApiTests {
     /* The typed status routes answer with the named status and a JSON object,
        which the SDK maps to the error type of that status. */
     @Test(arguments: [
-        ("pet/1", 400, "BadRequestError"), ("pet/1", 401, "UnauthorizedError"),
-        ("pet/1", 403, "ForbiddenError"), ("pet/1", 404, "NotFoundError"),
-        ("pet/1", 409, "ConflictError"), ("pet/1", 418, "ClientError"),
-        ("pet/1", 422, "UnprocessableEntityError"), ("pet/1", 500, "InternalServerError"),
-        ("pet/1", 502, "BadGatewayError"),
-        ("store/order/1", 404, "NotFoundError"), ("store/order/1", 422, "UnprocessableEntityError"),
-        ("store/order/1", 500, "InternalServerError"), ("store/order/1", 502, "BadGatewayError"),
+        ("pet/1", 400, "BadRequestException"), ("pet/1", 401, "UnauthorizedException"),
+        ("pet/1", 403, "ForbiddenException"), ("pet/1", 404, "NotFoundException"),
+        ("pet/1", 409, "ConflictException"), ("pet/1", 418, "ClientException"),
+        ("pet/1", 422, "UnprocessableEntityException"), ("pet/1", 500, "InternalServerErrorException"),
+        ("pet/1", 502, "BadGatewayException"),
+        ("store/order/1", 404, "NotFoundException"), ("store/order/1", 422, "UnprocessableEntityException"),
+        ("store/order/1", 500, "InternalServerErrorException"), ("store/order/1", 502, "BadGatewayException"),
     ])
     // bhv: operations110
     func testGetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute(route: String, status: Int, typeName: String) async throws {
@@ -1776,7 +1776,7 @@ final class PetApiTests {
         let response = try await client.sendRequest(
             method: "GET", url: "\(chasmHttpUrl)/test/status/\(status)/\(route)", headers: [:], body: nil)
         #expect(response.statusCode == status)
-        let error = ApiError.fromResponse(
+        let error = ApiException.fromResponse(
             statusCode: response.statusCode, headers: response.headers, body: response.body)
         #expect(String(describing: type(of: error)) == typeName)
         #expect(error.errorBody is [String: Any])
@@ -1805,7 +1805,7 @@ final class PetApiTests {
     func testARedirectChainPastTheTimeoutBudgetFailsWithATimeoutErrorSharedAcrossAllHops() async throws {
         let transport = try TransportOptionsBuilder().timeout(1200).build()
         let client = try DefaultApiClient(transportOptions: transport)
-        let error = await #expect(throws: NetworkTimeoutError.self) {
+        let error = await #expect(throws: NetworkTimeoutException.self) {
             _ = try await client.sendRequest(
                 method: "GET", url: "\(chasmHttpUrl)/test/redirect/chain/1", headers: [:], body: nil)
         }
@@ -2118,7 +2118,7 @@ final class PetApiTests {
     @Test("a list operation that receives a bare JSON null body raises an API error")
     func testAListOperationThatReceivesABareJSONNullBodyRaisesAnAPIError() async throws {
         let mockApi = petApiForMock(statusCode: 200, body: "null")
-        await #expect(throws: ApiError.self) {
+        await #expect(throws: ApiException.self) {
             _ = try await mockApi.findPetsByStatus()
         }
     }
@@ -2143,12 +2143,12 @@ final class PetApiTests {
         mockClient.responseHeaders = ["Content-Type": "application/json"]
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.getPetSummary(
                 petId: 5, asOf: DateComponents(), options: GetPetSummaryOptions(session: "abc", days: nil))
         }
         guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
         #expect(message.contains("'asOf'"))
@@ -2185,12 +2185,12 @@ final class PetApiTests {
     }
 
 
-    /* A call to an operation whose success body is the literal null, and which must return a body, is an ApiError. */
+    /* A call to an operation whose success body is the literal null, and which must return a body, is an ApiException. */
     // bhv: misc014
     @Test("a success response with a literal null body for an operation that must return one raises an error")
     func testASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError() async throws {
         let mockApi = petApiForMock(statusCode: 200, body: "null")
-        await #expect(throws: ApiError.self) {
+        await #expect(throws: ApiException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
     }
@@ -2200,7 +2200,7 @@ final class PetApiTests {
     @Test("a typed operation call fails when the server answers with a client error status")
     func testATypedOperationCallFailsWhenTheServerAnswersWithAClientErrorStatus() async throws {
         let mockApi = petApiForMock(statusCode: 404, body: "{}")
-        await #expect(throws: ApiError.self) {
+        await #expect(throws: ApiException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
     }
@@ -2215,7 +2215,7 @@ final class PetApiTests {
         mockClient.responseHeaders = ["Content-Type": "application/json"]
         let config = ConfigurationBuilder().baseURL("https://example.com/v1").build()
         let api = PetApi(apiClient: mockClient, config: config)
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             _ = try await api.getPetById(petId: 1)
         }
         #expect(error?.requestPath == "/v1/pet/1")
@@ -2271,7 +2271,7 @@ final class PetApiTests {
         let api = PetApi(
             apiClient: try DefaultApiClient(transportOptions: transport),
             config: ConfigurationBuilder().baseURL(server.origin).build())
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             try await api.attachPetFiles(
                 petId: 1,
                 options: AttachPetFilesOptions(
@@ -2291,7 +2291,7 @@ final class PetApiTests {
         let api = PetApi(
             apiClient: try DefaultApiClient(transportOptions: transport),
             config: ConfigurationBuilder().baseURL(server.origin).build())
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             try await api.setPetAvatarJpeg(
                 petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
         }
@@ -2310,7 +2310,7 @@ final class PetApiTests {
             apiClient: try DefaultApiClient(transportOptions: transport),
             config: ConfigurationBuilder().baseURL(server.origin).build(),
             authenticator: TokenDroppingAuth())
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             try await api.setPetAvatarJpeg(
                 petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
         }
@@ -2347,7 +2347,7 @@ final class PetApiTests {
     // bhv: options800
     func testARawQueryWithACharacterNotAllowedInAQueryIsRefusedBeforeAnyRequest(rawQuery: String) async throws {
         let (api, mockClient) = rawQueryApi()
-        let error = await #expect(throws: ConfigurationError.self) {
+        let error = await #expect(throws: ConfigurationException.self) {
             _ = try await api.findPetsByStatus(options: FindPetsByStatusOptions(status: "sold", rawQuery: rawQuery))
         }
         #expect(error?.localizedDescription
@@ -2442,7 +2442,7 @@ final class PetApiTests {
         status: Int
     ) async throws {
         let mockApi = petApiForMock(statusCode: status, body: "{}")
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.statusCode == status)
@@ -2458,7 +2458,7 @@ final class PetApiTests {
         mockClient.responseHeaders = ["Content-Type": "application/json", "x-trace": "abc"]
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
         let api = PetApi(apiClient: mockClient, config: config)
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             _ = try await api.getPetById(petId: 1)
         }
         #expect(error?.responseHeaders?.value(forName: "x-trace") == "abc")
@@ -2471,7 +2471,7 @@ final class PetApiTests {
         status: Int
     ) async throws {
         let mockApi = petApiForMock(statusCode: status, body: "{}")
-        let error = await #expect(throws: ApiError.self) {
+        let error = await #expect(throws: ApiException.self) {
             _ = try await mockApi.getPetById(petId: 1)
         }
         #expect(error?.statusCode == status)
@@ -2608,9 +2608,9 @@ private func classify(_ call: () async throws -> Void) async -> String {
     do {
         try await call()
         return "none"
-    } catch is NotFoundError {
+    } catch is NotFoundException {
         return "not found"
-    } catch is ApiError {
+    } catch is ApiException {
         return "api error"
     } catch {
         return "other"

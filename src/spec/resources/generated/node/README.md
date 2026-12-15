@@ -267,6 +267,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `reserveStock`           | `POST /store/reservation`                   | none                                     |
 | `searchStore`            | `GET /store/search`                         | none                                     |
 | `submitAllowance`        | `POST /store/allowance`                     | none                                     |
+| `submitTicket`           | `POST /store/tickets`                       | none                                     |
+| `submitTicket_0`         | `POST /store/tickets/resubmissions`         | none                                     |
 | `traceMemo`              | `TRACE /store/memos/{memoId}/revisions`     | none                                     |
 | `watchNotices`           | `GET /store/notices`                        | none                                     |
 | `watchOrderEnvelopes`    | `GET /store/orders/envelopes`               | none                                     |
@@ -359,9 +361,9 @@ nothing: the constructor accepts any value and never throws, so the types you wr
 check until the model is decoded (see "Unknown enum values and discriminators").
 
 ```typescript file
-import { Account } from "petstore-client";
+import { AccessRefusal } from "petstore-client";
 
-function copyOf(original: Account): Account {
+function copyOf(original: AccessRefusal): AccessRefusal {
   return original.with({});
 }
 ```

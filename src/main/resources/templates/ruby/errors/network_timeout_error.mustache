@@ -5,7 +5,7 @@ module {{moduleName}}
   module Errors
     # Exception for a request that timed out. The status code is always 0;
     # the underlying library error is kept as +cause+.
-    class NetworkTimeoutError < NetworkError
+    class NetworkTimeoutException < NetworkException
     end
   end
 end

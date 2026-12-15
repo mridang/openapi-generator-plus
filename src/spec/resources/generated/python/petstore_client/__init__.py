@@ -77,6 +77,8 @@ __all__ = [
     "SerializationException",
     "OAuth2ServerException",
     "OAuth2TokenException",
+    "AccessRefusal",
+    "AccessRefusalError",
     "Account",
     "AddPetPhotosRequest",
     "Adoption",
@@ -123,6 +125,7 @@ __all__ = [
     "FulfilmentState",
     "GeoPoint",
     "IdOrCode",
+    "JournalEntry",
     "Label",
     "LabelFilter",
     "LabelMatch",
@@ -131,6 +134,7 @@ __all__ = [
     "Ledger",
     "Letter",
     "LetterRoute",
+    "LinesEntry",
     "Measurement",
     "Medication",
     "MemberNotFound",
@@ -153,6 +157,7 @@ __all__ = [
     "PetCriteria",
     "PetEventPage",
     "PetFood",
+    "PetFoodType",
     "PetLabel",
     "PetMatchPage",
     "PetNextUrlPage",
@@ -205,9 +210,12 @@ __all__ = [
     "Sparse",
     "Square",
     "Stage",
+    "StampBase",
+    "StampedRecord",
     "StateConflict",
     "StockItem",
     "StrictTag",
+    "SubmitTicket",
     "Subscription",
     "Surgery",
     "Swatch",
@@ -216,6 +224,7 @@ __all__ = [
     "Tally",
     "Task",
     "TextChoice",
+    "TextEntry",
     "Tier",
     "TitledDiscriminatedMembers",
     "TitledMembers",
@@ -328,6 +337,12 @@ from petstore_client.errors import OAuth2ServerException as OAuth2ServerExceptio
 from petstore_client.errors import OAuth2TokenException as OAuth2TokenException
 
 # import models into sdk package
+from petstore_client.models.access_refusal import (
+    AccessRefusal as AccessRefusal,
+)
+from petstore_client.models.access_refusal_error import (
+    AccessRefusalError as AccessRefusalError,
+)
 from petstore_client.models.account import (
     Account as Account,
 )
@@ -466,6 +481,9 @@ from petstore_client.models.geo_point import (
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
 )
+from petstore_client.models.journal_entry import (
+    JournalEntry as JournalEntry,
+)
 from petstore_client.models.label import (
     Label as Label,
 )
@@ -489,6 +507,9 @@ from petstore_client.models.letter import (
 )
 from petstore_client.models.letter_route import (
     LetterRoute as LetterRoute,
+)
+from petstore_client.models.lines_entry import (
+    LinesEntry as LinesEntry,
 )
 from petstore_client.models.measurement import (
     Measurement as Measurement,
@@ -555,6 +576,9 @@ from petstore_client.models.pet_event_page import (
 )
 from petstore_client.models.pet_food import (
     PetFood as PetFood,
+)
+from petstore_client.models.pet_food_type import (
+    PetFoodType as PetFoodType,
 )
 from petstore_client.models.pet_label import (
     PetLabel as PetLabel,
@@ -712,6 +736,12 @@ from petstore_client.models.square import (
 from petstore_client.models.stage import (
     Stage as Stage,
 )
+from petstore_client.models.stamp_base import (
+    StampBase as StampBase,
+)
+from petstore_client.models.stamped_record import (
+    StampedRecord as StampedRecord,
+)
 from petstore_client.models.state_conflict import (
     StateConflict as StateConflict,
 )
@@ -720,6 +750,9 @@ from petstore_client.models.stock_item import (
 )
 from petstore_client.models.strict_tag import (
     StrictTag as StrictTag,
+)
+from petstore_client.models.submit_ticket import (
+    SubmitTicket as SubmitTicket,
 )
 from petstore_client.models.subscription import (
     Subscription as Subscription,
@@ -744,6 +777,9 @@ from petstore_client.models.task import (
 )
 from petstore_client.models.text_choice import (
     TextChoice as TextChoice,
+)
+from petstore_client.models.text_entry import (
+    TextEntry as TextEntry,
 )
 from petstore_client.models.tier import (
     Tier as Tier,

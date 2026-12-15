@@ -23,7 +23,7 @@ use crate::paginator::UrlOf;
 {{/hasBodyPagedOps}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
 {{/hasPagedOps}}
-use crate::errors::api_error::ApiError;
+use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 {{#hasBinaryStream}}
@@ -344,14 +344,14 @@ impl {{classname}} {
         ).await?;
 {{#returnType}}
         /* convenience-empty-body-handling: a body-returning operation that
-         * receives no decodable body must surface the SDK's typed ApiError
+         * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
         let status_code = result.status_code();
         let raw_body = result.raw_body().to_string();
         let headers = result.headers().clone();
         match result.into_data() {
             Some(data) => Ok(data),
-            None => Err(crate::Error::from(ApiError::new(
+            None => Err(crate::Error::from(ApiException::new(
                 status_code,
                 "Expected a response body for {{operationId}} but received none".to_string(),
                 Some(headers),
@@ -462,7 +462,7 @@ impl {{classname}} {
         {
 {{/vendorExtensions.op.hasMediaRangeConsumes}}
             return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for {{operationId}}; declared types are [{}]",
                     request_content_type,
                     DECLARED_CONSUMES.join(", ")
@@ -484,12 +484,12 @@ impl {{classname}} {
 {{#required}}
 {{#vendorExtensions.param.stringTyped}}
         if {{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
         if {{paramName}} == "." || {{paramName}} == ".." {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.param.stringTyped}}
 {{/required}}
@@ -500,7 +500,7 @@ impl {{classname}} {
 {{=<% %>=}}
 <%#vendorExtensions.param.queryContent%>
         /* content: application/json parameter: the SDK's own serializer produces
-         * the JSON text (failures surface as the SDK SerializationError), which is
+         * the JSON text (failures surface as the SDK SerializationException), which is
          * then percent-encoded once as a path segment. */
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "<%& vendorExtensions.wireLiteral%>",
@@ -562,7 +562,7 @@ impl {{classname}} {
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
@@ -624,7 +624,7 @@ impl {{classname}} {
 {{#required}}
         /* Required deepObject query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
         for (k, v) in object_serializer::deep_object_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}})? {
             query_params.push((k, v, false));
@@ -644,7 +644,7 @@ impl {{classname}} {
 {{#required}}
         /* Required content query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
         query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), value_serializer::serialize_query_content(&opts.{{paramName}})?, false));
 {{/required}}
@@ -661,7 +661,7 @@ impl {{classname}} {
          * error and is rejected up front; a None value is sent as the key with
          * an empty value so the required key is always on the wire. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
@@ -669,7 +669,7 @@ impl {{classname}} {
 {{#vendorExtensions.param.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
-                    return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+                    return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
 {{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
@@ -715,13 +715,13 @@ impl {{classname}} {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
 {{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
@@ -809,7 +809,7 @@ impl {{classname}} {
 {{#required}}
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
 {{#vendorExtensions.param.queryContent}}
         header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
@@ -818,7 +818,7 @@ impl {{classname}} {
 {{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.param.stringTyped}}
 {{#isArray}}
@@ -871,12 +871,12 @@ impl {{classname}} {
 {{#required}}
         /* Required cookie parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
 {{#vendorExtensions.param.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
-            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
 {{/vendorExtensions.param.stringTyped}}
 {{#vendorExtensions.param.cookieStyle}}
@@ -903,7 +903,7 @@ impl {{classname}} {
              * encoding it), so a CR/LF/control-char value would otherwise split
              * the header and inject arbitrary ones. Reject anything outside the
              * RFC 6265 cookie-octet set, failing closed with
-             * crate::errors::configuration_error::ConfigurationError::InvalidArgument — the same RFC 6265 rejection
+             * crate::errors::configuration_exception::ConfigurationException::InvalidArgument — the same RFC 6265 rejection
              * the auth-cookie path performs in BaseApi.
              * cookie-octet is %x21 / %x23-2B / %x2D-3A / %x3C-5B / %x5D-7E. */
             let cookie_value_valid = v.chars().all(|c| {
@@ -915,7 +915,7 @@ impl {{classname}} {
                     || (0x5D..=0x7E).contains(&o)
             });
             if !cookie_value_valid {
-                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                     "Cookie value for '{}' contains characters forbidden by RFC 6265",
                     "{{{vendorExtensions.wireLiteral}}}"
                 ))));
@@ -949,7 +949,7 @@ impl {{classname}} {
                      * above. The serialized value is interpolated raw into the
                      * Cookie header (no percent-encoding per RFC 6265), so a
                      * CR/LF/control-char value is rejected here, failing closed
-                     * with crate::errors::configuration_error::ConfigurationError::InvalidArgument and mirroring
+                     * with crate::errors::configuration_exception::ConfigurationException::InvalidArgument and mirroring
                      * the auth-cookie RFC 6265 check in BaseApi.
                      * cookie-octet is %x21 / %x23-2B / %x2D-3A / %x3C-5B / %x5D-7E. */
                     let cookie_value_valid = v.chars().all(|c| {
@@ -961,7 +961,7 @@ impl {{classname}} {
                             || (0x5D..=0x7E).contains(&o)
                     });
                     if !cookie_value_valid {
-                        return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                        return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                             "Cookie value for '{}' contains characters forbidden by RFC 6265",
                             "{{{vendorExtensions.wireLiteral}}}"
                         ))));
@@ -1000,7 +1000,7 @@ impl {{classname}} {
          * up front (matching the required path/query/header param validation)
          * instead of silently sending an empty body. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{vendorExtensions.op.firstRequiredFormParam}}")))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{vendorExtensions.op.firstRequiredFormParam}}")))
         })?;
 {{/vendorExtensions.op.requiredMultipartBody}}
 {{^vendorExtensions.op.requiredMultipartBody}}
@@ -1116,7 +1116,7 @@ impl {{classname}} {
 {{#required}}
 {{#vendorExtensions.param.stringTyped}}
             if opts.{{paramName}}.is_empty() {
-                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
             }
 {{/vendorExtensions.param.stringTyped}}
 {{#vendorExtensions.param.formStyled}}
@@ -1235,7 +1235,7 @@ impl {{classname}} {
 {{#vendorExtensions.op.hasErrorSchemaResponses}}
             error_schemas: &[
 {{#vendorExtensions.op.errorSchemaResponses}}
-                ("{{{status}}}", crate::errors::{{{schemaClassName}}}::from_error_response as crate::errors::api_error::ErrorFactory),
+                ("{{{status}}}", crate::errors::{{{schemaClassName}}}::from_error_response as crate::errors::api_exception::ErrorFactory),
 {{/vendorExtensions.op.errorSchemaResponses}}
             ],
 {{/vendorExtensions.op.hasErrorSchemaResponses}}

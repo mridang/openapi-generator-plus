@@ -1,15 +1,15 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 import { systemClock, type Clock } from '../clock{{importFileExtension}}';
 
 /**
  * Exception for HTTP 429 Too Many Requests.
  */
-export class TooManyRequestsError<T = unknown> extends ClientError<T> {
+export class TooManyRequestsException<T = unknown> extends ClientException<T> {
   /* The clock the Retry-After date is read against: the client's, when the error came from one. */
   private readonly clock: Clock;
 
@@ -21,7 +21,7 @@ export class TooManyRequestsError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(429, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'TooManyRequestsError';
+    this.name = 'TooManyRequestsException';
     this.clock = options?.clock ?? systemClock;
   }
 
@@ -47,8 +47,8 @@ export class TooManyRequestsError<T = unknown> extends ClientError<T> {
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   429,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new TooManyRequestsError(message, headers, body, errorBody, options)
+    new TooManyRequestsException(message, headers, body, errorBody, options)
 );

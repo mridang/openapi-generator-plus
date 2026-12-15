@@ -1,6 +1,6 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.{{errorPrefix}}Error do
+defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
   @moduledoc """
   Branded grouping for every exception this SDK can raise.
 
@@ -17,7 +17,7 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Error do
           try do
             {{moduleName}}.SomeApi.some_call(client)
           rescue
-            e in {{moduleName}}.Errors.{{errorPrefix}}Error.exceptions() ->
+            e in {{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions() ->
               # `e` is guaranteed to be an SDK error
               handle(e)
           end
@@ -28,27 +28,27 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Error do
       raised by the BEAM itself):
 
           rescue
-            e -> if {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(e), do: ..., else: reraise(e, __STACKTRACE__)
+            e -> if {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(e), do: ..., else: reraise(e, __STACKTRACE__)
 
   The taxonomy mirrors the object-oriented SDKs:
 
       Any SDK error  (this grouping)
-       ├─ {{moduleName}}.Errors.ApiError  (message, status_code,
+       ├─ {{moduleName}}.Errors.ApiException  (message, status_code,
        │      response_headers, response_body, error_body, cause)
        │   ├─ 4xx: BadRequest(400) Unauthorized(401) Forbidden(403)
        │   │       NotFound(404) Conflict(409) UnprocessableEntity(422)
        │   │       TooManyRequests(429)
-       │   │       (and the {{moduleName}}.Errors.ClientError grouping)
-       │   ├─ 5xx: InternalServerError(500)
-       │   │       (and the {{moduleName}}.Errors.ServerError grouping)
+       │   │       (and the {{moduleName}}.Errors.ClientException grouping)
+       │   ├─ 5xx: InternalServerErrorException(500)
+       │   │       (and the {{moduleName}}.Errors.ServerException grouping)
        │   ├─ one error per declared error schema, named from the schema's model
        │   │   and specialising the status error of the status it is declared under
-       │   ├─ ResponseTooLargeError (a buffered body passed max_response_bytes)
-       │   └─ no response: NetworkError, NetworkTimeoutError, StreamError (status 0)
-       ├─ {{moduleName}}.Errors.PaginationError  (a paged list that cannot be followed)
-       ├─ {{moduleName}}.Errors.SerializationError  (every encode/decode failure)
-       ├─ {{moduleName}}.Errors.OAuth2ServerError  (token endpoint returned 4xx/5xx)
-       └─ {{moduleName}}.Errors.OAuth2TokenError   (token endpoint answered unusably)
+       │   ├─ ResponseTooLargeException (a buffered body passed max_response_bytes)
+       │   └─ no response: NetworkException, NetworkTimeoutException, StreamException (status 0)
+       ├─ {{moduleName}}.Errors.PaginationException  (a paged list that cannot be followed)
+       ├─ {{moduleName}}.Errors.SerializationException  (every encode/decode failure)
+       ├─ {{moduleName}}.Errors.OAuth2ServerException  (token endpoint returned 4xx/5xx)
+       └─ {{moduleName}}.Errors.OAuth2TokenException   (token endpoint answered unusably)
 
   The list is the single source of truth: every SDK exception module
   must appear in `exceptions/0`, and both the predicate and the type
@@ -56,70 +56,70 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Error do
   """
 
   @exceptions [
-    {{moduleName}}.Errors.ApiError,
-    {{moduleName}}.Errors.ClientError,
-    {{moduleName}}.Errors.ServerError,
-    {{moduleName}}.Errors.BadRequestError,
-    {{moduleName}}.Errors.UnauthorizedError,
-    {{moduleName}}.Errors.ForbiddenError,
-    {{moduleName}}.Errors.NotFoundError,
-    {{moduleName}}.Errors.ConflictError,
-    {{moduleName}}.Errors.UnprocessableEntityError,
-    {{moduleName}}.Errors.TooManyRequestsError,
-    {{moduleName}}.Errors.PaymentRequiredError,
-    {{moduleName}}.Errors.MethodNotAllowedError,
-    {{moduleName}}.Errors.RequestTimeoutError,
-    {{moduleName}}.Errors.GoneError,
-    {{moduleName}}.Errors.PayloadTooLargeError,
-    {{moduleName}}.Errors.UnsupportedMediaTypeError,
-    {{moduleName}}.Errors.LockedError,
-    {{moduleName}}.Errors.NotImplementedError,
-    {{moduleName}}.Errors.BadGatewayError,
-    {{moduleName}}.Errors.ServiceUnavailableError,
-    {{moduleName}}.Errors.GatewayTimeoutError,
-    {{moduleName}}.Errors.InternalServerError,
-    {{moduleName}}.Errors.NetworkError,
-    {{moduleName}}.Errors.NetworkTimeoutError,
-    {{moduleName}}.Errors.StreamError,
-    {{moduleName}}.Errors.ResponseTooLargeError,
-    {{moduleName}}.Errors.PaginationError,
-    {{moduleName}}.Errors.SerializationError,
-    {{moduleName}}.Errors.OAuth2ServerError,
-    {{moduleName}}.Errors.OAuth2TokenError{{#errorSchemas}},
+    {{moduleName}}.Errors.ApiException,
+    {{moduleName}}.Errors.ClientException,
+    {{moduleName}}.Errors.ServerException,
+    {{moduleName}}.Errors.BadRequestException,
+    {{moduleName}}.Errors.UnauthorizedException,
+    {{moduleName}}.Errors.ForbiddenException,
+    {{moduleName}}.Errors.NotFoundException,
+    {{moduleName}}.Errors.ConflictException,
+    {{moduleName}}.Errors.UnprocessableEntityException,
+    {{moduleName}}.Errors.TooManyRequestsException,
+    {{moduleName}}.Errors.PaymentRequiredException,
+    {{moduleName}}.Errors.MethodNotAllowedException,
+    {{moduleName}}.Errors.RequestTimeoutException,
+    {{moduleName}}.Errors.GoneException,
+    {{moduleName}}.Errors.PayloadTooLargeException,
+    {{moduleName}}.Errors.UnsupportedMediaTypeException,
+    {{moduleName}}.Errors.LockedException,
+    {{moduleName}}.Errors.NotImplementedException,
+    {{moduleName}}.Errors.BadGatewayException,
+    {{moduleName}}.Errors.ServiceUnavailableException,
+    {{moduleName}}.Errors.GatewayTimeoutException,
+    {{moduleName}}.Errors.InternalServerErrorException,
+    {{moduleName}}.Errors.NetworkException,
+    {{moduleName}}.Errors.NetworkTimeoutException,
+    {{moduleName}}.Errors.StreamException,
+    {{moduleName}}.Errors.ResponseTooLargeException,
+    {{moduleName}}.Errors.PaginationException,
+    {{moduleName}}.Errors.SerializationException,
+    {{moduleName}}.Errors.OAuth2ServerException,
+    {{moduleName}}.Errors.OAuth2TokenException{{#errorSchemas}},
     {{moduleName}}.Errors.{{className}}{{/errorSchemas}}
   ]
 
   @type t ::
-          {{moduleName}}.Errors.ApiError.t()
-          | {{moduleName}}.Errors.ClientError.t()
-          | {{moduleName}}.Errors.ServerError.t()
-          | {{moduleName}}.Errors.BadRequestError.t()
-          | {{moduleName}}.Errors.UnauthorizedError.t()
-          | {{moduleName}}.Errors.ForbiddenError.t()
-          | {{moduleName}}.Errors.NotFoundError.t()
-          | {{moduleName}}.Errors.ConflictError.t()
-          | {{moduleName}}.Errors.UnprocessableEntityError.t()
-          | {{moduleName}}.Errors.TooManyRequestsError.t()
-          | {{moduleName}}.Errors.PaymentRequiredError.t()
-          | {{moduleName}}.Errors.MethodNotAllowedError.t()
-          | {{moduleName}}.Errors.RequestTimeoutError.t()
-          | {{moduleName}}.Errors.GoneError.t()
-          | {{moduleName}}.Errors.PayloadTooLargeError.t()
-          | {{moduleName}}.Errors.UnsupportedMediaTypeError.t()
-          | {{moduleName}}.Errors.LockedError.t()
-          | {{moduleName}}.Errors.NotImplementedError.t()
-          | {{moduleName}}.Errors.BadGatewayError.t()
-          | {{moduleName}}.Errors.ServiceUnavailableError.t()
-          | {{moduleName}}.Errors.GatewayTimeoutError.t()
-          | {{moduleName}}.Errors.InternalServerError.t()
-          | {{moduleName}}.Errors.NetworkError.t()
-          | {{moduleName}}.Errors.NetworkTimeoutError.t()
-          | {{moduleName}}.Errors.StreamError.t()
-          | {{moduleName}}.Errors.ResponseTooLargeError.t()
-          | {{moduleName}}.Errors.PaginationError.t()
-          | {{moduleName}}.Errors.SerializationError.t()
-          | {{moduleName}}.Errors.OAuth2ServerError.t()
-          | {{moduleName}}.Errors.OAuth2TokenError.t(){{#errorSchemas}}
+          {{moduleName}}.Errors.ApiException.t()
+          | {{moduleName}}.Errors.ClientException.t()
+          | {{moduleName}}.Errors.ServerException.t()
+          | {{moduleName}}.Errors.BadRequestException.t()
+          | {{moduleName}}.Errors.UnauthorizedException.t()
+          | {{moduleName}}.Errors.ForbiddenException.t()
+          | {{moduleName}}.Errors.NotFoundException.t()
+          | {{moduleName}}.Errors.ConflictException.t()
+          | {{moduleName}}.Errors.UnprocessableEntityException.t()
+          | {{moduleName}}.Errors.TooManyRequestsException.t()
+          | {{moduleName}}.Errors.PaymentRequiredException.t()
+          | {{moduleName}}.Errors.MethodNotAllowedException.t()
+          | {{moduleName}}.Errors.RequestTimeoutException.t()
+          | {{moduleName}}.Errors.GoneException.t()
+          | {{moduleName}}.Errors.PayloadTooLargeException.t()
+          | {{moduleName}}.Errors.UnsupportedMediaTypeException.t()
+          | {{moduleName}}.Errors.LockedException.t()
+          | {{moduleName}}.Errors.NotImplementedException.t()
+          | {{moduleName}}.Errors.BadGatewayException.t()
+          | {{moduleName}}.Errors.ServiceUnavailableException.t()
+          | {{moduleName}}.Errors.GatewayTimeoutException.t()
+          | {{moduleName}}.Errors.InternalServerErrorException.t()
+          | {{moduleName}}.Errors.NetworkException.t()
+          | {{moduleName}}.Errors.NetworkTimeoutException.t()
+          | {{moduleName}}.Errors.StreamException.t()
+          | {{moduleName}}.Errors.ResponseTooLargeException.t()
+          | {{moduleName}}.Errors.PaginationException.t()
+          | {{moduleName}}.Errors.SerializationException.t()
+          | {{moduleName}}.Errors.OAuth2ServerException.t()
+          | {{moduleName}}.Errors.OAuth2TokenException.t(){{#errorSchemas}}
           | {{moduleName}}.Errors.{{className}}.t(){{/errorSchemas}}
 
   @doc """

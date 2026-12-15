@@ -2,9 +2,9 @@
 import Foundation
 
 /// Error for HTTP 500 Internal Server Error.
-public class InternalServerError: ServerError, @unchecked Sendable {
+public class InternalServerErrorException: ServerException, @unchecked Sendable {
     /// Creates the error. The status is fixed at 500, so this type never
-    /// reports another one; ``ApiError/fromResponse(statusCode:headers:body:requestMethod:requestPath:)``
+    /// reports another one; ``ApiException/fromResponse(statusCode:headers:body:requestMethod:requestPath:)``
     /// is the only place a status is mapped to a type.
     public init(
         message: String = "",

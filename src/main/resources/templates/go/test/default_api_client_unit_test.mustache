@@ -1492,9 +1492,9 @@ func TestDefaultApiClientUnit_CallingSendAfterCloseThrowsTheInvalidStateError(t 
 	if !errors.Is(err, ErrClientClosed) {
 		t.Fatalf("expected ErrClientClosed, got %T: %v", err, err)
 	}
-	var root pkgerrors.{{errorPrefix}}Error
+	var root pkgerrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("use after close must not be a {{errorPrefix}}Error, got %T", err)
+		t.Errorf("use after close must not be a {{errorPrefix}}Exception, got %T", err)
 	}
 	if want := "API client has been closed and can no longer send requests"; err.Error() != want {
 		t.Errorf("expected the canonical message %q, got %q", want, err.Error())
@@ -1511,14 +1511,14 @@ func TestDefaultApiClientUnit_MalformedRequestURLRaisesArgumentError(t *testing.
 	if !errors.Is(err, ErrInvalidRequest) {
 		t.Fatalf("expected ErrInvalidRequest, got %T: %v", err, err)
 	}
-	var root pkgerrors.{{errorPrefix}}Error
+	var root pkgerrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("a malformed URL must not be a {{errorPrefix}}Error, got %T", err)
+		t.Errorf("a malformed URL must not be a {{errorPrefix}}Exception, got %T", err)
 	}
 }
 
 // A body that arrived but cannot be decompressed is not a network failure: the
-// server answered, so the error is an *ApiError carrying the real status code
+// server answered, so the error is an *ApiException carrying the real status code
 // with the decompression error preserved as the cause.
 // bhv: transport030
 func TestDefaultApiClientUnit_AGzipContentEncodingOverAPlaintextBodySurfacesAnAPIError(t *testing.T) {
@@ -1534,16 +1534,16 @@ func TestDefaultApiClientUnit_AGzipContentEncodingOverAPlaintextBodySurfacesAnAP
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", server.URL+"/test", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for a corrupt compressed body, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for a corrupt compressed body, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != 200 {
 		t.Errorf("expected the real StatusCode 200, got %d", apiErr.StatusCode())
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if errors.As(err, &netErr) {
-		t.Errorf("a corrupt compressed body must not be a *NetworkError, got %v", err)
+		t.Errorf("a corrupt compressed body must not be a *NetworkException, got %v", err)
 	}
 	if apiErr.Cause() == nil {
 		t.Error("expected the underlying decompression error to be preserved on .Cause")
@@ -1552,7 +1552,7 @@ func TestDefaultApiClientUnit_AGzipContentEncodingOverAPlaintextBodySurfacesAnAP
 
 // An unrecognised Content-Encoding the client cannot decode hits the
 // decompressor's default branch ("unsupported Content-Encoding %q") and must
-// surface an *ApiError carrying the real status code, never a *NetworkError and
+// surface an *ApiException carrying the real status code, never a *NetworkException and
 // never the body handed back still encoded.
 // bhv: errors042
 func TestDefaultApiClientUnit_SurfacesApiErrorForAnUnsupportedContentEncoding(t *testing.T) {
@@ -1566,16 +1566,16 @@ func TestDefaultApiClientUnit_SurfacesApiErrorForAnUnsupportedContentEncoding(t 
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", server.URL+"/test", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for an unsupported Content-Encoding, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for an unsupported Content-Encoding, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != 200 {
 		t.Errorf("expected the real StatusCode 200, got %d", apiErr.StatusCode())
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if errors.As(err, &netErr) {
-		t.Errorf("an unsupported Content-Encoding must not be a *NetworkError, got %v", err)
+		t.Errorf("an unsupported Content-Encoding must not be a *NetworkException, got %v", err)
 	}
 	if apiErr.Cause() == nil {
 		t.Error("expected the underlying decompression error to be preserved on .Cause")
@@ -1609,7 +1609,7 @@ func TestDefaultApiClientUnit_EmptyGzipBodyPassesThroughAsEmpty(t *testing.T) {
 }
 
 // A redirect to a non-HTTP scheme is refused: the redirect response arrived,
-// so the error is an *ApiError with its real status, never a *NetworkError.
+// so the error is an *ApiException with its real status, never a *NetworkException.
 // bhv: redirects020
 func TestDefaultApiClientUnit_ARedirectToANonHttpOrHttpsSchemeRaisesAnAPIException(t *testing.T) {
 	t.Parallel()
@@ -1625,16 +1625,16 @@ func TestDefaultApiClientUnit_ARedirectToANonHttpOrHttpsSchemeRaisesAnAPIExcepti
 	}
 	client := NewDefaultApiClient(transport)
 	_, err = client.SendRequest("GET", server.URL+"/start", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for a refused redirect, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for a refused redirect, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != http.StatusFound {
 		t.Errorf("expected StatusCode 302, got %d", apiErr.StatusCode())
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if errors.As(err, &netErr) {
-		t.Errorf("a refused redirect must not be a *NetworkError, got %v", err)
+		t.Errorf("a refused redirect must not be a *NetworkException, got %v", err)
 	}
 	if !strings.Contains(err.Error(), "refusing to follow redirect to non-HTTP(S) URL: ftp://example.com/file") {
 		t.Errorf("expected the canonical refusal message, got %q", err.Error())
@@ -1655,9 +1655,9 @@ func TestDefaultApiClientUnit_ATransportFailureMessageNeverShowsTheQueryStringOf
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", closedURL+"/items?api_key=SECRET-KEY", map[string]string{}, nil)
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if strings.Contains(err.Error(), "SECRET-KEY") {
 		t.Errorf("the API key leaked into the message: %q", err.Error())
@@ -1696,8 +1696,8 @@ func TestDefaultApiClientUnit_ReturnsTheLast3xxWithoutALocationWhenTheRedirectBu
 	}
 }
 
-// An exhausted redirect budget is an *ApiError carrying the status of the
-// redirect that was refused, never a *NetworkError.
+// An exhausted redirect budget is an *ApiException carrying the status of the
+// redirect that was refused, never a *NetworkException.
 // bhv: redirects018
 func TestDefaultApiClientUnit_RaisesApiErrorWhenTheRedirectBudgetIsExhausted(t *testing.T) {
 	t.Parallel()
@@ -1714,16 +1714,16 @@ func TestDefaultApiClientUnit_RaisesApiErrorWhenTheRedirectBudgetIsExhausted(t *
 	}
 	client := NewDefaultApiClient(transport)
 	_, err = client.SendRequest("GET", server.URL+"/start", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for an exhausted redirect budget, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for an exhausted redirect budget, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != http.StatusFound {
 		t.Errorf("expected StatusCode 302, got %d", apiErr.StatusCode())
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if errors.As(err, &netErr) {
-		t.Errorf("an exhausted redirect budget must not be a *NetworkError, got %v", err)
+		t.Errorf("an exhausted redirect budget must not be a *NetworkException, got %v", err)
 	}
 }
 
@@ -1775,9 +1775,9 @@ func TestDefaultApiClientUnit_ThrowsApiExceptionWhenMaxRedirectsIsExceeded(t *te
 	if err == nil || !strings.Contains(err.Error(), "too many redirects (exceeded 2)") {
 		t.Fatalf("expected the canonical too-many-redirects message, got %v", err)
 	}
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError when maxRedirects is exceeded, got %T", err)
+		t.Fatalf("expected *ApiException when maxRedirects is exceeded, got %T", err)
 	}
 }
 
@@ -1909,9 +1909,9 @@ func TestDefaultApiClientUnit_NonExistentCaCertPathThrowsArgumentErrorAtConstruc
 	if !errors.Is(err, ErrInvalidCACertificate) {
 		t.Fatalf("expected ErrInvalidCACertificate, got %v", err)
 	}
-	var root pkgerrors.{{errorPrefix}}Error
+	var root pkgerrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("a missing CA file must not be a {{errorPrefix}}Error, got %v", err)
+		t.Errorf("a missing CA file must not be a {{errorPrefix}}Exception, got %v", err)
 	}
 	if transport != nil {
 		t.Error("expected nil TransportOptions")
@@ -1919,7 +1919,7 @@ func TestDefaultApiClientUnit_NonExistentCaCertPathThrowsArgumentErrorAtConstruc
 }
 
 // network-error: a request that gets no HTTP response (connection refused)
-// surfaces as *NetworkError with status 0, keeping the transport error as the
+// surfaces as *NetworkException with status 0, keeping the transport error as the
 // cause so errors.As still reaches the *url.Error.
 // bhv: transport032
 func TestDefaultApiClientUnit_ConnectionRefusedRaisesNetworkError(t *testing.T) {
@@ -1930,24 +1930,24 @@ func TestDefaultApiClientUnit_ConnectionRefusedRaisesNetworkError(t *testing.T) 
 
 	client := NewDefaultApiClient(nil)
 	_, err := client.SendRequest("GET", addr+"/test", map[string]string{}, nil)
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if netErr.StatusCode() != 0 {
 		t.Errorf("expected StatusCode 0, got %d", netErr.StatusCode())
 	}
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if errors.As(err, &timeoutErr) {
-		t.Error("a refused connection must not be a *NetworkTimeoutError")
+		t.Error("a refused connection must not be a *NetworkTimeoutException")
 	}
 	var urlErr *url.Error
 	if !errors.As(err, &urlErr) {
 		t.Errorf("expected the *url.Error to be reachable through Unwrap, got %v", err)
 	}
-	var root pkgerrors.{{errorPrefix}}Error
+	var root pkgerrors.{{errorPrefix}}Exception
 	if !errors.As(err, &root) {
-		t.Error("expected *NetworkError to satisfy {{errorPrefix}}Error")
+		t.Error("expected *NetworkException to satisfy {{errorPrefix}}Exception")
 	}
 }
 
@@ -2070,9 +2070,9 @@ func TestDefaultApiClientUnit_TheStreamHeadersBudgetFiresWhenTheInjectedClockPas
 	<-clk.armed
 	clk.Advance(3 * time.Second)
 
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if err := <-result; !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected the headers budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected the headers budget to end the call with a *NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
@@ -2101,9 +2101,9 @@ func TestDefaultApiClientUnit_TheBufferedCallBudgetFiresWhenTheInjectedClockPass
 	bounded := <-doer.bounded
 	clk.Advance(3 * time.Second)
 
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if err := <-result; !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected the budget to end the call with a *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected the budget to end the call with a *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if !bounded {
 		t.Error("expected the request context to carry a real deadline")
@@ -2205,14 +2205,14 @@ func TestDefaultApiClientUnit_TheStreamIdleTimeoutFiresWhenTheInjectedClockPasse
 	}
 	clk.Advance(time.Second)
 
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if err := <-result; !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected the idle timeout to fail the read with a *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected the idle timeout to fail the read with a *NetworkTimeoutException, got %T: %v", err, err)
 	}
 }
 
 // network-timeout-error: a request that exceeds the configured timeout
-// surfaces as *NetworkTimeoutError with status 0, keeping the cause.
+// surfaces as *NetworkTimeoutException with status 0, keeping the cause.
 // bhv: transport058
 func TestDefaultApiClientUnit_TimeoutRaisesNetworkTimeoutError(t *testing.T) {
 	t.Parallel()
@@ -2230,9 +2230,9 @@ func TestDefaultApiClientUnit_TimeoutRaisesNetworkTimeoutError(t *testing.T) {
 	}
 	client := NewDefaultApiClient(transport)
 	_, err = client.SendRequest("GET", server.URL+"/slow", map[string]string{}, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if timeoutErr.StatusCode() != 0 {
 		t.Errorf("expected StatusCode 0, got %d", timeoutErr.StatusCode())
@@ -2240,9 +2240,9 @@ func TestDefaultApiClientUnit_TimeoutRaisesNetworkTimeoutError(t *testing.T) {
 	if timeoutErr.Cause() == nil {
 		t.Error("expected the transport error to be preserved on .Cause")
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Errorf("expected *NetworkTimeoutError to be a *NetworkError, got %T", err)
+		t.Errorf("expected *NetworkTimeoutException to be a *NetworkException, got %T", err)
 	}
 }
 
@@ -2250,7 +2250,7 @@ func TestDefaultApiClientUnit_TimeoutRaisesNetworkTimeoutError(t *testing.T) {
 // body read as well as the connect and header phases. A response whose headers
 // arrive inside the budget and whose body then stalls past it fails in
 // io.ReadAll, a different call site from the one above, and it must classify
-// as the same *NetworkTimeoutError rather than a bare *NetworkError.
+// as the same *NetworkTimeoutException rather than a bare *NetworkException.
 // bhv: transport029
 func TestDefaultApiClientUnit_AResponseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException(t *testing.T) {
 	t.Parallel()
@@ -2274,16 +2274,16 @@ func TestDefaultApiClientUnit_AResponseBodyThatStallsAfterTheHeadersThrowsNetwor
 	}
 	client := NewDefaultApiClient(transport)
 	_, err = client.SendRequest("GET", server.URL+"/trickle", map[string]string{}, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if timeoutErr.StatusCode() != 0 {
 		t.Errorf("expected StatusCode 0, got %d", timeoutErr.StatusCode())
 	}
-	var netErr2 *pkgerrors.NetworkError
+	var netErr2 *pkgerrors.NetworkException
 	if !errors.As(err, &netErr2) {
-		t.Errorf("expected *NetworkTimeoutError to be a *NetworkError, got %T", err)
+		t.Errorf("expected *NetworkTimeoutException to be a *NetworkException, got %T", err)
 	}
 }
 
@@ -2315,9 +2315,9 @@ func TestDefaultApiClientUnit_APerCallTimeoutBoundsTheWholeCallIncludingTheBodyA
 	started := time.Now()
 	_, err = client.SendRequestWithOptions("GET", server.url("/trickle"), map[string]string{}, nil, &RequestOptions{Timeout: &budget})
 	elapsed := time.Since(started)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if elapsed >= 3*time.Second {
 		t.Errorf("expected the call to end within the per-call budget, took %s", elapsed)
@@ -2325,7 +2325,7 @@ func TestDefaultApiClientUnit_APerCallTimeoutBoundsTheWholeCallIncludingTheBodyA
 }
 
 // A buffered body larger than MaxResponseBytes fails with a
-// *ResponseTooLargeError carrying the real status and the limit, and the same
+// *ResponseTooLargeException carrying the real status and the limit, and the same
 // body is read in full when no limit is set.
 // bhv: transport095
 func TestDefaultApiClientUnit_WithAResponseSizeLimitALargerBufferedBodyFailsWithTheTooLargeError(t *testing.T) {
@@ -2343,9 +2343,9 @@ func TestDefaultApiClientUnit_WithAResponseSizeLimitALargerBufferedBodyFailsWith
 		t.Fatal(err)
 	}
 	_, err = NewDefaultApiClient(bounded).SendRequest("GET", server.url("/items"), map[string]string{}, nil)
-	var tooLarge *pkgerrors.ResponseTooLargeError
+	var tooLarge *pkgerrors.ResponseTooLargeException
 	if !errors.As(err, &tooLarge) {
-		t.Fatalf("expected *ResponseTooLargeError, got %T: %v", err, err)
+		t.Fatalf("expected *ResponseTooLargeException, got %T: %v", err, err)
 	}
 	if tooLarge.StatusCode() != 200 || tooLarge.Limit() != 1024 {
 		t.Errorf("expected status 200 and limit 1024, got %d and %d", tooLarge.StatusCode(), tooLarge.Limit())
@@ -2368,7 +2368,7 @@ func TestDefaultApiClientUnit_WithAResponseSizeLimitALargerBufferedBodyFailsWith
 }
 
 // A gzip body that is small on the wire but inflates past MaxResponseBytes
-// fails with a *ResponseTooLargeError: the decompressed bytes count too.
+// fails with a *ResponseTooLargeException: the decompressed bytes count too.
 // bhv: transport096
 func TestDefaultApiClientUnit_WithAResponseSizeLimitASmallCompressedBodyThatInflatesPastItFailsTheSameWay(t *testing.T) {
 	t.Parallel()
@@ -2391,9 +2391,9 @@ func TestDefaultApiClientUnit_WithAResponseSizeLimitASmallCompressedBodyThatInfl
 		t.Fatal(err)
 	}
 	_, err = NewDefaultApiClient(transport).SendRequest("GET", server.url("/items"), map[string]string{}, nil)
-	var tooLarge *pkgerrors.ResponseTooLargeError
+	var tooLarge *pkgerrors.ResponseTooLargeException
 	if !errors.As(err, &tooLarge) {
-		t.Fatalf("expected *ResponseTooLargeError, got %T: %v", err, err)
+		t.Fatalf("expected *ResponseTooLargeException, got %T: %v", err, err)
 	}
 	if tooLarge.StatusCode() != 200 || tooLarge.Limit() != 1024 {
 		t.Errorf("expected status 200 and limit 1024, got %d and %d", tooLarge.StatusCode(), tooLarge.Limit())
@@ -3007,7 +3007,7 @@ func TestDefaultApiClientUnit_DecompressesAZlibWrappedDeflateResponse(t *testing
 }
 
 // A headerless DEFLATE stream is not what the server promised when it said
-// "deflate", so it is a corrupt body: an *ApiError with the real status.
+// "deflate", so it is a corrupt body: an *ApiException with the real status.
 // bhv: transport049
 func TestDefaultApiClientUnit_RawHeaderlessDeflateSurfacesApiExceptionWithTheRealStatus(t *testing.T) {
 	t.Parallel()
@@ -3032,9 +3032,9 @@ func TestDefaultApiClientUnit_RawHeaderlessDeflateSurfacesApiExceptionWithTheRea
 
 	client := NewDefaultApiClient(nil)
 	_, err = client.SendRequest("GET", server.URL+"/test", map[string]string{}, nil)
-	var apiErr *pkgerrors.ApiError
+	var apiErr *pkgerrors.ApiException
 	if !errors.As(err, &apiErr) {
-		t.Fatalf("expected *ApiError for a raw DEFLATE body, got %T: %v", err, err)
+		t.Fatalf("expected *ApiException for a raw DEFLATE body, got %T: %v", err, err)
 	}
 	if apiErr.StatusCode() != 200 {
 		t.Errorf("expected the real StatusCode 200, got %d", apiErr.StatusCode())
@@ -3100,7 +3100,7 @@ func unrelatedCaDER(t *testing.T) []byte {
 }
 
 // Verification is on by default: a server whose certificate no trusted
-// authority signed is refused as a *NetworkError with status 0, not answered.
+// authority signed is refused as a *NetworkException with status 0, not answered.
 // bhv: transport023
 func TestDefaultApiClientUnit_TheDefaultTransportRejectsACertificateFromAnUntrustedCA(t *testing.T) {
 	t.Parallel()
@@ -3118,9 +3118,9 @@ func TestDefaultApiClientUnit_TheDefaultTransportRejectsACertificateFromAnUntrus
 	if resp != nil {
 		t.Fatalf("expected no response from an untrusted server, got status %d", resp.StatusCode)
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if netErr.StatusCode() != 0 {
 		t.Errorf("expected StatusCode 0, got %d", netErr.StatusCode())
@@ -3156,9 +3156,9 @@ func TestDefaultApiClientUnit_WithCertificateVerificationOnAnAddressTheCertifica
 	if resp != nil {
 		t.Fatalf("expected no response for an address the certificate does not name, got status %d", resp.StatusCode)
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError for an address the certificate does not name, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException for an address the certificate does not name, got %T: %v", err, err)
 	}
 }
 
@@ -3208,9 +3208,9 @@ func TestDefaultApiClientUnit_AServerCertificateSignedByAnotherCAThanTheConfigur
 		t.Fatalf("expected the server's own certificate as CA to verify, got %v", err)
 	}
 	err := send(writeCertPEM(t, unrelatedCaDER(t)))
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError for an unrelated CA, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException for an unrelated CA, got %T: %v", err, err)
 	}
 }
 
@@ -3283,8 +3283,8 @@ func TestDefaultApiClientUnit_ACABundleFileTrustsEveryCertificateItContains(t *t
 // ── Body read after the headers ──
 
 // A connection that dies after the headers, mid-body, is a transport failure:
-// *NetworkError with status 0 and the read error kept as the cause, and not a
-// timeout, an *ApiError(200) or a body handed back truncated.
+// *NetworkException with status 0 and the read error kept as the cause, and not a
+// timeout, an *ApiException(200) or a body handed back truncated.
 // bhv: errors038
 func TestDefaultApiClientUnit_ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0(t *testing.T) {
 	t.Parallel()
@@ -3302,14 +3302,14 @@ func TestDefaultApiClientUnit_ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWit
 	if resp != nil {
 		t.Fatalf("expected no response for a truncated body, got status %d", resp.StatusCode)
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if netErr.StatusCode() != 0 {
 		t.Errorf("expected StatusCode 0, got %d", netErr.StatusCode())
 	}
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if errors.As(err, &timeoutErr) {
 		t.Errorf("a truncated body is not a timeout, got %v", err)
 	}
@@ -3319,7 +3319,7 @@ func TestDefaultApiClientUnit_ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWit
 }
 
 // A body that fails to read after the headers arrived is wrapped in a
-// *NetworkError whose message names the read and keeps the read error as cause.
+// *NetworkException whose message names the read and keeps the read error as cause.
 // bhv: errors043
 func TestDefaultApiClientUnit_WrapsABodyReadFailureInNetworkException(t *testing.T) {
 	t.Parallel()
@@ -3337,9 +3337,9 @@ func TestDefaultApiClientUnit_WrapsABodyReadFailureInNetworkException(t *testing
 	if resp != nil {
 		t.Fatalf("expected no response for a failed body read, got status %d", resp.StatusCode)
 	}
-	var netErr *pkgerrors.NetworkError
+	var netErr *pkgerrors.NetworkException
 	if !errors.As(err, &netErr) {
-		t.Fatalf("expected *NetworkError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkException, got %T: %v", err, err)
 	}
 	if !strings.HasPrefix(netErr.Error(), "failed to read response body: ") {
 		t.Errorf("expected the read to be named in the message, got %q", netErr.Error())
@@ -3561,7 +3561,7 @@ func TestDefaultApiClientUnit_AfterADroppedConnectionAPOSTOrPATCHIsSentOnceWhile
 	t.Parallel()
 	for method, want := range map[string]int{"POST": 1, "PATCH": 1, "QUERY": 2} {
 		client := &retryScriptClient{maxRetries: 1, replies: []retryScriptReply{
-			{err: pkgerrors.NewNetworkError("connection reset", errors.New("reset"))},
+			{err: pkgerrors.NewNetworkException("connection reset", errors.New("reset"))},
 		}}
 		params := retryScriptParams()
 		params.method = method
@@ -3708,21 +3708,21 @@ func TestDefaultApiClientUnit_AStreamBodyIsNeverRetried(t *testing.T) {
 func TestDefaultApiClientUnit_TheLastNetworkErrorIsReportedOnceTheRetriesAreSpent(t *testing.T) {
 	t.Parallel()
 	client := &retryScriptClient{maxRetries: 1, replies: []retryScriptReply{
-		{err: pkgerrors.NewNetworkError("connection refused", errors.New("refused"))},
+		{err: pkgerrors.NewNetworkException("connection refused", errors.New("refused"))},
 	}}
 
 	err := retryScriptCall(client, nil, retryScriptParams())
 
-	var networkErr *pkgerrors.NetworkError
+	var networkErr *pkgerrors.NetworkException
 	if !errors.As(err, &networkErr) {
-		t.Fatalf("expected the *NetworkError after the retries, got %T: %v", err, err)
+		t.Fatalf("expected the *NetworkException after the retries, got %T: %v", err, err)
 	}
 	if got := len(client.attempts); got != 2 {
 		t.Errorf("expected the attempt and one retry, got %d attempts", got)
 	}
 }
 
-// A 401 with no authenticator to renew surfaces as an *UnauthorizedError.
+// A 401 with no authenticator to renew surfaces as an *UnauthorizedException.
 // bhv: errors071
 func TestDefaultApiClientUnit_A401ResponseSurfacesAsAnUnauthorizedError(t *testing.T) {
 	t.Parallel()
@@ -3730,9 +3730,9 @@ func TestDefaultApiClientUnit_A401ResponseSurfacesAsAnUnauthorizedError(t *testi
 
 	err := retryScriptCall(client, nil, retryScriptParams())
 
-	var unauthorized *pkgerrors.UnauthorizedError
+	var unauthorized *pkgerrors.UnauthorizedException
 	if !errors.As(err, &unauthorized) {
-		t.Fatalf("expected *UnauthorizedError, got %T: %v", err, err)
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
 	}
 }
 
@@ -3747,8 +3747,8 @@ func TestDefaultApiClientUnit_ANetworkErrorBeforeAResponseIsRetried(t *testing.T
 		err  error
 		want bool
 	}{
-		{"network error", pkgerrors.NewNetworkError("request failed", cause), true},
-		{"timeout error", pkgerrors.NewNetworkTimeoutError("request timed out", cause), false},
+		{"network error", pkgerrors.NewNetworkException("request failed", cause), true},
+		{"timeout error", pkgerrors.NewNetworkTimeoutException("request timed out", cause), false},
 		{"cancellation", fmt.Errorf("the call was cancelled: %w", context.Canceled), false},
 		{"closed client", ErrClientClosed, false},
 		{"invalid request", fmt.Errorf("%w: bad", ErrInvalidRequest), false},
@@ -3779,9 +3779,9 @@ func TestDefaultApiClientUnit_ATimeoutIsNotRetried(t *testing.T) {
 	}
 	client := NewDefaultApiClient(transport)
 	_, err = client.SendRequest("GET", server.URL+"/slow", map[string]string{}, nil)
-	var timeoutErr *pkgerrors.NetworkTimeoutError
+	var timeoutErr *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timeoutErr) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if got := len(hits); got != 1 {
 		t.Errorf("expected the timed-out request to be sent once, got %d attempts", got)
@@ -5210,9 +5210,9 @@ func TestDefaultApiClientUnit_TheCallTimeoutBoundsOnlyTheWaitForTheResponseHeade
 
 	silent := serveRaw(t, func(s *rawServer, conn net.Conn, hit int, head string) { s.awaitRelease() })
 	_, err = client.SendStreaming("GET", silent.url("/items/blob"), map[string]string{}, nil, &RequestOptions{Timeout: &timeout})
-	var timedOut *pkgerrors.NetworkTimeoutError
+	var timedOut *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timedOut) {
-		t.Errorf("expected *NetworkTimeoutError while the headers are awaited, got %T: %v", err, err)
+		t.Errorf("expected *NetworkTimeoutException while the headers are awaited, got %T: %v", err, err)
 	}
 
 	clientCtx, cancelClient := context.WithCancel(context.Background())
@@ -5225,7 +5225,7 @@ func TestDefaultApiClientUnit_TheCallTimeoutBoundsOnlyTheWaitForTheResponseHeade
 	t.Cleanup(func() { _ = withContext.Close() })
 	_, err = withContext.SendStreaming("GET", silent.url("/items/blob"), map[string]string{}, nil, &RequestOptions{Timeout: &timeout})
 	if !errors.As(err, &timedOut) || errors.Is(err, context.Canceled) {
-		t.Errorf("expected *NetworkTimeoutError while the headers are awaited with a client context, got %T: %v", err, err)
+		t.Errorf("expected *NetworkTimeoutException while the headers are awaited with a client context, got %T: %v", err, err)
 	}
 }
 
@@ -5252,9 +5252,9 @@ func TestDefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheSer
 	started := time.Now()
 	_, err = response.Body.Read(make([]byte, 1))
 
-	var timedOut *pkgerrors.NetworkTimeoutError
+	var timedOut *pkgerrors.NetworkTimeoutException
 	if !errors.As(err, &timedOut) {
-		t.Fatalf("expected *NetworkTimeoutError, got %T: %v", err, err)
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
 	if timedOut.StatusCode() != 0 {
 		t.Errorf("expected status 0, got %d", timedOut.StatusCode())
@@ -5293,9 +5293,9 @@ func TestDefaultApiClientUnit_ABodyShorterThanItsContentLengthRaisesANetworkErro
 
 	got, err := io.ReadAll(response.Body)
 
-	var network *pkgerrors.NetworkError
+	var network *pkgerrors.NetworkException
 	if !errors.As(err, &network) {
-		t.Fatalf("expected *NetworkError for a short body, got %T: %v (read %q)", err, err, got)
+		t.Fatalf("expected *NetworkException for a short body, got %T: %v (read %q)", err, err, got)
 	}
 }
 
@@ -5388,7 +5388,7 @@ func TestDefaultApiClientUnit_CancellingTheCallAbortsTheStreamAndIsNeverRaisedAs
 	case <-time.After(10 * time.Second):
 		t.Fatal("cancelling the context did not end the wait for the headers")
 	}
-	var timedOut *pkgerrors.NetworkTimeoutError
+	var timedOut *pkgerrors.NetworkTimeoutException
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
 		t.Errorf("expected a cancellation and not a timeout before the headers, got %T: %v", err, err)
 	}
@@ -5452,7 +5452,7 @@ func TestDefaultApiClientUnit_CancellingTheClientCancellationTokenMidStreamAbort
 	case <-time.After(5 * time.Second):
 		t.Fatal("cancelling the client context did not end the read of the body")
 	}
-	var timedOut *pkgerrors.NetworkTimeoutError
+	var timedOut *pkgerrors.NetworkTimeoutException
 	if !errors.Is(err, context.Canceled) || errors.As(err, &timedOut) {
 		t.Errorf("expected a cancellation and not a timeout in the body, got %T: %v", err, err)
 	}
@@ -5603,17 +5603,17 @@ func TestDefaultApiClientUnit_AResetOrTruncationAfterTheHeadersRaisesAStreamErro
 
 		_, err := stream.ReadAll()
 
-		var failure *pkgerrors.StreamError
+		var failure *pkgerrors.StreamException
 		if !errors.As(err, &failure) {
-			t.Fatalf("%s: expected *StreamError, got %T: %v", name, err, err)
+			t.Fatalf("%s: expected *StreamException, got %T: %v", name, err, err)
 		}
-		var network *pkgerrors.NetworkError
+		var network *pkgerrors.NetworkException
 		if !errors.As(err, &network) {
-			t.Errorf("%s: expected a *StreamError to be a *NetworkError", name)
+			t.Errorf("%s: expected a *StreamException to be a *NetworkException", name)
 		}
-		var api *pkgerrors.ApiError
+		var api *pkgerrors.ApiException
 		if !errors.As(err, &api) || api.StatusCode() != 0 {
-			t.Errorf("%s: expected an *ApiError with status 0, got %v", name, err)
+			t.Errorf("%s: expected an *ApiException with status 0, got %v", name, err)
 		}
 	}
 }
@@ -5712,10 +5712,10 @@ func TestDefaultApiClientUnit_ACorruptCompressedStreamRaisesAnAPIErrorWithTheRea
 		failure = err
 	}
 
-	var network *pkgerrors.NetworkError
-	var api *pkgerrors.ApiError
+	var network *pkgerrors.NetworkException
+	var api *pkgerrors.ApiException
 	if errors.As(failure, &network) || !errors.As(failure, &api) {
-		t.Fatalf("expected an *ApiError that is not a network error, got %T: %v", failure, failure)
+		t.Fatalf("expected an *ApiException that is not a network error, got %T: %v", failure, failure)
 	}
 	if api.StatusCode() != 200 || errors.Unwrap(api) == nil {
 		t.Errorf("expected the real status and the decoder error as the cause, got %d and %v", api.StatusCode(), errors.Unwrap(api))
@@ -6119,7 +6119,7 @@ func TestDefaultApiClientUnit_A307Or308WithASingleUseUploadIsRefusedAndTheBodyIs
 		once := &closeCounter{Reader: bytes.NewReader(data)}
 		_, err = client.SendRequest("PUT", origin.url("/items/blob"), nil, BodyFromReader(once).WithLength(int64(len(data))))
 
-		var apiErr *pkgerrors.ApiError
+		var apiErr *pkgerrors.ApiException
 		if !errors.As(err, &apiErr) || apiErr.StatusCode() != status || !strings.Contains(err.Error(), "Refusing to replay a streamed request body") {
 			t.Fatalf("%d: expected the refusal with the redirect status, got %v", status, err)
 		}

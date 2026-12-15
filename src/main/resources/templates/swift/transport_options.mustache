@@ -124,7 +124,7 @@ public final class TransportOptions: Sendable {
     /// Applies only to a call that returns a stream (a binary operation): the
     /// ``timeout`` stops at the response headers, and this value bounds the gap
     /// between two reads of the body. A stalled body throws
-    /// ``NetworkTimeoutError``. A buffered call is unaffected. Defaults to
+    /// ``NetworkTimeoutException``. A buffered call is unaffected. Defaults to
     /// 60000 ms (60 seconds); `nil` means the gap is not bounded.
     public let idleTimeout: Int?
 
@@ -134,7 +134,7 @@ public final class TransportOptions: Sendable {
     /// Both the bytes received and the bytes once decompressed (gzip or
     /// deflate) are counted, on every redirect hop that is read: the client
     /// stops reading as soon as either count passes the limit, drops the
-    /// connection and throws ``ResponseTooLargeError``. A streamed response is
+    /// connection and throws ``ResponseTooLargeException``. A streamed response is
     /// not bounded by it, because the caller reads that body itself.
     public let maxResponseBytes: Int?
 
@@ -159,7 +159,7 @@ public final class TransportOptions: Sendable {
     /// an open streamed body included, and refuses the calls that start
     /// afterwards before anything is sent. It is merged with the cancellation of
     /// the `Task` that awaits a call: either one cancels it, with
-    /// `CancellationError`, never ``NetworkTimeoutError``.
+    /// `CancellationError`, never ``NetworkTimeoutException``.
     public let cancellationToken: CancellationToken?
 
     /// The clock the SDK reads the time from and waits on (see ``SDKClock``). Defaults to ``SystemClock``.
@@ -371,7 +371,7 @@ public final class TransportOptionsBuilder {
 
     /// Set the most bytes the client reads of a buffered response body, raw or
     /// decompressed (`nil`, the default, for no limit). A body that passes it
-    /// throws ``ResponseTooLargeError``. A value that is not positive is
+    /// throws ``ResponseTooLargeException``. A value that is not positive is
     /// rejected by ``build()``.
     @discardableResult
     public func maxResponseBytes(_ val: Int?) -> TransportOptionsBuilder {
@@ -430,38 +430,38 @@ public final class TransportOptionsBuilder {
 
     /// Build and return an immutable ``TransportOptions`` instance.
     ///
-    /// - Throws: ``ConfigurationError/invalidProxy(_:)`` if the proxy URL is
+    /// - Throws: ``ConfigurationException/invalidProxy(_:)`` if the proxy URL is
     ///   not valid or does not use the http or https scheme,
-    ///   ``ConfigurationError/invalidTimeout(_:)`` if the timeout is zero or
-    ///   negative, ``ConfigurationError/invalidMaxResponseBytes(_:)`` if
+    ///   ``ConfigurationException/invalidTimeout(_:)`` if the timeout is zero or
+    ///   negative, ``ConfigurationException/invalidMaxResponseBytes(_:)`` if
     ///   `maxResponseBytes` is zero or negative,
-    ///   ``ConfigurationError/invalidContentDecoderName(_:)`` if a content
+    ///   ``ConfigurationException/invalidContentDecoderName(_:)`` if a content
     ///   decoder name is not an HTTP token or is `identity`,
-    ///   ``ConfigurationError/invalidArgument(_:)`` if `maxRetries`
+    ///   ``ConfigurationException/invalidArgument(_:)`` if `maxRetries`
     ///   is negative, and
-    ///   ``ConfigurationError/invalidArgument(_:)`` if a supplied session is
+    ///   ``ConfigurationException/invalidArgument(_:)`` if a supplied session is
     ///   combined with a proxy, a CA certificate, disabled TLS verification
     ///   or a redirect policy.
     public func build() throws -> TransportOptions {
         if let timeout = timeout, timeout <= 0 {
-            throw ConfigurationError.invalidTimeout(timeout)
+            throw ConfigurationException.invalidTimeout(timeout)
         }
         if let maxResponseBytes = maxResponseBytes, maxResponseBytes <= 0 {
-            throw ConfigurationError.invalidMaxResponseBytes(maxResponseBytes)
+            throw ConfigurationException.invalidMaxResponseBytes(maxResponseBytes)
         }
         let tchar = Set("!#$%&'*+-.^_`|~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
         for (name, _) in contentDecoders
         where name.isEmpty || !name.allSatisfy(tchar.contains) || name.lowercased() == "identity" {
-            throw ConfigurationError.invalidContentDecoderName(name)
+            throw ConfigurationException.invalidContentDecoderName(name)
         }
         if maxRetries < 0 {
-            throw ConfigurationError.invalidArgument("maxRetries must not be negative: \(maxRetries)")
+            throw ConfigurationException.invalidArgument("maxRetries must not be negative: \(maxRetries)")
         }
         if let idleTimeout = idleTimeout, idleTimeout < 0 {
-            throw ConfigurationError.invalidArgument("idleTimeout must not be negative: \(idleTimeout)")
+            throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idleTimeout)")
         }
         if let maxRedirects = maxRedirects, maxRedirects < 0 {
-            throw ConfigurationError.invalidArgument("maxRedirects must not be negative: \(maxRedirects)")
+            throw ConfigurationException.invalidArgument("maxRedirects must not be negative: \(maxRedirects)")
         }
         var parsedProxy: URL? = nil
         if let val = proxy {
@@ -469,14 +469,14 @@ public final class TransportOptionsBuilder {
                not the platform's parser accepts it (Foundation on Linux
                percent-encodes spaces and parses it as a relative reference). */
             guard let parsed = URL(string: val), parsed.scheme?.isEmpty == false else {
-                throw ConfigurationError.invalidProxyURL(val)
+                throw ConfigurationException.invalidProxyURL(val)
             }
             let scheme = parsed.scheme?.lowercased() ?? ""
             guard scheme == "http" || scheme == "https" else {
-                throw ConfigurationError.invalidProxyURL(val, reason: "must use http or https scheme")
+                throw ConfigurationException.invalidProxyURL(val, reason: "must use http or https scheme")
             }
             guard let host = parsed.host, !host.isEmpty else {
-                throw ConfigurationError.invalidProxyURL(val, reason: "missing host")
+                throw ConfigurationException.invalidProxyURL(val, reason: "missing host")
             }
             parsedProxy = parsed
         }
@@ -488,7 +488,7 @@ public final class TransportOptionsBuilder {
             if !followRedirects { conflicts.append("followRedirects(false)") }
             if maxRedirects != nil { conflicts.append("maxRedirects") }
             if !conflicts.isEmpty {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "a supplied URLSession conflicts with the SDK's own settings: "
                         + conflicts.joined(separator: ", ")
                         + "; configure them on the session instead")
@@ -533,7 +533,7 @@ extension TransportOptions: CustomStringConvertible, CustomDebugStringConvertibl
             }
             shownProxy = parts?.string ?? proxy.absoluteString
         }
-        let headers = ApiError.compactJson(ApiError.maskingSecrets(defaultHeaders))
+        let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))
         return "TransportOptions(proxy: \(shownProxy), defaultHeaders: \(headers), maxRetries: \(maxRetries), idleTimeout: \(idleTimeout.map(String.init) ?? "nil"), maxResponseBytes: \(maxResponseBytes.map(String.init) ?? "nil"), contentDecoders: \(contentDecoderNames))"
     }
 

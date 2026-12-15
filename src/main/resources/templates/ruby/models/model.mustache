@@ -204,13 +204,13 @@ module {{moduleName}}
           # Go / Rust / Python which throw on union no-match (5 of 12
           # SDKs already strict; we promote the other 7 here).
           if discriminator_value.nil?
-            raise ::{{moduleName}}::Errors::SerializationError,
+            raise ::{{moduleName}}::Errors::SerializationException,
                   "Missing discriminator '#{openapi_discriminator_name}' for {{classname}}"
           end
 
           klass_name = openapi_discriminator_mapping[discriminator_value.to_s]
           unless klass_name
-            raise ::{{moduleName}}::Errors::SerializationError,
+            raise ::{{moduleName}}::Errors::SerializationException,
                   "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
           end
 
@@ -231,7 +231,7 @@ module {{moduleName}}
 
           # Raise on union no-match (see comment above for cross-lang
           # rationale). Avoids silent nil that masks data-shape bugs.
-          raise ::{{moduleName}}::Errors::SerializationError, 'JSON did not match any schema in the {{classname}} oneOf union'
+          raise ::{{moduleName}}::Errors::SerializationException, 'JSON did not match any schema in the {{classname}} oneOf union'
         {{/discriminatedByMapping}}
         end
       end
@@ -413,7 +413,7 @@ module {{moduleName}}
           # oneOf branch for the cross-lang rationale (5 of 12 SDKs
           # already throw; we promote the rest to the same strict
           # behaviour).
-          raise ::{{moduleName}}::Errors::SerializationError, 'JSON did not match any schema in the {{classname}} anyOf union'
+          raise ::{{moduleName}}::Errors::SerializationException, 'JSON did not match any schema in the {{classname}} anyOf union'
         end
       end
     end
@@ -423,7 +423,7 @@ module {{moduleName}}
 {{#positional}}
     # Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, read and written in index order.
     # A value is immutable and is built positionally or by name. Decoding a shorter or longer array raises
-    # Errors::SerializationError.
+    # Errors::SerializationException.
     {{classname}} = Data.define({{#fields}}:{{{name}}}{{^-last}}, {{/-last}}{{/fields}})
 
     # Element types and formats of {{classname}}, in index order (read by ObjectSerializer#deserialize_tuple).
@@ -658,11 +658,11 @@ module {{moduleName}}
       #
       # @param data [Object] the parsed payload
       # @return [{{classname}}] the subtype instance
-      # @raise [Errors::SerializationError] if the payload is not an object, the
+      # @raise [Errors::SerializationException] if the payload is not an object, the
       #   discriminator is missing, or its value is not in the mapping
       def self.build_subtype(data)
         unless data.is_a?(Hash)
-          raise ::{{moduleName}}::Errors::SerializationError,
+          raise ::{{moduleName}}::Errors::SerializationException,
                 "Expected a JSON object for {{classname}}, got #{data.class}: #{data.inspect}"
         end
 
@@ -674,13 +674,13 @@ module {{moduleName}}
 {{/discriminatorDefault}}
 {{^discriminatorDefault}}
         if discriminator_value.nil?
-          raise ::{{moduleName}}::Errors::SerializationError,
+          raise ::{{moduleName}}::Errors::SerializationException,
                 "Missing discriminator '#{OPENAPI_DISCRIMINATOR_NAME}' for {{classname}}"
         end
 
         klass_name = OPENAPI_DISCRIMINATOR_MAPPING[discriminator_value.to_s]
         unless klass_name
-          raise ::{{moduleName}}::Errors::SerializationError,
+          raise ::{{moduleName}}::Errors::SerializationException,
                 "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
         end
 

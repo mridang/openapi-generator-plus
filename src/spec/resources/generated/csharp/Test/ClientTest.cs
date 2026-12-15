@@ -918,6 +918,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("SearchStoreWithHttpInfoAsync", StoreListed);
         Assert.Contains("SubmitAllowanceAsync", StoreListed);
         Assert.Contains("SubmitAllowanceWithHttpInfoAsync", StoreListed);
+        Assert.Contains("SubmitTicketAsync", StoreListed);
+        Assert.Contains("SubmitTicketWithHttpInfoAsync", StoreListed);
+        Assert.Contains("SubmitTicket_0Async", StoreListed);
+        Assert.Contains("SubmitTicket_0WithHttpInfoAsync", StoreListed);
         Assert.Contains("TraceMemoAsync", StoreListed);
         Assert.Contains("TraceMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("WatchNoticesStreamAsync", StoreListed);

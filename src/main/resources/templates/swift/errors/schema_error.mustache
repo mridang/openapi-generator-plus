@@ -39,15 +39,15 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
     /// Builds the error for a response of an operation that declares the
     /// ``{{{schemaName}}}`` schema. A body that does not match the schema never
     /// hides the real error: the status error is returned with the raw body and
-    /// the decoding failure as its ``ApiError/underlyingError``.
+    /// the decoding failure as its ``ApiException/underlyingError``.
     public static func fromErrorResponse(
         statusCode: Int,
         headers: ResponseHeaders?,
         body: String,
         requestMethod: String?,
         requestPath: String?
-    ) -> ApiError {
-        let status = ApiError.fromResponse(
+    ) -> ApiException {
+        let status = ApiException.fromResponse(
             statusCode: statusCode, headers: headers, body: body,
             requestMethod: requestMethod, requestPath: requestPath)
         if body.isEmpty {
@@ -55,7 +55,7 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
         }
         do {
             guard let decoded = try ObjectSerializer.deserialize(body, as: {{{schemaName}}}.self) else {
-                throw SerializationError(message: "Error body is empty")
+                throw SerializationException(message: "Error body is empty")
             }
             return {{{className}}}(
 {{#parentIsFamily}}
@@ -69,7 +69,7 @@ public class {{{className}}}: {{{parentClassName}}}, @unchecked Sendable {
                 requestPath: status.requestPath
             )
         } catch {
-            return ApiError.statusFallback(status, cause: error)
+            return ApiException.statusFallback(status, cause: error)
         }
     }
 }

@@ -241,443 +241,445 @@ extension PetApiProtocol {
 
   /// The `addPet` operation with every optional parameter left out.
   public func addPet(pet: Pet) async throws -> Pet {
-    try await addPet(pet: pet, options: nil)
+    try await self.addPet(pet: pet, options: nil)
   }
 
   /// The `addPetWithHTTPInfo` operation with every optional parameter left out.
   public func addPetWithHTTPInfo(pet: Pet) async throws -> ApiResult<Pet> {
-    try await addPetWithHTTPInfo(pet: pet, options: nil)
+    try await self.addPetWithHTTPInfo(pet: pet, options: nil)
   }
 
   /// The `addPetLabel` operation with every optional parameter left out.
   public func addPetLabel(petId: Int64, petLabel: PetLabel) async throws {
-    try await addPetLabel(petId: petId, petLabel: petLabel, options: nil)
+    try await self.addPetLabel(petId: petId, petLabel: petLabel, options: nil)
   }
 
   /// The `addPetLabelWithHTTPInfo` operation with every optional parameter left out.
   public func addPetLabelWithHTTPInfo(petId: Int64, petLabel: PetLabel) async throws -> ApiResult<
     Void
   > {
-    try await addPetLabelWithHTTPInfo(petId: petId, petLabel: petLabel, options: nil)
+    try await self.addPetLabelWithHTTPInfo(petId: petId, petLabel: petLabel, options: nil)
   }
 
   /// The `addPetLabelForm` operation with every optional parameter left out.
   public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
-    try await addPetLabelForm(petId: petId, options: options)
+    try await self.addPetLabelForm(petId: petId, options: options)
   }
 
   /// The `addPetLabelFormWithHTTPInfo` operation with every optional parameter left out.
   public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
     async throws -> ApiResult<Void>
   {
-    try await addPetLabelFormWithHTTPInfo(petId: petId, options: options)
+    try await self.addPetLabelFormWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `addPetPhotos` operation with every optional parameter left out.
   public func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo] {
-    try await addPetPhotos(petId: petId, options: options)
+    try await self.addPetPhotos(petId: petId, options: options)
   }
 
   /// The `addPetPhotosWithHTTPInfo` operation with every optional parameter left out.
   public func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
   {
-    try await addPetPhotosWithHTTPInfo(petId: petId, options: options)
+    try await self.addPetPhotosWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `addPetTreatment` operation with every optional parameter left out.
   public func addPetTreatment(petId: Int64, petTreatment: PetTreatment) async throws -> PetTreatment
   {
-    try await addPetTreatment(petId: petId, petTreatment: petTreatment, options: nil)
+    try await self.addPetTreatment(petId: petId, petTreatment: petTreatment, options: nil)
   }
 
   /// The `addPetTreatmentWithHTTPInfo` operation with every optional parameter left out.
   public func addPetTreatmentWithHTTPInfo(petId: Int64, petTreatment: PetTreatment) async throws
     -> ApiResult<PetTreatment>
   {
-    try await addPetTreatmentWithHTTPInfo(petId: petId, petTreatment: petTreatment, options: nil)
+    try await self.addPetTreatmentWithHTTPInfo(
+      petId: petId, petTreatment: petTreatment, options: nil)
   }
 
   /// The `appendPetNote` operation with every optional parameter left out.
   public func appendPetNote(petId: Int64) async throws {
-    try await appendPetNote(petId: petId, options: nil)
+    try await self.appendPetNote(petId: petId, options: nil)
   }
 
   /// The `appendPetNoteWithHTTPInfo` operation with every optional parameter left out.
   public func appendPetNoteWithHTTPInfo(petId: Int64) async throws -> ApiResult<Void> {
-    try await appendPetNoteWithHTTPInfo(petId: petId, options: nil)
+    try await self.appendPetNoteWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `attachPetFiles` operation with every optional parameter left out.
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
-    try await attachPetFiles(petId: petId, options: options)
+    try await self.attachPetFiles(petId: petId, options: options)
   }
 
   /// The `attachPetFilesWithHTTPInfo` operation with every optional parameter left out.
   public func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
   {
-    try await attachPetFilesWithHTTPInfo(petId: petId, options: options)
+    try await self.attachPetFilesWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `createAdoption` operation with every optional parameter left out.
   public func createAdoption(adoption: Adoption) async throws -> Adoption {
-    try await createAdoption(adoption: adoption, options: nil)
+    try await self.createAdoption(adoption: adoption, options: nil)
   }
 
   /// The `createAdoptionWithHTTPInfo` operation with every optional parameter left out.
   public func createAdoptionWithHTTPInfo(adoption: Adoption) async throws -> ApiResult<Adoption> {
-    try await createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
+    try await self.createAdoptionWithHTTPInfo(adoption: adoption, options: nil)
   }
 
   /// The `deletePet` operation with every optional parameter left out.
   public func deletePet(petId: Int64) async throws {
-    try await deletePet(petId: petId, options: nil)
+    try await self.deletePet(petId: petId, options: nil)
   }
 
   /// The `deletePetWithHTTPInfo` operation with every optional parameter left out.
   public func deletePetWithHTTPInfo(petId: Int64) async throws -> ApiResult<Void> {
-    try await deletePetWithHTTPInfo(petId: petId, options: nil)
+    try await self.deletePetWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `downloadPetDocument` operation with every optional parameter left out.
   public func downloadPetDocument(petId: Int64, documentId: Int64) async throws -> ByteStream {
-    try await downloadPetDocument(petId: petId, documentId: documentId, options: nil)
+    try await self.downloadPetDocument(petId: petId, documentId: documentId, options: nil)
   }
 
   /// The `downloadPetDocumentWithHTTPInfo` operation with every optional parameter left out.
   public func downloadPetDocumentWithHTTPInfo(petId: Int64, documentId: Int64) async throws
     -> ApiResult<ByteStream>
   {
-    try await downloadPetDocumentWithHTTPInfo(petId: petId, documentId: documentId, options: nil)
+    try await self.downloadPetDocumentWithHTTPInfo(
+      petId: petId, documentId: documentId, options: nil)
   }
 
   /// The `findPetsBornOn` operation with every optional parameter left out.
   public func findPetsBornOn(bornOn: DateComponents) async throws -> [Pet] {
-    try await findPetsBornOn(bornOn: bornOn, options: nil)
+    try await self.findPetsBornOn(bornOn: bornOn, options: nil)
   }
 
   /// The `findPetsBornOnWithHTTPInfo` operation with every optional parameter left out.
   public func findPetsBornOnWithHTTPInfo(bornOn: DateComponents) async throws -> ApiResult<[Pet]> {
-    try await findPetsBornOnWithHTTPInfo(bornOn: bornOn, options: nil)
+    try await self.findPetsBornOnWithHTTPInfo(bornOn: bornOn, options: nil)
   }
 
   /// The `findPetsByStatus` operation with every optional parameter left out.
   @available(*, deprecated, message: "This operation is deprecated.")
   public func findPetsByStatus() async throws -> [Pet] {
-    try await findPetsByStatus(options: nil)
+    try await self.findPetsByStatus(options: nil)
   }
 
   /// The `findPetsByStatusWithHTTPInfo` operation with every optional parameter left out.
   @available(*, deprecated, message: "This operation is deprecated.")
   public func findPetsByStatusWithHTTPInfo() async throws -> ApiResult<[Pet]> {
-    try await findPetsByStatusWithHTTPInfo(options: nil)
+    try await self.findPetsByStatusWithHTTPInfo(options: nil)
   }
 
   /// The `getExternalPetInfo` operation with every optional parameter left out.
   public func getExternalPetInfo(petId: Int64) async throws -> Pet {
-    try await getExternalPetInfo(petId: petId, server: nil, options: nil)
+    try await self.getExternalPetInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getExternalPetInfoWithHTTPInfo` operation with every optional parameter left out.
   public func getExternalPetInfoWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
-    try await getExternalPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
+    try await self.getExternalPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getMultiServerPetInfo` operation with every optional parameter left out.
   public func getMultiServerPetInfo(petId: Int64) async throws -> Pet {
-    try await getMultiServerPetInfo(petId: petId, server: nil, options: nil)
+    try await self.getMultiServerPetInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getMultiServerPetInfoWithHTTPInfo` operation with every optional parameter left out.
   public func getMultiServerPetInfoWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
-    try await getMultiServerPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
+    try await self.getMultiServerPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getPetAvatar` operation with every optional parameter left out.
   public func getPetAvatar(petId: Int64) async throws -> ByteStream {
-    try await getPetAvatar(petId: petId, options: nil)
+    try await self.getPetAvatar(petId: petId, options: nil)
   }
 
   /// The `getPetAvatarWithHTTPInfo` operation with every optional parameter left out.
   public func getPetAvatarWithHTTPInfo(petId: Int64) async throws -> ApiResult<ByteStream> {
-    try await getPetAvatarWithHTTPInfo(petId: petId, options: nil)
+    try await self.getPetAvatarWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `getPetAvatarThumbnail` operation with every optional parameter left out.
   public func getPetAvatarThumbnail(petId: Int64) async throws -> Data {
-    try await getPetAvatarThumbnail(petId: petId, options: nil)
+    try await self.getPetAvatarThumbnail(petId: petId, options: nil)
   }
 
   /// The `getPetAvatarThumbnailWithHTTPInfo` operation with every optional parameter left out.
   public func getPetAvatarThumbnailWithHTTPInfo(petId: Int64) async throws -> ApiResult<Data> {
-    try await getPetAvatarThumbnailWithHTTPInfo(petId: petId, options: nil)
+    try await self.getPetAvatarThumbnailWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `getPetById` operation with every optional parameter left out.
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetById(petId: Int64) async throws -> Pet {
-    try await getPetById(petId: petId, server: nil, options: nil)
+    try await self.getPetById(petId: petId, server: nil, options: nil)
   }
 
   /// The `getPetByIdWithHTTPInfo` operation with every optional parameter left out.
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetByIdWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
-    try await getPetByIdWithHTTPInfo(petId: petId, server: nil, options: nil)
+    try await self.getPetByIdWithHTTPInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getPetByName` operation with every optional parameter left out.
   public func getPetByName(name: String, options: GetPetByNameOptions) async throws -> Pet {
-    try await getPetByName(name: name, options: options)
+    try await self.getPetByName(name: name, options: options)
   }
 
   /// The `getPetByNameWithHTTPInfo` operation with every optional parameter left out.
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
   {
-    try await getPetByNameWithHTTPInfo(name: name, options: options)
+    try await self.getPetByNameWithHTTPInfo(name: name, options: options)
   }
 
   /// The `getPetByNote` operation with every optional parameter left out.
   public func getPetByNote(options: GetPetByNoteOptions) async throws -> Pet {
-    try await getPetByNote(options: options)
+    try await self.getPetByNote(options: options)
   }
 
   /// The `getPetByNoteWithHTTPInfo` operation with every optional parameter left out.
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
-    try await getPetByNoteWithHTTPInfo(options: options)
+    try await self.getPetByNoteWithHTTPInfo(options: options)
   }
 
   /// The `getPetPassport` operation with every optional parameter left out.
   public func getPetPassport(petId: Int64) async throws -> PetPassport {
-    try await getPetPassport(petId: petId, options: nil)
+    try await self.getPetPassport(petId: petId, options: nil)
   }
 
   /// The `getPetPassportWithHTTPInfo` operation with every optional parameter left out.
   public func getPetPassportWithHTTPInfo(petId: Int64) async throws -> ApiResult<PetPassport> {
-    try await getPetPassportWithHTTPInfo(petId: petId, options: nil)
+    try await self.getPetPassportWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `getPetPhoto` operation with every optional parameter left out.
   public func getPetPhoto(petId: Int64, photoId: Int64) async throws -> ByteStream {
-    try await getPetPhoto(petId: petId, photoId: photoId, options: nil)
+    try await self.getPetPhoto(petId: petId, photoId: photoId, options: nil)
   }
 
   /// The `getPetPhotoWithHTTPInfo` operation with every optional parameter left out.
   public func getPetPhotoWithHTTPInfo(petId: Int64, photoId: Int64) async throws -> ApiResult<
     ByteStream
   > {
-    try await getPetPhotoWithHTTPInfo(petId: petId, photoId: photoId, options: nil)
+    try await self.getPetPhotoWithHTTPInfo(petId: petId, photoId: photoId, options: nil)
   }
 
   /// The `getPetSummary` operation with every optional parameter left out.
   public func getPetSummary(petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions)
     async throws -> String
   {
-    try await getPetSummary(petId: petId, asOf: asOf, options: options)
+    try await self.getPetSummary(petId: petId, asOf: asOf, options: options)
   }
 
   /// The `getPetSummaryWithHTTPInfo` operation with every optional parameter left out.
   public func getPetSummaryWithHTTPInfo(
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
-    try await getPetSummaryWithHTTPInfo(petId: petId, asOf: asOf, options: options)
+    try await self.getPetSummaryWithHTTPInfo(petId: petId, asOf: asOf, options: options)
   }
 
   /// The `getPetTag` operation with every optional parameter left out.
   public func getPetTag(petId: Int64, tagName: String) async throws -> Pet {
-    try await getPetTag(petId: petId, tagName: tagName, options: nil)
+    try await self.getPetTag(petId: petId, tagName: tagName, options: nil)
   }
 
   /// The `getPetTagWithHTTPInfo` operation with every optional parameter left out.
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String) async throws -> ApiResult<Pet> {
-    try await getPetTagWithHTTPInfo(petId: petId, tagName: tagName, options: nil)
+    try await self.getPetTagWithHTTPInfo(petId: petId, tagName: tagName, options: nil)
   }
 
   /// The `getStagingPetInfo` operation with every optional parameter left out.
   public func getStagingPetInfo(petId: Int64) async throws -> Pet {
-    try await getStagingPetInfo(petId: petId, server: nil, options: nil)
+    try await self.getStagingPetInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `getStagingPetInfoWithHTTPInfo` operation with every optional parameter left out.
   public func getStagingPetInfoWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
-    try await getStagingPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
+    try await self.getStagingPetInfoWithHTTPInfo(petId: petId, server: nil, options: nil)
   }
 
   /// The `listPetArchive` operation with every optional parameter left out.
   public func listPetArchive() async throws -> PetArchivePage {
-    try await listPetArchive(options: nil)
+    try await self.listPetArchive(options: nil)
   }
 
   /// The `listPetArchiveWithHTTPInfo` operation with every optional parameter left out.
   public func listPetArchiveWithHTTPInfo() async throws -> ApiResult<PetArchivePage> {
-    try await listPetArchiveWithHTTPInfo(options: nil)
+    try await self.listPetArchiveWithHTTPInfo(options: nil)
   }
 
   /// The `listPetCatalog` operation with every optional parameter left out.
   public func listPetCatalog() async throws -> PetCatalogPage {
-    try await listPetCatalog(options: nil)
+    try await self.listPetCatalog(options: nil)
   }
 
   /// The `listPetCatalogWithHTTPInfo` operation with every optional parameter left out.
   public func listPetCatalogWithHTTPInfo() async throws -> ApiResult<PetCatalogPage> {
-    try await listPetCatalogWithHTTPInfo(options: nil)
+    try await self.listPetCatalogWithHTTPInfo(options: nil)
   }
 
   /// The `listPetCatalogPages` operation with every optional parameter left out.
   public func listPetCatalogPages() -> Paginator<Pet, String> {
-    listPetCatalogPages(options: nil)
+    self.listPetCatalogPages(options: nil)
   }
 
   /// The `listPetEvents` operation with every optional parameter left out.
   public func listPetEvents() async throws -> PetEventPage {
-    try await listPetEvents(options: nil)
+    try await self.listPetEvents(options: nil)
   }
 
   /// The `listPetEventsWithHTTPInfo` operation with every optional parameter left out.
   public func listPetEventsWithHTTPInfo() async throws -> ApiResult<PetEventPage> {
-    try await listPetEventsWithHTTPInfo(options: nil)
+    try await self.listPetEventsWithHTTPInfo(options: nil)
   }
 
   /// The `listPetEventsPages` operation with every optional parameter left out.
   public func listPetEventsPages() -> Paginator<String, String> {
-    listPetEventsPages(options: nil)
+    self.listPetEventsPages(options: nil)
   }
 
   /// The `listPetFeed` operation with every optional parameter left out.
   public func listPetFeed() async throws -> [Pet] {
-    try await listPetFeed(options: nil)
+    try await self.listPetFeed(options: nil)
   }
 
   /// The `listPetFeedWithHTTPInfo` operation with every optional parameter left out.
   public func listPetFeedWithHTTPInfo() async throws -> ApiResult<[Pet]> {
-    try await listPetFeedWithHTTPInfo(options: nil)
+    try await self.listPetFeedWithHTTPInfo(options: nil)
   }
 
   /// The `listPetFeedPages` operation with every optional parameter left out.
   public func listPetFeedPages() -> Paginator<Pet, Void> {
-    listPetFeedPages(options: nil)
+    self.listPetFeedPages(options: nil)
   }
 
   /// The `listPetMatches` operation with every optional parameter left out.
   public func listPetMatches() async throws -> PetMatchPage {
-    try await listPetMatches(options: nil)
+    try await self.listPetMatches(options: nil)
   }
 
   /// The `listPetMatchesWithHTTPInfo` operation with every optional parameter left out.
   public func listPetMatchesWithHTTPInfo() async throws -> ApiResult<PetMatchPage> {
-    try await listPetMatchesWithHTTPInfo(options: nil)
+    try await self.listPetMatchesWithHTTPInfo(options: nil)
   }
 
   /// The `listPetNextUrl` operation with every optional parameter left out.
   public func listPetNextUrl() async throws -> PetNextUrlPage {
-    try await listPetNextUrl(options: nil)
+    try await self.listPetNextUrl(options: nil)
   }
 
   /// The `listPetNextUrlWithHTTPInfo` operation with every optional parameter left out.
   public func listPetNextUrlWithHTTPInfo() async throws -> ApiResult<PetNextUrlPage> {
-    try await listPetNextUrlWithHTTPInfo(options: nil)
+    try await self.listPetNextUrlWithHTTPInfo(options: nil)
   }
 
   /// The `listPetNextUrlPages` operation with every optional parameter left out.
   public func listPetNextUrlPages() -> Paginator<Pet, Void> {
-    listPetNextUrlPages(options: nil)
+    self.listPetNextUrlPages(options: nil)
   }
 
   /// The `listPetNotes` operation with every optional parameter left out.
   public func listPetNotes() async throws -> PetNotePage {
-    try await listPetNotes(options: nil)
+    try await self.listPetNotes(options: nil)
   }
 
   /// The `listPetNotesWithHTTPInfo` operation with every optional parameter left out.
   public func listPetNotesWithHTTPInfo() async throws -> ApiResult<PetNotePage> {
-    try await listPetNotesWithHTTPInfo(options: nil)
+    try await self.listPetNotesWithHTTPInfo(options: nil)
   }
 
   /// The `listPetNotesPages` operation with every optional parameter left out.
   public func listPetNotesPages() -> Paginator<String, String> {
-    listPetNotesPages(options: nil)
+    self.listPetNotesPages(options: nil)
   }
 
   /// The `listPetOffsets` operation with every optional parameter left out.
   public func listPetOffsets() async throws -> PetOffsetPage {
-    try await listPetOffsets(options: nil)
+    try await self.listPetOffsets(options: nil)
   }
 
   /// The `listPetOffsetsWithHTTPInfo` operation with every optional parameter left out.
   public func listPetOffsetsWithHTTPInfo() async throws -> ApiResult<PetOffsetPage> {
-    try await listPetOffsetsWithHTTPInfo(options: nil)
+    try await self.listPetOffsetsWithHTTPInfo(options: nil)
   }
 
   /// The `listPetOffsetsPages` operation with every optional parameter left out.
   public func listPetOffsetsPages() -> Paginator<Pet, Int> {
-    listPetOffsetsPages(options: nil)
+    self.listPetOffsetsPages(options: nil)
   }
 
   /// The `listPetPageNumbers` operation with every optional parameter left out.
   public func listPetPageNumbers() async throws -> PetPageNumberPage {
-    try await listPetPageNumbers(options: nil)
+    try await self.listPetPageNumbers(options: nil)
   }
 
   /// The `listPetPageNumbersWithHTTPInfo` operation with every optional parameter left out.
   public func listPetPageNumbersWithHTTPInfo() async throws -> ApiResult<PetPageNumberPage> {
-    try await listPetPageNumbersWithHTTPInfo(options: nil)
+    try await self.listPetPageNumbersWithHTTPInfo(options: nil)
   }
 
   /// The `listPetPageNumbersPages` operation with every optional parameter left out.
   public func listPetPageNumbersPages() -> Paginator<Pet, Int> {
-    listPetPageNumbersPages(options: nil)
+    self.listPetPageNumbersPages(options: nil)
   }
 
   /// The `listPetsAfter` operation with every optional parameter left out.
   public func listPetsAfter() async throws -> PetAfterPage {
-    try await listPetsAfter(options: nil)
+    try await self.listPetsAfter(options: nil)
   }
 
   /// The `listPetsAfterWithHTTPInfo` operation with every optional parameter left out.
   public func listPetsAfterWithHTTPInfo() async throws -> ApiResult<PetAfterPage> {
-    try await listPetsAfterWithHTTPInfo(options: nil)
+    try await self.listPetsAfterWithHTTPInfo(options: nil)
   }
 
   /// The `listPetsAfterPages` operation with every optional parameter left out.
   public func listPetsAfterPages() -> Paginator<Pet, String> {
-    listPetsAfterPages(options: nil)
+    self.listPetsAfterPages(options: nil)
   }
 
   /// The `postNote` operation with every optional parameter left out.
   public func postNote(postNoteRequest: PostNoteRequest) async throws {
-    try await postNote(postNoteRequest: postNoteRequest, options: nil)
+    try await self.postNote(postNoteRequest: postNoteRequest, options: nil)
   }
 
   /// The `postNoteWithHTTPInfo` operation with every optional parameter left out.
   public func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<Void>
   {
-    try await postNoteWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
+    try await self.postNoteWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
   }
 
   /// The `postNoteXml` operation with every optional parameter left out.
   public func postNoteXml(postNoteRequest: PostNoteRequest) async throws {
-    try await postNoteXml(postNoteRequest: postNoteRequest, options: nil)
+    try await self.postNoteXml(postNoteRequest: postNoteRequest, options: nil)
   }
 
   /// The `postNoteXmlWithHTTPInfo` operation with every optional parameter left out.
   public func postNoteXmlWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<
     Void
   > {
-    try await postNoteXmlWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
+    try await self.postNoteXmlWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
   }
 
   /// The `readPetAsMachine` operation with every optional parameter left out.
   public func readPetAsMachine(petId: Int64) async throws -> Pet {
-    try await readPetAsMachine(petId: petId, options: nil)
+    try await self.readPetAsMachine(petId: petId, options: nil)
   }
 
   /// The `readPetAsMachineWithHTTPInfo` operation with every optional parameter left out.
   public func readPetAsMachineWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
-    try await readPetAsMachineWithHTTPInfo(petId: petId, options: nil)
+    try await self.readPetAsMachineWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `recordPetCatalogEntry` operation with every optional parameter left out.
@@ -686,7 +688,7 @@ extension PetApiProtocol {
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
   ) async throws {
-    try await recordPetCatalogEntry(
+    try await self.recordPetCatalogEntry(
       petId: petId,
       petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -699,7 +701,7 @@ extension PetApiProtocol {
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
       PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
   ) async throws -> ApiResult<Void> {
-    try await recordPetCatalogEntryWithHTTPInfo(
+    try await self.recordPetCatalogEntryWithHTTPInfo(
       petId: petId,
       petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
         petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
@@ -708,88 +710,89 @@ extension PetApiProtocol {
 
   /// The `registerPetWebhook` operation with every optional parameter left out.
   public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
-    try await registerPetWebhook(petId: petId, options: options)
+    try await self.registerPetWebhook(petId: petId, options: options)
   }
 
   /// The `registerPetWebhookWithHTTPInfo` operation with every optional parameter left out.
   public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
     async throws -> ApiResult<Void>
   {
-    try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
+    try await self.registerPetWebhookWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `schedulePetReminder` operation with every optional parameter left out.
   public func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions) async throws {
-    try await schedulePetReminder(petId: petId, options: options, petLabel: nil)
+    try await self.schedulePetReminder(petId: petId, options: options, petLabel: nil)
   }
 
   /// The `schedulePetReminderWithHTTPInfo` operation with every optional parameter left out.
   public func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions)
     async throws -> ApiResult<Void>
   {
-    try await schedulePetReminderWithHTTPInfo(petId: petId, options: options, petLabel: nil)
+    try await self.schedulePetReminderWithHTTPInfo(petId: petId, options: options, petLabel: nil)
   }
 
   /// The `searchPetsByOwner` operation with every optional parameter left out.
   public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
-    try await searchPetsByOwner(options: options)
+    try await self.searchPetsByOwner(options: options)
   }
 
   /// The `searchPetsByOwnerWithHTTPInfo` operation with every optional parameter left out.
   public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
     -> ApiResult<PetNotePage>
   {
-    try await searchPetsByOwnerWithHTTPInfo(options: options)
+    try await self.searchPetsByOwnerWithHTTPInfo(options: options)
   }
 
   /// The `searchPetsByOwnerPages` operation with every optional parameter left out.
   public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
   {
-    searchPetsByOwnerPages(options: options)
+    self.searchPetsByOwnerPages(options: options)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.
   public func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest) async throws {
-    try await setPetAvatar(petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: nil)
+    try await self.setPetAvatar(
+      petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: nil)
   }
 
   /// The `setPetAvatarWithHTTPInfo` operation with every optional parameter left out.
   public func setPetAvatarWithHTTPInfo(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest)
     async throws -> ApiResult<Void>
   {
-    try await setPetAvatarWithHTTPInfo(
+    try await self.setPetAvatarWithHTTPInfo(
       petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: nil)
   }
 
   /// The `setPetAvatarJpeg` operation with every optional parameter left out.
   public func setPetAvatarJpeg(petId: Int64, body: BodySource) async throws {
-    try await setPetAvatarJpeg(petId: petId, body: body, options: nil)
+    try await self.setPetAvatarJpeg(petId: petId, body: body, options: nil)
   }
 
   /// The `setPetAvatarJpegWithHTTPInfo` operation with every optional parameter left out.
   public func setPetAvatarJpegWithHTTPInfo(petId: Int64, body: BodySource) async throws
     -> ApiResult<Void>
   {
-    try await setPetAvatarJpegWithHTTPInfo(petId: petId, body: body, options: nil)
+    try await self.setPetAvatarJpegWithHTTPInfo(petId: petId, body: body, options: nil)
   }
 
   /// The `setPetAvatarPng` operation with every optional parameter left out.
   public func setPetAvatarPng(petId: Int64, body: BodySource) async throws {
-    try await setPetAvatarPng(petId: petId, body: body, options: nil)
+    try await self.setPetAvatarPng(petId: petId, body: body, options: nil)
   }
 
   /// The `setPetAvatarPngWithHTTPInfo` operation with every optional parameter left out.
   public func setPetAvatarPngWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<
     Void
   > {
-    try await setPetAvatarPngWithHTTPInfo(petId: petId, body: body, options: nil)
+    try await self.setPetAvatarPngWithHTTPInfo(petId: petId, body: body, options: nil)
   }
 
   /// The `setPetAvatarThumbnail` operation with every optional parameter left out.
   public func setPetAvatarThumbnail(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest
   ) async throws {
-    try await setPetAvatarThumbnail(
+    try await self.setPetAvatarThumbnail(
       petId: petId, setPetAvatarThumbnailRequest: setPetAvatarThumbnailRequest, options: nil)
   }
 
@@ -797,7 +800,7 @@ extension PetApiProtocol {
   public func setPetAvatarThumbnailWithHTTPInfo(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest
   ) async throws -> ApiResult<Void> {
-    try await setPetAvatarThumbnailWithHTTPInfo(
+    try await self.setPetAvatarThumbnailWithHTTPInfo(
       petId: petId, setPetAvatarThumbnailRequest: setPetAvatarThumbnailRequest, options: nil)
   }
 
@@ -805,76 +808,76 @@ extension PetApiProtocol {
   public func setPetPreferences(petId: Int64, options: SetPetPreferencesOptions) async throws
     -> ApiResponse
   {
-    try await setPetPreferences(petId: petId, options: options)
+    try await self.setPetPreferences(petId: petId, options: options)
   }
 
   /// The `setPetPreferencesWithHTTPInfo` operation with every optional parameter left out.
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
   {
-    try await setPetPreferencesWithHTTPInfo(petId: petId, options: options)
+    try await self.setPetPreferencesWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `updatePet` operation with every optional parameter left out.
   public func updatePet(petId: Int64, pet: Pet) async throws -> Pet {
-    try await updatePet(petId: petId, pet: pet, options: nil)
+    try await self.updatePet(petId: petId, pet: pet, options: nil)
   }
 
   /// The `updatePetWithHTTPInfo` operation with every optional parameter left out.
   public func updatePetWithHTTPInfo(petId: Int64, pet: Pet) async throws -> ApiResult<Pet> {
-    try await updatePetWithHTTPInfo(petId: petId, pet: pet, options: nil)
+    try await self.updatePetWithHTTPInfo(petId: petId, pet: pet, options: nil)
   }
 
   /// The `uploadPetCertificate` operation with every optional parameter left out.
   public func uploadPetCertificate(petId: Int64, options: UploadPetCertificateOptions) async throws
     -> ApiResponse
   {
-    try await uploadPetCertificate(petId: petId, options: options)
+    try await self.uploadPetCertificate(petId: petId, options: options)
   }
 
   /// The `uploadPetCertificateWithHTTPInfo` operation with every optional parameter left out.
   public func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
   {
-    try await uploadPetCertificateWithHTTPInfo(petId: petId, options: options)
+    try await self.uploadPetCertificateWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `uploadPetDocument` operation with every optional parameter left out.
   public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResponse
   {
-    try await uploadPetDocument(petId: petId, options: options)
+    try await self.uploadPetDocument(petId: petId, options: options)
   }
 
   /// The `uploadPetDocumentWithHTTPInfo` operation with every optional parameter left out.
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> ApiResult<ApiResponse>
   {
-    try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options)
+    try await self.uploadPetDocumentWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `uploadPetDocumentOctet` operation with every optional parameter left out.
   public func uploadPetDocumentOctet(petId: Int64, body: BodySource) async throws -> ApiResponse {
-    try await uploadPetDocumentOctet(petId: petId, body: body, options: nil)
+    try await self.uploadPetDocumentOctet(petId: petId, body: body, options: nil)
   }
 
   /// The `uploadPetDocumentOctetWithHTTPInfo` operation with every optional parameter left out.
   public func uploadPetDocumentOctetWithHTTPInfo(petId: Int64, body: BodySource) async throws
     -> ApiResult<ApiResponse>
   {
-    try await uploadPetDocumentOctetWithHTTPInfo(petId: petId, body: body, options: nil)
+    try await self.uploadPetDocumentOctetWithHTTPInfo(petId: petId, body: body, options: nil)
   }
 
   /// The `uploadPetScan` operation with every optional parameter left out.
   public func uploadPetScan(petId: Int64, body: BodySource) async throws -> ByteStream {
-    try await uploadPetScan(petId: petId, body: body, options: nil, requestContentType: nil)
+    try await self.uploadPetScan(petId: petId, body: body, options: nil, requestContentType: nil)
   }
 
   /// The `uploadPetScanWithHTTPInfo` operation with every optional parameter left out.
   public func uploadPetScanWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<
     ByteStream
   > {
-    try await uploadPetScanWithHTTPInfo(
+    try await self.uploadPetScanWithHTTPInfo(
       petId: petId, body: body, options: nil, requestContentType: nil)
   }
 }

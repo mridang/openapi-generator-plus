@@ -13,12 +13,12 @@
 {{#required}}
 {{#vendorExtensions.guardsEmpty}}
         guard {{^vendorExtensions.param.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.param.queryRequiredNullable}}{{#vendorExtensions.param.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.param.queryRequiredNullable}} else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/vendorExtensions.guardsEmpty}}
 {{#isDate}}
         guard {{^vendorExtensions.param.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.param.queryRequiredNullable}}{{#vendorExtensions.param.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.param.queryRequiredNullable}} else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/isDate}}
 {{/required}}
@@ -27,12 +27,12 @@
 {{#required}}
 {{#vendorExtensions.guardsEmpty}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/vendorExtensions.guardsEmpty}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/isDate}}
 {{/required}}
@@ -41,12 +41,12 @@
 {{#required}}
 {{#vendorExtensions.guardsEmpty}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/vendorExtensions.guardsEmpty}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/isDate}}
 {{/required}}
@@ -55,12 +55,12 @@
 {{#required}}
 {{#vendorExtensions.guardsEmpty}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/vendorExtensions.guardsEmpty}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
-            throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
 {{/isDate}}
 {{/required}}
@@ -222,7 +222,7 @@
         /* Operation-level cookie params are interpolated straight into the
          * Cookie request header. A value made only of RFC 6265 cookie-octets
          * goes out as it is, never encoded by the SDK; any other value fails
-         * with ConfigurationError.invalidArgument before a request is sent, and
+         * with ConfigurationException.invalidArgument before a request is sent, and
          * the caller pre-encodes it. This also stops a value holding CR, LF or
          * another control character from smuggling extra header lines into the
          * request (header injection). A `content:` cookie is a typed value the
@@ -239,7 +239,7 @@
 {{^vendorExtensions.param.cookieStyle}}
         let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(options.{{paramName}})){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
         if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
-            throw ConfigurationError.invalidArgument(
+            throw ConfigurationException.invalidArgument(
                 "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             )
         }
@@ -257,7 +257,7 @@
 {{^vendorExtensions.param.cookieStyle}}
             let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
             if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 )
             }
@@ -277,7 +277,7 @@
 {{^vendorExtensions.param.cookieStyle}}
             let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
             if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 )
             }
@@ -348,7 +348,7 @@
             guard !requestContentType.contains("*"),
                   declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
 {{/vendorExtensions.op.hasMediaRangeConsumes}}
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
             }
             effectiveRequestContentType = requestContentType

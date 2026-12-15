@@ -14,7 +14,7 @@ module {{moduleName}}
     # human-readable description and a URL to a page describing the error.
     # +raw_body+ preserves the original response payload for diagnostics
     # when the body is not a well-formed OAuth2 error object.
-    class OAuth2ServerError < {{apiErrorParent}}
+    class OAuth2ServerException < {{apiErrorParent}}
       attr_reader :status_code, :code, :description, :uri, :raw_body
 
       def initialize(status_code, code, description, uri, raw_body)
