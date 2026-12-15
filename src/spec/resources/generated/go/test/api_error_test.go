@@ -1458,7 +1458,7 @@ func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndA
 func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
 	t.Parallel()
 	t.Run("UnexpectedFailureException", func(t *testing.T) {
-		got := apierrors.NewUnexpectedFailureExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewUnexpectedFailureExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.UnexpectedFailureException)
 		if !ok {
 			t.Fatalf("expected *UnexpectedFailureException, got %T", got)
@@ -1486,7 +1486,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("MemberNotFoundException", func(t *testing.T) {
-		got := apierrors.NewMemberNotFoundExceptionFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewMemberNotFoundExceptionFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.MemberNotFoundException)
 		if !ok {
 			t.Fatalf("expected *MemberNotFoundException, got %T", got)
@@ -1514,7 +1514,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("ProjectNotFoundException", func(t *testing.T) {
-		got := apierrors.NewProjectNotFoundExceptionFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewProjectNotFoundExceptionFromResponse("GET", "/x?q=1", 404, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.ProjectNotFoundException)
 		if !ok {
 			t.Fatalf("expected *ProjectNotFoundException, got %T", got)
@@ -1542,7 +1542,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("RejectedRequestException", func(t *testing.T) {
-		got := apierrors.NewRejectedRequestExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewRejectedRequestExceptionFromResponse("GET", "/x?q=1", 400, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.RejectedRequestException)
 		if !ok {
 			t.Fatalf("expected *RejectedRequestException, got %T", got)
@@ -1570,7 +1570,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("UpstreamFailureException", func(t *testing.T) {
-		got := apierrors.NewUpstreamFailureExceptionFromResponse("GET", "/x?q=1", 500, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewUpstreamFailureExceptionFromResponse("GET", "/x?q=1", 500, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.UpstreamFailureException)
 		if !ok {
 			t.Fatalf("expected *UpstreamFailureException, got %T", got)
@@ -1598,7 +1598,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("StateConflictException", func(t *testing.T) {
-		got := apierrors.NewStateConflictExceptionFromResponse("GET", "/x?q=1", 409, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewStateConflictExceptionFromResponse("GET", "/x?q=1", 409, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.StateConflictException)
 		if !ok {
 			t.Fatalf("expected *StateConflictException, got %T", got)
@@ -1626,7 +1626,7 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 		}
 	})
 	t.Run("AccessRefusalException", func(t *testing.T) {
-		got := apierrors.NewAccessRefusalExceptionFromResponse("GET", "/x?q=1", 403, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		got := apierrors.NewAccessRefusalExceptionFromResponse("GET", "/x?q=1", 403, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
 		typed, ok := got.(*apierrors.AccessRefusalException)
 		if !ok {
 			t.Fatalf("expected *AccessRefusalException, got %T", got)
