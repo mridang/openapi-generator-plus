@@ -501,6 +501,18 @@ class BetterKotlinCodegenTest {
         assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
     }
 
+    /* The Kotlin compiler runs inside the Gradle JVM, and 2 GB of heap runs out compiling the SDK generated from the OpenAI specification (measured: 2g fails, 3g passes). */
+    @Test
+    void theGradleHeapIsLargeEnoughToCompileASpecificationWithThousandsOfModels() throws IOException {
+        final String properties = Files.readString(
+                Path.of("src/main/resources/templates/kotlin/gradle_properties.mustache"));
+        final java.util.regex.Matcher heap = java.util.regex.Pattern.compile("(?m)^org\\.gradle\\.jvmargs=.*-Xmx(\\d+)g\\b").matcher(properties);
+        assertTrue(heap.find());
+        assertTrue(Integer.parseInt(heap.group(1)) >= 4);
+        assertTrue(properties.contains("\nkotlin.compiler.execution.strategy=in-process\n"));
+        assertTrue(properties.contains("\norg.gradle.daemon=false\n"));
+    }
+
     /* A wrapper that retained several variants is written whole by its own serializer; unwrapping it keeps one variant and drops the rest. */
     @Test
     void aWrapperThatRetainedSeveralVariantsIsNotUnwrappedBeforeItIsWritten() throws IOException {
