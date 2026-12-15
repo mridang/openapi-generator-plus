@@ -3,7 +3,7 @@ import Foundation
 
 /// Error raised when an API call fails, including the HTTP status code,
 /// response headers, and response body.
-public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable {
+public class ApiException: {{errorPrefix}}Exception, LocalizedError, @unchecked Sendable {
     /// The HTTP status code.
     public let statusCode: Int
 
@@ -22,7 +22,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
     /// The deserialized error body, if available (nil if the body is not JSON).
     public let errorBody: Any?
 
-    /// The underlying error that caused this ApiError, if any.
+    /// The underlying error that caused this ApiException, if any.
     ///
     /// Set when wrapping a transport failure (connection reset, read timeout,
     /// DNS failure) so callers can inspect the root error rather than only a
@@ -57,7 +57,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
         self.errorBody = errorBody
         self.underlyingError = underlyingError
         self.requestMethod = requestMethod
-        self.requestPath = requestPath.map { ApiError.pathWithoutQuery($0) }
+        self.requestPath = requestPath.map { ApiException.pathWithoutQuery($0) }
     }
 
     /// The path without its query string or fragment.
@@ -71,7 +71,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
     /// The path of a request URL (base path included) without its query
     /// string: `https://host/v1/items/7?key=x` is `/v1/items/7`.
     static func pathOfRequestURL(_ url: String) -> String {
-        var rest = Substring(ApiError.pathWithoutQuery(url))
+        var rest = Substring(ApiException.pathWithoutQuery(url))
         if let scheme = rest.range(of: "://") {
             rest = rest[scheme.upperBound...]
             if let slash = rest.firstIndex(of: "/") {
@@ -88,7 +88,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
     /// it, so a request is never named twice.
     func attachRequest(method: String, path: String) {
         guard requestMethod == nil, !method.isEmpty, !path.isEmpty else { return }
-        let shown = ApiError.pathWithoutQuery(path)
+        let shown = ApiException.pathWithoutQuery(path)
         requestMethod = method
         requestPath = shown
         message = message.isEmpty ? "Request failed for \(method) \(shown)" : message + " for \(method) \(shown)"
@@ -211,10 +211,10 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
     /// Map an HTTP response that was not a success to the error for its status.
     ///
     /// 400, 401, 402, 403, 404, 405, 408, 409, 410, 413, 415, 422, 423 and 429 map
-    /// to their named ``ClientError`` subclasses and any other 4xx to ``ClientError``;
-    /// 500, 501, 502, 503 and 504 map to their named ``ServerError`` subclasses and
-    /// any other 5xx to ``ServerError``; any other
-    /// status maps to ``ApiError`` itself. A JSON body is decoded and exposed
+    /// to their named ``ClientException`` subclasses and any other 4xx to ``ClientException``;
+    /// 500, 501, 502, 503 and 504 map to their named ``ServerException`` subclasses and
+    /// any other 5xx to ``ServerException``; any other
+    /// status maps to ``ApiException`` itself. A JSON body is decoded and exposed
     /// through ``errorBody``; a body that is not JSON leaves the error body nil.
     /// This is the one status-to-error mapping in the SDK: the API methods and
     /// the OpenID Connect discovery call both go through it, so a status always
@@ -242,7 +242,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
         requestMethod: String? = nil,
         requestPath: String? = nil,
         errorSchemas: [String: ErrorFactory]?
-    ) -> ApiError {
+    ) -> ApiException {
         if let schemas = errorSchemas {
             var factory = schemas[String(statusCode)]
             if factory == nil && statusCode >= 400 && statusCode < 500 {
@@ -271,7 +271,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
     ///   - status: The status error built for the response.
     ///   - cause: Why the body could not be decoded.
     /// - Returns: The same error, carrying the cause.
-    public static func statusFallback(_ status: ApiError, cause: Error) -> ApiError {
+    public static func statusFallback(_ status: ApiException, cause: Error) -> ApiException {
         if status.underlyingError == nil {
             status.underlyingError = cause
         }
@@ -288,11 +288,11 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
         body: String,
         requestMethod: String? = nil,
         requestPath: String? = nil
-    ) -> ApiError {
+    ) -> ApiException {
         var msg = "API returned status code \(statusCode)"
         var shownPath: String?
         if let method = requestMethod, !method.isEmpty, let path = requestPath, !path.isEmpty {
-            let shown = ApiError.pathWithoutQuery(path)
+            let shown = ApiException.pathWithoutQuery(path)
             shownPath = shown
             msg += " for \(method) \(shown)"
         }
@@ -315,91 +315,91 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
         if statusCode >= 400 && statusCode < 500 {
             switch statusCode {
             case 400:
-                return BadRequestError(
+                return BadRequestException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 401:
-                return UnauthorizedError(
+                return UnauthorizedException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 403:
-                return ForbiddenError(
+                return ForbiddenException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 404:
-                return NotFoundError(
+                return NotFoundException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 409:
-                return ConflictError(
+                return ConflictException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 422:
-                return UnprocessableEntityError(
+                return UnprocessableEntityException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 429:
-                return TooManyRequestsError(
+                return TooManyRequestsException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 402:
-                return PaymentRequiredError(
+                return PaymentRequiredException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 405:
-                return MethodNotAllowedError(
+                return MethodNotAllowedException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 408:
-                return RequestTimeoutError(
+                return RequestTimeoutException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 410:
-                return GoneError(
+                return GoneException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 413:
-                return PayloadTooLargeError(
+                return PayloadTooLargeException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 415:
-                return UnsupportedMediaTypeError(
+                return UnsupportedMediaTypeException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 423:
-                return LockedError(
+                return LockedException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             default:
-                return ClientError(
+                return ClientException(
                     statusCode: statusCode, message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
@@ -410,37 +410,37 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
         if statusCode >= 500 && statusCode < 600 {
             switch statusCode {
             case 500:
-                return InternalServerError(
+                return InternalServerErrorException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 501:
-                return NotImplementedError(
+                return NotImplementedException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 502:
-                return BadGatewayError(
+                return BadGatewayException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 503:
-                return ServiceUnavailableError(
+                return ServiceUnavailableException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             case 504:
-                return GatewayTimeoutError(
+                return GatewayTimeoutException(
                     message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
                 )
             default:
-                return ServerError(
+                return ServerException(
                     statusCode: statusCode, message: msg, responseBody: body,
                     responseHeaders: headers, errorBody: parsed,
                     requestMethod: method, requestPath: shownPath
@@ -448,7 +448,7 @@ public class ApiError: {{errorPrefix}}Error, LocalizedError, @unchecked Sendable
             }
         }
 
-        return ApiError(
+        return ApiException(
             statusCode: statusCode, message: msg, responseBody: body,
             responseHeaders: headers, errorBody: parsed,
             requestMethod: method, requestPath: shownPath

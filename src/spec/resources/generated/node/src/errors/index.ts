@@ -51,3 +51,4 @@ export { ProjectNotFoundError } from "./project-not-found-error.js";
 export { RejectedRequestError } from "./rejected-request-error.js";
 export { UpstreamFailureError } from "./upstream-failure-error.js";
 export { StateConflictError } from "./state-conflict-error.js";
+export { AccessRefusalError } from "./access-refusal-error.js";

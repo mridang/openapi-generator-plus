@@ -643,6 +643,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         additionalProperties.put("invokerPackage", invokerPackage);
         // Owner decision: ktlint's max-line-length rule is off in generated Kotlin projects only.
         additionalProperties.put("ktlintMaxLineLength", "disabled");
+        // Operation names are identical in every language, so a colliding name such as status_0 stays;
+        // ktlint's function-naming rule would reject it.
+        additionalProperties.put("ktlintFunctionNaming", "disabled");
         // Without an explicit package the models and APIs would sit in the root package, so
         // `package` is empty and imports name a bare class or a leading-dot path, which Kotlin
         // cannot compile. They default beneath the invoker package, as the client already does.

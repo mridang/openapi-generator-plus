@@ -9,7 +9,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
   above it accept this one, and `typed_error_body/1` returns the decoded body.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -52,7 +52,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
   def exception(msg) when is_binary(msg), do: exception(%{message: msg})
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc false
   # The errors this one specialises, nearest first, for the predicates of the status errors.
@@ -75,7 +75,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
   Build the error for a response, decoding the body as `{{moduleName}}.Models.{{schemaName}}`.
 
   A body that does not match the schema never hides the real error: the result is then the error
-  `ApiError.from_response/3` gives for the status, with the raw body and the decoding failure as its
+  `ApiException.from_response/3` gives for the status, with the raw body and the decoding failure as its
   `cause`.
 
   ## Parameters
@@ -87,7 +87,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
   @spec from_error_response(integer(), {{moduleName}}.ResponseHeaders.t() | nil, String.t() | nil) ::
           Exception.t()
   def from_error_response(status_code, headers, body) do
-    status = ApiError.from_response(status_code, headers, body)
+    status = ApiException.from_response(status_code, headers, body)
 
     if body in [nil, ""] do
       status
@@ -95,7 +95,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
       try do
         case {{moduleName}}.ObjectSerializer.deserialize(body, "{{schemaName}}") do
           nil ->
-            %{status | cause: %{{moduleName}}.Errors.SerializationError{message: "Error body is empty"}}
+            %{status | cause: %{{moduleName}}.Errors.SerializationException{message: "Error body is empty"}}
 
           decoded ->
             exception(%{
@@ -107,7 +107,7 @@ defmodule {{moduleName}}.Errors.{{className}} do
             })
         end
       rescue
-        error in [{{moduleName}}.Errors.SerializationError] -> %{status | cause: error}
+        error in [{{moduleName}}.Errors.SerializationException] -> %{status | cause: error}
       end
     end
   end

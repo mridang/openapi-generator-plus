@@ -98,7 +98,7 @@ import Testing
         let sensors = try #require(try ObjectSerializer.deserialize(Data("{\"site\":\"north\",\"s1\":3,\"s2\":4}".utf8), as: Sensors.self))
         let extras: [String: Int] = sensors.additionalProperties
         #expect(extras == ["s1": 3, "s2": 4])
-        #expect(throws: SerializationError.self) {
+        #expect(throws: SerializationException.self) {
             try ObjectSerializer.deserialize(Data("{\"s1\":\"three\"}".utf8), as: Sensors.self)
         }
     }
@@ -108,11 +108,11 @@ import Testing
     @Test("an additional property with the wrong JSON type fails the decode and extras affect equality")
     func testAnAdditionalPropertyWithTheWrongJSONTypeFailsTheDecodeAndExtrasAffectEquality() {
         for body in ["{\"a\":2.5}", "{\"a\":\"2\"}"] {
-            #expect(throws: SerializationError.self) {
+            #expect(throws: SerializationException.self) {
                 try ObjectSerializer.deserialize(Data(body.utf8), as: Counters.self)
             }
         }
-        #expect(throws: SerializationError.self) {
+        #expect(throws: SerializationException.self) {
             try ObjectSerializer.deserialize(Data("{\"a\":3}".utf8), as: Metadata.self)
         }
     }
@@ -126,7 +126,7 @@ import Testing
         let category: Category? = roster.additionalProperties["a"]
         #expect(category?.id == 1)
         #expect(category?.name == "x")
-        #expect(throws: SerializationError.self) {
+        #expect(throws: SerializationException.self) {
             try ObjectSerializer.deserialize(Data("{\"a\":{\"id\":\"x\"}}".utf8), as: Roster.self)
         }
     }
@@ -135,7 +135,7 @@ import Testing
     // bhv: models027
     @Test("a null additional property value is rejected unless the value schema is nullable")
     func testANullAdditionalPropertyValueIsRejectedUnlessTheValueSchemaIsNullable() throws {
-        #expect(throws: SerializationError.self) {
+        #expect(throws: SerializationException.self) {
             try ObjectSerializer.deserialize(Data("{\"a\":null}".utf8), as: Counters.self)
         }
         let sparse = try #require(try ObjectSerializer.deserialize(Data("{\"a\":null}".utf8), as: Sparse.self))
@@ -345,7 +345,7 @@ import Testing
     // bhv: misc140
     @Test("building a model without a required property fails with an error naming it")
     func testBuildingAModelWithoutARequiredPropertyFailsWithAnErrorNamingIt() {
-        let error = #expect(throws: SerializationError.self) {
+        let error = #expect(throws: SerializationException.self) {
             _ = try ObjectSerializer.deserialize("{\"photoUrls\":[]}", as: Pet.self)
         }
         #expect(String(describing: error).contains("name"))
@@ -451,10 +451,10 @@ import Testing
     @Test("the skills guide names the root error and the error types that are siblings of the API error")
     func testTheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() throws {
         let text = try skillsGuide()
-        #expect(text.contains("- `{{errorPrefix}}Error` (root)"))
-        #expect(text.contains("  - `SerializationError`"))
-        #expect(text.contains("  - `OAuth2ServerError`"))
-        #expect(text.contains("  - `OAuth2TokenError`"))
+        #expect(text.contains("- `{{errorPrefix}}Exception` (root)"))
+        #expect(text.contains("  - `SerializationException`"))
+        #expect(text.contains("  - `OAuth2ServerException`"))
+        #expect(text.contains("  - `OAuth2TokenException`"))
     }
 
     // bhv: skills002

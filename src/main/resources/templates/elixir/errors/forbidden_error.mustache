@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.ForbiddenError do
+defmodule {{moduleName}}.Errors.ForbiddenException do
   @moduledoc """
   Exception for HTTP 403 Forbidden.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,12 +46,12 @@ defmodule {{moduleName}}.Errors.ForbiddenError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 403}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc """
-  Returns `true` if `term` is a `ForbiddenError` or an error generated for a declared error schema that
+  Returns `true` if `term` is a `ForbiddenException` or an error generated for a declared error schema that
   specialises it, `false` otherwise.
   """
   @spec forbidden?(term()) :: boolean()
-  def forbidden?(term), do: ApiError.specialises?(term, __MODULE__)
+  def forbidden?(term), do: ApiException.specialises?(term, __MODULE__)
 end

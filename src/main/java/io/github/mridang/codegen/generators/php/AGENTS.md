@@ -36,7 +36,7 @@ This folder holds `BetterPHPCodegen` (generator name `php-plus`), which turns an
 | Composer package name `vendor/package` | default `openapi/<namespace lower-case>`; the package segment is spec-derived, the vendor is structural | Composer requires `vendor/package` |
 | Typed defaulted properties | a property with a default and a non-nullable schema is non-nullable (`int $retries = 3`); no default stays `?type = null` | spec-faithful; see D-php-defaults below |
 | OAuth2 error code | `OAuth2ServerException::$errorCode` | `\Exception` already declares `protected int $code` |
-| Error cause | the `$previous` constructor argument, `getPrevious()` | `\Throwable` chaining; `SerializationError.cause` is allowed missing |
+| Error cause | the `$previous` constructor argument, `getPrevious()` | `\Throwable` chaining; `SerializationException.cause` is allowed missing |
 | Transport injection | `Psr18ApiClient` plus a trailing client argument on `Client` factories | PSR-18 is the PHP standard HTTP client interface (S9) |
 | Concurrency | synchronous only; one `getAuthHeaders`, no lock around OIDC rediscovery | single-threaded request model |
 | Reserved words | trailing underscore (`Foo_`) and only for names PHP cannot use (`$this`, class and constant names) | a leading underscore trips the `Squiz.NamingConventions.ValidVariableName` sniff; PHP 8 allows keywords as variables, properties and named arguments |

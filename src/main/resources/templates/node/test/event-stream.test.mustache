@@ -7,8 +7,8 @@ import type { RawEvent } from '../src/event-stream{{importFileExtension}}';
 import { JsonLinesStream } from '../src/json-lines-stream{{importFileExtension}}';
 import { SseStream } from '../src/sse-stream{{importFileExtension}}';
 import type { StreamOptions } from '../src/stream-options{{importFileExtension}}';
-import { ApiError } from '../src/errors/api-error{{importFileExtension}}';
-import { NetworkError, SerializationError } from '../src/errors/index{{importFileExtension}}';
+import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
+import { NetworkException, SerializationException } from '../src/errors/index{{importFileExtension}}';
 
 /** A stream over canned bytes, delivered in the given pieces. */
 function sourceOf(...pieces: Array<string | Uint8Array>): ReadableStream<Uint8Array> {
@@ -133,8 +133,8 @@ describe('the line splitter and the JSON Lines stream', () => {
     expect((await stream.next()).value).toBe(2);
     const failure = await stream.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(SerializationError);
-    expect((failure as SerializationError).message).toContain('Line 3');
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toContain('Line 3');
     expect((await stream.next()).done).toBe(true);
   });
 
@@ -161,8 +161,8 @@ describe('the line splitter and the JSON Lines stream', () => {
     expect((await stream.next()).value).toBe(2);
     const failure = await stream.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(SerializationError);
-    expect((failure as SerializationError).message).toContain('Record 3');
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toContain('Record 3');
     expect((await stream.next()).done).toBe(true);
   });
 
@@ -170,19 +170,19 @@ describe('the line splitter and the JSON Lines stream', () => {
   test('a JSON sequence body with no record separator is a serialization error naming record 1', async () => {
     const failure = await records('{"a":1}\n').catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(SerializationError);
-    expect((failure as SerializationError).message).toContain('Record 1');
+    expect(failure).toBeInstanceOf(SerializationException);
+    expect((failure as SerializationException).message).toContain('Record 1');
   });
 
   // bhv: streaming005
   test('a line or event longer than the limit raises a serialization error and ends the stream', async () => {
     const lineStream = new JsonLinesStream<string>(bytes(`ok\n${'x'.repeat(50)}\nlater\n`), (line) => line, 10, 'GET', '/items');
     expect((await lineStream.next()).value).toBe('ok');
-    await expect(lineStream.next()).rejects.toBeInstanceOf(SerializationError);
+    await expect(lineStream.next()).rejects.toBeInstanceOf(SerializationException);
     expect((await lineStream.next()).done).toBe(true);
 
     const events = await sse(new Script(`data: ${'y'.repeat(50)}\n\n`), { maxEventBytes: 10 });
-    await expect(events.next()).rejects.toBeInstanceOf(SerializationError);
+    await expect(events.next()).rejects.toBeInstanceOf(SerializationException);
     expect((await events.next()).done).toBe(true);
   });
 });
@@ -235,7 +235,7 @@ describe('the server-sent events parser and stream', () => {
     const stream = await sse<number>(new Script('data: 1\n\ndata: oops\n\ndata: 3\n\n'), fast, false, numberOf);
 
     expect((await stream.next()).value!.data).toBe(1);
-    await expect(stream.next()).rejects.toBeInstanceOf(SerializationError);
+    await expect(stream.next()).rejects.toBeInstanceOf(SerializationException);
     expect((await stream.next()).done).toBe(true);
   });
 
@@ -255,7 +255,7 @@ describe('the server-sent events parser and stream', () => {
     const script = new Script('');
     const stream = await sse(script, fast);
 
-    await expect(stream.next()).rejects.toBeInstanceOf(NetworkError);
+    await expect(stream.next()).rejects.toBeInstanceOf(NetworkException);
     expect(script.lastIds).toHaveLength(6);
   });
 
@@ -271,7 +271,7 @@ describe('the server-sent events parser and stream', () => {
           seen.push(event.data);
         }
       })()
-    ).rejects.toBeInstanceOf(NetworkError);
+    ).rejects.toBeInstanceOf(NetworkException);
 
     expect(seen).toEqual(['a', 'b', 'c']);
   });
@@ -282,12 +282,12 @@ describe('the server-sent events parser and stream', () => {
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);
 
-    const refused = new Script('data: a\n\n', new ApiError(404, 'missing', new ResponseHeaders(), '{}'));
+    const refused = new Script('data: a\n\n', new ApiException(404, 'missing', new ResponseHeaders(), '{}'));
     const failure = await dataOf(await sse(refused, fast)).catch((error: unknown) => error);
-    expect((failure as ApiError).statusCode).toBe(404);
+    expect((failure as ApiException).statusCode).toBe(404);
 
     const wrongType = new Script('data: a\n\n', new ByteStream(200, new ResponseHeaders({ 'content-type': 'text/html' }), sourceOf()));
-    await expect(dataOf(await sse(wrongType, fast))).rejects.toBeInstanceOf(SerializationError);
+    await expect(dataOf(await sse(wrongType, fast))).rejects.toBeInstanceOf(SerializationException);
     expect(wrongType.lastIds).toHaveLength(2);
   });
 
@@ -347,9 +347,9 @@ describe('the server-sent events parser and stream', () => {
     expect((await stream.next()).value!.event).toBe('update');
     const failure = await stream.next().catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(ApiError);
-    expect((failure as ApiError).statusCode).toBe(200);
-    expect((failure as ApiError).responseBody).toBe('{"why":"bad"}');
+    expect(failure).toBeInstanceOf(ApiException);
+    expect((failure as ApiException).statusCode).toBe(200);
+    expect((failure as ApiException).responseBody).toBe('{"why":"bad"}');
     expect(script.lastIds).toHaveLength(1);
   });
 

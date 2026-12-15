@@ -371,6 +371,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ReserveStock` | `POST /store/reservation` | none |
 | `SearchStore` | `GET /store/search` | none |
 | `SubmitAllowance` | `POST /store/allowance` | none |
+| `SubmitTicket` | `POST /store/tickets` | none |
+| `SubmitTicket_0` | `POST /store/tickets/resubmissions` | none |
 | `TraceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
 | `WatchNotices` | `GET /store/notices` | none |
 | `WatchOrderEnvelopes` | `GET /store/orders/envelopes` | none |

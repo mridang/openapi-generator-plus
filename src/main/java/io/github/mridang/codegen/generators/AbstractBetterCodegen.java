@@ -213,7 +213,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Default {@code errorPrefix}: the root error is OpenAPIException / OpenAPIError. */
+    /** Default {@code errorPrefix}: the root error is OpenAPIException. */
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
 
     private final Set<String> globalAuthOperationIds = new HashSet<>();
@@ -355,8 +355,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .defaultValue("Client"));
         cliOptions.add(CliOption.newString("errorPrefix",
                 "Prefix of the root error type every SDK error descends from. The "
-                        + "language's own suffix is appended, so the default yields "
-                        + "OpenAPIException or OpenAPIError (default: OpenAPI).")
+                        + "suffix Exception is appended, so the default yields "
+                        + "OpenAPIException (default: OpenAPI).")
                 .defaultValue(DEFAULT_ERROR_PREFIX));
         cliOptions.add(CliOption.newString("envVarPrefix",
                 "Prefix of the environment variables each security scheme credential may "
@@ -998,8 +998,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         getPropertyOrDefault("clientClassName", "Client");
 
-        /* The root error type is named from this prefix plus each language's
-           own suffix (OpenAPIException, OpenAPIError), so no one client's name
+        /* The root error type is named from this prefix plus the suffix
+           Exception (OpenAPIException), so no one client's name
            is baked into every SDK. File names and snake/kebab identifiers need
            the other casings; derive them once here so all twelve agree. The
            snake form splits an acronym off the word before it: OpenAPI ->
@@ -3326,7 +3326,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 for (final DecidedModel.Field field : model.fields()) {
                     if (defaultOwnerWire.equals(field.wireName()) && field.shape() != null
                             && field.shape().leaf().enumeration()) {
-                        return field.shape().leaf().typeText();
+                        return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
                     }
                 }
                 return null;
@@ -8606,13 +8606,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The suffix this language gives every error type: {@code Exception} by
-     * default, {@code Error} where the language's convention says so.
+     * The suffix every language gives its error types. It is decided once, here, and a language
+     * generator cannot change it: a language that spelled it differently would name the same
+     * error differently from the other eleven and would collide with a model called {@code XError}.
      *
-     * @return {@code Exception} or {@code Error}
+     * @return {@link CodeNames#ERROR_SUFFIX}
      */
-    protected String errorSuffix() {
-        return "Exception";
+    protected final String errorSuffix() {
+        return CodeNames.ERROR_SUFFIX;
     }
 
     /**
@@ -13904,9 +13905,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** The tuple component {@code name} as the shared pipeline decided it, or null when it is not one. */
     @Nullable
+    @SuppressWarnings({"rawtypes", "ReferenceEquality"})
     protected final DecidedTuple sharedTuple(@Nullable final String name) {
+        if (name == null) {
+            return null;
+        }
+        // Asked once per enum property and per reference, so a hit must not walk every component: while the result is built, the
+        // component count is the same and this one schema is the object it was built from, the decision is read straight from the
+        // result. Anything else goes through sharedModels(), which checks every component and rebuilds when one changed.
+        final SharedModelGenerator.Result built = sharedResult;
+        if (built != null && openAPI != null && openAPI.getComponents() != null
+                && openAPI.getComponents().getSchemas() != null) {
+            final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
+            if (sharedBuilding || (schemas.size() == sharedComponents.size()
+                    && schemas.get(name) == sharedComponents.get(name))) {
+                return built.tuples().get(name);
+            }
+        }
         final SharedModelGenerator.Result generated = sharedModels();
-        return generated == null || name == null ? null : generated.tuples().get(name);
+        return generated == null ? null : generated.tuples().get(name);
     }
 
     /**

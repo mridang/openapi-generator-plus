@@ -16,6 +16,7 @@ import 'base_api.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
+import '../errors/access_refusal_exception.dart';
 import '../models/account.dart';
 import '../models/allowance.dart';
 import '../models/api_response.dart';
@@ -27,6 +28,7 @@ import '../models/native_values.dart';
 import '../models/order.dart';
 import '../models/reserve_stock_response.dart';
 import '../models/stock_item.dart';
+import '../models/submit_ticket.dart';
 import '../models/swatch.dart';
 import '../models/tree_node.dart';
 import '../models/reservation.dart';
@@ -61,6 +63,8 @@ import 'options/place_order_options.dart';
 import 'options/reserve_stock_options.dart';
 import 'options/search_store_options.dart';
 import 'options/submit_allowance_options.dart';
+import 'options/submit_ticket_options.dart';
+import 'options/submit_ticket0_options.dart';
 import 'options/trace_memo_options.dart';
 import 'options/watch_notices_options.dart';
 import 'options/watch_order_envelopes_options.dart';
@@ -259,6 +263,20 @@ abstract interface class StoreApiInterface {
   Future<ApiResult<void>> submitAllowanceWithHttpInfo(
     Allowance allowance,
     SubmitAllowanceOptions? options,
+  );
+  Future<SubmitTicket> submitTicket(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  );
+
+  Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  );
+  Future<void> submitTicket_0(SubmitTicket0Options? options);
+
+  Future<ApiResult<void>> submitTicket_0WithHttpInfo(
+    SubmitTicket0Options? options,
   );
   Future<void> traceMemo(String memoId, TraceMemoOptions? options);
 
@@ -2422,6 +2440,116 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       contentType: 'application/json',
       returnType: '',
       auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Submits a support ticket
+  /// `options` options for query, header, form, and cookie parameters
+  /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
+  @override
+  Future<SubmitTicket> submitTicket(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  ) async {
+    final result = await submitTicketWithHttpInfo(submitTicket, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as SubmitTicket` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for submitTicket but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the submitTicket operation and returns the full API result.
+  /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
+  @override
+  Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
+    SubmitTicket submitTicket,
+    SubmitTicketOptions? options,
+  ) async {
+    var path = '/store/tickets';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+    if (options != null && options.xTicketChannel != null) {
+      headerParams['X-Ticket-Channel'] =
+          '${serializeStyled('X-Ticket-Channel', options.xTicketChannel, 'header', 'String', '', 'simple', false)}';
+    }
+
+    final Object requestBody = submitTicket;
+
+    return invokeApiForResult<SubmitTicket>(
+      method: 'POST',
+      operation: 'StoreApi.submitTicket',
+      operationId: 'submitTicket',
+      urlTemplate: '/store/tickets',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'SubmitTicket',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      errorSchemas: const {'403': AccessRefusalException.fromErrorResponse},
+      deserialize: (body) =>
+          deserialize(body, SubmitTicket.fromJson) as SubmitTicket,
+    );
+  }
+
+  /// Submits the last ticket again
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<void> submitTicket_0(SubmitTicket0Options? options) async {
+    await submitTicket_0WithHttpInfo(options);
+  }
+
+  /// Performs the submitTicket_0 operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> submitTicket_0WithHttpInfo(
+    SubmitTicket0Options? options,
+  ) async {
+    var path = '/store/tickets/resubmissions';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'StoreApi.submitTicket_0',
+      operationId: 'SubmitTicket',
+      urlTemplate: '/store/tickets/resubmissions',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: noAuth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,

@@ -17,7 +17,7 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
     ///   - host: The base URL of the API.
     ///   - username: The Basic auth user-id.
     ///   - password: The Basic auth password.
-    /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the
+    /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the
     ///   credentials would corrupt the Authorization header.
     public init(host: String, username: String, password: String) throws {
         /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
@@ -28,19 +28,19 @@ public class BasicAuthenticator: BaseAuthenticator, @unchecked Sendable {
          * authenticator's pattern. */
         for s in username.unicodeScalars {
             if s.value == 0x0D || s.value == 0x0A || s.value == 0x00 {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Basic auth username must not contain CR, LF, or NUL characters"
                 )
             }
             if s.value == 0x3A {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Basic auth username must not contain ':' (RFC 7617 §2)"
                 )
             }
         }
         for s in password.unicodeScalars {
             if s.value == 0x0D || s.value == 0x0A || s.value == 0x00 {
-                throw ConfigurationError.invalidArgument(
+                throw ConfigurationException.invalidArgument(
                     "Basic auth password must not contain CR, LF, or NUL characters"
                 )
             }

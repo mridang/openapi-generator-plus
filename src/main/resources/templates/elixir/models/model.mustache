@@ -160,7 +160,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
   def build(data) when not is_map(data) and not is_nil(data) do
-    raise {{moduleName}}.Errors.SerializationError,
+    raise {{moduleName}}.Errors.SerializationException,
           message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
   end
 
@@ -183,7 +183,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     # which throw on union no-match (5 of 12 SDKs already strict;
     # we promote Elixir to the same behaviour here).
     if is_nil(discriminator_value) do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
             message: "Missing discriminator '#{openapi_discriminator_name()}' for {{classname}}"
     end
 
@@ -210,7 +210,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
       :AnyType in openapi_one_of() -> data
       true ->
         # Raise on union no-match (see comment above).
-        raise {{moduleName}}.Errors.SerializationError,
+        raise {{moduleName}}.Errors.SerializationException,
               message: "JSON did not match any schema in the {{classname}} oneOf union"
     end
   {{/discriminator}}
@@ -257,7 +257,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
             message: "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
     end
 
@@ -266,7 +266,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     # schema outside the union is malformed; refuse to deserialize
     # instead of silently building an off-union type.
     unless klass_name in openapi_one_of() do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
             message:
               "Discriminator '#{discriminator_value}' for {{classname}} resolves to " <>
                 "'#{klass_name}', which is not listed in oneOf"
@@ -424,7 +424,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   @doc """
-  Decodes a JSON array into the tuple. An array of any other length raises `SerializationError`, and so does a value that is not an array.
+  Decodes a JSON array into the tuple. An array of any other length raises `SerializationException`, and so does a value that is not an array.
   """
   @spec build(term()) :: t()
   def build(data) when is_list(data) and length(data) == {{arity}} do
@@ -435,17 +435,17 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   def build(data) when is_list(data) do
-    raise {{moduleName}}.Errors.SerializationError,
+    raise {{moduleName}}.Errors.SerializationException,
           message: "Expected a JSON array of {{arity}} elements for {{classname}}, got #{length(data)} elements"
   end
 
   def build(data) do
-    raise {{moduleName}}.Errors.SerializationError,
+    raise {{moduleName}}.Errors.SerializationException,
           message: "Expected a JSON array for {{classname}}, got #{inspect(data)}"
   end
 
   @doc """
-  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationError`.
+  Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationException`.
   """
   @spec serialize(t()) :: [term()]
   def serialize(value) when is_tuple(value) and tuple_size(value) == {{arity}} do
@@ -456,7 +456,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   def serialize(value) do
-    raise {{moduleName}}.Errors.SerializationError,
+    raise {{moduleName}}.Errors.SerializationException,
           message: "Expected a {{arity}}-element tuple for {{classname}}, got #{inspect(value)}"
   end
 end
@@ -711,11 +711,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Decodes a payload of this allOf base into the subtype its discriminator names.
 
   A missing discriminator, or a value the mapping does not list, raises
-  `SerializationError` and the message names the value.
+  `SerializationException` and the message names the value.
   """
   @spec build(map() | list() | nil) :: term()
   def build(data) when not is_map(data) do
-    raise {{moduleName}}.Errors.SerializationError,
+    raise {{moduleName}}.Errors.SerializationException,
           message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
   end
 
@@ -734,14 +734,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{^discriminatorDefault}}
 
     if is_nil(discriminator_value) do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
             message: "Missing discriminator '#{openapi_discriminator_name()}' for {{classname}}"
     end
 
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
 
     if is_nil(klass_name) do
-      raise {{moduleName}}.Errors.SerializationError,
+      raise {{moduleName}}.Errors.SerializationException,
             message: "Unknown discriminator value for {{classname}}: '#{discriminator_value}'"
     end
 

@@ -36,12 +36,12 @@ func MarshalDurationProtoJSON(d time.Duration) string {
 // string (see MarshalDurationProtoJSON) and returns the corresponding
 // time.Duration. The accepted grammar is -?\d+(\.\d{1,9})?s; anything else
 // (an ISO-8601 "PT1H", a bare number, or a fractional part wider than nine
-// digits) is rejected with a *SerializationError, as is a value outside the
+// digits) is rejected with a *SerializationException, as is a value outside the
 // range of time.Duration (about ±292 years).
 func UnmarshalDurationProtoJSON(s string) (time.Duration, error) {
 	d, err := protoduration.Parse(s)
 	if err != nil {
-		return 0, newSerializationError(fmt.Sprintf("invalid duration %q", s), err)
+		return 0, newSerializationException(fmt.Sprintf("invalid duration %q", s), err)
 	}
 	return d, nil
 }
@@ -66,5 +66,5 @@ func ParseTimeOfDay(s string) (time.Time, error) {
 			return t, nil
 		}
 	}
-	return time.Time{}, newSerializationError(fmt.Sprintf("ISO-8601 time: cannot parse %q (expected HH:MM:SS[.fff])", s), nil)
+	return time.Time{}, newSerializationException(fmt.Sprintf("ISO-8601 time: cannot parse %q (expected HH:MM:SS[.fff])", s), nil)
 }

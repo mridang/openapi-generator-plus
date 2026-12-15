@@ -50,11 +50,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return SwiftModelDescriptor.DESCRIPTOR;
     }
 
-    @Override
-    protected String errorSuffix() {
-        return "Error";
-    }
-
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterSwiftCodegen.class);
 
     /** An import line: {@code import Module} or {@code import Module.Sub}, nothing else on the line. */
@@ -655,39 +650,39 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("server_configuration.mustache", srcDir, "ServerConfiguration.swift"),
             new SupportingFileSpec("servers.mustache", srcDir, "Servers.swift"),
             new SupportingFileSpec("indirect.mustache", srcDir, "Indirect.swift"),
-            new SupportingFileSpec("errors/root_error.mustache", errorsDir, rootErrorName("Error") + ".swift"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsDir, "ApiError.swift"),
+            new SupportingFileSpec("errors/root_error.mustache", errorsDir, rootErrorName(errorSuffix()) + ".swift"),
+            new SupportingFileSpec("errors/api_error.mustache", errorsDir, "ApiException.swift"),
             new SupportingFileSpec("errors/error_factory.mustache", errorsDir, "ErrorFactory.swift"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsDir, "ClientError.swift"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsDir, "ServerError.swift"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsDir, "BadRequestError.swift"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsDir, "UnauthorizedError.swift"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsDir, "ForbiddenError.swift"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsDir, "NotFoundError.swift"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsDir, "ConflictError.swift"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsDir, "PaymentRequiredError.swift"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsDir, "MethodNotAllowedError.swift"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsDir, "RequestTimeoutError.swift"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsDir, "GoneError.swift"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsDir, "PayloadTooLargeError.swift"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsDir, "UnsupportedMediaTypeError.swift"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsDir, "LockedError.swift"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsDir, "NotImplementedError.swift"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsDir, "BadGatewayError.swift"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsDir, "ServiceUnavailableError.swift"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsDir, "GatewayTimeoutError.swift"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsDir, "UnprocessableEntityError.swift"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsDir, "TooManyRequestsError.swift"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsDir, "InternalServerError.swift"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsDir, "NetworkError.swift"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsDir, "NetworkTimeoutError.swift"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsDir, "StreamError.swift"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsDir, "ResponseTooLargeError.swift"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsDir, "SerializationError.swift"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsDir, "OAuth2ServerError.swift"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsDir, "OAuth2TokenError.swift"),
-            new SupportingFileSpec("errors/oauth2_authorization_code_error.mustache", errorsDir, "OAuth2AuthorizationCodeError.swift"),
-            new SupportingFileSpec("errors/configuration_error.mustache", errorsDir, "ConfigurationError.swift"),
+            new SupportingFileSpec("errors/client_error.mustache", errorsDir, "ClientException.swift"),
+            new SupportingFileSpec("errors/server_error.mustache", errorsDir, "ServerException.swift"),
+            new SupportingFileSpec("errors/bad_request_error.mustache", errorsDir, "BadRequestException.swift"),
+            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsDir, "UnauthorizedException.swift"),
+            new SupportingFileSpec("errors/forbidden_error.mustache", errorsDir, "ForbiddenException.swift"),
+            new SupportingFileSpec("errors/not_found_error.mustache", errorsDir, "NotFoundException.swift"),
+            new SupportingFileSpec("errors/conflict_error.mustache", errorsDir, "ConflictException.swift"),
+            new SupportingFileSpec("errors/payment_required_error.mustache", errorsDir, "PaymentRequiredException.swift"),
+            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsDir, "MethodNotAllowedException.swift"),
+            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsDir, "RequestTimeoutException.swift"),
+            new SupportingFileSpec("errors/gone_error.mustache", errorsDir, "GoneException.swift"),
+            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsDir, "PayloadTooLargeException.swift"),
+            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsDir, "UnsupportedMediaTypeException.swift"),
+            new SupportingFileSpec("errors/locked_error.mustache", errorsDir, "LockedException.swift"),
+            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsDir, "NotImplementedException.swift"),
+            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsDir, "BadGatewayException.swift"),
+            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsDir, "ServiceUnavailableException.swift"),
+            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsDir, "GatewayTimeoutException.swift"),
+            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsDir, "UnprocessableEntityException.swift"),
+            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsDir, "TooManyRequestsException.swift"),
+            new SupportingFileSpec("errors/internal_server_error.mustache", errorsDir, "InternalServerErrorException.swift"),
+            new SupportingFileSpec("errors/network_error.mustache", errorsDir, "NetworkException.swift"),
+            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsDir, "NetworkTimeoutException.swift"),
+            new SupportingFileSpec("errors/stream_error.mustache", errorsDir, "StreamException.swift"),
+            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsDir, "ResponseTooLargeException.swift"),
+            new SupportingFileSpec("errors/serialization_error.mustache", errorsDir, "SerializationException.swift"),
+            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsDir, "OAuth2ServerException.swift"),
+            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsDir, "OAuth2TokenException.swift"),
+            new SupportingFileSpec("errors/oauth2_authorization_code_error.mustache", errorsDir, "OAuth2AuthorizationCodeException.swift"),
+            new SupportingFileSpec("errors/configuration_error.mustache", errorsDir, "ConfigurationException.swift"),
             new SupportingFileSpec("header_selector.mustache", srcDir, "HeaderSelector.swift"),
             new SupportingFileSpec("iso8601_duration.mustache", srcDir, "ISO8601Duration.swift"),
             new SupportingFileSpec("object_serializer.mustache", srcDir, "ObjectSerializer.swift"),
@@ -704,7 +699,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("paginator.mustache", srcDir, "Paginator.swift"),
             new SupportingFileSpec("page.mustache", srcDir, "Page.swift"),
             new SupportingFileSpec("link_header.mustache", srcDir, "LinkHeader.swift"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsDir, "PaginationError.swift"),
+            new SupportingFileSpec("errors/pagination_error.mustache", errorsDir, "PaginationException.swift"),
             new SupportingFileSpec("byte_stream.mustache", srcDir, "ByteStream.swift"),
             new SupportingFileSpec("stream_transfer.mustache", srcDir, "StreamTransfer.swift"),
             new SupportingFileSpec("event_stream.mustache", srcDir, "EventStream.swift"),
@@ -1012,7 +1007,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         ctx.put("forwardArguments", buildSwiftForwardArguments(spec));
         ctx.put("superCall", buildSwiftSuperCall(spec));
         // Basic, Bearer, API-key and Digest initializers validate their credentials and
-        // throw ConfigurationError; the scheme subclass rethrows.
+        // throw ConfigurationException; the scheme subclass rethrows.
         final boolean superThrows = java.util.Set.of(
                 "BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
                 .contains(spec.baseClass());

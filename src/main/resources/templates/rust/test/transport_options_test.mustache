@@ -143,7 +143,7 @@ fn a_malformed_proxy_url_fails_construction_with_an_invalid_proxy_url_error() {
     let result = TransportOptionsBuilder::new().proxy("http://").build();
 
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidProxy(_))),
+        matches!(result, Err(ConfigurationException::InvalidProxy(_))),
         "a proxy URL with no host must fail as InvalidProxy, got: {:?}",
         result
     );
@@ -175,7 +175,7 @@ fn invalid_proxy_url_throws_error() {
         let result = TransportOptionsBuilder::new().proxy(proxy).build();
         assert_eq!(
             result.as_ref().err(),
-            Some(&ConfigurationError::InvalidProxy(message.to_string())),
+            Some(&ConfigurationException::InvalidProxy(message.to_string())),
             "unexpected result for {:?}: {:?}",
             proxy,
             result
@@ -214,7 +214,7 @@ fn a_proxy_url_with_an_unterminated_ipv6_literal_is_rejected() {
         let result = TransportOptionsBuilder::new().proxy(proxy).build();
         assert_eq!(
             result.err(),
-            Some(ConfigurationError::InvalidProxy(message.to_string())),
+            Some(ConfigurationException::InvalidProxy(message.to_string())),
             "unexpected result for {:?}",
             proxy
         );
@@ -255,7 +255,7 @@ fn a_proxy_url_with_no_host_is_rejected() {
     ] {
         assert_eq!(
             TransportOptionsBuilder::new().proxy(&proxy).build().err(),
-            Some(ConfigurationError::InvalidProxy(message)),
+            Some(ConfigurationException::InvalidProxy(message)),
             "unexpected result for {:?}",
             proxy
         );
@@ -311,7 +311,7 @@ fn a_missing_ca_certificate_file_is_rejected_even_when_verification_is_off_namin
         .ca_cert_path("/nonexistent/ca.pem")
         .build();
     match result {
-        Err(ConfigurationError::InvalidCaCertificate(message)) => assert!(
+        Err(ConfigurationException::InvalidCaCertificate(message)) => assert!(
             message.starts_with("failed to read CA certificate from \"/nonexistent/ca.pem\": "),
             "unexpected message: {}",
             message
@@ -330,7 +330,7 @@ fn ca_file_rejection(name: &str, contents: &str) -> String {
         .build();
     let _ = std::fs::remove_file(&path);
     match result {
-        Err(ConfigurationError::InvalidCaCertificate(reason)) => reason,
+        Err(ConfigurationException::InvalidCaCertificate(reason)) => reason,
         other => panic!("expected InvalidCaCertificate, got {:?}", other),
     }
 }
@@ -400,7 +400,7 @@ fn a_ca_certificate_block_without_an_end_line_is_rejected() {
 fn a_negative_timeout_is_rejected_at_configuration() {
     let result = TransportOptionsBuilder::new().timeout(Some(-1)).build();
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidTimeout(-1))),
+        matches!(result, Err(ConfigurationException::InvalidTimeout(-1))),
         "expected InvalidTimeout(-1), got {:?}",
         result
     );
@@ -413,7 +413,7 @@ fn a_negative_timeout_is_rejected_at_configuration() {
 fn constructing_transport_options_directly_with_a_non_http_proxy_scheme_is_rejected() {
     let result = TransportOptions::builder().proxy("socks5://proxy.example.com:1080").build();
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidProxy(_))),
+        matches!(result, Err(ConfigurationException::InvalidProxy(_))),
         "expected InvalidProxy, got {:?}",
         result
     );
@@ -813,7 +813,7 @@ fn configuration_mistakes_and_wrong_call_order_produce_errors_that_are_not_api_e
         .build()
         .expect_err("a negative timeout must be refused");
     let boxed: Box<dyn std::error::Error> = Box::new(err);
-    assert!(boxed.downcast_ref::<ApiError>().is_none(), "a configuration error is not an ApiError, got: {}", boxed);
+    assert!(boxed.downcast_ref::<ApiException>().is_none(), "a configuration error is not an ApiException, got: {}", boxed);
 }
 
 #[test]
@@ -842,7 +842,7 @@ fn a_per_call_retry_budget_of_zero_is_accepted_and_a_negative_or_fractional_budg
 fn an_invalid_per_call_timeout_retry_count_or_header_set_is_refused_with_an_argument_error() {
     let result = TransportOptionsBuilder::new().timeout(Some(0)).build();
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidTimeout(_))),
+        matches!(result, Err(ConfigurationException::InvalidTimeout(_))),
         "a zero timeout must be refused, got: {:?}",
         result
     );
@@ -890,7 +890,7 @@ fn the_inspect_form_shows_the_values_of_default_headers_whose_names_are_not_sens
 fn a_zero_timeout_is_refused_when_the_configuration_is_built_with_an_argument_error() {
     let result = TransportOptionsBuilder::new().timeout(Some(0)).build();
     assert!(
-        matches!(result, Err(ConfigurationError::InvalidTimeout(0))),
+        matches!(result, Err(ConfigurationException::InvalidTimeout(0))),
         "expected InvalidTimeout(0), got {:?}",
         result
     );
@@ -915,7 +915,7 @@ fn the_maximum_response_size_is_off_by_default_and_refuses_zero_or_a_negative_va
         .max_response_bytes(Some(0))
         .build()
         .expect_err("a zero limit must be refused");
-    assert!(matches!(err, ConfigurationError::InvalidMaxResponseBytes(0)), "got {:?}", err);
+    assert!(matches!(err, ConfigurationException::InvalidMaxResponseBytes(0)), "got {:?}", err);
     assert_eq!(
         "Invalid maxResponseBytes: must be a positive number of bytes (got 0)",
         err.to_string()
@@ -930,7 +930,7 @@ fn a_decoder_registered_under_a_non_token_name_or_under_identity_is_refused_nami
             .content_decoder(name, |encoded| Ok(encoded.to_vec()))
             .build()
             .expect_err("the name must be refused");
-        assert_eq!(ConfigurationError::InvalidContentDecoderName(name.to_string()), err);
+        assert_eq!(ConfigurationException::InvalidContentDecoderName(name.to_string()), err);
         assert_eq!(
             format!("Invalid content decoder name: must be an HTTP token other than identity (got '{}')", name),
             err.to_string()

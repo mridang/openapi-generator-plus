@@ -46,6 +46,8 @@ import com.example.petstore.api.options.PlaceOrderOptions;
 import com.example.petstore.api.options.ReserveStockOptions;
 import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
+import com.example.petstore.api.options.SubmitTicket0Options;
+import com.example.petstore.api.options.SubmitTicketOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
@@ -63,6 +65,7 @@ import com.example.petstore.models.NativeValues;
 import com.example.petstore.models.Order;
 import com.example.petstore.models.ReserveStockResponse;
 import com.example.petstore.models.StockItem;
+import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
 import com.example.petstore.models.TreeNode;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -155,6 +158,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type searchStoreTypeRef =
       new TypeReference<List<Order>>() {}.getType();
+
+  private static final java.lang.reflect.Type submitTicketTypeRef =
+      new TypeReference<SubmitTicket>() {}.getType();
 
   private static final java.lang.reflect.Type watchOrderEnvelopesItemType =
       new TypeReference<Order>() {}.getType();
@@ -2930,6 +2936,201 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "submitAllowance",
         "/store/allowance",
+        callRawQuery);
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param submitTicket (required)
+   * @return {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  @Override
+  public SubmitTicket submitTicket(SubmitTicket submitTicket) {
+    return submitTicket(submitTicket, null);
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param submitTicket (required)
+   * @return the API result wrapping {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  @Override
+  public ApiResult<SubmitTicket> submitTicketWithHttpInfo(SubmitTicket submitTicket) {
+    return submitTicketWithHttpInfo(submitTicket, null);
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * @param submitTicket (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  @Override
+  public SubmitTicket submitTicket(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    return requireBody(submitTicketWithHttpInfo(submitTicket, options), "submitTicket");
+  }
+
+  /**
+   * Submits a support ticket
+   *
+   * @param submitTicket (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code SubmitTicket}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a {@code
+   *     AccessRefusal} body
+   */
+  @Override
+  public ApiResult<SubmitTicket> submitTicketWithHttpInfo(
+      SubmitTicket submitTicket, @Nullable SubmitTicketOptions options) {
+    if (submitTicket == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket");
+    }
+    String path = "/store/tickets";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    if (options != null && options.xTicketChannel() != null) {
+      headerParams.put(
+          "X-Ticket-Channel",
+          (String)
+              ValueSerializer.serializeStyled(
+                  "X-Ticket-Channel",
+                  options.xTicketChannel(),
+                  "header",
+                  "String",
+                  null,
+                  "simple",
+                  false));
+    }
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "submitTicket",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        submitTicket,
+        new String[] {"application/json"},
+        "application/json",
+        submitTicketTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        java.util.Map.ofEntries(
+            java.util.Map.entry(
+                "403",
+                (com.example.petstore.errors.ErrorFactory)
+                    com.example.petstore.errors.AccessRefusalException::fromErrorResponse)),
+        "submitTicket",
+        "/store/tickets",
+        callRawQuery);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void submitTicket_0() {
+    submitTicket_0(null);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> submitTicket_0WithHttpInfo() {
+    return submitTicket_0WithHttpInfo(null);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void submitTicket_0(@Nullable SubmitTicket0Options options) {
+    submitTicket_0WithHttpInfo(options);
+  }
+
+  /**
+   * Submits the last ticket again
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options) {
+    String path = "/store/tickets/resubmissions";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "submitTicket_0",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {},
+        "application/json",
+        null,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "SubmitTicket",
+        "/store/tickets/resubmissions",
         callRawQuery);
   }
 

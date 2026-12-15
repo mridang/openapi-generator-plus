@@ -522,9 +522,9 @@ All API methods are asynchronous; call them with `.await`.
 Models are generated as Rust structs in the `models` module.
 
 ```rust file
-use petstore::models::Account;
+use petstore::models::AccessRefusal;
 
-fn copy_of(model: &Account) -> Account {
+fn copy_of(model: &AccessRefusal) -> AccessRefusal {
     model.clone()
 }
 ```

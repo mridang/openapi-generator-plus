@@ -502,6 +502,49 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a tuple name lookup does not walk the components once the shared result is built")
+    @SuppressWarnings("rawtypes")
+    void sharedTupleLookupDoesNotRescanTheComponents() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final int[] walks = {0};
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new java.util.LinkedHashMap<>() {
+            @Override
+            public java.util.Set<java.util.Map.Entry<String, io.swagger.v3.oas.models.media.Schema>> entrySet() {
+                walks[0]++;
+                return super.entrySet();
+            }
+        };
+        schemas.put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        schemas.put("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().schemas(schemas)));
+        codegen.sharedModels();
+        final int afterBuild = walks[0];
+
+        for (int i = 0; i < 100; i++) {
+            codegen.sharedTuple("Phase");
+            codegen.sharedTuple("Missing");
+        }
+
+        assertEquals(afterBuild, walks[0]);
+    }
+
+    @Test
+    @DisplayName("a tuple name lookup rebuilds when the component it names is replaced")
+    void sharedTupleLookupRebuildsWhenTheNamedComponentIsReplaced() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.sharedTuple("Phase");
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
     @DisplayName("an OAS 3.1 nullable array is a nullable array of its item type")
     void nullableOas31ArrayIsANullableArray() {
         final io.swagger.v3.oas.models.media.Schema<Object> array = new io.swagger.v3.oas.models.media.Schema<>();
@@ -920,6 +963,67 @@ class AbstractBetterCodegenTest {
                 .collect(Collectors.toList());
         assertTrue(bases.contains("clienterrormodel"), generator + " must emit ClientErrorModel");
         assertTrue(bases.contains("conflicterrormodel"), generator + " must emit ConflictErrorModel");
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK spells the error suffix Exception")
+  void everySdkSpellsTheErrorSuffixException() {
+    for (final String language : CODEGENS.keySet()) {
+      assertEquals("Exception", codegen(language).errorSuffix(), language);
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK names the typed error class of a model Foo FooException, apart from a model FooError")
+  void everySdkNamesTheTypedErrorClassWithTheExceptionSuffix() throws IOException {
+    final Path work = Path.of("target", "probe-error-suffix").toAbsolutePath();
+    Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Suffix\n  version: '1'\n"
+            + "paths:\n  /foos:\n    get:\n      operationId: listFoos\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                type: array\n                items:\n                  $ref: '#/components/schemas/Item'\n"
+            + "        '404':\n          description: missing\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/Foo'\n"
+            + "components:\n  schemas:\n"
+            + "    Item:\n      type: object\n      properties:\n        id:\n          type: string\n"
+            + "    Foo:\n      type: object\n      properties:\n        error:\n"
+            + "          $ref: '#/components/schemas/FooError'\n"
+            + "    FooError:\n      type: object\n      properties:\n        reason:\n          type: string\n");
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path out = work.resolve(generator);
+      ProbeGenerator.generate(
+          generator,
+          Map.of("packageName", "suffix", "skipFormatter", "true"),
+          out,
+          spec.toString());
+      try (Stream<Path> files = Files.walk(out)) {
+        final List<Path> sources = files.filter(Files::isRegularFile).collect(Collectors.toList());
+        final java.util.function.Function<Path, String> base =
+            f -> {
+              final String n = f.getFileName().toString();
+              return (n.contains(".") ? n.substring(0, n.lastIndexOf('.')) : n)
+                  .toLowerCase(Locale.ROOT)
+                  .replaceAll("[^a-z]", "");
+            };
+        final java.util.function.Predicate<Path> inErrors =
+            f -> f.toString().toLowerCase(Locale.ROOT).contains("/errors/");
+        assertTrue(
+            sources.stream().filter(inErrors).map(base).anyMatch("fooexception"::equals),
+            generator + " must emit the typed error class FooException");
+        assertTrue(
+            sources.stream().filter(inErrors.negate()).map(base).anyMatch("fooerror"::equals),
+            generator + " must emit the model FooError");
+        assertTrue(
+            sources.stream().filter(inErrors).map(base).noneMatch("fooerror"::equals),
+            generator + " must not give the typed error class the name of the model FooError");
       }
     }
   }

@@ -4,7 +4,7 @@ import Testing
 @testable import {{packageName}}
 
 /* Credentials are validated eagerly in BasicAuthenticator.init. Negative
- * scenarios (CR/LF/NUL/colon) throw ConfigurationError.invalidArgument, a
+ * scenarios (CR/LF/NUL/colon) throw ConfigurationException.invalidArgument, a
  * caller mistake that is not part of the SDK error hierarchy. */
 @Suite final class BasicAuthenticatorTests {
 
@@ -55,7 +55,7 @@ import Testing
     ])
     // bhv: errors081
     func testACredentialRefusedAtConstructionNamesWhetherTheUsernameOrPasswordIsWrong(username: String, password: String, message: String) {
-        #expect(throws: ConfigurationError.invalidArgument(message)) {
+        #expect(throws: ConfigurationException.invalidArgument(message)) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com", username: username, password: password)
         }
@@ -105,7 +105,7 @@ import Testing
 
     /* Malformed credentials would corrupt the Authorization header (RFC 7617
      * §2): each is rejected at construction with
-     * ConfigurationError.invalidArgument, never a trap. */
+     * ConfigurationException.invalidArgument, never a trap. */
     @Test(arguments: [
         ("alice\r\n", "s3cret"),
         ("alice", "s3c\u{0}ret"),
@@ -113,7 +113,7 @@ import Testing
     ])
     // bhv: langswift016
     func testBasicCredentialsThatCannotBeEncodedAreRejectedWhenTheAuthenticatorIsBuilt(username: String, password: String) {
-        let error = #expect(throws: ConfigurationError.self) {
+        let error = #expect(throws: ConfigurationException.self) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com",
                 username: username,
@@ -121,7 +121,7 @@ import Testing
             )
         }
         guard case .invalidArgument? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             return
         }
     }
@@ -129,7 +129,7 @@ import Testing
     // bhv: authbasic008
     @Test("rejects username with colon at construction")
     func testRejectsUsernameWithColonAtConstruction() {
-        #expect(throws: ConfigurationError.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
+        #expect(throws: ConfigurationException.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com", username: "ali:ce", password: "s3cret")
         }
@@ -138,7 +138,7 @@ import Testing
     // bhv: authbasic009
     @Test("rejects username with crlf at construction")
     func testRejectsUsernameWithCrlfAtConstruction() {
-        #expect(throws: ConfigurationError.invalidArgument("Basic auth username must not contain CR, LF, or NUL characters")) {
+        #expect(throws: ConfigurationException.invalidArgument("Basic auth username must not contain CR, LF, or NUL characters")) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com", username: "alice\r\n", password: "s3cret")
         }
@@ -147,7 +147,7 @@ import Testing
     // bhv: authbasic007
     @Test("rejects password with nul at construction")
     func testRejectsPasswordWithNulAtConstruction() {
-        #expect(throws: ConfigurationError.invalidArgument("Basic auth password must not contain CR, LF, or NUL characters")) {
+        #expect(throws: ConfigurationException.invalidArgument("Basic auth password must not contain CR, LF, or NUL characters")) {
             _ = try BasicAuthenticator(
                 host: "https://api.example.com", username: "alice", password: "s3c\u{0}ret")
         }
@@ -167,7 +167,7 @@ import Testing
         #expect(
             String(describing: auth)
                 == "\(scheme)Authenticator(host: https://api.example.com, username: alice, password: ***)")
-        #expect(throws: ConfigurationError.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
+        #expect(throws: ConfigurationException.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
             _ = try Self.schemeWrapper(scheme, username: "ali:ce", password: "s3cret")
         }
     }
@@ -197,10 +197,10 @@ import Testing
 {{#perSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
-            #expect(throws: ConfigurationError.self) {
+            #expect(throws: ConfigurationException.self) {
                 _ = try {{className}}(host: "https://api.example.com", username: nil, password: nil, environment: [:])
             }
-            #expect(throws: ConfigurationError.self) {
+            #expect(throws: ConfigurationException.self) {
                 _ = try {{className}}(host: "https://api.example.com", username: nil, password: nil, environment: [{{#envVars}}"{{envName}}": "", {{/envVars}}])
             }
         }
@@ -215,14 +215,14 @@ import Testing
 {{#perSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
-            let error = #expect(throws: ConfigurationError.self) {
+            let error = #expect(throws: ConfigurationException.self) {
                 _ = try {{className}}(host: "https://api.example.com", username: nil, password: nil, environment: [{{#envVars}}"{{envName}}": "", {{/envVars}}])
             }
             if case .invalidArgument(let message)? = error {
                 #expect(message.hasPrefix("Missing the credential '"))
                 #expect(message.contains("environment variable"))
             } else {
-                Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+                Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
             }
         }
 {{/isBasicScheme}}
@@ -268,7 +268,7 @@ import Testing
     // bhv: auth007
     @Test("an authenticator reads only the environment variables it is told to read")
     func testAnAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead() {
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try BaseAuthenticator.credential(nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["OTHER_TOKEN": "x"])
         }
     }
@@ -299,7 +299,7 @@ import Testing
     // bhv: auth036
     @Test("a basic authenticator rejects a username containing a colon with an error")
     func testABasicAuthenticatorRejectsAUsernameContainingAColonWithAnError() {
-        #expect(throws: ConfigurationError.self) {
+        #expect(throws: ConfigurationException.self) {
             _ = try BasicAuthenticator(host: "https://api.example.com", username: "ali:ce", password: "s3cret")
         }
     }
@@ -315,7 +315,7 @@ import Testing
         do {
             let wrapper = try {{className}}(host: "https://api.example.com", username: "user", password: "pass")
             #expect(await wrapper.authHeaders() == basicExpected)
-            #expect(throws: ConfigurationError.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
+            #expect(throws: ConfigurationException.invalidArgument("Basic auth username must not contain ':' (RFC 7617 \u{A7}2)")) {
                 _ = try {{className}}(host: "https://api.example.com", username: "us:er", password: "pass")
             }
         }
@@ -324,7 +324,7 @@ import Testing
         do {
             let wrapper = try {{className}}(host: "https://api.example.com", token: "xyz")
             #expect(try await wrapper.authHeaders() == bearerExpected)
-            #expect(throws: ConfigurationError.invalidArgument("Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")) {
+            #expect(throws: ConfigurationException.invalidArgument("Bearer token must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)")) {
                 _ = try {{className}}(host: "https://api.example.com", token: "abc\r\nX-Forwarded: yes")
             }
         }
@@ -432,7 +432,7 @@ import Testing
     func testDigestCredentialsAreCheckedAtConstruction(
         username: String, password: String, message: String
     ) throws {
-        #expect(throws: ConfigurationError.invalidArgument(message)) {
+        #expect(throws: ConfigurationException.invalidArgument(message)) {
             _ = try DigestAuthenticator(host: "https://api.example.com", username: username, password: password)
         }
         let auth = try DigestAuthenticator(host: "https://api.example.com", username: "alice", password: "s3cret")

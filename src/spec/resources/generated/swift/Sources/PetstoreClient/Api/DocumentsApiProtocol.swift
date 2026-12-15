@@ -24,11 +24,11 @@ extension DocumentsApiProtocol {
 
   /// The `searchDocuments` operation with every optional parameter left out.
   public func searchDocuments() async throws -> DocumentShapes {
-    try await searchDocuments(options: nil)
+    try await self.searchDocuments(options: nil)
   }
 
   /// The `searchDocumentsWithHTTPInfo` operation with every optional parameter left out.
   public func searchDocumentsWithHTTPInfo() async throws -> ApiResult<DocumentShapes> {
-    try await searchDocumentsWithHTTPInfo(options: nil)
+    try await self.searchDocumentsWithHTTPInfo(options: nil)
   }
 }

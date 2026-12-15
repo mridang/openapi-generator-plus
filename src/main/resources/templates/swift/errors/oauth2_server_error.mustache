@@ -9,7 +9,7 @@ import Foundation
 /// human-readable description and a URL to a page describing the error.
 /// `rawBody` preserves the original response payload for diagnostics when
 /// the body is not a well-formed OAuth2 error object.
-public struct OAuth2ServerError: {{errorPrefix}}Error, Equatable {
+public struct OAuth2ServerException: {{errorPrefix}}Exception, Equatable {
     /// The HTTP status code of the error response.
     public let statusCode: Int
     /// The RFC 6749 §5.2 error code, if present.
@@ -31,7 +31,7 @@ public struct OAuth2ServerError: {{errorPrefix}}Error, Equatable {
     }
 }
 
-extension OAuth2ServerError: LocalizedError {
+extension OAuth2ServerException: LocalizedError {
     public var errorDescription: String? {
         if code == nil {
             return "Token request failed with status \(statusCode): \(rawBody)"

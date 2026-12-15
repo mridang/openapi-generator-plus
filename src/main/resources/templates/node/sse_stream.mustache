@@ -2,10 +2,10 @@
 
 import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
 import type { ByteStream } from './byte-stream{{importFileExtension}}';
-import { ApiError } from './errors/api-error{{importFileExtension}}';
-import { NetworkError } from './errors/network-error{{importFileExtension}}';
-import { SerializationError } from './errors/serialization-error{{importFileExtension}}';
-import { StreamError } from './errors/stream-error{{importFileExtension}}';
+import { ApiException } from './errors/api-exception{{importFileExtension}}';
+import { NetworkException } from './errors/network-exception{{importFileExtension}}';
+import { SerializationException } from './errors/serialization-exception{{importFileExtension}}';
+import { StreamException } from './errors/stream-exception{{importFileExtension}}';
 import { SseParser, TooLongError, reconnectWaitMillis, retryAfterOf } from './event-stream{{importFileExtension}}';
 import type { RawEvent } from './event-stream{{importFileExtension}}';
 import type { ServerSentEvent } from './server-sent-event{{importFileExtension}}';
@@ -31,7 +31,7 @@ const END = Symbol('end');
  * an event by raising the last failure. It never reconnects after a `204`, a
  * status other than 408, 429 and 5xx, a response that is not
  * `text/event-stream`, a cancellation or the closing of the client. An event
- * named `error` raises an `ApiError` with the response status and the data as
+ * named `error` raises an `ApiException` with the response status and the data as
  * its body. The string form shows the status code, the events delivered and the
  * last event id, never the data.
  */
@@ -130,7 +130,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
     const type = stream.headers.get('content-type') ?? '';
     if (!type.toLowerCase().startsWith('text/event-stream')) {
       await stream.close();
-      throw new SerializationError(
+      throw new SerializationException(
         `Unexpected response Content-Type '${type.split(';')[0]!.trim()}' for ${path}: expected text/event-stream`,
         undefined,
         {
@@ -191,9 +191,9 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
           return END;
         }
         if (error instanceof TooLongError) {
-          throw new SerializationError(`An event of the stream is too long: ${error.message}`, error, this.response());
+          throw new SerializationException(`An event of the stream is too long: ${error.message}`, error, this.response());
         }
-        if (!(error instanceof NetworkError)) {
+        if (!(error instanceof NetworkException)) {
           throw error;
         }
         lost = error;
@@ -216,7 +216,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
 
   private deliver(raw: RawEvent): ServerSentEvent<T> | typeof END {
     if (raw.event === 'error') {
-      throw new ApiError(this.current.statusCode, 'The server sent an error event', this.current.headers, raw.data, null, {
+      throw new ApiException(this.current.statusCode, 'The server sent an error event', this.current.headers, raw.data, null, {
         requestMethod: this.method,
         requestPath: this.path
       });
@@ -232,7 +232,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
         data = this.decoder(raw.data);
       } catch (error) {
         const cause = error instanceof Error ? error : new Error(String(error));
-        throw new SerializationError(`The data of an event does not decode: ${cause.message}`, cause, this.response());
+        throw new SerializationException(`The data of an event does not decode: ${cause.message}`, cause, this.response());
       }
     }
     this.delivered++;
@@ -259,7 +259,7 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
         if (cause !== null) {
           throw cause;
         }
-        throw new StreamError(
+        throw new StreamException(
           `The event stream ended and was not re-established after ${this.maxReconnects} reconnects`,
           { cause: new Error('end of stream'), requestMethod: this.method, requestPath: this.path }
         );
@@ -283,10 +283,10 @@ export class SseStream<T> implements AsyncIterableIterator<ServerSentEvent<T>>, 
         this.parser = new SseParser(next.getReader(), this.maxEventBytes, this.lastId);
         return next.statusCode !== 204;
       } catch (error) {
-        if (error instanceof NetworkError) {
+        if (error instanceof NetworkException) {
           cause = error;
         } else if (
-          error instanceof ApiError &&
+          error instanceof ApiException &&
           (error.statusCode === 408 || error.statusCode === 429 || (error.statusCode >= 500 && error.statusCode <= 599))
         ) {
           cause = error;

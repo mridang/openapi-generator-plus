@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import type { ApiClient, RequestOptions } from '../api-client{{importFileExtension}}';
-import { ApiError } from '../errors/api-error{{importFileExtension}}';
+import { ApiException } from '../errors/api-exception{{importFileExtension}}';
 import type { ApiResult } from '../api-result{{importFileExtension}}';
 {{#hasPagedOperation}}
 import { Paginator } from '../paginator{{importFileExtension}}';
@@ -224,7 +224,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.hasContentTypeSelector}}
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
-   * @throws {ApiError} if fails to make API call
+   * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.op.errorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.op.errorResponses}}
@@ -333,7 +333,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#returnType}}
    * @return {{{returnType}}}
 {{/returnType}}
-   * @throws {ApiError} if fails to make API call
+   * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.op.errorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.op.errorResponses}}
@@ -349,9 +349,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
     const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}});
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
-     * typed ApiError, never a silently-cast `undefined`. */
+     * typed ApiException, never a silently-cast `undefined`. */
     if ({{nickname}}Result.data == null) {
-      throw new ApiError(
+      throw new ApiException(
         {{nickname}}Result.statusCode,
         'Expected a response body for {{nickname}} but received none',
         {{nickname}}Result.headers,
@@ -369,7 +369,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
   /**
    * {{&summary}} (with HTTP info)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-   * @throws {ApiError} if fails to make API call
+   * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.op.errorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.op.errorResponses}}

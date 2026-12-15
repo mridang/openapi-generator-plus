@@ -10,7 +10,7 @@ use std::fmt;
 /// from a network/token-endpoint failure and recover instead of being
 /// terminated by a `panic!`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OAuth2AuthorizationCodeError {
+pub enum OAuth2AuthorizationCodeException {
     /// Auth headers were requested before `exchange_code` was called.
     CodeNotExchanged,
     /// `exchange_code` was called with an empty or whitespace-only code.
@@ -22,7 +22,7 @@ pub enum OAuth2AuthorizationCodeError {
     DeviceTokenNotPolled,
 }
 
-impl fmt::Display for OAuth2AuthorizationCodeError {
+impl fmt::Display for OAuth2AuthorizationCodeException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::CodeNotExchanged => {
@@ -39,7 +39,7 @@ impl fmt::Display for OAuth2AuthorizationCodeError {
     }
 }
 
-/* A caller mistake, not an API failure: like `ConfigurationError` it is a
+/* A caller mistake, not an API failure: like `ConfigurationException` it is a
  * plain `std::error::Error` and deliberately not part of the SDK error
- * hierarchy rooted at `{{errorPrefix}}Error`. */
-impl std::error::Error for OAuth2AuthorizationCodeError {}
+ * hierarchy rooted at `{{errorPrefix}}Exception`. */
+impl std::error::Error for OAuth2AuthorizationCodeException {}

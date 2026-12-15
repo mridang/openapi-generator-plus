@@ -186,6 +186,10 @@ async fn petstore::api::StoreApi::search_store(&self, Option<&petstore::api::opt
 async fn petstore::api::StoreApi::search_store_with_http_info(&self, Option<&petstore::api::options::SearchStoreOptions>) -> Result<petstore::ApiResult<Vec<petstore::models::Order>>, petstore::errors::Error>
 async fn petstore::api::StoreApi::submit_allowance(&self, petstore::models::Allowance, Option<&petstore::api::options::SubmitAllowanceOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::StoreApi::submit_allowance_with_http_info(&self, petstore::models::Allowance, Option<&petstore::api::options::SubmitAllowanceOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::StoreApi::submit_ticket(&self, petstore::models::SubmitTicket, Option<&petstore::api::options::SubmitTicketOptions>) -> Result<petstore::models::SubmitTicket, petstore::errors::Error>
+async fn petstore::api::StoreApi::submit_ticket_0(&self, Option<&petstore::api::options::SubmitTicket0Options>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::StoreApi::submit_ticket_0_with_http_info(&self, Option<&petstore::api::options::SubmitTicket0Options>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::StoreApi::submit_ticket_with_http_info(&self, petstore::models::SubmitTicket, Option<&petstore::api::options::SubmitTicketOptions>) -> Result<petstore::ApiResult<petstore::models::SubmitTicket>, petstore::errors::Error>
 async fn petstore::api::StoreApi::trace_memo(&self, String, Option<&petstore::api::options::TraceMemoOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::StoreApi::trace_memo_with_http_info(&self, String, Option<&petstore::api::options::TraceMemoOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::StoreApi::watch_notices_stream(&self, Option<&petstore::api::options::WatchNoticesOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<String>, petstore::errors::Error>
@@ -246,9 +250,11 @@ enum petstore::models::FulfilmentState
 enum petstore::models::IdOrCode
 enum petstore::models::LabelFilter
 enum petstore::models::LabelOrNote
+enum petstore::models::LinesEntryTypeEnum
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
 enum petstore::models::PetFood
+enum petstore::models::PetFoodType
 enum petstore::models::PetStatusEnum
 enum petstore::models::PetWithOwnerStatusEnum
 enum petstore::models::Phase2
@@ -263,10 +269,13 @@ enum petstore::models::SetPetAvatarThumbnailRequest
 enum petstore::models::Shape
 enum petstore::models::SlotChoice
 enum petstore::models::Stage
+enum petstore::models::StampedRecordObjectEnum
+enum petstore::models::SubmitTicketReplyChannelsEnum
 enum petstore::models::SubscriptionIntervalEnum
 enum petstore::models::Swatch
 enum petstore::models::TaggedModesEnum
 enum petstore::models::Tally
+enum petstore::models::TextEntryTypeEnum
 enum petstore::models::Tier
 enum petstore::models::TitledDiscriminatedMembers
 enum petstore::models::TitledMembers
@@ -729,6 +738,15 @@ field petstore::api::options::SubmitAllowanceOptions::headers: HashMap<String, S
 field petstore::api::options::SubmitAllowanceOptions::max_retries: Option<u32>
 field petstore::api::options::SubmitAllowanceOptions::raw_query: Option<String>
 field petstore::api::options::SubmitAllowanceOptions::timeout: Option<Duration>
+field petstore::api::options::SubmitTicket0Options::headers: HashMap<String, String>
+field petstore::api::options::SubmitTicket0Options::max_retries: Option<u32>
+field petstore::api::options::SubmitTicket0Options::raw_query: Option<String>
+field petstore::api::options::SubmitTicket0Options::timeout: Option<Duration>
+field petstore::api::options::SubmitTicketOptions::headers: HashMap<String, String>
+field petstore::api::options::SubmitTicketOptions::max_retries: Option<u32>
+field petstore::api::options::SubmitTicketOptions::raw_query: Option<String>
+field petstore::api::options::SubmitTicketOptions::timeout: Option<Duration>
+field petstore::api::options::SubmitTicketOptions::x_ticket_channel: Option<String>
 field petstore::api::options::TakeLockOptions::headers: HashMap<String, String>
 field petstore::api::options::TakeLockOptions::max_retries: Option<u32>
 field petstore::api::options::TakeLockOptions::raw_query: Option<String>
@@ -792,6 +810,8 @@ field petstore::auth::oauth::DeviceAuthorization::interval: u64
 field petstore::auth::oauth::DeviceAuthorization::user_code: String
 field petstore::auth::oauth::DeviceAuthorization::verification_uri: String
 field petstore::auth::oauth::DeviceAuthorization::verification_uri_complete: Option<String>
+field petstore::models::AccessRefusal::error: petstore::models::AccessRefusalError
+field petstore::models::AccessRefusalError::code: Option<String>
 field petstore::models::Account::id: Option<i64>
 field petstore::models::Account::password: Option<String>
 field petstore::models::Account::username: String
@@ -952,6 +972,8 @@ field petstore::models::FormatDefaults::token: Option<Vec<u8>>
 field petstore::models::FormatDefaults::total: Option<rust_decimal::Decimal>
 field petstore::models::Freeform::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::Freeform::label: Option<String>
+field petstore::models::JournalEntry::lines_entry: Option<petstore::models::LinesEntry>
+field petstore::models::JournalEntry::text_entry: Option<petstore::models::TextEntry>
 field petstore::models::Label::text: Option<String>
 field petstore::models::LabelMatch::label: String
 field petstore::models::LabelNot::not: Box<petstore::models::LabelFilter>
@@ -960,6 +982,8 @@ field petstore::models::Ledger::entry_ids: Option<Vec<i64>>
 field petstore::models::Letter::kind: String
 field petstore::models::Letter::pages: Option<i32>
 field petstore::models::Letter::route: Option<petstore::models::LetterRoute>
+field petstore::models::LinesEntry::lines: Vec<String>
+field petstore::models::LinesEntry::type: petstore::models::LinesEntryTypeEnum
 field petstore::models::Measurement::value: Option<f64>
 field petstore::models::Medication::dosage: Option<String>
 field petstore::models::Medication::drug_name: String
@@ -1132,6 +1156,9 @@ field petstore::models::Sparse::label: Option<String>
 field petstore::models::Square::label: Option<String>
 field petstore::models::Square::shape_type: String
 field petstore::models::Square::side: f64
+field petstore::models::StampBase::id: Option<String>
+field petstore::models::StampedRecord::id: Option<String>
+field petstore::models::StampedRecord::object: petstore::models::StampedRecordObjectEnum
 field petstore::models::StateConflict::code: Option<i32>
 field petstore::models::StateConflict::message: Option<String>
 field petstore::models::StockItem::availability: Option<petstore::models::Availability>
@@ -1139,6 +1166,8 @@ field petstore::models::StockItem::matrix: Option<Vec<Vec<i32>>>
 field petstore::models::StockItem::priority: petstore::models::Priority
 field petstore::models::StrictTag::id: Option<i64>
 field petstore::models::StrictTag::name: Option<String>
+field petstore::models::SubmitTicket::reply_channels: Option<Vec<petstore::models::SubmitTicketReplyChannelsEnum>>
+field petstore::models::SubmitTicket::subject: String
 field petstore::models::Subscription::bucket: Option<petstore::models::Bucket>
 field petstore::models::Subscription::interval: Option<petstore::models::SubscriptionIntervalEnum>
 field petstore::models::Subscription::rank: petstore::models::Rank
@@ -1152,6 +1181,8 @@ field petstore::models::Tag::name: Option<String>
 field petstore::models::Tagged::modes: Option<Vec<petstore::models::TaggedModesEnum>>
 field petstore::models::Task::title: Option<String>
 field petstore::models::TextChoice::text: Option<String>
+field petstore::models::TextEntry::text: String
+field petstore::models::TextEntry::type: petstore::models::TextEntryTypeEnum
 field petstore::models::Token::token: Option<String>
 field petstore::models::TracingConfiguration2::team_key: Option<String>
 field petstore::models::TracingConfiguration2::workflow_name: Option<String>
@@ -1603,6 +1634,10 @@ fn petstore::api::StoreApiTrait::search_store(&self, Option<&petstore::api::opti
 fn petstore::api::StoreApiTrait::search_store_with_http_info(&self, Option<&petstore::api::options::SearchStoreOptions>) -> impl Future<Output = Result<petstore::ApiResult<Vec<petstore::models::Order>>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::submit_allowance(&self, petstore::models::Allowance, Option<&petstore::api::options::SubmitAllowanceOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::submit_allowance_with_http_info(&self, petstore::models::Allowance, Option<&petstore::api::options::SubmitAllowanceOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::submit_ticket(&self, petstore::models::SubmitTicket, Option<&petstore::api::options::SubmitTicketOptions>) -> impl Future<Output = Result<petstore::models::SubmitTicket, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::submit_ticket_0(&self, Option<&petstore::api::options::SubmitTicket0Options>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::submit_ticket_0_with_http_info(&self, Option<&petstore::api::options::SubmitTicket0Options>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::submit_ticket_with_http_info(&self, petstore::models::SubmitTicket, Option<&petstore::api::options::SubmitTicketOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::SubmitTicket>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::trace_memo(&self, String, Option<&petstore::api::options::TraceMemoOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::trace_memo_with_http_info(&self, String, Option<&petstore::api::options::TraceMemoOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::watch_notices_stream(&self, Option<&petstore::api::options::WatchNoticesOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<String>, petstore::errors::Error>>
@@ -2124,6 +2159,17 @@ fn petstore::api::options::SubmitAllowanceOptions::max_retries(self, u32) -> Sel
 fn petstore::api::options::SubmitAllowanceOptions::new() -> Self
 fn petstore::api::options::SubmitAllowanceOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SubmitAllowanceOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::SubmitTicket0Options::header(self, &str, &str) -> Self
+fn petstore::api::options::SubmitTicket0Options::max_retries(self, u32) -> Self
+fn petstore::api::options::SubmitTicket0Options::new() -> Self
+fn petstore::api::options::SubmitTicket0Options::raw_query(self, &str) -> Self
+fn petstore::api::options::SubmitTicket0Options::timeout(self, Duration) -> Self
+fn petstore::api::options::SubmitTicketOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::SubmitTicketOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::SubmitTicketOptions::new() -> Self
+fn petstore::api::options::SubmitTicketOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::SubmitTicketOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::SubmitTicketOptions::x_ticket_channel(self, String) -> Self
 fn petstore::api::options::TakeLockOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::TakeLockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::TakeLockOptions::new() -> Self
@@ -2240,6 +2286,9 @@ fn petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator::new(&str, Opti
 fn petstore::call_hook::chain(Vec<Arc<dyn petstore::CallHook>>) -> Arc<dyn petstore::CallHook>
 fn petstore::date_time::DateTime::into_inner(self) -> chrono::DateTime<chrono::FixedOffset>
 fn petstore::date_time::DateTime::new(chrono::DateTime<chrono::FixedOffset>) -> Self
+fn petstore::errors::AccessRefusalError::error_body(&self) -> &petstore::models::AccessRefusal
+fn petstore::errors::AccessRefusalError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::AccessRefusalError::status_error(&self) -> &petstore::errors::ForbiddenError
 fn petstore::errors::ApiError::error_body(&self) -> Option<petstore::JsonValue>
 fn petstore::errors::ApiError::from_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::ApiError::from_response_with(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>, &[(&str, petstore::errors::ErrorFactory)]) -> Box<dyn Error + Send + Sync>
@@ -2345,6 +2394,10 @@ fn petstore::errors::UnsupportedMediaTypeError::client_error(&self) -> &petstore
 fn petstore::errors::UpstreamFailureError::error_body(&self) -> &petstore::models::UpstreamFailure
 fn petstore::errors::UpstreamFailureError::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
 fn petstore::errors::UpstreamFailureError::status_error(&self) -> &petstore::errors::ServerError
+fn petstore::models::AccessRefusal::new(petstore::models::AccessRefusalError) -> Self
+fn petstore::models::AccessRefusal::with_error(self, petstore::models::AccessRefusalError) -> Self
+fn petstore::models::AccessRefusalError::new() -> Self
+fn petstore::models::AccessRefusalError::with_code(self, String) -> Self
 fn petstore::models::Account::new(String) -> Self
 fn petstore::models::Account::with_id(self, i64) -> Self
 fn petstore::models::Account::with_password(self, String) -> Self
@@ -2544,6 +2597,7 @@ fn petstore::models::Freeform::new() -> Self
 fn petstore::models::Freeform::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::Freeform::with_label(self, String) -> Self
 fn petstore::models::FulfilmentState::all_values() -> Vec<petstore::models::FulfilmentState>
+fn petstore::models::JournalEntry::matches_any(&self) -> bool
 fn petstore::models::Label::new() -> Self
 fn petstore::models::Label::with_text(self, String) -> Self
 fn petstore::models::LabelMatch::new(String) -> Self
@@ -2556,6 +2610,9 @@ fn petstore::models::Ledger::with_entry_ids(self, Vec<i64>) -> Self
 fn petstore::models::Letter::new() -> Self
 fn petstore::models::Letter::with_pages(self, i32) -> Self
 fn petstore::models::Letter::with_route(self, petstore::models::LetterRoute) -> Self
+fn petstore::models::LinesEntry::new(petstore::models::LinesEntryTypeEnum, Vec<String>) -> Self
+fn petstore::models::LinesEntry::with_lines(self, Vec<String>) -> Self
+fn petstore::models::LinesEntry::with_type(self, petstore::models::LinesEntryTypeEnum) -> Self
 fn petstore::models::Measurement::new() -> Self
 fn petstore::models::Measurement::with_value(self, f64) -> Self
 fn petstore::models::Medication::new(String) -> Self
@@ -2641,6 +2698,7 @@ fn petstore::models::PetCriteria::with_min_age(self, i32) -> Self
 fn petstore::models::PetEventPage::new() -> Self
 fn petstore::models::PetEventPage::with_events(self, Vec<String>) -> Self
 fn petstore::models::PetEventPage::with_upto(self, String) -> Self
+fn petstore::models::PetFoodType::all_values() -> Vec<petstore::models::PetFoodType>
 fn petstore::models::PetLabel::new(String) -> Self
 fn petstore::models::PetLabel::with_label(self, String) -> Self
 fn petstore::models::PetMatchPage::new() -> Self
@@ -2778,6 +2836,11 @@ fn petstore::models::Square::new(f64) -> Self
 fn petstore::models::Square::with_label(self, String) -> Self
 fn petstore::models::Square::with_side(self, f64) -> Self
 fn petstore::models::Stage::all_values() -> Vec<petstore::models::Stage>
+fn petstore::models::StampBase::new() -> Self
+fn petstore::models::StampBase::with_id(self, String) -> Self
+fn petstore::models::StampedRecord::new(petstore::models::StampedRecordObjectEnum) -> Self
+fn petstore::models::StampedRecord::with_id(self, String) -> Self
+fn petstore::models::StampedRecord::with_object(self, petstore::models::StampedRecordObjectEnum) -> Self
 fn petstore::models::StateConflict::new() -> Self
 fn petstore::models::StateConflict::with_code(self, i32) -> Self
 fn petstore::models::StateConflict::with_message(self, String) -> Self
@@ -2788,6 +2851,9 @@ fn petstore::models::StockItem::with_priority(self, petstore::models::Priority) 
 fn petstore::models::StrictTag::new() -> Self
 fn petstore::models::StrictTag::with_id(self, i64) -> Self
 fn petstore::models::StrictTag::with_name(self, String) -> Self
+fn petstore::models::SubmitTicket::new(String) -> Self
+fn petstore::models::SubmitTicket::with_reply_channels(self, Vec<petstore::models::SubmitTicketReplyChannelsEnum>) -> Self
+fn petstore::models::SubmitTicket::with_subject(self, String) -> Self
 fn petstore::models::Subscription::new(petstore::models::Rank) -> Self
 fn petstore::models::Subscription::with_bucket(self, petstore::models::Bucket) -> Self
 fn petstore::models::Subscription::with_interval(self, petstore::models::SubscriptionIntervalEnum) -> Self
@@ -2808,6 +2874,9 @@ fn petstore::models::Task::new() -> Self
 fn petstore::models::Task::with_title(self, String) -> Self
 fn petstore::models::TextChoice::new() -> Self
 fn petstore::models::TextChoice::with_text(self, String) -> Self
+fn petstore::models::TextEntry::new(petstore::models::TextEntryTypeEnum, String) -> Self
+fn petstore::models::TextEntry::with_text(self, String) -> Self
+fn petstore::models::TextEntry::with_type(self, petstore::models::TextEntryTypeEnum) -> Self
 fn petstore::models::Tier::all_values() -> Vec<petstore::models::Tier>
 fn petstore::models::Token::new() -> Self
 fn petstore::models::Token::with_token(self, String) -> Self
@@ -3005,6 +3074,8 @@ impl Clone for petstore::api::options::SetPetAvatarPngOptions
 impl Clone for petstore::api::options::SetPetAvatarThumbnailOptions
 impl Clone for petstore::api::options::SetPetPreferencesOptions
 impl Clone for petstore::api::options::SubmitAllowanceOptions
+impl Clone for petstore::api::options::SubmitTicket0Options
+impl Clone for petstore::api::options::SubmitTicketOptions
 impl Clone for petstore::api::options::TakeLockOptions
 impl Clone for petstore::api::options::TraceMemoOptions
 impl Clone for petstore::api::options::UpdatePetOptions
@@ -3023,6 +3094,7 @@ impl Clone for petstore::auth::ApiKeyLocation
 impl Clone for petstore::auth::oauth::ClientAuthMethod
 impl Clone for petstore::auth::oauth::DeviceAuthorization
 impl Clone for petstore::date_time::DateTime
+impl Clone for petstore::errors::AccessRefusalError
 impl Clone for petstore::errors::ApiError
 impl Clone for petstore::errors::ApiErrorFields
 impl Clone for petstore::errors::BadGatewayError
@@ -3060,6 +3132,8 @@ impl Clone for petstore::errors::UnexpectedFailureError
 impl Clone for petstore::errors::UnprocessableEntityError
 impl Clone for petstore::errors::UnsupportedMediaTypeError
 impl Clone for petstore::errors::UpstreamFailureError
+impl Clone for petstore::models::AccessRefusal
+impl Clone for petstore::models::AccessRefusalError
 impl Clone for petstore::models::Account
 impl Clone for petstore::models::AddPetPhotosRequest
 impl Clone for petstore::models::Adoption
@@ -3121,6 +3195,7 @@ impl Clone for petstore::models::FormatDefaults
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
 impl Clone for petstore::models::IdOrCode
+impl Clone for petstore::models::JournalEntry
 impl Clone for petstore::models::Label
 impl Clone for petstore::models::LabelFilter
 impl Clone for petstore::models::LabelMatch
@@ -3128,6 +3203,8 @@ impl Clone for petstore::models::LabelNot
 impl Clone for petstore::models::LabelOrNote
 impl Clone for petstore::models::Ledger
 impl Clone for petstore::models::Letter
+impl Clone for petstore::models::LinesEntry
+impl Clone for petstore::models::LinesEntryTypeEnum
 impl Clone for petstore::models::Measurement
 impl Clone for petstore::models::Medication
 impl Clone for petstore::models::MemberNotFound
@@ -3152,6 +3229,7 @@ impl Clone for petstore::models::PetCatalogPage
 impl Clone for petstore::models::PetCriteria
 impl Clone for petstore::models::PetEventPage
 impl Clone for petstore::models::PetFood
+impl Clone for petstore::models::PetFoodType
 impl Clone for petstore::models::PetLabel
 impl Clone for petstore::models::PetMatchPage
 impl Clone for petstore::models::PetNextUrlPage
@@ -3205,9 +3283,14 @@ impl Clone for petstore::models::SlotChoice2
 impl Clone for petstore::models::Sparse
 impl Clone for petstore::models::Square
 impl Clone for petstore::models::Stage
+impl Clone for petstore::models::StampBase
+impl Clone for petstore::models::StampedRecord
+impl Clone for petstore::models::StampedRecordObjectEnum
 impl Clone for petstore::models::StateConflict
 impl Clone for petstore::models::StockItem
 impl Clone for petstore::models::StrictTag
+impl Clone for petstore::models::SubmitTicket
+impl Clone for petstore::models::SubmitTicketReplyChannelsEnum
 impl Clone for petstore::models::Subscription
 impl Clone for petstore::models::SubscriptionIntervalEnum
 impl Clone for petstore::models::Surgery
@@ -3218,6 +3301,8 @@ impl Clone for petstore::models::TaggedModesEnum
 impl Clone for petstore::models::Tally
 impl Clone for petstore::models::Task
 impl Clone for petstore::models::TextChoice
+impl Clone for petstore::models::TextEntry
+impl Clone for petstore::models::TextEntryTypeEnum
 impl Clone for petstore::models::Tier
 impl Clone for petstore::models::TitledDiscriminatedMembers
 impl Clone for petstore::models::TitledMembers
@@ -3368,6 +3453,8 @@ impl Debug for petstore::api::options::SetPetAvatarPngOptions
 impl Debug for petstore::api::options::SetPetAvatarThumbnailOptions
 impl Debug for petstore::api::options::SetPetPreferencesOptions
 impl Debug for petstore::api::options::SubmitAllowanceOptions
+impl Debug for petstore::api::options::SubmitTicket0Options
+impl Debug for petstore::api::options::SubmitTicketOptions
 impl Debug for petstore::api::options::TakeLockOptions
 impl Debug for petstore::api::options::TraceMemoOptions
 impl Debug for petstore::api::options::UpdatePetOptions
@@ -3416,6 +3503,7 @@ impl Debug for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl Debug for petstore::auth::oauth::SsoAuthAuthenticator
 impl Debug for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl Debug for petstore::date_time::DateTime
+impl Debug for petstore::errors::AccessRefusalError
 impl Debug for petstore::errors::ApiError
 impl Debug for petstore::errors::ApiErrorFields
 impl Debug for petstore::errors::ApiErrorKind
@@ -3458,6 +3546,8 @@ impl Debug for petstore::errors::UnexpectedFailureError
 impl Debug for petstore::errors::UnprocessableEntityError
 impl Debug for petstore::errors::UnsupportedMediaTypeError
 impl Debug for petstore::errors::UpstreamFailureError
+impl Debug for petstore::models::AccessRefusal
+impl Debug for petstore::models::AccessRefusalError
 impl Debug for petstore::models::Account
 impl Debug for petstore::models::AddPetPhotosRequest
 impl Debug for petstore::models::Adoption
@@ -3519,6 +3609,7 @@ impl Debug for petstore::models::FormatDefaults
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
 impl Debug for petstore::models::IdOrCode
+impl Debug for petstore::models::JournalEntry
 impl Debug for petstore::models::Label
 impl Debug for petstore::models::LabelFilter
 impl Debug for petstore::models::LabelMatch
@@ -3526,6 +3617,8 @@ impl Debug for petstore::models::LabelNot
 impl Debug for petstore::models::LabelOrNote
 impl Debug for petstore::models::Ledger
 impl Debug for petstore::models::Letter
+impl Debug for petstore::models::LinesEntry
+impl Debug for petstore::models::LinesEntryTypeEnum
 impl Debug for petstore::models::Measurement
 impl Debug for petstore::models::Medication
 impl Debug for petstore::models::MemberNotFound
@@ -3550,6 +3643,7 @@ impl Debug for petstore::models::PetCatalogPage
 impl Debug for petstore::models::PetCriteria
 impl Debug for petstore::models::PetEventPage
 impl Debug for petstore::models::PetFood
+impl Debug for petstore::models::PetFoodType
 impl Debug for petstore::models::PetLabel
 impl Debug for petstore::models::PetMatchPage
 impl Debug for petstore::models::PetNextUrlPage
@@ -3603,9 +3697,14 @@ impl Debug for petstore::models::SlotChoice2
 impl Debug for petstore::models::Sparse
 impl Debug for petstore::models::Square
 impl Debug for petstore::models::Stage
+impl Debug for petstore::models::StampBase
+impl Debug for petstore::models::StampedRecord
+impl Debug for petstore::models::StampedRecordObjectEnum
 impl Debug for petstore::models::StateConflict
 impl Debug for petstore::models::StockItem
 impl Debug for petstore::models::StrictTag
+impl Debug for petstore::models::SubmitTicket
+impl Debug for petstore::models::SubmitTicketReplyChannelsEnum
 impl Debug for petstore::models::Subscription
 impl Debug for petstore::models::SubscriptionIntervalEnum
 impl Debug for petstore::models::Surgery
@@ -3616,6 +3715,8 @@ impl Debug for petstore::models::TaggedModesEnum
 impl Debug for petstore::models::Tally
 impl Debug for petstore::models::Task
 impl Debug for petstore::models::TextChoice
+impl Debug for petstore::models::TextEntry
+impl Debug for petstore::models::TextEntryTypeEnum
 impl Debug for petstore::models::Tier
 impl Debug for petstore::models::TitledDiscriminatedMembers
 impl Debug for petstore::models::TitledMembers
@@ -3736,6 +3837,8 @@ impl Default for petstore::api::options::SetPetAvatarOptions
 impl Default for petstore::api::options::SetPetAvatarPngOptions
 impl Default for petstore::api::options::SetPetAvatarThumbnailOptions
 impl Default for petstore::api::options::SubmitAllowanceOptions
+impl Default for petstore::api::options::SubmitTicket0Options
+impl Default for petstore::api::options::SubmitTicketOptions
 impl Default for petstore::api::options::TakeLockOptions
 impl Default for petstore::api::options::TraceMemoOptions
 impl Default for petstore::api::options::UpdatePetOptions
@@ -3750,6 +3853,8 @@ impl Default for petstore::auth::oauth::ClientAuthMethod
 impl Default for petstore::auth::oauth::OAuth2TokenManager
 impl Default for petstore::date_time::DateTime
 impl Default for petstore::errors::CancelledError
+impl Default for petstore::models::AccessRefusal
+impl Default for petstore::models::AccessRefusalError
 impl Default for petstore::models::Account
 impl Default for petstore::models::AddPetPhotosRequest
 impl Default for petstore::models::Adoption
@@ -3806,10 +3911,13 @@ impl Default for petstore::models::File
 impl Default for petstore::models::FormatDefaults
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
+impl Default for petstore::models::JournalEntry
 impl Default for petstore::models::Label
 impl Default for petstore::models::LabelMatch
 impl Default for petstore::models::Ledger
 impl Default for petstore::models::Letter
+impl Default for petstore::models::LinesEntry
+impl Default for petstore::models::LinesEntryTypeEnum
 impl Default for petstore::models::Measurement
 impl Default for petstore::models::Medication
 impl Default for petstore::models::MemberNotFound
@@ -3832,6 +3940,7 @@ impl Default for petstore::models::PetArchivePage
 impl Default for petstore::models::PetCatalogPage
 impl Default for petstore::models::PetCriteria
 impl Default for petstore::models::PetEventPage
+impl Default for petstore::models::PetFoodType
 impl Default for petstore::models::PetLabel
 impl Default for petstore::models::PetMatchPage
 impl Default for petstore::models::PetNextUrlPage
@@ -3877,9 +3986,14 @@ impl Default for petstore::models::SlotChoice2
 impl Default for petstore::models::Sparse
 impl Default for petstore::models::Square
 impl Default for petstore::models::Stage
+impl Default for petstore::models::StampBase
+impl Default for petstore::models::StampedRecord
+impl Default for petstore::models::StampedRecordObjectEnum
 impl Default for petstore::models::StateConflict
 impl Default for petstore::models::StockItem
 impl Default for petstore::models::StrictTag
+impl Default for petstore::models::SubmitTicket
+impl Default for petstore::models::SubmitTicketReplyChannelsEnum
 impl Default for petstore::models::Subscription
 impl Default for petstore::models::SubscriptionIntervalEnum
 impl Default for petstore::models::Surgery
@@ -3889,6 +4003,8 @@ impl Default for petstore::models::Tagged
 impl Default for petstore::models::TaggedModesEnum
 impl Default for petstore::models::Task
 impl Default for petstore::models::TextChoice
+impl Default for petstore::models::TextEntry
+impl Default for petstore::models::TextEntryTypeEnum
 impl Default for petstore::models::Tier
 impl Default for petstore::models::Token
 impl Default for petstore::models::TracingConfiguration2
@@ -3930,6 +4046,7 @@ impl Deref for petstore::date_time::DateTime
 impl Display for petstore::ByteStream
 impl Display for petstore::CallCancelled
 impl Display for petstore::date_time::DateTime
+impl Display for petstore::errors::AccessRefusalError
 impl Display for petstore::errors::ApiError
 impl Display for petstore::errors::ApiErrorKind
 impl Display for petstore::errors::BadGatewayError
@@ -3985,15 +4102,20 @@ impl Display for petstore::models::DocumentShapesModeEnum
 impl Display for petstore::models::DocumentShapesSignersEnum
 impl Display for petstore::models::EdgeCasesPhaseEnum
 impl Display for petstore::models::FulfilmentState
+impl Display for petstore::models::LinesEntryTypeEnum
 impl Display for petstore::models::OrderStatusEnum
+impl Display for petstore::models::PetFoodType
 impl Display for petstore::models::PetStatusEnum
 impl Display for petstore::models::PetWithOwnerStatusEnum
 impl Display for petstore::models::Phase2
 impl Display for petstore::models::Separator
 impl Display for petstore::models::Stage
+impl Display for petstore::models::StampedRecordObjectEnum
+impl Display for petstore::models::SubmitTicketReplyChannelsEnum
 impl Display for petstore::models::SubscriptionIntervalEnum
 impl Display for petstore::models::Swatch
 impl Display for petstore::models::TaggedModesEnum
+impl Display for petstore::models::TextEntryTypeEnum
 impl Display for petstore::models::Tier
 impl Display for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 impl Display for petstore::models::WrapperInnerModesEnum
@@ -4010,6 +4132,8 @@ impl Eq for petstore::errors::CancelledError
 impl Eq for petstore::errors::ConfigurationError
 impl Eq for petstore::errors::OAuth2AuthorizationCodeError
 impl Eq for petstore::errors::PaginationError
+impl Eq for petstore::models::AccessRefusal
+impl Eq for petstore::models::AccessRefusalError
 impl Eq for petstore::models::Account
 impl Eq for petstore::models::AdoptionClassEnum
 impl Eq for petstore::models::AdoptionOutcome
@@ -4056,6 +4180,7 @@ impl Eq for petstore::models::File
 impl Eq for petstore::models::FormatDefaults
 impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::IdOrCode
+impl Eq for petstore::models::JournalEntry
 impl Eq for petstore::models::Label
 impl Eq for petstore::models::LabelFilter
 impl Eq for petstore::models::LabelMatch
@@ -4063,6 +4188,8 @@ impl Eq for petstore::models::LabelNot
 impl Eq for petstore::models::LabelOrNote
 impl Eq for petstore::models::Ledger
 impl Eq for petstore::models::Letter
+impl Eq for petstore::models::LinesEntry
+impl Eq for petstore::models::LinesEntryTypeEnum
 impl Eq for petstore::models::Medication
 impl Eq for petstore::models::MemberNotFound
 impl Eq for petstore::models::Memo
@@ -4075,6 +4202,7 @@ impl Eq for petstore::models::Order
 impl Eq for petstore::models::OrderStatusEnum
 impl Eq for petstore::models::PetCriteria
 impl Eq for petstore::models::PetEventPage
+impl Eq for petstore::models::PetFoodType
 impl Eq for petstore::models::PetLabel
 impl Eq for petstore::models::PetNotePage
 impl Eq for petstore::models::PetStatusEnum
@@ -4110,9 +4238,14 @@ impl Eq for petstore::models::SetPetAvatarThumbnailRequest
 impl Eq for petstore::models::Shipment
 impl Eq for petstore::models::SlotChoice
 impl Eq for petstore::models::Stage
+impl Eq for petstore::models::StampBase
+impl Eq for petstore::models::StampedRecord
+impl Eq for petstore::models::StampedRecordObjectEnum
 impl Eq for petstore::models::StateConflict
 impl Eq for petstore::models::StockItem
 impl Eq for petstore::models::StrictTag
+impl Eq for petstore::models::SubmitTicket
+impl Eq for petstore::models::SubmitTicketReplyChannelsEnum
 impl Eq for petstore::models::Subscription
 impl Eq for petstore::models::SubscriptionIntervalEnum
 impl Eq for petstore::models::Surgery
@@ -4122,6 +4255,8 @@ impl Eq for petstore::models::Tagged
 impl Eq for petstore::models::TaggedModesEnum
 impl Eq for petstore::models::Task
 impl Eq for petstore::models::TextChoice
+impl Eq for petstore::models::TextEntry
+impl Eq for petstore::models::TextEntryTypeEnum
 impl Eq for petstore::models::Tier
 impl Eq for petstore::models::TitledMembers
 impl Eq for petstore::models::Token
@@ -4143,6 +4278,7 @@ impl Eq for petstore::models::Wrapper
 impl Eq for petstore::models::WrapperInner
 impl Eq for petstore::models::WrapperInnerModesEnum
 impl Error for petstore::CallCancelled
+impl Error for petstore::errors::AccessRefusalError
 impl Error for petstore::errors::ApiError
 impl Error for petstore::errors::ApiErrorKind
 impl Error for petstore::errors::BadGatewayError
@@ -4193,6 +4329,7 @@ impl From<chrono::DateTime<chrono::Utc>> for petstore::date_time::DateTime
 impl From<petstore::JsonValue> for serde_json::Value
 impl From<petstore::date_time::DateTime> for chrono::DateTime<chrono::FixedOffset>
 impl From<petstore::date_time::DateTime> for chrono::DateTime<chrono::Utc>
+impl From<petstore::errors::AccessRefusalError> for petstore::errors::Error
 impl From<petstore::errors::ApiError> for petstore::errors::ApiErrorFields
 impl From<petstore::errors::ApiError> for petstore::errors::ApiErrorKind
 impl From<petstore::errors::ApiError> for petstore::errors::Error
@@ -4238,6 +4375,8 @@ impl From<petstore::errors::UpstreamFailureError> for petstore::errors::Error
 impl From<serde_json::Value> for petstore::JsonValue
 impl FromStr for petstore::date_time::DateTime
 impl Hash for petstore::date_time::DateTime
+impl Hash for petstore::models::AccessRefusal
+impl Hash for petstore::models::AccessRefusalError
 impl Hash for petstore::models::Account
 impl Hash for petstore::models::AdoptionClassEnum
 impl Hash for petstore::models::AdoptionOutcome
@@ -4284,6 +4423,7 @@ impl Hash for petstore::models::File
 impl Hash for petstore::models::FormatDefaults
 impl Hash for petstore::models::FulfilmentState
 impl Hash for petstore::models::IdOrCode
+impl Hash for petstore::models::JournalEntry
 impl Hash for petstore::models::Label
 impl Hash for petstore::models::LabelFilter
 impl Hash for petstore::models::LabelMatch
@@ -4291,6 +4431,8 @@ impl Hash for petstore::models::LabelNot
 impl Hash for petstore::models::LabelOrNote
 impl Hash for petstore::models::Ledger
 impl Hash for petstore::models::Letter
+impl Hash for petstore::models::LinesEntry
+impl Hash for petstore::models::LinesEntryTypeEnum
 impl Hash for petstore::models::Medication
 impl Hash for petstore::models::MemberNotFound
 impl Hash for petstore::models::Memo
@@ -4303,6 +4445,7 @@ impl Hash for petstore::models::Order
 impl Hash for petstore::models::OrderStatusEnum
 impl Hash for petstore::models::PetCriteria
 impl Hash for petstore::models::PetEventPage
+impl Hash for petstore::models::PetFoodType
 impl Hash for petstore::models::PetLabel
 impl Hash for petstore::models::PetNotePage
 impl Hash for petstore::models::PetStatusEnum
@@ -4338,9 +4481,14 @@ impl Hash for petstore::models::SetPetAvatarThumbnailRequest
 impl Hash for petstore::models::Shipment
 impl Hash for petstore::models::SlotChoice
 impl Hash for petstore::models::Stage
+impl Hash for petstore::models::StampBase
+impl Hash for petstore::models::StampedRecord
+impl Hash for petstore::models::StampedRecordObjectEnum
 impl Hash for petstore::models::StateConflict
 impl Hash for petstore::models::StockItem
 impl Hash for petstore::models::StrictTag
+impl Hash for petstore::models::SubmitTicket
+impl Hash for petstore::models::SubmitTicketReplyChannelsEnum
 impl Hash for petstore::models::Subscription
 impl Hash for petstore::models::SubscriptionIntervalEnum
 impl Hash for petstore::models::Surgery
@@ -4350,6 +4498,8 @@ impl Hash for petstore::models::Tagged
 impl Hash for petstore::models::TaggedModesEnum
 impl Hash for petstore::models::Task
 impl Hash for petstore::models::TextChoice
+impl Hash for petstore::models::TextEntry
+impl Hash for petstore::models::TextEntryTypeEnum
 impl Hash for petstore::models::Tier
 impl Hash for petstore::models::TitledMembers
 impl Hash for petstore::models::Token
@@ -4390,6 +4540,8 @@ impl PartialEq for petstore::errors::CancelledError
 impl PartialEq for petstore::errors::ConfigurationError
 impl PartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl PartialEq for petstore::errors::PaginationError
+impl PartialEq for petstore::models::AccessRefusal
+impl PartialEq for petstore::models::AccessRefusalError
 impl PartialEq for petstore::models::Account
 impl PartialEq for petstore::models::AddPetPhotosRequest
 impl PartialEq for petstore::models::Adoption
@@ -4451,6 +4603,7 @@ impl PartialEq for petstore::models::FormatDefaults
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
 impl PartialEq for petstore::models::IdOrCode
+impl PartialEq for petstore::models::JournalEntry
 impl PartialEq for petstore::models::Label
 impl PartialEq for petstore::models::LabelFilter
 impl PartialEq for petstore::models::LabelMatch
@@ -4458,6 +4611,8 @@ impl PartialEq for petstore::models::LabelNot
 impl PartialEq for petstore::models::LabelOrNote
 impl PartialEq for petstore::models::Ledger
 impl PartialEq for petstore::models::Letter
+impl PartialEq for petstore::models::LinesEntry
+impl PartialEq for petstore::models::LinesEntryTypeEnum
 impl PartialEq for petstore::models::Measurement
 impl PartialEq for petstore::models::Medication
 impl PartialEq for petstore::models::MemberNotFound
@@ -4482,6 +4637,7 @@ impl PartialEq for petstore::models::PetCatalogPage
 impl PartialEq for petstore::models::PetCriteria
 impl PartialEq for petstore::models::PetEventPage
 impl PartialEq for petstore::models::PetFood
+impl PartialEq for petstore::models::PetFoodType
 impl PartialEq for petstore::models::PetLabel
 impl PartialEq for petstore::models::PetMatchPage
 impl PartialEq for petstore::models::PetNextUrlPage
@@ -4535,9 +4691,14 @@ impl PartialEq for petstore::models::SlotChoice2
 impl PartialEq for petstore::models::Sparse
 impl PartialEq for petstore::models::Square
 impl PartialEq for petstore::models::Stage
+impl PartialEq for petstore::models::StampBase
+impl PartialEq for petstore::models::StampedRecord
+impl PartialEq for petstore::models::StampedRecordObjectEnum
 impl PartialEq for petstore::models::StateConflict
 impl PartialEq for petstore::models::StockItem
 impl PartialEq for petstore::models::StrictTag
+impl PartialEq for petstore::models::SubmitTicket
+impl PartialEq for petstore::models::SubmitTicketReplyChannelsEnum
 impl PartialEq for petstore::models::Subscription
 impl PartialEq for petstore::models::SubscriptionIntervalEnum
 impl PartialEq for petstore::models::Surgery
@@ -4548,6 +4709,8 @@ impl PartialEq for petstore::models::TaggedModesEnum
 impl PartialEq for petstore::models::Tally
 impl PartialEq for petstore::models::Task
 impl PartialEq for petstore::models::TextChoice
+impl PartialEq for petstore::models::TextEntry
+impl PartialEq for petstore::models::TextEntryTypeEnum
 impl PartialEq for petstore::models::Tier
 impl PartialEq for petstore::models::TitledDiscriminatedMembers
 impl PartialEq for petstore::models::TitledMembers
@@ -4589,6 +4752,8 @@ impl StructuralPartialEq for petstore::errors::CancelledError
 impl StructuralPartialEq for petstore::errors::ConfigurationError
 impl StructuralPartialEq for petstore::errors::OAuth2AuthorizationCodeError
 impl StructuralPartialEq for petstore::errors::PaginationError
+impl StructuralPartialEq for petstore::models::AccessRefusal
+impl StructuralPartialEq for petstore::models::AccessRefusalError
 impl StructuralPartialEq for petstore::models::Account
 impl StructuralPartialEq for petstore::models::AddPetPhotosRequest
 impl StructuralPartialEq for petstore::models::Adoption
@@ -4650,6 +4815,7 @@ impl StructuralPartialEq for petstore::models::FormatDefaults
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
 impl StructuralPartialEq for petstore::models::IdOrCode
+impl StructuralPartialEq for petstore::models::JournalEntry
 impl StructuralPartialEq for petstore::models::Label
 impl StructuralPartialEq for petstore::models::LabelFilter
 impl StructuralPartialEq for petstore::models::LabelMatch
@@ -4657,6 +4823,8 @@ impl StructuralPartialEq for petstore::models::LabelNot
 impl StructuralPartialEq for petstore::models::LabelOrNote
 impl StructuralPartialEq for petstore::models::Ledger
 impl StructuralPartialEq for petstore::models::Letter
+impl StructuralPartialEq for petstore::models::LinesEntry
+impl StructuralPartialEq for petstore::models::LinesEntryTypeEnum
 impl StructuralPartialEq for petstore::models::Measurement
 impl StructuralPartialEq for petstore::models::Medication
 impl StructuralPartialEq for petstore::models::MemberNotFound
@@ -4681,6 +4849,7 @@ impl StructuralPartialEq for petstore::models::PetCatalogPage
 impl StructuralPartialEq for petstore::models::PetCriteria
 impl StructuralPartialEq for petstore::models::PetEventPage
 impl StructuralPartialEq for petstore::models::PetFood
+impl StructuralPartialEq for petstore::models::PetFoodType
 impl StructuralPartialEq for petstore::models::PetLabel
 impl StructuralPartialEq for petstore::models::PetMatchPage
 impl StructuralPartialEq for petstore::models::PetNextUrlPage
@@ -4734,9 +4903,14 @@ impl StructuralPartialEq for petstore::models::SlotChoice2
 impl StructuralPartialEq for petstore::models::Sparse
 impl StructuralPartialEq for petstore::models::Square
 impl StructuralPartialEq for petstore::models::Stage
+impl StructuralPartialEq for petstore::models::StampBase
+impl StructuralPartialEq for petstore::models::StampedRecord
+impl StructuralPartialEq for petstore::models::StampedRecordObjectEnum
 impl StructuralPartialEq for petstore::models::StateConflict
 impl StructuralPartialEq for petstore::models::StockItem
 impl StructuralPartialEq for petstore::models::StrictTag
+impl StructuralPartialEq for petstore::models::SubmitTicket
+impl StructuralPartialEq for petstore::models::SubmitTicketReplyChannelsEnum
 impl StructuralPartialEq for petstore::models::Subscription
 impl StructuralPartialEq for petstore::models::SubscriptionIntervalEnum
 impl StructuralPartialEq for petstore::models::Surgery
@@ -4747,6 +4921,8 @@ impl StructuralPartialEq for petstore::models::TaggedModesEnum
 impl StructuralPartialEq for petstore::models::Tally
 impl StructuralPartialEq for petstore::models::Task
 impl StructuralPartialEq for petstore::models::TextChoice
+impl StructuralPartialEq for petstore::models::TextEntry
+impl StructuralPartialEq for petstore::models::TextEntryTypeEnum
 impl StructuralPartialEq for petstore::models::Tier
 impl StructuralPartialEq for petstore::models::TitledDiscriminatedMembers
 impl StructuralPartialEq for petstore::models::TitledMembers
@@ -4875,6 +5051,7 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
 impl petstore::constraint_validator::Validated(private) for petstore::models::WireNameShapes
+impl petstore::errors::ApiErrorInfo for petstore::errors::AccessRefusalError
 impl petstore::errors::ApiErrorInfo for petstore::errors::ApiError
 impl petstore::errors::ApiErrorInfo for petstore::errors::BadGatewayError
 impl petstore::errors::ApiErrorInfo for petstore::errors::BadRequestError
@@ -4907,6 +5084,7 @@ impl petstore::errors::ApiErrorInfo for petstore::errors::UnexpectedFailureError
 impl petstore::errors::ApiErrorInfo for petstore::errors::UnprocessableEntityError
 impl petstore::errors::ApiErrorInfo for petstore::errors::UnsupportedMediaTypeError
 impl petstore::errors::ApiErrorInfo for petstore::errors::UpstreamFailureError
+impl petstore::errors::OpenAPIError for petstore::errors::AccessRefusalError
 impl petstore::errors::OpenAPIError for petstore::errors::ApiError
 impl petstore::errors::OpenAPIError for petstore::errors::ApiErrorKind
 impl petstore::errors::OpenAPIError for petstore::errors::BadGatewayError
@@ -4947,6 +5125,8 @@ impl petstore::errors::OpenAPIError for petstore::errors::UnsupportedMediaTypeEr
 impl petstore::errors::OpenAPIError for petstore::errors::UpstreamFailureError
 impl serde::Serialize for petstore::JsonValue
 impl serde::Serialize for petstore::date_time::DateTime
+impl serde::Serialize for petstore::models::AccessRefusal
+impl serde::Serialize for petstore::models::AccessRefusalError
 impl serde::Serialize for petstore::models::Account
 impl serde::Serialize for petstore::models::AddPetPhotosRequest
 impl serde::Serialize for petstore::models::Adoption
@@ -5008,6 +5188,7 @@ impl serde::Serialize for petstore::models::FormatDefaults
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
 impl serde::Serialize for petstore::models::IdOrCode
+impl serde::Serialize for petstore::models::JournalEntry
 impl serde::Serialize for petstore::models::Label
 impl serde::Serialize for petstore::models::LabelFilter
 impl serde::Serialize for petstore::models::LabelMatch
@@ -5015,6 +5196,8 @@ impl serde::Serialize for petstore::models::LabelNot
 impl serde::Serialize for petstore::models::LabelOrNote
 impl serde::Serialize for petstore::models::Ledger
 impl serde::Serialize for petstore::models::Letter
+impl serde::Serialize for petstore::models::LinesEntry
+impl serde::Serialize for petstore::models::LinesEntryTypeEnum
 impl serde::Serialize for petstore::models::Measurement
 impl serde::Serialize for petstore::models::Medication
 impl serde::Serialize for petstore::models::MemberNotFound
@@ -5039,6 +5222,7 @@ impl serde::Serialize for petstore::models::PetCatalogPage
 impl serde::Serialize for petstore::models::PetCriteria
 impl serde::Serialize for petstore::models::PetEventPage
 impl serde::Serialize for petstore::models::PetFood
+impl serde::Serialize for petstore::models::PetFoodType
 impl serde::Serialize for petstore::models::PetLabel
 impl serde::Serialize for petstore::models::PetMatchPage
 impl serde::Serialize for petstore::models::PetNextUrlPage
@@ -5092,9 +5276,14 @@ impl serde::Serialize for petstore::models::SlotChoice2
 impl serde::Serialize for petstore::models::Sparse
 impl serde::Serialize for petstore::models::Square
 impl serde::Serialize for petstore::models::Stage
+impl serde::Serialize for petstore::models::StampBase
+impl serde::Serialize for petstore::models::StampedRecord
+impl serde::Serialize for petstore::models::StampedRecordObjectEnum
 impl serde::Serialize for petstore::models::StateConflict
 impl serde::Serialize for petstore::models::StockItem
 impl serde::Serialize for petstore::models::StrictTag
+impl serde::Serialize for petstore::models::SubmitTicket
+impl serde::Serialize for petstore::models::SubmitTicketReplyChannelsEnum
 impl serde::Serialize for petstore::models::Subscription
 impl serde::Serialize for petstore::models::SubscriptionIntervalEnum
 impl serde::Serialize for petstore::models::Surgery
@@ -5105,6 +5294,8 @@ impl serde::Serialize for petstore::models::TaggedModesEnum
 impl serde::Serialize for petstore::models::Tally
 impl serde::Serialize for petstore::models::Task
 impl serde::Serialize for petstore::models::TextChoice
+impl serde::Serialize for petstore::models::TextEntry
+impl serde::Serialize for petstore::models::TextEntryTypeEnum
 impl serde::Serialize for petstore::models::Tier
 impl serde::Serialize for petstore::models::TitledDiscriminatedMembers
 impl serde::Serialize for petstore::models::TitledMembers
@@ -5133,6 +5324,8 @@ impl<'a> Debug for petstore::CallOutcome<'a>
 impl<'a> TrivialClone for petstore::CallOutcome<'a>
 impl<'de> serde::Deserialize<'de> for petstore::JsonValue
 impl<'de> serde::Deserialize<'de> for petstore::date_time::DateTime
+impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusal
+impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusalError
 impl<'de> serde::Deserialize<'de> for petstore::models::Account
 impl<'de> serde::Deserialize<'de> for petstore::models::AddPetPhotosRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Adoption
@@ -5194,6 +5387,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::FormatDefaults
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
 impl<'de> serde::Deserialize<'de> for petstore::models::IdOrCode
+impl<'de> serde::Deserialize<'de> for petstore::models::JournalEntry
 impl<'de> serde::Deserialize<'de> for petstore::models::Label
 impl<'de> serde::Deserialize<'de> for petstore::models::LabelFilter
 impl<'de> serde::Deserialize<'de> for petstore::models::LabelMatch
@@ -5201,6 +5395,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::LabelNot
 impl<'de> serde::Deserialize<'de> for petstore::models::LabelOrNote
 impl<'de> serde::Deserialize<'de> for petstore::models::Ledger
 impl<'de> serde::Deserialize<'de> for petstore::models::Letter
+impl<'de> serde::Deserialize<'de> for petstore::models::LinesEntry
+impl<'de> serde::Deserialize<'de> for petstore::models::LinesEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Measurement
 impl<'de> serde::Deserialize<'de> for petstore::models::Medication
 impl<'de> serde::Deserialize<'de> for petstore::models::MemberNotFound
@@ -5225,6 +5421,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PetCatalogPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetCriteria
 impl<'de> serde::Deserialize<'de> for petstore::models::PetEventPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetFood
+impl<'de> serde::Deserialize<'de> for petstore::models::PetFoodType
 impl<'de> serde::Deserialize<'de> for petstore::models::PetLabel
 impl<'de> serde::Deserialize<'de> for petstore::models::PetMatchPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetNextUrlPage
@@ -5278,9 +5475,14 @@ impl<'de> serde::Deserialize<'de> for petstore::models::SlotChoice2
 impl<'de> serde::Deserialize<'de> for petstore::models::Sparse
 impl<'de> serde::Deserialize<'de> for petstore::models::Square
 impl<'de> serde::Deserialize<'de> for petstore::models::Stage
+impl<'de> serde::Deserialize<'de> for petstore::models::StampBase
+impl<'de> serde::Deserialize<'de> for petstore::models::StampedRecord
+impl<'de> serde::Deserialize<'de> for petstore::models::StampedRecordObjectEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::StateConflict
 impl<'de> serde::Deserialize<'de> for petstore::models::StockItem
 impl<'de> serde::Deserialize<'de> for petstore::models::StrictTag
+impl<'de> serde::Deserialize<'de> for petstore::models::SubmitTicket
+impl<'de> serde::Deserialize<'de> for petstore::models::SubmitTicketReplyChannelsEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Subscription
 impl<'de> serde::Deserialize<'de> for petstore::models::SubscriptionIntervalEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Surgery
@@ -5291,6 +5493,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::TaggedModesEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Tally
 impl<'de> serde::Deserialize<'de> for petstore::models::Task
 impl<'de> serde::Deserialize<'de> for petstore::models::TextChoice
+impl<'de> serde::Deserialize<'de> for petstore::models::TextEntry
+impl<'de> serde::Deserialize<'de> for petstore::models::TextEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Tier
 impl<'de> serde::Deserialize<'de> for petstore::models::TitledDiscriminatedMembers
 impl<'de> serde::Deserialize<'de> for petstore::models::TitledMembers
@@ -5329,6 +5533,7 @@ impl<T> Display for petstore::SseStream<T>
 impl<T> StructuralPartialEq for petstore::ServerSentEvent<T>
 impl<T> futures_core::Stream for petstore::JsonLinesStream<T>
 mod petstore
+mod petstore::access_refusal_error
 mod petstore::api
 mod petstore::api::options
 mod petstore::api_client
@@ -5559,6 +5764,8 @@ struct petstore::api::options::SetPetAvatarPngOptions
 struct petstore::api::options::SetPetAvatarThumbnailOptions
 struct petstore::api::options::SetPetPreferencesOptions
 struct petstore::api::options::SubmitAllowanceOptions
+struct petstore::api::options::SubmitTicket0Options
+struct petstore::api::options::SubmitTicketOptions
 struct petstore::api::options::TakeLockOptions
 struct petstore::api::options::TraceMemoOptions
 struct petstore::api::options::UpdatePetOptions
@@ -5604,6 +5811,7 @@ struct petstore::auth::oauth::PkceAuthImplicitAuthenticator(_)
 struct petstore::auth::oauth::SsoAuthAuthenticator(_)
 struct petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator(_)
 struct petstore::date_time::DateTime(_)
+struct petstore::errors::AccessRefusalError
 struct petstore::errors::ApiError
 struct petstore::errors::ApiErrorFields
 struct petstore::errors::BadGatewayError
@@ -5642,6 +5850,8 @@ struct petstore::errors::UnexpectedFailureError
 struct petstore::errors::UnprocessableEntityError
 struct petstore::errors::UnsupportedMediaTypeError
 struct petstore::errors::UpstreamFailureError
+struct petstore::models::AccessRefusal
+struct petstore::models::AccessRefusalError
 struct petstore::models::Account
 struct petstore::models::AddPetPhotosRequest
 struct petstore::models::Adoption
@@ -5678,11 +5888,13 @@ struct petstore::models::Error
 struct petstore::models::File
 struct petstore::models::FormatDefaults
 struct petstore::models::Freeform
+struct petstore::models::JournalEntry
 struct petstore::models::Label
 struct petstore::models::LabelMatch
 struct petstore::models::LabelNot
 struct petstore::models::Ledger
 struct petstore::models::Letter
+struct petstore::models::LinesEntry
 struct petstore::models::Measurement
 struct petstore::models::Medication
 struct petstore::models::MemberNotFound
@@ -5743,15 +5955,19 @@ struct petstore::models::Slot
 struct petstore::models::SlotChoice2
 struct petstore::models::Sparse
 struct petstore::models::Square
+struct petstore::models::StampBase
+struct petstore::models::StampedRecord
 struct petstore::models::StateConflict
 struct petstore::models::StockItem
 struct petstore::models::StrictTag
+struct petstore::models::SubmitTicket
 struct petstore::models::Subscription
 struct petstore::models::Surgery
 struct petstore::models::Tag
 struct petstore::models::Tagged
 struct petstore::models::Task
 struct petstore::models::TextChoice
+struct petstore::models::TextEntry
 struct petstore::models::Token
 struct petstore::models::TracingConfiguration2
 struct petstore::models::TreatmentRecord
@@ -5866,6 +6082,7 @@ variant petstore::errors::ConfigurationError::InvalidRequestBody(String)
 variant petstore::errors::ConfigurationError::InvalidServerVariable(String)
 variant petstore::errors::ConfigurationError::InvalidState(String)
 variant petstore::errors::ConfigurationError::InvalidTimeout(i64)
+variant petstore::errors::Error::AccessRefusalError(Box<petstore::errors::AccessRefusalError>)
 variant petstore::errors::Error::Api(Box<petstore::errors::ApiError>)
 variant petstore::errors::Error::BadGateway(Box<petstore::errors::BadGatewayError>)
 variant petstore::errors::Error::BadRequest(Box<petstore::errors::BadRequestError>)
@@ -5979,6 +6196,7 @@ variant petstore::models::LabelFilter::LabelMatch(petstore::models::LabelMatch)
 variant petstore::models::LabelFilter::LabelNot(Box<petstore::models::LabelNot>)
 variant petstore::models::LabelOrNote::Note(petstore::models::Note)
 variant petstore::models::LabelOrNote::String(String)
+variant petstore::models::LinesEntryTypeEnum::Entry
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed
@@ -5986,6 +6204,8 @@ variant petstore::models::Parcel::Letter(petstore::models::Letter)
 variant petstore::models::Parcel::Packet(petstore::models::Packet)
 variant petstore::models::PetFood::DryFood(petstore::models::DryFood)
 variant petstore::models::PetFood::WetFood(petstore::models::WetFood)
+variant petstore::models::PetFoodType::Dry
+variant petstore::models::PetFoodType::Wet
 variant petstore::models::PetStatusEnum::Available
 variant petstore::models::PetStatusEnum::Pending
 variant petstore::models::PetStatusEnum::Sold
@@ -6021,6 +6241,9 @@ variant petstore::models::SlotChoice::TextChoice(petstore::models::TextChoice)
 variant petstore::models::Stage::Active
 variant petstore::models::Stage::Active2
 variant petstore::models::Stage::OnHold
+variant petstore::models::StampedRecordObjectEnum::Stamp
+variant petstore::models::SubmitTicketReplyChannelsEnum::Audio
+variant petstore::models::SubmitTicketReplyChannelsEnum::Text
 variant petstore::models::SubscriptionIntervalEnum::MONTHLY
 variant petstore::models::SubscriptionIntervalEnum::YEARLY
 variant petstore::models::Swatch::Blue
@@ -6030,6 +6253,7 @@ variant petstore::models::TaggedModesEnum::High
 variant petstore::models::TaggedModesEnum::Low
 variant petstore::models::Tally::Medication(petstore::models::Medication)
 variant petstore::models::Tally::StdCollectionsHashMapStringI32(HashMap<String, i32>)
+variant petstore::models::TextEntryTypeEnum::Entry
 variant petstore::models::Tier::Large
 variant petstore::models::Tier::Medium
 variant petstore::models::Tier::Small

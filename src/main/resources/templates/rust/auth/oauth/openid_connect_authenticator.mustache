@@ -12,9 +12,9 @@ use crate::clock::{Clock, SystemClock};
 use crate::auth::http_aware_authenticator::HttpAwareAuthenticator;
 use crate::auth::oauth::oauth2_authorization_code_authenticator::OAuth2AuthorizationCodeAuthenticator;
 use crate::auth::Authenticator;
-use crate::errors::configuration_error::ConfigurationError;
-use crate::errors::oauth2_token_error::OAuth2TokenError;
-use crate::errors::serialization_error::SerializationError;
+use crate::errors::configuration_exception::ConfigurationException;
+use crate::errors::oauth2_token_exception::OAuth2TokenException;
+use crate::errors::serialization_exception::SerializationException;
 
 /// Authenticator for OpenID Connect.
 ///
@@ -160,7 +160,7 @@ impl OpenIdConnectAuthenticator {
         &self,
     ) -> Result<Arc<OAuth2AuthorizationCodeAuthenticator>, Box<dyn std::error::Error + Send + Sync>> {
         self.delegate.lock().unwrap().clone().ok_or_else(|| {
-            Box::new(ConfigurationError::InvalidState(
+            Box::new(ConfigurationException::InvalidState(
                 "OIDC delegate has not been resolved".to_string(),
             )) as Box<dyn std::error::Error + Send + Sync>
         })
@@ -219,7 +219,7 @@ impl OpenIdConnectAuthenticator {
             client_guard
                 .as_ref()
                 .ok_or_else(|| {
-                    Box::new(ConfigurationError::InvalidState(
+                    Box::new(ConfigurationException::InvalidState(
                         "ApiClient has not been injected. \
                          Ensure the {{clientClassName}} constructor calls set_api_client \
                          on HttpAwareAuthenticator before making API requests"
@@ -233,7 +233,7 @@ impl OpenIdConnectAuthenticator {
         headers.insert("Accept".to_string(), "application/json".to_string());
 
         /* Discovery is an HTTP call like any other: a transport failure is
-         * already a NetworkError or NetworkTimeoutError and passes through. It
+         * already a NetworkException or NetworkTimeoutException and passes through. It
          * is sent without following redirects, which also leaves the
          * transport's default headers out, so an `Authorization` or API-key
          * header meant for the API never reaches the identity provider, and a
@@ -253,7 +253,7 @@ impl OpenIdConnectAuthenticator {
          * its status. Otherwise a 500-HTML or 404 error page surfaces to the
          * caller as a misleading "invalid JSON" error. */
         if response.status_code() < 200 || response.status_code() >= 300 {
-            return Err(crate::errors::ApiError::from_response(
+            return Err(crate::errors::ApiException::from_response(
                 response.status_code(),
                 response.headers(),
                 response.body(),
@@ -262,16 +262,16 @@ impl OpenIdConnectAuthenticator {
             ));
         }
 
-        /* An unparseable or incomplete document is a SerializationError. */
+        /* An unparseable or incomplete document is a SerializationException. */
         let parsed: serde_json::Value = serde_json::from_str(response.body()).map_err(|e| {
-            Box::new(SerializationError::new(
+            Box::new(SerializationException::new(
                 "OIDC discovery document is not valid JSON".to_string(),
                 Some(Box::new(e)),
             )) as Box<dyn std::error::Error + Send + Sync>
         })?;
 
         if !parsed.is_object() {
-            return Err(Box::new(SerializationError::new(
+            return Err(Box::new(SerializationException::new(
                 "OIDC discovery document is not a JSON object".to_string(),
                 None,
             )) as Box<dyn std::error::Error + Send + Sync>);
@@ -284,7 +284,7 @@ impl OpenIdConnectAuthenticator {
                 .filter(|v| !v.trim().is_empty())
                 .map(str::to_string)
                 .ok_or_else(|| {
-                    Box::new(SerializationError::new(
+                    Box::new(SerializationException::new(
                         format!("OIDC discovery document is missing '{}'", name),
                         None,
                     )) as Box<dyn std::error::Error + Send + Sync>
@@ -303,7 +303,7 @@ impl OpenIdConnectAuthenticator {
             self.openid_connect_url.strip_suffix(WELL_KNOWN),
         ) {
             if issuer.trim_end_matches('/') != prefix.trim_end_matches('/') {
-                return Err(Box::new(SerializationError::new(
+                return Err(Box::new(SerializationException::new(
                     format!(
                         "OIDC discovery issuer '{}' does not match '{}'",
                         issuer,
@@ -321,7 +321,7 @@ impl OpenIdConnectAuthenticator {
             ("token_endpoint", &token_endpoint),
         ] {
             if !is_secure_endpoint(value) {
-                return Err(Box::new(SerializationError::new(
+                return Err(Box::new(SerializationException::new(
                     format!("OIDC discovery {} '{}' must use https", name, value),
                     None,
                 )));
@@ -379,7 +379,7 @@ fn new_nonce() -> String {
 }
 
 fn id_token_error(message: &str) -> Box<dyn std::error::Error + Send + Sync> {
-    Box::new(OAuth2TokenError::new(message.to_string()))
+    Box::new(OAuth2TokenException::new(message.to_string()))
 }
 
 /// Validates the claims of the id_token of a code exchange (OpenID Connect
@@ -494,7 +494,7 @@ impl Authenticator for OpenIdConnectAuthenticator {
 
     /// Returns the Bearer authentication header from the discovered
     /// authorization-code delegate, or propagates the discovery or token
-    /// error (including `OAuth2AuthorizationCodeError::CodeNotExchanged`).
+    /// error (including `OAuth2AuthorizationCodeException::CodeNotExchanged`).
     fn try_auth_headers<'a>(
         &'a self,
     ) -> Pin<

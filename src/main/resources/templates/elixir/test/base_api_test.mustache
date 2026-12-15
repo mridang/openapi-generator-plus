@@ -217,7 +217,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/400", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.BadRequestError{} = error
+    assert %{{moduleName}}.Errors.BadRequestException{} = error
     assert error.status_code == 400
   end
 
@@ -226,7 +226,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/401", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.UnauthorizedError{} = error
+    assert %{{moduleName}}.Errors.UnauthorizedException{} = error
     assert error.status_code == 401
   end
 
@@ -235,7 +235,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/403", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.ForbiddenError{} = error
+    assert %{{moduleName}}.Errors.ForbiddenException{} = error
     assert error.status_code == 403
   end
 
@@ -244,7 +244,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/404", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.NotFoundError{} = error
+    assert %{{moduleName}}.Errors.NotFoundException{} = error
     assert error.status_code == 404
   end
 
@@ -253,7 +253,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/409", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.ConflictError{} = error
+    assert %{{moduleName}}.Errors.ConflictException{} = error
     assert error.status_code == 409
   end
 
@@ -262,7 +262,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/422", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.UnprocessableEntityError{} = error
+    assert %{{moduleName}}.Errors.UnprocessableEntityException{} = error
     assert error.status_code == 422
   end
 
@@ -271,7 +271,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/500", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.InternalServerError{} = error
+    assert %{{moduleName}}.Errors.InternalServerErrorException{} = error
     assert error.status_code == 500
   end
 
@@ -280,7 +280,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/502", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.BadGatewayError{} = error
+    assert %{{moduleName}}.Errors.BadGatewayException{} = error
     assert error.status_code == 502
   end
 
@@ -289,7 +289,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/418", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.ClientError{} = error
+    assert %{{moduleName}}.Errors.ClientException{} = error
     assert error.status_code == 418
   end
 
@@ -300,7 +300,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/400", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.BadRequestError{} = error
+    assert %{{moduleName}}.Errors.BadRequestException{} = error
     assert error.error_body != nil
   end
 
@@ -328,7 +328,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   @tag bhv: "errors035"
   test "a text plain body for a model return is rejected naming the content type", %{state: state} do
     err =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/text-plain", %{}, %{}, nil, ["text/plain"], "application/json", "Pet")
       end
 
@@ -432,7 +432,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
   @tag bhv: "misc212"
   test "a 404 or 500 response raises the corresponding error through the API layer" do
-    for {status, error} <- [{404, {{moduleName}}.Errors.NotFoundError}, {500, {{moduleName}}.Errors.InternalServerError}] do
+    for {status, error} <- [{404, {{moduleName}}.Errors.NotFoundException}, {500, {{moduleName}}.Errors.InternalServerErrorException}] do
       client = ScriptedApiClient.new(fn _url, _headers, _requests ->
         %{{moduleName}}.ApiHttpResponse{status_code: status, body: "{}", headers: %{"Content-Type" => "application/json"}}
       end)
@@ -467,7 +467,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: CapturingApiClient, authenticator: nil}
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.BaseApi.invoke_api(
         state, :get, "/test/echo", [{"filter", fn -> :no end}], %{}, nil,
         ["application/json"], "application/json", nil
@@ -521,7 +521,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     for method <- [:post, :patch] do
       state = retry_state([{:transport_error, :econnrefused}, 200], max_retries: 2)
 
-      assert {:error, %{{moduleName}}.Errors.NetworkError{}} =
+      assert {:error, %{{moduleName}}.Errors.NetworkException{}} =
                {{moduleName}}.Api.BaseApi.invoke_api(state, method, "/things", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
       assert length(attempts()) == 1, "#{method} must not be sent again"
@@ -547,7 +547,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a TLS or certificate failure is a network error on the first attempt and is never retried" do
     state = retry_state([{:transport_error, {:tls_alert, {:unknown_ca, ~c"unknown ca"}}}, 200], max_retries: 2)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -579,7 +579,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = retry_state([{:transport_error, :timeout}, 200], timeout: 50)
     started = System.monotonic_time(:millisecond)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{}} = get_thing(state)
     assert length(attempts()) == 1
     assert System.monotonic_time(:millisecond) - started < 1_000
   end
@@ -598,7 +598,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a response whose Content Encoding does not match its body raises the API error not a crash" do
     state = answering_state(Req.Response.new(status: 200, headers: [{"content-encoding", "gzip"}, {"content-type", "text/plain"}], body: "not gzip"))
 
-    assert {:error, %{{moduleName}}.Errors.ApiError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ApiException{}} = get_thing(state)
   end
 
   @tag bhv: "transport090"
@@ -1088,7 +1088,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/404", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.NotFoundError{} = error
+    assert %{{moduleName}}.Errors.NotFoundException{} = error
     assert error.status_code == 404
     assert is_binary(error.message)
   end
@@ -1098,7 +1098,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:error, error} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/status/500", %{}, %{}, nil, ["application/json"], "application/json", nil)
 
-    assert %{{moduleName}}.Errors.InternalServerError{} = error
+    assert %{{moduleName}}.Errors.InternalServerErrorException{} = error
     assert error.status_code == 500
     assert is_binary(error.message)
   end
@@ -1164,7 +1164,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{}, %{}, nil, ["application/json"], "application/json", nil, auth)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(error)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
   end
 
   # Cookie injection via authenticator
@@ -1254,7 +1254,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{}, %{}, nil, ["application/json"], "application/json", nil, auth)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
   end
 
   # F840: RFC 6265 cookie values go out raw when every character is a legal
@@ -2293,7 +2293,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a value that cannot be serialized raises the serialization error before any output is produced" do
     state = retry_state([200])
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.BaseApi.invoke_api(state, :post, "/things", %{}, %{}, %{"bad" => fn -> :ok end}, ["application/json"], "application/json", nil)
     end
 
@@ -2369,7 +2369,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: MalformedSuccessApiClient}
 
-    assert_raise {{moduleName}}.Errors.SerializationError, ~r/Failed to deserialize JSON/, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, ~r/Failed to deserialize JSON/, fn ->
       {{moduleName}}.Api.BaseApi.invoke_api(
         state, :get, "/test/echo", %{}, %{}, nil,
         ["application/json"], "application/json", "Category"
@@ -2392,13 +2392,13 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   @tag bhv: "errors029"
   test "get Typed Error Body deserializes the raw body into the requested type" do
     err =
-      {{moduleName}}.Errors.ApiError.exception(
+      {{moduleName}}.Errors.ApiException.exception(
         status_code: 400,
         response_body: ~s({"id":42,"name":"Dogs"}),
         response_headers: %{}
       )
 
-    body = {{moduleName}}.Errors.ApiError.typed_error_body(err, "Category")
+    body = {{moduleName}}.Errors.ApiException.typed_error_body(err, "Category")
     assert %{{moduleName}}.Models.Category{} = body
     assert body.id == 42
     assert body.name == "Dogs"
@@ -2407,20 +2407,20 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   @tag bhv: "errors028"
   test "get typed error body returns null for empty body" do
     err =
-      {{moduleName}}.Errors.ApiError.exception(
+      {{moduleName}}.Errors.ApiException.exception(
         status_code: 500,
         response_body: "",
         response_headers: %{}
       )
 
-    assert {{moduleName}}.Errors.ApiError.typed_error_body(err, "Category") == nil
+    assert {{moduleName}}.Errors.ApiException.typed_error_body(err, "Category") == nil
   end
 
   @tag bhv: "errors015"
   test "get Typed Error Body returns null when there is no response body" do
-    err = {{moduleName}}.Errors.ApiError.from_response(500, %{}, nil)
+    err = {{moduleName}}.Errors.ApiException.from_response(500, %{}, nil)
 
-    assert {{moduleName}}.Errors.ApiError.typed_error_body(err, "Category") == nil
+    assert {{moduleName}}.Errors.ApiException.typed_error_body(err, "Category") == nil
   end
 
   # Proxy authentication (item #29)
@@ -2671,7 +2671,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     body = %{"location" => %{"lat" => 1.5}}
 
-    assert_raise {{moduleName}}.Errors.SerializationError,
+    assert_raise {{moduleName}}.Errors.SerializationException,
                  "form-urlencoded field location must be a scalar or array of scalars",
                  fn ->
                    {{moduleName}}.Api.BaseApi.invoke_api(
@@ -2859,7 +2859,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   # `status` enum (available | pending | sold).
   @tag bhv: "serializationobject182"
   test "unknown enum value on deserialize throws" do
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.ObjectSerializer.deserialize(
         ~s({"name":"rex","photoUrls":[],"status":"banana"}),
         "Pet"
@@ -2957,7 +2957,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "reports a second 401 as Unauthorized after exactly one replay" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), nil, "application/json")
 
     assert length(api_requests(client)) == 2
@@ -2981,7 +2981,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         end
       end)
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), nil, "application/json")
 
     assert length(api_requests(client)) == 1
@@ -2995,12 +2995,12 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     bearer = {{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", "t")
     state = %{oauth_state(client) | authenticator: bearer}
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} = put_thing(state, nil, "application/json")
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{}} = put_thing(state, nil, "application/json")
     assert length(api_requests(client)) == 1
 
     no_auth = %{oauth_state(client) | authenticator: nil}
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} = put_thing(no_auth, nil, "application/json")
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{}} = put_thing(no_auth, nil, "application/json")
     assert length(api_requests(client)) == 2
     assert token_requests(client) == []
   end
@@ -3017,7 +3017,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     state = retry_state([401], [], api_key)
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -3038,7 +3038,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
     body = [{"note", "x"}, {"file", {{moduleName}}.BodySource.once(chunks(["file-bytes"]))}]
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{}} =
              put_thing(oauth_state(client), body, "multipart/form-data")
 
     assert length(api_requests(client)) == 1
@@ -3156,12 +3156,12 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "stops after max retries and returns the last response" do
     state = retry_state([{500, [{"retry-after", "0"}]}])
 
-    assert {:error, %{{moduleName}}.Errors.InternalServerError{status_code: 500}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.InternalServerErrorException{status_code: 500}} = get_thing(state)
     assert length(attempts()) == 3
 
     one_retry = retry_state([{500, [{"retry-after", "0"}]}], max_retries: 1)
 
-    assert {:error, %{{moduleName}}.Errors.InternalServerError{}} = get_thing(one_retry)
+    assert {:error, %{{moduleName}}.Errors.InternalServerErrorException{}} = get_thing(one_retry)
     assert length(attempts()) == 2
   end
 
@@ -3169,7 +3169,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "the max retries setting allows that many retries after the first attempt then the last failure" do
     state = retry_state([503, 503, 503, 503], max_retries: 3)
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert length(attempts()) == 4
   end
 
@@ -3177,7 +3177,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "by default a failed request is retried twice with backoff so three requests reach the wire" do
     state = retry_state([{503, [{"retry-after", "0"}]}])
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert length(attempts()) == 3
   end
 
@@ -3185,7 +3185,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "max Retries 0 sends the request once" do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 0)
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{status_code: 503}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{status_code: 503}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -3198,7 +3198,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     failing = retry_state([{:transport_error, :econnrefused}], max_retries: 1)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkError{}} = get_thing(failing)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{}} = get_thing(failing)
     assert length(attempts()) == 2
   end
 
@@ -3206,7 +3206,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a timeout is not retried" do
     state = retry_state([{:transport_error, :timeout}, 200])
 
-    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -3224,7 +3224,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     started = System.monotonic_time(:millisecond)
 
     asked = retry_state([{503, [{"retry-after", "5"}]}, 200], timeout: 300)
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(asked)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(asked)
     assert length(attempts()) == 1
 
     assert System.monotonic_time(:millisecond) - started < 1_000
@@ -3234,7 +3234,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "the retry budget ends a call once the injected clock passes it" do
     state = retry_state([503, 503, 200], timeout: 1_000, clock: RecordingClock, jitter: false)
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(state)
     assert RecordingClock.sleeps() == [500]
     assert length(attempts()) == 2
   end
@@ -3244,11 +3244,11 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     started = System.monotonic_time(:millisecond)
 
     asked = retry_state([{503, [{"retry-after", "5"}]}, 200], timeout: 300)
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(asked)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(asked)
     assert length(attempts()) == 1
 
     backoff = retry_state([503, 200], timeout: 100)
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing(backoff)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing(backoff)
     assert length(attempts()) == 1
 
     assert System.monotonic_time(:millisecond) - started < 1_000
@@ -3281,7 +3281,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
     body = {:raw_body, {{moduleName}}.BodySource.once(["payload"])}
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(oauth_state(client), body, "application/octet-stream")
 
     assert length(api_requests(client)) == 1
@@ -3291,7 +3291,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a stream body is never retried" do
     server = upload_server([503])
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{status_code: 503}} =
              server |> raw_state(max_retries: 2) |> upload_call({{moduleName}}.BodySource.once(chunks(["payload"])))
 
     assert __MODULE__.RawServer.hits(server) == 1
@@ -3301,7 +3301,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "the last network error is reported once the retries are spent" do
     failing = retry_state([{:transport_error, :econnrefused}], max_retries: 2)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkError{}} = get_thing(failing)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{}} = get_thing(failing)
     assert length(attempts()) == 3
   end
 
@@ -3487,7 +3487,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = retry_state([{503, [{"retry-after", "5"}]}, 200])
     started = System.monotonic_time(:millisecond)
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{}} = get_thing_with(state, timeout: 300)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{}} = get_thing_with(state, timeout: 300)
     assert length(attempts()) == 1
     assert System.monotonic_time(:millisecond) - started < 1_000
   end
@@ -3521,7 +3521,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "the request method and path appear on their own line and never carry the query string" do
     state = retry_state([404])
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{} = error} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{} = error} =
              get_thing_with(state, [], [{"key", "abc123"}])
 
     assert Exception.message(error) =~ "\nRequest: GET /things"
@@ -3532,7 +3532,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "the error carries the method and the path without the query string" do
     state = retry_state([404])
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{} = error} =
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{} = error} =
              get_thing_with(state, [], [{"key", "abc123"}])
 
     assert error.request_method == "GET"
@@ -3544,7 +3544,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a network failure error carries the request method and path" do
     state = retry_state([{:transport_error, :econnrefused}], max_retries: 0)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkError{} = error} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{} = error} = get_thing(state)
     assert error.request_method == "GET"
     assert error.request_path == "/things"
   end
@@ -3598,7 +3598,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     Process.put(:two_success_answer, {201, "{"})
     state = %{config: {{moduleName}}.Configuration.new(base_url: "http://localhost"), api_client: TwoSuccessApiClient}
 
-    assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+    assert_raise {{moduleName}}.Errors.SerializationException, fn ->
       {{moduleName}}.Api.BaseApi.invoke_api(
         state, :post, "/things", %{}, %{}, nil, ["application/json"], "application/json", return_type
       )
@@ -3672,7 +3672,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = retry_state([{407, [{"proxy-authenticate", "Basic"}]}, 200])
 
     assert {:error, error} = get_thing(state)
-    assert %{{moduleName}}.Errors.ClientError{} = error
+    assert %{{moduleName}}.Errors.ClientException{} = error
     assert error.status_code == 407
     assert length(attempts()) == 1
   end
@@ -3700,7 +3700,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = %{config: {{moduleName}}.Configuration.new(base_url: "https://api.example.com"), api_client: client}
 
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.BaseApi.invoke_api(
           state, :get, "/things", [{"q", "1"}], %{}, nil, ["application/json"], "application/json", "Object"
         )
@@ -4043,7 +4043,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "finish gets the status headers and the same typed API error the caller receives" do
     state = hooked(scripted_state("https://api.example.com", answering(404, %{"X-Request-Id" => "r1"})), recording())
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{} = error} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.status_code == 404
@@ -4055,7 +4055,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "finish gets status 0 null headers and the network error when no response arrived" do
     state = hooked(retry_state([{:transport_error, :econnrefused}], max_retries: 0, clock: RecordingClock), recording())
 
-    assert {:error, %{{moduleName}}.Errors.NetworkError{} = error} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.status_code == 0
@@ -4068,7 +4068,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "finish gets the timeout error when the end to end budget runs out" do
     state = hooked(retry_state([{:transport_error, :timeout}]), recording())
 
-    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutError{} = error} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{} = error} = get_thing(state)
 
     assert [outcome] = finishes()
     assert outcome.error == error
@@ -4093,7 +4093,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = hooked(scripted_state("https://api.example.com", client), recording())
 
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         {{moduleName}}.Api.BaseApi.invoke_api(
           state, :get, "/things", %{}, %{}, nil, ["application/json"], "application/json", "Object"
         )
@@ -4111,7 +4111,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = hooked(scripted_state("https://api.example.com", client), recording())
 
     error =
-      assert_raise {{moduleName}}.Errors.SerializationError, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
         put_thing(state, %{"field" => %{"nested" => 1}}, "application/x-www-form-urlencoded")
       end
 
@@ -4139,7 +4139,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:ok, _} = get_thing(ok)
 
     failing = hooked(scripted_state("https://api.example.com", answering(404)), recording(%{finish_raises: "observer broke"}))
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{}} = get_thing(failing)
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{}} = get_thing(failing)
 
     assert length(finishes()) == 2
   end
@@ -4166,7 +4166,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "every request error including network and timeout failures carries method and path" do
     state = retry_state([{:transport_error, :timeout}], max_retries: 0)
 
-    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutError{} = error} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.NetworkTimeoutException{} = error} = get_thing(state)
     assert error.request_method == "GET"
     assert error.request_path == "/things"
   end
@@ -4190,7 +4190,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "an error that is not a network failure is never retried" do
     state = retry_state([400, 200], max_retries: 2)
 
-    assert {:error, %{{moduleName}}.Errors.BadRequestError{status_code: 400}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.BadRequestException{status_code: 400}} = get_thing(state)
     assert length(attempts()) == 1
   end
 
@@ -4207,7 +4207,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200])
     body = Stream.repeatedly(fn -> "payload" end) |> Stream.take(1)
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{status_code: 503}} =
              put_thing(state, body, "application/octet-stream")
 
     assert length(attempts()) == 1
@@ -4225,7 +4225,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a request still receiving a retryable status is attempted up to the limit then fails" do
     state = retry_state([{503, [{"retry-after", "0"}]}])
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{status_code: 503}} = get_thing(state)
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{status_code: 503}} = get_thing(state)
     assert length(attempts()) == 3
   end
 
@@ -4262,7 +4262,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         end
       end)
 
-    assert_raise {{moduleName}}.Errors.OAuth2ServerError, fn ->
+    assert_raise {{moduleName}}.Errors.OAuth2ServerException, fn ->
       put_thing(oauth_state(client), nil, "application/json")
     end
 
@@ -4546,7 +4546,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   test "a non 2xx streaming call raises the typed error with the status and body never a stream" do
     client = ScriptedStreamApiClient.new("application/json", ~s({"message":"gone"}), [404])
 
-    assert {:error, %{{moduleName}}.Errors.NotFoundError{} = error} = client |> stream_state() |> stream_call()
+    assert {:error, %{{moduleName}}.Errors.NotFoundException{} = error} = client |> stream_state() |> stream_call()
     assert error.status_code == 404
     assert error.response_body =~ "gone"
     assert error.request_path == "/items/blob"
@@ -4554,7 +4554,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     large = ScriptedStreamApiClient.new("text/plain", String.duplicate("x", 200_000), [502])
 
-    assert {:error, %{{moduleName}}.Errors.BadGatewayError{} = bounded} = large |> stream_state() |> stream_call()
+    assert {:error, %{{moduleName}}.Errors.BadGatewayException{} = bounded} = large |> stream_state() |> stream_call()
     assert byte_size(bounded.response_body) == 64 * 1024, "the error body is bounded"
   end
 
@@ -4571,7 +4571,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {:ok, result} = server |> raw_state() |> stream_call()
 
     assert {:error, error} = {{moduleName}}.ByteStream.read_all(result.data)
-    assert {{moduleName}}.Errors.NetworkError.network_error?(error)
+    assert {{moduleName}}.Errors.NetworkException.network_error?(error)
     Process.sleep(300)
     assert RawServer.hits(server) == 1, "the default of two retries does not apply to a body"
   end
@@ -4610,7 +4610,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     parent = self()
 
-    assert_raise {{moduleName}}.Errors.StreamError, fn ->
+    assert_raise {{moduleName}}.Errors.StreamException, fn ->
       Enum.each(result.data, fn chunk -> send(parent, {:chunk, chunk}) end)
     end
 
@@ -4679,7 +4679,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     refused = ScriptedStreamApiClient.new("application/octet-stream", "", [401])
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{}} = refused |> oauth_stream_state() |> stream_call()
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{}} = refused |> oauth_stream_state() |> stream_call()
     assert length(ScriptedStreamApiClient.sent(refused)) == 2, "a second 401 is not replayed again"
   end
 
@@ -4857,7 +4857,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     once_server = upload_server([503, 200])
 
-    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableError{status_code: 503}} =
+    assert {:error, %{{moduleName}}.Errors.ServiceUnavailableException{status_code: 503}} =
              once_server |> raw_state(max_retries: 2) |> upload_call({{moduleName}}.BodySource.once(chunks(["on", "ce"])))
 
     assert RawServer.hits(once_server) == 1, "a single use body is never sent twice"
@@ -4872,7 +4872,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
       {:ok, reads} = Agent.start_link(fn -> 0 end)
       source = {{moduleName}}.BodySource.once(Stream.each(chunks(["ab", "cd"]), fn _chunk -> Agent.update(reads, &(&1 + 1)) end))
 
-      assert {:error, %{{moduleName}}.Errors.ApiError{message: message, status_code: ^status}} =
+      assert {:error, %{{moduleName}}.Errors.ApiException{message: message, status_code: ^status}} =
                server |> raw_state(max_retries: 0) |> upload_call(source)
 
       assert message =~ "Refusing to replay a streamed request body"
@@ -5289,7 +5289,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = api |> {{moduleName}}.Api.PetApi.list_pet_feed_pages() |> read_names()
 
     assert names == ["f0"], "the page before the foreign link is delivered"
-    assert %{{moduleName}}.Errors.PaginationError{} = error
+    assert %{{moduleName}}.Errors.PaginationException{} = error
     refute error.message =~ "page=1", "the message holds no query"
     assert [first] = seen(origin)
     assert {{moduleName}}.ResponseHeaders.get(first.headers, "authorization") == "Bearer secret"
@@ -5376,7 +5376,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = server |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p1", "p2"], "the page that repeated the cursor is still delivered"
-    assert %{{moduleName}}.Errors.PaginationError{request_path: "/pet/catalog"} = error
+    assert %{{moduleName}}.Errors.PaginationException{request_path: "/pet/catalog"} = error
     assert RawServer.hits(server) == 2, "nothing was asked for after the repeat"
   end
 
@@ -5390,7 +5390,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = server |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p0-0", "p0-1"]
-    assert %{{moduleName}}.Errors.NotFoundError{status_code: 404} = error
+    assert %{{moduleName}}.Errors.NotFoundException{status_code: 404} = error
     assert RawServer.hits(server) == 2
   end
 
@@ -5427,7 +5427,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = slow |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_catalog_pages(%{{moduleName}}.Api.Options.ListPetCatalogOptions{timeout: 300}) |> read_names()
 
     assert names == ["p0-0"], "the first page answers within its own budget"
-    assert %{{moduleName}}.Errors.NetworkTimeoutError{} = error
+    assert %{{moduleName}}.Errors.NetworkTimeoutException{} = error
   end
 
   @tag bhv: "pagination018"
@@ -5465,7 +5465,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     token = {{moduleName}}.CancellationToken.new()
     :ok = {{moduleName}}.CancellationToken.cancel(token)
 
-    assert {:error, %{{moduleName}}.Errors.CancelledError{}} =
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} =
              server |> pet_api() |> {{moduleName}}.Api.PetApi.get_pet_by_id(1, nil, cancellation_token: token)
   end
 
@@ -5476,7 +5476,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     :ok = {{moduleName}}.CancellationToken.cancel(token)
     api = pet_api(server, max_retries: 0, cancellation_token: token)
 
-    assert {:error, %{{moduleName}}.Errors.CancelledError{}} = {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1)
+    assert {:error, %{{moduleName}}.Errors.CancelledException{}} = {{moduleName}}.Api.PetApi.get_pet_by_id(api, 1)
     assert RawServer.hits(server) == 0
   end
 
@@ -5520,7 +5520,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = server |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_catalog_pages() |> read_names()
 
     assert names == ["p0-0"]
-    assert %{{moduleName}}.Errors.SerializationError{} = error
+    assert %{{moduleName}}.Errors.SerializationException{} = error
   end
 
   @tag bhv: "pagination022"
@@ -5549,7 +5549,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     {names, error} = server |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_feed_pages() |> read_names()
 
     assert names == ["f0"]
-    assert %{{moduleName}}.Errors.InternalServerError{status_code: 500} = error
+    assert %{{moduleName}}.Errors.InternalServerErrorException{status_code: 500} = error
     assert error.request_path == "/pet/feed"
     refute Exception.message(error) =~ "s3"
   end
@@ -5643,7 +5643,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     api = pet_api(origin, [max_retries: 0], %{"Authorization" => "Bearer secret"})
 
     assert {["f0"], error} = api |> {{moduleName}}.Api.PetApi.list_pet_next_url_pages() |> read_names()
-    assert %{{moduleName}}.Errors.PaginationError{} = error
+    assert %{{moduleName}}.Errors.PaginationException{} = error
     refute Exception.message(error) =~ "p=1", "the message holds no query"
     assert RawServer.hits(elsewhere) == 0, "nothing was sent to the other origin"
   end
@@ -5661,11 +5661,11 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     {[], error} = server |> pet_api() |> {{moduleName}}.Api.PetApi.list_pet_catalog_pages(%{{moduleName}}.Api.Options.ListPetCatalogOptions{cursor: "c1"}) |> read_names()
 
-    assert %{{moduleName}}.Errors.PaginationError{} = error
-    refute {{moduleName}}.Errors.NetworkError.network_error?(error)
-    refute {{moduleName}}.Errors.ApiError.api_error?(error)
-    assert {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(error)
-    assert {{moduleName}}.Errors.PaginationError in {{moduleName}}.errors()
+    assert %{{moduleName}}.Errors.PaginationException{} = error
+    refute {{moduleName}}.Errors.NetworkException.network_error?(error)
+    refute {{moduleName}}.Errors.ApiException.api_error?(error)
+    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
+    assert {{moduleName}}.Errors.PaginationException in {{moduleName}}.errors()
   end
 
   @tag bhv: "pagination032"
@@ -5754,7 +5754,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     refused = ScriptedApiClient.new(digest_answer([401, 401, 200]))
 
-    assert {:error, %{{moduleName}}.Errors.UnauthorizedError{status_code: 401}} =
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
              put_thing(digest_state(refused), nil, "application/json")
 
     assert length(ScriptedApiClient.requests(refused)) == 2

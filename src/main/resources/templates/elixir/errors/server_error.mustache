@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.ServerError do
+defmodule {{moduleName}}.Errors.ServerException do
   @moduledoc """
   Exception for HTTP 5xx server errors.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,22 +46,22 @@ defmodule {{moduleName}}.Errors.ServerError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @family [
-    {{moduleName}}.Errors.ServerError,
-    {{moduleName}}.Errors.InternalServerError,
-    {{moduleName}}.Errors.NotImplementedError,
-    {{moduleName}}.Errors.BadGatewayError,
-    {{moduleName}}.Errors.ServiceUnavailableError,
-    {{moduleName}}.Errors.GatewayTimeoutError
+    {{moduleName}}.Errors.ServerException,
+    {{moduleName}}.Errors.InternalServerErrorException,
+    {{moduleName}}.Errors.NotImplementedException,
+    {{moduleName}}.Errors.BadGatewayException,
+    {{moduleName}}.Errors.ServiceUnavailableException,
+    {{moduleName}}.Errors.GatewayTimeoutException
   ]
 
   @doc """
-  Returns `true` if `term` is a `ServerError` or one of the 5xx errors that
+  Returns `true` if `term` is a `ServerException` or one of the 5xx errors that
   specialise it, `false` otherwise.
   """
   @spec server_error?(term()) :: boolean()
-  def server_error?(%module{} = error), do: module in @family or ApiError.specialises?(error, __MODULE__)
+  def server_error?(%module{} = error), do: module in @family or ApiException.specialises?(error, __MODULE__)
   def server_error?(_term), do: false
 end

@@ -97,11 +97,11 @@ defmodule TelemetryCallHook do
 
   defp error_type(%{status_code: status}) when status >= 400, do: Integer.to_string(status)
   defp error_type(%{error: nil}), do: nil
-  defp error_type(%{error: %{{moduleName}}.Errors.NetworkTimeoutError{}}), do: "timeout"
-  defp error_type(%{error: %{{moduleName}}.Errors.NetworkError{}}), do: "network_error"
-  defp error_type(%{error: %{{moduleName}}.Errors.StreamError{}}), do: "network_error"
+  defp error_type(%{error: %{{moduleName}}.Errors.NetworkTimeoutException{}}), do: "timeout"
+  defp error_type(%{error: %{{moduleName}}.Errors.NetworkException{}}), do: "network_error"
+  defp error_type(%{error: %{{moduleName}}.Errors.StreamException{}}), do: "network_error"
 
-  defp error_type(%{error: %{{moduleName}}.Errors.SerializationError{}}),
+  defp error_type(%{error: %{{moduleName}}.Errors.SerializationException{}}),
     do: "serialization_error"
 
   defp error_type(%{error: {:exit, _reason}}), do: "cancelled"

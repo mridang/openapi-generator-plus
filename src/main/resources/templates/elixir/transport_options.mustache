@@ -63,14 +63,14 @@ defmodule {{moduleName}}.TransportOptions do
     milliseconds (default `60_000`; `0` or `nil` turns it off). It applies only
     to a call that returns a stream (a binary operation): `timeout` stops at the
     response headers, and this value bounds the gap between two reads of the
-    body. A stalled body raises `NetworkTimeoutError`. A buffered call is
+    body. A stalled body raises `NetworkTimeoutException`. A buffered call is
     unaffected.
   * `max_response_bytes` - The most bytes the client reads of a buffered
     response body, or `nil` (the default) for no limit. Both the bytes
     received and the bytes once decompressed (gzip, deflate, br, zstd) are
     counted, on every redirect hop that is read: the client stops as soon as
     either count passes the limit, drops the connection and raises
-    `ResponseTooLargeError`. A streamed response is not bounded by it.
+    `ResponseTooLargeException`. A streamed response is not bounded by it.
   * `content_decoders` - The response decoders registered on top of the
     built-in codecs, as `{name, decoder}` pairs by lower-case
     `Content-Encoding` name, in the order they were registered (none by
@@ -97,7 +97,7 @@ defmodule {{moduleName}}.TransportOptions do
   * `cancellation_token` - A client-level `#{inspect({{moduleName}}.CancellationToken)}`, or
     `nil` (the default). Cancelling it cancels every call made through the client,
     the one in flight included, and refuses the calls that start afterwards with
-    `#{inspect({{moduleName}}.Errors.CancelledError)}`. It is merged with the
+    `#{inspect({{moduleName}}.Errors.CancelledException)}`. It is merged with the
     `:cancellation_token` option of a call: either one cancels that call.
   """
   @type t :: %__MODULE__{
@@ -234,7 +234,7 @@ defmodule {{moduleName}}.TransportOptions do
     * `:inject_request_id` - Whether to auto-inject an X-Request-ID header.
     * `:max_retries` - How many times a failed call is retried (`2` by default, `0` for none).
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
-    * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeError`.
+    * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeException`.
     * `:content_decoders` - Response decoders for `Content-Encoding` names the SDK has no codec for, as a list of `{name, decoder}` pairs (or a map) where a decoder takes the encoded body bytes and returns the decoded bytes; a name is matched without regard to case and a later pair replaces an earlier one of the same name.
     * `:req_options` - Extra `Req.new/1` options (a custom `:adapter` or `:plug`); the SDK's own settings win. Redirect following is the SDK's job, so `redirect: true` is refused.
     * `:cancellation_token` - A client-level `CancellationToken` that cancels every call of the client, or `nil`.

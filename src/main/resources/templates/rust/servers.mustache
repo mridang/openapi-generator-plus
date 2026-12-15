@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use crate::errors::configuration_error::ConfigurationError;
+use crate::errors::configuration_exception::ConfigurationException;
 use crate::server_configuration::{ServerConfiguration, ServerVariable};
 
 /// Generated server configurations from the OpenAPI specification.
@@ -73,9 +73,9 @@ pub fn all_servers() -> Vec<ServerConfiguration> {
 ///
 /// # Errors
 ///
-/// Returns [`ConfigurationError::InvalidArgument`] when no server has that
+/// Returns [`ConfigurationException::InvalidArgument`] when no server has that
 /// name; the message lists the known names.
-pub fn by_name(name: &str) -> Result<ServerConfiguration, ConfigurationError> {
+pub fn by_name(name: &str) -> Result<ServerConfiguration, ConfigurationException> {
     let servers = all_servers();
     let known: Vec<&str> = servers
         .iter()
@@ -91,5 +91,5 @@ pub fn by_name(name: &str) -> Result<ServerConfiguration, ConfigurationError> {
         .iter()
         .find(|server| !server.name().is_empty() && server.name() == name)
         .cloned()
-        .ok_or(ConfigurationError::InvalidArgument(message))
+        .ok_or(ConfigurationException::InvalidArgument(message))
 }

@@ -121,7 +121,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{chasm_url}/test/echo", %{}, nil)
       end
 
@@ -134,7 +134,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new())
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{chasm_url}/test/echo", %{}, nil)
       end
 
@@ -149,7 +149,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     transport = {{moduleName}}.TransportOptions.new(verify_ssl: true, ca_cert_path: System.fetch_env!("CA_CERT_PATH"))
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
-    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{ip_url}/test/echo", %{}, nil)
     end
   end
@@ -163,7 +163,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
 
     on = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(verify_ssl: true))
 
-    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(on, :get, "#{chasm_url}/test/echo", %{}, nil)
     end
   end
@@ -174,7 +174,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new())
 
     err =
-      assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{chasm_url}/test/echo", %{}, nil)
       end
 
@@ -266,7 +266,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     try do
-      assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+      assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :get, "http://127.0.0.1:#{port}/first", %{}, nil)
       end
     after
@@ -305,7 +305,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     transport = {{moduleName}}.TransportOptions.new(timeout: 1000)
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{chasm_url}/test/slow", %{}, nil)
     end
   end
@@ -317,7 +317,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
 
     tight = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new(timeout: 1200))
 
-    assert_raise {{moduleName}}.Errors.NetworkTimeoutError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkTimeoutException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(tight, :get, chain, %{}, nil)
     end
 
@@ -616,7 +616,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     assert length(received_hops()) == 2
 
     error =
-      assert_raise {{moduleName}}.Errors.ApiError, fn ->
+      assert_raise {{moduleName}}.Errors.ApiException, fn ->
         {{moduleName}}.DefaultApiClient.send_request(client, :post, "https://api.example.invalid/start", %{}, "payload")
       end
 
@@ -879,7 +879,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
            refusing_client, :get, "#{chasm_url}/test/redirect/302", %{}, nil
          )}
       rescue
-        e in {{moduleName}}.Errors.ApiError -> {:error, e}
+        e in {{moduleName}}.Errors.ApiException -> {:error, e}
       end
     end
 
@@ -917,7 +917,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     # Every refusing request — and ONLY those — got its own "too many
     # redirects" error. The refusal did not leak onto A or B above.
     Enum.each(refuse_results, fn result ->
-      assert {:error, %{{moduleName}}.Errors.ApiError{message: message, status_code: status}} = result
+      assert {:error, %{{moduleName}}.Errors.ApiException{message: message, status_code: status}} = result
       assert message == "Too many redirects (exceeded 0)"
       # A refused redirect is a response that arrived but cannot be used: it
       # carries the redirect's real status, never 0.
@@ -1044,7 +1044,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
       end
 
     assert err.message == "ApiClient has been closed and can no longer send requests"
-    refute {{moduleName}}.Errors.{{errorPrefix}}Error.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
   end
 
   # Gap F-W5-2: Req/Finch's `:receive_timeout` is per-chunk inactivity
@@ -1073,7 +1073,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
         )
         :no_raise
       rescue
-        e in {{moduleName}}.Errors.NetworkTimeoutError ->
+        e in {{moduleName}}.Errors.NetworkTimeoutException ->
           assert e.status_code == 0
           :timeout
       end
@@ -1085,7 +1085,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
            "expected wall-clock timeout to fire well before the slow endpoint completes, " <>
              "got elapsed=#{elapsed}ms result=#{inspect(result)}"
 
-    assert result == :timeout, "expected a NetworkTimeoutError to be raised"
+    assert result == :timeout, "expected a NetworkTimeoutException to be raised"
   end
 
   # Regression: POST/PUT/PATCH with body == nil must emit an explicit
@@ -1110,7 +1110,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
     chasm_url = System.fetch_env!("CHASM_HTTPS_URL")
     client = {{moduleName}}.DefaultApiClient.new({{moduleName}}.TransportOptions.new())
 
-    assert_raise {{moduleName}}.Errors.NetworkError, fn ->
+    assert_raise {{moduleName}}.Errors.NetworkException, fn ->
       {{moduleName}}.DefaultApiClient.send_request(client, :get, "#{chasm_url}/test/echo", %{}, nil)
     end
   end

@@ -8,7 +8,7 @@ defmodule {{moduleName}}.EventStream do
   Both are pure and incremental: bytes go in as they arrive, whole lines and events come out.
   A line ends in LF, CR or CRLF (a CR at the end of one chunk and an LF at the start of the
   next is one line end), a leading byte order mark is dropped, and a line or an event longer
-  than the limit raises `#{inspect({{moduleName}}.Errors.SerializationError)}`.
+  than the limit raises `#{inspect({{moduleName}}.Errors.SerializationException)}`.
 
   The event grammar is the WHATWG one: a blank line dispatches, an event with an empty data
   buffer is not delivered but its id is kept, a line that starts with `:` is a comment, one
@@ -92,7 +92,7 @@ defmodule {{moduleName}}.EventStream do
   defp strip_bom(line), do: line
 
   defp too_long(what, max) do
-    {{moduleName}}.Errors.SerializationError.exception(message: "#{what} of the stream is longer than #{max} bytes")
+    {{moduleName}}.Errors.SerializationException.exception(message: "#{what} of the stream is longer than #{max} bytes")
   end
 
   @doc "A server-sent events parser; `last_event_id` is the id the stream resumes from."

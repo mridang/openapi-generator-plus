@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ClientError } from './client-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ClientException } from './client-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 402 Payment Required.
  */
-export class PaymentRequiredError<T = unknown> extends ClientError<T> {
+export class PaymentRequiredException<T = unknown> extends ClientException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class PaymentRequiredError<T = unknown> extends ClientError<T> {
     options?: ApiErrorOptions
   ) {
     super(402, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'PaymentRequiredError';
+    this.name = 'PaymentRequiredException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   402,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new PaymentRequiredError(message, headers, body, errorBody, options)
+    new PaymentRequiredException(message, headers, body, errorBody, options)
 );

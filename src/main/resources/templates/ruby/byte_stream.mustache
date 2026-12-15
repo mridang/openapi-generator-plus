@@ -14,8 +14,8 @@ module {{moduleName}}
   # {#close} is idempotent and aborts the connection instead of draining the
   # rest of the body, so close the stream (+ensure stream.close+) when you stop
   # early. A failure after the headers surfaces from a read as an
-  # {Errors::StreamError}; a stall longer than the transport's +idle_timeout+
-  # is an {Errors::NetworkTimeoutError}. Closing the client cancels the streams
+  # {Errors::StreamException}; a stall longer than the transport's +idle_timeout+
+  # is an {Errors::NetworkTimeoutException}. Closing the client cancels the streams
   # still open: their next read raises the closed-client +RuntimeError+.
   #
   # {#to_s} and {#inspect} show the status code and the number of bytes
@@ -58,8 +58,8 @@ module {{moduleName}}
     # @param outbuf [String, nil] a string to put the bytes in
     # @return [String, nil] the bytes read
     # @raise [IOError] if the stream was closed
-    # @raise [Errors::StreamError] if the connection fails after the headers
-    # @raise [Errors::NetworkTimeoutError] if the body stays silent for +idle_timeout+
+    # @raise [Errors::StreamException] if the connection fails after the headers
+    # @raise [Errors::NetworkTimeoutException] if the body stays silent for +idle_timeout+
     def read(length = nil, outbuf = nil)
       ensure_open
       return finish_read(take_all, outbuf) if length.nil?

@@ -1357,6 +1357,20 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "submit_ticket",
+            "SubmitTicketOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "submit_ticket_0",
+            "SubmitTicket0Options",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "trace_memo",
             "TraceMemoOptions",
             True,

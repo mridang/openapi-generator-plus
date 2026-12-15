@@ -3,14 +3,14 @@
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import type { ClassConstructor } from 'class-transformer';
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
-import { SerializationError } from './serialization-error{{importFileExtension}}';
-import { {{errorPrefix}}Error } from './{{errorPrefixKebab}}-error{{importFileExtension}}';
+import { SerializationException } from './serialization-exception{{importFileExtension}}';
+import { {{errorPrefix}}Exception } from './{{errorPrefixKebab}}-exception{{importFileExtension}}';
 import { utf8ByteLength } from '../bytes{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 
 /**
  * Builds the error a response with a given status raises; see
- * {@link ApiError.fromResponse}.
+ * {@link ApiException.fromResponse}.
  */
 export type StatusErrorFactory = (
   statusCode: number,
@@ -19,12 +19,12 @@ export type StatusErrorFactory = (
   responseBody: string | null,
   errorBody: unknown,
   options?: ApiErrorOptions
-) => ApiError;
+) => ApiException;
 
 /**
  * Builds the error of one error schema an operation declares. An operation
  * hands the factories of its own declared error responses to
- * {@link ApiError.fromResponse}, which picks the one for the status that
+ * {@link ApiException.fromResponse}, which picks the one for the status that
  * arrived.
  */
 export type ErrorSchemaFactory = (
@@ -32,7 +32,7 @@ export type ErrorSchemaFactory = (
   responseHeaders: ResponseHeaders | null,
   responseBody: string | null,
   request?: { readonly method: string; readonly path: string; readonly clock?: Clock }
-) => ApiError;
+) => ApiException;
 
 /**
  * The error factories of an operation by declared status: an exact status
@@ -41,7 +41,7 @@ export type ErrorSchemaFactory = (
 export type ErrorSchemas = Readonly<Partial<Record<string, ErrorSchemaFactory>>>;
 
 /**
- * Optional constructor details of an {@link ApiError}: the underlying `cause`,
+ * Optional constructor details of an {@link ApiException}: the underlying `cause`,
  * the request the error answers (`requestMethod`, and `requestPath` without
  * its query string) and the clock the error reads time on (`clock`).
  */
@@ -53,7 +53,7 @@ export interface ApiErrorOptions {
 }
 
 /*
- * The status-specific errors extend ApiError, so this module cannot import
+ * The status-specific errors extend ApiException, so this module cannot import
  * them without a load cycle: each one registers itself here as its module
  * loads, and the package root (and the errors barrel) loads every one.
  * `byStatus` holds the exact statuses, `byStatusClass` the 4xx / 5xx
@@ -64,10 +64,10 @@ const byStatusClass = new Map<number, StatusErrorFactory>();
 
 /**
  * Base error class for all API (transport-level) errors. Extends the branded
- * {@link {{errorPrefix}}Error} root so every error this SDK throws shares a common
- * `instanceof {{errorPrefix}}Error` ancestor.
+ * {@link {{errorPrefix}}Exception} root so every error this SDK throws shares a common
+ * `instanceof {{errorPrefix}}Exception` ancestor.
  */
-export class ApiError<T = unknown> extends {{errorPrefix}}Error {
+export class ApiException<T = unknown> extends {{errorPrefix}}Exception {
   /** HTTP status code. */
   public readonly statusCode: number;
 
@@ -103,7 +103,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
      * callers can drill down via `err.cause` instead of losing the
      * original stack trace. */
     super(message, options != null && 'cause' in options ? { cause: options.cause } : undefined);
-    this.name = 'ApiError';
+    this.name = 'ApiException';
     this.requestMethod = options?.requestMethod ?? null;
     this.requestPath = options?.requestPath ?? null;
     this.statusCode = statusCode;
@@ -130,8 +130,8 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    * @param errorSchemas the error factories the operation declares by status, if any
    * @returns the error of the declared schema where the operation declares
    *   one for the status, else the status-specific subclass where there is
-   *   one (for example `NotFoundError` for 404), else `ClientError` for any
-   *   other 4xx, `ServerError` for any other 5xx, and `ApiError` for
+   *   one (for example `NotFoundException` for 404), else `ClientException` for any
+   *   other 4xx, `ServerException` for any other 5xx, and `ApiException` for
    *   everything else
    */
   static fromResponse(
@@ -140,7 +140,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     responseBody: string | null,
     request?: { readonly method: string; readonly path: string; readonly clock?: Clock },
     errorSchemas?: ErrorSchemas
-  ): ApiError {
+  ): ApiException {
     if (errorSchemas != null) {
       const factory =
         errorSchemas[String(statusCode)] ??
@@ -151,12 +151,12 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
         return factory(statusCode, responseHeaders, responseBody, request);
       }
     }
-    return ApiError.statusError(statusCode, responseHeaders, responseBody, request);
+    return ApiException.statusError(statusCode, responseHeaders, responseBody, request);
   }
 
   /**
    * The error of a response whose body did not match the error schema its
-   * operation declares: the status error of {@link ApiError.fromResponse}
+   * operation declares: the status error of {@link ApiException.fromResponse}
    * with the raw body and the decoding failure as its `cause`.
    *
    * @internal
@@ -173,8 +173,8 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     responseBody: string | null,
     request: { readonly method: string; readonly path: string; readonly clock?: Clock } | undefined,
     cause: unknown
-  ): ApiError {
-    return ApiError.statusError(statusCode, responseHeaders, responseBody, request, cause);
+  ): ApiException {
+    return ApiException.statusError(statusCode, responseHeaders, responseBody, request, cause);
   }
 
   private static statusError(
@@ -183,7 +183,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     responseBody: string | null,
     request: { readonly method: string; readonly path: string; readonly clock?: Clock } | undefined,
     cause?: unknown
-  ): ApiError {
+  ): ApiException {
     const options: ApiErrorOptions | undefined =
       request != null || cause !== undefined
         ? {
@@ -211,7 +211,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
     const factory = byStatus.get(statusCode) ?? byStatusClass.get(Math.floor(statusCode / 100));
     return factory
       ? factory(statusCode, message, responseHeaders, responseBody, errorBody, options)
-      : new ApiError(statusCode, message, responseHeaders, responseBody, errorBody, options);
+      : new ApiException(statusCode, message, responseHeaders, responseBody, errorBody, options);
   }
 
   /**
@@ -232,7 +232,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
   }
 
   /**
-   * Registers the error {@link ApiError.fromResponse} returns for a status.
+   * Registers the error {@link ApiException.fromResponse} returns for a status.
    * Called by each status-specific error's own module as it loads.
    *
    * @internal
@@ -258,13 +258,13 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
   getTypedErrorBody<U>(clazz: ClassConstructor<U>): U | null {
     /* F5: depth-cap JSON parsing before deserializing, since the error body
      * is attacker-controlled. An absent or empty body is "no body" (null),
-     * like every other SDK; only a malformed body is a SerializationError. */
+     * like every other SDK; only a malformed body is a SerializationException. */
     const json =
       this.responseBody != null && this.responseBody !== ''
         ? ObjectSerializer.parseJson(this.responseBody)
         : null;
     if (json !== null && (typeof json !== 'object' || Array.isArray(json))) {
-      throw new SerializationError(
+      throw new SerializationException(
         `Expected an object error body for ${clazz.name} but received: ${Array.isArray(json) ? 'array' : typeof json}`
       );
     }
@@ -282,13 +282,13 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
       msg += `\nHTTP status code: ${this.statusCode}`;
     }
     if (this.requestMethod !== null && this.requestPath !== null) {
-      msg += `\nRequest: ${ApiError.renderRequestPart(this.requestMethod)} ${ApiError.renderRequestPart(this.requestPath)}`;
+      msg += `\nRequest: ${ApiException.renderRequestPart(this.requestMethod)} ${ApiException.renderRequestPart(this.requestPath)}`;
     }
     if (this.responseHeaders !== null && this.responseHeaders.names().length > 0) {
-      msg += `\nResponse headers: ${ApiError.renderHeaders(this.responseHeaders)}`;
+      msg += `\nResponse headers: ${ApiException.renderHeaders(this.responseHeaders)}`;
     }
     if (this.responseBody !== null && this.responseBody !== '') {
-      msg += `\nResponse body: ${ApiError.renderBody(this.responseBody)}`;
+      msg += `\nResponse body: ${ApiException.renderBody(this.responseBody)}`;
     }
     return msg;
   }
@@ -299,7 +299,7 @@ export class ApiError<T = unknown> extends {{errorPrefix}}Error {
    * cannot forge log lines. The `requestPath` field keeps the real value.
    */
   private static renderRequestPart(value: string): string {
-    return ApiError.renderBody(value);
+    return ApiException.renderBody(value);
   }
 
   /**
