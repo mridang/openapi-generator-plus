@@ -562,7 +562,7 @@ from {{packageName}}.models import {{dataType}}{{/isModel}}{{/requiredVars}}
 
 
 def build() -> {{classname}}:
-    model = {{classname}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}.model_construct(){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{#requiredVars}}{{#-first}}
+    model = {{classname}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}(){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{#requiredVars}}{{#-first}}
     print(model.{{name}}){{/-first}}{{/requiredVars}}
     return model{{/-first}}{{/model}}{{/models}}
 ```

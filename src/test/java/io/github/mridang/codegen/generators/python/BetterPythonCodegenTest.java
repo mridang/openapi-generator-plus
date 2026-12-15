@@ -670,7 +670,8 @@ class BetterPythonCodegenTest {
                 "python-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
         final String skills = Files.readString(out.resolve("SKILLS.md"));
         assertTrue(skills.contains("from labels.models import RefusalError"), skills);
-        assertTrue(skills.contains("Refusal(error=RefusalError.model_construct())"), skills);
+        assertTrue(skills.contains("Refusal(error=RefusalError())"), skills);
+        assertFalse(skills.contains("model_construct("), skills);
         assertFalse(skills.contains("Refusal(error=None)"), skills);
     }
 }

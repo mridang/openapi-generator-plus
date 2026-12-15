@@ -492,7 +492,7 @@ from petstore_client.models.access_refusal import AccessRefusal
 from petstore_client.models import AccessRefusalError
 
 def build() -> AccessRefusal:
-    model = AccessRefusal(error=AccessRefusalError.model_construct())
+    model = AccessRefusal(error=AccessRefusalError())
     print(model.error)
     return model
 ```
