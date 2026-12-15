@@ -770,7 +770,9 @@ The normalised document (the existing `PreNormalizer`, `AdvancedOpenAPINormalize
 5. The shared generator attaches each `DecidedModel` to the template context under `vendorExtensions`, without an `x-` prefix (the convention `vendorExtensions.op` already follows). This is the only way a model reaches a template.
 6. The model templates print. The Mustache context holds fully decided values and nothing to decide.
 
-`ModelResolver`, `ModelDecisions`, `ModelInvariants` and `ModelRenderer` are the four classes that replace the model code of `AbstractBetterCodegen` and of the twelve `Better<Lang>Codegen` classes. The openapi-generator `CodegenModel` and `CodegenProperty` stay as the carrier the Mustache context is built from, so the walker that renders models and `ImportDeriver` keep their contract while the content is decided elsewhere.
+`ModelResolver`, `ModelDecisions`, `ModelInvariants` and `ModelRenderer` are the four classes that replace the model code of `AbstractBetterCodegen` and of the twelve `Better<Lang>Codegen` classes. The openapi-generator `CodegenModel` and `CodegenProperty` stay as the carrier the Mustache context is built from, so the walker that renders models keeps its contract while the content is decided elsewhere.
+
+`ImportPlanner` decides the imports of a model file, from the identifiers of the `TypeRef`s the renderer prints. A language states its import table in its `ModelDescriptor` (`importFor`, `importLine`, `generatedImportLine`, `builtinTypes`). An identifier that only the template writes (a decorator, a codec, an error type) is named by the language codegen in `templateUses`. There is no scan of the rendered text: the old `ImportDeriver` and its per-language hooks are deleted.
 
 ### Type tree
 
@@ -1008,7 +1010,7 @@ The shared model code makes the same 30 decisions for every language. Rows 25 to
 | 2 | Scalar unaliasing and container kind | `getTypeDeclaration` (shared, plus overrides in Node, Go and PHP) | `ModelResolver` |
 | 3 | Type syntax of list, map, set and nullable | `getSchemaType`, `formatArrayType`, `formatMapType` (shared) plus overrides | `containers`, `fieldCells` in descriptor |
 | 4 | Scalar type text | `typeMapping` maps in each `Better<Lang>Codegen` | `scalars` in descriptor |
-| 5 | Import of each type | `importMapping` maps, `ImportDeriver` | `vocabulary.importFor`, `ModelDecisions` |
+| 5 | Import of each type | `importMapping` maps (now `ImportPlanner`) | `vocabulary.importFor`, `ModelDecisions` |
 | 6 | Model name | `toModelName` (shared, plus overrides) | `NamePipeline` |
 | 7 | Field name | `toVarName` and `postProcessModelProperty` | `NamePipeline` |
 | 8 | Enum member name | `toEnumVarName` (shared, plus overrides) and `dedupeEnumNames` | `NamePipeline` |

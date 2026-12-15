@@ -287,7 +287,6 @@ A `prefixItems` tuple stays a model with a file of its own (`export type LetterR
 What `BetterNodeCodegen` keeps about models, each a fact of the runtime or the project, not a model decision:
 
 - `modelDescriptor`: returns `NodeModelDescriptor`.
-- `libraryTypeImports`, `importDelimiters`, `formatImportLine`, `presentImports`, `rewriteImportBlock`: how a TypeScript file imports, which is syntax and package layout.
 - `filtersOptionsOnlyModelImports`: the filter of the API file imports.
 - `markBigint`, `markDecimalReturn` and the parameter handling in `fromParameter`: they type and decode operation parameters and responses, which the model generator does not cover.
 - `markWrappedSuccessResponses`: an operation whose return type is a union class (read from the decided view) builds the response through it.

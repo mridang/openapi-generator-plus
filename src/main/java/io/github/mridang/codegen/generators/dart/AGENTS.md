@@ -441,7 +441,6 @@ The model templates (`models/*.mustache`, `tuple_model.mustache` and the `union_
 
 Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, not model decisions):
 
-- `registerModelFile`, called from `processOpenAPI` for every component schema, with `isModelSourceFile`, `enumsLiveInOwningModel` and `importTarget`: the import deriver maps each model file to its path, and a Dart enum of a property is declared in the file of its model.
 - `isComponentModelName`: it decides which types an operation file imports.
 - `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided field: `strict` for a value typed non-nullable, and `decimalNumber` to compare a decimal bound with a `Decimal`.
 - `tagDecimal`: it marks an operation's return type, so `api.mustache` decodes a decimal body.

@@ -496,7 +496,6 @@ These runtime and configuration facts stay in `BetterSwiftCodegen`, and no model
 
 | Override | Why it stays |
 |---|---|
-| `rewriteImportBlock` and its delimiters | formatting of the generated import lines only |
 
 ### Template and decided model
 

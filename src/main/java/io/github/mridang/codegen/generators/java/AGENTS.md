@@ -294,7 +294,6 @@ What the model template still reads from the legacy `CodegenModel`, none of it a
 What stays in code, each with its reason:
 
 - `BetterJavaCodegen.fromModel` and `endWithPeriod`: a formatting rule. The model's header Javadoc summary must end with a period under google_checks `SummaryJavadoc`; it changes the text of the author's description, not a model decision.
-- `BetterJavaCodegen` import hooks (`libraryTypeImports`, `importDelimiters`, `formatImportLine`, `presentImports`, `rewriteImportBlock`): how a Java file imports, which is syntax and package layout.
 - `BetterJavaCodegen.sdkOwnTypeNames`: a model named `Builder` cannot be a class nested in the class with that name, a fact of the language.
 - The legacy default text that `AbstractBetterCodegen.overlaySpelledDefaults` lays over a decided field (a container, a model or a union default). Every language that prints decided defaults shares it; the descriptor decides which of the texts a language keeps.
 
