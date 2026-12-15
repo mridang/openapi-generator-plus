@@ -3591,12 +3591,13 @@ public final class ModelDescriptor {
             return this;
         }
 
-        /** A discriminated union is the parent of its variants only when it can claim all of them. */
+        /** An anyOf is never the parent of its variants: the language writes it as a type that holds them. */
         public Builder inclusiveUnionsStandAlone(boolean alone) {
             this.inclusiveUnionsStandAlone = alone;
             return this;
         }
 
+        /** A discriminated union is the parent of its variants only when it can claim all of them. */
         public Builder unionOwnsVariants(boolean owns) {
             this.unionOwnsVariants = owns;
             return this;

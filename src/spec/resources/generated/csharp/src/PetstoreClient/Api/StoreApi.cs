@@ -89,6 +89,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] SearchStoreAccepts = ["application/json"];
 
+    private static readonly string[] SubmitTicketAccepts = ["application/json"];
+
     private static readonly string[] WatchNoticesAccepts = ["text/event-stream"];
 
     private static readonly string[] WatchOrderEnvelopesAccepts = ["text/event-stream"];
@@ -2830,6 +2832,164 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.SubmitAllowance",
                 operationId: "submitAllowance",
                 urlTemplate: "/store/allowance",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Submits a support ticket
+    /// </summary>
+    /// <param name="submitTicket"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[SubmitTicket]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
+    public async global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<SubmitTicket>> task =
+            SubmitTicketWithHttpInfoAsync(submitTicket, options, cancellationToken);
+        ApiResult<SubmitTicket> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for SubmitTicket but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Submits a support ticket (with HTTP info)
+    /// </summary>
+    /// <param name="submitTicket"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<SubmitTicket>
+    > SubmitTicketWithHttpInfoAsync(
+        SubmitTicket submitTicket,
+        SubmitTicketOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/tickets";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        if (options != null && options.XTicketChannel is not null)
+        {
+            headerParams["X-Ticket-Channel"] = (string)
+                ValueSerializer.SerializeStyled(
+                    "X-Ticket-Channel",
+                    options.XTicketChannel,
+                    "header",
+                    "string",
+                    null,
+                    "simple",
+                    false
+                )!;
+        }
+        return await InvokeApiForResultAsync<SubmitTicket>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                submitTicket,
+                SubmitTicketAccepts,
+                "application/json",
+                typeof(SubmitTicket),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.SubmitTicket",
+                operationId: "submitTicket",
+                urlTemplate: "/store/tickets",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery,
+                errorSchemas: new Dictionary<string, ErrorFactory>
+                {
+                    ["403"] = AccessRefusalException.FromErrorResponse,
+                }
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Submits the last ticket again
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task SubmitTicket_0Async(
+        SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SubmitTicket_0WithHttpInfoAsync(options, cancellationToken);
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Submits the last ticket again (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SubmitTicket_0WithHttpInfoAsync(
+        SubmitTicket0Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/tickets/resubmissions";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                [],
+                "application/json",
+                null,
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.SubmitTicket_0",
+                operationId: "SubmitTicket",
+                urlTemplate: "/store/tickets/resubmissions",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
