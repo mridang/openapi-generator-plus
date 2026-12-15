@@ -62,3 +62,67 @@ fixture shape), `partial`, or `open`.
   be fixed by it. Not verified by a Dart run in this batch.
 - The Elixir crash in the logs (`OpenApi32ParserExtension` not found) came from the benchmark
   classpath, not from the generator.
+
+## Compile run of all languages (first pass, 8c307c651e)
+
+First grouping of the existing compile logs. Nothing has been patched yet, so a compiler that
+stops at its first phase or at an error limit may hide further causes. These runs skipped the
+formatter.
+
+| Language | State | Errors seen |
+|---|---|---|
+| java | does not compile | 100 (javac limit) |
+| node | does not compile | 10 |
+| python | does not compile | 3 |
+| ruby | does not type-check | 3 |
+| php | phpstan fails | 5 |
+| go | unknown: the only errors were missing go.sum entries (formatter skipped) | |
+| dart | unknown: only unused imports and infos (formatter skipped) | |
+| kotlin | unknown: `compileKotlinJvm` did not finish within 15 minutes | |
+| csharp | unknown: generation itself did not finish within 15 minutes | |
+| rust | unknown: the run was cut off during `cargo build` | |
+| swift, elixir | not run yet | |
+
+### Java
+
+- A model that extends a schema generated as a union wrapper calls a no-argument constructor
+  that the wrapper does not have. 92 of the 100 errors.
+  `OutputMessage.java: no suitable constructor found for ConversationInputItem(no arguments)`.
+  The missing parents include `ConversationInputItem`, `BetaResponsesServerEvent`,
+  `RealtimeClientEvent` and `ResponseStreamEvent`.
+- A property named `object` with a single `const` value is declared as `object2` in the field
+  and the builder, but the required-arguments constructor, `equals` and `hashCode` still use
+  `object`. 8 errors, in `Response.java` and `BetaResponse.java`:
+  `cannot find symbol: method object(ObjectEnum), location: class Builder`.
+
+### Node, Python, Ruby
+
+- The default value of an inline enum property names the enum type by the raw property name
+  (`Output_modalitiesEnum`), while the enum is declared as `OutputModalitiesEnum`. 3 sites per
+  language (`timestamp_granularities`, `output_modalities` twice). Node counts 6 errors.
+  `create_transcription_request.py:48: Name "CreateTranscriptionRequestTimestamp_granularitiesEnum" is not defined`.
+
+### Node
+
+- Two different declarations get the same exported name, so `export *` is ambiguous. 4 errors.
+  An inline enum of a `type` property (`ModerationInput` + `Type`) collides with the schema
+  `ModerationInputType`, and the same for `BetaModerationInputType`.
+  `PermissionErrorResponseError` and `DecisionsUsagePermissionErrorResponseError` are exported
+  twice by `src/index.ts`.
+  `index.ts(2019,1): TS2308: Module './moderation-input.js' has already exported a member named 'ModerationInputType'`.
+
+### PHP
+
+- A constraint check compares a `Ds\Vector` that cannot be null with `!== null`. 5 errors, all
+  in `ConstraintValidator.php`.
+  `Strict comparison using !== between Ds\Vector<string> and null will always evaluate to true`.
+
+### Causes by language
+
+| Cause | java | node | python | ruby | php |
+|---|---|---|---|---|---|
+| inline enum default uses the raw property name | | 6 | 3 | 3 | |
+| duplicate type names | | 4 | | | |
+| model extends a union wrapper | 92 | | | | |
+| `object` renamed to `object2` in part of the class | 8 | | | | |
+| null check on a non-nullable collection | | | | | 5 |
