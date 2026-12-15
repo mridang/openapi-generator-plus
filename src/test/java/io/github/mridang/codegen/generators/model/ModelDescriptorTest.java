@@ -881,5 +881,15 @@ class ModelDescriptorTest {
         }
         return names;
     }
-}
 
+    @Test
+    void anApiFolderDefaultsToTheApiPackageUnderTheSourceFolder() {
+        assertEquals("{sourceFolder}/{apiPackagePath}", java().apiDir());
+    }
+
+    @Test
+    void anApiFolderCanBeDeclared() {
+        assertEquals("src/api", javaBuilder()
+                .apiLayout("src/api").build().apiDir());
+    }
+}
