@@ -587,7 +587,7 @@ Each API group is exposed as a typed field on the client (e.g., `client.{{#apiIn
 Models are generated as immutable Java classes in the `{{modelPackage}}` package: the fields are `final`, a model is made with its `builder()` (or its constructor when it has required properties) and copied with `toBuilder()`. A required property that is missing fails when the model is built.
 
 {{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```java file
-import {{modelPackage}}.{{classname}};
+import {{modelPackage}}.*;
 
 class Models {
     static {{classname}} changed({{classname}} model, {{#isEnum}}{{classname}}.{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} value) {
