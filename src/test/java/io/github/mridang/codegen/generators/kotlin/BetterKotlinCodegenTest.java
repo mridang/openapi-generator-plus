@@ -288,6 +288,7 @@ class BetterKotlinCodegenTest {
 
         assertTrue(config.contains("\nktlint_standard_function-naming = disabled\n"));
         assertTrue(config.contains("\nktlint_standard_max-line-length = disabled\n"));
+        assertTrue(Files.readString(out.resolve("detekt.yml")).contains("\n  FunctionNaming:\n    active: false\n"));
     }
 
     /* F827: every operation takes an Options object, even one with no parameter and no security. */

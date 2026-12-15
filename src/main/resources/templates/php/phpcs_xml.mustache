@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <ruleset name="{{invokerPackage}}">
     <!--
-      The standard is PSR-12, unmodified except for the two sniffs below. Each
+      The standard is PSR-12, unmodified except for the sniffs below. Each
       is named individually with the reason generated code cannot satisfy it.
       No generated source file disables a sniff, a standard, or the tool.
     -->
@@ -12,6 +12,12 @@
           which is what Pest's API requires. There is no way to split the two.
         -->
         <exclude name="PSR1.Files.SideEffects"/>
+        <!--
+          Operation names are the same in all twelve SDKs and come from the spec, so two
+          operationIds that differ only in case end up as `status` and `status_0`. The name
+          is public API, so the camel caps rule cannot hold.
+        -->
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
     </rule>
     <file>.</file>
     <exclude-pattern>vendor/</exclude-pattern>

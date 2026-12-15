@@ -103,6 +103,11 @@ style:
     active: false
 
 naming:
+  # Operation names are the same in all twelve SDKs and come from the spec, so two operationIds
+  # that differ only in case end up as `status` and `status_0`. The name is public API, so
+  # detekt's function-naming rule is off, as it is for ktlint in .editorconfig.
+  FunctionNaming:
+    active: false
   # A property whose wire name is a Kotlin keyword is escaped with a leading
   # underscore; the parameter has to stay recognisable as the wire name.
   ConstructorParameterNaming:
