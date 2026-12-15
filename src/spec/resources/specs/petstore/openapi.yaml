@@ -3154,6 +3154,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/AccessRefusal'
 
+  # Differs from `submitTicket` only in case, so one of the two method names is numbered.
+  /store/tickets/resubmissions:
+    post:
+      tags: [store]
+      summary: Submits the last ticket again
+      operationId: SubmitTicket
+      security: []
+      responses:
+        '204':
+          description: Submitted
+
 security:
   - petStoreBasic: []
   - petStoreBearer: []
