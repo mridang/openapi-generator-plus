@@ -6079,8 +6079,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param value the wire value as text
      * @return the literal a template prints
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "Lower-casing an ASCII boolean literal with the root locale")
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         switch (kind) {
             case INTEGER:
