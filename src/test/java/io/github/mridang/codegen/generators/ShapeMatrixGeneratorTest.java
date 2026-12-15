@@ -329,6 +329,36 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void everyNameCoincidenceKindWritesBothOfItsCollidingPartsInBothDocuments() {
+    assertEquals(10, ShapeMatrixGenerator.NAME_COINCIDENCES.size());
+    for (Version version : Version.values()) {
+      JsonNode written = fixture(version).written();
+      Set<String> operationIds = new TreeSet<>();
+      written
+          .at("/paths")
+          .forEach(
+              item ->
+                  item.forEach(
+                      op -> {
+                        if (op.has("operationId")) {
+                          operationIds.add(op.get("operationId").asText());
+                        }
+                      }));
+      ShapeMatrixGenerator.NAME_COINCIDENCES.forEach(
+          (kind, parts) -> {
+            assertFalse(parts.isEmpty(), kind);
+            for (String part : parts) {
+              boolean present =
+                  !written.at("/components/schemas/" + part).isMissingNode()
+                      || operationIds.contains(part)
+                      || !written.at("/paths").path(part).isMissingNode();
+              assertTrue(present, version + " " + kind + " has no part " + part);
+            }
+          });
+    }
+  }
+
+  @Test
   void theFixedBlockWritesEveryMultiFeatureShapeInBothDocuments() {
     for (Version version : Version.values()) {
       JsonNode written = fixture(version).written();

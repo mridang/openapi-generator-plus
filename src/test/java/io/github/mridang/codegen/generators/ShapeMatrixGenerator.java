@@ -390,6 +390,7 @@ public final class ShapeMatrixGenerator {
     anchors(em);
     fixedBlock(em);
     gapShapes(em);
+    nameCoincidences(em);
     if (document32) {
       referencedComponents(em);
     }
@@ -807,6 +808,166 @@ public final class ShapeMatrixGenerator {
                 obj("content", obj("multipart/form-data", obj("schema", ref("FixedForm")))),
                 "responses",
                 obj("200", obj("description", "ok")))));
+  }
+
+  /**
+   * The kinds of name coincidence the document writes, each with the spec parts whose generated
+   * names collide (a part that collides only with a generated class, an inline model or an options
+   * class stands alone): a component schema is named by its name and an operation by its operationId (or,
+   * for the path-derived kind, by the path it has none for). The grammar rows cannot reach these,
+   * because a row names its own parts and never another part's generated name. The test reads this
+   * table back from the document; the checker reads the generated files.
+   */
+  static final Map<String, List<String>> NAME_COINCIDENCES = nameCoincidenceTable();
+
+  private static Map<String, List<String>> nameCoincidenceTable() {
+    Map<String, List<String>> table = new LinkedHashMap<>();
+    table.put("error-class-vs-schema", List.of("CoincBlocked", "CoincBlockedError"));
+    table.put("error-class-vs-inline-model", List.of("CoincDenied"));
+    table.put("union-alias-vs-schema", List.of("CoincPetFood", "CoincPetFoodType"));
+    table.put("options-class-vs-schema", List.of("coincSubmitTicket", "CoincSubmitTicketOptions"));
+    table.put("inline-enum-vs-schema", List.of("CoincTicket", "CoincTicketStatus"));
+    table.put("inline-enum-suffixed-vs-schema", List.of("CoincTicket", "CoincTicketStatusEnum"));
+    table.put("inline-object-vs-schema", List.of("CoincBox", "CoincBoxItem"));
+    table.put("path-derived-name-vs-schema", List.of("/coincidences/path-derived", "CoincidencesPathDerivedGet"));
+    table.put("body-parameter-vs-operation", List.of("coincSubmit", "CoincSubmit"));
+    table.put("operation-ids-differing-in-case", List.of("coincLookup", "CoincLookup"));
+    return table;
+  }
+
+  /**
+   * One minimal pair of spec parts per coincidence kind in {@link #NAME_COINCIDENCES}, written once
+   * in both documents, under the Coinc prefix. Every colliding schema is reachable from the
+   * operation {@code coincCarrier}, so a generator that prunes unused models still emits it.
+   */
+  private static void nameCoincidences(Emitter em) {
+    Map<String, Object> carried = new LinkedHashMap<>();
+    // error-class-vs-schema: the typed error class of CoincBlocked is CoincBlockedError.
+    component(em, "CoincBlocked", obj("type", "object", "properties", obj("reason", obj("type", "string"))));
+    component(em, "CoincBlockedError", obj("type", "object", "properties", obj("code", obj("type", "integer"))));
+    carried.put("blockedError", ref("CoincBlockedError"));
+    em.paths.put(
+        "/coincidences/error-schema",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "coincBlockedCheck",
+                "responses",
+                obj(
+                    "200",
+                    obj("description", "ok"),
+                    "403",
+                    obj("description", "blocked", "content", json(ref("CoincBlocked")))))));
+    // error-class-vs-inline-model: the inline error property of CoincDenied is a model
+    // CoincDeniedError, the typed error class of CoincDenied is also CoincDeniedError.
+    component(
+        em,
+        "CoincDenied",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "error",
+                obj("type", "object", "properties", obj("message", obj("type", "string"))))));
+    em.paths.put(
+        "/coincidences/error-inline",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "coincDeniedCheck",
+                "responses",
+                obj(
+                    "200",
+                    obj("description", "ok"),
+                    "403",
+                    obj("description", "denied", "content", json(ref("CoincDenied")))))));
+    // union-alias-vs-schema: Node names the alias of the union CoincPetFood CoincPetFoodType.
+    component(
+        em,
+        "CoincDryFood",
+        obj("type", "object", "required", list("kind"), "properties", obj("kind", obj("type", "string"))));
+    component(em, "CoincWetFood", obj("type", "object", "properties", obj("water", obj("type", "integer"))));
+    component(em, "CoincPetFood", obj("oneOf", list(ref("CoincDryFood"), ref("CoincWetFood"))));
+    component(em, "CoincPetFoodType", obj("type", "object", "properties", obj("label", obj("type", "string"))));
+    carried.put("food", ref("CoincPetFood"));
+    carried.put("foodType", ref("CoincPetFoodType"));
+    // options-class-vs-schema: the operation coincSubmitTicket has an options class.
+    component(em, "CoincSubmitTicketOptions", obj("type", "object", "properties", obj("retries", obj("type", "integer"))));
+    carried.put("submitOptions", ref("CoincSubmitTicketOptions"));
+    em.paths.put(
+        "/coincidences/submit-ticket",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "coincSubmitTicket",
+                "parameters",
+                list(obj("name", "q", "in", "query", "required", false, "schema", obj("type", "string"))),
+                "responses",
+                ok())));
+    // inline-enum-vs-schema and inline-enum-suffixed-vs-schema: the inline enum of
+    // CoincTicket.status is a nested type CoincTicketStatus or CoincTicketStatusEnum.
+    component(
+        em,
+        "CoincTicket",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("status", obj("type", "string", "enum", list("open", "closed")))));
+    component(em, "CoincTicketStatus", obj("type", "object", "properties", obj("since", obj("type", "string"))));
+    component(em, "CoincTicketStatusEnum", obj("type", "object", "properties", obj("until", obj("type", "string"))));
+    carried.put("ticket", ref("CoincTicket"));
+    carried.put("ticketStatus", ref("CoincTicketStatus"));
+    carried.put("ticketStatusEnum", ref("CoincTicketStatusEnum"));
+    // inline-object-vs-schema: the inline object CoincBox.item is a model CoincBoxItem.
+    component(
+        em,
+        "CoincBox",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("item", obj("type", "object", "properties", obj("size", obj("type", "integer"))))));
+    component(em, "CoincBoxItem", obj("type", "object", "properties", obj("weight", obj("type", "integer"))));
+    carried.put("box", ref("CoincBox"));
+    carried.put("boxItem", ref("CoincBoxItem"));
+    // path-derived-name-vs-schema: an operation without an operationId is named from its path.
+    component(em, "CoincidencesPathDerivedGet", obj("type", "object", "properties", obj("id", obj("type", "string"))));
+    carried.put("pathDerived", ref("CoincidencesPathDerivedGet"));
+    em.paths.put(
+        "/coincidences/path-derived", obj("get", obj("responses", ok())));
+    // body-parameter-vs-operation: the body parameter of coincSubmit is named like the method.
+    component(em, "CoincSubmit", obj("type", "object", "properties", obj("note", obj("type", "string"))));
+    em.paths.put(
+        "/coincidences/submit",
+        obj(
+            "post",
+            obj(
+                "operationId",
+                "coincSubmit",
+                "requestBody",
+                requestBody("application/json", ref("CoincSubmit")),
+                "responses",
+                ok())));
+    // operation-ids-differing-in-case: two operations whose ids are one word in two cases.
+    em.paths.put(
+        "/coincidences/lookup-lower", obj("get", obj("operationId", "coincLookup", "responses", ok())));
+    em.paths.put(
+        "/coincidences/lookup-upper", obj("get", obj("operationId", "CoincLookup", "responses", ok())));
+    component(em, "CoincCarrier", obj("type", "object", "properties", carried));
+    em.paths.put(
+        "/coincidences/carrier",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "coincCarrier",
+                "responses",
+                obj("200", obj("description", "ok", "content", json(ref("CoincCarrier")))))));
   }
 
   /**
