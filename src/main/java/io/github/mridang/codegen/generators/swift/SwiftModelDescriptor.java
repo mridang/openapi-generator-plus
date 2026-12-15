@@ -186,7 +186,6 @@ public final class SwiftModelDescriptor {
                 // An inline enum is its owner's name, the field's name and Enum (PetStatusEnum), as
                 // the enum a model declares for its own field is named.
                 .inlineEnumTypeSuffix("Enum")
-                .layout("Sources/{packageName}/Models", "{Name}.swift")
                 // A struct cannot be subclassed, so a discriminated allOf base is the union of its
                 // mapped subtypes and decodes to the one its discriminator names (S4, #104).
                 .parentForm(ModelDescriptor.ParentForm.UNION)

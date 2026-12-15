@@ -178,7 +178,6 @@ public final class GoModelDescriptor {
                 .set("Set[{0}]")
                 .typesInlineEnumArrays(true)
                 .inlineEnumTypeSuffix("Enum")
-                .layout("pkg/models", "{Name}.go")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")
                 // A union holds its value in an interface, which is an indirection already.
