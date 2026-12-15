@@ -7732,46 +7732,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return modelDescriptor() == null ? Set.of() : modelDescriptor().inheritedMembers();
     }
 
-    /** The suffix a property takes when its name equals the name of the model that holds it (#308). */
-    static final String MEMBER_CLASH_SUFFIX = "Value";
-
-    /**
-     * Whether a property may carry the name of the model that holds it. A language that forbids a
-     * member named like its enclosing type returns {@code false}: C# (CS0542), Swift (a reference to
-     * the type inside its own body resolves to the member) and Dart (the analyzer's
-     * MEMBER_WITH_CLASS_NAME). For those, {@link #fromProperty} renames such a property with
-     * {@link #MEMBER_CLASH_SUFFIX}, so {@code AccessToken} in the model {@code AccessToken} becomes
-     * {@code AccessTokenValue}. The wire name is the property's {@code baseName} and does not change.
-     *
-     * @return {@code true} when a property may share the name of its model, the default
-     */
-    protected boolean memberMayShareTypeName() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor == null || descriptor.memberMayShareTypeName();
-    }
-
-    /**
-     * Renames a property whose language name equals the class name of the model being built, when
-     * {@link #memberMayShareTypeName()} is {@code false}. Every copy of the property (the {@code vars},
-     * {@code allVars}, {@code requiredVars} and {@code optionalVars} lists) is built from this object,
-     * so the rename reaches all of them.
-     *
-     * @param property the property just built for the model
-     */
-    private void renameMemberNamedLikeItsType(final CodegenProperty property) {
-        if (memberMayShareTypeName() || currentModel.isEmpty() || !currentModel.equals(property.name)) {
-            return;
-        }
-        property.name = property.name + MEMBER_CLASH_SUFFIX;
-        property.nameInCamelCase = withClashSuffix(property.nameInCamelCase);
-        property.nameInPascalCase = withClashSuffix(property.nameInPascalCase);
-    }
-
-    @Nullable
-    private static String withClashSuffix(@Nullable final String cased) {
-        return cased == null ? null : cased + MEMBER_CLASH_SUFFIX;
-    }
-
     // =========================================================================
     // Gap 6 — toEnumValue escaping declarations
     // =========================================================================
@@ -11666,7 +11626,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (outermost && !propertyNamed) {
             property = resolveCachedPropertyName(name, property);
         }
-        renameMemberNamedLikeItsType(property);
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);

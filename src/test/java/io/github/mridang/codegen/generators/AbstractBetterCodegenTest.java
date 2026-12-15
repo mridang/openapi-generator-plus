@@ -769,20 +769,23 @@ class AbstractBetterCodegenTest {
 
   @Test
   @DisplayName("a property named like its model takes the Value suffix where the language forbids it")
-  void propertyNamedLikeItsModelIsRenamedWhereForbidden() {
-    final Schema<?> token = new Schema<>().type("object");
-    token.addProperty("access_token", new StringSchema());
-    token.addRequiredItem("access_token");
-    final CodegenModel model = codegen("csharp").fromModel("AccessToken", token);
-    final CodegenProperty property = model.vars.get(0);
+  // Only C# can clash here: the camel-cased Swift and Dart field never equals the PascalCase type.
+  void propertyNamedLikeItsModelIsRenamedWhereForbidden(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    AccessToken:\n      type: object\n      properties:\n"
+        + "        access_token:\n          type: string\n      required: [access_token]\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
-    assertEquals("AccessTokenValue", property.name);
-    assertEquals("accessTokenValue", property.nameInCamelCase);
-    assertEquals("access_token", property.baseName);
-    assertEquals(List.of("AccessTokenValue"),
-        model.requiredVars.stream().map(v -> v.name).collect(Collectors.toList()));
-    assertEquals(List.of("AccessTokenValue"),
-        model.allVars.stream().map(v -> v.name).collect(Collectors.toList()));
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(
+          files.filter(f -> f.endsWith("AccessToken.cs")).findFirst().orElseThrow());
+      assertTrue(model.matches("(?s).*\\[JsonPropertyName\\(\"access_token\"\\)\\]\\s+"
+          + "public required string AccessTokenValue\\s.*"), model);
+      assertTrue(model.contains("public AccessToken(string accessTokenValue)"), model);
+    }
   }
 
   @Test
@@ -793,7 +796,6 @@ class AbstractBetterCodegenTest {
     final AbstractBetterCodegen go = codegen("go");
     final CodegenProperty property = go.fromModel("AccessToken", token).vars.get(0);
 
-    assertTrue(go.memberMayShareTypeName());
     assertEquals("AccessToken", property.name);
     assertEquals("access_token", property.baseName);
   }
@@ -4586,7 +4588,6 @@ class AbstractBetterCodegenTest {
     void theNamingHooksOfAMigratedLanguageReadItsDescriptor() {
         final BetterDartCodegen dart = new BetterDartCodegen();
         assertAll(
-                () -> assertFalse(dart.memberMayShareTypeName()),
                 () -> assertEquals(Map.of("File", "io.File"), dart.shadowableBuiltinTypes()),
                 () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
                 () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
@@ -4723,8 +4724,7 @@ class AbstractBetterCodegenTest {
         final DescriptorlessCodegen rust = new DescriptorlessCodegen();
         assertAll(
                 () -> assertNull(rust.modelDescriptor()),
-                () -> assertEquals(Set.of(), rust.getReservedEnumMemberNames()),
-                () -> assertTrue(rust.memberMayShareTypeName()));
+                () -> assertEquals(Set.of(), rust.getReservedEnumMemberNames()));
     }
 
     @Test
@@ -4980,12 +4980,6 @@ class AbstractBetterCodegenTest {
         assertTrue(codegen.setsDiscriminatorParent());
         assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
         assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
-    }
-
-    @Test
-    @DisplayName("a C# property may not share the name of its model (#308), as its descriptor says")
-    void aCSharpMemberMayNotShareItsTypeName() {
-        assertFalse(new BetterCSharpCodegen().memberMayShareTypeName());
     }
 
     @Test
