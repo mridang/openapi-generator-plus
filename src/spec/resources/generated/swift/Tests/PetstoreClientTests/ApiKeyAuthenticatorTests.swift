@@ -14,7 +14,7 @@ import Testing
 
 /* API key handling is validated here. Negative scenarios (empty/whitespace
  * key, CR/LF/NUL control characters, non-ASCII in a header key) throw
- * ConfigurationError.invalidArgument from ApiKeyAuthenticator.init. The
+ * ConfigurationException.invalidArgument from ApiKeyAuthenticator.init. The
  * positive paths lock in the per-location emission contract and the
  * redaction guarantee. */
 @Suite final class ApiKeyAuthenticatorTests {
@@ -131,7 +131,7 @@ import Testing
 
   /* Empty or whitespace-only keys and CR/LF/NUL are rejected at every
    * location, and RFC 7230 §3.2.6 rejects non-ASCII in a header key: each
-   * with ConfigurationError.invalidArgument, never a trap. */
+   * with ConfigurationException.invalidArgument, never a trap. */
   @Test(arguments: [
     ("", ApiKeyLocation.header),
     ("   ", ApiKeyLocation.header),
@@ -141,7 +141,7 @@ import Testing
   ])
   // bhv: authapikey018
   func testRejectsACRInAHeaderAPIKeyValueAtConstruction(apiKey: String, location: ApiKeyLocation) {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com",
         keyParamName: "X-API-Key",
@@ -150,7 +150,8 @@ import Testing
       )
     }
     guard case .invalidArgument? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
   }
@@ -185,7 +186,7 @@ import Testing
   func testEachRejectedCredentialRaisesAMessageThatStatesWhyItWasRefused(
     apiKey: String, location: ApiKeyLocation, message: String
   ) {
-    #expect(throws: ConfigurationError.invalidArgument(message)) {
+    #expect(throws: ConfigurationException.invalidArgument(message)) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey,
         location: location)
@@ -275,7 +276,8 @@ import Testing
   // bhv: authapikey019
   func testWrappersRejectAnEmptyKeyAtConstruction(scheme: String, name: String) {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for '\(name)' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for '\(name)' must not be empty")
     ) {
       _ = try Self.schemeWrapper(scheme, apiKey: "")
     }
@@ -285,7 +287,7 @@ import Testing
   @Test(arguments: ["ApiKeyHeader", "InternalApiKey", "ApiKeyQuery", "SessionCookie"])
   // bhv: authapikey020
   func testEveryAPIKeyWrapperValidatesEagerlyAndRedactsTheKey(scheme: String) throws {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try Self.schemeWrapper(scheme, apiKey: "")
     }
     let auth = try Self.schemeWrapper(scheme, apiKey: "wrapper-key-value")
@@ -341,7 +343,7 @@ import Testing
   @Test("crlf in cookie key throws at construction")
   func testCrlfInCookieKeyThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)")
     ) {
       _ = try ApiKeyAuthenticator(
@@ -354,7 +356,7 @@ import Testing
   @Test("crlf in query key throws at construction")
   func testCrlfInQueryKeyThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)")
     ) {
       _ = try ApiKeyAuthenticator(
@@ -367,7 +369,8 @@ import Testing
   @Test("empty key cookie throws at construction")
   func testEmptyKeyCookieThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for 'X-API-Key' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for 'X-API-Key' must not be empty")
     ) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "", location: .cookie)
@@ -378,7 +381,8 @@ import Testing
   @Test("empty key header throws at construction")
   func testEmptyKeyHeaderThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for 'X-API-Key' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for 'X-API-Key' must not be empty")
     ) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "", location: .header)
@@ -389,7 +393,8 @@ import Testing
   @Test("empty key query throws at construction")
   func testEmptyKeyQueryThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for 'X-API-Key' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for 'X-API-Key' must not be empty")
     ) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "", location: .query)
@@ -400,7 +405,7 @@ import Testing
   @Test("HEADER location rejects a non ASCII key")
   func testHEADERLocationRejectsANonASCIIKey() {
     #expect(
-      throws: ConfigurationError.invalidArgument(
+      throws: ConfigurationException.invalidArgument(
         "API key for header 'X-API-Key' must contain only printable ASCII characters (RFC 7230 \u{A7}3.2.6)"
       )
     ) {
@@ -414,7 +419,8 @@ import Testing
   @Test("rejects a key made only of ASCII whitespace such as a vertical tab")
   func testRejectsAKeyMadeOnlyOfASCIIWhitespaceSuchAsAVerticalTab() {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for 'X-API-Key' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for 'X-API-Key' must not be empty")
     ) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "\u{0B}",
@@ -457,7 +463,8 @@ import Testing
   @Test("whitespace only key throws at construction")
   func testWhitespaceOnlyKeyThrowsAtConstruction() {
     #expect(
-      throws: ConfigurationError.invalidArgument("API key value for 'X-API-Key' must not be empty")
+      throws: ConfigurationException.invalidArgument(
+        "API key value for 'X-API-Key' must not be empty")
     ) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: "   ", location: .header
@@ -528,7 +535,7 @@ import Testing
   @Test(arguments: [ApiKeyLocation.header, ApiKeyLocation.query, ApiKeyLocation.cookie])
   // bhv: auth034
   func testAnAPIKeyAuthenticatorRejectsAnEmptyOrBlankKeyAtConstruction(location: ApiKeyLocation) {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: " \t\n",
         location: location)
@@ -544,7 +551,7 @@ import Testing
   func testAHeaderValueWithAControlOrNonASCIICharacterIsRejectedWithAnError(
     apiKey: String, location: ApiKeyLocation
   ) {
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try ApiKeyAuthenticator(
         host: "https://api.example.com", keyParamName: "X-API-Key", apiKey: apiKey,
         location: location)

@@ -20,7 +20,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
   /// - Parameters:
   ///   - host: The base URL of the API.
   ///   - token: The bearer token.
-  /// - Throws: ``ConfigurationError/invalidArgument(_:)`` when the token is
+  /// - Throws: ``ConfigurationException/invalidArgument(_:)`` when the token is
   ///   empty or holds a character that cannot be sent in a header.
   public init(host: String, token: String) throws {
     try BearerAuthenticator.validate(token)
@@ -53,7 +53,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
      * the empty-value guard the api-key authenticator already enforces. */
     if token.unicodeScalars.allSatisfy({ [0x20, 0x09, 0x0A, 0x0D, 0x0C, 0x0B].contains($0.value) })
     {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Bearer token must not be empty"
       )
     }
@@ -64,7 +64,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
     if token.unicodeScalars.contains(where: { s in
       s.value != 0x09 && (s.value < 0x20 || s.value >= 0x7F)
     }) {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Bearer token must contain only printable ASCII characters (RFC 7230 §3.2.6)"
       )
     }
@@ -78,7 +78,7 @@ public class BearerAuthenticator: BaseAuthenticator, @unchecked Sendable {
   /// Returns the authentication headers to include in every request.
   ///
   /// - Throws: whatever the token provider throws, and
-  ///   ``ConfigurationError/invalidArgument(_:)`` when it returns a token that
+  ///   ``ConfigurationException/invalidArgument(_:)`` when it returns a token that
   ///   is empty or cannot be sent in a header.
   override public func authHeaders() async throws -> [String: String] {
     /* Dedupe "Bearer " prefix (case-insensitive ASCII): tokens read

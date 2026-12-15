@@ -58,7 +58,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /* The close lifecycle: a request is counted in before it starts and out
      when it ends, ``close()`` marks the client closed, and the session the
      SDK built is released when the last request in flight ends. A request
-     after ``close()`` surfaces a ``ConfigurationError`` instead of a foreign
+     after ``close()`` surfaces a ``ConfigurationException`` instead of a foreign
      URLSession "session invalidated" exception. */
   private let lifecycle = ClientLifecycle()
   /* The streams handed out and not yet ended: ``close()`` cancels them. */
@@ -101,13 +101,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   ///
   /// When ``TransportOptions/caCertPath`` is set, the certificate
   /// is read and parsed eagerly here. If it cannot be read or parsed, this
-  /// initializer throws ``ConfigurationError/invalidCACertificate(_:)``
+  /// initializer throws ``ConfigurationException/invalidCACertificate(_:)``
   /// rather than silently falling back to the system trust store — if the
   /// caller explicitly asked for SSL pinning we must not pretend it
   /// succeeded. A proxy on a platform that cannot route through one throws
-  /// ``ConfigurationError/invalidProxy(_:)``, and disabling TLS verification
+  /// ``ConfigurationException/invalidProxy(_:)``, and disabling TLS verification
   /// or pinning a CA where URLSession cannot apply either throws
-  /// ``ConfigurationError/invalidCACertificate(_:)``.
+  /// ``ConfigurationException/invalidCACertificate(_:)``.
   public init(transportOptions: TransportOptions?) throws {
     let opts = transportOptions ?? TransportOptions.defaults
     try DefaultApiClient.validateCaCertPath(opts.caCertPath)
@@ -147,7 +147,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /// Validates that a user-supplied CA certificate path can be read and
   /// parsed as a DER/PEM certificate, throwing
-  /// ``ConfigurationError/invalidCACertificate(_:)`` when it cannot. A nil
+  /// ``ConfigurationException/invalidCACertificate(_:)`` when it cannot. A nil
   /// path is a no-op (the system trust store is used).
   static func validateCaCertPath(_ caCertPath: String?) throws {
     guard let path = caCertPath else { return }
@@ -155,7 +155,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     do {
       certData = try Data(contentsOf: URL(fileURLWithPath: path))
     } catch {
-      throw ConfigurationError.invalidCACertificate(
+      throw ConfigurationException.invalidCACertificate(
         "failed to read CA certificate from \"\(path)\": \(error.localizedDescription)")
     }
     let certificates = parseCaCertificates(certData)
@@ -167,7 +167,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       let parsed = !certificates.isEmpty
     #endif
     guard parsed else {
-      throw ConfigurationError.invalidCACertificate(
+      throw ConfigurationException.invalidCACertificate(
         "failed to parse CA certificate from \"\(path)\": no PEM blocks found"
       )
     }
@@ -216,9 +216,9 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   ///
   /// A request cancelled because its Swift `Task` was cancelled surfaces as
   /// the platform's own `CancellationError`, unwrapped. `.timedOut` becomes
-  /// ``NetworkTimeoutError``; any other failure with no HTTP response
-  /// (connection refused, DNS, TLS, reset) becomes ``NetworkError``. Both
-  /// carry status 0 and keep the `URLError` as ``ApiError/underlyingError``.
+  /// ``NetworkTimeoutException``; any other failure with no HTTP response
+  /// (connection refused, DNS, TLS, reset) becomes ``NetworkException``. Both
+  /// carry status 0 and keep the `URLError` as ``ApiException/underlyingError``.
   /// The request target in the message is reduced to its path (see
   /// ``transportMessage(_:requestURL:)``).
   static func transportError(_ urlError: URLError, requestURL: URL? = nil) -> Error {
@@ -227,13 +227,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     }
     let message = transportMessage(urlError, requestURL: requestURL)
     if urlError.code == .timedOut {
-      return NetworkTimeoutError(
+      return NetworkTimeoutException(
         statusCode: 0,
         message: message,
         underlyingError: urlError
       )
     }
-    return NetworkError(
+    return NetworkException(
       statusCode: 0,
       message: message,
       underlyingError: urlError
@@ -355,7 +355,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* A line break in a header value would start a header line of its own. */
     for (name, value) in headers
     where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Header '\(name)' must not contain a carriage return or line feed")
     }
     /* One logical request, retries included, counts as one in flight: a
@@ -467,7 +467,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* A line break in a header value would start a header line of its own. */
     for (name, value) in headers
     where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "Header '\(name)' must not contain a carriage return or line feed")
     }
     /* The wait for the headers, retries included, counts as one request in
@@ -481,7 +481,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
     }
     if let idle = idleTimeout, idle < 0 {
-      throw ConfigurationError.invalidArgument("idleTimeout must not be negative: \(idle)")
+      throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
     }
     let idleMillis = idleTimeout ?? transportOptions.idleTimeout
     let idle: TimeInterval? = idleMillis.flatMap { $0 > 0 ? TimeInterval($0) / 1000.0 : nil }
@@ -612,12 +612,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     } catch let cancellation as CancellationError {
       transfer.abort(nil)
       throw cancellation
-    } catch let apiError as ApiError {
+    } catch let apiError as ApiException {
       transfer.abort(nil)
       throw apiError
     } catch {
       transfer.abort(nil)
-      throw NetworkError(
+      throw NetworkException(
         statusCode: 0, message: error.localizedDescription, underlyingError: error)
     }
     timer?.cancel()
@@ -747,7 +747,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     do {
       let result = try await attempt()
       if let failure = source.takeFailure() {
-        throw NetworkError(
+        throw NetworkException(
           statusCode: 0,
           message: "The request body could not be read: \(failure.localizedDescription)",
           underlyingError: failure)
@@ -757,7 +757,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       throw CancellationError()
     } catch {
       if let failure = source.takeFailure() {
-        throw NetworkError(
+        throw NetworkException(
           statusCode: 0,
           message: "The request body could not be read: \(failure.localizedDescription)",
           underlyingError: failure)
@@ -791,10 +791,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// failure is not retried. A request whose method is not idempotent is sent
   /// once, because the server may already have acted on it.
   static func isRetryableError(_ error: Error, method: String) -> Bool {
-    guard error is NetworkError, !(error is NetworkTimeoutError) else {
+    guard error is NetworkException, !(error is NetworkTimeoutException) else {
       return false
     }
-    if let urlError = (error as? ApiError)?.underlyingError as? URLError, isTlsFailure(urlError) {
+    if let urlError = (error as? ApiException)?.underlyingError as? URLError, isTlsFailure(urlError)
+    {
       return false
     }
     return idempotentMethods.contains(method.uppercased())
@@ -991,22 +992,22 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         followed = followUp.hops
       }
     } catch let undecodable as UndecodableBody {
-      /* The server answered but its body cannot be decoded: an ApiError
-         carrying the real status code, never a NetworkError. */
-      throw ApiError(
+      /* The server answered but its body cannot be decoded: an ApiException
+         carrying the real status code, never a NetworkException. */
+      throw ApiException(
         statusCode: undecodable.response.statusCode,
         message: "Failed to decode response body: \(undecodable.urlError.localizedDescription)",
         responseHeaders: DefaultApiClient.lowercasedHeaders(of: undecodable.response),
         underlyingError: undecodable.urlError
       )
-    } catch let tooLarge as ResponseTooLargeError {
+    } catch let tooLarge as ResponseTooLargeException {
       throw tooLarge
     } catch let urlError as URLError {
       throw DefaultApiClient.transportError(urlError, requestURL: request.url)
     } catch let cancellation as CancellationError {
       throw cancellation
     } catch {
-      throw NetworkError(
+      throw NetworkException(
         statusCode: 0,
         message: error.localizedDescription,
         underlyingError: error
@@ -1014,13 +1015,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     }
 
     guard let httpResponse = response as? HTTPURLResponse else {
-      throw NetworkError(statusCode: 0, message: "Unexpected non-HTTP response from server")
+      throw NetworkException(statusCode: 0, message: "Unexpected non-HTTP response from server")
     }
 
     /* The redirect delegate cannot throw, so a redirect refusal (too
        many redirects, non-HTTP(S) Location scheme, or HTTPS->HTTP
        body-replay downgrade) is recorded on the delegate KEYED BY THIS
-       task and re-raised here as a typed ApiError rather than silently
+       task and re-raised here as a typed ApiException rather than silently
        returning the last 3xx response. Keying by task means a refusal
        recorded for a concurrent sibling request never surfaces on this
        one. */
@@ -1058,7 +1059,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        (gzip = 0x1F 0x8B). If the magic is present the body really was not
        decoded, so we gunzip it ourselves; a decode failure (advertised gzip
        but the stream is truncated / not real gzip) surfaces as the SDK's
-       uniform ApiError rather than silent corrupt passthrough. If the magic
+       uniform ApiException rather than silent corrupt passthrough. If the magic
        is absent the body was already decompressed (or is plaintext) and is
        passed through untouched — never throwing on a body that lacks the
        compression signature, which is what fixes the regression.
@@ -1098,7 +1099,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         !decodableCodings.contains($0.trimmingCharacters(in: .whitespaces))
       })
     {
-      throw ApiError(
+      throw ApiException(
         statusCode: httpResponse.statusCode,
         message: "Unsupported Content-Encoding '\(declaredCodings)'",
         responseHeaders: respHeaders,
@@ -1114,11 +1115,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       do {
         data = try DefaultApiClient.decodeGzipBody(data, limit: responseLimit)
       } catch is InflatedPastLimit {
-        throw ResponseTooLargeError(
+        throw ResponseTooLargeException(
           statusCode: httpResponse.statusCode, limit: responseLimit ?? 0,
           responseHeaders: respHeaders)
       } catch {
-        throw ApiError(
+        throw ApiException(
           statusCode: httpResponse.statusCode,
           message: "Failed to decompress \(residualEncoding) response body: "
             + "\(error.localizedDescription)",
@@ -1166,7 +1167,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       let scheme = requestURL.scheme?.lowercased(),
       scheme == "http" || scheme == "https"
     else {
-      throw ConfigurationError.invalidArgument("malformed request URL: \(url)")
+      throw ConfigurationException.invalidArgument("malformed request URL: \(url)")
     }
 
     /* The token POST (noRedirect) goes to the identity provider, another
@@ -1281,7 +1282,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// a text part), `[Any]` (each element is added as a separate part with the same name),
   /// or any other Encodable type (JSON-serialized).
   ///
-  /// Throws ``ConfigurationError/invalidArgument(_:)`` if a filename contains CR, LF, or NUL bytes
+  /// Throws ``ConfigurationException/invalidArgument(_:)`` if a filename contains CR, LF, or NUL bytes
   /// (which would allow header injection).
   static func buildMultipartBody(_ formParts: [String: Any], boundary: String) throws -> Data {
     return try buildMultipartBody(
@@ -1379,12 +1380,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /// Validates and escapes a value destined for a quoted multipart header.
   ///
-  /// Throws ``ConfigurationError/invalidArgument(_:)`` if the value contains CR, LF, or NUL (header
+  /// Throws ``ConfigurationException/invalidArgument(_:)`` if the value contains CR, LF, or NUL (header
   /// injection risk); otherwise backslash-escapes `\` and `"`.
   static func sanitizeQuotedHeaderValue(_ value: String) throws -> String {
     for scalar in value.unicodeScalars {
       if scalar == "\r" || scalar == "\n" || scalar.value == 0 {
-        throw ConfigurationError.invalidArgument("value contains CR, LF, or NUL characters")
+        throw ConfigurationException.invalidArgument("value contains CR, LF, or NUL characters")
       }
     }
     var escaped = ""
@@ -1606,8 +1607,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   }
 
   /// Decodes `data` with the `decoder` registered for `encoding`. An empty
-  /// body passes through; a decoder failure is an ``ApiError`` like a corrupt
-  /// body, and decoded bytes past `limit` throw ``ResponseTooLargeError``.
+  /// body passes through; a decoder failure is an ``ApiException`` like a corrupt
+  /// body, and decoded bytes past `limit` throw ``ResponseTooLargeException``.
   private static func decodeRegistered(
     _ data: Data, with decoder: TransportOptions.ContentDecoder, encoding: String,
     limit: Int?, statusCode: Int, headers: ResponseHeaders
@@ -1616,7 +1617,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     do {
       decoded = try decoder(data)
     } catch {
-      throw ApiError(
+      throw ApiException(
         statusCode: statusCode,
         message: "Failed to decompress \(encoding) response body: "
           + "\(error.localizedDescription)",
@@ -1625,7 +1626,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       )
     }
     if let limit = limit, decoded.count > limit {
-      throw ResponseTooLargeError(statusCode: statusCode, limit: limit, responseHeaders: headers)
+      throw ResponseTooLargeException(
+        statusCode: statusCode, limit: limit, responseHeaders: headers)
     }
     return decoded
   }
@@ -1645,7 +1647,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// already confirmed the gzip magic bytes are present). Returns the
   /// decompressed bytes, or throws when the body is not a valid gzip stream
   /// — the caller of this guard converts that throw into the SDK's uniform
-  /// ``ApiError`` rather than handing corrupt, undecoded bytes back.
+  /// ``ApiException`` rather than handing corrupt, undecoded bytes back.
   ///
   /// On Apple platforms a `zlib` module is available, so we decompress with
   /// it (window bits `MAX_WBITS + 16` selects gzip framing). On Linux there
@@ -1655,7 +1657,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// never reached for a normal response). If a body that still carries the
   /// gzip magic does reach here on a platform without a decoder, the bytes
   /// are genuinely undecoded gzip we cannot process, so surfacing an
-  /// ``ApiError`` is the correct, non-corrupting outcome.
+  /// ``ApiException`` is the correct, non-corrupting outcome.
   ///
   /// With a `limit`, inflating stops as soon as the output passes it and
   /// ``InflatedPastLimit`` is thrown, so a small body that inflates to a huge
@@ -1672,7 +1674,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         &stream, MAX_WBITS + 16, zlibVersion(),
         Int32(MemoryLayout<z_stream>.size))
       guard initResult == Z_OK else {
-        throw ApiError(message: "zlib inflateInit2 failed (code \(initResult))")
+        throw ApiException(message: "zlib inflateInit2 failed (code \(initResult))")
       }
       defer { inflateEnd(&stream) }
 
@@ -1714,14 +1716,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
 
       if let code = inflateError {
-        throw ApiError(message: "Failed to gunzip response body (zlib code \(code))")
+        throw ApiException(message: "Failed to gunzip response body (zlib code \(code))")
       }
       return output
     #else
       /* No gzip decoder available on this platform (Linux ships no
          importable zlib module). A body that still carries the gzip magic is
          genuinely undecoded; do not hand the raw bytes back as the payload. */
-      throw ApiError(
+      throw ApiException(
         message: "Response body is gzip-encoded but no decoder is available "
           + "on this platform")
     #endif
@@ -1881,8 +1883,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /* `internal` rather than `private` so the tests can assert that the one
    * `timeout` knob arms BOTH of URLSession's deadlines, and that each of
-   * them surfaces as NetworkTimeoutError rather than as a bare
-   * NetworkError. */
+   * them surfaces as NetworkTimeoutException rather than as a bare
+   * NetworkException. */
   static func buildSession(_ opts: TransportOptions) throws -> (URLSession, SessionDelegate?) {
     let config = URLSessionConfiguration.default
 
@@ -1899,7 +1901,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
      * idle timer between bytes, `timeoutIntervalForResource` the total
      * budget for the whole transfer. Both are armed from the single
      * `timeout` option, and both expire as `URLError.timedOut`, so an
-     * expired deadline is a NetworkTimeoutError whichever timer fired. */
+     * expired deadline is a NetworkTimeoutException whichever timer fired. */
     if let timeout = opts.timeout {
       let seconds = DefaultApiClient.sessionDeadline(TimeInterval(timeout) / 1000.0)
       config.timeoutIntervalForRequest = seconds
@@ -1908,13 +1910,14 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
     #if os(Linux)
       if opts.proxy != nil {
-        throw ConfigurationError.invalidProxy(DefaultApiClient.proxyUnsupportedMessage)
+        throw ConfigurationException.invalidProxy(DefaultApiClient.proxyUnsupportedMessage)
       }
       /* swift-corelibs-foundation never surfaces a server-trust challenge, so
        * the delegate cannot disable verification or pin a CA here. Refuse
        * rather than silently use the system trust store. */
       if !opts.verifySsl || opts.caCertPath != nil {
-        throw ConfigurationError.invalidCACertificate(DefaultApiClient.tlsOptionsUnsupportedMessage)
+        throw ConfigurationException.invalidCACertificate(
+          DefaultApiClient.tlsOptionsUnsupportedMessage)
       }
     #else
       if let proxy = opts.proxy {
@@ -2007,7 +2010,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   }
 
   /// The error a request raises once the client is closed.
-  static let closedError = ConfigurationError.invalidState(
+  static let closedError = ConfigurationException.invalidState(
     "ApiClient has been closed and can no longer send requests")
 
   /// Whether ``close()`` has been called.
@@ -2026,7 +2029,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// Closes the client. It is graceful and idempotent.
   ///
   /// This marks the client closed at once: a request sent afterwards throws
-  /// ``ConfigurationError/invalidState(_:)`` rather than a foreign URLSession
+  /// ``ConfigurationException/invalidState(_:)`` rather than a foreign URLSession
   /// invalidation exception. A request already in flight finishes, retries
   /// and token refreshes included, and the URLSession the SDK built is
   /// released (`finishTasksAndInvalidate()`) when the last of them ends, or
@@ -2094,7 +2097,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
   private let redirectCounts = LockedTaskCounters()
   /* Records a redirect-refusal reason (too many redirects, non-HTTP(S)
      Location scheme, HTTPS->HTTP body-replay downgrade) so that
-     `sendRequest` can surface it as a typed ``ApiError`` instead of
+     `sendRequest` can surface it as a typed ``ApiException`` instead of
      silently returning the last 3xx response. The URLSession redirect
      delegate can only stop a redirect by passing `nil` to its completion
      handler — it cannot throw — so the error is stashed (keyed by task) and
@@ -2151,7 +2154,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
   /// Returns and clears the redirect-refusal error recorded for the given
   /// task, if any. Scoped to a single request so a sibling request's refusal
   /// never surfaces on this one.
-  func takeRedirectError(for task: URLSessionTask) -> ApiError? {
+  func takeRedirectError(for task: URLSessionTask) -> ApiException? {
     /* The call side also drops the hop count here: a task created with a
        completion handler is not guaranteed a `didCompleteWithError`
        callback, and a leaked count would otherwise follow the key. */
@@ -2267,7 +2270,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
       /* Surface redirect exhaustion as a typed error rather than
          silently returning the last 3xx response. */
       redirectErrors.set(
-        ApiError(
+        ApiException(
           statusCode: response.statusCode,
           message: DefaultApiClient.tooManyRedirectsMessage(limit: limit),
           responseHeaders: DefaultApiClient.lowercasedHeaders(of: response)
@@ -2285,7 +2288,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
       scheme == "http" || scheme == "https"
     else {
       redirectErrors.set(
-        ApiError(
+        ApiException(
           statusCode: response.statusCode,
           message: DefaultApiClient.nonHttpRedirectMessage(
             next: request.url?.absoluteString ?? "<unknown>"),
@@ -2369,7 +2372,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
       /* Surface the downgrade refusal as a typed error rather than
          silently returning the 3xx response. */
       redirectErrors.set(
-        ApiError(
+        ApiException(
           statusCode: response.statusCode,
           message: DefaultApiClient.bodyReplayMessage(
             current: task.currentRequest?.url?.absoluteString ?? "<unknown>",
@@ -2386,7 +2389,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
     if let source = streamedSource, toMethod.uppercased() == fromMethod.uppercased() {
       if !source.isReplayable {
         redirectErrors.set(
-          ApiError(
+          ApiException(
             statusCode: response.statusCode,
             message: DefaultApiClient.streamedBodyReplayMessage,
             responseHeaders: DefaultApiClient.lowercasedHeaders(of: response)
@@ -2399,7 +2402,7 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
         redirectRequest.httpBodyStream = try source.open().stream
       } catch {
         redirectErrors.set(
-          ApiError(
+          ApiException(
             statusCode: response.statusCode,
             message: "The request body could not be sent again: \(error.localizedDescription)",
             responseHeaders: DefaultApiClient.lowercasedHeaders(of: response),
@@ -2587,7 +2590,7 @@ extension DefaultApiClient {
   }
 
   /* Lower-cased response headers, shared by the normal response path, the
-     undecodable-body error and the redirect refusals, so every ApiError for
+     undecodable-body error and the redirect refusals, so every ApiException for
      a response that arrived carries the real headers (nil means no response
      arrived). */
   static func lowercasedHeaders(of httpResponse: HTTPURLResponse) -> ResponseHeaders {
@@ -2759,7 +2762,7 @@ private final class LockedTaskSources: @unchecked Sendable {
   }
 }
 
-/// Thread-safe PER-TASK store for a redirect-refusal ``ApiError`` recorded
+/// Thread-safe PER-TASK store for a redirect-refusal ``ApiException`` recorded
 /// inside the (non-throwing) URLSession redirect delegate and re-raised on the
 /// call side by ``DefaultApiClient/sendRequest(method:url:headers:body:noRedirect:)``.
 ///
@@ -2768,15 +2771,15 @@ private final class LockedTaskSources: @unchecked Sendable {
 /// sharing the same delegate/session. The call side `take(for:)`s its own
 /// task's error, which also removes the entry.
 private final class LockedTaskErrors: @unchecked Sendable {
-  private var errors: [Int: ApiError] = [:]
+  private var errors: [Int: ApiException] = [:]
   private let lock = NSLock()
 
-  func set(_ error: ApiError, for key: Int) {
+  func set(_ error: ApiException, for key: Int) {
     lock.withLock { errors[key] = error }
   }
 
   /// Returns this task's stored error and clears its slot.
-  func take(for key: Int) -> ApiError? {
+  func take(for key: Int) -> ApiException? {
     lock.withLock {
       let v = errors[key]
       errors[key] = nil
@@ -2818,7 +2821,7 @@ final class BoundedBody: NSObject, URLSessionDataDelegate, @unchecked Sendable {
   }
 
   /// Makes `task` the one whose body is read, and `completion` what runs once
-  /// when it ends, with the body, or with ``ResponseTooLargeError`` when the
+  /// when it ends, with the body, or with ``ResponseTooLargeException`` when the
   /// body passed the limit.
   func track(_ task: URLSessionTask, completion: @escaping Completion) {
     lock.withLock {
@@ -2891,7 +2894,7 @@ final class BoundedBody: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     if tooLarge {
       done(
         nil, response,
-        ResponseTooLargeError(
+        ResponseTooLargeException(
           statusCode: response?.statusCode ?? 0, limit: limit,
           responseHeaders: response.map { DefaultApiClient.lowercasedHeaders(of: $0) }))
       return

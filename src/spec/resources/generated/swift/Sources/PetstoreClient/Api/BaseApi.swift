@@ -244,13 +244,13 @@ public class BaseApi: @unchecked Sendable {
     }
 
     private func outcome(of error: any Error) -> CallOutcome {
-      if let apiError = error as? ApiError {
+      if let apiError = error as? ApiException {
         return CallOutcome(
           statusCode: apiError.statusCode,
           headers: apiError.responseHeaders, error: error,
           duration: elapsed())
       }
-      if let failure = error as? SerializationError {
+      if let failure = error as? SerializationException {
         return CallOutcome(
           statusCode: failure.statusCode ?? 0,
           headers: failure.responseHeaders, error: error,
@@ -275,9 +275,9 @@ public class BaseApi: @unchecked Sendable {
           refreshHeaders: refresh, timeout: timeout, maxRetries: maxRetries)
       }
       return try await apiClient.sendRequest(method: method, url: url, headers: headers, body: body)
-    } catch let error as ApiError {
+    } catch let error as ApiException {
       /* A failure that arrived without a response carries the request too. */
-      error.attachRequest(method: method, path: ApiError.pathOfRequestURL(url))
+      error.attachRequest(method: method, path: ApiException.pathOfRequestURL(url))
       throw error
     }
   }
@@ -285,13 +285,13 @@ public class BaseApi: @unchecked Sendable {
   /// Checks the per-call options before any request is built.
   private static func validatePerCall(timeout: Int?, maxRetries: Int?, rawQuery: String?) throws {
     if let timeout = timeout, timeout <= 0 {
-      throw ConfigurationError.invalidTimeout(timeout)
+      throw ConfigurationException.invalidTimeout(timeout)
     }
     if let maxRetries = maxRetries, maxRetries < 0 {
-      throw ConfigurationError.invalidArgument("maxRetries must not be negative: \(maxRetries)")
+      throw ConfigurationException.invalidArgument("maxRetries must not be negative: \(maxRetries)")
     }
     if let rawQuery = rawQuery, !isRawQuery(rawQuery) {
-      throw ConfigurationError.invalidRawQuery
+      throw ConfigurationException.invalidRawQuery
     }
   }
 
@@ -351,7 +351,7 @@ public class BaseApi: @unchecked Sendable {
   ///
   /// - Parameter params: The invocation parameters.
   /// - Returns: The raw HTTP response.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPI(_ params: InvokeAPIParams) async throws -> ApiHttpResponse {
     let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
@@ -365,7 +365,7 @@ public class BaseApi: @unchecked Sendable {
   ///
   /// - Parameter params: The invocation parameters.
   /// - Returns: The raw HTTP response and the request path.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   private func invokeAPIWithPath(_ params: InvokeAPIParams, run: CallRun) async throws -> (
     response: ApiHttpResponse, requestPath: String
   ) {
@@ -381,10 +381,10 @@ public class BaseApi: @unchecked Sendable {
     if let timeout = params.timeout,
       clock.uptime() - callStart >= .milliseconds(timeout)
     {
-      throw NetworkTimeoutError(
+      throw NetworkTimeoutException(
         message: "The call timed out before it was sent",
         requestMethod: params.method.uppercased(),
-        requestPath: ApiError.pathOfRequestURL(requestURL))
+        requestPath: ApiException.pathOfRequestURL(requestURL))
     }
     let effectiveAuth = call.effectiveAuth
     let serializedBody = call.body
@@ -428,17 +428,17 @@ public class BaseApi: @unchecked Sendable {
 
     /* Check for errors */
     if response.statusCode < 200 || response.statusCode >= 300 {
-      throw ApiError.fromResponse(
+      throw ApiException.fromResponse(
         statusCode: response.statusCode,
         headers: response.headers,
         body: response.body,
         requestMethod: params.method,
-        requestPath: ApiError.pathOfRequestURL(requestURL),
+        requestPath: ApiException.pathOfRequestURL(requestURL),
         errorSchemas: params.errorSchemas
       )
     }
 
-    return (response, ApiError.pathOfRequestURL(requestURL))
+    return (response, ApiException.pathOfRequestURL(requestURL))
   }
 
   /// The answer of a challenge authenticator (HTTP Digest) for a request, or
@@ -668,7 +668,7 @@ public class BaseApi: @unchecked Sendable {
   ///
   /// - Parameter params: The invocation parameters.
   /// - Returns: ``ApiResult`` whose data is the open ``ByteStream``; its raw body is empty.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForStream(_ params: InvokeAPIParams) async throws -> ApiResult<ByteStream> {
     let run = CallRun(hook: config.callHook, clock: apiClient.clock)
     return try await run.observe(
@@ -710,12 +710,12 @@ public class BaseApi: @unchecked Sendable {
 
     if response.statusCode < 200 || response.statusCode >= 300 {
       let failed = await response.readBounded(maxBytes: Self.streamErrorBodyLimit)
-      throw ApiError.fromResponse(
+      throw ApiException.fromResponse(
         statusCode: failed.statusCode,
         headers: failed.headers,
         body: failed.body,
         requestMethod: params.method,
-        requestPath: ApiError.pathOfRequestURL(call.url),
+        requestPath: ApiException.pathOfRequestURL(call.url),
         errorSchemas: params.errorSchemas
       )
     }
@@ -742,9 +742,9 @@ public class BaseApi: @unchecked Sendable {
         method: call.method, url: call.url, headers: headers, body: call.body,
         timeout: params.timeout, maxRetries: params.maxRetries,
         idleTimeout: params.idleTimeout)
-    } catch let error as ApiError {
+    } catch let error as ApiException {
       /* A failure that arrived without a response carries the request too. */
-      error.attachRequest(method: call.method, path: ApiError.pathOfRequestURL(call.url))
+      error.attachRequest(method: call.method, path: ApiException.pathOfRequestURL(call.url))
       throw error
     }
   }
@@ -756,32 +756,32 @@ public class BaseApi: @unchecked Sendable {
   private static func validate(_ options: StreamOptions?) throws {
     guard let options = options else { return }
     if let idle = options.idleTimeout, idle < 0 {
-      throw ConfigurationError.invalidArgument("idleTimeout must not be negative: \(idle)")
+      throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
     }
     if let reconnects = options.maxReconnects, reconnects < -1 {
-      throw ConfigurationError.invalidArgument(
+      throw ConfigurationException.invalidArgument(
         "maxReconnects must be -1 (unlimited) or more: \(reconnects)")
     }
     if let delay = options.reconnectDelay, delay < 0 {
-      throw ConfigurationError.invalidArgument("reconnectDelay must not be negative: \(delay)")
+      throw ConfigurationException.invalidArgument("reconnectDelay must not be negative: \(delay)")
     }
     if let limit = options.maxEventBytes, limit <= 0 {
-      throw ConfigurationError.invalidArgument("maxEventBytes must be positive: \(limit)")
+      throw ConfigurationException.invalidArgument("maxEventBytes must be positive: \(limit)")
     }
   }
 
   /// Decodes the text of one JSON Lines line or one event payload as the
-  /// schema type `T`; an empty or malformed text is a ``SerializationError``.
+  /// schema type `T`; an empty or malformed text is a ``SerializationException``.
   static func decodeStreamItem<T: Decodable>(_ text: String, as type: T.Type) throws -> T {
     guard let value = try ObjectSerializer.deserialize(text, as: type) else {
-      throw SerializationError(message: "The item is empty")
+      throw SerializationException(message: "The item is empty")
     }
     return value
   }
 
   private func openedStream(_ params: InvokeAPIParams) async throws -> ByteStream {
     guard let stream = try await invokeAPIForStream(params).data else {
-      throw ApiError(message: "A stream call returned no stream for \(params.operation)")
+      throw ApiException(message: "A stream call returned no stream for \(params.operation)")
     }
     return stream
   }
@@ -796,7 +796,7 @@ public class BaseApi: @unchecked Sendable {
   ///   - streamOptions: The stream settings, or nil for the defaults.
   ///   - decode: Decodes one non-blank line.
   /// - Returns: The open ``JsonLinesStream``.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForJsonLines<T: Sendable>(
     _ params: InvokeAPIParams, streamOptions: StreamOptions?, recordSeparated: Bool = false,
     decode: @escaping @Sendable (String) throws -> T
@@ -809,7 +809,7 @@ public class BaseApi: @unchecked Sendable {
     return JsonLinesStream(
       source: stream, decode: decode,
       maxLineBytes: streamOptions?.maxEventBytes ?? Self.defaultMaxEventBytes,
-      method: params.method, path: ApiError.pathOfRequestURL(resolveURL(params.path)),
+      method: params.method, path: ApiException.pathOfRequestURL(resolveURL(params.path)),
       recordSeparated: recordSeparated)
   }
 
@@ -837,7 +837,7 @@ public class BaseApi: @unchecked Sendable {
   ///   - terminator: A `data` value that ends the stream and is not delivered.
   ///   - decode: Decodes the `data` field, or nil to hand it over as a string.
   /// - Returns: The open ``SseStream``.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForSse<T: Sendable>(
     _ params: InvokeAPIParams, streamOptions: StreamOptions?, terminator: String? = nil,
     decode: (@Sendable (String) throws -> T)?
@@ -865,7 +865,7 @@ public class BaseApi: @unchecked Sendable {
       hasBody: params.body != nil,
       singleUseBody: (params.body as? BodySource).map { !$0.isReplayable } ?? false,
       method: params.method,
-      path: ApiError.pathOfRequestURL(resolveURL(params.path)),
+      path: ApiException.pathOfRequestURL(resolveURL(params.path)),
       clock: apiClient.clock, jitter: apiClient.jitter)
   }
 
@@ -879,7 +879,7 @@ public class BaseApi: @unchecked Sendable {
   ///   - params: The invocation parameters.
   ///   - type: The return type for deserialization.
   /// - Returns: ``ApiResult`` containing deserialized data, status code, raw body, and headers.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForResult<T: Decodable>(_ params: InvokeAPIParams, as type: T.Type) async throws
     -> ApiResult<T>
   {
@@ -944,12 +944,12 @@ public class BaseApi: @unchecked Sendable {
           let mediaType =
             responseContentType.split(separator: ";").first
             .map { $0.trimmingCharacters(in: .whitespaces) } ?? responseContentType
-          throw SerializationError(
+          throw SerializationException(
             message: "Unexpected response Content-Type '\(mediaType)' for "
               + "\(params.operation): expected a JSON body")
         }
       }
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
       throw error.withResponse(
         statusCode: response.statusCode, headers: response.headers, body: response.body,
         requestMethod: params.method, requestPath: requestPath)
@@ -970,7 +970,7 @@ public class BaseApi: @unchecked Sendable {
   ///   - decode: Reads the body as the type of `response.statusCode` and wraps
   ///     it in the operation's union; called only for a non-empty body.
   /// - Returns: ``ApiResult`` with the decoded union, status code, raw body, and headers.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForResult<T: Sendable>(
     _ params: InvokeAPIParams, decodingByStatus decode: (ApiHttpResponse) throws -> T?
   ) async throws -> ApiResult<T> {
@@ -987,7 +987,7 @@ public class BaseApi: @unchecked Sendable {
     let data: T?
     do {
       data = response.body.isEmpty ? nil : try decode(response)
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
       throw error.withResponse(
         statusCode: response.statusCode, headers: response.headers, body: response.body,
         requestMethod: params.method, requestPath: requestPath)
@@ -1014,7 +1014,7 @@ public class BaseApi: @unchecked Sendable {
   ///
   /// - Parameter params: The invocation parameters.
   /// - Returns: ``ApiResult`` with `nil` data, status code, raw body, and headers.
-  /// - Throws: ``ApiError`` if the API call fails.
+  /// - Throws: ``ApiException`` if the API call fails.
   func invokeAPIForEmptyResult(_ params: InvokeAPIParams) async throws -> ApiResult<Void> {
     let response = try await invokeAPI(params)
     return ApiResult<Void>(
@@ -1200,7 +1200,7 @@ public class BaseApi: @unchecked Sendable {
             unwrapped.allowReserved ? reservedEncode : formEncode
           let elements: [Any] = (rawValue as? [Any]) ?? [rawValue]
           if !elements.allSatisfy({ isFormScalar($0) }) {
-            throw SerializationError(
+            throw SerializationException(
               message: "form-urlencoded field \(rawKey) must be a scalar or array of scalars"
             )
           }
@@ -1406,12 +1406,12 @@ public class BaseApi: @unchecked Sendable {
 
   /// Validates and escapes a value destined for a quoted multipart header.
   ///
-  /// Throws ``ConfigurationError/invalidArgument(_:)`` if the value contains CR, LF, or NUL (header
+  /// Throws ``ConfigurationException/invalidArgument(_:)`` if the value contains CR, LF, or NUL (header
   /// injection risk); otherwise backslash-escapes `\` and `"`.
   static func sanitizeQuotedHeaderValue(_ value: String) throws -> String {
     for scalar in value.unicodeScalars {
       if scalar == "\r" || scalar == "\n" || scalar.value == 0 {
-        throw ConfigurationError.invalidArgument("value contains CR, LF, or NUL characters")
+        throw ConfigurationException.invalidArgument("value contains CR, LF, or NUL characters")
       }
     }
     var escaped = ""
@@ -1495,12 +1495,12 @@ public class BaseApi: @unchecked Sendable {
   static func cookieHeaderValue(_ cookies: [String: String]) throws -> String {
     return try cookies.sorted { $0.key < $1.key }.map { (k, v) -> String in
       if !BaseApi.isValidCookieName(k) {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Cookie name '\(k)' contains characters forbidden by RFC 6265"
         )
       }
       if !BaseApi.isValidCookieValue(v) {
-        throw ConfigurationError.invalidArgument(
+        throw ConfigurationException.invalidArgument(
           "Cookie value for '\(k)' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         )
       }

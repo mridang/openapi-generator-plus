@@ -11,7 +11,7 @@ import Foundation
 
 /// The items of a JSON Lines response, decoded one per line as they arrive.
 /// Blank lines are skipped, and a last line without a newline counts. A line
-/// that does not decode raises a ``SerializationError`` that names its 1-based
+/// that does not decode raises a ``SerializationException`` that names its 1-based
 /// line number and ends the stream, as does a line over `maxEventBytes`.
 ///
 /// With `recordSeparated` the same class reads a JSON text sequence (RFC 7464): a
@@ -26,7 +26,7 @@ import Foundation
 /// idempotent and aborts the connection instead of draining it; a closed stream
 /// ends, so a read that is waiting returns `nil`. It can be read once, by one
 /// task at a time. Closing the client cancels the streams still open: their
-/// next read throws the closed-client error, `ConfigurationError.invalidState`.
+/// next read throws the closed-client error, `ConfigurationException.invalidState`.
 /// ``description`` shows the status code and the lines read, never the content.
 public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
   public typealias Element = T
@@ -90,8 +90,8 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     source.close()
   }
 
-  private func failure(_ message: String, cause: Error?) -> SerializationError {
-    return SerializationError(
+  private func failure(_ message: String, cause: Error?) -> SerializationException {
+    return SerializationException(
       message: message, cause: cause, statusCode: source.statusCode,
       responseHeaders: source.headers, responseBody: "", requestMethod: method,
       requestPath: path)
@@ -131,7 +131,7 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
         }
         do {
           return try decode(text)
-        } catch let broken as SerializationError {
+        } catch let broken as SerializationException {
           throw failure(
             "Line \(number) of the JSON Lines response does not decode: \(broken.message)",
             cause: broken)
@@ -203,7 +203,7 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     }
     do {
       return try decode(text)
-    } catch let broken as SerializationError {
+    } catch let broken as SerializationException {
       throw failure(
         "Record \(number) of the JSON sequence response does not decode: \(broken.message)",
         cause: broken)
@@ -214,7 +214,7 @@ public final class JsonLinesStream<T: Sendable>: AsyncSequence, @unchecked Senda
     }
   }
 
-  private func missingRecordSeparator() -> SerializationError {
+  private func missingRecordSeparator() -> SerializationException {
     return failure(
       "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)",
       cause: nil)

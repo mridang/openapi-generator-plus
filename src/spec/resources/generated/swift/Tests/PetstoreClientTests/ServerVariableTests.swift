@@ -94,7 +94,7 @@ import Testing
         "env": ServerVariable(defaultValue: "dev", enumValues: ["prod", "staging"])
       ]
     )
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try server.url()
     }
   }

@@ -139,7 +139,7 @@ import Testing
   }
 
   /* Through the public serializer, every way a oneOf body can fail to decode
-   * is the SDK's SerializationError, never a Foundation DecodingError. */
+   * is the SDK's SerializationException, never a Foundation DecodingError. */
   @Test(arguments: [
     "{\"foodType\":\"raw\",\"calories\":300}",
     "{\"weightKg\":2.0}",
@@ -152,7 +152,7 @@ import Testing
   func testAUnionBodyThatCannotBeDecodedRaisesTheSerializationErrorSuchAsABadDiscriminator(
     json: String
   ) {
-    let error = #expect(throws: SerializationError.self) {
+    let error = #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(json, as: PetFood.self)
     }
     #expect(error?.message == "Failed to deserialize JSON")
@@ -162,7 +162,7 @@ import Testing
   // bhv: unions026
   @Test("unknown discriminator error names the offending value")
   func testUnknownDiscriminatorErrorNamesTheOffendingValue() {
-    let error = #expect(throws: SerializationError.self) {
+    let error = #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"foodType\":\"raw\"}", as: PetFood.self)
     }
     let cause = String(describing: error?.cause)
@@ -208,7 +208,7 @@ import Testing
     #expect(wet.asDryFood == nil)
   }
 
-  /* An unknown, missing or empty discriminator is refused by the SDK serializer as a SerializationError. */
+  /* An unknown, missing or empty discriminator is refused by the SDK serializer as a SerializationException. */
   @Test(arguments: [
     "{\"foodType\":\"raw\",\"calories\":300}",
     "{\"weightKg\":2.5}",
@@ -216,7 +216,7 @@ import Testing
   ])
   // bhv: unions033
   func testAnUnknownMissingOrEmptyDiscriminatorFailsWithTheSDKsSerializationError(json: String) {
-    let error = #expect(throws: SerializationError.self) {
+    let error = #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(json, as: PetFood.self)
     }
     #expect(error?.cause != nil)
@@ -291,7 +291,7 @@ import Testing
   // bhv: unions303
   @Test("an unknown all of discriminator value fails and the error names the value")
   func testAnUnknownAllOfDiscriminatorValueFailsAndTheErrorNamesTheValue() {
-    let error = #expect(throws: SerializationError.self) {
+    let error = #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(
         "{\"vehicleType\":\"boat\",\"plate\":\"B-1\"}", as: Vehicle.self)
     }
@@ -302,7 +302,7 @@ import Testing
   // bhv: unions304
   @Test("an all of base payload without its discriminator fails")
   func testAnAllOfBasePayloadWithoutItsDiscriminatorFails() {
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"plate\":\"AB-12\"}", as: Vehicle.self)
     }
   }
@@ -783,7 +783,7 @@ import Testing
   ])
   // bhv: misc045
   func testAPayloadThatBreaksAVariantsSchemaIsNotAcceptedAsThatVariantAndFails(json: String) {
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize(json, as: PetFood.self)
     }
   }

@@ -313,20 +313,20 @@ internal enum ObjectSerializer {
 
   /// Serialize an object to a JSON string.
   ///
-  /// Throws ``SerializationError`` when the value cannot be serialized to JSON.
+  /// Throws ``SerializationException`` when the value cannot be serialized to JSON.
   /// The underlying native encoder failure is preserved as the cause so the
   /// SDK never leaks `Foundation` encoding types out of its public surface.
   static func serialize<T: Encodable>(_ object: T) throws -> String {
     do {
       let data = try encodeOrdered(object)
       guard let string = String(data: data, encoding: .utf8) else {
-        throw SerializationError(message: "Failed to convert serialized data to UTF-8 string")
+        throw SerializationException(message: "Failed to convert serialized data to UTF-8 string")
       }
       return string
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
       throw error
     } catch {
-      throw SerializationError(
+      throw SerializationException(
         message: "Failed to serialize object to JSON",
         cause: error
       )
@@ -344,7 +344,7 @@ internal enum ObjectSerializer {
       /* JSONSerialization traps, rather than throws, on a value it cannot write
          (a URL, a bare scalar), which would end the process. */
       guard JSONSerialization.isValidJSONObject(marked) else {
-        throw SerializationError(message: "Failed to serialize object to JSON")
+        throw SerializationException(message: "Failed to serialize object to JSON")
       }
       let data = removeDecimalMarks(
         try JSONSerialization.data(
@@ -352,13 +352,13 @@ internal enum ObjectSerializer {
           options: [.withoutEscapingSlashes, .sortedKeys]),
         mark: numberMark)
       guard let string = String(data: data, encoding: .utf8) else {
-        throw SerializationError(message: "Failed to convert serialized data to UTF-8 string")
+        throw SerializationException(message: "Failed to convert serialized data to UTF-8 string")
       }
       return string
-    } catch let error as SerializationError {
+    } catch let error as SerializationException {
       throw error
     } catch {
-      throw SerializationError(
+      throw SerializationException(
         message: "Failed to serialize object to JSON",
         cause: error
       )
@@ -419,7 +419,7 @@ internal enum ObjectSerializer {
   /// Deserialize JSON data into a value of the specified type.
   /// Returns nil if data is empty.
   ///
-  /// Throws ``SerializationError`` when the JSON is malformed, does not match
+  /// Throws ``SerializationException`` when the JSON is malformed, does not match
   /// the target type, or nests deeper than ``maxJsonDepth``. The underlying
   /// native decoder failure is preserved as the cause so the SDK never leaks
   /// `Foundation` decoding types out of its public surface.
@@ -436,7 +436,7 @@ internal enum ObjectSerializer {
       : data
     let depth = jsonMaxDepth(stripped)
     if depth > maxJsonDepth {
-      throw SerializationError(
+      throw SerializationException(
         message: "JSON nesting depth \(depth) exceeds limit \(maxJsonDepth)"
       )
     }
@@ -473,7 +473,7 @@ internal enum ObjectSerializer {
         try $longNumberKeys.withValue(longKeys) { try decoder.decode(type, from: payload) }
       }
     } catch {
-      throw SerializationError(
+      throw SerializationException(
         message: "Failed to deserialize JSON",
         cause: error
       )
@@ -484,7 +484,7 @@ internal enum ObjectSerializer {
           try decoder.decode(type, from: Data(render(shape, from: bytes, probe: true)))
         }
       } catch {
-        throw SerializationError(
+        throw SerializationException(
           message:
             "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field",
           cause: error
@@ -764,14 +764,14 @@ internal enum ObjectSerializer {
       return nil
     }
     guard let data = string.data(using: .utf8) else {
-      throw SerializationError(message: "Failed to convert string to data")
+      throw SerializationException(message: "Failed to convert string to data")
     }
     return try deserialize(data, as: type)
   }
 
   /// Validates a `format: uri` value: an absolute RFC 3986 URI (a scheme
   /// followed by `:`, with no whitespace or control characters). Relative
-  /// references and empty strings are rejected with a ``SerializationError``;
+  /// references and empty strings are rejected with a ``SerializationException``;
   /// a `nil` (absent) value is accepted. The text itself is never changed.
   static func requireAbsoluteUri(_ value: String?, property: String) throws {
     guard let value = value else { return }
@@ -789,7 +789,7 @@ internal enum ObjectSerializer {
       }
     }
     if hasBadScalar || !validScheme {
-      throw SerializationError(
+      throw SerializationException(
         message: "Property '\(property)' must be an absolute URI (RFC 3986): \(value)")
     }
   }
@@ -893,13 +893,13 @@ internal enum ObjectSerializer {
   /// property's OpenAPI schema is ``format: duration``: the wire type is a
   /// String even though the Swift type is the standard library `Duration`.
   /// See ``ISO8601Duration.swift`` for the formatter. Throws
-  /// ``SerializationError`` when the duration is outside the protobuf range.
+  /// ``SerializationException`` when the duration is outside the protobuf range.
   static func encodeDuration(_ duration: Duration) throws -> String {
     return try formatProtobufDuration(duration)
   }
 
   /// Decodes a protobuf-JSON duration literal into a `Duration`.
-  /// Throws ``SerializationError`` when the literal is malformed.
+  /// Throws ``SerializationException`` when the literal is malformed.
   static func decodeDuration(_ literal: String) throws -> Duration {
     return try parseProtobufDuration(literal)
   }
@@ -914,26 +914,26 @@ internal enum ObjectSerializer {
 
   /// Decodes a `format: date` wire value (`yyyy-MM-dd`) into the calendar
   /// date it names, as DateComponents holding the year, month and day.
-  /// Throws ``SerializationError`` for any other text or a day the
+  /// Throws ``SerializationException`` for any other text or a day the
   /// calendar does not have, such as `2023-02-29`.
   static func decodeDate(_ text: String) throws -> DateComponents {
     let parts = text.split(separator: "-", omittingEmptySubsequences: false)
     guard text.range(of: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", options: .regularExpression) != nil,
       parts.count == 3, let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2])
     else {
-      throw SerializationError(message: "Invalid date: \(text)")
+      throw SerializationException(message: "Invalid date: \(text)")
     }
     let components = DateComponents(year: year, month: month, day: day)
     guard (1...12).contains(month), (1...31).contains(day),
       components.isValidDate(in: civilCalendar)
     else {
-      throw SerializationError(message: "Invalid date: \(text)")
+      throw SerializationException(message: "Invalid date: \(text)")
     }
     return components
   }
 
   /// Encodes a calendar date as its `format: date` wire value, `yyyy-MM-dd`.
-  /// Throws ``SerializationError`` when the components do not hold exactly
+  /// Throws ``SerializationException`` when the components do not hold exactly
   /// a valid year, month and day.
   static func encodeDate(_ components: DateComponents) throws -> String {
     guard let year = components.year, let month = components.month, let day = components.day,
@@ -941,7 +941,7 @@ internal enum ObjectSerializer {
       components.nanosecond == nil, (0...9999).contains(year),
       DateComponents(year: year, month: month, day: day).isValidDate(in: civilCalendar)
     else {
-      throw SerializationError(message: "Invalid date: \(components)")
+      throw SerializationException(message: "Invalid date: \(components)")
     }
     return String(format: "%04d-%02d-%02d", year, month, day)
   }
@@ -949,19 +949,19 @@ internal enum ObjectSerializer {
   /// Decodes a `format: time` wire value (`HH:mm:ss` with an optional
   /// fraction) into the time of day it names, as DateComponents holding the
   /// hour, minute, second and nanosecond. Digits past the ninth fractional
-  /// one are dropped. Throws ``SerializationError`` for any other text.
+  /// one are dropped. Throws ``SerializationException`` for any other text.
   static func decodeTime(_ text: String) throws -> DateComponents {
     guard
       text.range(of: "^[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?$", options: .regularExpression) != nil
     else {
-      throw SerializationError(message: "Invalid time: \(text)")
+      throw SerializationException(message: "Invalid time: \(text)")
     }
     let clock = text.prefix(8).split(separator: ":")
     let fraction = text.count > 9 ? String(text.dropFirst(9).prefix(9)) : ""
     guard let hour = Int(clock[0]), let minute = Int(clock[1]), let second = Int(clock[2]),
       (0...23).contains(hour), (0...59).contains(minute), (0...59).contains(second)
     else {
-      throw SerializationError(message: "Invalid time: \(text)")
+      throw SerializationException(message: "Invalid time: \(text)")
     }
     /* A value written without a fraction has no nanosecond field, so it
      * equals DateComponents(hour:minute:second:) built by hand. */
@@ -972,7 +972,7 @@ internal enum ObjectSerializer {
 
   /// Encodes a time of day as its `format: time` wire value: `HH:mm:ss`,
   /// plus `.SSS` only when the millisecond part is not zero, truncated and
-  /// never rounded. Throws ``SerializationError`` when the components do not
+  /// never rounded. Throws ``SerializationException`` when the components do not
   /// hold exactly a valid hour, minute and second.
   static func encodeTime(_ components: DateComponents) throws -> String {
     guard let hour = components.hour, let minute = components.minute,
@@ -981,7 +981,7 @@ internal enum ObjectSerializer {
       (0...59).contains(components.second ?? 0),
       (0..<1_000_000_000).contains(components.nanosecond ?? 0)
     else {
-      throw SerializationError(message: "Invalid time: \(components)")
+      throw SerializationException(message: "Invalid time: \(components)")
     }
     let millis = (components.nanosecond ?? 0) / 1_000_000
     let clock = String(format: "%02d:%02d:%02d", hour, minute, components.second ?? 0)
@@ -1057,7 +1057,7 @@ internal enum ObjectSerializer {
   /// Each candidate is a function that accepts parsed JSON (`Any`) and returns
   /// a deserialized value, or throws on failure.
   /// Returns the first successful deserialization result, or throws a
-  /// ``SerializationError`` when no candidate matches — a payload that
+  /// ``SerializationException`` when no candidate matches — a payload that
   /// satisfies none of the declared variants is a contract violation and must
   /// fail loudly rather than be silently dropped to nil.
   static func resolveOneOf<T>(_ json: Any, candidates: [(Any) throws -> T]) throws -> T {
@@ -1066,7 +1066,7 @@ internal enum ObjectSerializer {
         return result
       }
     }
-    throw SerializationError(message: "No oneOf/anyOf variant matched the JSON")
+    throw SerializationException(message: "No oneOf/anyOf variant matched the JSON")
   }
 
   /// Resolve an anyOf schema by trying each candidate deserializer in order.
@@ -1074,7 +1074,7 @@ internal enum ObjectSerializer {
   /// Each candidate is a function that accepts parsed JSON (`Any`) and returns
   /// a deserialized value, or throws on failure.
   /// Returns the first successful deserialization result, or throws a
-  /// ``SerializationError`` when no candidate matches.
+  /// ``SerializationException`` when no candidate matches.
   static func resolveAnyOf<T>(_ json: Any, candidates: [(Any) throws -> T]) throws -> T {
     return try resolveOneOf(json, candidates: candidates)
   }
@@ -1195,7 +1195,8 @@ extension ObjectSerializer {
         && value.withCString { inet_pton(AF_INET6, $0, &address) } == 1
     }
     if !valid {
-      throw SerializationError(message: "'\(property)' is not a valid \(format) address: \(value)")
+      throw SerializationException(
+        message: "'\(property)' is not a valid \(format) address: \(value)")
     }
   }
 

@@ -81,7 +81,7 @@ import Testing
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.api.example.com",
       variables: ["env": ServerVariable(defaultValue: "prod", enumValues: ["prod", "staging"])])
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try server.url(variables: ["env": "qa"])
     }
   }
@@ -94,7 +94,7 @@ import Testing
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.api.example.com",
       variables: ["env": ServerVariable(defaultValue: "prod", enumValues: ["prod", "staging"])])
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try server.url(variables: ["env": ""])
     }
   }
@@ -119,7 +119,7 @@ import Testing
       ]
     )
     #expect(
-      throws: ConfigurationError.invalidServerVariable(
+      throws: ConfigurationException.invalidServerVariable(
         variable: "env", value: "dev", allowed: ["prod", "staging"])
     ) {
       _ = try server.url(variables: ["env": "dev"])
@@ -129,7 +129,7 @@ import Testing
   // bhv: servers012
   @Test("the rejection names the value the variable and the allowed values")
   func testTheRejectionNamesTheValueTheVariableAndTheAllowedValues() {
-    let error = ConfigurationError.invalidServerVariable(
+    let error = ConfigurationException.invalidServerVariable(
       variable: "env", value: "dev", allowed: ["prod", "staging"])
     #expect(
       error.errorDescription
@@ -149,7 +149,8 @@ import Testing
   @Test("looking up a server by a name that no server has fails listing the known names")
   func testLookingUpAServerByANameThatNoServerHasFailsListingTheKnownNames() {
     #expect(
-      throws: ConfigurationError.invalidArgument("Unknown server name 'missing'. Known names: []")
+      throws: ConfigurationException.invalidArgument(
+        "Unknown server name 'missing'. Known names: []")
     ) {
       try Servers.byName("missing")
     }
@@ -245,7 +246,7 @@ import Testing
         "env": ServerVariable(defaultValue: "dev", enumValues: ["prod", "staging"])
       ]
     )
-    #expect(throws: ConfigurationError.self) {
+    #expect(throws: ConfigurationException.self) {
       _ = try server.url()
     }
   }

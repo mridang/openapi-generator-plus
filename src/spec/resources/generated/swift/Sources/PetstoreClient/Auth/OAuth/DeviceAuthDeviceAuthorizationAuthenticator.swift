@@ -14,7 +14,7 @@ import Foundation
 /// Each credential is the argument you pass, else the environment variable named
 /// below, read once when the authenticator is built (an empty variable counts as
 /// unset). A credential found in neither place throws
-/// ``ConfigurationError/invalidArgument(_:)`` there, before any request.
+/// ``ConfigurationException/invalidArgument(_:)`` there, before any request.
 ///
 /// - `clientId`: `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`
 public final class DeviceAuthDeviceAuthorizationAuthenticator:

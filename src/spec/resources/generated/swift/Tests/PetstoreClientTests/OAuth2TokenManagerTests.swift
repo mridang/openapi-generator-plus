@@ -150,7 +150,7 @@ import Testing
     manager.stop()
     manager.stop()
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
@@ -285,17 +285,17 @@ import Testing
         params: ["grant_type": "client_credentials"]
       )
       Issue.record("Expected error when no ApiClient injected")
-    } catch ConfigurationError.invalidState {
+    } catch ConfigurationException.invalidState {
       /* A token requested before the ApiClient is injected is a wrong
          call order, not an API failure. */
     } catch {
-      Issue.record("expected ConfigurationError.invalidState, got \(error)")
+      Issue.record("expected ConfigurationException.invalidState, got \(error)")
     }
   }
 
-  /* Token endpoint: a 2xx body that is not JSON is an OAuth2TokenError, a
-   * non-2xx answer an OAuth2ServerError, and a transport failure passes
-   * through as the NetworkError / NetworkTimeoutError it already is. */
+  /* Token endpoint: a 2xx body that is not JSON is an OAuth2TokenException, a
+   * non-2xx answer an OAuth2ServerException, and a transport failure passes
+   * through as the NetworkException / NetworkTimeoutException it already is. */
   // bhv: authoauthtwotokenmgr037
   @Test("token transport failure propagates network exception")
   func testTokenTransportFailurePropagatesNetworkException() async {
@@ -306,7 +306,7 @@ import Testing
     notJson.responses = [ApiHttpResponse(statusCode: 200, body: "<html>ok</html>", headers: [:])]
     var manager = OAuth2TokenManager()
     manager.setApiClient(notJson)
-    await #expect(throws: OAuth2TokenError.self) {
+    await #expect(throws: OAuth2TokenException.self) {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
     }
 
@@ -314,24 +314,24 @@ import Testing
     unavailable.responses = [ApiHttpResponse(statusCode: 503, body: "down", headers: [:])]
     manager = OAuth2TokenManager()
     manager.setApiClient(unavailable)
-    let serverError = await #expect(throws: OAuth2ServerError.self) {
+    let serverError = await #expect(throws: OAuth2ServerException.self) {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
     }
     #expect(serverError?.statusCode == 503)
 
     let refused = MockApiClient()
-    refused.failure = NetworkError(statusCode: 0, message: "connection refused")
+    refused.failure = NetworkException(statusCode: 0, message: "connection refused")
     manager = OAuth2TokenManager()
     manager.setApiClient(refused)
-    await #expect(throws: NetworkError.self) {
+    await #expect(throws: NetworkException.self) {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
     }
 
     let timedOut = MockApiClient()
-    timedOut.failure = NetworkTimeoutError(statusCode: 0, message: "timed out")
+    timedOut.failure = NetworkTimeoutException(statusCode: 0, message: "timed out")
     manager = OAuth2TokenManager()
     manager.setApiClient(timedOut)
-    await #expect(throws: NetworkTimeoutError.self) {
+    await #expect(throws: NetworkTimeoutException.self) {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: params)
     }
   }
@@ -684,7 +684,7 @@ import Testing
     let tokenURL = "https://auth.example.com/token"
 
     _ = try await manager.getAccessToken(tokenURL: tokenURL, params: authorizationCodeGrant)
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: authorizationCodeGrant)
     }
     #expect(error?.statusCode == 401)
@@ -751,7 +751,7 @@ import Testing
       client.responses.append(makeResponse(body: testCase.body, statusCode: 400))
       let manager = OAuth2TokenManager()
       manager.setApiClient(client)
-      let error = await #expect(throws: OAuth2ServerError.self) {
+      let error = await #expect(throws: OAuth2ServerException.self) {
         _ = try await manager.getAccessToken(
           tokenURL: "https://auth.example.com/token", params: ["grant_type": "client_credentials"])
       }
@@ -1053,7 +1053,7 @@ import Testing
   /// manager must refuse the whole 300-399 range (302 and 307 both exercised
   /// here, plus 301/303/308) rather than replaying the credential-bearing
   /// POST to the redirect target. Like any non-2xx answer, the refusal is an
-  /// OAuth2ServerError carrying that status.
+  /// OAuth2ServerException carrying that status.
   @Test(arguments: [301, 302, 303, 307, 308])
   // bhv: authoauthtwotokenmgr033
   func testTokenEndpointRedirectIsRejected(status: Int) async {
@@ -1063,7 +1063,7 @@ import Testing
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
 
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials", "client_secret": "topsecret"]
@@ -1093,7 +1093,7 @@ import Testing
   }
 
   /// A 2xx response whose body omits access_token must surface as the typed
-  /// OAuth2TokenError.missingAccessToken, not silently cache an empty token.
+  /// OAuth2TokenException.missingAccessToken, not silently cache an empty token.
   // bhv: authoauthtwotokenmgr036
   @Test("token response missing access token throws typed error")
   func testTokenResponseMissingAccessTokenThrowsTypedError() async {
@@ -1108,8 +1108,8 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2TokenError when access_token is missing")
-    } catch let error as OAuth2TokenError {
+      Issue.record("Expected OAuth2TokenException when access_token is missing")
+    } catch let error as OAuth2TokenException {
       switch error {
       case .missingAccessToken(let message):
         #expect(message == "Token response missing or empty access_token field")
@@ -1117,7 +1117,7 @@ import Testing
         Issue.record("expected .missingAccessToken, got \(error)")
       }
     } catch {
-      Issue.record("expected OAuth2TokenError, got \(error)")
+      Issue.record("expected OAuth2TokenException, got \(error)")
     }
   }
 
@@ -1142,14 +1142,14 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2TokenError for \(body)")
+      Issue.record("Expected OAuth2TokenException for \(body)")
     } catch {
       #expect(String(describing: error).contains(names))
     }
   }
 
   /// A 2xx response whose body is not a token JSON object must surface as
-  /// OAuth2TokenError.invalidResponse, not a foreign DecodingError.
+  /// OAuth2TokenException.invalidResponse, not a foreign DecodingError.
   // bhv: authoauthtwotokenmgr001
   @Test("a 2 xx token response that is not JSON raises OAuth2 token error")
   func testA2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() async {
@@ -1164,8 +1164,8 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2TokenError for a non-JSON token response")
-    } catch let error as OAuth2TokenError {
+      Issue.record("Expected OAuth2TokenException for a non-JSON token response")
+    } catch let error as OAuth2TokenException {
       switch error {
       case .invalidResponse(let message):
         #expect(message == "Token response is not valid JSON")
@@ -1173,7 +1173,7 @@ import Testing
         Issue.record("expected .invalidResponse, got \(error)")
       }
     } catch {
-      Issue.record("expected OAuth2TokenError, got \(error)")
+      Issue.record("expected OAuth2TokenException, got \(error)")
     }
   }
 
@@ -1187,7 +1187,7 @@ import Testing
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"])
@@ -1216,7 +1216,7 @@ import Testing
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"])
@@ -1297,12 +1297,12 @@ import Testing
   }
 
   private func serverError(_ manager: OAuth2TokenManager, tokenURL: String) async
-    -> OAuth2ServerError?
+    -> OAuth2ServerException?
   {
     do {
       _ = try await manager.getAccessToken(tokenURL: tokenURL, params: authorizationCodeGrant)
       return nil
-    } catch let error as OAuth2ServerError {
+    } catch let error as OAuth2ServerException {
       return error
     } catch {
       return nil
@@ -1320,7 +1320,7 @@ import Testing
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
 
-    let error = await #expect(throws: OAuth2TokenError.self) {
+    let error = await #expect(throws: OAuth2TokenException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"])
@@ -1345,7 +1345,7 @@ import Testing
   }
 
   /// RFC 6749 §5.2: a 4xx response with a JSON error object must surface as a
-  /// typed OAuth2ServerError carrying code/description/uri.
+  /// typed OAuth2ServerException carrying code/description/uri.
   // bhv: authoauthtwotokenmgr042
   @Test("a token server error names the status and any error code and description")
   func testATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription() async {
@@ -1363,7 +1363,7 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2ServerError when token request fails")
+      Issue.record("Expected OAuth2ServerException when token request fails")
     } catch {
       #expect(
         error.localizedDescription
@@ -1390,14 +1390,14 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2ServerError when token request fails")
-    } catch let error as OAuth2ServerError {
+      Issue.record("Expected OAuth2ServerException when token request fails")
+    } catch let error as OAuth2ServerException {
       #expect(error.statusCode == 400)
       #expect(error.code == "invalid_grant")
       #expect(error.description == "refresh token expired")
       #expect(error.uri == "https://docs.example.com/errors/invalid_grant")
     } catch {
-      Issue.record("expected OAuth2ServerError, got \(error)")
+      Issue.record("expected OAuth2ServerException, got \(error)")
     }
   }
 
@@ -1415,15 +1415,15 @@ import Testing
         tokenURL: "https://auth.example.com/token",
         params: ["grant_type": "client_credentials"]
       )
-      Issue.record("Expected OAuth2ServerError when token request fails")
-    } catch let error as OAuth2ServerError {
+      Issue.record("Expected OAuth2ServerException when token request fails")
+    } catch let error as OAuth2ServerException {
       #expect(error.statusCode == 502)
       #expect(error.code == nil)
       #expect(error.rawBody == "<html>bad gateway</html>")
       #expect(
         error.errorDescription == "Token request failed with status 502: <html>bad gateway</html>")
     } catch {
-      Issue.record("expected OAuth2ServerError, got \(error)")
+      Issue.record("expected OAuth2ServerException, got \(error)")
     }
   }
 
@@ -1545,7 +1545,7 @@ import Testing
     let tokenURL = "https://auth.example.com/token"
 
     _ = try await manager.getAccessToken(tokenURL: tokenURL, params: authorizationCodeGrant)
-    await #expect(throws: OAuth2ServerError.self) {
+    await #expect(throws: OAuth2ServerException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: tokenURL, params: ["grant_type": "refresh_token", "refresh_token": "ref1"])
     }
@@ -1631,7 +1631,7 @@ import Testing
     let tokenURL = "https://auth.example.com/token"
 
     try await manager.exchange(tokenURL: tokenURL, params: authorizationCodeGrant)
-    await #expect(throws: OAuth2ServerError.self) {
+    await #expect(throws: OAuth2ServerException.self) {
       try await manager.exchange(tokenURL: tokenURL, params: authorizationCodeGrant)
     }
     let token = try await manager.getAccessToken(tokenURL: tokenURL, params: authorizationCodeGrant)
@@ -1661,7 +1661,7 @@ import Testing
     client.responses.append(makeResponse(body: "plain text failure", statusCode: 400))
     let manager = OAuth2TokenManager()
     manager.setApiClient(client)
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await manager.getAccessToken(
         tokenURL: "https://auth.example.com/token", params: authorizationCodeGrant)
     }
@@ -1761,7 +1761,7 @@ import Testing
     #expect(unscoped.requests[0].body == "client_id=device-client")
   }
 
-  /* An unusable device authorization answer is an OAuth2TokenError with a fixed message, and a non-2xx answer is an OAuth2ServerError. */
+  /* An unusable device authorization answer is an OAuth2TokenException with a fixed message, and a non-2xx answer is an OAuth2ServerException. */
   // bhv: authoauthtwodevice701
   @Test("unusable device authorization responses are typed")
   func testUnusableDeviceAuthorizationResponsesAreTyped() async throws {
@@ -1793,7 +1793,7 @@ import Testing
       let client = MockApiClient()
       client.responses.append(makeResponse(body: body))
       let auth = makeDeviceAuthenticator(client: client)
-      let error = await #expect(throws: OAuth2TokenError.self) {
+      let error = await #expect(throws: OAuth2TokenException.self) {
         _ = try await auth.requestDeviceAuthorization()
       }
       #expect(error == .invalidResponse(message), "\(body)")
@@ -1802,7 +1802,7 @@ import Testing
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"error\":\"invalid_client\"}", statusCode: 401))
     let auth = makeDeviceAuthenticator(client: client)
-    let error = await #expect(throws: OAuth2ServerError.self) {
+    let error = await #expect(throws: OAuth2ServerException.self) {
       _ = try await auth.requestDeviceAuthorization()
     }
     #expect(error?.statusCode == 401)
@@ -1852,7 +1852,7 @@ import Testing
     #expect(clock.waits == [5, 10])
   }
 
-  /* Any other token error ends polling with the OAuth2ServerError, and polling past expires_in ends with an OAuth2TokenError. */
+  /* Any other token error ends polling with the OAuth2ServerException, and polling past expires_in ends with an OAuth2TokenException. */
   // bhv: authoauthtwodevice704
   @Test("polling ends on other errors and on expiry")
   func testPollingEndsOnOtherErrorsAndOnExpiry() async throws {
@@ -1861,7 +1861,7 @@ import Testing
       makeResponse(body: "{\"error\":\"authorization_pending\"}", statusCode: 400))
     denied.responses.append(makeResponse(body: "{\"error\":\"access_denied\"}", statusCode: 400))
     let deniedAuth = makeDeviceAuthenticator(client: denied)
-    let serverError = await #expect(throws: OAuth2ServerError.self) {
+    let serverError = await #expect(throws: OAuth2ServerException.self) {
       try await deniedAuth.pollForToken(
         DeviceAuthorization(
           deviceCode: "dev-1", userCode: "u", verificationURI: "v", expiresIn: 600, interval: 5))
@@ -1874,7 +1874,7 @@ import Testing
     client.responses.append(
       makeResponse(body: "{\"error\":\"authorization_pending\"}", statusCode: 400))
     let auth = makeDeviceAuthenticator(client: client)
-    let tokenError = await #expect(throws: OAuth2TokenError.self) {
+    let tokenError = await #expect(throws: OAuth2TokenException.self) {
       try await auth.pollForToken(
         DeviceAuthorization(
           deviceCode: "dev-1", userCode: "u", verificationURI: "v", expiresIn: 12, interval: 5))
@@ -1893,7 +1893,7 @@ import Testing
       makeResponse(body: "{\"access_token\":\"device-token\",\"expires_in\":3600}"))
     let auth = makeDeviceAuthenticator(client: client)
 
-    let error = await #expect(throws: OAuth2AuthorizationCodeError.self) {
+    let error = await #expect(throws: OAuth2AuthorizationCodeException.self) {
       _ = try await auth.authHeaders()
     }
     #expect(error == .deviceTokenNotPolled)

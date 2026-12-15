@@ -71,7 +71,7 @@ import Testing
     do {
       try ValueSerializer.requirePathParam(
         "name", value, style: "simple", operation: "SampleApi.get")
-    } catch ConfigurationError.invalidArgument(let text) {
+    } catch ConfigurationException.invalidArgument(let text) {
       message = text
     } catch {
       message = nil
@@ -758,13 +758,13 @@ import Testing
   @Test("a nested object leaf in a styled parameter is rejected with a serialization error")
   func testANestedObjectLeafInAStyledParameterIsRejectedWithASerializationError() throws {
     let value = Nested(name: "n", inner: Criteria(breed: "lab"))
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       _ = try ValueSerializer.serializeDeepObjectValue("criteriaDeep", value: value)
     }
     let styled = ValueSerializer.serializeStyled(
       "X-Criteria", value: value, location: "header", schemaType: "Nested", collectionFormat: "",
       style: "simple", explode: false)
-    #expect(throws: SerializationError.self) {
+    #expect(throws: SerializationException.self) {
       _ = try ValueSerializer.headerValue(styled)
     }
     let query = ValueSerializer.serializeStyled(
@@ -1061,15 +1061,16 @@ import Testing
   }
 
   // Empty-string path values are rejected before the request is built with
-  // ConfigurationError.invalidArgument: a caller mistake, never a trap.
+  // ConfigurationException.invalidArgument: a caller mistake, never a trap.
   // bhv: serializationparam033
   @Test("empty string path param throws")
   func testEmptyStringPathParamThrows() {
-    let error = #expect(throws: ConfigurationError.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       try ValueSerializer.requirePathParam("id", "", operation: "Api.operation")
     }
     guard case .invalidArgument? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
       return
     }
     #expect(throws: Never.self) {
@@ -1418,7 +1419,7 @@ import Testing
     func rejection(_ value: Any, explode: Bool) -> String? {
       do {
         _ = try ValueSerializer.cookiePairs("region", value: value, explode: explode)
-      } catch ConfigurationError.invalidArgument(let text) {
+      } catch ConfigurationException.invalidArgument(let text) {
         return text
       } catch {
         return nil

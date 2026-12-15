@@ -27,7 +27,7 @@ import Foundation
 /// raising the last failure. It never reconnects after a `204`, a status other
 /// than 408, 429 and 5xx, a response that is not `text/event-stream`, a
 /// cancellation or the closing of the client. An event named `error` raises an
-/// ``ApiError`` with the response status and the data as its body.
+/// ``ApiException`` with the response status and the data as its body.
 /// ``description`` shows the status code, the events delivered and the last
 /// event id, never the data.
 public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
@@ -131,7 +131,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
       stream.close()
       let bare = (type.split(separator: ";").first.map(String.init) ?? type)
         .trimmingCharacters(in: .whitespaces)
-      throw SerializationError(
+      throw SerializationException(
         message:
           "Unexpected response Content-Type '\(bare)' for \(path): expected text/event-stream",
         statusCode: stream.statusCode, responseHeaders: stream.headers, responseBody: "",
@@ -184,9 +184,9 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     }
   }
 
-  private func failure(_ message: String, cause: Error?) -> SerializationError {
+  private func failure(_ message: String, cause: Error?) -> SerializationException {
     let (status, headers) = lock.withLock { (current.statusCode, current.headers) }
-    return SerializationError(
+    return SerializationException(
       message: message, cause: cause, statusCode: status, responseHeaders: headers,
       responseBody: "", requestMethod: method, requestPath: path)
   }
@@ -197,13 +197,13 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     }
     while !isClosed {
       var raw: RawEvent?
-      var lost: ApiError?
+      var lost: ApiException?
       let reading = lock.withLock { parser }
       do {
         raw = try await reading.next()
       } catch let tooLong as OverLimit {
         throw failure("An event of the stream is too long: \(tooLong.message)", cause: nil)
-      } catch let network as NetworkError {
+      } catch let network as NetworkException {
         lost = network
       }
       lock.withLock {
@@ -227,7 +227,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
   private func deliver(_ raw: RawEvent) throws -> ServerSentEvent<T>? {
     let (status, headers) = lock.withLock { (current.statusCode, current.headers) }
     if raw.event == "error" {
-      throw ApiError(
+      throw ApiException(
         statusCode: status, message: "The server sent an error event", responseBody: raw.data,
         responseHeaders: headers, requestMethod: method, requestPath: path)
     }
@@ -238,7 +238,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     if let decode = decode {
       do {
         value = try decode(raw.data)
-      } catch let broken as SerializationError {
+      } catch let broken as SerializationException {
         throw failure("The data of an event does not decode: \(broken.message)", cause: broken)
       } catch {
         throw failure(
@@ -257,7 +257,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
   /// Re-establishes the connection after it was lost. `failure` is why it
   /// was lost, or nil when it ended cleanly. Returns true when a new
   /// connection is open and false when the stream ends.
-  private func reconnect(_ failure: ApiError?) async throws -> Bool {
+  private func reconnect(_ failure: ApiException?) async throws -> Bool {
     var cause = failure
     while true {
       lock.withLock { current }.close()
@@ -272,7 +272,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
         if let cause = cause {
           throw cause
         }
-        throw StreamError(
+        throw StreamException(
           statusCode: 0,
           message:
             "The event stream ended and was not re-established after \(maxReconnects) reconnects",
@@ -304,9 +304,9 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
           return false
         }
         return next.statusCode != 204
-      } catch let network as NetworkError {
+      } catch let network as NetworkException {
         cause = network
-      } catch let status as ApiError
+      } catch let status as ApiException
         where status.statusCode == 408 || status.statusCode == 429
         || (500...599).contains(status.statusCode)
       {
@@ -315,8 +315,8 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     }
   }
 
-  private static func retryAfterMillis(of failure: ApiError?, now: Date) -> Int? {
-    guard let failure = failure, !(failure is NetworkError),
+  private static func retryAfterMillis(of failure: ApiException?, now: Date) -> Int? {
+    guard let failure = failure, !(failure is NetworkException),
       [429, 502, 503, 504].contains(failure.statusCode),
       let headers = failure.responseHeaders,
       let value = headers.value(forName: "retry-after")
