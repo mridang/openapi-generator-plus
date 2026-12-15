@@ -1381,6 +1381,22 @@ class BetterNodeCodegenTest {
     }
 
     @Test
+    void theWireNameMapKeysAnInheritedObjectByItsDeclaredName(@TempDir final Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+                + "components:\n  schemas:\n    Base:\n      type: object\n      properties:\n"
+                + "        object:\n          type: string\n    Stamped:\n      allOf:\n"
+                + "        - $ref: '#/components/schemas/Base'\n        - type: object\n          properties:\n"
+                + "            id:\n              type: string\n", StandardCharsets.UTF_8);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+        final String model = generatedFile(out, "src/models/stamped.ts");
+
+        assertTrue(model.contains("readonly object2?: string"), model);
+        assertTrue(model.contains("'object2': 'object'"), model);
+    }
+
+    @Test
     void aOneOfUnionImportsItsVariantsAndNotTheirPropertyTypes() throws IOException {
         final String union = generatedFile(generateParcel("node-union-imports"), "src/models/parcel.ts");
 
