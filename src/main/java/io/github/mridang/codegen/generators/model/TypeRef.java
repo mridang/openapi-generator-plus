@@ -73,6 +73,17 @@ public final class TypeRef {
         return new TypeRef(text, new LinkedHashSet<>(models), new LinkedHashSet<>(strictRef.identifiers), false);
     }
 
+    /**
+     * Makes the reference of a text that is read for the generated models it names only: no identifier of it
+     * is an import, because the file that prints the text gets its libraries from elsewhere.
+     *
+     * @param text the text a file prints
+     * @param models the generated models the text names
+     */
+    public static TypeRef ofModels(String text, Collection<ModelId> models) {
+        return new TypeRef(text, new LinkedHashSet<>(models), new LinkedHashSet<>(), false);
+    }
+
     /** Whether an identifier that is neither a library nor a built-in name is a defect of the reference. */
     public boolean strict() {
         return strict;
