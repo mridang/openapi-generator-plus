@@ -462,3 +462,17 @@ PetstoreClient\Models\FormatDefaults::public readonly Brick\Math\BigDecimal $fee
 PetstoreClient\Models\FormatDefaults::public readonly Brick\Math\BigDecimal $total | format: decimal maps to brick/math's BigDecimal; PHP has no decimal type
 PetstoreClient\Models\FormatDefaults::public readonly Symfony\Component\Uid\Uuid $identifier | format: uuid maps to symfony/uid's Uuid; PHP has no UUID type
 class PetstoreClient\Models\FormatDefaults implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+PetstoreClient\Models\LinesEntry::public function __construct(Ds\Vector $lines, PetstoreClient\Models\LinesEntryTypeEnum $type = PetstoreClient\Models\LinesEntryTypeEnum::ENTRY) [doc $lines: Ds\Vector<string>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\LinesEntry::public function withLines(Ds\Vector $lines): PetstoreClient\Models\LinesEntry [doc $lines: Ds\Vector<string>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\LinesEntry::public readonly Ds\Vector $lines [doc Ds\Vector<string>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\SubmitTicket::public function __construct(string $subject, ?Ds\Vector $replyChannels = NULL) [doc $replyChannels: Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\SubmitTicket::public function withReplyChannels(Ds\Vector $replyChannels): PetstoreClient\Models\SubmitTicket [doc $replyChannels: Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+PetstoreClient\Models\SubmitTicket::public readonly Ds\Vector $replyChannels [doc Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\AccessRefusal implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\AccessRefusalError implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\JournalEntry implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\LinesEntry implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\StampBase implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\StampedRecord implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\SubmitTicket implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\TextEntry implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections

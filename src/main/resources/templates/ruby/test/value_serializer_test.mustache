@@ -920,15 +920,15 @@ describe {{moduleName}}::ValueSerializer do
     it 'a nested object leaf in a styled parameter is rejected with a serialization error' do
       nested = { 'inner' => { 'deeper' => 1 } }
       _ { {{moduleName}}::ValueSerializer.serialize_styled('criteria', nested, :query, 'Criteria', nil, 'form', true) }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization018
     it 'a nested object or array inside an object valued parameter is refused with a serialization error' do
       _ { {{moduleName}}::ValueSerializer.serialize_styled('p', { 'a' => { 'b' => 1 } }, :query, 'object', nil, 'form', false) }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
       _ { {{moduleName}}::ValueSerializer.serialize_styled('p', { 'a' => [1, 2] }, :query, 'object', nil, 'form', false) }
-        .must_raise({{moduleName}}::Errors::SerializationError)
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization016

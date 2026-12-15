@@ -117,11 +117,11 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         }
         let claims = try decodeIdToken(idToken)
         if let nonce = nonce, claims["nonce"] as? String != nonce {
-            throw OAuth2TokenError.invalidResponse(
+            throw OAuth2TokenException.invalidResponse(
                 "The id_token nonce does not match the authorization request")
         }
         guard let issuer = issuer, let iss = claims["iss"] as? String, iss == issuer else {
-            throw OAuth2TokenError.invalidResponse(
+            throw OAuth2TokenException.invalidResponse(
                 "The id_token issuer does not match the discovered issuer")
         }
         let audience: [Any]
@@ -131,22 +131,22 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
             audience = claims["aud"] as? [Any] ?? []
         }
         guard audience.contains(where: { ($0 as? String) == clientID }) else {
-            throw OAuth2TokenError.invalidResponse(
+            throw OAuth2TokenException.invalidResponse(
                 "The id_token audience does not contain the client id")
         }
         /* JSONSerialization reads a JSON boolean as an NSNumber of objCType "c";
          * a boolean exp is malformed, as in the other SDKs. */
         guard let exp = claims["exp"] as? NSNumber, String(cString: exp.objCType) != "c" else {
-            throw OAuth2TokenError.invalidResponse("The id_token is malformed")
+            throw OAuth2TokenException.invalidResponse("The id_token is malformed")
         }
         if clock.now().timeIntervalSince1970 >= exp.doubleValue + idTokenClockSkewSeconds {
-            throw OAuth2TokenError.invalidResponse("The id_token has expired")
+            throw OAuth2TokenException.invalidResponse("The id_token has expired")
         }
     }
 
     /// The claims of a compact JWS: the second segment, base64url-decoded JSON.
     private static func decodeIdToken(_ idToken: String) throws -> [String: Any] {
-        let malformed = OAuth2TokenError.invalidResponse("The id_token is malformed")
+        let malformed = OAuth2TokenException.invalidResponse("The id_token is malformed")
         let parts = idToken.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 3 else {
             throw malformed
@@ -221,7 +221,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
     private func discoverDelegate() async throws -> OAuth2AuthorizationCodeAuthenticator {
         let client: ApiClient = try lock.withLock {
             guard let client = apiClient else {
-                throw ConfigurationError.invalidState(
+                throw ConfigurationException.invalidState(
                     "ApiClient has not been injected. "
                         + "Ensure the {{clientClassName}} constructor calls setApiClient "
                         + "on HttpAwareAuthenticator before making API requests"
@@ -231,7 +231,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         }
 
         /* Discovery is an HTTP call like any other: a transport failure is
-         * already a NetworkError or NetworkTimeoutError and passes through. */
+         * already a NetworkException or NetworkTimeoutException and passes through. */
         let headers = ["Accept": "application/json"]
         /* The identity provider is another origin: the API's default headers (an
          * Authorization or API key meant for the API) are not sent to it. A
@@ -248,20 +248,20 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
 
         /* Guard on the HTTP status before attempting to JSON-decode the
          * discovery document. A 5xx HTML error page or a 404 surfaces as the
-         * typed ApiError for its status rather than a misleading "invalid
+         * typed ApiException for its status rather than a misleading "invalid
          * JSON" decode failure. */
         guard response.statusCode >= 200 && response.statusCode < 300 else {
-            throw ApiError.fromResponse(
+            throw ApiException.fromResponse(
                 statusCode: response.statusCode,
                 headers: response.headers,
                 body: response.body,
                 requestMethod: "GET",
-                requestPath: ApiError.pathOfRequestURL(openIDConnectURL)
+                requestPath: ApiException.pathOfRequestURL(openIDConnectURL)
             )
         }
 
         guard let data = response.body.data(using: .utf8) else {
-            throw SerializationError(message: "OIDC discovery document is not valid JSON")
+            throw SerializationException(message: "OIDC discovery document is not valid JSON")
         }
 
         struct DiscoveryDocument: Decodable {
@@ -284,19 +284,19 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         do {
             discovery = try JSONDecoder().decode(DiscoveryDocument.self, from: data)
         } catch {
-            throw SerializationError(message: "OIDC discovery document is not a JSON object", cause: nil)
+            throw SerializationException(message: "OIDC discovery document is not a JSON object", cause: nil)
         }
         /* A document naming an empty endpoint is as incomplete as one that
          * omits it. */
         guard let authorizationEndpoint = discovery.authorizationEndpoint,
             !authorizationEndpoint.trimmingCharacters(in: .whitespaces).isEmpty
         else {
-            throw SerializationError(message: "OIDC discovery document is missing 'authorization_endpoint'")
+            throw SerializationException(message: "OIDC discovery document is missing 'authorization_endpoint'")
         }
         guard let tokenEndpoint = discovery.tokenEndpoint,
             !tokenEndpoint.trimmingCharacters(in: .whitespaces).isEmpty
         else {
-            throw SerializationError(message: "OIDC discovery document is missing 'token_endpoint'")
+            throw SerializationException(message: "OIDC discovery document is missing 'token_endpoint'")
         }
 
         /* OpenID Connect Discovery 1.0 section 4.3: the issuer must equal the
@@ -307,7 +307,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         if let issuer = discovery.issuer, openIDConnectURL.hasSuffix(wellKnown) {
             let expected = Self.withoutTrailingSlashes(String(openIDConnectURL.dropLast(wellKnown.count)))
             if Self.withoutTrailingSlashes(issuer) != expected {
-                throw SerializationError(
+                throw SerializationException(
                     message: "OIDC discovery issuer '\(issuer)' does not match '\(expected)'")
             }
         }
@@ -384,7 +384,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
         if scheme == "http" && loopback {
             return
         }
-        throw SerializationError(
+        throw SerializationException(
             message: "OIDC discovery document '\(name)' must be an https URL (got '\(endpoint)')")
     }
 

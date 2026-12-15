@@ -4,14 +4,14 @@ import Foundation
 /// Error raised when serialization or deserialization fails.
 ///
 /// It is `public` so callers can catch a serialization failure by type
-/// (`catch let error as SerializationError`), matching the public error types
+/// (`catch let error as SerializationException`), matching the public error types
 /// the other SDKs expose. It conforms to `Error` and `LocalizedError`.
 ///
 /// When the failure is a response body that could not be decoded, the error
 /// also carries the response (status, headers and raw body) and the request
 /// (method and path without the query string), so the caller can see what the
 /// server sent. They are nil for any other serialization failure.
-public struct SerializationError: {{errorPrefix}}Error, LocalizedError {
+public struct SerializationException: {{errorPrefix}}Exception, LocalizedError {
     /// The detail message.
     public let message: String
     /// The underlying cause, if any.
@@ -44,7 +44,7 @@ public struct SerializationError: {{errorPrefix}}Error, LocalizedError {
         self.responseHeaders = responseHeaders
         self.responseBody = responseBody
         self.requestMethod = requestMethod
-        self.requestPath = requestPath.map { ApiError.pathWithoutQuery($0) }
+        self.requestPath = requestPath.map { ApiException.pathWithoutQuery($0) }
     }
 
     /// The same error with the response that failed to decode and the request
@@ -52,8 +52,8 @@ public struct SerializationError: {{errorPrefix}}Error, LocalizedError {
     func withResponse(
         statusCode: Int, headers: ResponseHeaders, body: String,
         requestMethod: String, requestPath: String
-    ) -> SerializationError {
-        return SerializationError(
+    ) -> SerializationException {
+        return SerializationException(
             message: message, cause: cause, statusCode: statusCode, responseHeaders: headers,
             responseBody: body, requestMethod: requestMethod, requestPath: requestPath)
     }

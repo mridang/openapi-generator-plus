@@ -4,7 +4,7 @@
 module {{moduleName}}
   module Errors
     # Exception for HTTP 404 Not Found.
-    class NotFoundError < ClientError
+    class NotFoundException < ClientException
       def initialize(message: nil, response_body: nil, response_headers: nil, error_body: nil, request_method: nil, request_path: nil)
         super({
           status_code: 404,

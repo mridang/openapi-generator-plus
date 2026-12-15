@@ -4,7 +4,7 @@
 module {{moduleName}}
   module Errors
     # Exception for HTTP 429 Too Many Requests (rate limited).
-    class TooManyRequestsError < ClientError
+    class TooManyRequestsException < ClientException
       def initialize(message: nil, response_body: nil, response_headers: nil, error_body: nil, request_method: nil, request_path: nil)
         super({
           status_code: 429,

@@ -439,6 +439,7 @@ from petstore_client.errors.project_not_found_exception import ProjectNotFoundEx
 from petstore_client.errors.rejected_request_exception import RejectedRequestException
 from petstore_client.errors.upstream_failure_exception import UpstreamFailureException
 from petstore_client.errors.state_conflict_exception import StateConflictException
+from petstore_client.errors.access_refusal_exception import AccessRefusalException
 
 __all__ = [
     "OpenAPIException",
@@ -479,4 +480,5 @@ __all__ = [
     "RejectedRequestException",
     "UpstreamFailureException",
     "StateConflictException",
+    "AccessRefusalException",
 ]

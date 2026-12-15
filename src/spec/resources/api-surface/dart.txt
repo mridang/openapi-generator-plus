@@ -23,6 +23,25 @@ AbstractApiClient::static bool isTextContentType(String contentType)
 AbstractApiClient::static bool isTimeoutMessage(String message)
 AbstractApiClient::void Function() beginRequest()
 AbstractApiClient::void close()
+AccessRefusal::AccessRefusal copyWith({AccessRefusalError? error})
+AccessRefusal::AccessRefusal({required AccessRefusalError error})
+AccessRefusal::AccessRefusal.fromJson(Map<String, dynamic> json)
+AccessRefusal::Map<String, dynamic> toJson()
+AccessRefusal::String toString()
+AccessRefusal::bool ==(Object other)
+AccessRefusal::final AccessRefusalError error
+AccessRefusal::int get hashCode
+AccessRefusalError::AccessRefusalError copyWith({Object? code = copyUnset})
+AccessRefusalError::AccessRefusalError({String? code})
+AccessRefusalError::AccessRefusalError.fromJson(Map<String, dynamic> json)
+AccessRefusalError::Map<String, dynamic> toJson()
+AccessRefusalError::String toString()
+AccessRefusalError::bool ==(Object other)
+AccessRefusalError::final String? code
+AccessRefusalError::int get hashCode
+AccessRefusalException::AccessRefusal? get errorBody
+AccessRefusalException::AccessRefusalException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, AccessRefusal? errorBody, Object? cause, String? requestMethod, String? requestPath})
+AccessRefusalException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
 AccessTokenInvalidating::AccessTokenInvalidating()
 AccessTokenInvalidating::void invalidateAccessToken()
 Account::Account copyWith({Object? id = copyUnset, String? username, Object? password = copyUnset})
@@ -1306,6 +1325,21 @@ IdOrCode::bool get isString2
 IdOrCode::int get hashCode
 InternalApiKeyAuthenticator::InternalApiKeyAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
 InternalServerErrorException::InternalServerErrorException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+JournalEntry::JournalEntry.fromJson(Object? json)
+JournalEntry::JournalEntry.linesEntry(LinesEntry value)
+JournalEntry::JournalEntry.ofValues(List<Object?> values)
+JournalEntry::JournalEntry.textEntry(TextEntry value)
+JournalEntry::LinesEntry? get asLinesEntry
+JournalEntry::List<Object?> get matchedInstances
+JournalEntry::Object? get actualInstance
+JournalEntry::Object? toJson()
+JournalEntry::String toString()
+JournalEntry::T? valueOf<T>()
+JournalEntry::TextEntry? get asTextEntry
+JournalEntry::bool ==(Object other)
+JournalEntry::bool get isLinesEntry
+JournalEntry::bool get isTextEntry
+JournalEntry::int get hashCode
 JsonLinesStream::Future<void> close()
 JsonLinesStream::JsonLinesStream<T>(ByteStream _source, T Function(String) _decoder, int maxLineBytes, String _method, String _path, [bool recordSeparated = false])
 JsonLinesStream::ResponseHeaders get headers
@@ -1382,6 +1416,21 @@ Letter::final (String, int)? route
 Letter::final String kind
 Letter::final int? pages
 Letter::int get hashCode
+LinesEntry::LinesEntry copyWith({LinesEntryTypeEnum? type, List<String>? lines})
+LinesEntry::LinesEntry({LinesEntryTypeEnum type = LinesEntryTypeEnum.entry, required List<String> lines})
+LinesEntry::LinesEntry.fromJson(Map<String, dynamic> json)
+LinesEntry::Map<String, dynamic> toJson()
+LinesEntry::String toString()
+LinesEntry::bool ==(Object other)
+LinesEntry::final LinesEntryTypeEnum type
+LinesEntry::final List<String> lines
+LinesEntry::int get hashCode
+LinesEntryTypeEnum::LinesEntryTypeEnum(String value)
+LinesEntryTypeEnum::String toJson()
+LinesEntryTypeEnum::String toString()
+LinesEntryTypeEnum::enum value entry
+LinesEntryTypeEnum::final String value
+LinesEntryTypeEnum::static LinesEntryTypeEnum fromJson(String value)
 ListNativeAmountsOptions::ListNativeAmountsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ListNativeAmountsOptions::final CancellationToken? cancellationToken
 ListNativeAmountsOptions::final Map<String, String>? headers
@@ -2080,6 +2129,13 @@ PetFood::bool ==(Object other)
 PetFood::bool get isDryFood
 PetFood::bool get isWetFood
 PetFood::int get hashCode
+PetFoodType::PetFoodType(String value)
+PetFoodType::String toJson()
+PetFoodType::String toString()
+PetFoodType::enum value dry
+PetFoodType::enum value wet
+PetFoodType::final String value
+PetFoodType::static PetFoodType fromJson(String value)
 PetLabel::Map<String, dynamic> toJson()
 PetLabel::PetLabel copyWith({String? label})
 PetLabel::PetLabel({required String label})
@@ -2845,6 +2901,29 @@ Stage::enum value active2
 Stage::enum value onHold
 Stage::final String value
 Stage::static Stage fromJson(String value)
+StampBase::Map<String, dynamic> toJson()
+StampBase::StampBase copyWith({Object? id = copyUnset})
+StampBase::StampBase({String? id})
+StampBase::StampBase.fromJson(Map<String, dynamic> json)
+StampBase::String toString()
+StampBase::bool ==(Object other)
+StampBase::final String? id
+StampBase::int get hashCode
+StampedRecord::Map<String, dynamic> toJson()
+StampedRecord::StampedRecord copyWith({Object? id = copyUnset, StampedRecordObjectEnum? object})
+StampedRecord::StampedRecord({String? id, StampedRecordObjectEnum object = StampedRecordObjectEnum.stamp})
+StampedRecord::StampedRecord.fromJson(Map<String, dynamic> json)
+StampedRecord::String toString()
+StampedRecord::bool ==(Object other)
+StampedRecord::final StampedRecordObjectEnum object
+StampedRecord::final String? id
+StampedRecord::int get hashCode
+StampedRecordObjectEnum::StampedRecordObjectEnum(String value)
+StampedRecordObjectEnum::String toJson()
+StampedRecordObjectEnum::String toString()
+StampedRecordObjectEnum::enum value stamp
+StampedRecordObjectEnum::final String value
+StampedRecordObjectEnum::static StampedRecordObjectEnum fromJson(String value)
 StateConflict::Map<String, dynamic> toJson()
 StateConflict::StateConflict copyWith({Object? code = copyUnset, Object? message = copyUnset})
 StateConflict::StateConflict({int? code, String? message})
@@ -2890,12 +2969,14 @@ StoreApi::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(UuidValue tr
 StoreApi::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
 StoreApi::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(ReserveStockOptions? options)
 StoreApi::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
+StoreApi::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
 StoreApi::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
 StoreApi::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
 StoreApi::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApi::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApi::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
 StoreApi::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
@@ -2922,12 +3003,14 @@ StoreApi::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrderEnvelopes
 StoreApi::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<StockItem> getStockItem(GetStockItemOptions? options)
+StoreApi::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<Swatch> getSwatch(GetSwatchOptions? options)
 StoreApi::Future<TreeNode> getTree(GetTreeOptions? options)
 StoreApi::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
 StoreApi::Future<void> submitAllowance(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApi::Future<void> submitTicket_0(SubmitTicket0Options? options)
 StoreApi::Future<void> traceMemo(String memoId, TraceMemoOptions? options)
 StoreApi::StoreApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 StoreApiInterface::Future<Account> createAccount(Account account, CreateAccountOptions? options)
@@ -2953,12 +3036,14 @@ StoreApiInterface::Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(Uui
 StoreApiInterface::Future<ApiResult<Order>> placeOrderWithHttpInfo(Order? order, PlaceOrderOptions? options)
 StoreApiInterface::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(ReserveStockOptions? options)
 StoreApiInterface::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
+StoreApiInterface::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
 StoreApiInterface::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
 StoreApiInterface::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
 StoreApiInterface::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApiInterface::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApiInterface::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
 StoreApiInterface::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
@@ -2985,12 +3070,14 @@ StoreApiInterface::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrder
 StoreApiInterface::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<StockItem> getStockItem(GetStockItemOptions? options)
+StoreApiInterface::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<Swatch> getSwatch(GetSwatchOptions? options)
 StoreApiInterface::Future<TreeNode> getTree(GetTreeOptions? options)
 StoreApiInterface::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
 StoreApiInterface::Future<void> submitAllowance(Allowance allowance, SubmitAllowanceOptions? options)
+StoreApiInterface::Future<void> submitTicket_0(SubmitTicket0Options? options)
 StoreApiInterface::Future<void> traceMemo(String memoId, TraceMemoOptions? options)
 StoreApiInterface::StoreApiInterface()
 StreamException::StreamException({required String message, Object? cause, String? requestMethod, String? requestPath})
@@ -3023,6 +3110,35 @@ SubmitAllowanceOptions::final Map<String, String>? headers
 SubmitAllowanceOptions::final String? rawQuery
 SubmitAllowanceOptions::final int? maxRetries
 SubmitAllowanceOptions::final int? timeout
+SubmitTicket0Options::SubmitTicket0Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SubmitTicket0Options::final CancellationToken? cancellationToken
+SubmitTicket0Options::final Map<String, String>? headers
+SubmitTicket0Options::final String? rawQuery
+SubmitTicket0Options::final int? maxRetries
+SubmitTicket0Options::final int? timeout
+SubmitTicket::Map<String, dynamic> toJson()
+SubmitTicket::String toString()
+SubmitTicket::SubmitTicket copyWith({String? subject, Object? replyChannels = copyUnset})
+SubmitTicket::SubmitTicket({required String subject, List<SubmitTicketReplyChannelsEnum>? replyChannels = const <SubmitTicketReplyChannelsEnum>[SubmitTicketReplyChannelsEnum.audio]})
+SubmitTicket::SubmitTicket.fromJson(Map<String, dynamic> json)
+SubmitTicket::bool ==(Object other)
+SubmitTicket::final List<SubmitTicketReplyChannelsEnum>? replyChannels
+SubmitTicket::final String subject
+SubmitTicket::int get hashCode
+SubmitTicketOptions::SubmitTicketOptions({String? xTicketChannel, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SubmitTicketOptions::final CancellationToken? cancellationToken
+SubmitTicketOptions::final Map<String, String>? headers
+SubmitTicketOptions::final String? rawQuery
+SubmitTicketOptions::final String? xTicketChannel
+SubmitTicketOptions::final int? maxRetries
+SubmitTicketOptions::final int? timeout
+SubmitTicketReplyChannelsEnum::String toJson()
+SubmitTicketReplyChannelsEnum::String toString()
+SubmitTicketReplyChannelsEnum::SubmitTicketReplyChannelsEnum(String value)
+SubmitTicketReplyChannelsEnum::enum value audio
+SubmitTicketReplyChannelsEnum::enum value text
+SubmitTicketReplyChannelsEnum::final String value
+SubmitTicketReplyChannelsEnum::static SubmitTicketReplyChannelsEnum fromJson(String value)
 Subscription::Map<String, dynamic> toJson()
 Subscription::String toString()
 Subscription::Subscription copyWith({Object? tier = copyUnset, Rank? rank, Object? stage = copyUnset, Object? bucket = copyUnset, Object? interval = copyUnset})
@@ -3127,6 +3243,21 @@ TextChoice::TextChoice.fromJson(Map<String, dynamic> json)
 TextChoice::bool ==(Object other)
 TextChoice::final String? text
 TextChoice::int get hashCode
+TextEntry::Map<String, dynamic> toJson()
+TextEntry::String toString()
+TextEntry::TextEntry copyWith({TextEntryTypeEnum? type, String? text})
+TextEntry::TextEntry({TextEntryTypeEnum type = TextEntryTypeEnum.entry, required String text})
+TextEntry::TextEntry.fromJson(Map<String, dynamic> json)
+TextEntry::bool ==(Object other)
+TextEntry::final String text
+TextEntry::final TextEntryTypeEnum type
+TextEntry::int get hashCode
+TextEntryTypeEnum::String toJson()
+TextEntryTypeEnum::String toString()
+TextEntryTypeEnum::TextEntryTypeEnum(String value)
+TextEntryTypeEnum::enum value entry
+TextEntryTypeEnum::final String value
+TextEntryTypeEnum::static TextEntryTypeEnum fromJson(String value)
 Tier::String toJson()
 Tier::String toString()
 Tier::Tier(String value)
@@ -3500,6 +3631,9 @@ abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
 abstract interface class TasksApiInterface
+class AccessRefusal
+class AccessRefusalError
+class AccessRefusalException extends ForbiddenException
 class Account
 class AddPetLabelFormOptions
 class AddPetLabelOptions
@@ -3638,6 +3772,7 @@ class HealthApi extends BaseApi implements HealthApiInterface
 class IdOrCode
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
+class JournalEntry
 class Label
 class LabelFilter
 class LabelMatch
@@ -3646,6 +3781,7 @@ class LabelOrNote
 class Ledger
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
+class LinesEntry
 class ListNativeAmountsOptions
 class ListPetArchiveOptions
 class ListPetCatalogOptions
@@ -3788,6 +3924,8 @@ class SlotChoice2
 class Sparse
 class Square extends Shape
 class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
+class StampBase
+class StampedRecord
 class StateConflict
 class StateConflictException extends ClientException
 class StockItem
@@ -3796,6 +3934,9 @@ class StreamException extends NetworkException
 class StreamOptions
 class StrictTag
 class SubmitAllowanceOptions
+class SubmitTicket
+class SubmitTicket0Options
+class SubmitTicketOptions
 class Subscription
 class Surgery
 class SystemClock extends Clock
@@ -3806,6 +3947,7 @@ class Tally
 class Task
 class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
+class TextEntry
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -3877,7 +4019,9 @@ enum GetMultiServerPetInfoServerMirrorRegion
 enum GetMultiServerPetInfoServerRegionalRegion
 enum GetStagingPetInfoServerEnvironment
 enum GetStagingPetInfoServerVersion
+enum LinesEntryTypeEnum
 enum OrderStatusEnum
+enum PetFoodType
 enum PetStatusEnum
 enum PetWithOwnerStatusEnum
 enum Phase2
@@ -3885,9 +4029,12 @@ enum Priority
 enum Rank
 enum Separator
 enum Stage
+enum StampedRecordObjectEnum
+enum SubmitTicketReplyChannelsEnum
 enum SubscriptionIntervalEnum
 enum Swatch
 enum TaggedModesEnum
+enum TextEntryTypeEnum
 enum Tier
 enum UploadPetDocumentRequestDocumentTypeEnum
 enum WrapperInnerModesEnum

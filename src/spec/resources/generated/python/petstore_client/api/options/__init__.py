@@ -140,6 +140,8 @@ from .place_order_options import PlaceOrderOptions as PlaceOrderOptions
 from .reserve_stock_options import ReserveStockOptions as ReserveStockOptions
 from .search_store_options import SearchStoreOptions as SearchStoreOptions
 from .submit_allowance_options import SubmitAllowanceOptions as SubmitAllowanceOptions
+from .submit_ticket_options import SubmitTicketOptions as SubmitTicketOptions
+from .submit_ticket0_options import SubmitTicket0Options as SubmitTicket0Options
 from .trace_memo_options import TraceMemoOptions as TraceMemoOptions
 from .watch_notices_options import WatchNoticesOptions as WatchNoticesOptions
 from .watch_order_envelopes_options import (

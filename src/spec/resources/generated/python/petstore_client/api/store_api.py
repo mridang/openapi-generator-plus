@@ -24,6 +24,7 @@ from petstore_client.models.native_values import NativeValues
 from petstore_client.models.order import Order
 from petstore_client.models.reserve_stock_response import ReserveStockResponse
 from petstore_client.models.stock_item import StockItem
+from petstore_client.models.submit_ticket import SubmitTicket
 from petstore_client.models.swatch import Swatch
 from petstore_client.models.tree_node import TreeNode
 from petstore_client._types import JsonNumber
@@ -70,6 +71,8 @@ from .options.place_order_options import PlaceOrderOptions
 from .options.reserve_stock_options import ReserveStockOptions
 from .options.search_store_options import SearchStoreOptions
 from .options.submit_allowance_options import SubmitAllowanceOptions
+from .options.submit_ticket_options import SubmitTicketOptions
+from .options.submit_ticket0_options import SubmitTicket0Options
 from .options.trace_memo_options import TraceMemoOptions
 from .options.watch_notices_options import WatchNoticesOptions
 from .options.watch_order_envelopes_options import WatchOrderEnvelopesOptions
@@ -528,6 +531,36 @@ class StoreApiProtocol(Protocol):
         options: Optional[SubmitAllowanceOptions] = None,
     ) -> "ApiResult[None]":
         """The ``submit_allowance`` operation with its status code, headers and body."""
+        ...
+
+    async def submit_ticket(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> SubmitTicket:
+        """The ``submit_ticket`` operation."""
+        ...
+
+    async def submit_ticket_with_http_info(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> "ApiResult[SubmitTicket]":
+        """The ``submit_ticket`` operation with its status code, headers and body."""
+        ...
+
+    async def submit_ticket_0(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> None:
+        """The ``submit_ticket_0`` operation."""
+        ...
+
+    async def submit_ticket_0_with_http_info(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> "ApiResult[None]":
+        """The ``submit_ticket_0`` operation with its status code, headers and body."""
         ...
 
     async def trace_memo(
@@ -2615,6 +2648,133 @@ class StoreApi(BaseApi):
             operation_name="submit_allowance",
             operation_id="submitAllowance",
             url_template="/store/allowance",
+            request_options=options,
+        )
+
+    async def submit_ticket(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> SubmitTicket:
+        """Submits a support ticket
+        :param submit_ticket:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: SubmitTicket
+        :raises ApiException: if fails to make API call
+        :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
+        """
+        result = await self.submit_ticket_with_http_info(
+            submit_ticket=submit_ticket,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for submit_ticket but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def submit_ticket_with_http_info(
+        self,
+        submit_ticket: SubmitTicket,
+        options: Optional[SubmitTicketOptions] = None,
+    ) -> "ApiResult[SubmitTicket]":
+        """Submits a support ticket (with HTTP info)
+        :param submit_ticket:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
+        """
+        if submit_ticket is None:
+            raise ValueError(
+                "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
+            )
+
+        path = "/store/tickets"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        if options is not None and options.x_ticket_channel is not None:
+            header_params["X-Ticket-Channel"] = str(
+                ValueSerializer.serialize_styled(
+                    "X-Ticket-Channel",
+                    options.x_ticket_channel,
+                    "header",
+                    "StrictStr",
+                    None,
+                    "simple",
+                    False,
+                )
+            )
+        body = submit_ticket
+        from .. import errors as _errors
+
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "SubmitTicket",
+            NO_AUTH,
+            operation_name="submit_ticket",
+            operation_id="submitTicket",
+            url_template="/store/tickets",
+            request_options=options,
+            error_schemas={
+                "403": _errors.AccessRefusalException.from_error_response,
+            },
+        )
+
+    async def submit_ticket_0(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> None:
+        """Submits the last ticket again
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.submit_ticket_0_with_http_info(
+            options=options,
+        )
+
+        return result.data
+
+    async def submit_ticket_0_with_http_info(
+        self,
+        options: Optional[SubmitTicket0Options] = None,
+    ) -> "ApiResult[None]":
+        """Submits the last ticket again (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/tickets/resubmissions"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            NO_AUTH,
+            operation_name="submit_ticket_0",
+            operation_id="SubmitTicket",
+            url_template="/store/tickets/resubmissions",
             request_options=options,
         )
 

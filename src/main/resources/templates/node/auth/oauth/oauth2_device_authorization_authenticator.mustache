@@ -3,8 +3,8 @@
 import type { ApiClient } from '../../api-client{{importFileExtension}}';
 import { systemClock, type Clock } from '../../clock{{importFileExtension}}';
 import type { HttpAwareAuthenticator } from '../http-aware-authenticator{{importFileExtension}}';
-import { OAuth2ServerError } from '../../errors/oauth2-server-error{{importFileExtension}}';
-import { OAuth2TokenError } from '../../errors/oauth2-token-error{{importFileExtension}}';
+import { OAuth2ServerException } from '../../errors/oauth2-server-exception{{importFileExtension}}';
+import { OAuth2TokenException } from '../../errors/oauth2-token-exception{{importFileExtension}}';
 import { OAuth2TokenManager } from './oauth2-token-manager{{importFileExtension}}';
 
 /** The grant type of a device access token request (RFC 8628 section 3.4). */
@@ -102,8 +102,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * Ask the device authorization endpoint for a device code and a user code.
    *
    * @returns the codes and the verification URI to show to the user
-   * @throws OAuth2ServerError if the endpoint answers with a non-2xx status
-   * @throws OAuth2TokenError if the endpoint answers 2xx with an unusable body
+   * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
+   * @throws OAuth2TokenException if the endpoint answers 2xx with an unusable body
    */
   async requestDeviceAuthorization(): Promise<DeviceAuthorization> {
     const params: Record<string, string> = { client_id: this.clientId };
@@ -115,16 +115,16 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     try {
       parsed = JSON.parse(body);
     } catch {
-      throw new OAuth2TokenError('Device authorization response is not valid JSON');
+      throw new OAuth2TokenException('Device authorization response is not valid JSON');
     }
     if (parsed == null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new OAuth2TokenError('Device authorization response is not a JSON object');
+      throw new OAuth2TokenException('Device authorization response is not a JSON object');
     }
     const json = parsed as Record<string, unknown>;
     const required = (field: string): string => {
       const value = json[field];
       if (typeof value !== 'string' || value.length === 0) {
-        throw new OAuth2TokenError(`Device authorization response missing or empty ${field} field`);
+        throw new OAuth2TokenException(`Device authorization response missing or empty ${field} field`);
       }
       return value;
     };
@@ -153,8 +153,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * keeps polling and `slow_down` adds five seconds to the interval.
    *
    * @param authorization the value returned by {@link requestDeviceAuthorization}
-   * @throws OAuth2ServerError if the server refuses the grant (e.g. access_denied, expired_token)
-   * @throws OAuth2TokenError if the device code expires before the user approves it
+   * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
+   * @throws OAuth2TokenException if the device code expires before the user approves it
    */
   async pollForToken(authorization: DeviceAuthorization): Promise<void> {
     const started = this.clock.monotonic();
@@ -162,7 +162,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     for (;;) {
       const elapsedSeconds = (this.clock.monotonic() - started) / 1000;
       if (elapsedSeconds + interval > authorization.expiresIn) {
-        throw new OAuth2TokenError('Device authorization expired before the user approved it');
+        throw new OAuth2TokenException('Device authorization expired before the user approved it');
       }
       await this.clock.sleep(interval * 1000);
       try {
@@ -173,10 +173,10 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         });
         return;
       } catch (error) {
-        if (error instanceof OAuth2ServerError && error.code === 'authorization_pending') {
+        if (error instanceof OAuth2ServerException && error.code === 'authorization_pending') {
           continue;
         }
-        if (error instanceof OAuth2ServerError && error.code === 'slow_down') {
+        if (error instanceof OAuth2ServerException && error.code === 'slow_down') {
           interval += SLOW_DOWN_SECONDS;
           continue;
         }

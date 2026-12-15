@@ -14,10 +14,10 @@ defmodule {{moduleName}}.SseStream do
   that carries the last event id in `Last-Event-ID`. It waits the server's `retry` value, else
   `Retry-After` (429, 502, 503, 504), else `:reconnect_delay` doubling to 30 seconds with jitter,
   and gives up after `:max_reconnects` consecutive failures without an event by raising the last
-  failure (a clean end counts as a failure; `#{inspect({{moduleName}}.Errors.StreamError)}` is raised
+  failure (a clean end counts as a failure; `#{inspect({{moduleName}}.Errors.StreamException)}` is raised
   when it was the end). It never reconnects after a 204, a status other than 408, 429 and 5xx, a
   response that is not `text/event-stream`, a cancellation or the closing of the client. An event
-  named `error` raises `#{inspect({{moduleName}}.Errors.ApiError)}` with the response status and the
+  named `error` raises `#{inspect({{moduleName}}.Errors.ApiException)}` with the response status and the
   data as its body.
 
   The settings are the keys of the `opts` of the operation: `:max_reconnects` (default 5; 0 for
@@ -29,10 +29,10 @@ defmodule {{moduleName}}.SseStream do
   """
 
   alias {{moduleName}}.ByteStream
-  alias {{moduleName}}.Errors.ApiError
-  alias {{moduleName}}.Errors.NetworkError
-  alias {{moduleName}}.Errors.SerializationError
-  alias {{moduleName}}.Errors.StreamError
+  alias {{moduleName}}.Errors.ApiException
+  alias {{moduleName}}.Errors.NetworkException
+  alias {{moduleName}}.Errors.SerializationException
+  alias {{moduleName}}.Errors.StreamException
   alias {{moduleName}}.EventStream
   alias {{moduleName}}.ServerSentEvent
 
@@ -129,7 +129,7 @@ defmodule {{moduleName}}.SseStream do
       bare = type |> String.split(";") |> hd() |> String.trim()
 
       {:error,
-       SerializationError.exception(
+       SerializationException.exception(
          message: "Unexpected response Content-Type '#{bare}': expected text/event-stream",
          status_code: stream.status_code,
          response_headers: stream.headers
@@ -214,7 +214,7 @@ defmodule {{moduleName}}.SseStream do
       _finished -> :eof
     end
   rescue
-    exception in [NetworkError, {{moduleName}}.Errors.NetworkTimeoutError, StreamError] -> {:lost, exception}
+    exception in [NetworkException, {{moduleName}}.Errors.NetworkTimeoutException, StreamException] -> {:lost, exception}
   end
 
   defp deliver(%{queue: [{:error, exception} | _rest]}, _stream), do: raise(exception)
@@ -225,7 +225,7 @@ defmodule {{moduleName}}.SseStream do
 
     cond do
       event.event == "error" ->
-        raise ApiError.exception(
+        raise ApiException.exception(
                 message: "The server sent an error event",
                 status_code: state.connection.status_code,
                 response_headers: state.connection.headers,
@@ -248,7 +248,7 @@ defmodule {{moduleName}}.SseStream do
       try do
         decoder.(raw.data)
       rescue
-        error in [SerializationError] ->
+        error in [SerializationException] ->
           reraise %{error | message: "The data of an event does not decode: #{error.message}"}, __STACKTRACE__
       end
 
@@ -296,13 +296,13 @@ defmodule {{moduleName}}.SseStream do
   defp resume(old, stream, last_id), do: %{EventStream.new_parser(stream.config.max_bytes, last_id) | retry: EventStream.retry(old)}
 
   defp exhausted(count) do
-    StreamError.exception(message: "The event stream ended and was not re-established after #{count} reconnects", status_code: 0)
+    StreamException.exception(message: "The event stream ended and was not re-established after #{count} reconnects", status_code: 0)
   end
 
   defp retryable?(%{__struct__: _} = exception) do
     cond do
-      NetworkError.network_error?(exception) -> true
-      ApiError.api_error?(exception) -> exception.status_code in [408, 429] or exception.status_code in 500..599
+      NetworkException.network_error?(exception) -> true
+      ApiException.api_error?(exception) -> exception.status_code in [408, 429] or exception.status_code in 500..599
       true -> false
     end
   end

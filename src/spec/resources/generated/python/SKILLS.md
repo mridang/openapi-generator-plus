@@ -488,11 +488,11 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 Models are generated as pydantic models in `petstore_client.models`.
 
 ```python file
-from petstore_client.models.account import Account
+from petstore_client.models.access_refusal import AccessRefusal
 
-def build() -> Account:
-    model = Account(username="example")
-    print(model.username)
+def build() -> AccessRefusal:
+    model = AccessRefusal(error=None)
+    print(model.error)
     return model
 ```
 

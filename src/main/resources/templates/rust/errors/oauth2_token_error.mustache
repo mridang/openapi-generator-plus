@@ -5,16 +5,16 @@ use std::fmt;
 /// Returned when the OAuth2 token endpoint returns a 2xx response that cannot
 /// be used: a body that is not a JSON object, or one whose `access_token` field
 /// is missing or empty. Distinct from
-/// [`OAuth2ServerError`](crate::errors::OAuth2ServerError) (which represents any
+/// [`OAuth2ServerException`](crate::errors::OAuth2ServerException) (which represents any
 /// non-2xx answer) so callers can recover differently: typically a
 /// malformed-server-response bug needs operator attention rather than a
 /// client-side retry.
 #[derive(Debug)]
-pub struct OAuth2TokenError {
+pub struct OAuth2TokenException {
     message: String,
 }
 
-impl OAuth2TokenError {
+impl OAuth2TokenException {
     /// Creates a token error with the given message.
     pub fn new(message: String) -> Self {
         Self { message }
@@ -26,10 +26,10 @@ impl OAuth2TokenError {
     }
 }
 
-impl fmt::Display for OAuth2TokenError {
+impl fmt::Display for OAuth2TokenException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.message)
     }
 }
 
-impl std::error::Error for OAuth2TokenError {}
+impl std::error::Error for OAuth2TokenException {}

@@ -88,9 +88,9 @@ func TestServerConfiguration_RejectsOverrideValueOutsideTheVariableEnum(t *testi
 	if !errors.Is(err, {{packageName}}.ErrInvalidServerVariable) {
 		t.Errorf("expected ErrInvalidServerVariable, got %v", err)
 	}
-	var root apierrors.{{errorPrefix}}Error
+	var root apierrors.{{errorPrefix}}Exception
 	if errors.As(err, &root) {
-		t.Errorf("a server variable outside its enum must not be a {{errorPrefix}}Error, got %T", err)
+		t.Errorf("a server variable outside its enum must not be a {{errorPrefix}}Exception, got %T", err)
 	}
 }
 

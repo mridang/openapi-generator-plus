@@ -1,11 +1,11 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.UnsupportedMediaTypeError do
+defmodule {{moduleName}}.Errors.UnsupportedMediaTypeException do
   @moduledoc """
   Exception for HTTP 415 Unsupported Media Type.
   """
 
-  alias {{moduleName}}.Errors.ApiError
+  alias {{moduleName}}.Errors.ApiException
 
   defexception [
     :message,
@@ -46,12 +46,12 @@ defmodule {{moduleName}}.Errors.UnsupportedMediaTypeError do
   def exception(msg) when is_binary(msg), do: %__MODULE__{message: msg, status_code: 415}
 
   @impl true
-  def message(%__MODULE__{} = error), do: ApiError.message(struct(ApiError, Map.from_struct(error)))
+  def message(%__MODULE__{} = error), do: ApiException.message(struct(ApiException, Map.from_struct(error)))
 
   @doc """
-  Returns `true` if `term` is a `UnsupportedMediaTypeError` or an error generated for a declared error schema that
+  Returns `true` if `term` is a `UnsupportedMediaTypeException` or an error generated for a declared error schema that
   specialises it, `false` otherwise.
   """
   @spec unsupported_media_type?(term()) :: boolean()
-  def unsupported_media_type?(term), do: ApiError.specialises?(term, __MODULE__)
+  def unsupported_media_type?(term), do: ApiException.specialises?(term, __MODULE__)
 end

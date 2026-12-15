@@ -55,6 +55,8 @@ use PetstoreClient\Api\Options\PlaceOrderOptions;
 use PetstoreClient\Api\Options\ReserveStockOptions;
 use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
+use PetstoreClient\Api\Options\SubmitTicketOptions;
+use PetstoreClient\Api\Options\SubmitTicket0Options;
 use PetstoreClient\Api\Options\TraceMemoOptions;
 use PetstoreClient\Api\Options\WatchNoticesOptions;
 use PetstoreClient\Api\Options\WatchOrderEnvelopesOptions;
@@ -2652,6 +2654,168 @@ class StoreApi extends BaseApi implements StoreApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'submitAllowance',
             urlTemplate: '/store/allowance',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Submits a support ticket
+     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket
+    {
+        $apiResult = $this->submitTicketWithHttpInfo($submitTicket, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for submitTicket but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\SubmitTicket $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param SubmitTicketOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\SubmitTicket>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\AccessRefusalException on HTTP 403 with a {@see \PetstoreClient\Models\AccessRefusal} body
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult
+    {
+        $path = '/store/tickets';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        if ($options instanceof \PetstoreClient\Api\Options\SubmitTicketOptions && $options->xTicketChannel !== null) {
+            /** @var string $headerValue */
+            $headerValue = ValueSerializer::serializeStyled(
+                'X-Ticket-Channel',
+                $options->xTicketChannel,
+                'header',
+                'string',
+                null,
+                'simple',
+                false,
+            );
+            $headerParams['X-Ticket-Channel'] = $headerValue;
+        }
+        $requestBody = $submitTicket;
+
+        /** @var ApiResult<\PetstoreClient\Models\SubmitTicket> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\SubmitTicket::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            errorSchemas: [
+                '403' => \PetstoreClient\Errors\AccessRefusalException::fromErrorResponse(...),
+            ],
+            operationId: 'submitTicket',
+            urlTemplate: '/store/tickets',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Submits the last ticket again
+     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function submitTicket_0(?SubmitTicket0Options $options = null): void
+    {
+        $this->submitTicket_0WithHttpInfo($options);
+    }
+
+    /**
+     * @param SubmitTicket0Options|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function submitTicket_0WithHttpInfo(?SubmitTicket0Options $options = null): ApiResult
+    {
+        $path = '/store/tickets/resubmissions';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/json',
+            null,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'SubmitTicket',
+            urlTemplate: '/store/tickets/resubmissions',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;

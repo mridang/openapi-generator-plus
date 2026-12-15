@@ -397,4 +397,25 @@ class BetterCSharpCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals(false, duration.vendorExtensions.get("guardsNull"));
         org.junit.jupiter.api.Assertions.assertEquals(true, text.vendorExtensions.get("guardsNull"));
     }
+
+  @Test
+  void anInlineEnumArrayDefaultNamesTheEnumThroughItsOwner(@TempDir final Path tmp)
+      throws IOException {
+    final String text = ProbeGenerator.generateInlineEnumDefault("csharp-plus", tmp);
+
+    assertThat(text)
+        .contains(".Models.SubmitTicket.ReplyChannelsEnum.Audio]")
+        .doesNotContain(".Models.ReplyChannelsEnum.");
+  }
+
+  @Test
+  void aVariantOfAnAnyOfDoesNotInheritTheUnionRecord(@TempDir final Path tmp) throws IOException {
+    final String text =
+        ProbeGenerator.generateText("csharp-plus", ProbeGenerator.ANY_OF_DISCRIMINATOR_SPEC, tmp);
+
+    assertThat(text)
+        .contains("public record JournalEntry")
+        .contains("public record TextEntry")
+        .doesNotContain(": JournalEntry");
+  }
 }

@@ -45,25 +45,25 @@ describe 'Composed Schema' do
     # bhv: unions016
     it 'raises Serialization Error for unknown discriminator value' do
       # Gap L / 4.7: union deserialise with an unmapped discriminator
-      # raises SerializationError instead of falling through to the
+      # raises SerializationException instead of falling through to the
       # base type. Aligns Ruby with Python / Swift / Dart / Go / Rust.
       json = '{"foodType":"raw","calories":300}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: serialization082
     it 'a missing or null discriminator property makes decoding fail naming the missing key' do
       json = '{"weightKg":2.5}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions015
     it 'raises Serialization Error for missing discriminator' do
       json = '{"weightKg":2.5}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions024
@@ -72,7 +72,7 @@ describe 'Composed Schema' do
       # rather than route to a structurally-fitting variant.
       json = '{"foodType":"","weightKg":2.5}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions026
@@ -81,7 +81,7 @@ describe 'Composed Schema' do
       # so callers can diagnose server/spec drift.
       json = '{"foodType":"raw","calories":300}'
       err = _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-            .must_raise {{moduleName}}::Errors::SerializationError
+            .must_raise {{moduleName}}::Errors::SerializationException
       _(err.message).must_include('raw')
     end
 
@@ -95,7 +95,7 @@ describe 'Composed Schema' do
     # bhv: serializationobject129
     it 'resolve One Of throws when no variant matches' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"raw","calories":300}', 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions020
@@ -170,7 +170,7 @@ describe 'Composed Schema' do
         '{"foodType":"","weightKg":2.5}'
       ].each do |json|
         _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-          .must_raise {{moduleName}}::Errors::SerializationError
+          .must_raise {{moduleName}}::Errors::SerializationException
       end
     end
 
@@ -182,7 +182,7 @@ describe 'Composed Schema' do
         '{"foodType":"","weightKg":2.5}'
       ].each do |json|
         _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-          .must_raise {{moduleName}}::Errors::SerializationError
+          .must_raise {{moduleName}}::Errors::SerializationException
       end
     end
 
@@ -198,7 +198,7 @@ describe 'Composed Schema' do
     # bhv: unions047
     it 'a discriminator value that is not a listed mapping name raises a clear error not a fall through' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions048
@@ -218,7 +218,7 @@ describe 'Composed Schema' do
     # bhv: unions035
     it 'a discriminator value not listed in the mapping fails to deserialize' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"frozen","weightKg":3.0}', 'PetFood') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions037
@@ -240,7 +240,7 @@ describe 'Composed Schema' do
         '{"foodType":"dry"}'
       ].each do |json|
         _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-          .must_raise {{moduleName}}::Errors::SerializationError
+          .must_raise {{moduleName}}::Errors::SerializationException
       end
     end
 
@@ -253,7 +253,7 @@ describe 'Composed Schema' do
         '{"foodType":"dry"}'
       ].each do |json|
         _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetFood') }
-          .must_raise {{moduleName}}::Errors::SerializationError
+          .must_raise {{moduleName}}::Errors::SerializationException
       end
     end
 
@@ -466,7 +466,7 @@ describe 'Composed Schema' do
     # bhv: serializationobject127
     it 'resolve Any Of throws when no variant matches' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{}', 'PetTreatment') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: serialization076
@@ -474,11 +474,11 @@ describe 'Composed Schema' do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. The anyOf build raises on union no-match, and deserialize wraps
-      # every schema-validation failure uniformly as SerializationError so a
+      # every schema-validation failure uniformly as SerializationException so a
       # caller can rescue a single branded type.
       json = '{"unrelatedKey":"value","anotherUnknown":123}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetTreatment') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: unions007
@@ -486,11 +486,11 @@ describe 'Composed Schema' do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. The anyOf build raises on union no-match, and deserialize wraps
-      # every schema-validation failure uniformly as SerializationError so a
+      # every schema-validation failure uniformly as SerializationException so a
       # caller can rescue a single branded type.
       json = '{"unrelatedKey":"value","anotherUnknown":123}'
       _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'PetTreatment') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
   end
 
@@ -631,7 +631,7 @@ describe 'Composed Schema' do
       _(json).must_equal('["AQI="]')
       _(result.map(&:bytes)).must_equal([[0x01, 0x02]])
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"x":1}', 'SetPetAvatarThumbnailRequest') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: langruby027
@@ -707,14 +707,14 @@ describe 'Composed Schema' do
     it 'an unknown all Of discriminator value fails and the error names the value' do
       json = '{"vehicleType":"boat","plate":"B-1"}'
       err = _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'Vehicle') }
-            .must_raise {{moduleName}}::Errors::SerializationError
+            .must_raise {{moduleName}}::Errors::SerializationException
       _(err.message).must_include('boat')
     end
 
     # bhv: unions304
     it 'an all Of base payload without its discriminator fails' do
       _ { {{moduleName}}::ObjectSerializer.deserialize('{"plate":"AB-12"}', 'Vehicle') }
-        .must_raise {{moduleName}}::Errors::SerializationError
+        .must_raise {{moduleName}}::Errors::SerializationException
     end
 
     # bhv: serializationobject301

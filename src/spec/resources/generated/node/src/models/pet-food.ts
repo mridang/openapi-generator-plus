@@ -13,7 +13,7 @@ import { WetFood } from "./wet-food.js";
 /**
  * Food for pets, discriminated by foodType
  */
-export type PetFoodType = DryFood | WetFood;
+export type PetFoodType2 = DryFood | WetFood;
 
 export class PetFood {
   static readonly ONE_OF_SCHEMAS: string[] = ["DryFood", "WetFood"];
@@ -23,13 +23,13 @@ export class PetFood {
     wet: "WetFood",
   };
 
-  private actualInstance: PetFoodType;
+  private actualInstance: PetFoodType2;
 
-  constructor(instance: PetFoodType) {
+  constructor(instance: PetFoodType2) {
     this.actualInstance = instance;
   }
 
-  getActualInstance(): PetFoodType {
+  getActualInstance(): PetFoodType2 {
     return this.actualInstance;
   }
 

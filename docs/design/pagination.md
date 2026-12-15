@@ -12,7 +12,7 @@ Everything in the open-question list of the research draft (Q1 to Q13) is settle
 |---|---|
 | Q1 name | `<operation>Pages` in the language's casing (C# `<Operation>PagesAsync`). |
 | Q2 shape | `<op>Pages` returns a paginator with `items()` and `pages()`. There is no page wrapper as the primary type (no `Page` object with `getNextPage` as the thing the method returns). `pages()` yields a plain `Page<T>` value that holds the items, the next cursor and the same result the `...WithHttpInfo` variant returns; it is an element, not an API for walking. |
-| Q3 repeated cursor | A cursor that comes back equal to the one just sent, or an offset that did not advance, raises a new `PaginationError`, a direct child of the SDK's root error (not a network error, not an API error). Stopping silently would truncate data. |
+| Q3 repeated cursor | A cursor that comes back equal to the one just sent, or an offset that did not advance, raises a new `PaginationException`, a direct child of the SDK's root error (not a network error, not an API error). Stopping silently would truncate data. |
 | Q4 totals | No `maxItems` option and no collect-all helper in v1. The language's own `limit`, `take`, `toList` and `Take` do it. |
 | Q5 re-iteration | Iterating a paginator again restarts from the starting position, in every language. In Rust the two views take `&self` and build a fresh stream, so the rule holds there too (to be confirmed when built). |
 | Q6 Elixir | The enumerable raises the SDK exception on a failed page; it does not return an error tuple mid-stream. |
@@ -232,7 +232,7 @@ Exact names:
 - Per-page budget: the per-call timeout, retry count and headers apply to each page request, not to the whole iteration. A caller who wants an overall limit cancels.
 - Cancellation uses each language's existing mechanism (S7): `ctx` in go, `CancellationToken` in csharp, `signal` in node, coroutine cancellation in kotlin, task cancellation in swift and python. It aborts the in-flight page request and is never reported as a timeout.
 - Early stop: leaving the loop sends nothing further and leaves nothing to close, because no connection stays open between pages.
-- Loop guard: if a page returns the same cursor that was sent, or an offset that did not advance, iteration stops with a `PaginationError` (Q3, decided), mirroring AWS Go `StopOnDuplicateToken` and Soto [S7][S12], but loud rather than silent. `PaginationError` is a direct child of the SDK's root error.
+- Loop guard: if a page returns the same cursor that was sent, or an offset that did not advance, iteration stops with a `PaginationException` (Q3, decided), mirroring AWS Go `StopOnDuplicateToken` and Soto [S7][S12], but loud rather than silent. `PaginationException` is a direct child of the SDK's root error.
 - Decoding is the base method's decoding: an unknown enum value fails with the SDK serialization error, mid-iteration if it appears on page 3.
 - Authentication is applied per page, so a token refreshed during a long iteration is used on the next page.
 - Errors that carry a request path never include the query, so a cursor or a `Link` URL query is not leaked (existing rule "Errors say which request failed").
@@ -258,7 +258,7 @@ pagination010 | Pages yields one page per response with its items, status, heade
 pagination011 | The cursor passed to the paged method is the starting position and the first request sends it
 pagination012 | Resuming with the next cursor of a page continues with the following page
 pagination013 | Every other parameter, including the page size, is repeated unchanged on each page request
-pagination014 | A cursor equal to the one just sent, or an offset that did not advance, raises a PaginationError instead of looping
+pagination014 | A cursor equal to the one just sent, or an offset that did not advance, raises a PaginationException instead of looping
 pagination015 | An error on a later page is raised after the earlier pages' items were delivered and ends iteration
 pagination016 | A 503 on the second page is retried under the retry rules and iteration continues
 pagination017 | The per-call timeout, headers and retry count apply to each page request
@@ -275,7 +275,7 @@ pagination027 | Headers and options given to the paged method are sent on every 
 pagination028 | The cursor for the next page is taken from the accepted response, never from a retried attempt
 pagination029 | A next URL in the body is followed and a next URL on another origin is refused (ships with tier 5)
 pagination030 | A vendor extension on an operation is read as a hint, and the override option wins over it
-pagination031 | The repeated-cursor failure is a PaginationError and is not a network error or an API error
+pagination031 | The repeated-cursor failure is a PaginationException and is not a network error or an API error
 pagination032 | An operation that is streamed is never also given a paged method
 ```
 

@@ -1,8 +1,8 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
 {{^parentIsApi}}
 import { {{parentClassName}} } from './{{parentFileName}}{{importFileExtension}}';
 {{/parentIsApi}}
@@ -46,9 +46,9 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
     responseHeaders: ResponseHeaders | null,
     responseBody: string | null,
     request?: { readonly method: string; readonly path: string; readonly clock?: Clock }
-  ): ApiError {
+  ): ApiException {
     if (responseBody == null || responseBody === '') {
-      return ApiError.fromResponse(statusCode, responseHeaders, responseBody, request);
+      return ApiException.fromResponse(statusCode, responseHeaders, responseBody, request);
     }
     try {
       const decoded = ObjectSerializer.deserialize(ObjectSerializer.parseJson(responseBody), {{schemaName}});
@@ -72,7 +72,7 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
           : undefined
       );
     } catch (cause) {
-      return ApiError.statusFallback(statusCode, responseHeaders, responseBody, request, cause);
+      return ApiException.statusFallback(statusCode, responseHeaders, responseBody, request, cause);
     }
   }
 }

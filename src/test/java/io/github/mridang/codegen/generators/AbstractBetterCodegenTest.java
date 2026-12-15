@@ -967,6 +967,67 @@ class AbstractBetterCodegenTest {
     }
   }
 
+  @Test
+  @DisplayName("every SDK spells the error suffix Exception")
+  void everySdkSpellsTheErrorSuffixException() {
+    for (final String language : CODEGENS.keySet()) {
+      assertEquals("Exception", codegen(language).errorSuffix(), language);
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK names the typed error class of a model Foo FooException, apart from a model FooError")
+  void everySdkNamesTheTypedErrorClassWithTheExceptionSuffix() throws IOException {
+    final Path work = Path.of("target", "probe-error-suffix").toAbsolutePath();
+    Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Suffix\n  version: '1'\n"
+            + "paths:\n  /foos:\n    get:\n      operationId: listFoos\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                type: array\n                items:\n                  $ref: '#/components/schemas/Item'\n"
+            + "        '404':\n          description: missing\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/Foo'\n"
+            + "components:\n  schemas:\n"
+            + "    Item:\n      type: object\n      properties:\n        id:\n          type: string\n"
+            + "    Foo:\n      type: object\n      properties:\n        error:\n"
+            + "          $ref: '#/components/schemas/FooError'\n"
+            + "    FooError:\n      type: object\n      properties:\n        reason:\n          type: string\n");
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path out = work.resolve(generator);
+      ProbeGenerator.generate(
+          generator,
+          Map.of("packageName", "suffix", "skipFormatter", "true"),
+          out,
+          spec.toString());
+      try (Stream<Path> files = Files.walk(out)) {
+        final List<Path> sources = files.filter(Files::isRegularFile).collect(Collectors.toList());
+        final java.util.function.Function<Path, String> base =
+            f -> {
+              final String n = f.getFileName().toString();
+              return (n.contains(".") ? n.substring(0, n.lastIndexOf('.')) : n)
+                  .toLowerCase(Locale.ROOT)
+                  .replaceAll("[^a-z]", "");
+            };
+        final java.util.function.Predicate<Path> inErrors =
+            f -> f.toString().toLowerCase(Locale.ROOT).contains("/errors/");
+        assertTrue(
+            sources.stream().filter(inErrors).map(base).anyMatch("fooexception"::equals),
+            generator + " must emit the typed error class FooException");
+        assertTrue(
+            sources.stream().filter(inErrors.negate()).map(base).anyMatch("fooerror"::equals),
+            generator + " must emit the model FooError");
+        assertTrue(
+            sources.stream().filter(inErrors).map(base).noneMatch("fooerror"::equals),
+            generator + " must not give the typed error class the name of the model FooError");
+      }
+    }
+  }
+
   /**
    * The client facade's withToken factory builds a bearer authenticator whatever
    * schemes the spec declares, so every SDK must generate one even for a spec

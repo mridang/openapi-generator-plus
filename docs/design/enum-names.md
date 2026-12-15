@@ -19,7 +19,7 @@ This changes the picture the issues paint, so it comes first.
 ## Owner decisions that bind this work
 
 - Clients only, twelve languages, identical capabilities and API shape; only idiom differs. A difference between two languages is a defect until a language feature forces it (root `AGENTS.md`).
-- No client-side validation: nothing about names or descriptions is checked at construction; unknown enum values still fail on decode with the SDK's `SerializationError` naming the value (decision F835, `docs/decisions.md`).
+- No client-side validation: nothing about names or descriptions is checked at construction; unknown enum values still fail on decode with the SDK's `SerializationException` naming the value (decision F835, `docs/decisions.md`).
 - Typed errors are thrown, never returned; no new error type is needed here.
 - Native types where the language has one: members stay the language's native enum, const object, constants, atoms or constant class (`docs/types.md`, enum row). Nothing is added to model them differently.
 - Templates never read vendor extensions and are Mustache files. Computed values reach a template through a native field; `enumVars` entries are plain maps and already carry computed keys (`nameLowercase`, set at `AbstractBetterCodegen.java:2212`), which is the precedent used here.
@@ -41,7 +41,7 @@ enums004 | A supplied name that is not a legal identifier is cleaned and cased l
 enums005 | Two members given names that collide after casing keep distinct names and their own wire values
 enums006 | An inline property enum takes its member names from its own keys
 enums007 | A default on a $ref enum property starts at the member that has the supplied name
-enums008 | Encoding writes the wire value and decoding rejects a supplied name with a SerializationError naming it
+enums008 | Encoding writes the wire value and decoding rejects a supplied name with a SerializationException naming it
 enums009 | A member with a description carries it as the one-line doc comment directly above that member
 enums010 | A member without a description keeps the comment it has today
 enums011 | A description holding comment terminators or interpolation sigils still yields a compiling doc comment
@@ -123,7 +123,7 @@ Test templates: `java/test/ObjectSerializerTest.mustache`, `kotlin/test/ObjectSe
 | enums005 | `Stage` has both `Active` and the suffixed `Active_2`-style member (java `ACTIVE`, `ACTIVE_2`; go `StageActive`, `StageActive2`) with wires `active` and `live`; `live` decodes to the second. |
 | enums006 | `Subscription.interval` inline enum has `MONTHLY` and `YEARLY` (casing per language) with wires `month`, `year`. |
 | enums007 | `new Subscription` without a tier starts at `Medium` (wire `m`), and decoding `{"rank":1}` gives `Medium`, written the way the existing `bhvSerializationObject001` test does for `StockItem.availability`. |
-| enums008 | Decoding `{"tier":"Medium"}` (the name) fails with `SerializationError` naming `Medium`; encoding a `Tier` writes `"m"`, never the name. |
+| enums008 | Decoding `{"tier":"Medium"}` (the name) fails with `SerializationException` naming `Medium`; encoding a `Tier` writes `"m"`, never the name. |
 | enums009 | The model source file has, on the line directly above each described member, a comment equal to the description text on one line (`Tier.Small`: `The smallest tier.`). Read from the generated source tree. Elixir asserts through `Code.fetch_docs` instead, which sees `@doc`. |
 | enums010 | `Rank` member 2 (no description) keeps the comment it has today in the languages that write one (java `The {@code 2} value.`, dart, go, rust), and has no comment in the others. |
 | enums011 | The comment of `Tier` member `l` (text holding `*/`, `#{x}`, `$x`) is present, contains the text with the comment terminator neutralised in the languages that need it, and the SDK compiled and loaded (the test itself running is the proof). |

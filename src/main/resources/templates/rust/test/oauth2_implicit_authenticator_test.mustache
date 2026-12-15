@@ -2,7 +2,7 @@
 
 use {{packageName}}::auth::oauth::{BrowserAuthImplicitAuthenticator, OAuth2ImplicitAuthenticator};
 use {{packageName}}::auth::Authenticator;
-use {{packageName}}::ConfigurationError;
+use {{packageName}}::ConfigurationException;
 
 fn create_authenticator() -> OAuth2ImplicitAuthenticator {
     OAuth2ImplicitAuthenticator::new(
@@ -98,31 +98,31 @@ async fn get_auth_headers_returns_bearer_after_set_access_token() {
 
 /// A request made before `set_access_token` is a wrong call order:
 /// `try_auth_headers` (which the API client calls) returns
-/// `ConfigurationError::InvalidState`, never a panic, and `auth_headers`
+/// `ConfigurationException::InvalidState`, never a panic, and `auth_headers`
 /// degrades to an empty map.
 #[tokio::test]
 /* bhv: authoauthtwoimplicit012 */
 async fn throws_when_access_token_not_set() {
     let auth = create_authenticator();
     let err = auth.try_auth_headers().await.expect_err("expected an error before set_access_token");
-    match err.downcast_ref::<ConfigurationError>() {
-        Some(ConfigurationError::InvalidState(reason)) => {
+    match err.downcast_ref::<ConfigurationException>() {
+        Some(ConfigurationException::InvalidState(reason)) => {
             assert!(reason.contains("Must set the access token before making API requests"), "{}", reason)
         }
-        other => panic!("expected ConfigurationError::InvalidState, got {:?}", other),
+        other => panic!("expected ConfigurationException::InvalidState, got {:?}", other),
     }
     assert!(auth.auth_headers().await.is_empty());
 }
 
 /// F-A5-04: a token that would inject a header is rejected with
-/// `ConfigurationError::InvalidArgument`, never a panic, and is not stored.
+/// `ConfigurationException::InvalidArgument`, never a panic, and is not stored.
 #[tokio::test]
 /* bhv: authoauthtwoimplicit013 */
 async fn throws_when_access_token_set_to_empty() {
     let auth = create_authenticator();
     for token in ["tok\r\nInjected: yes", "ñoño", "tok\0"] {
         assert!(
-            matches!(auth.set_access_token(token), Err(ConfigurationError::InvalidArgument(_))),
+            matches!(auth.set_access_token(token), Err(ConfigurationException::InvalidArgument(_))),
             "expected InvalidArgument for {:?}",
             token
         );
@@ -139,11 +139,11 @@ async fn rejects_a_non_ascii_access_token_with_the_rfc_7230_message() {
     auth.set_access_token("kept").unwrap();
 
     match auth.set_access_token("töken") {
-        Err(ConfigurationError::InvalidArgument(reason)) => assert_eq!(
+        Err(ConfigurationException::InvalidArgument(reason)) => assert_eq!(
             "Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)",
             reason
         ),
-        other => panic!("expected ConfigurationError::InvalidArgument, got {:?}", other),
+        other => panic!("expected ConfigurationException::InvalidArgument, got {:?}", other),
     }
     let headers = auth.auth_headers().await;
     assert_eq!("Bearer kept", headers.get("Authorization").unwrap());

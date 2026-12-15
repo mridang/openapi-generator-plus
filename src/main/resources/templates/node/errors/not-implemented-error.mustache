@@ -1,14 +1,14 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
-import { ApiError } from './api-error{{importFileExtension}}';
-import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
-import { ServerError } from './server-error{{importFileExtension}}';
+import { ApiException } from './api-exception{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
+import { ServerException } from './server-exception{{importFileExtension}}';
 
 /**
  * Exception for HTTP 501 Not Implemented.
  */
-export class NotImplementedError<T = unknown> extends ServerError<T> {
+export class NotImplementedException<T = unknown> extends ServerException<T> {
   constructor(
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
@@ -17,12 +17,12 @@ export class NotImplementedError<T = unknown> extends ServerError<T> {
     options?: ApiErrorOptions
   ) {
     super(501, message, responseHeaders, responseBody, errorBody, options);
-    this.name = 'NotImplementedError';
+    this.name = 'NotImplementedException';
   }
 }
 
-ApiError.registerStatusError(
+ApiException.registerStatusError(
   501,
   (_statusCode, message, headers, body, errorBody, options) =>
-    new NotImplementedError(message, headers, body, errorBody, options)
+    new NotImplementedException(message, headers, body, errorBody, options)
 );

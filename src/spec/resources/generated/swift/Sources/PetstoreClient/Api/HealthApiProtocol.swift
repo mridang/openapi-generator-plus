@@ -26,23 +26,23 @@ extension HealthApiProtocol {
 
   /// The `pingHealth` operation with every optional parameter left out.
   public func pingHealth() async throws -> String {
-    try await pingHealth(options: nil)
+    try await self.pingHealth(options: nil)
   }
 
   /// The `pingHealthWithHTTPInfo` operation with every optional parameter left out.
   public func pingHealthWithHTTPInfo() async throws -> ApiResult<String> {
-    try await pingHealthWithHTTPInfo(options: nil)
+    try await self.pingHealthWithHTTPInfo(options: nil)
   }
 
   /// The `probeHealth` operation with every optional parameter left out.
   public func probeHealth(probe: ProbeHealthProbeParameter) async throws -> String {
-    try await probeHealth(probe: probe, options: nil)
+    try await self.probeHealth(probe: probe, options: nil)
   }
 
   /// The `probeHealthWithHTTPInfo` operation with every optional parameter left out.
   public func probeHealthWithHTTPInfo(probe: ProbeHealthProbeParameter) async throws -> ApiResult<
     String
   > {
-    try await probeHealthWithHTTPInfo(probe: probe, options: nil)
+    try await self.probeHealthWithHTTPInfo(probe: probe, options: nil)
   }
 }

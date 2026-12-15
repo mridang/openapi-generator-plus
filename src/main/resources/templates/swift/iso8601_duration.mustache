@@ -10,11 +10,11 @@ import Foundation
 /// `-1.500s`. The fractional part is right-padded to nine digits to
 /// recover nanoseconds; digits finer than a nanosecond are cut off toward zero, never rounded or refused, and the sign is applied to the whole value.
 ///
-/// Throws ``SerializationError`` for malformed input.
+/// Throws ``SerializationException`` for malformed input.
 public func parseProtobufDuration(_ input: String) throws -> Duration {
     let pattern = "^-?[0-9]+(\\.[0-9]+)?s$"
     guard input.range(of: pattern, options: .regularExpression) != nil else {
-        throw SerializationError(message: "invalid protobuf duration: \(input)")
+        throw SerializationException(message: "invalid protobuf duration: \(input)")
     }
     var body = Substring(input.dropLast())
     let negative = body.first == "-"
@@ -35,7 +35,7 @@ public func parseProtobufDuration(_ input: String) throws -> Duration {
 
     /* The protobuf-JSON range is +-315 576 000 000 seconds, bound included. */
     guard let secs = Int64(secsStr), secs < 315_576_000_000 || (secs == 315_576_000_000 && nanos == 0) else {
-        throw SerializationError(message: "protobuf duration out of range: \(input)")
+        throw SerializationException(message: "protobuf duration out of range: \(input)")
     }
     let total = Duration.seconds(secs) + Duration.nanoseconds(nanos)
     return negative ? .zero - total : total
@@ -52,14 +52,14 @@ public func parseProtobufDuration(_ input: String) throws -> Duration {
 /// decomposed into whole seconds and an absolute nanosecond remainder so
 /// the sign stays coherent.
 ///
-/// Throws ``SerializationError`` when the duration is outside the
+/// Throws ``SerializationException`` when the duration is outside the
 /// protobuf-JSON range of plus or minus 315 576 000 000 seconds.
 public func formatProtobufDuration(_ duration: Duration) throws -> String {
     /* Checked before taking the components: the whole seconds of a larger
        magnitude may not fit in an Int64. */
     let bound = Duration.seconds(315_576_000_000)
     guard duration <= bound && duration >= .zero - bound else {
-        throw SerializationError(message: "cannot encode \(duration) as a protobuf duration: out of range")
+        throw SerializationException(message: "cannot encode \(duration) as a protobuf duration: out of range")
     }
     let negative = duration < .zero
     let sign = negative ? "-" : ""
