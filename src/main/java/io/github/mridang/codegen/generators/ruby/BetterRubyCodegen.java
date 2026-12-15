@@ -1103,16 +1103,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return toRbsType(dataType);
     }
 
-    /**
-     * Overrides the base class to use Zeitwerk autoloading
-     * conventions for API filenames. Cannot be standardized
-     * because Zeitwerk's inflection rules are Ruby-specific.
-     */
-    @Override
-    public String toApiFilename(String name) {
-        return toZeitwerkFilename(toApiName(name));
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getOperationIdReservedPrefix() {
@@ -1739,18 +1729,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Pattern.compile("\\b" + Pattern.quote(word) + "\\b")
                 .matcher(text)
                 .replaceAll(Matcher.quoteReplacement(replacement));
-    }
-
-    /**
-     * Converts a PascalCase class name to a Zeitwerk-compatible
-     * filename by inserting underscores before each uppercase
-     * letter boundary and lowering the result.
-     */
-    private String toZeitwerkFilename(String name) {
-        if (isBlank(name)) {
-            return name;
-        }
-        return NamingConvention.SNAKE_CASE.apply(name);
     }
 
     /**
