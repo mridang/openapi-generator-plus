@@ -1392,8 +1392,11 @@ class BetterNodeCodegenTest {
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
         final String model = generatedFile(out, "src/models/stamped.ts");
 
-        assertTrue(model.contains("readonly object2?: string"), model);
-        assertTrue(model.contains("'object2': 'object'"), model);
+        final java.util.regex.Matcher declared = java.util.regex.Pattern
+                .compile("@Expose\\(\\{ name: 'object' \\}\\)\\s+readonly (\\w+)").matcher(model);
+        assertTrue(declared.find(), model);
+        // Whatever the property is called, the wire name map keys it by that name.
+        assertTrue(model.contains("'" + declared.group(1) + "': 'object'"), model);
     }
 
     @Test

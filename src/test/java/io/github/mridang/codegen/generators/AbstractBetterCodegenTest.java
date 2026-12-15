@@ -790,14 +790,19 @@ class AbstractBetterCodegenTest {
 
   @Test
   @DisplayName("a language that allows a property named like its model keeps the name")
-  void propertyNamedLikeItsModelIsKeptWhereAllowed() {
-    final Schema<?> token = new Schema<>().type("object");
-    token.addProperty("access_token", new StringSchema());
-    final AbstractBetterCodegen go = codegen("go");
-    final CodegenProperty property = go.fromModel("AccessToken", token).vars.get(0);
+  void propertyNamedLikeItsModelIsKeptWhereAllowed(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
+        + "components:\n  schemas:\n    AccessToken:\n      type: object\n      properties:\n"
+        + "        access_token:\n          type: string\n", StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
-    assertEquals("AccessToken", property.name);
-    assertEquals("access_token", property.baseName);
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      final String model = Files.readString(files
+          .filter(f -> f.getFileName().toString().equals("access_token.go")).findFirst().orElseThrow());
+      assertTrue(model.matches("(?s).*\\sAccessToken\\s+\\*?string\\s+`json:\"access_token.*"), model);
+    }
   }
 
   @Test
