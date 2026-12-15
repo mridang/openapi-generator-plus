@@ -63,66 +63,94 @@ fixture shape), `partial`, or `open`.
 - The Elixir crash in the logs (`OpenApi32ParserExtension` not found) came from the benchmark
   classpath, not from the generator.
 
-## Compile run of all languages (first pass, 8c307c651e)
+## Compile run of all languages (8c307c651e)
 
-First grouping of the existing compile logs. Nothing has been patched yet, so a compiler that
-stops at its first phase or at an error limit may hide further causes. These runs skipped the
-formatter.
+Each SDK was generated with the formatter on and patched in a throwaway copy, never in the
+generator, until the build command of `run.sh` passed. Counts are full counts, with compiler
+error limits lifted. The SDKs were not run against a server.
 
-| Language | State | Errors seen |
-|---|---|---|
-| java | does not compile | 100 (javac limit) |
-| node | does not compile | 10 |
-| python | does not compile | 3 |
-| ruby | does not type-check | 3 |
-| php | phpstan fails | 5 |
-| go | unknown: the only errors were missing go.sum entries (formatter skipped) | |
-| dart | unknown: only unused imports and infos (formatter skipped) | |
-| kotlin | unknown: `compileKotlinJvm` did not finish within 15 minutes | |
-| csharp | unknown: generation itself did not finish within 15 minutes | |
-| rust | unknown: the run was cut off during `cargo build` | |
-| swift, elixir | not run yet | |
+An earlier pass with the formatter skipped also showed 5 phpstan errors in PHP, missing
+`go.sum` entries in Go and unused imports in Dart. None of those occur with the formatter on,
+so they are not findings.
 
-### Java
+### Shared cause A: inline enum default uses the raw property name
 
-- A model that extends a schema generated as a union wrapper calls a no-argument constructor
-  that the wrapper does not have. 92 of the 100 errors.
-  `OutputMessage.java: no suitable constructor found for ConversationInputItem(no arguments)`.
-  The missing parents include `ConversationInputItem`, `BetaResponsesServerEvent`,
-  `RealtimeClientEvent` and `ResponseStreamEvent`.
-- A property named `object` with a single `const` value is declared as `object2` in the field
-  and the builder, but the required-arguments constructor, `equals` and `hashCode` still use
-  `object`. 8 errors, in `Response.java` and `BetaResponse.java`:
-  `cannot find symbol: method object(ObjectEnum), location: class Builder`.
+The default value of an inline enum property names the enum type as
+`...Output_modalitiesEnum`, while the enum is declared as `...OutputModalitiesEnum`. Three
+properties (`timestamp_granularities`, and `output_modalities` twice). Seen in node, python,
+ruby and rust.
+`create_transcription_request.py:84: Name "CreateTranscriptionRequestTimestamp_granularitiesEnum" is not defined`.
 
-### Node, Python, Ruby
+### Shared cause B: typed error class collides with a model
 
-- The default value of an inline enum property names the enum type by the raw property name
-  (`Output_modalitiesEnum`), while the enum is declared as `OutputModalitiesEnum`. 3 sites per
-  language (`timestamp_granularities`, `output_modalities` twice). Node counts 6 errors.
-  `create_transcription_request.py:48: Name "CreateTranscriptionRequestTimestamp_granularitiesEnum" is not defined`.
+A response schema `X` gets a typed error class `XError`. When `X` also has an inline object
+property `error`, its model is also called `XError`. Here `X` is `PermissionErrorResponse` and
+`DecisionsUsagePermissionErrorResponse`. Seen in node, go and swift.
+`errors.go:89:2: PermissionErrorResponseError already declared through dot-import of package models`.
+Swift reports it as two files with one name: `couldn't build ...PermissionErrorResponseError.swift.o because of multiple producers`.
 
-### Node
+### Java: compiles after three patches
 
-- Two different declarations get the same exported name, so `export *` is ambiguous. 4 errors.
-  An inline enum of a `type` property (`ModerationInput` + `Type`) collides with the schema
-  `ModerationInputType`, and the same for `BetaModerationInputType`.
-  `PermissionErrorResponseError` and `DecisionsUsagePermissionErrorResponseError` are exported
-  twice by `src/index.ts`.
-  `index.ts(2019,1): TS2308: Module './moderation-input.js' has already exported a member named 'ModerationInputType'`.
+1. Union variants extend the union wrapper class, which has only value constructors. 384 of 392
+   `javac` errors, in 19 wrapper parents (`ConversationInputItem`, `ResponsesServerEvent` and
+   others), all `discriminator` unions.
+   Patched: added `protected X() {}` to each parent.
+2. Const property `object` is declared `object2` in the field and builder of `Response` and
+   `BetaResponse`, while the required-arguments constructor, `equals` and `hashCode` use
+   `object`. 8 errors. Patched: renamed `object2` to `object` in those two files.
+3. Shown only after javac passed: Error Prone `ClassInitializationDeadlock`, fatal under
+   `-Werror`, because a wrapper's static variant list names its own subclasses.
+   `ConversationInputItem.java:[241,64] EasyInputMessage is a subclass of the containing class`.
+   18 wrapper classes. Patched: `@SuppressWarnings` on each.
 
-### PHP
+With these, `mvn compile` passes.
 
-- A constraint check compares a `Ds\Vector` that cannot be null with `!== null`. 5 errors, all
-  in `ConstraintValidator.php`.
-  `Strict comparison using !== between Ds\Vector<string> and null will always evaluate to true`.
+### Python: compiles after one patch
 
-### Causes by language
+Cause A, 3 `mypy` errors. Patched: PascalCased the enum name. `mypy` then reports no issues.
 
-| Cause | java | node | python | ruby | php |
-|---|---|---|---|---|---|
-| inline enum default uses the raw property name | | 6 | 3 | 3 | |
-| duplicate type names | | 4 | | | |
-| model extends a union wrapper | 92 | | | | |
-| `object` renamed to `object2` in part of the class | 8 | | | | |
-| null check on a non-nullable collection | | | | | 5 |
+### Ruby: compiles after one patch
+
+Cause A, 3 `steep` problems. Patched as for Python. `steep check` then passes.
+
+### Rust: compiles after one patch
+
+Cause A, 8 errors (`error[E0433]: cannot find type`). Patched as for Python. `cargo build` then
+passes, with 256 warnings (240 unused imports) that do not fail the build.
+
+### Node: compiles after three patches
+
+1. Cause A, 6 errors (`TS2552`). Patched as for Python.
+2. Cause B, 2 errors (`TS2308`). Patched: renamed the two error classes.
+3. A union's type alias is named `<Union>Type`, which collides with a schema called
+   `<Union>Type`: `ModerationInput` and `BetaModerationInput`, 2 errors.
+   `TS2308: Module "./moderation-input.js" has already exported a member named 'ModerationInputType'`.
+   Patched: renamed the alias.
+
+With these, `tsc --noEmit` passes for both tsconfig files.
+
+### Go: compiles after one patch
+
+Cause B, 2 errors. Patched: renamed the two aliases in `pkg/errors.go`. `go build` and `go vet`
+then pass.
+
+### Dart and PHP: compile unpatched
+
+`dart analyze --fatal-warnings --fatal-infos` finds no issues, and `phpstan` passes.
+
+### Swift: compiles after two patches
+
+1. Cause B. SwiftPM refuses two source files with one name:
+   `couldn't build ...PermissionErrorResponseError.swift.o because of multiple producers`.
+   Patched: renamed the two error files and classes.
+2. Shown only after patch 1: an operation whose body parameter has the same name as the method
+   (`betaCreateResponse(betaCreateResponse:)`). In the protocol extension overload that omits the
+   options, the parameter shadows the method.
+   `ResponsesApiProtocol.swift:118:15: cannot call value of non-function type 'BetaCreateResponse'`.
+   2 errors. Patched: called the method through `self.`.
+
+With these, `swift build` with strict warnings passes. Swift did not show cause A.
+
+### Elixir: compiles unpatched
+
+`mix compile --warnings-as-errors` passes.
