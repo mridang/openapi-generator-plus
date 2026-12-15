@@ -1,0 +1,336 @@
+package io.github.mridang.codegen.generators.model;
+
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.NamingConvention;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+
+/**
+ * The names of what a generator run declares outside the models: operations, their parameters and
+ * types, and API classes. {@link NamePipeline} names what the models declare; both read their rules
+ * from the {@link ModelDescriptor}.
+ */
+public final class CodeNames {
+
+    private final ModelDescriptor descriptor;
+    private final UnaryOperator<String> sanitizer;
+    private final Supplier<PipelineInput> input;
+
+    /**
+     * @param descriptor the language's name rules
+     * @param sanitizer how this run sanitises a raw word
+     * @param input what the run knows about the document, asked for only by a name that depends on
+     *     it: a file name is asked for before the document is read
+     */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "ModelDescriptor is immutable data, so sharing the reference is safe")
+    public CodeNames(ModelDescriptor descriptor, UnaryOperator<String> sanitizer, Supplier<PipelineInput> input) {
+        this.descriptor = descriptor;
+        this.sanitizer = sanitizer;
+        this.input = input;
+    }
+
+    /**
+     * Prefixes a digit-leading sanitised identifier with the letter {@code n}, so it is a legal
+     * public identifier in every language once cased ({@code 2fa} becomes {@code n2fa}).
+     */
+    public static String digitLeadingFallback(String sanitized) {
+        return !sanitized.isEmpty() && Character.isDigit(sanitized.charAt(0)) ? "n" + sanitized : sanitized;
+    }
+
+    /** Whether a name is a reserved word of the language, compared as its lower-case spelling. */
+    public boolean reserved(@Nullable String name) {
+        return name != null && descriptor.reserved().contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** A constructor parameter named after its property, escaped when that is a reserved word. */
+    public String constructorParameterName(String name) {
+        return reserved(name) ? NamePipeline.escapeReserved(name, descriptor) : name;
+    }
+
+    /** The API class of a tag: the tag in Pascal case and {@code Api}, or {@code DefaultApi}. */
+    public static String apiName(String tag) {
+        return tag.isEmpty() ? "DefaultApi" : NamingConvention.PASCAL_CASE.apply(tag) + "Api";
+    }
+
+    /**
+     * The variable name of a wire name, before any clash within its model is settled. A name made only
+     * of symbols that sanitise to nothing is escaped as the raw word, so it is never empty.
+     */
+    public String variableName(String name) {
+        String result = NamePipeline.caseField(digitLeadingFallback(sanitizer.apply(name)), descriptor);
+        if (result.isEmpty() && reserved(name)) {
+            return NamePipeline.escapeReserved(name, descriptor);
+        }
+        return escapesVariable(result) ? NamePipeline.escapeReserved(result, descriptor) : result;
+    }
+
+    /**
+     * Whether a cased variable name takes the reserved-word escape: a reserved word, or a member the
+     * language's base type already has.
+     */
+    public boolean escapesVariable(String name) {
+        if (descriptor.keepsVariableNames() || !descriptor.escapes(ModelDescriptor.CasingKind.FIELD)
+                || descriptor.unreservedFields().contains(name)) {
+            return false;
+        }
+        if (descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)) {
+            return descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(name);
+        }
+        return reserved(name) || descriptor.inheritedMembers().contains(name);
+    }
+
+    /**
+     * The name of an operation parameter. A name equal to an argument the generated operation adds
+     * itself takes the descriptor's suffix, so a signature never declares one name twice.
+     *
+     * @param variableName how the run names a variable, for a language whose parameters are named so
+     */
+    public String parameterName(String name, UnaryOperator<String> variableName) {
+        NamingConvention casing = descriptor.parameterCasing();
+        String result;
+        if (casing != null) {
+            String cased = casing.apply(digitLeadingFallback(sanitizer.apply(name)));
+            result = reserved(cased) ? NamePipeline.escapeReserved(cased, descriptor) : cased;
+        } else {
+            result = variableName.apply(name);
+        }
+        if (descriptor.injectedArguments().contains(result)) {
+            result = result + descriptor.injectedArgumentSuffix();
+        }
+        return descriptor.escapesReservedParameters() && reserved(result)
+                ? NamePipeline.escapeReserved(result, descriptor) : result;
+    }
+
+    /**
+     * The method name of a sanitised operation id. A reserved or digit-leading id takes the
+     * descriptor's prefix when it has one; otherwise a leading digit takes {@code n} and a reserved
+     * word is escaped once cased.
+     */
+    public String methodName(String sanitizedId) {
+        NamingConvention casing = descriptor.operationCasing();
+        String prefix = descriptor.operationPrefix();
+        if (prefix != null && (reserved(sanitizedId) || sanitizedId.matches("^\\d.*"))) {
+            return casing.apply(prefix + sanitizedId);
+        }
+        String cased = casing.apply(digitLeadingFallback(sanitizedId));
+        if (!reserved(cased) && !descriptor.reservedOperationNames().contains(cased)) {
+            return cased;
+        }
+        String suffix = descriptor.operationEscapeSuffix();
+        return suffix != null ? cased + suffix : NamePipeline.escapeReserved(cased, descriptor);
+    }
+
+    /** A method name with a raw-identifier marker taken off, for the type names built from it. */
+    public static String operationTypeStem(String methodName) {
+        return methodName.startsWith("r#") ? methodName.substring(2) : methodName;
+    }
+
+    /**
+     * The stem of an operation's type names (its Options and Server classes), the same in every SDK:
+     * the operation id in Pascal case. A keyword is never escaped here, because only the method name
+     * collides with it.
+     *
+     * @param methodName the operation's method name, with any numeric suffix of a duplicate id
+     * @param original the operation id as the document writes it, or null
+     */
+    public String operationTypeName(String methodName, @Nullable String original) {
+        boolean unchanged = original != null && !original.isEmpty()
+                && methodName(sanitizer.apply(original)).equals(methodName);
+        return NamingConvention.PASCAL_CASE.apply(
+                unchanged ? digitLeadingFallback(sanitizer.apply(original)) : operationTypeStem(methodName));
+    }
+
+    /**
+     * The member name of one enum value outside the models: {@link NamePipeline#enumMember}, with the
+     * descriptor's suffix for a name the enum type inherits.
+     */
+    public String enumMemberName(String value, boolean numeric) {
+        PipelineInput run = input.get();
+        String name = NamePipeline.enumMember(value, numeric, descriptor, run);
+        // Outside the models a language without member-specific reserved words escapes a member
+        // that is a reserved word in any letter case (Go's Max, C#'s Abstract).
+        ModelDescriptor.CasingKind kind = ModelDescriptor.CasingKind.ENUM_MEMBER;
+        if (!numeric && !value.isEmpty() && run.symbolName(value) == null && !descriptor.declaresReserved(kind)
+                && descriptor.escapes(kind) && reserved(name)) {
+            name = NamePipeline.escapeReserved(name, descriptor);
+        }
+        return descriptor.enumMemberClashes().contains(name) ? name + descriptor.enumMemberClashSuffix() : name;
+    }
+
+    /**
+     * The SDK's own authenticator types, lower-cased with separators dropped. A security scheme
+     * whose authenticator would take one of these names (a scheme called {@code api_key},
+     * {@code basic} or {@code oauth2}) would redefine the SDK's own type or overwrite its file.
+     */
+    private static final Set<String> BUILT_IN_AUTHENTICATORS = Set.of(
+            "authenticator", "baseauthenticator", "basicauthenticator", "bearerauthenticator",
+            "digestauthenticator", "apikeyauthenticator", "challengeauthenticator",
+            "httpawareauthenticator", "allofauthenticator", "allofhttpawareauthenticator",
+            "alloftokenauthenticator", "compositeauthenticator", "noauthauthenticator",
+            "oauth2authcodeauthenticator", "oauth2authorizationcodeauthenticator",
+            "oauth2clientcredentialsauthenticator", "oauth2passwordauthenticator",
+            "oauth2implicitauthenticator", "oauth2deviceauthorizationauthenticator",
+            "openidconnectauthenticator");
+
+    /**
+     * The class stem of a security scheme's authenticator: the scheme name in Pascal case, followed
+     * by {@code Scheme} when the authenticator would otherwise take the name of one of the SDK's own,
+     * compared without case or separators so the file names cannot collide either.
+     *
+     * @param schemeName the name of the scheme under {@code components.securitySchemes}
+     * @param flowSuffix the OAuth2 flow suffix ({@code ClientCredentials}), or empty
+     */
+    public static String schemeClassName(String schemeName, String flowSuffix) {
+        String base = NamingConvention.PASCAL_CASE.apply(schemeName);
+        String full = (base + flowSuffix + "Authenticator").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return BUILT_IN_AUTHENTICATORS.contains(full) ? base + "Scheme" : base;
+    }
+
+    /** The authenticator class of a security scheme and flow: {@code <stem><flow>Authenticator}. */
+    public static String authenticatorClassName(String schemeName, String flowSuffix) {
+        return schemeClassName(schemeName, flowSuffix) + flowSuffix + "Authenticator";
+    }
+
+    /** The SDK's root error type: the configured prefix and the language's error suffix. */
+    public static String rootErrorName(String prefix, String suffix) {
+        return prefix + suffix;
+    }
+
+    /**
+     * The class of a status error: the stem and the error suffix, or {@code InternalServerError}
+     * alone when the suffix is {@code Error}.
+     */
+    public static String defaultStatusClassName(String stem, String suffix) {
+        if ("InternalServerError".equals(stem) && "Error".equals(suffix)) {
+            return stem;
+        }
+        return stem + suffix;
+    }
+
+    /** {@link #defaultStatusClassName}, unless the language spells this status differently. */
+    public String statusClassName(String stem, String suffix) {
+        String renamed = descriptor.statusClassNames().get(stem);
+        return renamed != null ? renamed : defaultStatusClassName(stem, suffix);
+    }
+
+    /** The error class that carries a schema: the model name and the language's error suffix. */
+    public static String schemaErrorClassName(String modelName, String suffix) {
+        return modelName + suffix;
+    }
+
+    /** The file of a model or API class, without its extension: the class name in the file casing. */
+    public String fileName(String className) {
+        NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.FILE);
+        // A file named like its class keeps the class name as it is, suffixes and underscores included.
+        return casing == NamingConvention.PASCAL_CASE ? className : casing.apply(className);
+    }
+
+    /**
+     * The folder of the models: the descriptor's layout when every placeholder of it is filled, else
+     * the source folder and the model package. A layout that keeps a placeholder ({@code {package}})
+     * describes the shared renderer's path only.
+     *
+     * @param expandedLayout the descriptor's layout with the run's placeholders filled
+     */
+    public static String modelFolder(String expandedLayout, String sourceFolder, String modelPackage) {
+        if (!expandedLayout.isEmpty() && !expandedLayout.contains("{")) {
+            return expandedLayout;
+        }
+        return sourceFolder + "/" + modelPackage.replace('.', '/');
+    }
+
+    /** A package below the SDK's root package as a path: {@code Acme\\Client\\Models} under its root is {@code Models}. */
+    public static String subPath(String packageName, String rootPackage) {
+        String path = packageName.replace(rootPackage, "").replaceAll("[\\\\/.]", "/");
+        return path.startsWith("/") ? path.substring(1) : path;
+    }
+
+    /**
+     * The name of an inline enum, after its property and without the reserved-word escape of the
+     * field: the {@code object} property's enum is {@code ObjectEnum}, not {@code _objectEnum}. The
+     * wire name decides whether the property is reserved, so a property named {@code defaultValue}
+     * on the wire keeps {@code DefaultValueEnum} under an escape that writes {@code default} as
+     * {@code defaultValue}.
+     *
+     * @param wire the property's wire name
+     * @param name the property's own name
+     * @param pascalName the property's name in Pascal case
+     */
+    public String enumTypeName(String wire, String name, String pascalName) {
+        String cased = NamePipeline.caseField(sanitizer.apply(wire), descriptor);
+        boolean escaped = descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)
+                ? descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(cased) : reserved(cased);
+        String stem = escaped ? cased : name;
+        String start = descriptor.invalidTypeStart();
+        if (!start.isEmpty() && stem.startsWith(start)) {
+            // A type name cannot start as this field does (a Ruby constant cannot start with an
+            // underscore), so the enum class is the field name in the type casing.
+            return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
+        }
+        if (stem.startsWith("_") && descriptor.letterTypeNames()) {
+            // A property with a leading underscore (__refvalue) would name the type __refvalueEnum;
+            // a type name starts with a letter, so the property's Pascal-case form is used.
+            return pascalName + "Enum";
+        }
+        if (escaped) {
+            return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
+        }
+        return Character.toUpperCase(stem.charAt(0)) + stem.substring(1) + "Enum";
+    }
+
+    /**
+     * The type of an inline enum declared by a property of a model: nested in its owner, named after
+     * it, or its own name, as the language declares inline enums.
+     *
+     * @param owner the owning model's class name
+     * @param enumName the enum's own name
+     */
+    public String inlineEnumType(String owner, String enumName) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()) {
+            return owner + descriptor.nestingSeparator() + enumName;
+        }
+        if (descriptor.inlineEnumsInModel() || descriptor.typesInlineEnumArrays() || descriptor.inlineEnumsNamedByOwner()) {
+            return owner + enumName;
+        }
+        return enumName;
+    }
+
+    /**
+     * The inline enum type a default names, from the type the model declares for the field. An enum
+     * nested in its owner is named through the owner outside the model's own body, unless the
+     * declared type already carries the owner ({@code qualifiesOwnNestedTypes}) or the language
+     * names it bare in its owner.
+     *
+     * @param owner the owning model's class name
+     * @param declared the enum type as the model's field prints it
+     */
+    public String declaredInlineEnumType(String owner, String declared) {
+        if (descriptor.nestsInlineEnums() && !descriptor.nestedEnumsBareInOwner()
+                && !descriptor.qualifiesOwnNestedTypes()) {
+            return owner + descriptor.nestingSeparator() + declared;
+        }
+        return declared;
+    }
+
+    /**
+     * The import of a model class by the descriptor's import pattern. A name with a space is not a
+     * class and is returned as it is.
+     *
+     * @param name the class name
+     * @param modelPackage the model package
+     * @param file the file the class is written to, asked for only when the pattern names it
+     */
+    public String modelImport(String name, String modelPackage, Supplier<String> file) {
+        if (name.indexOf(' ') >= 0) {
+            return name;
+        }
+        return descriptor.modelImport()
+                .replace("{package}", modelPackage)
+                .replace("{file}", file.get())
+                .replace("{Name}", name);
+    }
+}

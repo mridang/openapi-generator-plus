@@ -35,6 +35,10 @@ public final class ElixirModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("elixir")
+                .operationCasing(NamingConvention.SNAKE_CASE)
+                .injectedArguments("_param", "api", "opts", "options", "auth", "path", "query_params",
+                        "header_params", "request_body", "cookie_parts", "declared_content_types", "server",
+                        "server_module", "server_url", "call", "timeout", "headers", "max_retries")
                 // A module is PascalCase, and a struct field, an enum atom and a file are snake_case.
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
@@ -165,6 +169,7 @@ public final class ElixirModelDescriptor {
                 .discriminatorOnVariant(true)
                 .builtinTypes(java.util.List.of("String", "Decimal", "Date", "DateTime", "Time", "Duration", "MapSet", "integer", "float", "boolean", "binary", "any", "map", "nil"))
                 .layout("lib/{packageName}/models", "{Name}.ex")
+                .apiLayout("lib/{packageName}/api")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
                 .build();

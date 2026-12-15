@@ -46,6 +46,10 @@ public final class PythonModelDescriptor {
      * the {@code <pkg>._types} aliases over {@code ipaddress}.
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("python")
+            .operationCasing(NamingConvention.SNAKE_CASE)
+            .reservedOperationNames(Set.of("object", "str", "int", "float", "bool", "bytes"))
+            .injectedArguments("_param", "self", "options", "server", "request_content_type", "timeout",
+                    "headers", "max_retries", "raw_query")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
@@ -248,6 +252,7 @@ public final class PythonModelDescriptor {
             .importFor("Annotated", "from typing import Annotated")
 
             .layout("{packageName}/models", "{Name}.py")
+            .apiLayout("{apiPackagePath}")
             .modelImport("from {package}.{file} import {Name}")
             // A date or date-time default is parsed through the datetime module.
             .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))

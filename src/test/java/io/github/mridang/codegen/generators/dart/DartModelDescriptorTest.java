@@ -201,4 +201,25 @@ class DartModelDescriptorTest {
         assertEquals("const Measure.int(7)",
                 fields.get(1).withSpelledDefault("Measure.int(7)", false, DART).constantDefault());
     }
+
+    private static List<String> usesOf(Map<String, Schema<?>> components, String name) {
+        Map<ModelId, DecidedModel> all = generate(components);
+        return DartModelDescriptor.fixedUses(all.get(ModelId.of(name)), all);
+    }
+
+    @Test
+    void everyModelFileImportsTheSupportLibrary() {
+        assertEquals(List.of("ObjectSerializer"), usesOf(Map.of("Pet", object(props("name", string(null)))), "Pet"));
+    }
+
+    @Test
+    void anObjectWithABytesFieldEncodesItAsBase64() {
+        assertTrue(usesOf(Map.of("Pet", object(props("photo", string("byte")))), "Pet").contains("base64Encode"));
+    }
+
+    @Test
+    void anObjectOfPlainFieldsNeedsNoCollectionEquality() {
+        assertFalse(usesOf(Map.of("Pet", object(props("name", string(null)))), "Pet").contains("DeepCollectionEquality"));
+    }
+
 }

@@ -5,12 +5,10 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -20,9 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +25,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
-import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -707,141 +701,6 @@ class BetterPHPCodegenTest {
     assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
   }
 
-
-    /* Import derivation (issue #297): the model and enum source files of the SDK. */
-    private static final String MODEL_PATH = "lib/Models/Pet.php";
-
-    private static final String SERIALIZED_NAME =
-            "Symfony\\Component\\Serializer\\Attribute\\SerializedName";
-
-    /* A model as the templates render it: a use line for the attribute it uses. */
-    private static final String PET_MODEL =
-            String.join(
-                    "\n",
-                    "<?php",
-                    "",
-                    "declare(strict_types=1);",
-                    "",
-                    "namespace Acme\\Models;",
-                    "",
-                    "use Symfony\\Component\\Serializer\\Attribute\\SerializedName;",
-                    "",
-                    "/**",
-                    " * Pet.",
-                    " */",
-                    "class Pet",
-                    "{",
-                    "    #[SerializedName('tier')]",
-                    "    public readonly ?\\Acme\\Models\\Tier $tier;",
-                    "}",
-                    "");
-
-    private static BetterPHPCodegen phpModels() {
-        BetterPHPCodegen codegen = new BetterPHPCodegen();
-        codegen.invokerPackage = "Acme";
-        codegen.setModelPackage("Acme\\Models");
-        return codegen;
-    }
-
-    /* Only a .php file directly in the model folder is claimed. */
-    @Test
-    void importDelimitersClaimOnlyTheModelAndEnumFiles() {
-        BetterPHPCodegen codegen = phpModels();
-        assertNotNull(codegen.importDelimiters(MODEL_PATH));
-        assertNull(codegen.importDelimiters("lib/Api/PetApi.php"));
-        assertNull(codegen.importDelimiters("lib/Models/Nested/Pet.php"));
-        assertNull(codegen.importDelimiters("tests/Models/PetTest.php"));
-        assertNull(codegen.importDelimiters("composer.json"));
-    }
-
-    /* PHP line comments start with two slashes, block comments with a slash and a star. */
-    @Test
-    void importDelimitersArePhpCommentAndQuoteTokens() {
-        assertEquals(
-                new ImportDeriver.Delimiters("//", "/*", "*/", "'\""),
-                phpModels().importDelimiters(MODEL_PATH));
-    }
-
-    @Test
-    void formatImportLineWritesOneUseStatement() {
-        assertEquals("use " + SERIALIZED_NAME + ";", phpModels().formatImportLine(SERIALIZED_NAME));
-    }
-
-    /* The deriver names a model by its package and a dot; the use statement writes a backslash. */
-    @Test
-    void formatImportLineWritesAModelPathWithBackslashes() {
-        assertEquals(
-                "use Acme\\Models\\Tier;", phpModels().formatImportLine("Acme\\Models.Tier"));
-    }
-
-    @Test
-    void presentImportsReadsTheUseStatementsOfTheFile() {
-        assertEquals(Set.of(SERIALIZED_NAME), phpModels().presentImports(MODEL_PATH, PET_MODEL));
-    }
-
-    @Test
-    void presentImportsNamesAModelOfThePackageAsTheDeriverDoes() {
-        final String text = PET_MODEL.replace(SERIALIZED_NAME + ";", "Acme\\Models\\Tier;");
-        assertEquals(Set.of("Acme\\Models.Tier"), phpModels().presentImports(MODEL_PATH, text));
-    }
-
-    @Test
-    void rewriteImportBlockAddsAnImportTheCodeNeeds() {
-        final String text = PET_MODEL.replace("use " + SERIALIZED_NAME + ";\n\n", "");
-        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
-        assertEquals(
-                PET_MODEL,
-                phpModels().rewriteImportBlock(MODEL_PATH, text, imports));
-    }
-
-    @Test
-    void rewriteImportBlockDropsAnImportTheCodeDoesNotUse() {
-        final String text = PET_MODEL.replace("    #[SerializedName('tier')]\n", "");
-        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
-        final String rewritten = phpModels().rewriteImportBlock(MODEL_PATH, text, imports);
-        assertFalse(rewritten.contains("use "), rewritten);
-    }
-
-    @Test
-    void rewriteImportBlockLeavesAFileWhoseImportsMatchUnchanged() {
-        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
-        assertEquals(PET_MODEL, phpModels().rewriteImportBlock(MODEL_PATH, PET_MODEL, imports));
-    }
-
-    @Test
-    void rewriteImportBlockNeverImportsAClassOfTheFilesOwnNamespace() {
-        final SortedSet<String> imports = new TreeSet<>(Set.of("Acme\\Models.Tier"));
-        final String rewritten = phpModels().rewriteImportBlock(MODEL_PATH, PET_MODEL, imports);
-        assertFalse(rewritten.contains("use Acme"), rewritten);
-    }
-
-    @Test
-    void rewriteImportBlockLeavesAnEnumWithoutImportsAlone() {
-        final String text =
-                String.join(
-                        "\n",
-                        "<?php",
-                        "",
-                        "namespace Acme\\Models;",
-                        "",
-                        "/** Status. */",
-                        "enum Status: string",
-                        "{",
-                        "    case Open = 'open';",
-                        "}",
-                        "");
-        assertEquals(
-                text,
-                phpModels().rewriteImportBlock(MODEL_PATH, text, new TreeSet<>()));
-    }
-
-    @Test
-    void rewriteImportBlockLeavesATextWithoutANamespaceLineAlone() {
-        assertEquals(
-                "<?php\nclass Pet {}\n",
-                phpModels()
-                        .rewriteImportBlock(MODEL_PATH, "<?php\nclass Pet {}\n", new TreeSet<>()));
-    }
 
   @Test
   @DisplayName("a boolean or null member name is escaped, because PHP reserves those words")

@@ -1,10 +1,11 @@
 package io.github.mridang.codegen.generators.node;
 
 import com.google.common.base.Splitter;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
@@ -20,6 +21,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -152,12 +155,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         return "node:24-slim@sha256:242549cd46785b480c832479a730f4f2a20865d61ea2e404fdb2a5c3d3b73ecf";
     }
@@ -175,12 +172,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             "npx prettier --write .",
             "rm -rf node_modules"
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getParamCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /**
@@ -366,7 +357,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final String clientClassName =
                 Objects.requireNonNull(
                         (String) additionalProperties.get("clientClassName"));
-        final String clientClassFile = Objects.requireNonNull(getFilenameCasing()).apply(clientClassName);
+        final String clientClassFile = codeNames().fileName(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
         supportingFiles.add(
                 new SupportingFile("client.mustache", "src", clientClassFile + ".ts"));
@@ -536,15 +527,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for API source files by
-     * combining the output folder with the src/api path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "src", "api").toString();
-    }
-
-    /**
      * Renders {@code value} as a single-quoted TypeScript string literal
      * that evaluates to exactly that text: backslash, quote and line
      * terminators are escaped, everything else is kept verbatim.
@@ -696,22 +678,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /**
-     * Names of the arguments the SDK itself adds to every operation. A parameter
-     * named like one would produce two parameters of the same name (TS2300), so
-     * the shared {@code toParamName} suffixes it with {@code Param} (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of("options", "requestOptions", "server");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getModelImportContextKey() {
-        return "tsImports";
-    }
-
     /** {@inheritDoc} */
     @Override
     protected boolean filtersOptionsOnlyModelImports() {
@@ -734,7 +700,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                operations.put("classFilename", Objects.requireNonNull(getFilenameCasing()).apply(classname));
+                operations.put("classFilename", codeNames().fileName(classname));
             }
             @SuppressWarnings("unchecked")
             final List<CodegenOperation> decimalOps =
@@ -2305,215 +2271,70 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
-    // =========================================================================
-    // Import derivation (issue #297, theme 1). Only model and enum source files are claimed.
-    // A generated model or enum is named by its bare class name, which is the path the shared
-    // table holds; a library symbol is "module#name". formatImportLine turns either into a line.
-    // =========================================================================
+    /** The imports of every model file come from the shared generator's plan. */
+    @Override
+    protected boolean plansModelImports() {
+        return true;
+    }
 
-    /** Separates a library module from the name it exports, in an import path. */
-    private static final String IMPORT_PATH_SEPARATOR = "#";
-
-    /** The import extension the model templates write on every relative import. */
-    private static final String IMPORT_EXTENSION = ".js";
-
-    /** The comment and string delimiters of a TypeScript file; a template literal is a string too. */
-    private static final ImportDeriver.Delimiters TS_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`", List.of(), true);
-
-    /** A model or enum source file: directly in src/models, and not the barrel index. */
-    private static final Pattern MODEL_SOURCE_FILE =
-            Pattern.compile("src/models/(?!index\\.ts$)[^/]+\\.ts");
-
-    /** A named import statement as the templates write it, with its braced names and module. */
-    private static final Pattern NAMED_IMPORT =
-            Pattern.compile("(?m)^import\\s*\\{([^}]*)\\}\\s*from\\s*['\"]([^'\"]+)['\"]");
-
-    /** A top-level exported declaration, whose name the file declares and never imports. */
-    private static final Pattern DECLARED_NAME =
-            Pattern.compile(
-                    "(?m)^export\\s+(?:abstract\\s+)?(?:class|const|type|interface|enum|function)\\s+"
-                            + "([A-Za-z_$][\\w$]*)");
-
-    /** The library modules a model or enum file imports from, with the names each exports. */
-    private static final Map<String, List<String>> LIBRARY_EXPORTS =
-            Map.of(
-                    "class-transformer", List.of("Expose", "Type", "Transform"),
-                    "temporal-polyfill", List.of("Temporal"),
-                    "../brand.js", List.of("UUID", "URI", "Email", "Decimal"),
-                    "../object-serializer.js",
-                            List.of(
-                                    "ObjectSerializer",
-                                    "decodeBase64",
-                                    "decodeInt64Field",
-                                    "decodePlainNumber",
-                                    "decodePlainNumberArray",
-                                    "decodeStringDecimal",
-                                    "decodeWithSource",
-                                    "durationFromProtoJson",
-                                    "durationToProtoJson",
-                                    "encodeBase64",
-                                    "isIpv4Address",
-                                    "isIpv6Address",
-                                    "isTemporalValue",
-                                    "plainDate",
-                                    "reattachAdditionalProperties"));
+    /** {@inheritDoc} */
+    @Override
+    protected List<String> templateUses(
+            final DecidedModel view, final Map<ModelId, DecidedModel> all) {
+        return NodeModelDescriptor.fixedUses(view, all);
+    }
 
     /** Inline enum name to its values, for every inline enum an API file has declared so far. */
     private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        return MODEL_SOURCE_FILE.matcher(relativePath).matches() ? TS_DELIMITERS : null;
-    }
-
     /**
-     * The library names a model or enum may import. A name that a generated model already takes is
-     * left out, so the deriver's table never holds one simple name for two paths.
+     * {@inheritDoc}
+     *
+     * <p>Writes the planned imports of each model file as TypeScript statements: the models first, then the
+     * packages, then the support files of the parent directory. The names of one module share a statement.
      */
     @Override
-    protected Map<String, String> libraryTypeImports() {
-        final Map<String, String> types = new HashMap<>();
-        for (final Map.Entry<String, List<String>> module : LIBRARY_EXPORTS.entrySet()) {
-            for (final String name : module.getValue()) {
-                if (!generatedModelNames().contains(name)) {
-                    types.put(name, module.getKey() + IMPORT_PATH_SEPARATOR + name);
+    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
+                final Object libraries = extensions.get("libraryImportLines");
+                final Object models = extensions.get("modelImportLines");
+                if (libraries == null || models == null) {
+                    continue;
+                }
+                final StringBuilder block = new StringBuilder();
+                final Map<String, String> modelByModule = new TreeMap<>();
+                for (final Object line : (List<?>) models) {
+                    final String text = line.toString();
+                    final int from = text.indexOf("from '");
+                    modelByModule.put(text.substring(from + 6, text.indexOf('\'', from + 6)), text);
+                }
+                modelByModule.values().forEach(line -> block.append(line).append('\n'));
+                final Map<String, TreeSet<String>> namesByModule = new TreeMap<>();
+                for (final Object line : (List<?>) libraries) {
+                    final String path = line.toString();
+                    final int hash = path.indexOf('#');
+                    namesByModule
+                            .computeIfAbsent(path.substring(0, hash), module -> new TreeSet<>())
+                            .add(path.substring(hash + 1));
+                }
+                final List<String> modules = new ArrayList<>(namesByModule.keySet());
+                modules.sort(Comparator.comparingInt(BetterNodeCodegen::importRank));
+                for (final String module : modules) {
+                    block.append("import { ")
+                            .append(String.join(", ", namesByModule.get(module)))
+                            .append(" } from '")
+                            .append(module)
+                            .append("';\n");
+                }
+                if (block.length() > 0) {
+                    extensions.put("importBlock", block.toString());
                 }
             }
         }
-        return types;
-    }
-
-    /** One import line for one name, in the TypeScript syntax the model templates use. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return importStatement(moduleOf(importPath), List.of(importedName(importPath)));
-    }
-
-    /** One import statement that brings the given names from one module, as the model templates write it. */
-    private static String importStatement(final String module, final List<String> names) {
-        return "import { " + String.join(", ", names) + " } from '" + module + "';";
-    }
-
-    /** The import paths a file's braced imports name now, in the deriver's form. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final Set<String> present = new HashSet<>();
-        final Matcher statement = NAMED_IMPORT.matcher(fileText);
-        while (statement.find()) {
-            for (final String symbol : Splitter.on(',').split(statement.group(1))) {
-                final String name = symbol.trim();
-                if (!name.isEmpty()) {
-                    present.add(importPath(statement.group(2), name));
-                }
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the file's import block with one statement per module, ordered relative imports first, then
-     * packages, then parent-directory imports. The names of one module share a statement, in the order the
-     * file wrote them, with a name the file did not have appended in sorted order. A name the file declares
-     * itself is never imported, which keeps a model from importing its own class. Every other byte of the
-     * file is kept.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final Set<String> declared = declaredNames(fileText);
-        final Map<String, Integer> written = writtenOrder(fileText);
-        final Map<String, List<String>> namesByModule = new HashMap<>();
-        for (final String path : imports) {
-            if (!declared.contains(importedName(path))) {
-                namesByModule
-                        .computeIfAbsent(moduleOf(path), module -> new ArrayList<>())
-                        .add(importedName(path));
-            }
-        }
-        final List<String> modules = orderModules(namesByModule.keySet(), written);
-        final StringBuilder block = new StringBuilder();
-        for (final String module : modules) {
-            final List<String> names = Objects.requireNonNull(namesByModule.get(module));
-            names.sort(
-                    Comparator.comparingInt(
-                                    (String name) -> written.getOrDefault(module + IMPORT_PATH_SEPARATOR + name, Integer.MAX_VALUE))
-                            .thenComparing(Comparator.naturalOrder()));
-            block.append(importStatement(module, names)).append('\n');
-        }
-        return replaceImportBlock(fileText, block.toString());
-    }
-
-    /**
-     * The modules in the order the file already imports them, so a module that was there keeps its place; a
-     * module the file did not import goes before the first module of a later rank, and a module of the same
-     * rank as the last one goes after it, in sorted order.
-     */
-    private static List<String> orderModules(final Set<String> modules, final Map<String, Integer> written) {
-        final Map<String, Integer> firstWritten = new HashMap<>();
-        for (final Map.Entry<String, Integer> entry : written.entrySet()) {
-            final String module = entry.getKey().substring(0, entry.getKey().indexOf(IMPORT_PATH_SEPARATOR));
-            firstWritten.merge(module, entry.getValue(), Math::min);
-        }
-        final List<String> kept = new ArrayList<>();
-        final List<String> added = new ArrayList<>();
-        for (final String module : modules) {
-            (firstWritten.containsKey(module) ? kept : added).add(module);
-        }
-        kept.sort(Comparator.comparingInt((String module) -> Objects.requireNonNull(firstWritten.get(module))));
-        added.sort(Comparator.comparingInt(BetterNodeCodegen::importRank).thenComparing(Comparator.naturalOrder()));
-        for (final String module : added) {
-            int at = kept.size();
-            for (int i = 0; i < kept.size(); i++) {
-                if (importRank(kept.get(i)) > importRank(module)) {
-                    at = i;
-                    break;
-                }
-            }
-            kept.add(at, module);
-        }
-        return kept;
-    }
-
-    /** The position of every braced name in the file, keyed by its module and name, in the order written. */
-    private static Map<String, Integer> writtenOrder(final String fileText) {
-        final Map<String, Integer> order = new HashMap<>();
-        final Matcher statement = NAMED_IMPORT.matcher(fileText);
-        while (statement.find()) {
-            for (final String symbol : Splitter.on(',').split(statement.group(1))) {
-                final String name = symbol.trim();
-                if (!name.isEmpty()) {
-                    order.putIfAbsent(statement.group(2) + IMPORT_PATH_SEPARATOR + name, order.size());
-                }
-            }
-        }
-        return order;
-    }
-
-    /** The path of one name a module exports: the bare name for a model, else module#name. */
-    private static String importPath(final String module, final String name) {
-        return module.startsWith("./") ? name : module + IMPORT_PATH_SEPARATOR + name;
-    }
-
-    /** The name an import path brings in. */
-    private static String importedName(final String importPath) {
-        final int separator = importPath.indexOf(IMPORT_PATH_SEPARATOR);
-        if (separator >= 0) {
-            return importPath.substring(separator + IMPORT_PATH_SEPARATOR.length());
-        }
-        return importPath.substring(importPath.lastIndexOf('.') + 1);
-    }
-
-    /** The module an import path loads from: the model's own file, or the library module. */
-    private String moduleOf(final String importPath) {
-        final int separator = importPath.indexOf(IMPORT_PATH_SEPARATOR);
-        if (separator >= 0) {
-            return importPath.substring(0, separator);
-        }
-        /* The name is already a class name, so the file casing applies to it as it stands: running it
-         * through toModelName again would look it up as a new schema name and number it. */
-        return "./" + Objects.requireNonNull(getFilenameCasing()).apply(importedName(importPath)) + IMPORT_EXTENSION;
+        return result;
     }
 
     /** Sort rank of a module: the generated models, then the packages, then the parent directory. */
@@ -2522,57 +2343,5 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             return 0;
         }
         return module.startsWith("../") ? 2 : 1;
-    }
-
-    /** The names a file declares at the top level. */
-    private static Set<String> declaredNames(final String fileText) {
-        final Set<String> names = new HashSet<>();
-        final Matcher declaration = DECLARED_NAME.matcher(fileText);
-        while (declaration.find()) {
-            names.add(declaration.group(1));
-        }
-        return names;
-    }
-
-    /**
-     * Replaces the file's leading import statements with the given block, or inserts the block above the
-     * first code line when the file has none. The scan stops at the first code line after the imports, so
-     * the header comment, the blank lines and the rest of the file keep their exact bytes.
-     */
-    private static String replaceImportBlock(final String text, final String block) {
-        int blockStart = -1;
-        int blockEnd = -1;
-        int insertAt = -1;
-        boolean inStatement = false;
-        int lineStart = 0;
-        while (lineStart < text.length()) {
-            final int newline = text.indexOf('\n', lineStart);
-            final int lineEnd = newline < 0 ? text.length() : newline + 1;
-            final String line = text.substring(lineStart, lineEnd).trim();
-            if (inStatement) {
-                blockEnd = lineEnd;
-                inStatement = !line.endsWith(";");
-            } else if (line.startsWith("import ") || line.startsWith("import{")) {
-                if (blockStart < 0) {
-                    blockStart = lineStart;
-                }
-                blockEnd = lineEnd;
-                inStatement = !line.endsWith(";");
-            } else if (!line.isEmpty() && !(blockStart < 0 && line.startsWith("//"))) {
-                if (blockStart < 0) {
-                    insertAt = lineStart;
-                }
-                break;
-            }
-            lineStart = lineEnd;
-        }
-        if (blockStart >= 0) {
-            return text.substring(0, blockStart) + block + text.substring(blockEnd);
-        }
-        if (block.isEmpty()) {
-            return text;
-        }
-        final int at = insertAt < 0 ? text.length() : insertAt;
-        return text.substring(0, at) + block + "\n" + text.substring(at);
     }
 }

@@ -32,6 +32,11 @@ public final class CSharpModelDescriptor {
 
     /** The C# model descriptor. */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("csharp")
+            .statusClassName("NotImplemented", "NotImplementedStatusException")
+            .operationCasing(NamingConvention.PASCAL_CASE)
+            .parameterCasing(NamingConvention.CAMEL_CASE)
+            .injectedArguments("Param", "options", "server", "cancellationToken", "requestContentType",
+                    "timeout", "headers", "maxRetries")
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
@@ -87,6 +92,9 @@ public final class CSharpModelDescriptor {
             .tuple("({0})", "ValueTuple<{0}>")
             .tuplesHaveNoModelFile(true)
             .unionOwnsVariants(true)
+            // An anyOf is a record that holds its matches, so its variants do not extend it: they would have
+            // no base constructor to call (CS1729).
+            .inclusiveUnionsStandAlone(true)
             .sampleLiteral(ScalarKind.DECIMAL, "1.5m")
             .sampleLiteral(ScalarKind.FLOAT64, "1.5d")
             .sampleLiteral(ScalarKind.INT32, "7")
@@ -206,6 +214,7 @@ public final class CSharpModelDescriptor {
             .packageDefault("OpenApi")
             .builtinTypes(java.util.List.of("string", "bool", "int", "long", "float", "double", "decimal", "object", "byte", "DateOnly", "DateTimeOffset", "Guid", "Uri", "TimeOnly", "TimeSpan", "List", "HashSet", "Dictionary", "System"))
             .layout("{sourceFolder}/{packagePath}/{modelPackage}", "{Name}.cs")
+            .apiLayout("{sourceFolder}/{packagePath}/{apiPackage}")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
             .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE)
             .build();

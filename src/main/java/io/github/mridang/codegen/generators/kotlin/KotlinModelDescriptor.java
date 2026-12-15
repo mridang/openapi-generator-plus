@@ -62,6 +62,11 @@ public final class KotlinModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("kotlin")
+                .operationCasing(NamingConvention.CAMEL_CASE)
+                .operationEscapeSuffix("Value")
+                .injectedArguments("Param", "options", "server", "requestContentType", "auth", "timeout",
+                        "headers", "maxRetries", "path", "url", "headerParams", "queryParams", "formBody",
+                        "serverUrl", "declaredConsumes", "effectiveRequestContentType")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)

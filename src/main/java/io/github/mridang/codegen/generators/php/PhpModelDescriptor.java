@@ -46,6 +46,10 @@ public final class PhpModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("php")
+                .operationCasing(NamingConvention.CAMEL_CASE)
+                .operationPrefix("call_")
+                .injectedArguments("Param", "options", "server", "requestContentType", "auth", "timeout",
+                        "headers", "maxRetries", "cancellationToken")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
@@ -200,6 +204,8 @@ public final class PhpModelDescriptor {
                 .literal(Literal.Kind.DECIMAL, "{0}")
                 .builtinTypes(java.util.List.of("string", "bool", "int", "float", "mixed", "null"))
                 .layout("lib/Models", "{Name}.php")
+                .folderLayout("lib/{modelSubPath}")
+                .apiLayout("lib/{apiSubPath}")
                 .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.TAGGED_DISPATCH)
                 .build();

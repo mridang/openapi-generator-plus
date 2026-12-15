@@ -76,25 +76,6 @@ class BetterPythonCodegenTest {
     }
 
     @Test
-    void aModelNeverImportsItsOwnClass() {
-        final BetterPythonCodegen codegen = new BetterPythonCodegen();
-        codegen.setOpenAPI(new OpenAPI().components(new Components()));
-        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-        model.classname = "TracingConfiguration2";
-        model.name = "TracingConfiguration2";
-        model.imports = new java.util.TreeSet<>(java.util.List.of("TracingConfiguration2", "Other"));
-        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
-        modelMap.setModel(model);
-        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
-        modelsMap.setModels(List.of(modelMap));
-
-        codegen.postProcessAllModels(Map.of("TracingConfiguration2", modelsMap));
-
-        assertFalse(model.imports.contains("TracingConfiguration2"));
-        assertTrue(model.imports.contains("Other"));
-    }
-
-    @Test
     void anOrdinaryNameIsUnchanged() {
         assertEquals("X-API-Key", BetterPythonCodegen.pythonStringBody("X-API-Key"));
     }
@@ -526,6 +507,17 @@ class BetterPythonCodegenTest {
         assertEquals(1, model.split("json_schema_extra=", -1).length - 1, model);
     }
 
+    /** The constraint check reads a property by the name the model declares it under, or the check is skipped. */
+    @Test
+    void theConstraintCheckReadsAPropertyByItsDeclaredName(@TempDir Path tmp) throws IOException {
+        final String validator = pythonModel(
+                tmp,
+                "    Holder:\n      type: object\n      properties:\n"
+                        + "        Optional:\n          type: string\n          maxLength: 3\n",
+                "_constraint_validator.py");
+        assertTrue(validator.contains("getattr(value, 'optional', None)"), validator);
+    }
+
     private static String lineHolding(Path out, String marker) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {
@@ -650,4 +642,13 @@ class BetterPythonCodegenTest {
     final String holder = java.nio.file.Files.readString(out.resolve("labels/models/holder.py"));
     org.junit.jupiter.api.Assertions.assertTrue(holder.contains("uuid.UUID('00000000-0000-0000-0000-000000000000')"));
   }
+
+    /** The default of an array of an inline enum names the enum as the model declares it. */
+    @Test
+    void anInlineEnumArrayDefaultNamesTheDeclaredEnum(@TempDir Path tmp) throws IOException {
+        final String text = ProbeGenerator.generateInlineEnumDefault("python-plus", tmp);
+
+        org.junit.jupiter.api.Assertions.assertTrue(text.contains("[SubmitTicketReplyChannelsEnum.AUDIO]"), text);
+        org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
+    }
 }

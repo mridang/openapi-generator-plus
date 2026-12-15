@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.CodeNames;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -67,18 +68,18 @@ class ErrorResponsesTest {
 
     @Test
     void classNamesCarryTheLanguageSuffix() {
-        assertEquals("NotFoundException", ErrorResponses.statusClassName("NotFound", "Exception"));
-        assertEquals("NotFoundError", ErrorResponses.statusClassName("NotFound", "Error"));
+        assertEquals("NotFoundException", CodeNames.defaultStatusClassName("NotFound", "Exception"));
+        assertEquals("NotFoundError", CodeNames.defaultStatusClassName("NotFound", "Error"));
         assertEquals(
                 "InternalServerErrorException",
-                ErrorResponses.statusClassName("InternalServerError", "Exception"));
+                CodeNames.defaultStatusClassName("InternalServerError", "Exception"));
         assertEquals(
                 "InternalServerError",
-                ErrorResponses.statusClassName("InternalServerError", "Error"));
-        assertEquals("ApiError", ErrorResponses.statusClassName("Api", "Error"));
+                CodeNames.defaultStatusClassName("InternalServerError", "Error"));
+        assertEquals("ApiError", CodeNames.defaultStatusClassName("Api", "Error"));
         assertEquals(
                 "ProjectNotFoundException",
-                ErrorResponses.schemaClassName("ProjectNotFound", "Exception"));
+                CodeNames.schemaErrorClassName("ProjectNotFound", "Exception"));
     }
 
     @Test

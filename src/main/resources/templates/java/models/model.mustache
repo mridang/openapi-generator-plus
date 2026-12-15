@@ -4,6 +4,12 @@ package {{modelPackage}};
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.hasImportLines}}
+{{#vendorExtensions.importLines}}
+{{{.}}}
+{{/vendorExtensions.importLines}}
+
+{{/vendorExtensions.hasImportLines}}
 {{#vendorExtensions.decided.enumeration}}
 {{#description}}
 /** {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}} */

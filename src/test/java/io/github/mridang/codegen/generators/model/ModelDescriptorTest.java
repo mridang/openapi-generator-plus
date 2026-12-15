@@ -203,13 +203,13 @@ class ModelDescriptorTest {
 
     @Test
     void aRoleWithNoImportsIsEmpty() {
-        assertTrue(java().imports(ModelDescriptor.ImportRole.UNION_MODEL).isEmpty());
+        assertTrue(java().imports(ModelDescriptor.ImportRole.DATE_DEFAULT).isEmpty());
     }
 
     @Test
     void aRoleKeepsItsImportsInOrder() {
-        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.PROPERTY, List.of("B", "A")).build();
-        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.PROPERTY));
+        ModelDescriptor d = javaBuilder().imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("B", "A")).build();
+        assertEquals(List.of("B", "A"), d.imports(ModelDescriptor.ImportRole.DATE_DEFAULT));
     }
 
     @Test
@@ -881,5 +881,15 @@ class ModelDescriptorTest {
         }
         return names;
     }
-}
 
+    @Test
+    void anApiFolderDefaultsToTheApiPackageUnderTheSourceFolder() {
+        assertEquals("{sourceFolder}/{apiPackagePath}", java().apiDir());
+    }
+
+    @Test
+    void anApiFolderCanBeDeclared() {
+        assertEquals("src/api", javaBuilder()
+                .apiLayout("src/api").build().apiDir());
+    }
+}

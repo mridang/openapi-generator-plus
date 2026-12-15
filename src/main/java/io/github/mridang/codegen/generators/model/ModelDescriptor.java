@@ -57,28 +57,12 @@ public final class ModelDescriptor {
     }
 
     /**
-     * Where an import of the language's own vocabulary (an annotation, a collection class a copy
-     * or a default names) is needed, beyond the imports of the types a model prints.
+     * Where an import of the language's own vocabulary is needed, beyond the imports of the types a
+     * model prints. The planner supplies the rest, so a default that names a module is the only role.
      */
     public enum ImportRole {
-        /** Every property of an object model. */
-        PROPERTY,
-        /** A property whose type is an inline enum. */
-        ENUM_PROPERTY,
-        /** A property that is a list. */
-        LIST_PROPERTY,
-        /** A property that is a set (a {@code uniqueItems} array). */
-        SET_PROPERTY,
-        /** A property that is a map. */
-        MAP_PROPERTY,
         /** A property whose default is built from a date or a date-time form. */
-        DATE_DEFAULT,
-        /** An enum model, and an object model with an inline enum property. */
-        ENUM_MODEL,
-        /** A model that is a oneOf or an anyOf union. */
-        UNION_MODEL,
-        /** A model with a discriminator. */
-        DISCRIMINATED_MODEL
+        DATE_DEFAULT
     }
 
     /**
@@ -502,6 +486,8 @@ public final class ModelDescriptor {
     private final Map<Literal.Kind, String> literals;
     private final Set<Literal.Kind> decimalPoint;
     private final String dir;
+    private final String apiDir;
+    @Nullable private final String folderDir;
     private final String file;
     private final Map<String, String> importFor;
     /** The form of one library import line, with {@code {0}} for the import name. */
@@ -509,6 +495,8 @@ public final class ModelDescriptor {
     /** The form of an import of a generated type, with {@code {name}} and {@code {file}}, or null when none. */
     @javax.annotation.Nullable
     private final String generatedImportLine;
+    /** Whether the import lines of generated types are ordered by the name they import, not by the line. */
+    private final boolean generatedImportsByName;
     /** Identifiers the language provides with no import line (the prelude and the namespaces its templates import). */
     private final Set<String> builtinTypes;
     private final Map<Container, String> containerNames;
@@ -545,6 +533,7 @@ public final class ModelDescriptor {
     private final String sampleDefault;
     private final boolean tuplesHaveNoModelFile;
     private final boolean unionOwnsVariants;
+    private final boolean inclusiveUnionsStandAlone;
     private final boolean anyIsNullable;
     @Nullable
     private final String inlineEnumName;
@@ -639,7 +628,31 @@ public final class ModelDescriptor {
     private final boolean summaryEndsWithPeriod;
     private final boolean flattensComposition;
 
+    private final NamingConvention operationCasing;
+    @Nullable
+    private final NamingConvention parameterCasing;
+    @Nullable
+    private final String operationPrefix;
+    @Nullable
+    private final String operationEscapeSuffix;
+    private final Set<String> reservedOperationNames;
+    private final Set<String> injectedArguments;
+    private final String injectedArgumentSuffix;
+    private final boolean escapesReservedParameters;
+    private final boolean keepsVariableNames;
+    private final Map<String, String> statusClassNames;
+
     private ModelDescriptor(Builder b) {
+        this.operationCasing = b.operationCasing;
+        this.parameterCasing = b.parameterCasing;
+        this.operationPrefix = b.operationPrefix;
+        this.operationEscapeSuffix = b.operationEscapeSuffix;
+        this.reservedOperationNames = Collections.unmodifiableSet(new HashSet<>(b.reservedOperationNames));
+        this.injectedArguments = Collections.unmodifiableSet(new HashSet<>(b.injectedArguments));
+        this.injectedArgumentSuffix = b.injectedArgumentSuffix;
+        this.escapesReservedParameters = b.escapesReservedParameters;
+        this.keepsVariableNames = b.keepsVariableNames;
+        this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -742,10 +755,13 @@ public final class ModelDescriptor {
         this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
                 : Collections.unmodifiableSet(EnumSet.copyOf(b.decimalPoint));
         this.dir = b.dir;
+        this.apiDir = b.apiDir;
+        this.folderDir = b.folderDir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
         this.importLine = b.importLine;
         this.generatedImportLine = b.generatedImportLine;
+        this.generatedImportsByName = b.generatedImportsByName;
         this.builtinTypes = Collections.unmodifiableSet(new HashSet<>(b.builtinTypes));
         this.containerNames = Collections.unmodifiableMap(new EnumMap<>(b.containerNames));
         this.instantiations = Collections.unmodifiableMap(new EnumMap<>(b.instantiations));
@@ -778,6 +794,7 @@ public final class ModelDescriptor {
         this.sampleDefault = b.sampleDefault;
         this.tuplesHaveNoModelFile = b.tuplesHaveNoModelFile;
         this.unionOwnsVariants = b.unionOwnsVariants;
+        this.inclusiveUnionsStandAlone = b.inclusiveUnionsStandAlone;
         this.anyIsNullable = b.anyIsNullable;
         this.inlineEnumName = b.inlineEnumName;
         this.qualifiesOwnNestedTypes = b.qualifiesOwnNestedTypes;
@@ -865,6 +882,62 @@ public final class ModelDescriptor {
 
     public String language() {
         return language;
+    }
+
+    /** The casing of an operation's method name. */
+    public NamingConvention operationCasing() {
+        return operationCasing;
+    }
+
+    /** The casing of an operation parameter, or null when a parameter is named as a field is. */
+    @Nullable
+    public NamingConvention parameterCasing() {
+        return parameterCasing;
+    }
+
+    /** The word put before a reserved or digit-leading operation id, or null when there is none. */
+    @Nullable
+    public String operationPrefix() {
+        return operationPrefix;
+    }
+
+    /** The suffix that replaces the reserved-word escape of a method name, or null. */
+    @Nullable
+    public String operationEscapeSuffix() {
+        return operationEscapeSuffix;
+    }
+
+    /** Names a method must not take that are not reserved words. */
+    public Set<String> reservedOperationNames() {
+        return reservedOperationNames;
+    }
+
+    /** The names of the arguments the generated operations add to their own signatures. */
+    public Set<String> injectedArguments() {
+        return injectedArguments;
+    }
+
+    /** The suffix of a parameter named like an injected argument. */
+    public String injectedArgumentSuffix() {
+        return injectedArgumentSuffix;
+    }
+
+    /**
+     * Whether a variable name outside the models is never escaped, because its casing cannot spell a
+     * reserved word (an exported Go name is PascalCase).
+     */
+    public boolean keepsVariableNames() {
+        return keepsVariableNames;
+    }
+
+    /** The status class names the language spells differently, by status stem. */
+    public Map<String, String> statusClassNames() {
+        return statusClassNames;
+    }
+
+    /** Whether a parameter is escaped for every reserved word, also those a field keeps. */
+    public boolean escapesReservedParameters() {
+        return escapesReservedParameters;
     }
 
     public NamingConvention casing(CasingKind kind) {
@@ -1459,6 +1532,14 @@ public final class ModelDescriptor {
         return unionOwnsVariants;
     }
 
+    /**
+     * True when an {@code anyOf} is never the parent of its variants, because the language writes it as a
+     * class that holds them and a subclass could not construct it.
+     */
+    public boolean inclusiveUnionsStandAlone() {
+        return inclusiveUnionsStandAlone;
+    }
+
     /** True when a tuple component has no model file: every reference to it is the positional type. */
     public boolean tuplesHaveNoModelFile() {
         return tuplesHaveNoModelFile;
@@ -1723,6 +1804,20 @@ public final class ModelDescriptor {
         return dir;
     }
 
+    /** Where a run's model files go, when that differs from {@link #dir()} for a configured package. */
+    public String folderDir() {
+        return folderDir != null ? folderDir : dir;
+    }
+
+    /**
+     * The directory pattern of an API file. It names the layout placeholders
+     * {@code {sourceFolder}}, {@code {packageName}}, {@code {packagePath}},
+     * {@code {modulePath}} and {@code {apiPackagePath}}.
+     */
+    public String apiDir() {
+        return apiDir;
+    }
+
     /** The file name pattern; {@code {Name}} is replaced by the file name of the model. */
     public String file() {
         return file;
@@ -1742,6 +1837,11 @@ public final class ModelDescriptor {
     @javax.annotation.Nullable
     public String generatedImportLine() {
         return generatedImportLine;
+    }
+
+    /** Whether the import lines of generated types are ordered by the name they import, not by the line itself. */
+    public boolean generatedImportsByName() {
+        return generatedImportsByName;
     }
 
     /** The identifiers the language provides with no import line. */
@@ -2543,11 +2643,14 @@ public final class ModelDescriptor {
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
         private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
         private String dir = "";
+        private String apiDir = "{sourceFolder}/{apiPackagePath}";
+        @Nullable private String folderDir;
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
         private String importLine = "{0}";
         @javax.annotation.Nullable
         private String generatedImportLine;
+        private boolean generatedImportsByName;
         private final Set<String> builtinTypes = new HashSet<>();
         private final Map<Container, String> containerNames = new EnumMap<>(Container.class);
         private final Map<Container, String> instantiations = new EnumMap<>(Container.class);
@@ -2583,6 +2686,7 @@ public final class ModelDescriptor {
         private String sampleDefault;
         private boolean tuplesHaveNoModelFile;
         private boolean unionOwnsVariants;
+        private boolean inclusiveUnionsStandAlone;
         private boolean anyIsNullable;
         private boolean stringEscapesDollar;
         private final Map<String, String> stringReplacements = new LinkedHashMap<>();
@@ -2675,6 +2779,66 @@ public final class ModelDescriptor {
         private boolean decimalElementDefaults = true;
         private boolean wordedInlineEnumLocations;
         private boolean deprecatedByReference;
+
+        private NamingConvention operationCasing = NamingConvention.CAMEL_CASE;
+        @Nullable
+        private NamingConvention parameterCasing;
+        @Nullable
+        private String operationPrefix;
+        @Nullable
+        private String operationEscapeSuffix;
+        private final Set<String> reservedOperationNames = new HashSet<>();
+        private final Set<String> injectedArguments = new HashSet<>();
+        private String injectedArgumentSuffix = "Param";
+        private boolean escapesReservedParameters;
+        private boolean keepsVariableNames;
+        private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+
+        public Builder operationCasing(NamingConvention convention) {
+            this.operationCasing = convention;
+            return this;
+        }
+
+        public Builder parameterCasing(NamingConvention convention) {
+            this.parameterCasing = convention;
+            return this;
+        }
+
+        public Builder operationPrefix(String prefix) {
+            this.operationPrefix = prefix;
+            return this;
+        }
+
+        public Builder operationEscapeSuffix(String suffix) {
+            this.operationEscapeSuffix = suffix;
+            return this;
+        }
+
+        public Builder reservedOperationNames(Set<String> names) {
+            reservedOperationNames.addAll(names);
+            return this;
+        }
+
+        public Builder injectedArguments(String suffix, String... names) {
+            this.injectedArgumentSuffix = suffix;
+            Collections.addAll(injectedArguments, names);
+            return this;
+        }
+
+        public Builder statusClassName(String stem, String name) {
+            statusClassNames.put(stem, name);
+            return this;
+        }
+
+        public Builder keepsVariableNames() {
+            this.keepsVariableNames = true;
+            return this;
+        }
+
+        public Builder escapesReservedParameters() {
+            this.escapesReservedParameters = true;
+            return this;
+        }
 
         private Builder(String language) {
             this.language = language;
@@ -3132,6 +3296,16 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder folderLayout(String dir) {
+            this.folderDir = dir;
+            return this;
+        }
+
+        public Builder apiLayout(String dir) {
+            this.apiDir = dir;
+            return this;
+        }
+
         public Builder importFor(String identifier, String importName) {
             importFor.put(identifier, importName);
             return this;
@@ -3146,6 +3320,12 @@ public final class ModelDescriptor {
         /** Declares the form of an import of a generated type; {@code {name}} and {@code {file}} are its name and file. */
         public Builder generatedImportLine(String pattern) {
             this.generatedImportLine = pattern;
+            return this;
+        }
+
+        /** Orders the import lines of generated types by the name they import, as the language sorts its imports. */
+        public Builder generatedImportsByName() {
+            this.generatedImportsByName = true;
             return this;
         }
 
@@ -3408,6 +3588,12 @@ public final class ModelDescriptor {
         /** Declares the sample of an item with no sample literal ({@code {0}} is the item's type). */
         public Builder sampleDefault(String pattern) {
             this.sampleDefault = pattern;
+            return this;
+        }
+
+        /** An anyOf is never the parent of its variants: the language writes it as a type that holds them. */
+        public Builder inclusiveUnionsStandAlone(boolean alone) {
+            this.inclusiveUnionsStandAlone = alone;
             return this;
         }
 

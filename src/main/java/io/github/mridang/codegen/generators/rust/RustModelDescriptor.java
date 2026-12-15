@@ -42,6 +42,12 @@ public final class RustModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("rust")
+                .operationCasing(NamingConvention.SNAKE_CASE)
+                .injectedArguments("_param", "options", "server", "request_content_type", "timeout",
+                        "max_retries", "header", "raw_query", "call_options", "path", "query_params",
+                        "header_params", "cookie_parts", "form_pairs", "headers", "auth", "params", "result",
+                        "status_code", "raw_body", "server_url", "opts", "items", "multipart",
+                        "request_body", "object_pairs")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
@@ -52,7 +58,6 @@ public final class RustModelDescriptor {
                 // A keyword used as a name is a raw identifier; a few keywords cannot be one.
                 .escape(EscapeRule.PREFIX, "r#")
                 .escapeFallback(NOT_RAW, "_")
-                .typeEscapeWord("Model")
                 // A model named like a prelude item or a primitive would shadow it in its own module.
                 .shadowedBuiltin("Result", "ModelResult")
                 .shadowedBuiltin("Option", "ModelOption")
@@ -181,8 +186,11 @@ public final class RustModelDescriptor {
                 .defaultForm(DefaultForm.UNION, "{0}::{4}({1})")
                 .defaultForm(DefaultForm.INCLUSIVE_UNION, "{0} { {5}: Some({1}), ..Default::default() }")
                 .importLine("use {0};")
-                .builtinTypes(java.util.List.of("String", "bool", "i16", "i32", "i64", "f32", "f64", "u8", "std", "crate", "chrono", "rust_decimal", "uuid", "Vec", "HashSet", "HashMap"))
+                .generatedImportLine("use super::{name};")
+                .generatedImportsByName()
+                .builtinTypes(java.util.List.of("String", "bool", "i16", "i32", "i64", "f32", "f64", "u8", "std", "crate", "chrono", "rust_decimal", "uuid", "Vec", "HashSet", "HashMap", "Option", "Box"))
                 .layout("src/models", "{Name}.rs")
+                .apiLayout("src/api")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.ENUM_WITH_PAYLOAD)
                 .build();

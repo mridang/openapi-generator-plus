@@ -3,6 +3,11 @@ package models
 
 {{#models}}
 {{#model}}
+{{#vendorExtensions.importBlock}}
+import (
+{{{.}}})
+
+{{/vendorExtensions.importBlock}}
 {{#vendorExtensions.decided}}
 {{#genericArity}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length.

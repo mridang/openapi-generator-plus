@@ -314,7 +314,7 @@ Go's models come from the shared model generator (the shared `AGENTS.md`, sectio
 What `BetterGoCodegen` keeps that touches a model is a runtime or configuration fact:
 
 - `modelFileFolder` (`pkg/models`): where the model files go.
-- `shouldEscapeReservedVarName` returns false: an exported Go field is PascalCase and never clashes with a keyword.
+- The descriptor leaves the FIELD kind unescaped: an exported Go field is PascalCase and never clashes with a keyword.
 - `escapeStringDefault` and `getEnumStringEscapes`: the escaping of a Go string literal (a byte order mark in a source file is a compile error).
 - `goVarName`: names the local variable that a union decode reads a variant into, so it never shadows a predeclared type.
 
@@ -433,7 +433,7 @@ The "Skipped" lists of batches 6, 7, 9 and 10 above are history: every id implem
 - **F876 (inline parameter enums).** An inline enum parameter is a named type in the options package (`FindPetsByStatusStatus`, constants `...Available`, a `String` method), built in `generateOptionsFileContent`. Only a scalar string or integer enum; an array of enum values stays the element type.
 - **F881 (enum values).** `All<Enum>Values()` is exported for inline enums too and every enum has `IsValid()`.
 - **F308 (integer enum casing).** `NUMBER_1` becomes `Number1` (`PriorityNumber1`, `...NumberMinus1`).
-- **F1055 (injected names).** A path or body parameter named like an argument or a local of the operation body (`ctx`, `options`, `server`, `callOptions`, `path`, `result`, the imported package names and the others in `getInjectedArgumentNames`) gets the suffix `Param`. The petstore fixture row stays open because it needs the shared spec.
+- **F1055 (injected names).** A path or body parameter named like an argument or a local of the operation body (`ctx`, `options`, `server`, `callOptions`, `path`, `result`, the imported package names and the others in the descriptor's `injectedArguments`) gets the suffix `Param`. The petstore fixture row stays open because it needs the shared spec.
 - **F229 (connection reuse).** The owned transport keeps 10 idle connections per host (`MaxIdleConnsPerHost`), where the default of 2 applies otherwise.
 - **F889, F834, F835, F836, F837, F828 (README and SKILLS notes).** README sections Credentials, Per-call options, Errors, Operations with several success responses, Models are immutable, Logging and tracing, Response compression, Versioning and supported Go, Behaviours to know; SKILLS Credentials, Per-call options, Response compression, logging and versioning.
 - **F930, F1121, F1140 (tests).** `test/base_api_unit_test.mustache` refuses a nested object and an array of objects in a form-urlencoded body (internal, since no operation has such a field) and pins that an explicit Accept header parameter beats the client default and the negotiated one; `test/default_api_client_unit_test.mustache` pins that a followed, a refused and an exhausted redirect response is closed.

@@ -81,6 +81,13 @@ public final class RubyModelDescriptor {
         fieldReserved.addAll(INHERITED_MEMBERS);
         final FieldCell plain = new FieldCell("{0}", "", IfIndirect.SKIP);
         return ModelDescriptor.builder("ruby")
+                .operationCasing(NamingConvention.SNAKE_CASE)
+                .operationPrefix("call_")
+                .escapesReservedParameters()
+                .injectedArguments("_param", "options", "server", "request_content_type", "path",
+                        "server_url", "query_params", "header_params", "cookie_parts", "cookie_value",
+                        "request_body", "declared_consumes", "resolved_content_type", "result", "timeout",
+                        "headers", "max_retries", "raw_query")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
@@ -196,7 +203,8 @@ public final class RubyModelDescriptor {
                 .defaultRules(true, true, true)
                 .importLine("require '{0}'")
                 .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601"))
-                .layout("lib/{module}/models", "{Name}.rb")
+                .layout("lib/{modulePath}/models", "{Name}.rb")
+                .apiLayout("lib/{modulePath}/api")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")
                 // A free-form object property is the any type, as in the other SDKs.

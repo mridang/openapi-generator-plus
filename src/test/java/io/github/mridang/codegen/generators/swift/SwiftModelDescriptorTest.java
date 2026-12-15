@@ -120,7 +120,7 @@ class SwiftModelDescriptorTest {
 
     @Test
     void theModelFileIsTheSwiftSourceOfItsName() {
-        assertEquals("Sources/{package}/Models/Pet.swift", generate().get(ModelId.of("Pet")).path());
+        assertEquals("Sources/{packageName}/Models/Pet.swift", generate().get(ModelId.of("Pet")).path());
     }
 
     @Test

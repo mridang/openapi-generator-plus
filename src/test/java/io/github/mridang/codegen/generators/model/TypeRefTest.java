@@ -54,4 +54,23 @@ class TypeRefTest {
         assertEquals("byte[]", TypeRef.of("byte[]", List.of(), List.of()).text());
         assertEquals(Collections.singleton("byte"), TypeRef.of("byte[]", List.of(), List.of()).identifiers());
     }
+
+    @Test
+    void theWordsOfAStringLiteralAreNotIdentifiers() {
+        assertEquals(Collections.singleton("Expose"),
+                TypeRef.of("Expose(\"Pet name\")", List.of(), List.of()).identifiers());
+    }
+
+    @Test
+    void aTypeRefIsStrictAndTextIsNot() {
+        assertTrue(TypeRef.of("Pet", List.of(), List.of()).strict());
+        assertTrue(!TypeRef.ofText("Pet", List.of()).strict());
+    }
+
+    @Test
+    void theTextOfATemplateNamesTheModelsItWasGiven() {
+        TypeRef text = TypeRef.ofText("new Pet()", List.of(PET), List.of("Pet"));
+        assertEquals(Collections.singleton(PET), text.models());
+        assertEquals(Collections.singleton("new"), text.identifiers());
+    }
 }

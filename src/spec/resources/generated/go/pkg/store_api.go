@@ -120,6 +120,10 @@ type StoreApiInterface interface {
 	SearchStoreWithHTTPInfo(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) (*ApiResult[[]Order], error)
 	SubmitAllowance(ctx context.Context, allowance Allowance, callOptions ...RequestOption) error
 	SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Allowance, callOptions ...RequestOption) (*ApiResult[any], error)
+	SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error)
+	SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ApiResult[SubmitTicket], error)
+	SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error
+	SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
 	TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[string], error)
@@ -3820,6 +3824,216 @@ func (a *StoreApi) SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Al
 		auth:         nil,
 		schemes:      []string{},
 		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// SubmitTicket Submits a support ticket
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// Declared errors:
+//   - HTTP 403: *AccessRefusalError, whose Body is a AccessRefusal
+//
+// POST /store/tickets
+func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error) {
+	result, err := a.SubmitTicketWithHTTPInfo(ctx, submitTicket, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("SubmitTicket", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// SubmitTicketWithHTTPInfo performs the SubmitTicket operation and returns the full API result.
+func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (_ *ApiResult[SubmitTicket], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/tickets"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+	if options != nil && options.XTicketChannel != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("X-Ticket-Channel", options.XTicketChannel, "header", "string", "", "simple", false)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			headerParams["X-Ticket-Channel"] = fmt.Sprintf("%v", styledValue)
+		}
+	}
+
+	var requestBody any = submitTicket
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "submitTicket",
+		urlTemplate:  "/store/tickets",
+		call:         call,
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "SubmitTicket",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+		errorFactories: map[string]errorFactory{
+			"403": NewAccessRefusalErrorFromResponse,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data SubmitTicket
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	var dataPtr *SubmitTicket
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiError like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[SubmitTicket]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.SubmitTicket: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[SubmitTicket]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// SubmitTicket_0 Submits the last ticket again
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// POST /store/tickets/resubmissions
+func (a *StoreApi) SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error {
+	result, err := a.SubmitTicket_0WithHTTPInfo(ctx, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// SubmitTicket_0WithHTTPInfo performs the SubmitTicket_0 operation and returns the full API result.
+func (a *StoreApi) SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/tickets/resubmissions"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "SubmitTicket",
+		urlTemplate:  "/store/tickets/resubmissions",
+		call:         call,
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/json",
+		returnType:   "",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
 	})
 	if err != nil {
 		return nil, err

@@ -1335,6 +1335,17 @@ public final class DecidedModel {
     private String copyKept = "";
     private String copyReplaced = "";
 
+    DecidedModel aliasedAs(@Nullable String name) {
+        this.aliasSuffix = name;
+        return this;
+    }
+
+    /** The suffix of the type alias a union declares after its class name, or null when the model is not a union. */
+    @Nullable
+    public String aliasSuffix() {
+        return aliasSuffix;
+    }
+
     /** What the renderer decided about the model beyond its codec: set once, before the view is published. */
     DecidedModel extras(boolean backed, @Nullable String defaultVariant, boolean isClosed, String kept,
             String replaced) {
@@ -1576,6 +1587,8 @@ public final class DecidedModel {
 
     private final ModelId id;
     private final Kind kind;
+    @Nullable
+    private String aliasSuffix;
     private final String typeName;
     private final String fileName;
     private final String path;
@@ -1857,6 +1870,7 @@ public final class DecidedModel {
         this.additionalShape = from.additionalShape;
         this.modelFiles = from.modelFiles;
         this.typeRefs = from.typeRefs;
+        this.aliasSuffix = from.aliasSuffix;
         this.composed = from.composed;
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;

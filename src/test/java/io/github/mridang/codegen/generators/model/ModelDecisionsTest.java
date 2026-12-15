@@ -329,4 +329,15 @@ class ModelDecisionsTest {
                 .get(ModelId.of("Box")));
         assertEquals("Value", view.fields().get(0).typeText());
     }
+
+    @Test
+    void aUnionAliasNameGivesWayToASchemaOfThatName() {
+        ModelGraph g = ModelGraph.of(java.util.Arrays.<Model>asList(
+                new ObjectModel(ModelId.of("PetType"), null, java.util.Collections.<Model.Field>emptyList(), null, null, null),
+                new ObjectModel(ModelId.of("Dog"), null, java.util.Collections.<Model.Field>emptyList(), null, null, null),
+                new UnionModel(ModelId.of("Pet"), null, java.util.Arrays.asList(
+                        new Model.Variant("Dog", "Dog", new TypeNode.Ref(ModelId.of("Dog")))), null)),
+                java.util.Collections.<String>emptyList());
+        assertEquals("Type2", ModelDecisions.decide(g, java()).aliasSuffix(ModelId.of("Pet")));
+    }
 }

@@ -42,7 +42,7 @@ extension {{classname}}Protocol {
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/isDeprecated}}
     public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws -> {{{returnType}}} {
-        try await {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: nil)
+        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: nil)
     }
 {{/vendorExtensions.op.streamOnly}}
 {{^vendorExtensions.op.streamOnly}}
@@ -52,7 +52,7 @@ extension {{classname}}Protocol {
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/isDeprecated}}
     public func {{operationId}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws{{#returnType}} -> {{{.}}}{{/returnType}} {
-        try await {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
+        try await self.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
     }
 
     /// The `{{operationId}}WithHTTPInfo` operation with every optional parameter left out.
@@ -60,7 +60,7 @@ extension {{classname}}Protocol {
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/isDeprecated}}
     public func {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}> {
-        try await {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
+        try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
     }
 {{#vendorExtensions.op.hasPagesMethod}}
 
@@ -69,7 +69,7 @@ extension {{classname}}Protocol {
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/isDeprecated}}
     public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
-        {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}})
+        self.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}})
     }
 {{/vendorExtensions.op.hasPagesMethod}}
 {{/vendorExtensions.op.streamOnly}}

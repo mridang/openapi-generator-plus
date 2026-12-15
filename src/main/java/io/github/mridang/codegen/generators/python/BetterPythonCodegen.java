@@ -11,14 +11,12 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,7 +42,6 @@ import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -141,20 +138,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return true;
     }
 
-    /** The names the generated operations add to their own signature, which a path or body parameter must not reuse (F1055). */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "self", "options", "server", "request_content_type", "timeout", "headers", "max_retries",
-                "raw_query");
-    }
-
-    /** A parameter named like an injected argument gets this suffix, snake-cased like the rest. */
-    @Override
-    protected String getInjectedArgumentSuffix() {
-        return "_param";
-    }
-
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
     @Override
     public String getName() {
@@ -183,12 +166,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String getSpecDir() {
         return "spec";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -691,14 +668,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return out;
     }
 
-    /** The builtins a signature annotation names, which a method of the same name would hide in the class. */
-    private static final Set<String> ANNOTATION_BUILTINS = Set.of("object", "str", "int", "float", "bool", "bytes");
-
-    @Override
-    protected boolean isReservedOperationName(final String cased) {
-        return super.isReservedOperationName(cased) || ANNOTATION_BUILTINS.contains(cased);
-    }
-
     /** The client arguments a scheme credential must not shadow. */
     private static final Set<String> CLIENT_ARGUMENT_NAMES =
             Set.of("self", "authenticator", "transport_options", "pool_manager", "call_hook");
@@ -1018,16 +987,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
     }
 
-    /**
-     * Returns the output directory for API source files by
-     * combining the output folder and the API package
-     * converted to a directory path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, apiPackage.replace('.', '/')).toString();
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
@@ -1173,7 +1132,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 final ImportPlanner.Plan plan =
                         planModelImports((DecidedModel) model.vendorExtensions.get("decided"));
                 final Set<String> header = new TreeSet<>(plan.libraryLines());
-                dateDefault.stream().filter(model.imports::contains).forEach(header::add);
+                if (model.vars.stream().anyMatch(property -> buildsDateDefault(modelDescriptor(), property))) {
+                    header.addAll(dateDefault);
+                }
                 // A typed default names its module, which no printed type of the model does.
                 for (final CodegenProperty property : model.vars) {
                     for (final String module : List.of("datetime", "ipaddress")) {
@@ -1193,20 +1154,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String runtimePackage() {
         return packageName;
-    }
-
-    /**
-     * A classic allOf child imports its base at the top of the module, because
-     * the class statement needs it; the generic bottom-of-file import list
-     * must not repeat it.
-     */
-    @Override
-    protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
-        final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel && ((DecidedModel) view).composesBase()) {
-            return Set.of(((DecidedModel) view).parent());
-        }
-        return Set.of();
     }
 
     /** {@inheritDoc} */

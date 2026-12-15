@@ -59,6 +59,9 @@ public final class SwiftModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("swift")
+                .operationCasing(NamingConvention.CAMEL_CASE)
+                .injectedArguments("Param", "options", "server", "requestContentType", "timeout", "headers",
+                        "maxRetries")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)
@@ -175,7 +178,8 @@ public final class SwiftModelDescriptor {
                 .followsReferencedDefaults(true)
                 .defaultRules(true, true, true)
                 .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
-                .layout("Sources/{package}/Models", "{Name}.swift")
+                .layout("Sources/{packageName}/Models", "{Name}.swift")
+                .apiLayout("Sources/{packageName}/Api")
                 // These defaults are not written: their wire text is no value of the Swift type.
                 // A struct is a value type, so a recursive stored property is declared @Indirect
                 // (Indirect.swift) and keeps its own type; a union holds its variants by value, so

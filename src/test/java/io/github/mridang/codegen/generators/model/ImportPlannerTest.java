@@ -119,4 +119,26 @@ class ImportPlannerTest {
         assertEquals(List.of("from typing import List"), plan.libraryLines());
         assertEquals(List.of("from pkg.models.pet import Pet"), plan.modelLines());
     }
+
+    @Test
+    void anIdentifierOfTemplateTextThatNoTableNamesIsCodeNotADefect() {
+        TypeRef text = TypeRef.ofText("new Widget()", List.of());
+        assertEquals(Collections.emptyList(), lines(JavaModelDescriptor.DESCRIPTOR, text));
+    }
+
+    @Test
+    void theModelLinesOfALanguageThatSortsByNameFollowTheNamesNotTheLines() {
+        ModelId alpha = ModelId.of("Alpha");
+        ModelId beta = ModelId.of("Beta");
+        TypeRef both = TypeRef.of("Beta Alpha", List.of(beta, alpha), List.of("Alpha", "Beta"));
+        assertEquals(Arrays.asList("use super::Alpha;", "use super::Beta;"),
+                new ImportPlanner(RustModelDescriptor.DESCRIPTOR, "pkg", TARGETS).plan(List.of(both)).modelLines());
+    }
+
+    @Test
+    void aGoOwnPackageNamesTheBaseOfTheModule() {
+        TypeRef tuple = TypeRef.of("tuple.Tuple2", List.of(), List.of());
+        assertEquals(Collections.singletonList("\"example.com/sdk/pkg/tuple\""),
+                new ImportPlanner(GoModelDescriptor.DESCRIPTOR, "example.com/sdk", TARGETS).plan(List.of(tuple)).lines());
+    }
 }

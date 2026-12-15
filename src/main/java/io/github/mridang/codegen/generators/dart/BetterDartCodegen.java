@@ -4,12 +4,13 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -152,20 +153,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return kept;
     }
 
-    /**
-     * Names of the arguments the generated operations add to their own signature or body. A path
-     * or body parameter named like one would be declared twice, so the shared {@code toParamName}
-     * suffixes it with {@code Param} (F1055).
-     */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options", "server", "requestContentType", "path", "auth", "serverUrl", "timeout",
-                "headers", "maxRetries", "rawQuery",
-                "queryParams", "headerParams", "cookieParts", "operationCookieValueRe", "formBody",
-                "requestBody", "declaredConsumes");
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -191,12 +178,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String getSpecDir() {
         return "test/spec";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.CAMEL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -539,15 +520,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for API source files.
-     * Dart APIs go in lib/src/api/.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, "lib", "src", "api").toString();
-    }
-
-    /**
      * Which private helpers and imports the constraint validator file needs.
      *
      * @param constraintModels the {@code constraintModels} additional property, a list of models
@@ -736,10 +708,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpenAPI(final OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
         dropStandardHeaderNames();
-        // The import deriver maps each model file to its path, so every component schema is recorded.
-        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            openAPI.getComponents().getSchemas().keySet().forEach(name -> registerModelFile(toModelName(name)));
-        }
         // The barrel exports a file only when the registration above emits it. Two of those
         // files are shared by several schemes, so the barrel needs the disjunction as one flag.
         additionalProperties.put(
@@ -862,7 +830,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             default:
                 flow = "";
         }
-        return schemeClassName(schemeId, flow) + flow + "Authenticator";
+        return CodeNames.authenticatorClassName(schemeId, flow);
     }
 
     /** A Dart map literal that sets each variable of a scheme; {@code emptyName} is set to ''. */
@@ -1911,205 +1879,51 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
-    // =========================================================================
-    // Import derivation (issue #297, theme 1). Model and enum source files only: the
-    // import block of a file under lib/src/models is derived from the identifiers the
-    // file uses. APIs, tests, docs and manifests keep their templates' imports.
-    // =========================================================================
-
-    /** The comment and string tokens of a Dart file: line comments, block comments and quotes. */
-    private static final ImportDeriver.Delimiters DART_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"");
-
-    /** A plain import as the templates write it. Other import lines are kept verbatim. */
-    private static final Pattern PLAIN_IMPORT = Pattern.compile("import '([^']+)';");
-
-    /**
-     * The support library every model file imports. Its exports (the serializer helpers, the decimal
-     * type, the serialization exception and the uuid type) are not all named in one place, so the
-     * import stays in every model file; the formatter's unused-import fix removes it where nothing
-     * from it is used.
-     */
-    private static final String OBJECT_SERIALIZER_IMPORT = "../object_serializer.dart";
-
-    /** Model file name (for example {@code pet.dart}) to the model's import path. */
-    private final Map<String, String> modelPathByFile = new HashMap<>();
-
-    /** The import path of a model to its file name, the reverse of {@link #modelPathByFile}. */
-    private final Map<String, String> modelFileByPath = new HashMap<>();
-
-    /**
-     * Records the file and the import path of one generated model, so that a file name read from a
-     * Dart import maps back to the path the deriver knows.
-     *
-     * @param classname the model's class name
-     */
-    void registerModelFile(final String classname) {
-        final String path = toModelImport(classname);
-        final String file = modelFileOfClass(classname) + ".dart";
-        modelPathByFile.put(file, path);
-        modelFileByPath.put(path, file);
-    }
-
-    /** {@inheritDoc} */
+    /** The imports of every model file come from the shared generator's plan. */
     @Override
-    protected Map<String, String> libraryTypeImports() {
-        return ImmutableMap.of(
-                "Uint8List", "dart:typed_data",
-                "base64Encode", "dart:convert",
-                "DeepCollectionEquality", "package:collection/collection.dart");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> neverDropImports() {
-        return ImmutableSet.of(OBJECT_SERIALIZER_IMPORT);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return "import '" + importTarget(importPath) + "';";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
-        final Set<String> present = new TreeSet<>();
-        final int end = leadingRegionEnd(lines);
-        for (int i = 0; i < end; i++) {
-            final Matcher plain = PLAIN_IMPORT.matcher(lines.get(i).trim());
-            if (plain.matches()) {
-                present.add(modelPathByFile.getOrDefault(plain.group(1), plain.group(1)));
-            }
-        }
-        return present;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
-        final int end = leadingRegionEnd(lines);
-        int first = -1;
-        int last = -1;
-        for (int i = 0; i < end; i++) {
-            if (lines.get(i).trim().startsWith("import ")) {
-                if (first < 0) {
-                    first = i;
-                }
-                last = i;
-            }
-        }
-        final int replaceFrom = first < 0 ? end : first;
-        final int suffixFrom = first < 0 ? end : last + 1;
-        final List<String> block = importBlock(relativePath, imports);
-        final List<String> out = new ArrayList<>(lines.subList(0, replaceFrom));
-        out.addAll(block);
-        for (int i = replaceFrom; i < suffixFrom; i++) {
-            final String line = lines.get(i);
-            if (!line.isBlank() && !PLAIN_IMPORT.matcher(line.trim()).matches()) {
-                out.add(line);
-            }
-        }
-        if (suffixFrom < lines.size()
-                && !out.isEmpty()
-                && !out.get(out.size() - 1).isBlank()
-                && !lines.get(suffixFrom).isBlank()) {
-            out.add("");
-        }
-        out.addAll(lines.subList(suffixFrom, lines.size()));
-        return String.join("\n", out);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        return isModelSourceFile(relativePath) ? DART_DELIMITERS : null;
-    }
-
-    /**
-     * {@inheritDoc} A Dart enum of a property is declared in the model file that owns the property, and a model
-     * that reuses an identical enum refers to it by that name, so the deriver imports it from the owner's file.
-     */
-    @Override
-    protected boolean enumsLiveInOwningModel() {
+    protected boolean plansModelImports() {
         return true;
     }
 
-    /** Whether a file is a generated model or enum source file, the only kind the deriver claims. */
-    private static boolean isModelSourceFile(final String relativePath) {
-        return relativePath.startsWith("lib/src/models/") && relativePath.endsWith(".dart");
-    }
-
-    /** The import target of an import path: a model's file name, or the path itself. */
-    private String importTarget(final String importPath) {
-        final String file = modelFileByPath.get(importPath);
-        return file != null ? file : importPath;
+    /** {@inheritDoc} */
+    @Override
+    protected List<String> templateUses(
+            final DecidedModel view, final Map<ModelId, DecidedModel> all) {
+        return DartModelDescriptor.fixedUses(view, all);
     }
 
     /**
-     * The import lines of one file's block, grouped the way the model templates lay them out: the
-     * SDK libraries, the packages, the support library, then the sibling model files. A file never
-     * imports itself, so its own model is left out.
+     * {@inheritDoc}
+     *
+     * <p>Lays the planned imports of each model file out in the groups Dart files use, one blank line apart:
+     * the SDK libraries, the packages, the support library, then the sibling model files.
      */
-    private List<String> importBlock(final String relativePath, final SortedSet<String> imports) {
-        final String fileName = relativePath.substring(relativePath.lastIndexOf('/') + 1);
-        final String self = modelPathByFile.get(fileName);
-        final SortedSet<String> sdk = new TreeSet<>();
-        final SortedSet<String> packages = new TreeSet<>();
-        final SortedSet<String> support = new TreeSet<>();
-        final SortedSet<String> models = new TreeSet<>();
-        for (final String path : imports) {
-            if (path.equals(self)) {
-                continue;
-            }
-            final String target = importTarget(path);
-            final String line = formatImportLine(path);
-            if (target.startsWith("dart:")) {
-                sdk.add(line);
-            } else if (target.startsWith("package:")) {
-                packages.add(line);
-            } else if (path.equals(OBJECT_SERIALIZER_IMPORT)) {
-                support.add(line);
-            } else {
-                models.add(line);
-            }
-        }
-        final List<String> block = new ArrayList<>();
-        for (final SortedSet<String> group : List.of(sdk, packages, support, models)) {
-            if (group.isEmpty()) {
-                continue;
-            }
-            if (!block.isEmpty()) {
-                block.add("");
-            }
-            block.addAll(group);
-        }
-        return block;
-    }
-
-    /**
-     * Where the leading run of a Dart file ends: the comments, blank lines and import directives
-     * before the first declaration. An import is legal only there, so a string that happens to hold
-     * the word import further down is never read as one.
-     */
-    private static int leadingRegionEnd(final List<String> lines) {
-        int i = 0;
-        while (i < lines.size()) {
-            final String line = lines.get(i).trim();
-            if (line.startsWith("/*")) {
-                while (i < lines.size() && !lines.get(i).contains("*/")) {
-                    i++;
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
+                if (!extensions.containsKey("libraryImportLines")) {
+                    continue;
                 }
-            } else if (!(line.isEmpty() || line.startsWith("//") || line.startsWith("import "))) {
-                break;
+                final List<String> sdk = new ArrayList<>();
+                final List<String> packages = new ArrayList<>();
+                final List<String> support = new ArrayList<>();
+                for (final Object line : (List<?>) extensions.get("libraryImportLines")) {
+                    final String text = line.toString();
+                    (text.startsWith("import 'dart:") ? sdk : text.startsWith("import 'package:") ? packages : support)
+                            .add(text);
+                }
+                final List<String> groups = new ArrayList<>();
+                for (final List<?> group : List.of(sdk, packages, support, (List<?>) extensions.get("modelImportLines"))) {
+                    if (!group.isEmpty()) {
+                        groups.add(group.stream().map(Object::toString).collect(java.util.stream.Collectors.joining("\n")));
+                    }
+                }
+                extensions.put("importBlock", String.join("\n\n", groups));
             }
-            i++;
         }
-        return Math.min(i, lines.size());
+        return result;
     }
 }

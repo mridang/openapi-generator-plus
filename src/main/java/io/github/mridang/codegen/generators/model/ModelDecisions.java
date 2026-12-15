@@ -23,6 +23,7 @@ public final class ModelDecisions {
     private static final String EMPTY_VARIANT = "Value";
 
     private final Map<ModelId, String> typeNames;
+    private Map<ModelId, String> aliasSuffixes = Collections.emptyMap();
     private final Map<ModelId, String> fileNames;
     private final Map<ModelId, List<String>> fieldNames;
     private final Map<ModelId, List<String>> memberNames;
@@ -189,8 +190,38 @@ public final class ModelDecisions {
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
         decided.layout = input::layout;
+        decided.aliasSuffixes = aliasSuffixes(graph, typeNames);
         decided.defaultable = defaultable(graph, descriptor);
         return decided;
+    }
+
+    /**
+     * The suffix of the type alias a union may declare beside itself ({@code PetType}), claimed after every
+     * model's name so that a schema of that name keeps it and the alias takes the next free one. It is a
+     * suffix because the class it follows is not yet named here for every document.
+     */
+    private static Map<ModelId, String> aliasSuffixes(ModelGraph graph, Map<ModelId, String> typeNames) {
+        List<String> bases = new ArrayList<>(typeNames.values());
+        List<ModelId> unions = new ArrayList<>();
+        for (Map.Entry<ModelId, String> e : typeNames.entrySet()) {
+            if (graph.models().get(e.getKey()) instanceof UnionModel) {
+                unions.add(e.getKey());
+                bases.add(e.getValue() + "Type");
+            }
+        }
+        List<String> unique = NamePipeline.uniqueTypes(bases);
+        Map<ModelId, String> aliases = new HashMap<>();
+        for (int i = 0; i < unions.size(); i++) {
+            String name = Objects.requireNonNull(typeNames.get(unions.get(i)), "no type name");
+            aliases.put(unions.get(i), unique.get(typeNames.size() + i).substring(name.length()));
+        }
+        return aliases;
+    }
+
+    /** The suffix of the type alias of a union, or null when the model is not a union. */
+    @Nullable
+    public String aliasSuffix(ModelId id) {
+        return aliasSuffixes.get(id);
     }
 
     /**

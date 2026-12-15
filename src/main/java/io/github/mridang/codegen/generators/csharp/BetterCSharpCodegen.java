@@ -4,39 +4,27 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
-import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
-import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
-import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.openapitools.codegen.SupportingFile;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,19 +38,6 @@ import org.slf4j.LoggerFactory;
  */
 @SuppressWarnings("unused")
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
-
-    /**
-     * The 501 type is not named {@code NotImplementedException}: that name is
-     * {@code System.NotImplementedException}, which every file importing both
-     * namespaces would see as ambiguous.
-     */
-    @Override
-    protected String statusClassName(String stem) {
-        if ("NotImplemented".equals(stem)) {
-            return "NotImplementedStatusException";
-        }
-        return super.statusClassName(stem);
-    }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
 
@@ -188,12 +163,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getFormatterDockerImage() {
         // .NET 10 SDK has the matching dotnet-format tooling for net10.0 targets.
         return "mcr.microsoft.com/dotnet/sdk:10.0@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6";
@@ -213,12 +182,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return new String[] {"dotnet tool restore", "dotnet csharpier format ."};
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getParamCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
     /**
      * The path from the project folder up to the README at the output root, written with forward
      * slashes as MSBuild expects (for {@code src/Pkg} it is {@code ../../README.md}).
@@ -231,19 +194,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
         return path + "README.md";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getInjectedArgumentNames() {
-        return Set.of(
-                "options",
-                "server",
-                "cancellationToken",
-                "requestContentType",
-                "timeout",
-                "headers",
-                "maxRetries");
     }
 
     /**
@@ -631,17 +581,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             supportingFiles.add(new SupportingFile(
                     "test/SchemeAuthenticatorTest.mustache", "Test", "SchemeAuthenticatorTest.cs"));
         }
-    }
-
-    /**
-     * Returns the output directory for API source files by
-     * combining the output folder, source folder, package name,
-     * and API package converted to a directory path.
-     */
-    @Override
-    public String apiFileFolder() {
-        return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), apiPackage)
-                .toString();
     }
 
     /** {@inheritDoc} */
@@ -1516,189 +1455,4 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return super.apiFilename(templateName, tag);
     }
 
-    // =========================================================================
-    // Import derivation (issue #297, theme 1). Only the model and enum source files, which
-    // models/model.mustache renders, derive their using directives. The generated project
-    // has ImplicitUsings on, so System, System.Collections.Generic, System.IO, System.Linq,
-    // System.Net.Http, System.Threading and System.Threading.Tasks are never written as usings.
-    // GenerateDocumentationFile turns IDE0005 on in the build, so an unused using fails the build
-    // as much as a missing one does; the derived list has to be exact.
-    // =========================================================================
-
-    private static final String JSON_NAMESPACE = "System.Text.Json";
-    private static final String JSON_SERIALIZATION_NAMESPACE = "System.Text.Json.Serialization";
-
-    /** A top-level using directive: a plain dotted namespace, with no alias and no static. */
-    private static final Pattern USING_DIRECTIVE =
-            Pattern.compile("^using ([A-Za-z_][A-Za-z0-9_.]*);$");
-
-    /** C# comments are line comments, block comments and quoted literals; see the delimiters. */
-    private static final ImportDeriver.Delimiters CSHARP_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'");
-
-    /**
-     * The library types the model and enum templates name without a qualifier, each with the
-     * namespace that declares it. The qualified uses ({@code global::System.*}) need no import.
-     */
-    @Override
-    protected Map<String, String> libraryTypeImports() {
-        final Map<String, String> types = new LinkedHashMap<>();
-        for (String name : List.of(
-                "JsonDocument",
-                "JsonElement",
-                "JsonException",
-                "JsonProperty",
-                "JsonSerializer",
-                "JsonSerializerOptions",
-                "JsonTokenType",
-                "JsonValueKind",
-                "Utf8JsonReader",
-                "Utf8JsonWriter")) {
-            types.put(name, JSON_NAMESPACE);
-        }
-        for (String name : List.of(
-                "IJsonOnDeserialized",
-                "JsonConstructor",
-                "JsonConverter",
-                "JsonExtensionData",
-                "JsonIgnore",
-                "JsonIgnoreCondition",
-                "JsonInclude",
-                "JsonNumberHandling",
-                "JsonPropertyName",
-                "JsonPropertyOrder",
-                "JsonRequired",
-                "JsonStringEnumMemberName")) {
-            types.put(name, JSON_SERIALIZATION_NAMESPACE);
-        }
-        return types;
-    }
-
-    /**
-     * Nothing is kept beyond the identifiers a file uses: the model and enum templates write only
-     * the usings they need, and an unused one is a build error (see above).
-     */
-    @Override
-    protected Set<String> neverDropImports() {
-        return Set.of();
-    }
-
-    /** Claims the model and enum source files and no other file. */
-    @Override
-    @Nullable
-    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
-        return isModelSourceFile(relativePath) ? CSHARP_DELIMITERS : null;
-    }
-
-    /** The C# import syntax: {@code using Namespace;}. */
-    @Override
-    protected String formatImportLine(final String importPath) {
-        return "using " + importPath + ";";
-    }
-
-    /** The namespaces named by the top-level using directives above the file's namespace line. */
-    @Override
-    protected Set<String> presentImports(final String relativePath, final String fileText) {
-        final Set<String> present = new TreeSet<>();
-        for (String line : fileText.split("\n", -1)) {
-            if (line.startsWith("namespace ")) {
-                break;
-            }
-            final Matcher using = USING_DIRECTIVE.matcher(line);
-            if (using.matches()) {
-                present.add(using.group(1));
-            }
-        }
-        return present;
-    }
-
-    /**
-     * Replaces the top-level using directives with the derived ones, in the place of the first
-     * existing one, or before the namespace line when there is none. Every other line is kept as it
-     * is. System namespaces come first, as the generated code's style does. A model import (a
-     * sibling type in the file's own namespace) is never written, since it needs no using.
-     */
-    @Override
-    protected String rewriteImportBlock(
-            final String relativePath, final String fileText, final SortedSet<String> imports) {
-        final String[] lines = fileText.split("\n", -1);
-        int namespaceLine = -1;
-        for (int i = 0; i < lines.length; i++) {
-            if (lines[i].startsWith("namespace ")) {
-                namespaceLine = i;
-                break;
-            }
-        }
-        if (namespaceLine < 0) {
-            return fileText;
-        }
-        final List<String> block = new ArrayList<>();
-        for (String path : orderedUsings(imports)) {
-            block.add(formatImportLine(path));
-        }
-        final List<String> out = new ArrayList<>();
-        boolean written = false;
-        boolean afterUsing = false;
-        for (int i = 0; i < namespaceLine; i++) {
-            final String line = lines[i];
-            if (USING_DIRECTIVE.matcher(line).matches()) {
-                if (!written) {
-                    out.addAll(block);
-                    written = true;
-                }
-                afterUsing = true;
-                continue;
-            }
-            if (afterUsing && block.isEmpty() && line.isEmpty()) {
-                afterUsing = false;
-                continue;
-            }
-            afterUsing = false;
-            out.add(line);
-        }
-        if (!written && !block.isEmpty()) {
-            out.addAll(block);
-            out.add("");
-        }
-        for (int i = namespaceLine; i < lines.length; i++) {
-            out.add(lines[i]);
-        }
-        return String.join("\n", out);
-    }
-
-    /** System namespaces first, then the rest, each in the order the deriver gave. */
-    private List<String> orderedUsings(final SortedSet<String> imports) {
-        final String modelPrefix = modelPackage + ".";
-        final List<String> ordered = new ArrayList<>();
-        for (String path : imports) {
-            if (path.startsWith("System.") && !path.startsWith(modelPrefix)) {
-                ordered.add(path);
-            }
-        }
-        for (String path : imports) {
-            if (!path.startsWith("System.") && !path.startsWith(modelPrefix)) {
-                ordered.add(path);
-            }
-        }
-        return ordered;
-    }
-
-    /**
-     * Whether {@code relativePath} is a file directly in the models folder, that is
-     * {@code <source>/<package>/Models/<Name>.cs}. The folders come from the configured names.
-     */
-    private boolean isModelSourceFile(final String relativePath) {
-        final String folder =
-                Path.of(sourceFolder, packageName.replace(".", "/"), modelPackage)
-                                .toString()
-                                .replace('\\', '/')
-                        + "/";
-        final String padded = "/" + relativePath.replace('\\', '/');
-        final int at = padded.lastIndexOf("/" + folder);
-        if (at < 0) {
-            return false;
-        }
-        final String name = padded.substring(at + folder.length() + 1);
-        return name.endsWith(".cs") && !name.contains("/");
-    }
 }

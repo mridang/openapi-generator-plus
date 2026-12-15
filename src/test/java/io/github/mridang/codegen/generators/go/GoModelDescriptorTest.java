@@ -1,5 +1,13 @@
 package io.github.mridang.codegen.generators.go;
 
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import java.util.Map;
+import io.swagger.v3.oas.models.media.Schema;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -10,6 +18,7 @@ import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("NullAway")
 class GoModelDescriptorTest {
 
     private static final ModelDescriptor GO = GoModelDescriptor.DESCRIPTOR;
@@ -125,4 +134,28 @@ class GoModelDescriptorTest {
         assertEquals("{0}{1}", GO.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER));
         assertEquals("OrderStatusEnumPlaced", ModelDescriptor.fill("{0}{1}", "OrderStatusEnum", "Placed"));
     }
+
+    private static java.util.List<String> usesOf(Map<String, Schema<?>> components, String name) {
+        Map<ModelId, DecidedModel> all = SharedModelGenerator.generate(components, GO).models();
+        return GoModelDescriptor.fixedUses(all.get(ModelId.of(name)), all);
+    }
+
+    @Test
+    void anObjectWithNoRequiredFieldNeedsOnlyTheJsonPackage() {
+        assertEquals(java.util.List.of("json.Marshal"),
+                usesOf(Map.of("Pet", object(Map.of("name", string(null)))), "Pet"));
+    }
+
+    @Test
+    void anObjectWithARequiredFieldRefusesAMissingOneWithAnError() {
+        assertTrue(usesOf(Map.of("Pet", object(Map.of("name", string(null)), "name")), "Pet")
+                .contains("fmt.Errorf"));
+    }
+
+    @Test
+    void anEnumFormatsItsErrorsAndReadsItsJson() {
+        assertEquals(java.util.List.of("json.Marshal", "fmt.Errorf"),
+                usesOf(Map.of("Color", enumOf("red", "green")), "Color"));
+    }
+
 }

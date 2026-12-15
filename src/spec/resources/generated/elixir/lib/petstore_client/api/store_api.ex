@@ -679,6 +679,51 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback submit_ticket(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Models.SubmitTicket.t(),
+              PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.SubmitTicket.t()} | {:error, Exception.t()}
+
+  @callback submit_ticket!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Models.SubmitTicket.t(),
+              PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.SubmitTicket.t()
+
+  @callback submit_ticket_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Models.SubmitTicket.t(),
+              PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback submit_ticket_0(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback submit_ticket_0!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback submit_ticket_0_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback trace_memo(
               PetstoreClient.Api.StoreApi.t(),
               String.t(),
@@ -4767,6 +4812,260 @@ defmodule PetstoreClient.Api.StoreApi do
       nil,
       auth,
       Keyword.put(call, :operation, {"submitAllowance", "/store/allowance"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Submits a support ticket
+
+  ## Parameters
+    * `submit_ticket` - SubmitTicket
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, SubmitTicket}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 403: `PetstoreClient.Errors.AccessRefusalError`, whose `typed_error_body/1` is a `PetstoreClient.Models.AccessRefusal`
+
+  """
+  @spec submit_ticket(
+          t(),
+          PetstoreClient.Models.SubmitTicket.t(),
+          PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.SubmitTicket.t()} | {:error, Exception.t()}
+  @impl true
+  def submit_ticket(%__MODULE__{} = api, submit_ticket, options \\ nil, opts \\ []) do
+    case submit_ticket_with_http_info(api, submit_ticket, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for submit_ticket but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `submit_ticket`. Raises on error.
+  """
+  @spec submit_ticket!(
+          t(),
+          PetstoreClient.Models.SubmitTicket.t(),
+          PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.Models.SubmitTicket.t()
+  @impl true
+  def submit_ticket!(%__MODULE__{} = api, submit_ticket, options \\ nil, opts \\ []) do
+    case submit_ticket(api, submit_ticket, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `submit_ticket` but returns the full `ApiResult`.
+  """
+  @spec submit_ticket_with_http_info(
+          t(),
+          PetstoreClient.Models.SubmitTicket.t(),
+          PetstoreClient.Api.Options.SubmitTicketOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def submit_ticket_with_http_info(%__MODULE__{} = api, submit_ticket, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(submit_ticket) do
+      raise ArgumentError,
+            "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
+    end
+
+    path = "/store/tickets"
+    query_params = []
+    header_params = %{}
+
+    header_params =
+      if not is_nil(options) and not is_nil(options.x_ticket_channel) do
+        Map.put(
+          header_params,
+          "X-Ticket-Channel",
+          PetstoreClient.ValueSerializer.serialize_styled(
+            "X-Ticket-Channel",
+            options.x_ticket_channel,
+            :header,
+            "String.t()",
+            nil,
+            "simple",
+            false
+          )
+          |> to_string()
+        )
+      else
+        header_params
+      end
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        submit_ticket,
+        PetstoreClient.Models.SubmitTicket
+      )
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "SubmitTicket",
+      auth,
+      Keyword.put(call, :operation, {"submitTicket", "/store/tickets"}),
+      %{
+        "403" => PetstoreClient.Errors.AccessRefusalError
+      }
+    )
+  end
+
+  @doc """
+  Submits the last ticket again
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec submit_ticket_0(t(), PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil, keyword()) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def submit_ticket_0(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case submit_ticket_0_with_http_info(api, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `submit_ticket_0`. Raises on error.
+  """
+  @spec submit_ticket_0!(
+          t(),
+          PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def submit_ticket_0!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case submit_ticket_0(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `submit_ticket_0` but returns the full `ApiResult`.
+  """
+  @spec submit_ticket_0_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.SubmitTicket0Options.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def submit_ticket_0_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+    path = "/store/tickets/resubmissions"
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"SubmitTicket", "/store/tickets/resubmissions"}),
       %{}
     )
   end

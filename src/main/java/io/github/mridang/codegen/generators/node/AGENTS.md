@@ -152,7 +152,7 @@ Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustach
 Test: `serializationobject410` to `413`, `serializationparam106`, `models018`, `misc088` in `test/object-serializer.test.mustache` and `test/value-serializer.test.mustache`.
 
 ### Model names that collide get the `Model` prefix (D45)
-Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`, which `AbstractBetterCodegen.getModelNameCollisionPrefix()` reads. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
+Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
 Why: the shared decision adopts node's convention in all twelve.
 Where: `NodeModelDescriptor` (escape, `shadowedBuiltin`), `languageSpecificPrimitives`.
 Test: `NodeReservedWordsSpec`.
@@ -287,8 +287,7 @@ A `prefixItems` tuple stays a model with a file of its own (`export type LetterR
 What `BetterNodeCodegen` keeps about models, each a fact of the runtime or the project, not a model decision:
 
 - `modelDescriptor`: returns `NodeModelDescriptor`.
-- `libraryTypeImports`, `importDelimiters`, `formatImportLine`, `presentImports`, `rewriteImportBlock`: how a TypeScript file imports, which is syntax and package layout.
-- `getModelImportContextKey`, `filtersOptionsOnlyModelImports`: the template variable and filter of the API file imports.
+- `filtersOptionsOnlyModelImports`: the filter of the API file imports.
 - `markBigint`, `markDecimalReturn` and the parameter handling in `fromParameter`: they type and decode operation parameters and responses, which the model generator does not cover.
 - `markWrappedSuccessResponses`: an operation whose return type is a union class (read from the decided view) builds the response through it.
 
@@ -411,7 +410,7 @@ Where: `value_serializer.mustache`, `base_api.mustache`. Test: `test/value-seria
 ### Names and models
 - F173, F1131 (D45): a schema named `Error` or `Result` is generated as `ModelError` or `ModelResult` (`BetterNodeCodegen.toModelName`, not `languageSpecificPrimitives`: a primitive is never rewritten where a property refers to it); the global `Error` is never shadowed. Test: `BetterNodeCodegenTest`, `test/object-serializer.test.mustache`.
 - A property whose name differs from its wire name (`n2fa` for `2fa`) is written under the wire name: the model declares `__wireNames` and `ObjectSerializer.serialize` re-keys the instance, looking the field registries up by property name. Test: `test/object-serializer.test.mustache` (`keep their wire keys`).
-- F1055: a parameter named `options`, `requestOptions` or `server` becomes `optionsParam`, `requestOptionsParam`, `serverParam` (`BetterNodeCodegen.toParamName`). Test: `BetterNodeCodegenTest`.
+- F1055: a parameter named `options`, `requestOptions` or `server` becomes `optionsParam`, `requestOptionsParam`, `serverParam` (`CodeNames.parameterName`). Test: `BetterNodeCodegenTest`.
 - A schema named `Date` or `Map` is generated as `ModelDate` or `ModelMap` (`GLOBAL_MODEL_NAMES`, the same prefix as `Error`), so a model file that imports it never shadows the global `Date` (`new Date`, `instanceof Date`, `getTime`) or `Map` (`instanceof Map`, `.size`). A date-time property stays the global `Date`, and only a `$ref` to a model named `Date` is renamed. Test: `BetterNodeCodegenTest` (`aModelNamedLikeAGlobalDateOrMapGetsThePrefix`, `aReferenceToAModelNamedDateNamesThePrefixedClass`).
 - A property named like a member every class declares takes a suffix (`reservedMemberNames`): `constructor`, `with`, `equals`, `__validate`, and the `Object.prototype` methods (`toString`, `valueOf`, `hasOwnProperty`, ...). A legacy decorator checks its class against `Object`, so a non-function `toString` fails every decorator on the class with TS1240, and a field named `with` duplicates the generated method (TS2300). Test: `BetterNodeCodegenTest` (`aPropertyNamedLikeAnObjectPrototypeMethodGetsASuffix`, `aPropertyNamedLikeAGeneratedModelMethodGetsASuffix`).
 - A map of date-times is not a map of models (`isMapOfModel` is false when the item is a date or date-time), so its values are not decoded with `new Date(object)`. Test: `AbstractBetterCodegenTest.mapOfDateTimesIsNotAMapOfModels`.

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.go;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
@@ -31,6 +32,65 @@ import java.util.Set;
  * (see the Go {@code AGENTS.md}, section "Shared model generator").
  */
 public final class GoModelDescriptor {
+
+    /** Whether a field of the model is an inline enum, which the model's file declares with its own String and codec. */
+    private static boolean declaresInlineEnum(
+            final DecidedModel model, final DecidedModel.Field field,
+            final java.util.Map<io.github.mridang.codegen.generators.model.ModelId, DecidedModel> all) {
+        String location = field.wireName();
+        for (int depth = 0; depth < 8; depth++) {
+            final DecidedModel candidate = all.get(io.github.mridang.codegen.generators.model.ModelId.inline(model.id(), location));
+            if (candidate != null && candidate.enumeration()) {
+                return true;
+            }
+            location = location + "Item";
+        }
+        return false;
+    }
+
+    /**
+     * What the model template writes by the kind and the fields of a model, which no printed type names: the
+     * JSON codec and error packages, the tuple type, and the helpers of a duration or a decimal.
+     */
+    static java.util.List<String> fixedUses(
+            final DecidedModel model, final java.util.Map<io.github.mridang.codegen.generators.model.ModelId, DecidedModel> all) {
+        final java.util.List<String> uses = new java.util.ArrayList<>();
+        if (model.positional()) {
+            if (model.genericArity() != null) {
+                uses.add("tuple.Tuple");
+            } else {
+                uses.add("json.Unmarshal fmt.Errorf");
+            }
+            return uses;
+        }
+        uses.add("json.Marshal");
+        final boolean refuses = model.closed()
+                || (model.openProperties() && model.typedAdditionalProperties() && !model.additionalNullable())
+                || model.fields().stream().anyMatch(f -> f.required() && (!f.nullable() || f.defaultText() == null));
+        if (!model.object() || model.discriminatedBase() || refuses || !model.nestedEnums().isEmpty()
+                || model.fields().stream().anyMatch(f -> declaresInlineEnum(model, f, all))) {
+            uses.add("fmt.Errorf");
+        }
+        if (model.object() && !model.discriminatedBase()) {
+            if (model.hasDurations()) {
+                uses.add("protoduration.EncodeFields");
+            }
+            if (model.hasDecimals()) {
+                uses.add("exactdecimal.EncodeFields");
+            }
+            if (model.additionalShape() != null && model.additionalShape().leaf().duration()) {
+                uses.add("protoduration.EncodeJSON");
+            }
+            // A default is written as the Go expression of its value (time.Date(...), decimal.RequireFromString(...)).
+            model.fields().forEach(f -> {
+                if (f.defaultText() != null) {
+                    uses.add(f.defaultText());
+                }
+            });
+        }
+        return uses;
+    }
+
 
     /**
      * The Go keywords and predeclared identifiers. Go is case-sensitive, but the shared check of a
@@ -81,6 +141,14 @@ public final class GoModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("go")
+                .keepsVariableNames()
+                .operationCasing(NamingConvention.PASCAL_CASE)
+                .parameterCasing(NamingConvention.CAMEL_CASE)
+                .operationPrefix("call_")
+                .injectedArguments("Param", "a", "ctx", "options", "server", "callOptions", "path",
+                        "queryParams", "headerParams", "formBody", "requestBody", "response", "data",
+                        "dataPtr", "result", "err", "auth", "cookieParts", "settings", "opts", "fmt",
+                        "strings", "io", "context", "uuid", "declaredConsumes", "requestContentTypeValue")
                 .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
                 // Exported struct fields and enum constants are PascalCase.
                 .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)
@@ -200,9 +268,18 @@ public final class GoModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "decimal.RequireFromString(\"{0}\")")
                 .importLine("\"{0}\"")
-                .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "netip", "time", "io", "DateTime", "Set"))
+                .builtinTypes(java.util.List.of("string", "bool", "int", "int32", "int64", "float32", "float64", "byte", "any", "map", "DateTime", "Set"))
                 .layout("pkg/models", "{Name}.go")
+                .apiLayout("pkg")
                 .importFor("decimal", "github.com/shopspring/decimal")
+                .importFor("time", "time")
+                .importFor("io", "io")
+                .importFor("netip", "net/netip")
+                .importFor("json", "encoding/json")
+                .importFor("fmt", "fmt")
+                .importFor("exactdecimal", "{base}/pkg/internal/exactdecimal")
+                .importFor("protoduration", "{base}/pkg/internal/protoduration")
+                .importFor("tuple", "{base}/pkg/tuple")
                 .importFor("civil", "cloud.google.com/go/civil")
                 .importFor("uuid", "github.com/google/uuid")
                 .capabilities(Equality.NONE, Hashing.NONE)

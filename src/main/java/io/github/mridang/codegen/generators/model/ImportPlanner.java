@@ -6,7 +6,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.SortedSet;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import javax.annotation.Nullable;
 
@@ -32,6 +34,7 @@ public final class ImportPlanner {
     private final String language;
     private final String base;
     private final String importLine;
+    private final boolean byName;
     @Nullable
     private final String generatedImportLine;
     private final Set<String> builtins;
@@ -48,6 +51,7 @@ public final class ImportPlanner {
         this.language = descriptor.language();
         this.base = base;
         this.importLine = descriptor.importLine();
+        this.byName = descriptor.generatedImportsByName();
         this.generatedImportLine = descriptor.generatedImportLine();
         this.builtins = Set.copyOf(descriptor.builtinTypes());
         this.libraries = descriptor.importFor();
@@ -64,14 +68,16 @@ public final class ImportPlanner {
     public Plan plan(Collection<TypeRef> refs) {
         SortedSet<String> names = new TreeSet<>();
         SortedSet<String> out = new TreeSet<>();
-        SortedSet<String> models = new TreeSet<>();
+        // The key orders the lines: the line itself, or the name it imports first.
+        SortedMap<String, String> models = new TreeMap<>();
         for (TypeRef ref : refs) {
             for (ModelId id : ref.models()) {
                 if (generatedImportLine != null) {
-                    models.add(generatedImportLine
+                    String line = generatedImportLine
                             .replace("{base}", base)
                             .replace("{name}", targets.name(id))
-                            .replace("{file}", targets.file(id)));
+                            .replace("{file}", targets.file(id));
+                    models.put(byName ? targets.name(id) + "\0" + line : line, line);
                 }
             }
             for (String identifier : ref.identifiers()) {
@@ -79,14 +85,14 @@ public final class ImportPlanner {
                 if (libraries.containsKey(key)) {
                     names.add(libraries.get(key));
                     out.add(importLine.replace("{0}", lines.get(key)));
-                } else if (!builtins.contains(identifier)
+                } else if (ref.strict() && !builtins.contains(identifier)
                         && !builtins.contains(root(identifier))) {
                     throw new IllegalStateException(language + " has no import or built-in name for '"
                             + identifier + "' in the type '" + ref.text() + "'");
                 }
             }
         }
-        return new Plan(names, new ArrayList<>(out), new ArrayList<>(models));
+        return new Plan(names, new ArrayList<>(out), new ArrayList<>(models.values()));
     }
 
     /** The first segment of a dotted path, which names the package a path is read from. */

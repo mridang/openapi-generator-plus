@@ -5,18 +5,9 @@
 {{>tuple_model}}
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:collection/collection.dart';
-
-import '../object_serializer.dart';
+{{{vendorExtensions.importBlock}}}
 
 {{#vendorExtensions.decided}}
-{{#modelFiles}}
-import '{{{.}}}.dart';
-{{/modelFiles}}
-
 {{#enumeration}}
 {{#description}}
 /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
