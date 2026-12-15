@@ -95,6 +95,8 @@ type (
 	UpstreamFailureError = errors_pkg.UpstreamFailureError
 	// StateConflictError is the error for a response whose body is a StateConflict.
 	StateConflictError = errors_pkg.StateConflictError
+	// AccessRefusalError is the error for a response whose body is a AccessRefusal.
+	AccessRefusalError = errors_pkg.AccessRefusalError
 )
 
 // The factories of the error schemas the operations declare, one per schema.
@@ -111,6 +113,8 @@ var (
 	NewUpstreamFailureErrorFromResponse = errors_pkg.NewUpstreamFailureErrorFromResponse
 	// NewStateConflictErrorFromResponse builds a StateConflictError from a response, or the status error when the body does not match.
 	NewStateConflictErrorFromResponse = errors_pkg.NewStateConflictErrorFromResponse
+	// NewAccessRefusalErrorFromResponse builds a AccessRefusalError from a response, or the status error when the body does not match.
+	NewAccessRefusalErrorFromResponse = errors_pkg.NewAccessRefusalErrorFromResponse
 )
 
 // FromResponseWith is FromResponse for an operation that declares error

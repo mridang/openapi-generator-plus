@@ -1625,6 +1625,34 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 			t.Error("expected errors.As to reach the OpenAPIError root")
 		}
 	})
+	t.Run("AccessRefusalError", func(t *testing.T) {
+		got := apierrors.NewAccessRefusalErrorFromResponse("GET", "/x?q=1", 403, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7}`)
+		typed, ok := got.(*apierrors.AccessRefusalError)
+		if !ok {
+			t.Fatalf("expected *AccessRefusalError, got %T", got)
+		}
+		if typed.Body() == nil {
+			t.Error("expected the decoded body")
+		}
+		if typed.ErrorBody() == nil || typed.StatusCode() != 403 || typed.RequestID() != "r1" {
+			t.Errorf("expected the status, request id and error body to be kept, got %+v", typed)
+		}
+		if typed.RequestMethod() != "GET" || typed.RequestPath() != "/x" {
+			t.Errorf("expected the request without its query, got %s %s", typed.RequestMethod(), typed.RequestPath())
+		}
+		var parent *apierrors.ForbiddenError
+		if !errors.As(got, &parent) {
+			t.Error("expected errors.As to reach ForbiddenError")
+		}
+		var apiErr *apierrors.ApiError
+		if !errors.As(got, &apiErr) {
+			t.Error("expected errors.As to reach ApiError")
+		}
+		var root apierrors.OpenAPIError
+		if !errors.As(got, &root) {
+			t.Error("expected errors.As to reach the OpenAPIError root")
+		}
+	})
 }
 
 // A carriage return, line feed or other control character in a response body appears escaped in the rendered message.

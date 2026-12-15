@@ -22,11 +22,11 @@ extension TasksApiProtocol {
 
   /// The `getCurrentTask` operation with every optional parameter left out.
   public func getCurrentTask() async throws -> Task {
-    try await getCurrentTask(options: nil)
+    try await self.getCurrentTask(options: nil)
   }
 
   /// The `getCurrentTaskWithHTTPInfo` operation with every optional parameter left out.
   public func getCurrentTaskWithHTTPInfo() async throws -> ApiResult<Task> {
-    try await getCurrentTaskWithHTTPInfo(options: nil)
+    try await self.getCurrentTaskWithHTTPInfo(options: nil)
   }
 }

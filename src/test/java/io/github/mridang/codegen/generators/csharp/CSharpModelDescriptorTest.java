@@ -365,6 +365,26 @@ class CSharpModelDescriptorTest {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Test
+    void anAnyOfIsNotTheParentOfItsVariantsButAOneOfIs() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Text", object(props("type", string(null), "text", string(null)), "type"));
+        c.put("Lines", object(props("type", string(null), "lines", array(string(null))), "type"));
+        Schema<Object> journal = new Schema<>();
+        journal.setAnyOf(new ArrayList<Schema>(List.of((Schema) ref("Text"), (Schema) ref("Lines"))));
+        journal.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("type"));
+        c.put("Journal", journal);
+        c.put("Left", object(props("type", string(null)), "type"));
+        c.put("Right", object(props("type", string(null)), "type"));
+        c.put("Either", oneOf("type", ref("Left"), ref("Right")));
+        Map<String, DecidedModel> out = render(c);
+        assertFalse(out.get("Journal").variantsExtendIt());
+        assertEquals(null, out.get("Text").parent());
+        assertEquals("Either", out.get("Left").parent());
+        assertEquals(true, out.get("Either").variantsExtendIt());
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @Test
     void aRequiredListThatMayBeNullKeepsItsNullWhenASpelledDefaultIsLaidOverIt() {
         Schema<Object> maybe = new Schema<>();
         maybe.setAnyOf(new ArrayList<Schema>(List.of((Schema) array(string(null)), new Schema<>().type("null"))));

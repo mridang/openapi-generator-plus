@@ -3290,6 +3290,54 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn submit_ticket(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<SubmitTicket, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("submit_ticket( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn submit_ticket_with_http_info(
+        &self,
+        submit_ticket: SubmitTicket,
+        options: Option<&SubmitTicketOptions>,
+    ) -> impl Future<Output = Result<ApiResult<SubmitTicket>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "submit_ticket_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn submit_ticket_0(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("submit_ticket_0( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn submit_ticket_0_with_http_info(
+        &self,
+        options: Option<&SubmitTicket0Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "submit_ticket_0_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn trace_memo(
         &self,
         memo_id: String,
@@ -3653,6 +3701,10 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"search_store_with_http_info".to_string()));
     assert!(store_listed.contains(&"submit_allowance".to_string()));
     assert!(store_listed.contains(&"submit_allowance_with_http_info".to_string()));
+    assert!(store_listed.contains(&"submit_ticket".to_string()));
+    assert!(store_listed.contains(&"submit_ticket_with_http_info".to_string()));
+    assert!(store_listed.contains(&"submit_ticket_0".to_string()));
+    assert!(store_listed.contains(&"submit_ticket_0_with_http_info".to_string()));
     assert!(store_listed.contains(&"trace_memo".to_string()));
     assert!(store_listed.contains(&"trace_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"watch_notices_stream".to_string()));

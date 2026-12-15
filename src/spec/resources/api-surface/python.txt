@@ -95,6 +95,8 @@ class petstore_client.api.options.set_pet_avatar_png_options.SetPetAvatarPngOpti
 class petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions
 class petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions
 class petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions
+class petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options
+class petstore_client.api.options.submit_ticket_options.SubmitTicketOptions
 class petstore_client.api.options.take_lock_options.TakeLockOptions
 class petstore_client.api.options.trace_memo_options.TraceMemoOptions
 class petstore_client.api.options.update_pet_options.UpdatePetOptions
@@ -135,6 +137,7 @@ class petstore_client.client.Client
 class petstore_client.configuration.Configuration
 class petstore_client.errors.ApiException(petstore_client.errors.OpenAPIException)
 class petstore_client.errors.OpenAPIException(Exception)
+class petstore_client.errors.access_refusal_exception.AccessRefusalException(petstore_client.errors.forbidden_exception.ForbiddenException)
 class petstore_client.errors.bad_gateway_exception.BadGatewayException(petstore_client.errors.server_exception.ServerException)
 class petstore_client.errors.bad_request_exception.BadRequestException(petstore_client.errors.client_exception.ClientException)
 class petstore_client.errors.client_exception.ClientException(petstore_client.errors.ApiException)
@@ -171,6 +174,8 @@ class petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityE
 class petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException(petstore_client.errors.client_exception.ClientException)
 class petstore_client.errors.upstream_failure_exception.UpstreamFailureException(petstore_client.errors.server_exception.ServerException)
 class petstore_client.json_lines_stream.JsonLinesStream(typing.Generic)
+class petstore_client.models.access_refusal.AccessRefusal(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.access_refusal_error.AccessRefusalError(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.account.Account(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.add_pet_photos_request.AddPetPhotosRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption.Adoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -216,6 +221,7 @@ class petstore_client.models.format_defaults.FormatDefaults(petstore_client._typ
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
 class petstore_client.models.id_or_code.IdOrCode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.journal_entry.JournalEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.label.Label(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.label_filter.LabelFilter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.label_match.LabelMatch(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -223,6 +229,7 @@ class petstore_client.models.label_not.LabelNot(petstore_client._types.ApiModel(
 class petstore_client.models.label_or_note.LabelOrNote(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.ledger.Ledger(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.letter.Letter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.lines_entry.LinesEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.measurement.Measurement(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.medication.Medication(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.member_not_found.MemberNotFound(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -245,6 +252,7 @@ class petstore_client.models.pet_catalog_page.PetCatalogPage(petstore_client._ty
 class petstore_client.models.pet_criteria.PetCriteria(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_event_page.PetEventPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_food.PetFood(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.pet_food_type.PetFoodType(str, enum.Enum)
 class petstore_client.models.pet_label.PetLabel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_match_page.PetMatchPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_next_url_page.PetNextUrlPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -297,9 +305,12 @@ class petstore_client.models.slot_choice2.SlotChoice2(petstore_client._types.Api
 class petstore_client.models.sparse.Sparse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.square.Square(petstore_client.models.shape.Shape)
 class petstore_client.models.stage.Stage(str, enum.Enum)
+class petstore_client.models.stamp_base.StampBase(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.stamped_record.StampedRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.state_conflict.StateConflict(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.stock_item.StockItem(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.strict_tag.StrictTag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.submit_ticket.SubmitTicket(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.subscription.Subscription(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.surgery.Surgery(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.swatch.Swatch(str, enum.Enum)
@@ -308,6 +319,7 @@ class petstore_client.models.tagged.Tagged(petstore_client._types.ApiModel(pydan
 class petstore_client.models.tally.Tally(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.task.Task(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.text_choice.TextChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.text_entry.TextEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tier.Tier(str, enum.Enum)
 class petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.titled_members.TitledMembers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -338,6 +350,8 @@ class petstore_client.sse_stream.SseStream(typing.Generic)
 class petstore_client.stream_options.StreamOptions
 class petstore_client.transport_options.TransportOptions
 def petstore_client.call_hook.chain(*hooks: petstore_client.call_hook.CallHook) -> petstore_client.call_hook.CallHook
+export petstore_client.AccessRefusal = petstore_client.models.access_refusal.AccessRefusal
+export petstore_client.AccessRefusalError = petstore_client.models.access_refusal_error.AccessRefusalError
 export petstore_client.Account = petstore_client.models.account.Account
 export petstore_client.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.Adoption = petstore_client.models.adoption.Adoption
@@ -410,6 +424,7 @@ export petstore_client.HealthApi = petstore_client.api.health_api.HealthApi
 export petstore_client.HealthApiProtocol = petstore_client.api.health_api.HealthApiProtocol
 export petstore_client.IdOrCode = petstore_client.models.id_or_code.IdOrCode
 export petstore_client.InternalServerErrorException = petstore_client.errors.internal_server_error_exception.InternalServerErrorException
+export petstore_client.JournalEntry = petstore_client.models.journal_entry.JournalEntry
 export petstore_client.JsonLinesStream = petstore_client.json_lines_stream.JsonLinesStream
 export petstore_client.Label = petstore_client.models.label.Label
 export petstore_client.LabelFilter = petstore_client.models.label_filter.LabelFilter
@@ -419,6 +434,7 @@ export petstore_client.LabelOrNote = petstore_client.models.label_or_note.LabelO
 export petstore_client.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.Letter = petstore_client.models.letter.Letter
 export petstore_client.LetterRoute = petstore_client.LetterRoute
+export petstore_client.LinesEntry = petstore_client.models.lines_entry.LinesEntry
 export petstore_client.LockedException = petstore_client.errors.locked_exception.LockedException
 export petstore_client.Measurement = petstore_client.models.measurement.Measurement
 export petstore_client.Medication = petstore_client.models.medication.Medication
@@ -457,6 +473,7 @@ export petstore_client.PetCatalogPage = petstore_client.models.pet_catalog_page.
 export petstore_client.PetCriteria = petstore_client.models.pet_criteria.PetCriteria
 export petstore_client.PetEventPage = petstore_client.models.pet_event_page.PetEventPage
 export petstore_client.PetFood = petstore_client.models.pet_food.PetFood
+export petstore_client.PetFoodType = petstore_client.models.pet_food_type.PetFoodType
 export petstore_client.PetLabel = petstore_client.models.pet_label.PetLabel
 export petstore_client.PetMatchPage = petstore_client.models.pet_match_page.PetMatchPage
 export petstore_client.PetNextUrlPage = petstore_client.models.pet_next_url_page.PetNextUrlPage
@@ -520,6 +537,8 @@ export petstore_client.Sparse = petstore_client.models.sparse.Sparse
 export petstore_client.Square = petstore_client.models.square.Square
 export petstore_client.SseStream = petstore_client.sse_stream.SseStream
 export petstore_client.Stage = petstore_client.models.stage.Stage
+export petstore_client.StampBase = petstore_client.models.stamp_base.StampBase
+export petstore_client.StampedRecord = petstore_client.models.stamped_record.StampedRecord
 export petstore_client.StateConflict = petstore_client.models.state_conflict.StateConflict
 export petstore_client.StockItem = petstore_client.models.stock_item.StockItem
 export petstore_client.StoreApi = petstore_client.api.store_api.StoreApi
@@ -527,6 +546,7 @@ export petstore_client.StoreApiProtocol = petstore_client.api.store_api.StoreApi
 export petstore_client.StreamException = petstore_client.errors.stream_exception.StreamException
 export petstore_client.StreamOptions = petstore_client.stream_options.StreamOptions
 export petstore_client.StrictTag = petstore_client.models.strict_tag.StrictTag
+export petstore_client.SubmitTicket = petstore_client.models.submit_ticket.SubmitTicket
 export petstore_client.Subscription = petstore_client.models.subscription.Subscription
 export petstore_client.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.Swatch = petstore_client.models.swatch.Swatch
@@ -537,6 +557,7 @@ export petstore_client.Task = petstore_client.models.task.Task
 export petstore_client.TasksApi = petstore_client.api.tasks_api.TasksApi
 export petstore_client.TasksApiProtocol = petstore_client.api.tasks_api.TasksApiProtocol
 export petstore_client.TextChoice = petstore_client.models.text_choice.TextChoice
+export petstore_client.TextEntry = petstore_client.models.text_entry.TextEntry
 export petstore_client.Tier = petstore_client.models.tier.Tier
 export petstore_client.TitledDiscriminatedMembers = petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers
 export petstore_client.TitledMembers = petstore_client.models.titled_members.TitledMembers
@@ -660,6 +681,8 @@ export petstore_client.api.options.SetPetAvatarPngOptions = petstore_client.api.
 export petstore_client.api.options.SetPetAvatarThumbnailOptions = petstore_client.api.options.set_pet_avatar_thumbnail_options.SetPetAvatarThumbnailOptions
 export petstore_client.api.options.SetPetPreferencesOptions = petstore_client.api.options.set_pet_preferences_options.SetPetPreferencesOptions
 export petstore_client.api.options.SubmitAllowanceOptions = petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions
+export petstore_client.api.options.SubmitTicket0Options = petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options
+export petstore_client.api.options.SubmitTicketOptions = petstore_client.api.options.submit_ticket_options.SubmitTicketOptions
 export petstore_client.api.options.TakeLockOptions = petstore_client.api.options.take_lock_options.TakeLockOptions
 export petstore_client.api.options.TraceMemoOptions = petstore_client.api.options.trace_memo_options.TraceMemoOptions
 export petstore_client.api.options.UpdatePetOptions = petstore_client.api.options.update_pet_options.UpdatePetOptions
@@ -689,6 +712,7 @@ export petstore_client.auth.oauth.OAuth2PasswordAuthenticator = petstore_client.
 export petstore_client.auth.oauth.OAuth2TokenManager = petstore_client.auth.oauth.oauth2_token_manager.OAuth2TokenManager
 export petstore_client.auth.oauth.OpenIdConnectAuthenticator = petstore_client.auth.oauth.openid_connect_authenticator.OpenIdConnectAuthenticator
 export petstore_client.chain = petstore_client.call_hook.chain
+export petstore_client.errors.AccessRefusalException = petstore_client.errors.access_refusal_exception.AccessRefusalException
 export petstore_client.errors.ApiException = petstore_client.errors.ApiException
 export petstore_client.errors.BadGatewayException = petstore_client.errors.bad_gateway_exception.BadGatewayException
 export petstore_client.errors.BadRequestException = petstore_client.errors.bad_request_exception.BadRequestException
@@ -727,6 +751,8 @@ export petstore_client.errors.UnexpectedFailureException = petstore_client.error
 export petstore_client.errors.UnprocessableEntityException = petstore_client.errors.unprocessable_entity_exception.UnprocessableEntityException
 export petstore_client.errors.UnsupportedMediaTypeException = petstore_client.errors.unsupported_media_type_exception.UnsupportedMediaTypeException
 export petstore_client.errors.UpstreamFailureException = petstore_client.errors.upstream_failure_exception.UpstreamFailureException
+export petstore_client.models.AccessRefusal = petstore_client.models.access_refusal.AccessRefusal
+export petstore_client.models.AccessRefusalError = petstore_client.models.access_refusal_error.AccessRefusalError
 export petstore_client.models.Account = petstore_client.models.account.Account
 export petstore_client.models.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.models.Adoption = petstore_client.models.adoption.Adoption
@@ -772,6 +798,7 @@ export petstore_client.models.FormatDefaults = petstore_client.models.format_def
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.models.IdOrCode = petstore_client.models.id_or_code.IdOrCode
+export petstore_client.models.JournalEntry = petstore_client.models.journal_entry.JournalEntry
 export petstore_client.models.Label = petstore_client.models.label.Label
 export petstore_client.models.LabelFilter = petstore_client.models.label_filter.LabelFilter
 export petstore_client.models.LabelMatch = petstore_client.models.label_match.LabelMatch
@@ -779,6 +806,7 @@ export petstore_client.models.LabelNot = petstore_client.models.label_not.LabelN
 export petstore_client.models.LabelOrNote = petstore_client.models.label_or_note.LabelOrNote
 export petstore_client.models.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.models.Letter = petstore_client.models.letter.Letter
+export petstore_client.models.LinesEntry = petstore_client.models.lines_entry.LinesEntry
 export petstore_client.models.Measurement = petstore_client.models.measurement.Measurement
 export petstore_client.models.Medication = petstore_client.models.medication.Medication
 export petstore_client.models.MemberNotFound = petstore_client.models.member_not_found.MemberNotFound
@@ -801,6 +829,7 @@ export petstore_client.models.PetCatalogPage = petstore_client.models.pet_catalo
 export petstore_client.models.PetCriteria = petstore_client.models.pet_criteria.PetCriteria
 export petstore_client.models.PetEventPage = petstore_client.models.pet_event_page.PetEventPage
 export petstore_client.models.PetFood = petstore_client.models.pet_food.PetFood
+export petstore_client.models.PetFoodType = petstore_client.models.pet_food_type.PetFoodType
 export petstore_client.models.PetLabel = petstore_client.models.pet_label.PetLabel
 export petstore_client.models.PetMatchPage = petstore_client.models.pet_match_page.PetMatchPage
 export petstore_client.models.PetNextUrlPage = petstore_client.models.pet_next_url_page.PetNextUrlPage
@@ -853,9 +882,12 @@ export petstore_client.models.SlotChoice2 = petstore_client.models.slot_choice2.
 export petstore_client.models.Sparse = petstore_client.models.sparse.Sparse
 export petstore_client.models.Square = petstore_client.models.square.Square
 export petstore_client.models.Stage = petstore_client.models.stage.Stage
+export petstore_client.models.StampBase = petstore_client.models.stamp_base.StampBase
+export petstore_client.models.StampedRecord = petstore_client.models.stamped_record.StampedRecord
 export petstore_client.models.StateConflict = petstore_client.models.state_conflict.StateConflict
 export petstore_client.models.StockItem = petstore_client.models.stock_item.StockItem
 export petstore_client.models.StrictTag = petstore_client.models.strict_tag.StrictTag
+export petstore_client.models.SubmitTicket = petstore_client.models.submit_ticket.SubmitTicket
 export petstore_client.models.Subscription = petstore_client.models.subscription.Subscription
 export petstore_client.models.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.models.Swatch = petstore_client.models.swatch.Swatch
@@ -864,6 +896,7 @@ export petstore_client.models.Tagged = petstore_client.models.tagged.Tagged
 export petstore_client.models.Tally = petstore_client.models.tally.Tally
 export petstore_client.models.Task = petstore_client.models.task.Task
 export petstore_client.models.TextChoice = petstore_client.models.text_choice.TextChoice
+export petstore_client.models.TextEntry = petstore_client.models.text_entry.TextEntry
 export petstore_client.models.Tier = petstore_client.models.tier.Tier
 export petstore_client.models.TitledDiscriminatedMembers = petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers
 export petstore_client.models.TitledMembers = petstore_client.models.titled_members.TitledMembers
@@ -1899,6 +1932,27 @@ petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.head
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.max_retries: int | None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.raw_query: str | None
 petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions.timeout: int | None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__delattr__(self, name)
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__eq__(self, other)
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__post_init__(self) -> None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__repr__(self)
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.__setattr__(self, name, value)
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.max_retries: int | None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.raw_query: str | None
+petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options.timeout: int | None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__delattr__(self, name)
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__eq__(self, other)
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__init__(self, x_ticket_channel: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__post_init__(self) -> None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__repr__(self)
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.__setattr__(self, name, value)
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.max_retries: int | None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.raw_query: str | None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.timeout: int | None
+petstore_client.api.options.submit_ticket_options.SubmitTicketOptions.x_ticket_channel: str | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.__delattr__(self, name)
 petstore_client.api.options.take_lock_options.TakeLockOptions.__eq__(self, other)
 petstore_client.api.options.take_lock_options.TakeLockOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2326,6 +2380,10 @@ petstore_client.api.store_api.StoreApi.search_store(self, options: petstore_clie
 petstore_client.api.store_api.StoreApi.search_store_with_http_info(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> petstore_client.api_result.ApiResult[list[petstore_client.models.order.Order]]
 petstore_client.api.store_api.StoreApi.submit_allowance(self, allowance: petstore_client.models.allowance.Allowance, options: petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions | None = None) -> None
 petstore_client.api.store_api.StoreApi.submit_allowance_with_http_info(self, allowance: petstore_client.models.allowance.Allowance, options: petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApi.submit_ticket(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.models.submit_ticket.SubmitTicket
+petstore_client.api.store_api.StoreApi.submit_ticket_0(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> None
+petstore_client.api.store_api.StoreApi.submit_ticket_0_with_http_info(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApi.submit_ticket_with_http_info(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.submit_ticket.SubmitTicket]
 petstore_client.api.store_api.StoreApi.trace_memo(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> None
 petstore_client.api.store_api.StoreApi.trace_memo_with_http_info(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApi.watch_notices_stream(self, options: petstore_client.api.options.watch_notices_options.WatchNoticesOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[str]
@@ -2389,6 +2447,10 @@ petstore_client.api.store_api.StoreApiProtocol.search_store(self, options: petst
 petstore_client.api.store_api.StoreApiProtocol.search_store_with_http_info(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> petstore_client.api_result.ApiResult[list[petstore_client.models.order.Order]]
 petstore_client.api.store_api.StoreApiProtocol.submit_allowance(self, allowance: petstore_client.models.allowance.Allowance, options: petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions | None = None) -> None
 petstore_client.api.store_api.StoreApiProtocol.submit_allowance_with_http_info(self, allowance: petstore_client.models.allowance.Allowance, options: petstore_client.api.options.submit_allowance_options.SubmitAllowanceOptions | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApiProtocol.submit_ticket(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.models.submit_ticket.SubmitTicket
+petstore_client.api.store_api.StoreApiProtocol.submit_ticket_0(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> None
+petstore_client.api.store_api.StoreApiProtocol.submit_ticket_0_with_http_info(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.store_api.StoreApiProtocol.submit_ticket_with_http_info(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.submit_ticket.SubmitTicket]
 petstore_client.api.store_api.StoreApiProtocol.trace_memo(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> None
 petstore_client.api.store_api.StoreApiProtocol.trace_memo_with_http_info(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApiProtocol.watch_notices_stream(self, options: petstore_client.api.options.watch_notices_options.WatchNoticesOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[str]
@@ -2633,6 +2695,9 @@ petstore_client.errors.ApiException.property response_body: str | None
 petstore_client.errors.ApiException.property response_headers: petstore_client.api_http_response.ResponseHeaders | None
 petstore_client.errors.ApiException.property status_code: int
 petstore_client.errors.ApiException.static from_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None, error_schemas: collections.abc.Mapping[str, Callable[[int, petstore_client.api_http_response.ResponseHeaders | None, str | None, str | None, str | None], petstore_client.errors.ApiException]] | None = None) -> petstore_client.errors.ApiException
+petstore_client.errors.access_refusal_exception.AccessRefusalException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: petstore_client.models.access_refusal.AccessRefusal | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
+petstore_client.errors.access_refusal_exception.AccessRefusalException.property error_body: petstore_client.models.access_refusal.AccessRefusal | None
+petstore_client.errors.access_refusal_exception.AccessRefusalException.static from_error_response(status_code: int, headers: petstore_client.api_http_response.ResponseHeaders | None, body: str | None, request_method: str | None = None, request_path: str | None = None) -> petstore_client.errors.ApiException
 petstore_client.errors.bad_gateway_exception.BadGatewayException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.bad_request_exception.BadRequestException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
 petstore_client.errors.conflict_exception.ConflictException.__init__(self, message: str | None = None, response_headers: petstore_client.api_http_response.ResponseHeaders | None = None, response_body: str | None = None, error_body: Any | None = None, cause: BaseException | None = None, request_method: str | None = None, request_path: str | None = None) -> None
@@ -2701,6 +2766,14 @@ petstore_client.json_lines_stream.JsonLinesStream.__repr__(self) -> str
 petstore_client.json_lines_stream.JsonLinesStream.close(self) -> None
 petstore_client.json_lines_stream.JsonLinesStream.property headers: petstore_client.api_http_response.ResponseHeaders
 petstore_client.json_lines_stream.JsonLinesStream.property status_code: int
+petstore_client.models.access_refusal.AccessRefusal.__init__(self, /, **data: Any) -> None
+petstore_client.models.access_refusal.AccessRefusal.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.access_refusal.AccessRefusal.error: petstore_client.models.access_refusal_error.AccessRefusalError
+petstore_client.models.access_refusal.AccessRefusal.model_config: dict
+petstore_client.models.access_refusal_error.AccessRefusalError.__init__(self, /, **data: Any) -> None
+petstore_client.models.access_refusal_error.AccessRefusalError.code: str | None
+petstore_client.models.access_refusal_error.AccessRefusalError.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.access_refusal_error.AccessRefusalError.model_config: dict
 petstore_client.models.account.Account.__init__(self, /, **data: Any) -> None
 petstore_client.models.account.Account.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.account.Account.id: int | None
@@ -3050,6 +3123,16 @@ petstore_client.models.id_or_code.IdOrCode.classmethod decode_wire_value(cls, da
 petstore_client.models.id_or_code.IdOrCode.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.id_or_code.IdOrCode.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.id_or_code.IdOrCode.model_config: dict
+petstore_client.models.journal_entry.JournalEntry.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.journal_entry.JournalEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.journal_entry.JournalEntry.actual_instance: petstore_client.models.text_entry.TextEntry | petstore_client.models.lines_entry.LinesEntry | None
+petstore_client.models.journal_entry.JournalEntry.anyof_merged_dump(self, exact_numbers: bool = False) -> dict[str, Any]
+petstore_client.models.journal_entry.JournalEntry.classmethod actual_instance_must_validate_anyof(cls, v: Any) -> Any
+petstore_client.models.journal_entry.JournalEntry.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.journal_entry.JournalEntry.classvar any_of_schemas: tuple[str, ...]
+petstore_client.models.journal_entry.JournalEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.journal_entry.JournalEntry.matched_instances: list[petstore_client.models.text_entry.TextEntry | petstore_client.models.lines_entry.LinesEntry]
+petstore_client.models.journal_entry.JournalEntry.model_config: dict
 petstore_client.models.label.Label.__init__(self, /, **data: Any) -> None
 petstore_client.models.label.Label.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.label.Label.model_config: dict
@@ -3089,6 +3172,11 @@ petstore_client.models.letter.Letter.kind: str
 petstore_client.models.letter.Letter.model_config: dict
 petstore_client.models.letter.Letter.pages: int | None
 petstore_client.models.letter.Letter.route: tuple[str, int] | None
+petstore_client.models.lines_entry.LinesEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.lines_entry.LinesEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.lines_entry.LinesEntry.lines: list[str]
+petstore_client.models.lines_entry.LinesEntry.model_config: dict
+petstore_client.models.lines_entry.LinesEntry.type: petstore_client.models.lines_entry.LinesEntryTypeEnum
 petstore_client.models.measurement.Measurement.__init__(self, /, **data: Any) -> None
 petstore_client.models.measurement.Measurement.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.measurement.Measurement.model_config: dict
@@ -3238,6 +3326,12 @@ petstore_client.models.pet_food.PetFood.classvar discriminator_value_class_map: 
 petstore_client.models.pet_food.PetFood.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.pet_food.PetFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_food.PetFood.model_config: dict
+petstore_client.models.pet_food_type.PetFoodType.DRY = 'dry'
+petstore_client.models.pet_food_type.PetFoodType.WET = 'wet'
+petstore_client.models.pet_food_type.PetFoodType.__format__(self, format_spec)
+petstore_client.models.pet_food_type.PetFoodType.__new__(cls, value)
+petstore_client.models.pet_food_type.PetFoodType.__repr__(self)
+petstore_client.models.pet_food_type.PetFoodType.__str__(self) -> str
 petstore_client.models.pet_label.PetLabel.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet_label.PetLabel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.pet_label.PetLabel.label: str
@@ -3578,6 +3672,15 @@ petstore_client.models.stage.Stage.__format__(self, format_spec)
 petstore_client.models.stage.Stage.__new__(cls, value)
 petstore_client.models.stage.Stage.__repr__(self)
 petstore_client.models.stage.Stage.__str__(self) -> str
+petstore_client.models.stamp_base.StampBase.__init__(self, /, **data: Any) -> None
+petstore_client.models.stamp_base.StampBase.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.stamp_base.StampBase.id: str | None
+petstore_client.models.stamp_base.StampBase.model_config: dict
+petstore_client.models.stamped_record.StampedRecord.__init__(self, /, **data: Any) -> None
+petstore_client.models.stamped_record.StampedRecord.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.stamped_record.StampedRecord.id: str | None
+petstore_client.models.stamped_record.StampedRecord.model_config: dict
+petstore_client.models.stamped_record.StampedRecord.object_: petstore_client.models.stamped_record.StampedRecordObjectEnum (alias 'object')
 petstore_client.models.state_conflict.StateConflict.__init__(self, /, **data: Any) -> None
 petstore_client.models.state_conflict.StateConflict.code: int | None
 petstore_client.models.state_conflict.StateConflict.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3594,6 +3697,11 @@ petstore_client.models.strict_tag.StrictTag.copy_with(self: ~_ModelT, /, **chang
 petstore_client.models.strict_tag.StrictTag.id: int | None
 petstore_client.models.strict_tag.StrictTag.model_config: dict
 petstore_client.models.strict_tag.StrictTag.name: str | None
+petstore_client.models.submit_ticket.SubmitTicket.__init__(self, /, **data: Any) -> None
+petstore_client.models.submit_ticket.SubmitTicket.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.submit_ticket.SubmitTicket.model_config: dict
+petstore_client.models.submit_ticket.SubmitTicket.reply_channels: list[petstore_client.models.submit_ticket.SubmitTicketReplyChannelsEnum] | None
+petstore_client.models.submit_ticket.SubmitTicket.subject: str
 petstore_client.models.subscription.Subscription.__init__(self, /, **data: Any) -> None
 petstore_client.models.subscription.Subscription.bucket: petstore_client.models.bucket.Bucket | None
 petstore_client.models.subscription.Subscription.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3640,6 +3748,11 @@ petstore_client.models.text_choice.TextChoice.__init__(self, /, **data: Any) -> 
 petstore_client.models.text_choice.TextChoice.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.text_choice.TextChoice.model_config: dict
 petstore_client.models.text_choice.TextChoice.text: str | None
+petstore_client.models.text_entry.TextEntry.__init__(self, /, **data: Any) -> None
+petstore_client.models.text_entry.TextEntry.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.text_entry.TextEntry.model_config: dict
+petstore_client.models.text_entry.TextEntry.text: str
+petstore_client.models.text_entry.TextEntry.type: petstore_client.models.text_entry.TextEntryTypeEnum
 petstore_client.models.tier.Tier.LARGE = 'l'
 petstore_client.models.tier.Tier.MEDIUM = 'm'
 petstore_client.models.tier.Tier.SMALL = 's'

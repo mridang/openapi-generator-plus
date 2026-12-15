@@ -1181,6 +1181,10 @@ void main() {
         expect(storeInterface, contains(' searchStoreWithHttpInfo('));
         expect(storeInterface, contains(' submitAllowance('));
         expect(storeInterface, contains(' submitAllowanceWithHttpInfo('));
+        expect(storeInterface, contains(' submitTicket('));
+        expect(storeInterface, contains(' submitTicketWithHttpInfo('));
+        expect(storeInterface, contains(' submitTicket_0('));
+        expect(storeInterface, contains(' submitTicket_0WithHttpInfo('));
         expect(storeInterface, contains(' traceMemo('));
         expect(storeInterface, contains(' traceMemoWithHttpInfo('));
         expect(storeInterface, contains(' watchNoticesStream('));
