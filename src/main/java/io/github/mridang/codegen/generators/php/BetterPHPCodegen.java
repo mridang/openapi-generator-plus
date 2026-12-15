@@ -1021,34 +1021,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected boolean shouldEscapeQuotationMark() {
         return false;
     }
 
-    /**
-     * A single-quoted PHP literal interprets only {@code \\} and {@code \'},
-     * so control characters stay raw in enum literals.
-     */
-    @Override
-    protected boolean escapesEnumControlCharacters() {
-        return false;
-    }
-
-
-    /**
-     * A double-quoted PHP literal interpolates a variable at each dollar sign; a wire name written
-     * in double quotes escapes the sigil, so {@code $parent} stays the text it is on the wire.
-     */
-    @Override
-    protected List<String[]> getAlternateQuoteEscapes() {
-        return List.<String[]>of(new String[] {"\\$", "\\\\\\$"});
-    }
 
     /** {@inheritDoc} */
     @Override

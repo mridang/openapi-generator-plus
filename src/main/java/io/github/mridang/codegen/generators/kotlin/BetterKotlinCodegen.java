@@ -151,18 +151,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Escapes the {@code $} template sigil of a Kotlin string literal; the
-     * backslash, the quote and the control characters are escaped by the
-     * shared enum literal escape.
-     */
-    @Override
-    protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(
-                new String[] {"\\$", "\\\\\\$"},
-                new String[] {"\uFEFF", "\\\\uFEFF"});
-    }
-
-    /**
      * Escapes raw spec text for the body of a Kotlin double-quoted string
      * literal so the literal evaluates to exactly the spec's characters: the
      * backslash, the quote, the template sigil {@code $} and the control

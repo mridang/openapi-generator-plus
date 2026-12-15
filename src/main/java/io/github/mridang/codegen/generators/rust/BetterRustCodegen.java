@@ -531,17 +531,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * a braced Unicode escape. Rust has no interpolation sigils in string literals.
      */
     String toRustStringLiteral(String value) {
-        final String escaped = escapeEnumStringValue(value == null ? "" : value);
-        final StringBuilder out = new StringBuilder(escaped.length());
-        for (int i = 0; i < escaped.length(); i++) {
-            final char c = escaped.charAt(i);
-            if (c < 0x20 || c == 0x7f) {
-                out.append(String.format("\\u{%x}", (int) c));
-            } else {
-                out.append(c);
-            }
-        }
-        return quoteEnumValue(out.toString());
+        return modelDescriptor().stringLiteral(value == null ? "" : value);
     }
 
     /**

@@ -142,7 +142,7 @@ import org.slf4j.LoggerFactory;
  * and others). Subclasses may also override
  * {@link #formatArrayType}, {@link #formatMapType},
  * {@link #getMapKeyType}, {@link #getMapDefaultValueType},
- * {@link #isNumericEnumDatatype}, and {@link #quoteEnumValue}.
+ * and {@link #isNumericEnumDatatype}.
  */
 public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
@@ -4733,7 +4733,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *
      * <p>Also registers {@code quotedLiteral}, which renders raw spec text as
      * this language's complete quoted string literal with the same escaping
-     * as a string enum constant ({@link #toServerEnumLiteral}), for templates
+     * as a string enum constant ({@link ModelDescriptor#stringLiteral}), for templates
      * that have no language-specific string lambda, and {@code singleLine},
      * which folds a multi-line text onto one line for a line comment, and
      * {@code doubleQuoted}, a JSON/TOML basic string (see
@@ -4749,7 +4749,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .put(
                         "quotedLiteral",
                         (fragment, writer) ->
-                                writer.write(toServerEnumLiteral(fragment.execute())))
+                                writer.write(modelDescriptor().stringLiteral(fragment.execute())))
                 .put(
                         "doubleQuoted",
                         (fragment, writer) ->
@@ -5962,11 +5962,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Converts a raw enum value to its language representation.
-     * Numeric enums are returned as-is to preserve their type;
-     * string enums are first passed through
-     * {@link #escapeEnumStringValue} (for control-character
-     * escaping, e.g. in C#) and then wrapped via
-     * {@link #quoteEnumValue}.
+     * Numeric enums are returned as-is to preserve their type; a string enum is the
+     * descriptor's string literal ({@link ModelDescriptor#stringLiteral}), or only its escaped
+     * body when the template writes the quotes.
      */
     @Override
     public String toEnumValue(String value, String datatype) {
@@ -5974,13 +5972,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return value;
         }
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor.hasControlStringPattern()) {
-            return descriptor.stringLiteral(value);
-        }
-        if (descriptor.enumValuesQuotedByTemplate()) {
-            return descriptor.escapeString(value);
-        }
-        return quoteEnumValue(escapeEnumStringValue(value));
+        return descriptor.enumValuesQuotedByTemplate() ? descriptor.escapeString(value) : descriptor.stringLiteral(value);
     }
 
     /**
@@ -7061,112 +7053,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return codeNames().escapesVariable(name);
     }
 
-    // =========================================================================
-    // Gap 6 — toEnumValue escaping declarations
-    // =========================================================================
-
     /**
-     * Returns an ordered list of regex-replacement pairs used to escape
-     * special characters in string enum values before quoting. Each entry is a
-     * two-element array: {@code [pattern, replacement]} used with
-     * {@link String#replaceAll}. Default is an empty list (no-op).
-     *
-     * <p>C# declares four rules: escape {@code \n}, {@code \t}, {@code \r},
-     * and unescaped {@code "} so they survive inside a C# string literal.
-     *
-     * @return ordered list of {@code [pattern, replacement]} pairs
-     */
-    protected List<String[]> getEnumStringEscapes() {
-        return List.of();
-    }
-
-    /**
-     * Returns whether {@link #escapeEnumStringValue} rewrites CR, LF and TAB
-     * as {@code \r}, {@code \n}, {@code \t}. Defaults to {@code true}. Ruby
-     * and PHP return {@code false}: their single-quoted literals interpret
-     * only {@code \\} and the quote, so {@code \n} would be a literal
-     * backslash-n while a raw newline is legal.
-     *
-     * @return whether control characters are escaped in enum literals
-     */
-    protected boolean escapesEnumControlCharacters() {
-        return true;
-    }
-
-    /**
-     * Escapes control characters and special sequences in a string enum value
-     * before quoting. Applies each pair from {@link #getEnumStringEscapes()} in
-     * order via {@link String#replaceAll}. Default is a no-op when no escapes
-     * are declared.
-     *
-     * @param value the raw enum value string
-     * @return the escaped value
-     */
-    protected String escapeEnumStringValue(String value) {
-        // (1) the backslash first, so no later escape is doubled; (2) the
-        // quote character is escaped by quoteEnumValue; (3) control
-        // characters, except where the literal form keeps them raw; (4) the
-        // language's own rules (interpolation sigils) from the table.
-        value = value.replace("\\", "\\\\");
-        if (escapesEnumControlCharacters()) {
-            value = value.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t");
-        }
-        for (final String[] escape : getEnumStringEscapes()) {
-            value = value.replaceAll(escape[0], escape[1]);
-        }
-        return value;
-    }
-
-    /**
-     * Returns the escapes a language needs in a string literal that uses its
-     * <em>other</em> quote character (the one {@link #getQuoteChar()} does not
-     * return), as {@code [pattern, replacement]} pairs applied after
-     * {@link #escapeEnumStringValue}. Ruby's double-quoted and PHP's
-     * double-quoted literals interpolate, so they neutralise their sigils here;
-     * the default-quote table is not applied to the other quote. Defaults to none.
-     *
-     * @return ordered list of {@code [pattern, replacement]} pairs
-     */
-    protected List<String[]> getAlternateQuoteEscapes() {
-        return List.of();
-    }
-
-    /**
-     * Escapes the text for the inside of a string literal that uses the given quote
-     * character, so the literal evaluates to exactly the text. Backslashes, control
-     * characters and the language's sigils are escaped by
-     * {@link #escapeEnumStringValue}; the quote character is escaped last. The body is
-     * returned without the surrounding quotes. The default quote uses the language's
-     * own table; the other quote also applies {@link #getAlternateQuoteEscapes()}.
-     *
-     * @param text the unescaped text
-     * @param quote the quote character the literal is written with
-     * @return the escaped literal body
+     * Escapes the text for the inside of a string literal written with the given quote, by the
+     * descriptor's rule ({@link ModelDescriptor#stringBody(String, char)}), without the quotes.
      */
     protected final String stringLiteralBody(String text, char quote) {
-        String body = escapeEnumStringValue(text);
-        if (quote != getQuoteChar()) {
-            for (final String[] escape : getAlternateQuoteEscapes()) {
-                body = body.replaceAll(escape[0], escape[1]);
-            }
-        }
-        return escapeQuoteChar(body, quote);
+        return modelDescriptor().stringBody(text, quote);
     }
 
-    /**
-     * Escapes the text for the inside of a string literal written with the language's
-     * default quote character. See {@link #stringLiteralBody(String, char)}.
-     *
-     * @param text the unescaped text
-     * @return the escaped literal body, without quotes
-     */
+    /** Escapes the text for the inside of a string literal written with the language's own quote. */
     protected final String stringLiteralBody(String text) {
-        return stringLiteralBody(text, getQuoteChar());
-    }
-
-    /** Backslash-escapes every occurrence of the quote character in an already escaped body. */
-    private static String escapeQuoteChar(String body, char quote) {
-        return body.replace(String.valueOf(quote), "\\" + quote);
+        return modelDescriptor().stringBody(text);
     }
 
     // =========================================================================
@@ -10289,20 +10186,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Wraps an enum string value in the language's quote
-     * character with proper escaping or stripping based on
-     * {@link #getQuoteChar()} and
-     * {@link #shouldEscapeQuotationMark()}.
-     */
-    protected final String quoteEnumValue(String value) {
-        // Always escaped, never stripped: stripping changes the wire value
-        // (o'clock would be sent as oclock). shouldEscapeQuotationMark only
-        // governs escapeQuotationMark for other text.
-        final char q = getQuoteChar();
-        return q + escapeQuoteChar(value, q) + q;
-    }
-
-    /**
      * Escapes or strips the language's quote character from
      * generated string literals based on
      * {@link #getQuoteChar()} and
@@ -11753,7 +11636,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 final Map<String, String> ev = new HashMap<>();
                                 ev.put("name", serverEnumConstantName(e));
                                 ev.put("value", e);
-                                ev.put("literal", toServerEnumLiteral(e));
+                                ev.put("literal", modelDescriptor().stringLiteral(e));
                                 enumVals.add(ev);
                             }
                             dedupeEnumNames(enumVals, "name");
@@ -11837,22 +11720,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final String name = NamingConvention.UPPER_SNAKE_CASE.apply(cleaned);
         return Character.isDigit(name.charAt(0)) ? "N" + name : name;
-    }
-
-    /**
-     * Returns a server variable enum value as this language's quoted string
-     * literal, with the same escaping as a string enum constant (see
-     * {@link #escapeEnumStringValue} and {@link #quoteEnumValue}), so a
-     * template can emit {@code {{{literal}}}} without any further escaping.
-     *
-     * @param value the raw enum value
-     * @return the quoted literal
-     */
-    protected String toServerEnumLiteral(String value) {
-        if (modelDescriptor().enumValuesQuotedByTemplate()) {
-            return modelDescriptor().stringLiteral(value);
-        }
-        return quoteEnumValue(escapeEnumStringValue(value));
     }
 
     /**

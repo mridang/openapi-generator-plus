@@ -40,7 +40,7 @@ These runtime facts stay in `BetterElixirCodegen` because they compute a value a
 - `formatDateTimeDefault` writes a UTC sigil, or a `%DateTime{}` struct when the value has an offset, which a format string cannot choose.
 - `formatModelDefault` needs the module name of the generated SDK, which is known only at run time.
 - `toModuleTypespec` writes the typespecs of operation parameters and return types with the same module name.
-- `getEnumStringEscapes` escapes the `#{` interpolation opener in an operation's enum string literals; the descriptor's `stringReplacement` does the same in model files.
+- The descriptor's `stringReplacement` escapes the `#{` interpolation opener in every enum string literal, in models and operations alike.
 
 One printing lambda stays in `models/model.mustache`: `elixirEnumWire` percent-encodes the wire value of an inline enum member inside the `Enum<name=wire>` text of `openapi_types/0`, so a quote, a separator or `#{` in a value cannot break the descriptor that `ObjectSerializer` parses. It is the format of this SDK's runtime and decides nothing about the model.
 
@@ -174,7 +174,7 @@ D208: `raw_query` is a field of every `<Operation>Options` struct and a key of t
 
 ### Identifiers, enum literals, reserved words
 
-Rule: a digit-leading name gets the letter `n` before casing; model names that collide with SDK module names take the `Model` prefix; enum string literals escape the quote, backslash and the interpolation opener `#{` (written `\#{`); text that lands in an interpolating heredoc goes through `escapeUnsafeCharacters`. Dropping the escape for `and`, `or` and `not` is intended only if they compile as struct keys under `--warnings-as-errors`; that was not verified. Why: generated source must evaluate to exactly the spec's bytes. Where: `ElixirModelDescriptor` (`stringReplacement`), `BetterElixirCodegen` (`escapeUnsafeCharacters`, `toHeredocText`, `getEnumStringEscapes`), `models/model.mustache`, `reserved-words/elixir.txt`. Test: `ElixirReservedWordsSpec`, `ElixirFormattingSpec`.
+Rule: a digit-leading name gets the letter `n` before casing; model names that collide with SDK module names take the `Model` prefix; enum string literals escape the quote, backslash and the interpolation opener `#{` (written `\#{`); text that lands in an interpolating heredoc goes through `escapeUnsafeCharacters`. Dropping the escape for `and`, `or` and `not` is intended only if they compile as struct keys under `--warnings-as-errors`; that was not verified. Why: generated source must evaluate to exactly the spec's bytes. Where: `ElixirModelDescriptor` (`stringReplacement`), `BetterElixirCodegen` (`escapeUnsafeCharacters`, `toHeredocText`), `models/model.mustache`, `reserved-words/elixir.txt`. Test: `ElixirReservedWordsSpec`, `ElixirFormattingSpec`.
 
 ### A call hook around every call; OpenTelemetry as a recipe (#158, #108)
 

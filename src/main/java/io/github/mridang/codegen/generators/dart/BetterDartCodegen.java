@@ -1837,16 +1837,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n/// ");
     }
 
-    /**
-     * Escapes the {@code $} interpolation sigil of a single-quoted Dart
-     * literal. (The backslash is doubled by the shared escape and the quote
-     * character itself is handled by {@code quoteEnumValue}.)
-     */
-    @Override
-    protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(new String[] {"\\$", "\\\\\\$"});
-    }
-
     /** Escapes text for the inside of a single-quoted Dart string literal. */
     static String escapeDartString(final String text) {
         final StringBuilder sb = new StringBuilder(text.length());
