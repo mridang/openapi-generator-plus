@@ -37,7 +37,7 @@ module Petstore::Client
       # @param client [ApiClient] the shared API client instance
       # @return [void]
       def api_client=(client)
-        raise NotImplementedException, "#{self.class}#api_client= must be implemented"
+        raise NotImplementedError, "#{self.class}#api_client= must be implemented"
       end
     end
   end

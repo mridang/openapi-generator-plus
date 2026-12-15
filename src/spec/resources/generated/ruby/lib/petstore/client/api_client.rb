@@ -28,7 +28,7 @@ module Petstore::Client
     #   Defaults to false.
     # @return [ApiHttpResponse] ApiHttpResponse containing status code, body, and headers
     def send_request(method, url, headers, body, no_redirect: false)
-      raise NotImplementedException, "#{self.class}#send_request must be implemented"
+      raise NotImplementedError, "#{self.class}#send_request must be implemented"
     end
 
     # Send an HTTP request and return as soon as the response headers are
@@ -40,7 +40,7 @@ module Petstore::Client
     # never retried after the first body byte has been handed to the caller. A
     # non-2xx response is returned like any other, with its body open.
     #
-    # The default implementation raises +NotImplementedException+: a transport that
+    # The default implementation raises +NotImplementedError+: a transport that
     # was written before streaming keeps working for every buffered call, and a
     # call that needs a stream fails clearly instead of falling back to
     # buffering (a buffered fallback would never end on an endless feed).
@@ -56,9 +56,9 @@ module Petstore::Client
     # @param idle_timeout [Numeric, nil] the longest silence in the body in
     #   milliseconds, 0 to disable it, or nil for the transport's setting
     # @return [ApiStreamResponse] the status, the response headers and the open body
-    # @raise [NotImplementedException] if this transport cannot stream
+    # @raise [NotImplementedError] if this transport cannot stream
     def send_streaming(method, url, headers, body, timeout: nil, max_retries: nil, idle_timeout: nil)
-      raise ::NotImplementedException,
+      raise ::NotImplementedError,
             "#{self.class} cannot stream: it does not implement send_streaming, so an operation " \
             'that returns a stream cannot be called through it'
     end

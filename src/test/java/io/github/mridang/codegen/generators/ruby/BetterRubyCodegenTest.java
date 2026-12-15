@@ -559,4 +559,34 @@ class BetterRubyCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(text.contains("SubmitTicket::ReplyChannelsEnum::AUDIO"), text);
         org.junit.jupiter.api.Assertions.assertFalse(text.contains("Reply_channelsEnum"), text);
     }
+
+    private static String template(final String name) throws IOException {
+        return Files.readString(Path.of("src/main/resources/templates/ruby", name));
+    }
+
+    /** The abstract-method guard is Ruby's own NotImplementedError, which RuboCop and Steep know. */
+    @Test
+    void anUnimplementedHookRaisesRubysOwnNotImplementedError() throws IOException {
+        for (final String name : List.of("api_client.mustache", "authenticator.mustache",
+                "auth/base_authenticator.mustache", "auth/http_aware_authenticator.mustache",
+                "base_api.mustache", "api/api.mustache", "test/base_api_test.mustache")) {
+            final String text = template(name);
+            assertFalse(text.contains("NotImplementedException"), name);
+            assertTrue(text.contains("NotImplementedError"), name);
+        }
+    }
+
+    /** A numbered operation name such as submit_ticket_0 must not fail the lint gate. */
+    @Test
+    void theRubocopConfigAcceptsANumberedOperationName() throws IOException {
+        assertTrue(template("rubocop.mustache").contains("Naming/VariableNumber:\n  Enabled: false"));
+    }
+
+    /** The skills model example never builds a model from a value it cannot name. */
+    @Test
+    void theSkillsModelExampleCopiesAModelInsteadOfBuildingOne() throws IOException {
+        final String text = template("skills.mustache");
+        assertTrue(text.contains("model.with("));
+        assertFalse(text.contains("requiredVars"));
+    }
 }

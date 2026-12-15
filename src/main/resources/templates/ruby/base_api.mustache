@@ -618,7 +618,7 @@ module {{moduleName}}
       # itself, and never falls back to buffering.
       def dispatch_stream(method, url, headers, body, fresh_headers, call_options = {})
         unless @api_client.respond_to?(:send_streaming)
-          raise ::NotImplementedException,
+          raise ::NotImplementedError,
                 "#{@api_client.class} cannot stream: it does not implement send_streaming, so an operation " \
                 'that returns a stream cannot be called through it'
         end

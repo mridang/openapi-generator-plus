@@ -16,7 +16,7 @@ module Petstore::Client
     class GetMemoServer
       # @return [String] the server URL
       def url
-        raise NotImplementedException
+        raise NotImplementedError
       end
     end
 
