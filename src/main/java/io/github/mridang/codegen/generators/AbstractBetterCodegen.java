@@ -2655,58 +2655,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumName(CodegenProperty property) {
-        if (modelDescriptor() != null) {
-            return wireNamedEnum(property) + "Enum";
-        }
-        return unescapedReservedWord(property.name) + "Enum";
-    }
-
-    /**
-     * The stem of an inline enum's name for a language with a model descriptor: the property's
-     * wire name as a field name before its reserved-word escape when that name is reserved, and
-     * the property's own name otherwise. The wire name decides, so a property named
-     * {@code defaultValue} on the wire keeps {@code DefaultValueEnum} under an escape that writes
-     * {@code default} as {@code defaultValue}.
-     */
-    private String wireNamedEnum(final CodegenProperty property) {
-        final String wire = property.baseName == null ? property.name : property.baseName;
-        final String cased = applyVarNameCasing(sanitizeName(wire));
-        final ModelDescriptor descriptor = modelDescriptor();
-        final boolean reserved = (descriptor != null && descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD))
-                ? descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(cased) : isReservedWord(cased);
-        final String name = reserved ? cased : property.name;
-        if (descriptor != null) {
-            final String start = descriptor.invalidTypeStart();
-            if (!start.isEmpty() && name.startsWith(start)) {
-                // A type name cannot start as this field does (a Ruby constant cannot start with an
-                // underscore), so the enum class is the field name in the type casing.
-                return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(name);
-            }
-        }
-        if (name.startsWith("_") && descriptor != null && descriptor.letterTypeNames()) {
-            // A property with a leading underscore (__refvalue) would name the type __refvalueEnum;
-            // a type name starts with a letter, so the property's PascalCase form is used.
-            return property.nameInPascalCase;
-        }
-        if (reserved && descriptor != null) {
-            return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(name);
-        }
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
-    }
-
-    /** The property name with the reserved-word escape taken off; other names are returned as they are. */
-    String unescapedReservedWord(final String name) {
-        final String unescaped;
-        if (name.startsWith("_") || name.startsWith("r#")) {
-            final String bare = name.replaceFirst("^(_|r#)", "");
-            unescaped = isReservedWord(bare) ? bare : name;
-        } else if (name.endsWith("_")) {
-            final String bare = name.substring(0, name.length() - 1);
-            unescaped = isReservedWord(bare) ? bare : name;
-        } else {
-            unescaped = name;
-        }
-        return unescaped.isEmpty() ? unescaped : Character.toUpperCase(unescaped.charAt(0)) + unescaped.substring(1);
+        return codeNames().enumTypeName(
+                property.baseName == null ? property.name : property.baseName, property.name, property.nameInPascalCase);
     }
 
     /**
@@ -5919,16 +5869,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param schemaKeys the document's schema keys, in document order
      */
     void assignUniqueModelNames(final Collection<String> schemaKeys) {
+        final List<String> keys = new ArrayList<>(schemaKeys);
+        final List<String> names =
+                NamePipeline.uniqueTypes(keys.stream().map(this::baseModelName).collect(Collectors.toList()));
         final Map<String, String> assigned = new HashMap<>();
-        final Set<String> taken = new HashSet<>();
-        for (final String key : schemaKeys) {
-            final String base = baseModelName(key);
-            String unique = base;
-            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
-                unique = base + n;
-            }
-            taken.add(caseFolded(unique));
-            assigned.put(key, unique);
+        for (int i = 0; i < keys.size(); i++) {
+            assigned.put(keys.get(i), names.get(i));
         }
         uniqueModelNames = Map.copyOf(assigned);
         final Map<String, String> files = new HashMap<>();

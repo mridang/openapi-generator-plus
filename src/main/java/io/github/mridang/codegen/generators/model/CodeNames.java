@@ -146,7 +146,15 @@ public final class CodeNames {
      * descriptor's suffix for a name the enum type inherits.
      */
     public String enumMemberName(String value, boolean numeric) {
-        String name = NamePipeline.enumMember(value, numeric, descriptor, input.get());
+        PipelineInput run = input.get();
+        String name = NamePipeline.enumMember(value, numeric, descriptor, run);
+        // Outside the models a language without member-specific reserved words escapes a member
+        // that is a reserved word in any letter case (Go's Max, C#'s Abstract).
+        ModelDescriptor.CasingKind kind = ModelDescriptor.CasingKind.ENUM_MEMBER;
+        if (!numeric && !value.isEmpty() && run.symbolName(value) == null && !descriptor.declaresReserved(kind)
+                && descriptor.escapes(kind) && reserved(name)) {
+            name = NamePipeline.escapeReserved(name, descriptor);
+        }
         return descriptor.enumMemberClashes().contains(name) ? name + descriptor.enumMemberClashSuffix() : name;
     }
 
@@ -236,5 +244,38 @@ public final class CodeNames {
     public static String subPath(String packageName, String rootPackage) {
         String path = packageName.replace(rootPackage, "").replaceAll("[\\\\/.]", "/");
         return path.startsWith("/") ? path.substring(1) : path;
+    }
+
+    /**
+     * The name of an inline enum, after its property and without the reserved-word escape of the
+     * field: the {@code object} property's enum is {@code ObjectEnum}, not {@code _objectEnum}. The
+     * wire name decides whether the property is reserved, so a property named {@code defaultValue}
+     * on the wire keeps {@code DefaultValueEnum} under an escape that writes {@code default} as
+     * {@code defaultValue}.
+     *
+     * @param wire the property's wire name
+     * @param name the property's own name
+     * @param pascalName the property's name in Pascal case
+     */
+    public String enumTypeName(String wire, String name, String pascalName) {
+        String cased = NamePipeline.caseField(sanitizer.apply(wire), descriptor);
+        boolean escaped = descriptor.declaresReserved(ModelDescriptor.CasingKind.FIELD)
+                ? descriptor.reserved(ModelDescriptor.CasingKind.FIELD).contains(cased) : reserved(cased);
+        String stem = escaped ? cased : name;
+        String start = descriptor.invalidTypeStart();
+        if (!start.isEmpty() && stem.startsWith(start)) {
+            // A type name cannot start as this field does (a Ruby constant cannot start with an
+            // underscore), so the enum class is the field name in the type casing.
+            return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
+        }
+        if (stem.startsWith("_") && descriptor.letterTypeNames()) {
+            // A property with a leading underscore (__refvalue) would name the type __refvalueEnum;
+            // a type name starts with a letter, so the property's Pascal-case form is used.
+            return pascalName + "Enum";
+        }
+        if (escaped) {
+            return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
+        }
+        return Character.toUpperCase(stem.charAt(0)) + stem.substring(1) + "Enum";
     }
 }

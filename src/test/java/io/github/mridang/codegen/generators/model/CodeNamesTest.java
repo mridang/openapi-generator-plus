@@ -76,4 +76,11 @@ class CodeNamesTest {
                 () -> assertEquals("Models", CodeNames.subPath("Acme\\Client\\Models", "Acme\\Client")),
                 () -> assertEquals("a/b", CodeNames.subPath("a.b", "")));
     }
+
+    @Test
+    void anEnumMemberOutsideTheModelsIsEscapedWhenItIsReservedInAnyCase() {
+        assertAll(
+                () -> assertEquals("_Max", names(GoModelDescriptor.DESCRIPTOR).enumMemberName("max", false)),
+                () -> assertEquals("Red", names(GoModelDescriptor.DESCRIPTOR).enumMemberName("red", false)));
+    }
 }
