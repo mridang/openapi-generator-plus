@@ -1721,6 +1721,20 @@ public final class ModelRenderer {
         return TypeRef.of(text, all, names);
     }
 
+    /** True while the renderer prints the type of a response header, see {@link #forHeaders}. */
+    private boolean headerPosition;
+
+    /**
+     * A renderer that prints the type of a response header: as an operation prints a type, except that an
+     * integer with no format is the 32-bit integer unless the language declares a type for such an integer.
+     */
+    static ModelRenderer forHeaders(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> tokens) {
+        ModelRenderer renderer = new ModelRenderer(graph, decisions, descriptor, tokens);
+        renderer.headerPosition = true;
+        return renderer;
+    }
+
     /** A renderer that prints types outside any model, as an operation prints them. */
     static ModelRenderer forOperations(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
             Map<String, String> tokens) {
@@ -1739,6 +1753,9 @@ public final class ModelRenderer {
             String unformatted = descriptor.unformattedInteger();
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
+            }
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && headerPosition) {
+                return descriptor.operationScalarText(TypeNode.ScalarKind.INT32);
             }
             if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER) {
                 // A number with no format is the language's number type (its floating-point type when it has none).

@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -3957,7 +3958,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Nullable
     private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
-        final OperationTypes.Resolved resolved = decided.operationTypes().resolve(schema);
+        final OperationTypes types = decided.operationTypes();
+        final OperationTypes.Resolved resolved =
+                responseHeaderSchemas.contains(schema) ? types.resolveHeader(schema) : types.resolve(schema);
         for (final String lost : resolved.diagnostics()) {
             if (warnedTypeDiagnostics.add(lost)) {
                 LOGGER.warn("operation type: {}", lost);
@@ -3986,6 +3989,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     private final Set<String> warnedTypeDiagnostics = new HashSet<>();
+
+    /**
+     * The schemas of the headers of the response being built, and their items, by identity. The base class
+     * types a header through {@link #getTypeDeclaration(Schema)} like any other schema, so this is what
+     * tells the shared generator that the schema is in header position.
+     */
+    private final Set<Schema<?>> responseHeaderSchemas = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** Remembers the header schemas of a response, through their items, see {@link #responseHeaderSchemas}. */
+    private void noteResponseHeaderSchemas(@Nullable final ApiResponse response) {
+        responseHeaderSchemas.clear();
+        if (response == null || response.getHeaders() == null) {
+            return;
+        }
+        for (final Header header : response.getHeaders().values()) {
+            final Header resolved = ModelUtils.getReferencedHeader(openAPI, header);
+            Schema<?> schema = resolved == null ? null : resolved.getSchema();
+            while (schema != null && responseHeaderSchemas.add(schema)) {
+                final Schema<?> target = ModelUtils.getReferencedSchema(openAPI, schema);
+                if (target != null) {
+                    responseHeaderSchemas.add(target);
+                }
+                schema = target != null && ModelUtils.isArraySchema(target) ? target.getItems() : null;
+            }
+        }
+    }
 
     /**
      * The type of a parameter whose schema is a reference: the type the shared generator decided for the
@@ -11899,6 +11928,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public CodegenResponse fromResponse(String responseCode, ApiResponse response) {
         final ApiResponse resolved =
                 org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(openAPI, response);
+        noteResponseHeaderSchemas(resolved);
+        try {
+            return fromPrimaryResponse(responseCode, response, resolved);
+        } finally {
+            responseHeaderSchemas.clear();
+        }
+    }
+
+    private CodegenResponse fromPrimaryResponse(
+            final String responseCode, final ApiResponse response, @Nullable final ApiResponse resolved) {
         if (resolved == null || resolved.getContent() == null || resolved.getContent().size() <= 1) {
             return super.fromResponse(responseCode, response);
         }

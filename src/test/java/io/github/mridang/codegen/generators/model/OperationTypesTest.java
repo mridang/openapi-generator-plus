@@ -101,6 +101,20 @@ class OperationTypesTest {
     }
 
     @Test
+    void aResponseHeaderWithAnUnformattedIntegerIsTheInt32OfTheLanguage() {
+        OperationTypes types = of(java());
+        Schema<?> unformatted = new Schema<>().type("integer");
+        assertEquals("Integer", types.resolveHeader(unformatted).text());
+        assertEquals("List<Integer>", types.resolveHeader(array(unformatted)).text());
+        assertEquals("Long", types.resolve(unformatted).text());
+    }
+
+    @Test
+    void aResponseHeaderWithADeclaredInt64StaysInt64() {
+        assertEquals("Long", of(java()).resolveHeader(new Schema<>().type("integer").format("int64")).text());
+    }
+
+    @Test
     void aMissingSchemaIsTheGenericType() {
         assertEquals("Object", of(java()).resolve(null).text());
     }

@@ -74,6 +74,22 @@ public final class OperationTypes {
      * @return the decided type; never null, never a type that names a model the graph does not hold
      */
     public Resolved resolve(@Nullable Schema<?> schema) {
+        return resolve(schema, ModelRenderer.forOperations(graph, decisions, descriptor, tokens));
+    }
+
+    /**
+     * Decides the type of the schema of a response header, or of an item of it. It is the operation type,
+     * except that an integer with no format is the language's 32-bit integer (a language that declares a
+     * type for an unformatted integer keeps that type): the width the generated header classes expose.
+     *
+     * @param schema the header schema, or null
+     * @return the decided type, as {@link #resolve(Schema)} returns it
+     */
+    public Resolved resolveHeader(@Nullable Schema<?> schema) {
+        return resolve(schema, ModelRenderer.forHeaders(graph, decisions, descriptor, tokens));
+    }
+
+    private Resolved resolve(@Nullable Schema<?> schema, ModelRenderer printer) {
         List<String> lost = new ArrayList<>();
         TypeNode node;
         if (schema == null) {
@@ -90,7 +106,6 @@ public final class OperationTypes {
             lost.add("the type names a model that is not declared; treated as any");
             node = generic();
         }
-        ModelRenderer printer = ModelRenderer.forOperations(graph, decisions, descriptor, tokens);
         return new Resolved(printer.operationTypeRef(node), node, lost);
     }
 

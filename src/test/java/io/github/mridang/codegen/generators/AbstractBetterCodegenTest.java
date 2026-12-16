@@ -5675,4 +5675,44 @@ class AbstractBetterCodegenTest {
     }
   }
 
+
+  /** A response with an integer header that has no format, inline and as a referenced header. */
+  private static final String UNFORMATTED_INTEGER_HEADER_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /limits:",
+      "    get:",
+      "      operationId: getLimits",
+      "      responses:",
+      "        '200':",
+      "          description: ok",
+      "          headers:",
+      "            X-Plain: {schema: {type: integer}}",
+      "            X-Shared: {$ref: '#/components/headers/Limit'}",
+      "            X-Wide: {schema: {type: integer, format: int64}}",
+      "          content:",
+      "            application/json:",
+      "              schema: {type: string}",
+      "components:",
+      "  headers:",
+      "    Limit: {schema: {type: integer}}",
+      "");
+
+  @Test
+  @DisplayName("a response header with an unformatted integer is a 32-bit integer and a declared int64 stays 64-bit")
+  void anUnformattedIntegerResponseHeaderKeepsItsWidth(@TempDir final Path work) throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      if (!generator.contains("kotlin")) {
+        continue;
+      }
+      final String text = ProbeGenerator.generateText(generator, UNFORMATTED_INTEGER_HEADER_SPEC, work);
+      assertAll(
+          () -> assertTrue(text.contains("val xPlain: Int?"), "inline header"),
+          () -> assertTrue(text.contains("val xShared: Int?"), "referenced header"),
+          () -> assertTrue(text.contains("val xWide: Long?"), "int64 header"));
+    }
+  }
+
 }
