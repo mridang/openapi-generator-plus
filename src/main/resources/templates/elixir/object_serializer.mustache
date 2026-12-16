@@ -502,8 +502,44 @@ defmodule {{moduleName}}.ObjectSerializer do
           function_exported?(model, :from_value, 1) ->
         model.value(body)
 
+      is_atom(body) and body not in [nil, true, false] ->
+        union_enum_value(body, model)
+
       true ->
         body
+    end
+  end
+
+  @doc false
+  # An enum atom held by a oneOf or anyOf does not name its enum, so the first
+  # variant that declares it, in declaration order, gives its wire value.
+  @spec union_enum_value(atom(), module()) :: term()
+  def union_enum_value(value, union) do
+    case find_union_enum_value(value, union) do
+      {:ok, wire} -> wire
+      nil -> sanitize_for_serialization(value)
+    end
+  end
+
+  @spec find_union_enum_value(atom(), module()) :: {:ok, term()} | nil
+  defp find_union_enum_value(value, union) do
+    Enum.find_value(union_variants(union), fn type_name ->
+      variant = resolve_model_module(to_string(type_name))
+
+      if function_exported?(variant, :all_values, 0) do
+        if value in variant.all_values(), do: {:ok, variant.value(value)}
+      else
+        find_union_enum_value(value, variant)
+      end
+    end)
+  end
+
+  @spec union_variants(module()) :: [atom() | String.t()]
+  defp union_variants(module) do
+    cond do
+      function_exported?(module, :openapi_one_of, 0) -> module.openapi_one_of()
+      function_exported?(module, :openapi_any_of, 0) -> module.openapi_any_of()
+      true -> []
     end
   end
 
@@ -742,7 +778,7 @@ defmodule {{moduleName}}.ObjectSerializer do
                   __STACKTRACE__
       end
     else
-      sanitize_for_serialization(value)
+      union_enum_value(value, module)
     end
   end
 

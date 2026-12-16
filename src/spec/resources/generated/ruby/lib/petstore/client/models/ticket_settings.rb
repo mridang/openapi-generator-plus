@@ -14,6 +14,7 @@ require 'time'
 require 'tod'
 require 'dry-struct'
 require_relative '../types'
+require_relative 'ticket_mood'
 
 # :nodoc:
 module Petstore::Client

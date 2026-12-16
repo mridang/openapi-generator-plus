@@ -58,10 +58,15 @@ defmodule PetstoreClient.Models.Reference do
   @doc false
   @spec serialize(term()) :: term()
   def serialize(value) do
-    if byte_union?() do
-      encode_byte_variant(value)
-    else
-      PetstoreClient.ObjectSerializer.sanitize_for_serialization(value)
+    cond do
+      byte_union?() ->
+        encode_byte_variant(value)
+
+      is_atom(value) and value not in [nil, true, false] ->
+        PetstoreClient.ObjectSerializer.union_enum_value(value, __MODULE__)
+
+      true ->
+        PetstoreClient.ObjectSerializer.sanitize_for_serialization(value)
     end
   end
 
@@ -83,6 +88,9 @@ defmodule PetstoreClient.Models.Reference do
 
   defp encode_byte_variant(value) when is_list(value),
     do: Enum.map(value, &encode_byte_variant/1)
+
+  defp encode_byte_variant(value) when is_atom(value) and value not in [nil, true, false],
+    do: PetstoreClient.ObjectSerializer.union_enum_value(value, __MODULE__)
 
   defp encode_byte_variant(value),
     do: PetstoreClient.ObjectSerializer.sanitize_for_serialization(value)
