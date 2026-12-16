@@ -370,6 +370,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getSwatchGroups` | `GET /store/swatch-groups` | none |
 | `getTimestampGroups` | `GET /store/timestamp-groups` | none |
 | `getTree` | `GET /store/tree` | none |
+| `getWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `listNativeAmounts` | `GET /store/native-values/amounts` | none |
 | `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
@@ -427,6 +428,8 @@ scheme, so two schemes never read each other's secret:
 | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` | `legacyAuth` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` | `machineAuth` | `clientId` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` | `machineAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` | `partnerAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` | `partnerAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` | `petStoreBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` | `petStoreBasic` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` | `petStoreBearer` | `token` |
@@ -457,7 +460,7 @@ fun rotatingAuthenticator(currentToken: suspend () -> String): BearerAuthenticat
 ## Credentials per security scheme
 
 `Client(host, <scheme> = credential, transportOptions)` takes one optional
-credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`.
+credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`, `partnerAuth`.
 Each operation uses the credential of the first scheme its spec lists that you passed.
 There is no per-call override, so an operation's options object carries no authenticator.
 An operation none of whose schemes you passed a credential for uses the authenticator of

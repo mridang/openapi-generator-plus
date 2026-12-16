@@ -552,6 +552,7 @@ void main() {
         expect(() => Client(pkceAuth: null), throwsArgumentError);
         expect(() => Client(adoptionClientAuth: null), throwsArgumentError);
         expect(() => Client(ssoAuth: null), throwsArgumentError);
+        expect(() => Client(partnerAuth: null), throwsArgumentError);
       },
     );
 
@@ -585,6 +586,7 @@ void main() {
         expect(InternalApiKeyAuthenticator, isNotNull);
         expect(LegacyAuthPasswordAuthenticator, isNotNull);
         expect(MachineAuthClientCredentialsAuthenticator, isNotNull);
+        expect(PartnerAuthClientCredentialsAuthenticator, isNotNull);
         expect(PetStoreBasicAuthenticator, isNotNull);
         expect(PetStoreBearerAuthenticator, isNotNull);
         expect(PkceAuthAuthorizationCodeAuthenticator, isNotNull);
@@ -1169,6 +1171,8 @@ void main() {
         expect(storeInterface, contains(' getTimestampGroupsWithHttpInfo('));
         expect(storeInterface, contains(' getTree('));
         expect(storeInterface, contains(' getTreeWithHttpInfo('));
+        expect(storeInterface, contains(' getWorkspace('));
+        expect(storeInterface, contains(' getWorkspaceWithHttpInfo('));
         expect(storeInterface, contains(' headMemo('));
         expect(storeInterface, contains(' headMemoWithHttpInfo('));
         expect(storeInterface, contains(' listNativeAmounts('));

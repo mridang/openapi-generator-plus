@@ -657,6 +657,17 @@ final class ValueSerializer {
       return result;
     }
     Map<?, ?> fields;
+    if (value instanceof java.util.Collection<?> items) {
+      /* A list is written under its indexes, in the order of its items. */
+      int index = 0;
+      for (Object item : items) {
+        if (item != null) {
+          result.put(paramName + "[" + index + "]", ObjectSerializer.stringify(item));
+        }
+        index++;
+      }
+      return result;
+    }
     if (value instanceof Map<?, ?> map) {
       fields = map;
     } else {

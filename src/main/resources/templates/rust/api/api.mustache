@@ -132,7 +132,7 @@ pub struct {{classname}} {
     base: BaseApi,
 }
 
-impl Default for {{classname}} {
+impl {{builtin.Default}} for {{classname}} {
     /// Creates a {{classname}} on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

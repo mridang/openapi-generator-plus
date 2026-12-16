@@ -935,6 +935,9 @@ describe("ValueSerializer", () => {
       });
       expect(result["filter[color]"]).toBe("blue");
       expect(result["filter[size]"]).toBe("large");
+      expect(ValueSerializer.serializeDeepObject("expand", ["a", "b"])).toEqual(
+        { "expand[0]": "a", "expand[1]": "b" },
+      );
     });
 
     // bhv: serializationparam061

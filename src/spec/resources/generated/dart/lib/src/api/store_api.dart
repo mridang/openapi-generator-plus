@@ -35,6 +35,7 @@ import '../models/stock_item.dart';
 import '../models/submit_ticket.dart';
 import '../models/swatch.dart';
 import '../models/tree_node.dart';
+import '../models/workspace.dart';
 import '../models/shelf_counts.dart';
 import '../models/reservation.dart';
 import '../models/reservation_receipt.dart';
@@ -62,6 +63,7 @@ import 'options/get_swatch_options.dart';
 import 'options/get_swatch_groups_options.dart';
 import 'options/get_timestamp_groups_options.dart';
 import 'options/get_tree_options.dart';
+import 'options/get_workspace_options.dart';
 import 'options/head_memo_options.dart';
 import 'options/list_native_amounts_options.dart';
 import 'options/options_memo_options.dart';
@@ -233,6 +235,12 @@ abstract interface class StoreApiInterface {
   Future<TreeNode> getTree(GetTreeOptions? options);
 
   Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options);
+  Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options);
+
+  Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
+    String quote,
+    GetWorkspaceOptions options,
+  );
   Future<void> headMemo(String memoId, HeadMemoOptions? options);
 
   Future<ApiResult<void>> headMemoWithHttpInfo(
@@ -2048,6 +2056,116 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, TreeNode.fromJson) as TreeNode,
+    );
+  }
+
+  /// Reads a workspace
+  /// `options` options for query, header, form, and cookie parameters
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// {"accept":"*/*"}
+  /// ```
+  @override
+  Future<Workspace> getWorkspace(
+    String quote,
+    GetWorkspaceOptions options,
+  ) async {
+    final result = await getWorkspaceWithHttpInfo(quote, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Workspace` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for getWorkspace but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the getWorkspace operation and returns the full API result.
+  @override
+  Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(
+    String quote,
+    GetWorkspaceOptions options,
+  ) async {
+    if (quote == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'quote' when calling StoreApi.getWorkspace",
+      );
+    }
+
+    ArgumentError.checkNotNull(options.window, 'window');
+
+    var path = '/store/workspaces/{quote}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'quote'
+      '}',
+      serializeStyled(
+        'quote',
+        quote,
+        'path',
+        'String',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+    serializeDeepObject('window', parameterObject(options.window)).forEach((
+      k,
+      v,
+    ) {
+      queryParams[k] = v;
+    });
+
+    if (options.expand != null) {
+      serializeDeepObject('expand', indexedObject(options.expand)).forEach((
+        k,
+        v,
+      ) {
+        queryParams[k] = v;
+      });
+    }
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<Workspace>(
+      method: 'GET',
+      operation: 'StoreApi.getWorkspace',
+      operationId: 'getWorkspace',
+      urlTemplate: '/store/workspaces/{quote}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Workspace',
+      auth: noAuth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserialize(body, Workspace.fromJson) as Workspace,
     );
   }
 

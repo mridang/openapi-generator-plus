@@ -582,13 +582,17 @@ export class ValueSerializer {
    */
   static serializeDeepObject(
     paramName: string,
-    value: Record<string, unknown> | null | undefined,
+    value: Record<string, unknown> | unknown[] | null | undefined,
   ): Record<string, string> {
     const result: Record<string, string> = {};
     if (value == null) {
       return result;
     }
-    for (const [key, val] of ValueSerializer.toWireMap(paramName, value)) {
+    /* A list is written under its indexes. */
+    const fields = Array.isArray(value)
+      ? Object.fromEntries(value.map((item, index) => [String(index), item]))
+      : value;
+    for (const [key, val] of ValueSerializer.toWireMap(paramName, fields)) {
       result[`${paramName}[${key}]`] = val;
     }
     return result;

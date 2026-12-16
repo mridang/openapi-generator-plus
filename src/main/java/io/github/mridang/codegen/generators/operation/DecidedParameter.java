@@ -252,6 +252,20 @@ public final class DecidedParameter {
         return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("goContent");
     }
 
+    /** Whether the value is a list. A deepObject writes a list under its indexes: {@code name[0]}. */
+    public boolean valueList() {
+        return parameter.isArray;
+    }
+
+    /**
+     * Whether the value can never be absent: it is required, not nullable, and neither a list nor a
+     * map. A language whose options hold such a value as it is (a Go struct) has no null to test for.
+     */
+    public boolean valueAlwaysSet() {
+        return parameter.required && !parameter.isNullable && !parameter.isArray && !parameter.isMap
+                && !parameter.isFreeFormObject && !parameter.isAnyType;
+    }
+
     /** Whether the value is binary data, sent as base64. */
     public boolean valueBase64() {
         return parameter.isByteArray;

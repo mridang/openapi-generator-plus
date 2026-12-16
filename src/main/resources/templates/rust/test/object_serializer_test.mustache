@@ -630,7 +630,7 @@ fn a_content_encoding_base64_field_round_trips_as_bytes() {
 
     let passport = PetPassport {
         biometric_chip: Some(vec![1, 2, 3]),
-        ..Default::default()
+        ..{{builtin.Default}}::default()
     };
     let json = serde_json::to_string(&passport).expect("serialize");
     assert!(json.contains(r#""biometricChip":"AQID""#), "got: {}", json);
@@ -712,7 +712,7 @@ fn serialize_emits_the_protobuf_json_duration_string_inside_a_hash() {
 
     let edge = EdgeCases {
         retry_after: Some(Duration::seconds(5400)),
-        ..Default::default()
+        ..{{builtin.Default}}::default()
     };
     let json = serde_json::to_string(&edge).expect("serialize");
     assert!(json.contains(r#""retryAfter":"5400s""#), "got: {}", json);
@@ -1141,9 +1141,9 @@ fn a_null_is_kept_only_where_a_property_is_declared_nullable_and_a_value_decodes
 /* bhv: serialization021 */
 fn values_with_equal_content_compare_and_hash_equal_and_values_with_different_content_are_distinct() {
     use {{packageName}}::models::*;
-    let first = Category { id: Some(1), name: Some("dogs".to_string()), ..Default::default() };
-    let same = Category { id: Some(1), name: Some("dogs".to_string()), ..Default::default() };
-    let other = Category { id: Some(2), name: Some("dogs".to_string()), ..Default::default() };
+    let first = Category { id: Some(1), name: Some("dogs".to_string()), ..{{builtin.Default}}::default() };
+    let same = Category { id: Some(1), name: Some("dogs".to_string()), ..{{builtin.Default}}::default() };
+    let other = Category { id: Some(2), name: Some("dogs".to_string()), ..{{builtin.Default}}::default() };
     assert_eq!(first, same);
     assert_ne!(first, other);
 }
@@ -1519,7 +1519,7 @@ fn a_duration_field_of_a_record_writes_its_fractional_seconds_in_the_wire_form()
 
     let edge = EdgeCases {
         retry_after: Some(Duration::milliseconds(1500)),
-        ..Default::default()
+        ..{{builtin.Default}}::default()
     };
     let json = serde_json::to_string(&edge).expect("serialize");
     assert!(json.contains(r#""retryAfter":"1.500s""#), "got: {}", json);
@@ -1566,7 +1566,7 @@ use {{packageName}}::models::{BinaryVault, Category, Counters, Defaults, Ledger,
 #[test]
 /* bhv: misc102 */
 fn a_binary_field_keeps_exactly_the_bytes_it_was_given_through_construction_and_copying() {
-    let vault = BinaryVault { seal: Some(vec![0x00, 0xff, 0x10, 0x42]), ..Default::default() };
+    let vault = BinaryVault { seal: Some(vec![0x00, 0xff, 0x10, 0x42]), ..{{builtin.Default}}::default() };
     assert_eq!(vault.clone().seal, Some(vec![0x00, 0xff, 0x10, 0x42]));
 }
 
@@ -1605,7 +1605,7 @@ fn a_list_of_dates_is_refused_with_a_type_error_when_any_element_is_not_a_calend
 #[test]
 /* bhv: misc113 */
 fn a_models_string_form_shows_the_contents_of_its_list_map_and_byte_fields() {
-    let vault = BinaryVault { seal: Some(vec![1, 2, 3]), shards: Some(vec![vec![4, 5]]), ..Default::default() };
+    let vault = BinaryVault { seal: Some(vec![1, 2, 3]), shards: Some(vec![vec![4, 5]]), ..{{builtin.Default}}::default() };
     let text = format!("{:?}", vault);
     assert!(text.contains("[1, 2, 3]"), "bytes shown: {}", text);
     assert!(text.contains("[[4, 5]]"), "nested bytes shown: {}", text);

@@ -1617,7 +1617,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     static String formatNodeScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "'" + scope + "'");
+                NodeModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
     /**

@@ -37,20 +37,23 @@ public class ChasmFixture : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         /* CHASM_HTTP_URL and PROXY_URL point at instances that are already running. */
-        var sharedChasm = Environment.GetEnvironmentVariable("CHASM_HTTP_URL");
-        var sharedProxy = Environment.GetEnvironmentVariable("PROXY_URL");
+        var sharedChasm = global::System.Environment.GetEnvironmentVariable("CHASM_HTTP_URL");
+        var sharedProxy = global::System.Environment.GetEnvironmentVariable("PROXY_URL");
         if (sharedChasm != null && sharedProxy != null)
         {
             BaseUrl = sharedChasm;
-            HttpsBaseUrl = Environment.GetEnvironmentVariable("CHASM_HTTPS_URL")!;
+            HttpsBaseUrl = global::System.Environment.GetEnvironmentVariable("CHASM_HTTPS_URL")!;
             ProxyUrl = sharedProxy;
-            AuthProxyUrl = $"http://{Environment.GetEnvironmentVariable("PROXY_AUTH_HOST_PORT")}";
-            Environment.SetEnvironmentVariable("API_BASE_URL", BaseUrl);
+            AuthProxyUrl =
+                "http://"
+                + global::System.Environment.GetEnvironmentVariable("PROXY_AUTH_HOST_PORT");
+            global::System.Environment.SetEnvironmentVariable("API_BASE_URL", BaseUrl);
             return;
         }
 
         var hostAppPath =
-            Environment.GetEnvironmentVariable("HOST_APP_PATH") ?? Directory.GetCurrentDirectory();
+            global::System.Environment.GetEnvironmentVariable("HOST_APP_PATH")
+            ?? Directory.GetCurrentDirectory();
         var specPath = Path.Combine(hostAppPath, "Test", "Resources", "openapi.yaml");
         var certPath = Path.Combine(hostAppPath, "Test", "Resources", "certs", "server.pem");
         var keyPath = Path.Combine(hostAppPath, "Test", "Resources", "certs", "server-key.pem");
@@ -109,7 +112,7 @@ public class ChasmFixture : IAsyncLifetime
         HttpsBaseUrl = $"https://{_chasm.Hostname}:{_chasm.GetMappedPublicPort(8443)}";
         ProxyUrl = $"http://{_squid.Hostname}:{_squid.GetMappedPublicPort(3128)}";
         AuthProxyUrl = $"http://{_squid.Hostname}:{_squid.GetMappedPublicPort(3129)}";
-        Environment.SetEnvironmentVariable("API_BASE_URL", BaseUrl);
+        global::System.Environment.SetEnvironmentVariable("API_BASE_URL", BaseUrl);
     }
 
     public async ValueTask DisposeAsync()

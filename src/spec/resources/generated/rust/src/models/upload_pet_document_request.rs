@@ -171,10 +171,10 @@ impl UploadPetDocumentRequest {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for UploadPetDocumentRequest {
+impl std::default::Default for UploadPetDocumentRequest {
     fn default() -> Self {
         Self {
-            file: Default::default(),
+            file: std::default::Default::default(),
             document_type: None,
             notes: None,
             is_primary: None,

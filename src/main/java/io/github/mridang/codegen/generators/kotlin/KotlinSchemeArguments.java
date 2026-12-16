@@ -7,7 +7,7 @@ import io.github.mridang.codegen.generators.auth.SchemeKind;
 final class KotlinSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("\"", "\"")
+            .literal(url -> KotlinModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(name -> "\"" + BetterKotlinCodegen.escapeKotlinString(name) + "\"")
             .scopes(BetterKotlinCodegen::formatKotlinScopes)
             .credential(BetterKotlinCodegen::resolvedCredential)

@@ -977,7 +977,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     static String formatKotlinScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "listOf()", "listOf(", ")",
-                scope -> "\"" + scope + "\"");
+                KotlinModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
 

@@ -437,6 +437,8 @@ namespace {
         $result = ValueSerializer::serializeDeepObject('filter', ['color' => 'blue', 'size' => 'large']);
         expect($result['filter[color]'])->toBe('blue');
         expect($result['filter[size]'])->toBe('large');
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        expect(ValueSerializer::serializeDeepObject('expand', ['a', 'b']))->toBe(['expand[0]' => 'a', 'expand[1]' => 'b']);
     })->group('serializationparam017');
 
     test('an object parameter becomes name and value pairs keyed by wire name sorted', function (): void {

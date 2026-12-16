@@ -15,7 +15,7 @@ type {{className}} struct {
 
 {{#hasOAuth2MetadataUrl}}
 // {{className}}MetadataURL is the OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-const {{className}}MetadataURL = "{{{oauth2MetadataUrl}}}"
+const {{className}}MetadataURL = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
 {{/hasOAuth2MetadataUrl}}
 // String prints the wrapper's own name with the {{baseClass}}'s redacted fields,

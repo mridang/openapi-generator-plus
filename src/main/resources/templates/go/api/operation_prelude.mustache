@@ -153,7 +153,7 @@
 	}
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryDeepObject}}
-	if options != nil && options.{{nameInPascalCase}} != nil {
+	{{^vendorExtensions.decided.valueAlwaysSet}}if options != nil && options.{{nameInPascalCase}} != nil {{/vendorExtensions.decided.valueAlwaysSet}}{
 		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
 		if err != nil {
 			return nil, err

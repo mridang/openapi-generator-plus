@@ -688,6 +688,18 @@ void main() {
           reason: 'MachineAuthClientCredentialsAuthenticator',
         );
         expect(
+          () => PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET':
+                  'value',
+            },
+          ),
+          returnsNormally,
+          reason: 'PartnerAuthClientCredentialsAuthenticator',
+        );
+        expect(
           () => PetStoreBasicAuthenticator(
             host: '/api/v3',
             environment: {
@@ -928,6 +940,20 @@ void main() {
             ),
           ),
           reason: 'MachineAuthClientCredentialsAuthenticator',
+        );
+        expect(
+          () => PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: const {'UNRELATED_CREDENTIAL': 'x'},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PartnerAuthClientCredentialsAuthenticator',
         );
         expect(
           () => PetStoreBasicAuthenticator(
@@ -1184,6 +1210,20 @@ void main() {
             ),
           ),
           reason: 'MachineAuthClientCredentialsAuthenticator',
+        );
+        expect(
+          () => PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PartnerAuthClientCredentialsAuthenticator',
         );
         expect(
           () => PetStoreBasicAuthenticator(
@@ -1467,6 +1507,22 @@ void main() {
           reason: 'MachineAuthClientCredentialsAuthenticator',
         );
         expect(
+          () => PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID': '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains('SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID'),
+            ),
+          ),
+          reason: 'PartnerAuthClientCredentialsAuthenticator',
+        );
+        expect(
           () => PetStoreBasicAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1712,6 +1768,18 @@ void main() {
           reason: 'MachineAuthClientCredentialsAuthenticator',
         );
         expect(
+          PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET':
+                  'value',
+            },
+          ).toString(),
+          startsWith('PartnerAuthClientCredentialsAuthenticator('),
+          reason: 'PartnerAuthClientCredentialsAuthenticator',
+        );
+        expect(
           PetStoreBasicAuthenticator(
             host: '/api/v3',
             environment: {
@@ -1906,6 +1974,30 @@ void main() {
               'message',
               contains(
                 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET',
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    test(
+      'an empty environment variable for the client credentials scheme credential is treated as unset and fails naming the variable',
+      tags: ['authscheme013'],
+      () {
+        expect(
+          () => PartnerAuthClientCredentialsAuthenticator(
+            host: '/api/v3',
+            environment: {
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID': 'value',
+              'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET': '',
+            },
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET',
               ),
             ),
           ),

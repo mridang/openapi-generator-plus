@@ -499,6 +499,13 @@ pub fn deep_object_pairs<T: Serialize + 'static>(
                 .map(|(k, v)| (format!("{}[{}]", param_name, k), v))
                 .collect())
         }
+        /* A list is written under its indexes. */
+        Ok(serde_json::Value::Array(items)) => Ok(items
+            .into_iter()
+            .enumerate()
+            .filter(|(_, v)| !v.is_null())
+            .map(|(i, v)| (format!("{}[{}]", param_name, i), stringify(&v)))
+            .collect()),
         Ok(_) => Ok(Vec::new()),
         Err(e) => Err(SerializationException::new(
             format!("failed to serialize deepObject parameter: {}", e),
@@ -1653,6 +1660,13 @@ mod tests {
             ],
             object_serializer::deep_object_pairs("filter", &map).expect("expands")
         );
+        assert_eq!(
+            vec![
+                ("expand[0]".to_string(), "a".to_string()),
+                ("expand[1]".to_string(), "b".to_string()),
+            ],
+            object_serializer::deep_object_pairs("expand", &vec!["a", "b"]).expect("expands")
+        );
     }
 
     /* F833: a content cookie is the SDK's JSON, percent-encoded keeping only
@@ -1909,7 +1923,7 @@ mod tests {
          * defaulted `type` are kept. */
         let cat = crate::models::Category {
             id: Some(3),
-            ..Default::default()
+            ..std::default::Default::default()
         };
         let json = object_serializer::serialize(&cat).expect("serialize must succeed");
         assert_eq!(r#"{"id":3,"type":"standard"}"#, json);
@@ -2756,7 +2770,7 @@ mod tests {
         let category = Category {
             id: Some(0),
             name: Some("".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         };
         let json = object_serializer::serialize(&category).expect("serialization failed");
         assert!(
@@ -2961,7 +2975,7 @@ mod tests {
     fn time_body_property_uses_the_partial_time_form_and_round_trips() {
         let mut edge = EdgeCases {
             cutoff: chrono::NaiveTime::from_hms_nano_opt(10, 30, 0, 123_456_789),
-            ..Default::default()
+            ..std::default::Default::default()
         };
         let json = object_serializer::serialize(&edge).expect("serialization failed");
         assert!(json.contains(r#""cutoff":"10:30:00.123""#), "got: {}", json);
@@ -3431,7 +3445,7 @@ mod tests {
         let category = crate::models::Category {
             id: Some(1),
             name: Some("dogs".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         };
         let pairs = object_query_pairs(&category, "form", true)
             .expect("a model serializes")

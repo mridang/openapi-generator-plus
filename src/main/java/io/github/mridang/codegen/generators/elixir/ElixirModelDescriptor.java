@@ -47,6 +47,9 @@ public final class ElixirModelDescriptor {
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
                 .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/elixir.txt"))
                 .escape(EscapeRule.PREFIX, "_")
+                // A used variable may not start with an underscore (--warnings-as-errors), so a path
+                // or body argument takes the escape as a suffix; fields and option keys keep it.
+                .argumentSuffix("_")
                 // A digit-leading field takes the letter n, as every language does (digitLeadingFallback).
                 .digitPrefix("n")
                 // An enum module defines all_values/0, so no member atom may take that name.

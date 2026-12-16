@@ -1168,7 +1168,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     static String formatRubyScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "'" + scope + "'");
+                RubyModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
 

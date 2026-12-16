@@ -666,6 +666,12 @@ internal enum ValueSerializer {
         (key: "\(paramName)[\($0)]", value: ObjectSerializer.stringify(dict[$0]))
       }
     }
+    /* A list is written under its indexes. */
+    if let list = value as? [Any] {
+      return list.enumerated().map {
+        (key: "\(paramName)[\($0.offset)]", value: ObjectSerializer.stringify($0.element))
+      }
+    }
     guard let object = objectFields(value) else { return [] }
     switch object {
     case .failure(let error):

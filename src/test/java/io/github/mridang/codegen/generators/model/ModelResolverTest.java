@@ -788,6 +788,30 @@ class ModelResolverTest {
     }
 
     @Test
+    void anArrayOfAnInlineEnumInAUnionIsAnArrayOfTheScalarInEveryLanguageThatNestsEnums() {
+        for (ModelDescriptor descriptor : new ModelDescriptor[] {
+            io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor.DESCRIPTOR,
+            io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor.DESCRIPTOR,
+            io.github.mridang.codegen.generators.ruby.RubyModelDescriptor.DESCRIPTOR,
+            io.github.mridang.codegen.generators.java.JavaModelDescriptor.DESCRIPTOR}) {
+            Map<String, Schema<?>> c = components();
+            Schema<Object> items = new Schema<>();
+            items.setType("string");
+            items.setEnum(new java.util.ArrayList<>(Arrays.asList((Object) "card", "link")));
+            Schema<Object> array = new Schema<>();
+            array.setType("array");
+            array.setItems(items);
+            c.put("Methods", oneOf(null, array, primitive("integer", "int32")));
+            ModelGraph g = ModelResolver.resolve(c, descriptor);
+            UnionModel u = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Methods")));
+            TypeNode item = assertInstanceOf(TypeNode.ListOf.class, u.variants().get(0).type()).item();
+            assertEquals(TypeNode.ScalarKind.STRING, assertInstanceOf(TypeNode.Scalar.class, item).kind());
+            assertFalse(g.models().keySet().stream().anyMatch(id -> id.key().contains("#")),
+                    "no enum is left behind that nothing declares");
+        }
+    }
+
+    @Test
     void aUnionWithANullMemberIsNullable() {
         Map<String, Schema<?>> c = components();
         c.put("Dog", object(props("name", string(null))));

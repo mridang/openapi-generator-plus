@@ -1262,7 +1262,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     static String formatDartScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "'" + scope + "'");
+                DartModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
     /** {@inheritDoc} */

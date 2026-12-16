@@ -242,14 +242,14 @@ impl Adoption {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Adoption {
+impl std::default::Default for Adoption {
     fn default() -> Self {
         Self {
-            id: Default::default(),
-            pet_id: Default::default(),
-            adopted_at: Default::default(),
-            home_visit: Default::default(),
-            status: Default::default(),
+            id: std::default::Default::default(),
+            pet_id: std::default::Default::default(),
+            adopted_at: std::default::Default::default(),
+            home_visit: std::default::Default::default(),
+            status: std::default::Default::default(),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */

@@ -181,6 +181,7 @@ import com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticato
 import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
+import com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator;
 
 class Credentials {
     static Client build(
@@ -203,6 +204,7 @@ class Credentials {
             PkceAuthAuthorizationCodeAuthenticator pkceAuth,
             AdoptionClientAuthClientCredentialsAuthenticator adoptionClientAuth,
             SsoAuthAuthenticator ssoAuth,
+            PartnerAuthClientCredentialsAuthenticator partnerAuth,
             TransportOptions transportOptions) {
         return Client.builder("https://api.example.com")
             .petStoreBasic(petStoreBasic)
@@ -224,6 +226,7 @@ class Credentials {
             .pkceAuth(pkceAuth)
             .adoptionClientAuth(adoptionClientAuth)
             .ssoAuth(ssoAuth)
+            .partnerAuth(partnerAuth)
             .transportOptions(transportOptions)
             .build();
     }
@@ -257,6 +260,8 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 | `legacyAuth` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` |
 | `machineAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` |
 | `machineAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` |
+| `partnerAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` |
+| `partnerAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` |
 | `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
 | `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
 | `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |

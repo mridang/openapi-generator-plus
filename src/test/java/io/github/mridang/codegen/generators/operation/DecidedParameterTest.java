@@ -254,4 +254,29 @@ class DecidedParameterTest {
         param.isQueryParam = true;
         return param;
     }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredStructuredValueIsAlwaysSetAndAListOrAMapIsNot() {
+        org.openapitools.codegen.CodegenParameter model = new org.openapitools.codegen.CodegenParameter();
+        model.required = true;
+        model.isModel = true;
+        org.openapitools.codegen.CodegenParameter list = new org.openapitools.codegen.CodegenParameter();
+        list.required = true;
+        list.isArray = true;
+        org.openapitools.codegen.CodegenParameter map = new org.openapitools.codegen.CodegenParameter();
+        map.required = true;
+        map.isMap = true;
+        org.openapitools.codegen.CodegenParameter optional = new org.openapitools.codegen.CodegenParameter();
+        org.junit.jupiter.api.Assertions.assertAll(
+                () -> org.junit.jupiter.api.Assertions.assertTrue(
+                        DecidedParameter.of(model, null, "Scope", false).valueAlwaysSet()),
+                () -> org.junit.jupiter.api.Assertions.assertFalse(
+                        DecidedParameter.of(list, null, "Expand", false).valueAlwaysSet()),
+                () -> org.junit.jupiter.api.Assertions.assertFalse(
+                        DecidedParameter.of(map, null, "Extra", false).valueAlwaysSet()),
+                () -> org.junit.jupiter.api.Assertions.assertFalse(
+                        DecidedParameter.of(optional, null, "Filter", false).valueAlwaysSet()),
+                () -> org.junit.jupiter.api.Assertions.assertTrue(
+                        DecidedParameter.of(list, null, "Expand", false).valueList()));
+    }
 }

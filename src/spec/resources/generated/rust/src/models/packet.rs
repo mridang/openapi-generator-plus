@@ -54,7 +54,7 @@ impl Packet {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Packet {
+impl std::default::Default for Packet {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */

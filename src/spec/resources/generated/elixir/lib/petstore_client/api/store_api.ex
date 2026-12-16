@@ -535,6 +535,30 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback get_workspace(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.Workspace.t()} | {:error, Exception.t()}
+
+  @callback get_workspace!(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+              keyword()
+            ) ::
+              PetstoreClient.Models.Workspace.t()
+
+  @callback get_workspace_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              String.t(),
+              PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback head_memo(
               PetstoreClient.Api.StoreApi.t(),
               String.t(),
@@ -4019,6 +4043,187 @@ defmodule PetstoreClient.Api.StoreApi do
       "TreeNode",
       auth,
       Keyword.put(call, :operation, {"getTree", "/store/tree"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Reads a workspace
+
+  ## Parameters
+    * `quote_` - String.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  Response 200 example: Example
+
+      {"accept":"*/*"}
+
+  ## Returns
+
+    * `{:ok, Workspace}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec get_workspace(
+          t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.Workspace.t()} | {:error, Exception.t()}
+  @impl true
+  def get_workspace(%__MODULE__{} = api, quote_, options, opts \\ []) do
+    case get_workspace_with_http_info(api, quote_, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for get_workspace but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `get_workspace`. Raises on error.
+  """
+  @spec get_workspace!(
+          t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+          keyword()
+        ) ::
+          PetstoreClient.Models.Workspace.t()
+  @impl true
+  def get_workspace!(%__MODULE__{} = api, quote_, options, opts \\ []) do
+    case get_workspace(api, quote_, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `get_workspace` but returns the full `ApiResult`.
+  """
+  @spec get_workspace_with_http_info(
+          t(),
+          String.t(),
+          PetstoreClient.Api.Options.GetWorkspaceOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def get_workspace_with_http_info(%__MODULE__{} = api, quote_, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(quote_) or quote_ == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'quote_' when calling StoreApi.get_workspace"
+    end
+
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.window) or options.window == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'window' when calling StoreApi.get_workspace"
+    end
+
+    path = "/store/workspaces/{quote}"
+
+    path =
+      String.replace(
+        path,
+        "{quote}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "quote",
+          quote_,
+          :path,
+          "String.t()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and options.window do
+        query_params ++
+          Enum.sort(
+            Enum.to_list(
+              PetstoreClient.ValueSerializer.serialize_deep_object("window", options.window)
+            )
+          )
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and options.expand do
+        query_params ++
+          Enum.sort(
+            Enum.to_list(
+              PetstoreClient.ValueSerializer.serialize_deep_object("expand", options.expand)
+            )
+          )
+      else
+        query_params
+      end
+
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "Workspace",
+      auth,
+      Keyword.put(call, :operation, {"getWorkspace", "/store/workspaces/{quote}"}),
       %{}
     )
   end

@@ -50,6 +50,11 @@ public class BaseApiTest
         public TestableApi(IApiClient apiClient, string baseUrl, IAuthenticator? authenticator)
             : base(apiClient, new Configuration(baseUrl), authenticator) { }
 
+        public IDictionary<string, object?> DeepObjectFields(object value)
+        {
+            return ToDeepObjectFields(value);
+        }
+
         public global::System.Threading.Tasks.Task<SseStream<string>> EventsAsync(
             Dictionary<string, string> headerParams,
             StreamOptions? streamOptions
@@ -1102,6 +1107,10 @@ public class BaseApiTest
             "q=a%21b%2Ac%27d%28e%29f~g",
             client.CapturedUrl!.AbsoluteUri,
             StringComparison.Ordinal
+        );
+        Assert.Equal(
+            new Dictionary<string, object?> { ["0"] = "a", ["1"] = "b" },
+            testApi.DeepObjectFields(new List<string> { "a", "b" })
         );
     }
 
