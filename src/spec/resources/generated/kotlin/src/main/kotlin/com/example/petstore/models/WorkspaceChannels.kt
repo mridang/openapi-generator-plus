@@ -95,7 +95,9 @@ class WorkspaceChannels(
 
     internal object Serializer : kotlinx.serialization.KSerializer<WorkspaceChannels> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("WorkspaceChannels")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("WorkspaceChannels") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -161,7 +163,8 @@ class WorkspaceChannels(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<List<String>>(),
                                 instance as List<String>,
                             )
@@ -172,7 +175,8 @@ class WorkspaceChannels(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Boolean>(),
                                 instance as Boolean,
                             )
