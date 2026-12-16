@@ -847,6 +847,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             printStreamReturn(op, deco, decidedOperation(op).stream());
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
+            applyPathNameExpressions(op.pathParams);
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
             decideEmptyTextGuards(op);
@@ -936,6 +937,20 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         op.authMethods = sorted;
     }
 
+    private void applyPathNameExpressions(@Nullable final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter param : params) {
+            // The wire name is a literal only where it differs from the C# name; an equal
+            // literal is rejected in favour of nameof (CA1507).
+            param.vendorExtensions.put("pathNameExpression",
+                    Objects.equals(param.baseName, param.paramName.replace("@", ""))
+                            ? "nameof(" + param.paramName + ")"
+                            : "\"" + stringLiteralBody(param.baseName, '"') + "\"");
+        }
+    }
+
     /**
      * Sets {@code vendorExtensions.contentJson} on each parameter that is declared with a JSON
      * {@code content} media type instead of a {@code schema}.
@@ -947,12 +962,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         for (final CodegenParameter param : params) {
             if (isJsonContent(param)) {
                 param.vendorExtensions.put("contentJson", true);
-            }
-            // The wire name is printed as a literal only where it differs from the C# name; an
-            // equal literal is nameof (CA1507).
-            if (param.paramName != null && param.baseName != null
-                    && !param.baseName.equals(param.paramName.replace("@", ""))) {
-                param.vendorExtensions.put("wireNameDiffers", true);
             }
         }
     }

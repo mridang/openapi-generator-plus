@@ -9,10 +9,10 @@ require 'dry-struct'
 require_relative '../types'
 {{#models}}
 {{#model}}
-{{#vendorExtensions.defaultedTypes}}
-require_relative '{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
-{{/vendorExtensions.defaultedTypes}}
 {{#vendorExtensions.decided}}
+{{#defaultedTypes}}
+require_relative '{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
+{{/defaultedTypes}}
 {{#parent}}
 require '{{modulePath}}/models/{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
 {{/parent}}

@@ -1474,16 +1474,26 @@ public final class DecidedModel {
         return optional;
     }
 
+    private List<String> defaultedTypes = List.of();
+
     /**
-     * The other models a field default names, sorted: a language that evaluates defaults when the class loads must load
+     * The other models a field default names, sorted, as {@link #resolveDefaultedTypes} found them.
+     *
+     * @return the named models other than this one
+     */
+    public List<String> defaultedTypes() {
+        return defaultedTypes;
+    }
+
+    /**
+     * Finds the other models a field default names, sorted: a language that evaluates defaults when the class loads must load
      * them first. The names are read from the default text itself, outside its string literals, because a default names
      * more than the type of its field: the enum branch of a union (D235), or a model inside a model literal. A nested
      * type ({@code Model::Enum}) is part of its model and is listed only through that model.
      *
      * @param modelNames the type name of every model of the document
-     * @return the named models other than this one
      */
-    public List<String> defaultedTypes(final java.util.Collection<String> modelNames) {
+    public void resolveDefaultedTypes(final java.util.Collection<String> modelNames) {
         final java.util.SortedSet<String> names = new java.util.TreeSet<>();
         for (final Field field : fields) {
             final String text = field.defaultText();
@@ -1498,7 +1508,7 @@ public final class DecidedModel {
                 }
             }
         }
-        return new java.util.ArrayList<>(names);
+        defaultedTypes = List.copyOf(names);
     }
 
     private static final java.util.regex.Pattern STRING_LITERAL =

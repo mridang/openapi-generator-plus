@@ -694,9 +694,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         for (final CodegenModel model : decidedModels) {
-            model.vendorExtensions.put("defaultedTypes",
-                    ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
-                            .defaultedTypes(names));
+            ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
+                    .resolveDefaultedTypes(names);
         }
     }
 
