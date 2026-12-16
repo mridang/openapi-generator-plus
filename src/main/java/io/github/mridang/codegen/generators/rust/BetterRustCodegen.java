@@ -596,7 +596,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     anyBodySource |= uploadsBodySource;
                     op.vendorExtensions.put("op", opDecorators);
                     reorderAuthMethodsToSpecOrder(op);
-                    anyBinaryStream |= printStreamReturn(op);
+                    anyBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     final Object marked = op.vendorExtensions.get("op");
                     anyEventStream |=
                             marked instanceof Map
@@ -1396,13 +1396,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * @return whether the operation streams a binary body
      */
     @SuppressWarnings("unchecked")
-    static boolean printStreamReturn(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return false;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

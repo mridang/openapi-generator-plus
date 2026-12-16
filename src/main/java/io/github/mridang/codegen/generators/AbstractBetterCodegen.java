@@ -7464,11 +7464,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
-     * keeps the decision itself under {@code stream} for the language to print its stream types from.
+     * keeps the decision itself on the decided operation for the language to print its stream types from.
      */
     private void populateStreamDecorators(CodegenOperation op, Map<String, Object> d) {
-        final DecidedStream stream = DecidedStream.of(op, decideBody(op));
-        d.put("stream", stream);
+        final DecidedBody body = decideBody(op);
+        final DecidedStream stream = DecidedStream.of(op, body);
+        decidedOperations.put(op, decidedOperation(op).withStream(body, stream));
         d.put("streamKind", stream.kind().key());
         d.put("streamRecordSeparated", stream.recordSeparated());
         d.put("hasStreamMethod", stream.hasMethod());
@@ -7492,21 +7493,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Stamps the paging decision of an operation on its decorators: {@code hasPagesMethod},
-     * {@code pagesMethodName} and, for a paged operation, {@code pagination} (what the templates read) and
-     * {@code paged} (the decision itself). The Options pass and the decorator pass both call it.
+     * {@code pagesMethodName} and, for a paged operation, {@code pagination} (what the templates read). The
+     * decision itself is kept on the decided operation. The Options pass and the decorator pass both call it.
      */
     private void populatePaginationDecorators(CodegenOperation op, Map<String, Object> d) {
         d.remove("pagination");
-        d.remove("paged");
         d.put("hasPagesMethod", false);
         d.put("pagesMethodName", CodeNames.pagesMethodName(op.nickname == null ? op.operationId : op.nickname));
         final DecidedPagination paged = paginationDetector.decide(op, decideBody(op));
+        decidedOperations.put(op, decidedOperation(op).withPagination(paged));
         if (paged == null) {
             return;
         }
         final Map<String, Object> view = paged.view();
         printPagination(paged, op, view);
-        d.put("paged", paged);
         d.put("pagination", view);
         d.put("hasPagesMethod", true);
     }
@@ -7529,13 +7529,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the paging, or null when the operation has no paged method
      */
     @Nullable
-    protected static DecidedPagination pagedBy(CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get(OP_DECORATOR_NS);
-        return decorators instanceof Map ? (DecidedPagination) ((Map<?, ?>) decorators).get("paged") : null;
+    protected final DecidedPagination pagedBy(CodegenOperation op) {
+        return decidedOperation(op).pagination();
     }
 
     /** Stamps what the operations of one api file page with, which decides what the file imports. */
-    private static void putPagedOperationFlags(Map<String, Object> objs, @Nullable List<CodegenOperation> ops) {
+    private void putPagedOperationFlags(Map<String, Object> objs, @Nullable List<CodegenOperation> ops) {
         final List<DecidedPagination> paged = new ArrayList<>();
         for (final CodegenOperation op : ops == null ? List.<CodegenOperation>of() : ops) {
             final DecidedPagination decided = pagedBy(op);
@@ -8302,7 +8301,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // since its type varies per auth method (resolved from the outer
         // {{#authMethods}} scope at render time).
         final DecidedOperation decided = new SharedOperationGenerator(codeNames()).withSignature(
-                named, op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
+                decidedOperation(op), op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
         decidedOperations.put(op, decided);
         final List<Map<String, Object>> sigArgs = new ArrayList<>();
         final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();

@@ -332,7 +332,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         d.put("hasOptionsObject", hasOptionsObject);
-        printStreamReturn(op, d);
+        printStreamReturn(op, d, decidedOperation(op).stream());
         for (final String key : List.of(
                 "signatureArgs", "signatureArgsNoOptions")) {
             final Object value = d.get(key);
@@ -350,8 +350,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
-    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> d) {
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> d, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

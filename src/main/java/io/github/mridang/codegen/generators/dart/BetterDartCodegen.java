@@ -966,7 +966,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                                     : new HashMap<>();
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     opDeco.put("hasMultipleConsumes", hasMultipleConsumes);
-                    printStreamReturn(op, opDeco);
+                    printStreamReturn(op, opDeco, decidedOperation(op).stream());
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
@@ -1065,8 +1065,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * A streamed success response is returned as the stream type that carries it (D119), and the template is
      * told whether the item of an event or line is a model, which decodes through its own factory.
      */
-    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> decorators) {
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(decorators.get("stream"));
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> decorators, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

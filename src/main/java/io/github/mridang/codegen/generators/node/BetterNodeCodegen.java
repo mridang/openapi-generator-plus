@@ -699,7 +699,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 boolean hasSseStream = false;
                 boolean hasJsonLinesStream = false;
                 for (final CodegenOperation op : ops) {
-                    hasBinaryStream |= printStreamReturn(op);
+                    hasBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     hasBinaryUpload |= DecidedBody.retypeStreamedUpload(op, "BodySource", null);
                     // A multipart file part is named in the request body union of a multi-type operation.
                     hasBinaryUpload |=
@@ -796,13 +796,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * @return whether the operation streams a binary response
      */
     @SuppressWarnings("unchecked")
-    static boolean printStreamReturn(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return false;
+        }
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
@@ -882,7 +884,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * other signature of the operation needs to name, so it is imported here.
      */
     @SuppressWarnings("unchecked")
-    private static void addPagedItemImports(
+    private void addPagedItemImports(
             OperationsMap objs, List<Map<String, String>> imports) {
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         final List<CodegenOperation> ops =

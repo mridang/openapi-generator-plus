@@ -1025,7 +1025,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final boolean multiConsume = offersRequestContentTypeSelector(op);
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
-            printStreamReturn(op, deco);
+            printStreamReturn(op, deco, decidedOperation(op).stream());
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
             flagJsonContent(op.headerParams);
@@ -1131,13 +1131,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> deco) {
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> deco, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = deco;
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

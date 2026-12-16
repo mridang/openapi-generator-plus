@@ -736,7 +736,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             return objs;
         }
         for (final CodegenOperation op : ops) {
-            printStreamReturn(op);
+            printStreamReturn(op, decidedOperation(op).stream());
             // A top-level byte response: the return schema itself is
             // `format: byte` (not a byte *field* of a model, which decodes via
             // OPENAPI_FORMATS, and not `binary`, which streams as a File).
@@ -888,13 +888,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
-        final DecidedStream stream =
-                (DecidedStream) Objects.requireNonNull(((Map<String, Object>) decorators).get("stream"));
         if (!stream.binary() && !stream.events()) {
             return;
         }

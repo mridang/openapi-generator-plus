@@ -266,7 +266,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final List<CodegenOperation> marked = (List<CodegenOperation>) operations.get("operation");
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
-                    printStreamReturn(op);
+                    printStreamReturn(op, decidedOperation(op).stream());
                     writeResponseHeadersFile(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
@@ -390,13 +390,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

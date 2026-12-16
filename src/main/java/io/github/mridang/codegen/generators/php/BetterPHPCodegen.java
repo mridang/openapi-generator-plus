@@ -1757,7 +1757,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             boolean hasPagedOperation = false;
             if (orderedOps != null) {
                 for (final CodegenOperation op : orderedOps) {
-                    hasBinaryStream |= printStreamReturn(op);
+                    hasBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     final Object streamDecorators = op.vendorExtensions.get("op");
                     if (streamDecorators instanceof Map) {
                         final Map<String, Object> sd = (Map<String, Object>) streamDecorators;
@@ -1897,13 +1897,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * @return whether the operation returns a binary stream
      */
     @SuppressWarnings("unchecked")
-    static boolean printStreamReturn(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return false;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

@@ -1409,7 +1409,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     continue;
                 }
                 final Object deco = op.vendorExtensions.get("op");
-                printStreamReturn(op);
+                printStreamReturn(op, decidedOperation(op).stream());
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
@@ -1493,13 +1493,15 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";

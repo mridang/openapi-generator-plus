@@ -1530,7 +1530,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * @param objs the processed operations map
      */
     @SuppressWarnings("unchecked")
-    private static void markBinaryStreams(final OperationsMap objs) {
+    private void markBinaryStreams(final OperationsMap objs) {
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations == null) {
             return;
@@ -1540,7 +1540,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             return;
         }
         for (final CodegenOperation op : ops) {
-            printStreamReturn(op);
+            printStreamReturn(op, decidedOperation(op).stream());
         }
     }
 
@@ -1559,13 +1559,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * by value and never as a slice.
      */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
         if (!stream.binary() && !stream.events()) {
             return;
         }

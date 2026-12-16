@@ -79,7 +79,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    printStreamReturn(op, moduleName);
+                    printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     writeResponseHeadersFile(op);
                 }
             }
@@ -175,13 +175,14 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void printStreamReturn(final CodegenOperation op, final String moduleName) {
+    static void printStreamReturn(final CodegenOperation op, final String moduleName, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
-        final DecidedStream stream =
-                (DecidedStream) Objects.requireNonNull(((Map<String, Object>) decorators).get("stream"));
         if (!stream.binary() && !stream.events()) {
             return;
         }
