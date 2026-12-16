@@ -2777,18 +2777,18 @@ public class StoreApi : BaseApi, IStoreApi
     /// </summary>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
-    /// <returns><![CDATA[Binary]]></returns>
+    /// <returns><![CDATA[File2]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<Binary> PlanShelvesAsync(
+    public async global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        global::System.Threading.Tasks.Task<ApiResult<Binary>> task = PlanShelvesWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<File2>> task = PlanShelvesWithHttpInfoAsync(
             options,
             cancellationToken
         );
-        ApiResult<Binary> result = await task.ConfigureAwait(false);
+        ApiResult<File2> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
          * ApiException as any other API failure (carrying the status code,
@@ -2820,9 +2820,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async global::System.Threading.Tasks.Task<
-        ApiResult<Binary>
-    > PlanShelvesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     )
@@ -2856,7 +2854,7 @@ public class StoreApi : BaseApi, IStoreApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["slots"] = options.Slots;
-        return await InvokeApiForResultAsync<Binary>(
+        return await InvokeApiForResultAsync<File2>(
                 "POST",
                 path,
                 queryParams,
@@ -2864,7 +2862,7 @@ public class StoreApi : BaseApi, IStoreApi
                 formBody,
                 PlanShelvesAccepts,
                 "application/x-www-form-urlencoded",
-                typeof(Binary),
+                typeof(File2),
                 NoAuth.Instance,
                 cancellationToken: cancellationToken,
                 operationName: "StoreApi.PlanShelves",

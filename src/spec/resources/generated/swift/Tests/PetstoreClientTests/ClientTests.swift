@@ -3875,7 +3875,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func planShelves(options: PlanShelvesOptions) async throws -> Binary {
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let parts: [String] = []
     var call = "planShelves(" + parts.joined(separator: ",") + ")"
     call += " options=set"
@@ -3883,7 +3883,7 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
-  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
     let parts: [String] = []
     var call = "planShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"

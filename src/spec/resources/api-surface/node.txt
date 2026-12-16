@@ -314,17 +314,6 @@ BearerAuthenticator.getCookieParams(): Record<string, string>
 BearerAuthenticator.getHost(): string
 BearerAuthenticator.getQueryParams(): Record<string, string>
 BearerAuthenticator.toJSON(): Record<string, string>
-Binary.__validate(): void
-Binary.constructor(data?: Partial<Binary>)
-Binary.equals(other: unknown): boolean
-Binary.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
-Binary.readonly checksum?: string | undefined
-Binary.static readonly __decimalFields: ReadonlySet<string>
-Binary.static readonly __propertyNames: ReadonlySet<string>
-Binary.static readonly __requiredNullableFields: ReadonlySet<string>
-Binary.static readonly __stringDecimalFields: ReadonlySet<string>
-Binary.static readonly __uuidFields: ReadonlySet<string>
-Binary.with(patch: Partial<Binary>): Binary
 BinaryVault.__validate(): void
 BinaryVault.constructor(data?: Partial<BinaryVault>)
 BinaryVault.equals(other: unknown): boolean
@@ -775,6 +764,17 @@ File.static readonly __requiredNullableFields: ReadonlySet<string>
 File.static readonly __stringDecimalFields: ReadonlySet<string>
 File.static readonly __uuidFields: ReadonlySet<string>
 File.with(patch: Partial<File>): File
+File2.__validate(): void
+File2.constructor(data?: Partial<File2>)
+File2.equals(other: unknown): boolean
+File2.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+File2.readonly checksum?: string | undefined
+File2.static readonly __decimalFields: ReadonlySet<string>
+File2.static readonly __propertyNames: ReadonlySet<string>
+File2.static readonly __requiredNullableFields: ReadonlySet<string>
+File2.static readonly __stringDecimalFields: ReadonlySet<string>
+File2.static readonly __uuidFields: ReadonlySet<string>
+File2.with(patch: Partial<File2>): File2
 FindPetsByStatusOptions.readonly bornAfter?: string | Date | undefined
 FindPetsByStatusOptions.readonly filter?: { [key: string]: string; } | undefined
 FindPetsByStatusOptions.readonly n2ndPage?: number | undefined
@@ -2489,8 +2489,8 @@ StoreApi.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: Reque
 StoreApi.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
 StoreApi.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
 StoreApi.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
-StoreApi.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<Binary>
-StoreApi.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<Binary>>
+StoreApi.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<File2>
+StoreApi.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<File2>>
 StoreApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 StoreApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 StoreApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -2573,8 +2573,8 @@ StoreApiInterface.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOption
 StoreApiInterface.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
 StoreApiInterface.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
 StoreApiInterface.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
-StoreApiInterface.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<Binary>
-StoreApiInterface.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<Binary>>
+StoreApiInterface.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<File2>
+StoreApiInterface.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<File2>>
 StoreApiInterface.reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>
 StoreApiInterface.reserveStockWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ReserveStockResponse>>
 StoreApiInterface.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<Array<Order>>
@@ -3031,7 +3031,6 @@ class BadGatewayException<T = unknown> extends ServerException<T>
 class BadRequestException<T = unknown> extends ClientException<T>
 class BasicAuthenticator extends BaseAuthenticator
 class BearerAuthenticator extends BaseAuthenticator
-class Binary
 class BinaryVault
 class Blobs
 class BodySource
@@ -3066,6 +3065,7 @@ class EdgeCases
 class Employee
 class EnumFlags
 class File
+class File2
 class ForbiddenException<T = unknown> extends ClientException<T>
 class FormatDefaults
 class Freeform

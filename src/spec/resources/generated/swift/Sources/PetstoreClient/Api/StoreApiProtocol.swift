@@ -108,8 +108,8 @@ public protocol StoreApiProtocol: Sendable {
   func placeOrderWithHTTPInfo(order: Order?, options: PlaceOrderOptions?) async throws -> ApiResult<
     Order
   >
-  func planShelves(options: PlanShelvesOptions) async throws -> Binary
-  func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
+  func planShelves(options: PlanShelvesOptions) async throws -> File2
+  func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse
   func reserveStockWithHTTPInfo(options: ReserveStockOptions?) async throws -> ApiResult<
     ReserveStockResponse
@@ -420,12 +420,12 @@ extension StoreApiProtocol {
   }
 
   /// The `planShelves` operation with every optional parameter left out.
-  public func planShelves(options: PlanShelvesOptions) async throws -> Binary {
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     try await self.planShelves(options: options)
   }
 
   /// The `planShelvesWithHTTPInfo` operation with every optional parameter left out.
-  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
     try await self.planShelvesWithHTTPInfo(options: options)
   }

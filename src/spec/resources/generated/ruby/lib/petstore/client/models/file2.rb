@@ -19,8 +19,8 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Binary.
-    class Binary < Dry::Struct
+    # Model class for File2.
+    class File2 < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         checksum: 'checksum'
@@ -90,12 +90,12 @@ module Petstore::Client
       # this is how a value is modified: the receiver stays as it was.
       #
       # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [Binary] the copy
+      # @return [File2] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
         known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for Binary: #{unknown.join(', ')}" unless unknown.empty?
+        raise ArgumentError, "Unknown attribute for File2: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end

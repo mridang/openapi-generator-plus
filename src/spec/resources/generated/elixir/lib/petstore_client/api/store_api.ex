@@ -660,14 +660,14 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
               PetstoreClient.Api.Options.PlanShelvesOptions.t(),
               keyword()
             ) ::
-              {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+              {:ok, PetstoreClient.Models.File2.t()} | {:error, Exception.t()}
 
   @callback plan_shelves!(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.PlanShelvesOptions.t(),
               keyword()
             ) ::
-              PetstoreClient.Models.Binary.t()
+              PetstoreClient.Models.File2.t()
 
   @callback plan_shelves_with_http_info(
               PetstoreClient.Api.StoreApi.t(),
@@ -4710,12 +4710,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Returns
 
-    * `{:ok, Binary}` on success.
+    * `{:ok, File2}` on success.
     * `{:error, exception}` on failure.
 
   """
   @spec plan_shelves(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
-          {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+          {:ok, PetstoreClient.Models.File2.t()} | {:error, Exception.t()}
   @impl true
   def plan_shelves(%__MODULE__{} = api, options, opts \\ []) do
     case plan_shelves_with_http_info(api, options, opts) do
@@ -4744,7 +4744,7 @@ defmodule PetstoreClient.Api.StoreApi do
   Bang version of `plan_shelves`. Raises on error.
   """
   @spec plan_shelves!(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
-          PetstoreClient.Models.Binary.t()
+          PetstoreClient.Models.File2.t()
   @impl true
   def plan_shelves!(%__MODULE__{} = api, options, opts \\ []) do
     case plan_shelves(api, options, opts) do
@@ -4812,7 +4812,7 @@ defmodule PetstoreClient.Api.StoreApi do
       request_body,
       ["application/json"],
       "application/x-www-form-urlencoded",
-      "Binary",
+      "File2",
       auth,
       Keyword.put(call, :operation, {"planShelves", "/store/shelf-plan"}),
       %{}

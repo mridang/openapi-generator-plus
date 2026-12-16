@@ -61,11 +61,11 @@ import com.example.petstore.models.Account;
 import com.example.petstore.models.Allowance;
 import com.example.petstore.models.ApiResponse;
 import com.example.petstore.models.AuditShelvesResponse;
-import com.example.petstore.models.Binary;
 import com.example.petstore.models.Category;
 import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
 import com.example.petstore.models.Order;
@@ -167,7 +167,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type planShelvesTypeRef =
-      new TypeReference<Binary>() {}.getType();
+      new TypeReference<File2>() {}.getType();
 
   private static final java.lang.reflect.Type reserveStockTypeRef =
       new TypeReference<ReserveStockResponse>() {}.getType();
@@ -2857,11 +2857,11 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves
    *
    * @param options options for query, header, form, and cookie parameters
-   * @return {@code Binary}
+   * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
   @Override
-  public Binary planShelves(PlanShelvesOptions options) {
+  public File2 planShelves(PlanShelvesOptions options) {
     return requireBody(planShelvesWithHttpInfo(options), "planShelves");
   }
 
@@ -2869,11 +2869,11 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Plan the shelves
    *
    * @param options options for query, header, form, and cookie parameters
-   * @return the API result wrapping {@code Binary}
+   * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
   @Override
-  public ApiResult<Binary> planShelvesWithHttpInfo(PlanShelvesOptions options) {
+  public ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options) {
     if (java.util.Objects.isNull(options) || options.slots() == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'slots' when calling StoreApi.planShelves");

@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-data class Binary(
+data class ModelFile2(
     /**
      * The `checksum` property.
      */

@@ -16,9 +16,9 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class Binary(ApiModel):
+class File2(ApiModel):
     """
-    Binary
+    File2
     """
 
     checksum: Optional[StrictStr] = Field(default=None, alias="checksum")
@@ -37,4 +37,4 @@ class Binary(ApiModel):
         return hash_model(self)
 
 
-Binary.model_rebuild(raise_errors=False)
+File2.model_rebuild(raise_errors=False)

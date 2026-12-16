@@ -331,7 +331,6 @@ field petstore/pkg/models.AttachPetFilesRequest.File io.Reader `json:"file"`
 field petstore/pkg/models.Audit.Payload *string `json:"payload,omitempty"`
 field petstore/pkg/models.Audit.Score *int32 `json:"score,omitempty"`
 field petstore/pkg/models.Audit.Tags *[]string `json:"tags,omitempty"`
-field petstore/pkg/models.Binary.Checksum *string `json:"checksum,omitempty"`
 field petstore/pkg/models.BinaryVault.Labels *map[string][]byte `json:"labels,omitempty"`
 field petstore/pkg/models.BinaryVault.Seal *[]byte `json:"seal,omitempty"`
 field petstore/pkg/models.BinaryVault.Shards *[][]byte `json:"shards,omitempty"`
@@ -415,6 +414,7 @@ field petstore/pkg/models.EnumFlags.Ratio *petstore/pkg/models.EnumFlagsRatioEnu
 field petstore/pkg/models.Error.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.Error.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.File.Size *int64 `json:"size,omitempty"`
+field petstore/pkg/models.File2.Checksum *string `json:"checksum,omitempty"`
 field petstore/pkg/models.FormatDefaults.Alarm *string `json:"alarm,omitempty"`
 field petstore/pkg/models.FormatDefaults.CreatedAt *petstore/pkg/models.DateTime `json:"createdAt,omitempty"`
 field petstore/pkg/models.FormatDefaults.CreatedOn *cloud.google.com/go/civil.Date `json:"createdOn,omitempty"`
@@ -957,7 +957,6 @@ func petstore/pkg/models.NewAudit() *petstore/pkg/models.Audit
 func petstore/pkg/models.NewAuditShelvesResponse(any) petstore/pkg/models.AuditShelvesResponse
 func petstore/pkg/models.NewAuditShelvesResponseFromAnyMap(map[string]any) petstore/pkg/models.AuditShelvesResponse
 func petstore/pkg/models.NewAuditShelvesResponseFromShelfSlotSlice([]petstore/pkg/models.ShelfSlot) petstore/pkg/models.AuditShelvesResponse
-func petstore/pkg/models.NewBinary() *petstore/pkg/models.Binary
 func petstore/pkg/models.NewBinaryVault() *petstore/pkg/models.BinaryVault
 func petstore/pkg/models.NewBlobs() *petstore/pkg/models.Blobs
 func petstore/pkg/models.NewCar(string, int32) *petstore/pkg/models.Car
@@ -988,6 +987,7 @@ func petstore/pkg/models.NewEmployee(string) *petstore/pkg/models.Employee
 func petstore/pkg/models.NewEnumFlags(petstore/pkg/models.EnumFlagsFlagEnum) *petstore/pkg/models.EnumFlags
 func petstore/pkg/models.NewError() *petstore/pkg/models.Error
 func petstore/pkg/models.NewFile() *petstore/pkg/models.File
+func petstore/pkg/models.NewFile2() *petstore/pkg/models.File2
 func petstore/pkg/models.NewFormatDefaults() *petstore/pkg/models.FormatDefaults
 func petstore/pkg/models.NewFreeform() *petstore/pkg/models.Freeform
 func petstore/pkg/models.NewIdOrCode(any) petstore/pkg/models.IdOrCode
@@ -1407,8 +1407,8 @@ method (*petstore/pkg.StoreApi).PatchMemo(context.Context, string, petstore/pkg/
 method (*petstore/pkg.StoreApi).PatchMemoWithHTTPInfo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Memo], error)
 method (*petstore/pkg.StoreApi).PlaceOrder(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method (*petstore/pkg.StoreApi).PlaceOrderWithHTTPInfo(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
-method (*petstore/pkg.StoreApi).PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Binary, error)
-method (*petstore/pkg.StoreApi).PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Binary], error)
+method (*petstore/pkg.StoreApi).PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.File2, error)
+method (*petstore/pkg.StoreApi).PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.File2], error)
 method (*petstore/pkg.StoreApi).ReserveStock(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ReserveStockResponse, error)
 method (*petstore/pkg.StoreApi).ReserveStockWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ReserveStockResponse], error)
 method (*petstore/pkg.StoreApi).SearchStore(context.Context, *petstore/pkg/options.SearchStoreOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Order, error)
@@ -1641,8 +1641,6 @@ method (*petstore/pkg/models.Audit).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AuditShelvesResponse).Equal(*petstore/pkg/models.AuditShelvesResponse) bool
 method (*petstore/pkg/models.AuditShelvesResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Availability).UnmarshalJSON([]byte) error
-method (*petstore/pkg/models.Binary).Equal(*petstore/pkg/models.Binary) bool
-method (*petstore/pkg/models.Binary).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.BinaryVault).Equal(*petstore/pkg/models.BinaryVault) bool
 method (*petstore/pkg/models.BinaryVault).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Blobs).Equal(*petstore/pkg/models.Blobs) bool
@@ -1706,6 +1704,8 @@ method (*petstore/pkg/models.Error).Equal(*petstore/pkg/models.Error) bool
 method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.File).Equal(*petstore/pkg/models.File) bool
 method (*petstore/pkg/models.File).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.File2).Equal(*petstore/pkg/models.File2) bool
+method (*petstore/pkg/models.File2).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.FormatDefaults).Equal(*petstore/pkg/models.FormatDefaults) bool
 method (*petstore/pkg/models.FormatDefaults).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Freeform).Equal(*petstore/pkg/models.Freeform) bool
@@ -2237,10 +2237,6 @@ method (petstore/pkg/models.AuditShelvesResponse).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Availability).IsValid() bool
 method (petstore/pkg/models.Availability).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Availability).String() string
-method (petstore/pkg/models.Binary).MarshalJSON() ([]byte, error)
-method (petstore/pkg/models.Binary).String() string
-method (petstore/pkg/models.Binary).WithChecksum(string) petstore/pkg/models.Binary
-method (petstore/pkg/models.Binary).WithoutChecksum() petstore/pkg/models.Binary
 method (petstore/pkg/models.BinaryVault).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.BinaryVault).String() string
 method (petstore/pkg/models.BinaryVault).WithLabels(map[string][]byte) petstore/pkg/models.BinaryVault
@@ -2499,6 +2495,10 @@ method (petstore/pkg/models.File).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.File).String() string
 method (petstore/pkg/models.File).WithSize(int64) petstore/pkg/models.File
 method (petstore/pkg/models.File).WithoutSize() petstore/pkg/models.File
+method (petstore/pkg/models.File2).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.File2).String() string
+method (petstore/pkg/models.File2).WithChecksum(string) petstore/pkg/models.File2
+method (petstore/pkg/models.File2).WithoutChecksum() petstore/pkg/models.File2
 method (petstore/pkg/models.FormatDefaults).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.FormatDefaults).String() string
 method (petstore/pkg/models.FormatDefaults).WithAlarm(string) petstore/pkg/models.FormatDefaults
@@ -3571,8 +3571,8 @@ method petstore/pkg.StoreApiInterface.PatchMemo(context.Context, string, petstor
 method petstore/pkg.StoreApiInterface.PatchMemoWithHTTPInfo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Memo], error)
 method petstore/pkg.StoreApiInterface.PlaceOrder(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method petstore/pkg.StoreApiInterface.PlaceOrderWithHTTPInfo(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
-method petstore/pkg.StoreApiInterface.PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Binary, error)
-method petstore/pkg.StoreApiInterface.PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Binary], error)
+method petstore/pkg.StoreApiInterface.PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.File2, error)
+method petstore/pkg.StoreApiInterface.PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.File2], error)
 method petstore/pkg.StoreApiInterface.ReserveStock(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ReserveStockResponse, error)
 method petstore/pkg.StoreApiInterface.ReserveStockWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ReserveStockResponse], error)
 method petstore/pkg.StoreApiInterface.SearchStore(context.Context, *petstore/pkg/options.SearchStoreOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Order, error)
@@ -3818,7 +3818,6 @@ type petstore/pkg/models.AttachPetFilesRequest struct
 type petstore/pkg/models.Audit struct
 type petstore/pkg/models.AuditShelvesResponse struct
 type petstore/pkg/models.Availability string
-type petstore/pkg/models.Binary struct
 type petstore/pkg/models.BinaryVault struct
 type petstore/pkg/models.Blobs struct
 type petstore/pkg/models.Bucket int
@@ -3857,6 +3856,7 @@ type petstore/pkg/models.EnumFlagsFlagEnum bool
 type petstore/pkg/models.EnumFlagsRatioEnum float64
 type petstore/pkg/models.Error struct
 type petstore/pkg/models.File struct
+type petstore/pkg/models.File2 struct
 type petstore/pkg/models.FormatDefaults struct
 type petstore/pkg/models.Freeform struct
 type petstore/pkg/models.FulfilmentState string

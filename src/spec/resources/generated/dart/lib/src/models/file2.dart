@@ -9,22 +9,22 @@
 
 import '../object_serializer.dart';
 
-/// Binary is a model class generated from the OpenAPI schema.
-class Binary {
+/// File2 is a model class generated from the OpenAPI schema.
+class File2 {
   final String? checksum;
 
-  const Binary({this.checksum});
+  const File2({this.checksum});
 
-  /// Creates a [Binary] from a JSON map.
-  factory Binary.fromJson(Map<String, dynamic> json) {
+  /// Creates a [File2] from a JSON map.
+  factory File2.fromJson(Map<String, dynamic> json) {
     try {
-      return Binary(checksum: json['checksum'] as String?);
+      return File2(checksum: json['checksum'] as String?);
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Binary: $e', e);
+      throw SerializationException('Invalid value for File2: $e', e);
     }
   }
 
-  /// Converts this [Binary] to a JSON map.
+  /// Converts this [File2] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (checksum != null) {
@@ -33,13 +33,13 @@ class Binary {
     return json;
   }
 
-  /// Returns a copy of this [Binary] with the given fields replaced.
+  /// Returns a copy of this [File2] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Binary copyWith({Object? checksum = copyUnset}) {
-    return Binary(checksum: copyField<String>(checksum, this.checksum));
+  File2 copyWith({Object? checksum = copyUnset}) {
+    return File2(checksum: copyField<String>(checksum, this.checksum));
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +49,7 @@ class Binary {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Binary && checksum == other.checksum;
+    return other is File2 && checksum == other.checksum;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -65,5 +65,5 @@ class Binary {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Binary(checksum: $checksum)';
+  String toString() => 'File2(checksum: $checksum)';
 }

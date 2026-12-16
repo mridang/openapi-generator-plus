@@ -58,12 +58,12 @@ import com.example.petstore.models.Account
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.ApiResponse
 import com.example.petstore.models.AuditShelvesResponse
-import com.example.petstore.models.Binary
 import com.example.petstore.models.Category
 import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
 import com.example.petstore.models.Memo
+import com.example.petstore.models.ModelFile2
 import com.example.petstore.models.NativeValues
 import com.example.petstore.models.Order
 import com.example.petstore.models.ReserveStockResponse
@@ -335,10 +335,10 @@ interface StoreApiInterface {
     ): ApiResult<Order>
 
     /** The `planShelves` operation. */
-    suspend fun planShelves(options: PlanShelvesOptions): Binary
+    suspend fun planShelves(options: PlanShelvesOptions): ModelFile2
 
     /** The `planShelves` operation with its status code, headers and body. */
-    suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<Binary>
+    suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2>
 
     /** The `reserveStock` operation. */
     suspend fun reserveStock(options: ReserveStockOptions? = null): ReserveStockResponse

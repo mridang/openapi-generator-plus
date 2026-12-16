@@ -586,11 +586,11 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\Binary;
+    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\File2;
 
     /**
      * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
-     * @return ApiResult<\PetstoreClient\Models\Binary>
+     * @return ApiResult<\PetstoreClient\Models\File2>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */

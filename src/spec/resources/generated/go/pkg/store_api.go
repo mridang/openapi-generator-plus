@@ -118,8 +118,8 @@ type StoreApiInterface interface {
 	PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ApiResult[Memo], error)
 	PlaceOrder(ctx context.Context, order *Order, callOptions ...RequestOption) (*Order, error)
 	PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (*ApiResult[Order], error)
-	PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*Binary, error)
-	PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ApiResult[Binary], error)
+	PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error)
+	PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ApiResult[File2], error)
 	ReserveStock(ctx context.Context, callOptions ...RequestOption) (*ReserveStockResponse, error)
 	ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ReserveStockResponse], error)
 	SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error)
@@ -3767,7 +3767,7 @@ func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, cal
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // POST /store/shelf-plan
-func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*Binary, error) {
+func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error) {
 	result, err := a.PlanShelvesWithHTTPInfo(ctx, options, callOptions...)
 	if err != nil {
 		return nil, err
@@ -3782,7 +3782,7 @@ func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOpt
 }
 
 // PlanShelvesWithHTTPInfo performs the PlanShelves operation and returns the full API result.
-func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ApiResult[Binary], callErr error) {
+func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ApiResult[File2], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
@@ -3831,7 +3831,7 @@ func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.Pl
 		body:         requestBody,
 		accepts:      []string{"application/json"},
 		contentType:  "application/x-www-form-urlencoded",
-		returnType:   "Binary",
+		returnType:   "File2",
 		auth:         noAuth,
 		schemes:      []string{},
 		schemeGroups: [][]string{},
@@ -3840,11 +3840,11 @@ func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.Pl
 		return nil, err
 	}
 
-	var data Binary
+	var data File2
 	/* dataPtr stays nil when the response carried no body, so the convenience
 	 * method can distinguish "no content" from a zero-valued struct and raise
 	 * the typed empty-body ApiException (convenience-empty-body-handling). */
-	var dataPtr *Binary
+	var dataPtr *File2
 	if response.Body != "" {
 		respContentType := response.Headers.Get("content-type")
 		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
@@ -3854,7 +3854,7 @@ func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.Pl
 			 * required-field check). Leave dataPtr nil so the convenience method
 			 * raises the empty-body ApiException like the other SDKs. */
 			if isJSONNull([]byte(response.Body)) {
-				return &ApiResult[Binary]{
+				return &ApiResult[File2]{
 					StatusCode: response.StatusCode,
 					Data:       nil,
 					RawBody:    response.Body,
@@ -3899,7 +3899,7 @@ func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.Pl
 		dataPtr = &data
 	}
 
-	return &ApiResult[Binary]{
+	return &ApiResult[File2]{
 		StatusCode: response.StatusCode,
 		Data:       dataPtr,
 		RawBody:    response.Body,

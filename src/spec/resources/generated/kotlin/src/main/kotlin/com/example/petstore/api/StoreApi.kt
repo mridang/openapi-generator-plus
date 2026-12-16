@@ -64,12 +64,12 @@ import com.example.petstore.models.Account
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.ApiResponse
 import com.example.petstore.models.AuditShelvesResponse
-import com.example.petstore.models.Binary
 import com.example.petstore.models.Category
 import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
 import com.example.petstore.models.Memo
+import com.example.petstore.models.ModelFile2
 import com.example.petstore.models.NativeValues
 import com.example.petstore.models.Order
 import com.example.petstore.models.Reservation
@@ -1712,10 +1712,10 @@ class StoreApi :
     /**
      * Plan the shelves
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-     * @return Binary
+     * @return ModelFile2
      * @throws ApiException if fails to make API call
      */
-    override suspend fun planShelves(options: PlanShelvesOptions): Binary =
+    override suspend fun planShelves(options: PlanShelvesOptions): ModelFile2 =
         planShelvesWithHttpInfo(
             options,
         ).let { result ->
@@ -1728,7 +1728,7 @@ class StoreApi :
         }
 
     /** Same as [planShelves] but returns the full [ApiResult] (status code, headers and body). */
-    override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<Binary> {
+    override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<ModelFile2> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
         val callMaxRetries: Int? = options.maxRetries
@@ -1746,7 +1746,7 @@ class StoreApi :
         formBody["slots"] = options.slots
 
         return invokeApiForResult<
-            Binary,
+            ModelFile2,
         >(
             "POST",
             path,

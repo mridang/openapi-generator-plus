@@ -3292,7 +3292,7 @@ impl StoreApiTrait for FakeStoreApi {
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<Binary, petstore::Error>> {
+    ) -> impl Future<Output = Result<File2, petstore::Error>> {
         self.calls
             .lock()
             .expect("calls lock")
@@ -3304,7 +3304,7 @@ impl StoreApiTrait for FakeStoreApi {
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<ApiResult<Binary>, petstore::Error>> {
+    ) -> impl Future<Output = Result<ApiResult<File2>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "plan_shelves_with_http_info( options={})",
             options.is_some()

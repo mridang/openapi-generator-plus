@@ -1174,8 +1174,8 @@ PetstoreClient\Api\StoreApi::public function patchMemo(string $memoId, PetstoreC
 PetstoreClient\Api\StoreApi::public function patchMemoWithHttpInfo(string $memoId, PetstoreClient\Models\Memo $memo, ?PetstoreClient\Api\Options\PatchMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $memo: PetstoreClient\Models\Memo; $options: PetstoreClient\Api\Options\PatchMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function placeOrder(?PetstoreClient\Models\Order $order = NULL, ?PetstoreClient\Api\Options\PlaceOrderOptions $options = NULL): PetstoreClient\Models\Order [doc $options: PetstoreClient\Api\Options\PlaceOrderOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApi::public function placeOrderWithHttpInfo(?PetstoreClient\Models\Order $order = NULL, ?PetstoreClient\Api\Options\PlaceOrderOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlaceOrderOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Order>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
-PetstoreClient\Api\StoreApi::public function planShelves(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\Models\Binary [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApi::public function planShelvesWithHttpInfo(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Binary>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function planShelves(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\Models\File2 [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function planShelvesWithHttpInfo(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\File2>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function reserveStock(?PetstoreClient\Api\Options\ReserveStockOptions $options = NULL): PetstoreClient\Models\ReserveStockResponse [doc $options: PetstoreClient\Api\Options\ReserveStockOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApi::public function reserveStockWithHttpInfo(?PetstoreClient\Api\Options\ReserveStockOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ReserveStockOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ReserveStockResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApi::public function searchStore(?PetstoreClient\Api\Options\SearchStoreOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\SearchStoreOptions|null; return Ds\Vector<PetstoreClient\Models\Order>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
@@ -1246,8 +1246,8 @@ PetstoreClient\Api\StoreApiInterface::abstract public function patchMemo(string 
 PetstoreClient\Api\StoreApiInterface::abstract public function patchMemoWithHttpInfo(string $memoId, PetstoreClient\Models\Memo $memo, ?PetstoreClient\Api\Options\PatchMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $memo: PetstoreClient\Models\Memo; $options: PetstoreClient\Api\Options\PatchMemoOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Memo>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function placeOrder(?PetstoreClient\Models\Order $order = NULL, ?PetstoreClient\Api\Options\PlaceOrderOptions $options = NULL): PetstoreClient\Models\Order [doc $options: PetstoreClient\Api\Options\PlaceOrderOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApiInterface::abstract public function placeOrderWithHttpInfo(?PetstoreClient\Models\Order $order = NULL, ?PetstoreClient\Api\Options\PlaceOrderOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlaceOrderOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\Order>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
-PetstoreClient\Api\StoreApiInterface::abstract public function planShelves(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\Models\Binary [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
-PetstoreClient\Api\StoreApiInterface::abstract public function planShelvesWithHttpInfo(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Binary>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function planShelves(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\Models\File2 [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function planShelvesWithHttpInfo(PetstoreClient\Api\Options\PlanShelvesOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\PlanShelvesOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\File2>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function reserveStock(?PetstoreClient\Api\Options\ReserveStockOptions $options = NULL): PetstoreClient\Models\ReserveStockResponse [doc $options: PetstoreClient\Api\Options\ReserveStockOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApiInterface::abstract public function reserveStockWithHttpInfo(?PetstoreClient\Api\Options\ReserveStockOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\ReserveStockOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\ReserveStockResponse>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException; throws PetstoreClient\Errors\BadRequestException]
 PetstoreClient\Api\StoreApiInterface::abstract public function searchStore(?PetstoreClient\Api\Options\SearchStoreOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\SearchStoreOptions|null; return Ds\Vector<PetstoreClient\Models\Order>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
@@ -1875,12 +1875,6 @@ PetstoreClient\Models\Availability::public readonly string $value
 PetstoreClient\Models\Availability::public static function cases(): array
 PetstoreClient\Models\Availability::public static function from(string|int $value): static
 PetstoreClient\Models\Availability::public static function tryFrom(string|int $value): ?static
-PetstoreClient\Models\Binary::public function __construct(?string $checksum = NULL)
-PetstoreClient\Models\Binary::public function __toString(): string
-PetstoreClient\Models\Binary::public function equals(mixed $other): bool
-PetstoreClient\Models\Binary::public function hash(): mixed
-PetstoreClient\Models\Binary::public function withChecksum(?string $checksum): PetstoreClient\Models\Binary
-PetstoreClient\Models\Binary::public readonly ?string $checksum
 PetstoreClient\Models\BinaryVault::protected const BYTE_PROPERTIES = [ 'seal' => 'scalar', 'shards' => 'list', 'labels' => 'map']
 PetstoreClient\Models\BinaryVault::public function __construct(?string $seal = NULL, ?Ds\Vector $shards = NULL, ?Ds\Map $labels = NULL) [doc $shards: Ds\Vector<string>|null; $labels: Ds\Map<string,string>|null]
 PetstoreClient\Models\BinaryVault::public function __toString(): string
@@ -2265,6 +2259,12 @@ PetstoreClient\Models\Error::public function withCode(?int $code): PetstoreClien
 PetstoreClient\Models\Error::public function withMessage(?string $message): PetstoreClient\Models\Error
 PetstoreClient\Models\Error::public readonly ?int $code
 PetstoreClient\Models\Error::public readonly ?string $message
+PetstoreClient\Models\File2::public function __construct(?string $checksum = NULL)
+PetstoreClient\Models\File2::public function __toString(): string
+PetstoreClient\Models\File2::public function equals(mixed $other): bool
+PetstoreClient\Models\File2::public function hash(): mixed
+PetstoreClient\Models\File2::public function withChecksum(?string $checksum): PetstoreClient\Models\File2
+PetstoreClient\Models\File2::public readonly ?string $checksum
 PetstoreClient\Models\File::public function __construct(?int $size = NULL)
 PetstoreClient\Models\File::public function __toString(): string
 PetstoreClient\Models\File::public function equals(mixed $other): bool
@@ -3884,7 +3884,6 @@ class PetstoreClient\Models\ApprovedAdoption implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AttachPetFilesRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Audit implements Ds\Hashable, Stringable
 class PetstoreClient\Models\AuditShelvesResponse implements Ds\Hashable
-class PetstoreClient\Models\Binary implements Ds\Hashable, Stringable
 class PetstoreClient\Models\BinaryVault implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Blobs implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Car extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
@@ -3909,6 +3908,7 @@ class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EnumFlags implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Error implements Ds\Hashable, Stringable
 class PetstoreClient\Models\File implements Ds\Hashable, Stringable
+class PetstoreClient\Models\File2 implements Ds\Hashable, Stringable
 class PetstoreClient\Models\FormatDefaults implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable
 class PetstoreClient\Models\IdOrCode implements Ds\Hashable

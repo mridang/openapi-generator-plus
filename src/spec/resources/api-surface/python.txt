@@ -195,7 +195,6 @@ class petstore_client.models.attach_pet_files_request.AttachPetFilesRequest(pets
 class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit_shelves_response.AuditShelvesResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.availability.Availability(str, enum.Enum)
-class petstore_client.models.binary.Binary(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.bucket.Bucket(int, enum.Enum)
@@ -223,6 +222,7 @@ class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(p
 class petstore_client.models.enum_flags.EnumFlags(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file.File(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.file2.File2(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.format_defaults.FormatDefaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
@@ -385,7 +385,6 @@ export petstore_client.Authenticator = petstore_client.auth.authenticator.Authen
 export petstore_client.Availability = petstore_client.models.availability.Availability
 export petstore_client.BadGatewayException = petstore_client.errors.bad_gateway_exception.BadGatewayException
 export petstore_client.BadRequestException = petstore_client.errors.bad_request_exception.BadRequestException
-export petstore_client.Binary = petstore_client.models.binary.Binary
 export petstore_client.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.Blobs = petstore_client.models.blobs.Blobs
 export petstore_client.BodySource = petstore_client.body_source.BodySource
@@ -426,6 +425,7 @@ export petstore_client.Employee = petstore_client.models.employee.Employee
 export petstore_client.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.File = petstore_client.models.file.File
+export petstore_client.File2 = petstore_client.models.file2.File2
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
 export petstore_client.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.Freeform = petstore_client.models.freeform.Freeform
@@ -789,7 +789,6 @@ export petstore_client.models.AttachPetFilesRequest = petstore_client.models.att
 export petstore_client.models.Audit = petstore_client.models.audit.Audit
 export petstore_client.models.AuditShelvesResponse = petstore_client.models.audit_shelves_response.AuditShelvesResponse
 export petstore_client.models.Availability = petstore_client.models.availability.Availability
-export petstore_client.models.Binary = petstore_client.models.binary.Binary
 export petstore_client.models.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.models.Blobs = petstore_client.models.blobs.Blobs
 export petstore_client.models.Bucket = petstore_client.models.bucket.Bucket
@@ -817,6 +816,7 @@ export petstore_client.models.Employee = petstore_client.models.employee.Employe
 export petstore_client.models.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.File = petstore_client.models.file.File
+export petstore_client.models.File2 = petstore_client.models.file2.File2
 export petstore_client.models.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
@@ -2437,8 +2437,8 @@ petstore_client.api.store_api.StoreApi.patch_memo(self, memo_id: str, memo: pets
 petstore_client.api.store_api.StoreApi.patch_memo_with_http_info(self, memo_id: str, memo: petstore_client.models.memo.Memo, options: petstore_client.api.options.patch_memo_options.PatchMemoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.memo.Memo]
 petstore_client.api.store_api.StoreApi.place_order(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApi.place_order_with_http_info(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
-petstore_client.api.store_api.StoreApi.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.binary.Binary
-petstore_client.api.store_api.StoreApi.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.binary.Binary]
+petstore_client.api.store_api.StoreApi.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.file2.File2
+petstore_client.api.store_api.StoreApi.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.file2.File2]
 petstore_client.api.store_api.StoreApi.reserve_stock(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.models.reserve_stock_response.ReserveStockResponse
 petstore_client.api.store_api.StoreApi.reserve_stock_with_http_info(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.reserve_stock_response.ReserveStockResponse]
 petstore_client.api.store_api.StoreApi.search_store(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> list[petstore_client.models.order.Order]
@@ -2510,8 +2510,8 @@ petstore_client.api.store_api.StoreApiProtocol.patch_memo(self, memo_id: str, me
 petstore_client.api.store_api.StoreApiProtocol.patch_memo_with_http_info(self, memo_id: str, memo: petstore_client.models.memo.Memo, options: petstore_client.api.options.patch_memo_options.PatchMemoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.memo.Memo]
 petstore_client.api.store_api.StoreApiProtocol.place_order(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApiProtocol.place_order_with_http_info(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
-petstore_client.api.store_api.StoreApiProtocol.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.binary.Binary
-petstore_client.api.store_api.StoreApiProtocol.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.binary.Binary]
+petstore_client.api.store_api.StoreApiProtocol.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.file2.File2
+petstore_client.api.store_api.StoreApiProtocol.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.file2.File2]
 petstore_client.api.store_api.StoreApiProtocol.reserve_stock(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.models.reserve_stock_response.ReserveStockResponse
 petstore_client.api.store_api.StoreApiProtocol.reserve_stock_with_http_info(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.reserve_stock_response.ReserveStockResponse]
 petstore_client.api.store_api.StoreApiProtocol.search_store(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> list[petstore_client.models.order.Order]
@@ -2979,10 +2979,6 @@ petstore_client.models.availability.Availability.__format__(self, format_spec)
 petstore_client.models.availability.Availability.__new__(cls, value)
 petstore_client.models.availability.Availability.__repr__(self)
 petstore_client.models.availability.Availability.__str__(self) -> str
-petstore_client.models.binary.Binary.__init__(self, /, **data: Any) -> None
-petstore_client.models.binary.Binary.checksum: str | None
-petstore_client.models.binary.Binary.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.binary.Binary.model_config: dict
 petstore_client.models.binary_vault.BinaryVault.__init__(self, /, **data: Any) -> None
 petstore_client.models.binary_vault.BinaryVault.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.binary_vault.BinaryVault.labels: dict[str, bytes] | None
@@ -3181,6 +3177,10 @@ petstore_client.models.file.File.__init__(self, /, **data: Any) -> None
 petstore_client.models.file.File.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.file.File.model_config: dict
 petstore_client.models.file.File.size: int | None
+petstore_client.models.file2.File2.__init__(self, /, **data: Any) -> None
+petstore_client.models.file2.File2.checksum: str | None
+petstore_client.models.file2.File2.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.file2.File2.model_config: dict
 petstore_client.models.format_defaults.FormatDefaults.__init__(self, /, **data: Any) -> None
 petstore_client.models.format_defaults.FormatDefaults.alarm: datetime.time | None
 petstore_client.models.format_defaults.FormatDefaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT

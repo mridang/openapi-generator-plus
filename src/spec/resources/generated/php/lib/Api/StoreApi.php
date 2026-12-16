@@ -2575,7 +2575,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\Binary
+    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\File2
     {
         $apiResult = $this->planShelvesWithHttpInfo($options);
         if ($apiResult->data === null) {
@@ -2591,14 +2591,14 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 $apiResult->rawBody
             );
         }
-        /** @var \PetstoreClient\Models\Binary $result */
+        /** @var \PetstoreClient\Models\File2 $result */
         $result = $apiResult->data;
         return $result;
     }
 
     /**
      * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
-     * @return ApiResult<\PetstoreClient\Models\Binary>
+     * @return ApiResult<\PetstoreClient\Models\File2>
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -2623,7 +2623,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
         $requestBody = [];
         $requestBody['slots'] = $options->slots;
 
-        /** @var ApiResult<\PetstoreClient\Models\Binary> $result */
+        /** @var ApiResult<\PetstoreClient\Models\File2> $result */
         $result = $this->invokeApiForResult(
             'POST',
             $path,
@@ -2632,7 +2632,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             $requestBody,
             ['application/json'],
             'application/x-www-form-urlencoded',
-            \PetstoreClient\Models\Binary::class,
+            \PetstoreClient\Models\File2::class,
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */

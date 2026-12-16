@@ -15,18 +15,18 @@ import (
 	"encoding/json"
 )
 
-// Binary is a model class generated from the OpenAPI schema.
-type Binary struct {
+// File2 is a model class generated from the OpenAPI schema.
+type File2 struct {
 	Checksum *string `json:"checksum,omitempty"`
 }
 
-// Equal reports whether this Binary is value-equal to other.
+// Equal reports whether this File2 is value-equal to other.
 //
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
 // field shape, matching the equality semantics of the other SDKs.
-func (o *Binary) Equal(other *Binary) bool {
+func (o *File2) Equal(other *File2) bool {
 	if o == nil || other == nil {
 		return o == other
 	}
@@ -40,34 +40,34 @@ func (o *Binary) Equal(other *Binary) bool {
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
-func (o Binary) String() string {
+func (o File2) String() string {
 	data, err := json.Marshal(o)
 	if err != nil {
-		return "Binary{<unprintable>}"
+		return "File2{<unprintable>}"
 	}
 	return string(data)
 }
 
 // WithChecksum returns a copy of the model with Checksum replaced; the receiver is unchanged.
-func (o Binary) WithChecksum(value string) Binary {
+func (o File2) WithChecksum(value string) File2 {
 	o.Checksum = &value
 	return o
 }
 
 // WithoutChecksum returns a copy of the model with Checksum left unset; the receiver is unchanged.
-func (o Binary) WithoutChecksum() Binary {
+func (o File2) WithoutChecksum() File2 {
 	o.Checksum = nil
 	return o
 }
 
-// NewBinary creates a new Binary instance.
-func NewBinary() *Binary {
-	return &Binary{}
+// NewFile2 creates a new File2 instance.
+func NewFile2() *File2 {
+	return &File2{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
-func (o Binary) MarshalJSON() ([]byte, error) {
-	type Alias Binary
+func (o File2) MarshalJSON() ([]byte, error) {
+	type Alias File2
 	return marshalJSON((Alias)(o))
 }
 
@@ -78,12 +78,12 @@ func (o Binary) MarshalJSON() ([]byte, error) {
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Binary) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "Binary")
+func (o *File2) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "File2")
 	if err != nil {
 		return err
 	}
-	var out Binary
+	var out File2
 	if value, ok := members["checksum"]; ok {
 		if err := unmarshalValue(value, &out.Checksum); err != nil {
 			return err

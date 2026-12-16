@@ -285,8 +285,8 @@
 @callback PetstoreClient.Api.StoreApiBehaviour.place_order!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: PetstoreClient.Models.Order.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.place_order(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.place_order_with_http_info(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-@callback PetstoreClient.Api.StoreApiBehaviour.plan_shelves!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: PetstoreClient.Models.Binary.t()
-@callback PetstoreClient.Api.StoreApiBehaviour.plan_shelves(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.StoreApiBehaviour.plan_shelves!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: PetstoreClient.Models.File2.t()
+@callback PetstoreClient.Api.StoreApiBehaviour.plan_shelves(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.File2.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.plan_shelves_with_http_info(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.StoreApiBehaviour.reserve_stock!(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ReserveStockOptions.t() | nil, keyword()) :: PetstoreClient.Models.ReserveStockResponse.t()
 @callback PetstoreClient.Api.StoreApiBehaviour.reserve_stock(PetstoreClient.Api.StoreApi.t(), PetstoreClient.Api.Options.ReserveStockOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.ReserveStockResponse.t()} | {:error, Exception.t()}
@@ -555,7 +555,6 @@
 @type PetstoreClient.Models.Audit.t() :: %PetstoreClient.Models.Audit{payload: String.t() | nil, score: integer() | nil, tags: [String.t()] | nil}
 @type PetstoreClient.Models.AuditShelvesResponse.t() :: term()
 @type PetstoreClient.Models.Availability.t() :: :available | :sold | :on_hold | :oclock | :a_b | :eq | :x
-@type PetstoreClient.Models.Binary.t() :: %PetstoreClient.Models.Binary{checksum: String.t() | nil}
 @type PetstoreClient.Models.BinaryVault.t() :: %PetstoreClient.Models.BinaryVault{labels: %{required(String.t()) => binary()} | nil, seal: binary() | nil, shards: [binary()] | nil}
 @type PetstoreClient.Models.Blobs.t() :: %PetstoreClient.Models.Blobs{additional_properties: %{required(String.t()) => binary()}, label: String.t() | nil}
 @type PetstoreClient.Models.Bucket.t() :: :number_0 | :number_1 | :number_2 | :number_4 | :number_8 | :number_12
@@ -591,6 +590,7 @@
 @type PetstoreClient.Models.EnumFlags.t() :: %PetstoreClient.Models.EnumFlags{flag: PetstoreClient.Models.EnumFlags.FlagEnum.t(), name: String.t() | nil, ratio: PetstoreClient.Models.EnumFlags.RatioEnum.t() | nil}
 @type PetstoreClient.Models.Error.t() :: %PetstoreClient.Models.Error{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.File.t() :: %PetstoreClient.Models.File{size: integer() | nil}
+@type PetstoreClient.Models.File2.t() :: %PetstoreClient.Models.File2{checksum: String.t() | nil}
 @type PetstoreClient.Models.FormatDefaults.t() :: %PetstoreClient.Models.FormatDefaults{alarm: Time.t() | nil, created_at: DateTime.t() | nil, created_on: Date.t() | nil, fee: Decimal.t() | nil, gateway: :inet.ip4_address() | nil, homepage: String.t() | nil, identifier: String.t() | nil, interval: Duration.t() | nil, relay: :inet.ip6_address() | nil, token: binary() | nil, total: Decimal.t() | nil}
 @type PetstoreClient.Models.Freeform.t() :: %PetstoreClient.Models.Freeform{additional_properties: %{required(String.t()) => any()}, label: String.t() | nil}
 @type PetstoreClient.Models.FulfilmentState.t() :: :pending | :shipped
@@ -1047,8 +1047,8 @@ def PetstoreClient.Api.StoreApi.patch_memo_with_http_info/5 (t(), String.t(), Pe
 def PetstoreClient.Api.StoreApi.place_order!/4 (t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: PetstoreClient.Models.Order.t()
 def PetstoreClient.Api.StoreApi.place_order/4 (t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.place_order_with_http_info/4 (t(), PetstoreClient.Models.Order.t() | nil, PetstoreClient.Api.Options.PlaceOrderOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
-def PetstoreClient.Api.StoreApi.plan_shelves!/3 (t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: PetstoreClient.Models.Binary.t()
-def PetstoreClient.Api.StoreApi.plan_shelves/3 (t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.StoreApi.plan_shelves!/3 (t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: PetstoreClient.Models.File2.t()
+def PetstoreClient.Api.StoreApi.plan_shelves/3 (t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.Models.File2.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.plan_shelves_with_http_info/3 (t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.StoreApi.reserve_stock!/3 (t(), PetstoreClient.Api.Options.ReserveStockOptions.t() | nil, keyword()) :: PetstoreClient.Models.ReserveStockResponse.t()
 def PetstoreClient.Api.StoreApi.reserve_stock/3 (t(), PetstoreClient.Api.Options.ReserveStockOptions.t() | nil, keyword()) :: {:ok, PetstoreClient.Models.ReserveStockResponse.t()} | {:error, Exception.t()}
@@ -1393,12 +1393,6 @@ def PetstoreClient.Models.Availability.on_hold/0
 def PetstoreClient.Models.Availability.sold/0
 def PetstoreClient.Models.Availability.value/1 (t()) :: String.t()
 def PetstoreClient.Models.Availability.x/0
-def PetstoreClient.Models.Binary.attribute_map/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.Binary.json_key_map/0 () :: %{required(String.t()) => atom()}
-def PetstoreClient.Models.Binary.json_key_order/0 () :: [String.t()]
-def PetstoreClient.Models.Binary.openapi_types/0 () :: %{required(atom()) => String.t()}
-def PetstoreClient.Models.Binary.required_fields/0 () :: [String.t()]
-def PetstoreClient.Models.Binary.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.BinaryVault.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.BinaryVault.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.BinaryVault.json_key_order/0 () :: [String.t()]
@@ -1611,6 +1605,12 @@ def PetstoreClient.Models.File.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.File.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.File.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.File.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.File2.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.File2.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.File2.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.File2.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.File2.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.File2.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.FormatDefaults.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.FormatDefaults.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.FormatDefaults.json_key_order/0 () :: [String.t()]
@@ -2759,7 +2759,6 @@ defmodule PetstoreClient.Models.AttachPetFilesRequest
 defmodule PetstoreClient.Models.Audit
 defmodule PetstoreClient.Models.AuditShelvesResponse
 defmodule PetstoreClient.Models.Availability
-defmodule PetstoreClient.Models.Binary
 defmodule PetstoreClient.Models.BinaryVault
 defmodule PetstoreClient.Models.Blobs
 defmodule PetstoreClient.Models.Bucket
@@ -2795,6 +2794,7 @@ defmodule PetstoreClient.Models.EnumFlags.FlagEnum
 defmodule PetstoreClient.Models.EnumFlags.RatioEnum
 defmodule PetstoreClient.Models.Error
 defmodule PetstoreClient.Models.File
+defmodule PetstoreClient.Models.File2
 defmodule PetstoreClient.Models.FormatDefaults
 defmodule PetstoreClient.Models.Freeform
 defmodule PetstoreClient.Models.FulfilmentState

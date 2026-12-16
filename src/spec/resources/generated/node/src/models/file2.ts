@@ -9,7 +9,7 @@
 
 import { Expose } from "class-transformer";
 
-export class Binary {
+export class File2 {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -51,7 +51,7 @@ export class Binary {
   @Expose({ name: "checksum" })
   readonly checksum?: string;
 
-  constructor(data?: Partial<Binary>) {
+  constructor(data?: Partial<File2>) {
     Object.assign(
       this,
       Object.fromEntries(
@@ -81,16 +81,16 @@ export class Binary {
   }
 
   /**
-   * A copy of this Binary with the given fields replaced. The fields are
+   * A copy of this File2 with the given fields replaced. The fields are
    * read-only, so a changed model is a new one: this instance is never changed.
    * The copy is built through the constructor, which validates nothing, like
    * any other instance built by hand.
    *
    * @param patch the fields to replace; the others keep their value
-   * @returns the new Binary
+   * @returns the new File2
    */
-  with(patch: Partial<Binary>): Binary {
-    const copy = new Binary({ ...this, ...patch });
+  with(patch: Partial<File2>): File2 {
+    const copy = new File2({ ...this, ...patch });
     return copy;
   }
 
@@ -106,10 +106,10 @@ export class Binary {
     if (this === other) {
       return true;
     }
-    if (!(other instanceof Binary)) {
+    if (!(other instanceof File2)) {
       return false;
     }
-    if (!Binary.__deepEquals(this.checksum, (other as Binary).checksum)) {
+    if (!File2.__deepEquals(this.checksum, (other as File2).checksum)) {
       return false;
     }
     return true;
@@ -158,21 +158,21 @@ export class Binary {
       if (a.length !== b.length) {
         return false;
       }
-      return a.every((v, i) => Binary.__deepEquals(v, b[i], decimal));
+      return a.every((v, i) => File2.__deepEquals(v, b[i], decimal));
     }
     if (a instanceof Set && b instanceof Set) {
       if (a.size !== b.size) {
         return false;
       }
       const bvals = [...b];
-      return [...a].every((v) => bvals.some((w) => Binary.__deepEquals(v, w)));
+      return [...a].every((v) => bvals.some((w) => File2.__deepEquals(v, w)));
     }
     if (a instanceof Map && b instanceof Map) {
       if (a.size !== b.size) {
         return false;
       }
       for (const [k, v] of a) {
-        if (!b.has(k) || !Binary.__deepEquals(v, b.get(k))) {
+        if (!b.has(k) || !File2.__deepEquals(v, b.get(k))) {
           return false;
         }
       }
@@ -189,7 +189,7 @@ export class Binary {
       return ak.every(
         (k) =>
           Object.prototype.hasOwnProperty.call(br, k) &&
-          Binary.__deepEquals(ar[k], br[k]),
+          File2.__deepEquals(ar[k], br[k]),
       );
     }
     return false;

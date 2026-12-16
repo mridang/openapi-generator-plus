@@ -17,11 +17,11 @@ from petstore_client.models.account import Account
 from petstore_client.models.allowance import Allowance
 from petstore_client.models.api_response import ApiResponse
 from petstore_client.models.audit_shelves_response import AuditShelvesResponse
-from petstore_client.models.binary import Binary
 from petstore_client.models.category import Category
 from petstore_client.models.count_shelves_response import CountShelvesResponse
 from petstore_client.models.defaults import Defaults
 from petstore_client.models.department import Department
+from petstore_client.models.file2 import File2
 from petstore_client.models.memo import Memo
 from petstore_client.models.native_values import NativeValues
 from petstore_client.models.order import Order
@@ -526,14 +526,14 @@ class StoreApiProtocol(Protocol):
     async def plan_shelves(
         self,
         options: PlanShelvesOptions,
-    ) -> Binary:
+    ) -> File2:
         """The ``plan_shelves`` operation."""
         ...
 
     async def plan_shelves_with_http_info(
         self,
         options: PlanShelvesOptions,
-    ) -> "ApiResult[Binary]":
+    ) -> "ApiResult[File2]":
         """The ``plan_shelves`` operation with its status code, headers and body."""
         ...
 
@@ -2613,10 +2613,10 @@ class StoreApi(BaseApi):
     async def plan_shelves(
         self,
         options: PlanShelvesOptions,
-    ) -> Binary:
+    ) -> File2:
         """Plan the shelves
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :return: Binary
+        :return: File2
         :raises ApiException: if fails to make API call
         """
         result = await self.plan_shelves_with_http_info(
@@ -2639,7 +2639,7 @@ class StoreApi(BaseApi):
     async def plan_shelves_with_http_info(
         self,
         options: PlanShelvesOptions,
-    ) -> "ApiResult[Binary]":
+    ) -> "ApiResult[File2]":
         """Plan the shelves (with HTTP info)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -2668,7 +2668,7 @@ class StoreApi(BaseApi):
             body,
             ["application/json"],
             "application/x-www-form-urlencoded",
-            "Binary",
+            "File2",
             NO_AUTH,
             operation_name="plan_shelves",
             operation_id="planShelves",

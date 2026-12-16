@@ -13,9 +13,9 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Binary. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Binary.Builder.class)
-public class Binary {
+/** File2. */
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = File2.Builder.class)
+public class File2 {
 
   /** The {@code checksum} property. */
   @JsonProperty("checksum")
@@ -23,14 +23,14 @@ public class Binary {
   public final String checksum;
 
   /** Creates an instance with every property at its default. */
-  public Binary() {
+  public File2() {
     this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
-  private Binary(Builder builder) {
+  private File2(Builder builder) {
     builder.requireNullableProperties();
     this.checksum = builder.checksum;
   }
@@ -56,7 +56,7 @@ public class Binary {
     return builder;
   }
 
-  /** Builds Binary instances; it is also what deserialization populates. */
+  /** Builds File2 instances; it is also what deserialization populates. */
   @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
   @com.fasterxml.jackson.annotation.JsonAutoDetect(
       fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
@@ -91,8 +91,8 @@ public class Binary {
      * @throws NullPointerException if a required property is not set
      * @throws IllegalArgumentException if a required nullable property was never set
      */
-    public Binary build() {
-      return new Binary(this);
+    public File2 build() {
+      return new File2(this);
     }
   }
 
@@ -106,7 +106,7 @@ public class Binary {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof Binary other)) {
+    if (!(o instanceof File2 other)) {
       return false;
     }
     return java.util.Objects.equals(this.checksum, other.checksum);

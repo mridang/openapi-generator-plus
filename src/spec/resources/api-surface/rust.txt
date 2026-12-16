@@ -184,8 +184,8 @@ async fn petstore::api::StoreApi::patch_memo(&self, String, petstore::models::Me
 async fn petstore::api::StoreApi::patch_memo_with_http_info(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> Result<petstore::ApiResult<petstore::models::Memo>, petstore::errors::Error>
 async fn petstore::api::StoreApi::place_order(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> Result<petstore::models::Order, petstore::errors::Error>
 async fn petstore::api::StoreApi::place_order_with_http_info(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>
-async fn petstore::api::StoreApi::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::models::Binary, petstore::errors::Error>
-async fn petstore::api::StoreApi::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::Binary>, petstore::errors::Error>
+async fn petstore::api::StoreApi::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::models::File2, petstore::errors::Error>
+async fn petstore::api::StoreApi::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::File2>, petstore::errors::Error>
 async fn petstore::api::StoreApi::reserve_stock(&self, Option<&petstore::api::options::ReserveStockOptions>) -> Result<petstore::models::ReserveStockResponse, petstore::errors::Error>
 async fn petstore::api::StoreApi::reserve_stock_with_http_info(&self, Option<&petstore::api::options::ReserveStockOptions>) -> Result<petstore::ApiResult<petstore::models::ReserveStockResponse>, petstore::errors::Error>
 async fn petstore::api::StoreApi::search_store(&self, Option<&petstore::api::options::SearchStoreOptions>) -> Result<Vec<petstore::models::Order>, petstore::errors::Error>
@@ -896,7 +896,6 @@ field petstore::models::AttachPetFilesRequest::file: Vec<u8>
 field petstore::models::Audit::payload: Option<String>
 field petstore::models::Audit::score: Option<i32>
 field petstore::models::Audit::tags: Option<Vec<String>>
-field petstore::models::Binary::checksum: Option<String>
 field petstore::models::BinaryVault::labels: Option<HashMap<String, Vec<u8>>>
 field petstore::models::BinaryVault::seal: Option<Vec<u8>>
 field petstore::models::BinaryVault::shards: Option<Vec<Vec<u8>>>
@@ -981,6 +980,7 @@ field petstore::models::EnumFlags::name: Option<String>
 field petstore::models::EnumFlags::ratio: Option<petstore::models::EnumFlagsRatioEnum>
 field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
+field petstore::models::File2::checksum: Option<String>
 field petstore::models::File::size: Option<i64>
 field petstore::models::FormatDefaults::alarm: Option<chrono::NaiveTime>
 field petstore::models::FormatDefaults::created_at: Option<petstore::date_time::DateTime>
@@ -1660,8 +1660,8 @@ fn petstore::api::StoreApiTrait::patch_memo(&self, String, petstore::models::Mem
 fn petstore::api::StoreApiTrait::patch_memo_with_http_info(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Memo>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::place_order(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> impl Future<Output = Result<petstore::models::Order, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::place_order_with_http_info(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>>
-fn petstore::api::StoreApiTrait::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::models::Binary, petstore::errors::Error>>
-fn petstore::api::StoreApiTrait::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Binary>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::models::File2, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::File2>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::reserve_stock(&self, Option<&petstore::api::options::ReserveStockOptions>) -> impl Future<Output = Result<petstore::models::ReserveStockResponse, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::reserve_stock_with_http_info(&self, Option<&petstore::api::options::ReserveStockOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ReserveStockResponse>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::search_store(&self, Option<&petstore::api::options::SearchStoreOptions>) -> impl Future<Output = Result<Vec<petstore::models::Order>, petstore::errors::Error>>
@@ -2526,8 +2526,6 @@ fn petstore::models::Audit::with_payload(self, String) -> Self
 fn petstore::models::Audit::with_score(self, i32) -> Self
 fn petstore::models::Audit::with_tags(self, Vec<String>) -> Self
 fn petstore::models::Availability::all_values() -> Vec<petstore::models::Availability>
-fn petstore::models::Binary::new() -> Self
-fn petstore::models::Binary::with_checksum(self, String) -> Self
 fn petstore::models::BinaryVault::new() -> Self
 fn petstore::models::BinaryVault::with_labels(self, HashMap<String, Vec<u8>>) -> Self
 fn petstore::models::BinaryVault::with_seal(self, Vec<u8>) -> Self
@@ -2631,6 +2629,8 @@ fn petstore::models::EnumFlagsRatioEnum::all_values() -> Vec<petstore::models::E
 fn petstore::models::Error::new() -> Self
 fn petstore::models::Error::with_code(self, i32) -> Self
 fn petstore::models::Error::with_message(self, String) -> Self
+fn petstore::models::File2::new() -> Self
+fn petstore::models::File2::with_checksum(self, String) -> Self
 fn petstore::models::File::new() -> Self
 fn petstore::models::File::with_size(self, i64) -> Self
 fn petstore::models::FormatDefaults::new() -> Self
@@ -3220,7 +3220,6 @@ impl Clone for petstore::models::AttachPetFilesRequest
 impl Clone for petstore::models::Audit
 impl Clone for petstore::models::AuditShelvesResponse
 impl Clone for petstore::models::Availability
-impl Clone for petstore::models::Binary
 impl Clone for petstore::models::BinaryVault
 impl Clone for petstore::models::Blobs
 impl Clone for petstore::models::Bucket
@@ -3258,6 +3257,7 @@ impl Clone for petstore::models::EnumFlagsFlagEnum
 impl Clone for petstore::models::EnumFlagsRatioEnum
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::File
+impl Clone for petstore::models::File2
 impl Clone for petstore::models::FormatDefaults
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
@@ -3644,7 +3644,6 @@ impl Debug for petstore::models::AttachPetFilesRequest
 impl Debug for petstore::models::Audit
 impl Debug for petstore::models::AuditShelvesResponse
 impl Debug for petstore::models::Availability
-impl Debug for petstore::models::Binary
 impl Debug for petstore::models::BinaryVault
 impl Debug for petstore::models::Blobs
 impl Debug for petstore::models::Bucket
@@ -3682,6 +3681,7 @@ impl Debug for petstore::models::EnumFlagsFlagEnum
 impl Debug for petstore::models::EnumFlagsRatioEnum
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::File
+impl Debug for petstore::models::File2
 impl Debug for petstore::models::FormatDefaults
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
@@ -3956,7 +3956,6 @@ impl Default for petstore::models::ApprovedAdoption
 impl Default for petstore::models::AttachPetFilesRequest
 impl Default for petstore::models::Audit
 impl Default for petstore::models::Availability
-impl Default for petstore::models::Binary
 impl Default for petstore::models::BinaryVault
 impl Default for petstore::models::Blobs
 impl Default for petstore::models::Bucket
@@ -3992,6 +3991,7 @@ impl Default for petstore::models::EnumFlagsFlagEnum
 impl Default for petstore::models::EnumFlagsRatioEnum
 impl Default for petstore::models::Error
 impl Default for petstore::models::File
+impl Default for petstore::models::File2
 impl Default for petstore::models::FormatDefaults
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
@@ -4238,7 +4238,6 @@ impl Eq for petstore::models::ApprovedAdoption
 impl Eq for petstore::models::AttachPetFilesRequest
 impl Eq for petstore::models::Audit
 impl Eq for petstore::models::Availability
-impl Eq for petstore::models::Binary
 impl Eq for petstore::models::Bucket
 impl Eq for petstore::models::Car
 impl Eq for petstore::models::ClientErrorModel
@@ -4266,6 +4265,7 @@ impl Eq for petstore::models::EnumFlagsFlagEnum
 impl Eq for petstore::models::EnumFlagsRatioEnum
 impl Eq for petstore::models::Error
 impl Eq for petstore::models::File
+impl Eq for petstore::models::File2
 impl Eq for petstore::models::FormatDefaults
 impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::IdOrCode
@@ -4484,7 +4484,6 @@ impl Hash for petstore::models::ApprovedAdoption
 impl Hash for petstore::models::AttachPetFilesRequest
 impl Hash for petstore::models::Audit
 impl Hash for petstore::models::Availability
-impl Hash for petstore::models::Binary
 impl Hash for petstore::models::Bucket
 impl Hash for petstore::models::Car
 impl Hash for petstore::models::ClientErrorModel
@@ -4512,6 +4511,7 @@ impl Hash for petstore::models::EnumFlagsFlagEnum
 impl Hash for petstore::models::EnumFlagsRatioEnum
 impl Hash for petstore::models::Error
 impl Hash for petstore::models::File
+impl Hash for petstore::models::File2
 impl Hash for petstore::models::FormatDefaults
 impl Hash for petstore::models::FulfilmentState
 impl Hash for petstore::models::IdOrCode
@@ -4658,7 +4658,6 @@ impl PartialEq for petstore::models::AttachPetFilesRequest
 impl PartialEq for petstore::models::Audit
 impl PartialEq for petstore::models::AuditShelvesResponse
 impl PartialEq for petstore::models::Availability
-impl PartialEq for petstore::models::Binary
 impl PartialEq for petstore::models::BinaryVault
 impl PartialEq for petstore::models::Blobs
 impl PartialEq for petstore::models::Bucket
@@ -4696,6 +4695,7 @@ impl PartialEq for petstore::models::EnumFlagsFlagEnum
 impl PartialEq for petstore::models::EnumFlagsRatioEnum
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::File
+impl PartialEq for petstore::models::File2
 impl PartialEq for petstore::models::FormatDefaults
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
@@ -4877,7 +4877,6 @@ impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
 impl StructuralPartialEq for petstore::models::Audit
 impl StructuralPartialEq for petstore::models::AuditShelvesResponse
 impl StructuralPartialEq for petstore::models::Availability
-impl StructuralPartialEq for petstore::models::Binary
 impl StructuralPartialEq for petstore::models::BinaryVault
 impl StructuralPartialEq for petstore::models::Blobs
 impl StructuralPartialEq for petstore::models::Bucket
@@ -4915,6 +4914,7 @@ impl StructuralPartialEq for petstore::models::EnumFlagsFlagEnum
 impl StructuralPartialEq for petstore::models::EnumFlagsRatioEnum
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::File
+impl StructuralPartialEq for petstore::models::File2
 impl StructuralPartialEq for petstore::models::FormatDefaults
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
@@ -5257,7 +5257,6 @@ impl serde::Serialize for petstore::models::AttachPetFilesRequest
 impl serde::Serialize for petstore::models::Audit
 impl serde::Serialize for petstore::models::AuditShelvesResponse
 impl serde::Serialize for petstore::models::Availability
-impl serde::Serialize for petstore::models::Binary
 impl serde::Serialize for petstore::models::BinaryVault
 impl serde::Serialize for petstore::models::Blobs
 impl serde::Serialize for petstore::models::Bucket
@@ -5295,6 +5294,7 @@ impl serde::Serialize for petstore::models::EnumFlagsFlagEnum
 impl serde::Serialize for petstore::models::EnumFlagsRatioEnum
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::File
+impl serde::Serialize for petstore::models::File2
 impl serde::Serialize for petstore::models::FormatDefaults
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
@@ -5463,7 +5463,6 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Audit
 impl<'de> serde::Deserialize<'de> for petstore::models::AuditShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Availability
-impl<'de> serde::Deserialize<'de> for petstore::models::Binary
 impl<'de> serde::Deserialize<'de> for petstore::models::BinaryVault
 impl<'de> serde::Deserialize<'de> for petstore::models::Blobs
 impl<'de> serde::Deserialize<'de> for petstore::models::Bucket
@@ -5501,6 +5500,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsFlagEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsRatioEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::File
+impl<'de> serde::Deserialize<'de> for petstore::models::File2
 impl<'de> serde::Deserialize<'de> for petstore::models::FormatDefaults
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
@@ -5989,7 +5989,6 @@ struct petstore::models::AppendPetNoteRequest
 struct petstore::models::ApprovedAdoption
 struct petstore::models::AttachPetFilesRequest
 struct petstore::models::Audit
-struct petstore::models::Binary
 struct petstore::models::BinaryVault
 struct petstore::models::Blobs
 struct petstore::models::Car
@@ -6012,6 +6011,7 @@ struct petstore::models::Employee
 struct petstore::models::EnumFlags
 struct petstore::models::Error
 struct petstore::models::File
+struct petstore::models::File2
 struct petstore::models::FormatDefaults
 struct petstore::models::Freeform
 struct petstore::models::JournalEntry

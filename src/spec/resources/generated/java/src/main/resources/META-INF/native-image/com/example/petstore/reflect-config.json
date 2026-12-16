@@ -204,15 +204,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.Binary",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.BinaryVault",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -516,6 +507,15 @@
   },
   {
     "name": "com.example.petstore.models.File",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.File2",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

@@ -95,7 +95,6 @@ __all__ = [
     "Audit",
     "AuditShelvesResponse",
     "Availability",
-    "Binary",
     "BinaryVault",
     "Blobs",
     "Bucket",
@@ -123,6 +122,7 @@ __all__ = [
     "EnumFlags",
     "Error",
     "File",
+    "File2",
     "FormatDefaults",
     "Freeform",
     "FulfilmentState",
@@ -398,9 +398,6 @@ from petstore_client.models.audit_shelves_response import (
 from petstore_client.models.availability import (
     Availability as Availability,
 )
-from petstore_client.models.binary import (
-    Binary as Binary,
-)
 from petstore_client.models.binary_vault import (
     BinaryVault as BinaryVault,
 )
@@ -481,6 +478,9 @@ from petstore_client.models.error import (
 )
 from petstore_client.models.file import (
     File as File,
+)
+from petstore_client.models.file2 import (
+    File2 as File2,
 )
 from petstore_client.models.format_defaults import (
     FormatDefaults as FormatDefaults,

@@ -3241,7 +3241,7 @@ impl StoreApi {
     pub async fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> Result<Binary, crate::Error> {
+    ) -> Result<File2, crate::Error> {
         let result = self.plan_shelves_with_http_info(options).await?;
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body must surface the SDK's typed ApiException
@@ -3264,7 +3264,7 @@ impl StoreApi {
     pub async fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> Result<ApiResult<Binary>, crate::Error> {
+    ) -> Result<ApiResult<File2>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * application/x-www-form-urlencoded, is the default
@@ -3283,7 +3283,7 @@ impl StoreApi {
         options: Option<&PlanShelvesOptions>,
 
         request_content_type: Option<&str>,
-    ) -> Result<ApiResult<Binary>, Box<dyn std::error::Error + Send + Sync>> {
+    ) -> Result<ApiResult<File2>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type =
             request_content_type.unwrap_or("application/x-www-form-urlencoded");
 
@@ -3332,7 +3332,7 @@ impl StoreApi {
             multipart,
             accepts: vec!["application/json"],
             content_type: request_content_type,
-            return_type: "Binary",
+            return_type: "File2",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
             error_schemas: &[],
             /* security-none suppression: this operation is declared
@@ -3343,7 +3343,7 @@ impl StoreApi {
             auth: Some(crate::api::base_api::no_auth_sentinel()),
         };
 
-        self.base.invoke_api_for_result::<Binary>(params).await
+        self.base.invoke_api_for_result::<File2>(params).await
     }
 
     /// Reserve stock, answering with the existing or a new reservation
@@ -4521,11 +4521,11 @@ pub trait StoreApiTrait {
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<Binary, crate::Error>>;
+    ) -> impl Future<Output = Result<File2, crate::Error>>;
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<ApiResult<Binary>, crate::Error>>;
+    ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>>;
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -5007,14 +5007,14 @@ impl StoreApiTrait for StoreApi {
     fn plan_shelves(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<Binary, crate::Error>> {
+    ) -> impl Future<Output = Result<File2, crate::Error>> {
         StoreApi::plan_shelves(self, options)
     }
 
     fn plan_shelves_with_http_info(
         &self,
         options: Option<&PlanShelvesOptions>,
-    ) -> impl Future<Output = Result<ApiResult<Binary>, crate::Error>> {
+    ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>> {
         StoreApi::plan_shelves_with_http_info(self, options)
     }
     fn reserve_stock(

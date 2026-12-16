@@ -58,11 +58,11 @@ import com.example.petstore.models.Account;
 import com.example.petstore.models.Allowance;
 import com.example.petstore.models.ApiResponse;
 import com.example.petstore.models.AuditShelvesResponse;
-import com.example.petstore.models.Binary;
 import com.example.petstore.models.Category;
 import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
 import com.example.petstore.models.Order;
@@ -1494,19 +1494,19 @@ public interface StoreApiInterface {
    * Plan the shelves
    *
    * @param options options for query, header, form, and cookie parameters
-   * @return {@code Binary}
+   * @return {@code File2}
    * @throws ApiException if fails to make API call
    */
-  Binary planShelves(PlanShelvesOptions options);
+  File2 planShelves(PlanShelvesOptions options);
 
   /**
    * Plan the shelves
    *
    * @param options options for query, header, form, and cookie parameters
-   * @return the API result wrapping {@code Binary}
+   * @return the API result wrapping {@code File2}
    * @throws ApiException if fails to make API call
    */
-  ApiResult<Binary> planShelvesWithHttpInfo(PlanShelvesOptions options);
+  ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options);
 
   /**
    * Reserve stock, answering with the existing or a new reservation

@@ -1453,7 +1453,7 @@ module Petstore::Client
 
       # Plan the shelves
       # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
-      # @return [Binary]
+      # @return [File2]
       # @raise [ApiException] if fails to make API call
       def plan_shelves(options)
         result = plan_shelves_with_http_info(options)
@@ -1494,7 +1494,7 @@ module Petstore::Client
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
           'application/x-www-form-urlencoded',
-          'Binary',
+          'File2',
           ::Petstore::Client::Api::BaseApi::NO_AUTH,
           operation_id: 'StoreApi.plan_shelves',
           spec_operation_id: 'planShelves',

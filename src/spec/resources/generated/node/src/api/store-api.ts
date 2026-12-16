@@ -26,11 +26,11 @@ import {
   Allowance,
   ApiResponse,
   AuditShelvesResponse,
-  Binary,
   Category,
   CountShelvesResponse,
   Defaults,
   Department,
+  File2,
   Memo,
   NativeValues,
   Order,
@@ -244,11 +244,11 @@ export interface StoreApiInterface {
   planShelves(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
-  ): Promise<Binary>;
+  ): Promise<File2>;
   planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ApiResult<Binary>>;
+  ): Promise<ApiResult<File2>>;
   reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>;
   reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -2353,13 +2353,13 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options.labels  (optional)
    * @param options.slots  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-   * @return Binary
+   * @return File2
    * @throws {ApiException} if fails to make API call
    */
   async planShelves(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
-  ): Promise<Binary> {
+  ): Promise<File2> {
     const planShelvesResult = await this.planShelvesWithHttpInfo(
       options,
       requestOptions,
@@ -2376,7 +2376,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         null,
       );
     }
-    return planShelvesResult.data as Binary;
+    return planShelvesResult.data as File2;
   }
 
   /**
@@ -2387,7 +2387,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async planShelvesWithHttpInfo(
     options: PlanShelvesOptions,
     requestOptions?: RequestOptions,
-  ): Promise<ApiResult<Binary>> {
+  ): Promise<ApiResult<File2>> {
     if (options?.slots == null) {
       throw new TypeError(
         "Missing the required parameter 'slots' when calling StoreApi.planShelves",
@@ -2412,7 +2412,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       formBody,
       ["application/json"],
       "application/x-www-form-urlencoded",
-      (json: unknown) => ObjectSerializer.deserialize(json, Binary)!,
+      (json: unknown) => ObjectSerializer.deserialize(json, File2)!,
       NO_AUTH,
       false,
       "model",

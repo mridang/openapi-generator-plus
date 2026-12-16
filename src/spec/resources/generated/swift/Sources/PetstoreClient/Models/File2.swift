@@ -9,15 +9,15 @@
 
 import Foundation
 
-/// Binary is a model class generated from the OpenAPI schema.
-public struct Binary: Codable, Sendable, Equatable, Hashable {
+/// File2 is a model class generated from the OpenAPI schema.
+public struct File2: Codable, Sendable, Equatable, Hashable {
   public let checksum: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case checksum = "checksum"
   }
 
-  /// Creates a new Binary instance.
+  /// Creates a new File2 instance.
   public init(checksum: String? = nil) {
     self.checksum = checksum
   }
@@ -25,8 +25,8 @@ public struct Binary: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(checksum: String?? = .none) -> Binary {
-    return Binary(checksum: checksum ?? self.checksum)
+  public func copy(checksum: String?? = .none) -> File2 {
+    return File2(checksum: checksum ?? self.checksum)
   }
 
   /// Decodes this instance from the given decoder.

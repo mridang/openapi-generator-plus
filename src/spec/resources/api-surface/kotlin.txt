@@ -2226,16 +2226,6 @@ com/example/petstore/models/Availability: public static final field X Lcom/examp
 com/example/petstore/models/Availability: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Availability: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability: public static fun values ()[Lcom/example/petstore/models/Availability;
-com/example/petstore/models/Binary$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
-com/example/petstore/models/Binary: public final fun component1 ()Ljava/lang/String;
-com/example/petstore/models/Binary: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/Binary;
-com/example/petstore/models/Binary: public final fun getChecksum ()Ljava/lang/String;
-com/example/petstore/models/Binary: public fun <init> ()V
-com/example/petstore/models/Binary: public fun <init> (Ljava/lang/String;)V
-com/example/petstore/models/Binary: public fun equals (Ljava/lang/Object;)Z
-com/example/petstore/models/Binary: public fun hashCode ()I
-com/example/petstore/models/Binary: public fun toString ()Ljava/lang/String;
-com/example/petstore/models/Binary: public static final field Companion Lcom/example/petstore/models/Binary$Companion;
 com/example/petstore/models/BinaryVault$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/BinaryVault: public final fun component1 ()[B
 com/example/petstore/models/BinaryVault: public final fun component2 ()Ljava/util/List;
@@ -3009,6 +2999,16 @@ com/example/petstore/models/ModelError: public fun hashCode ()I
 com/example/petstore/models/ModelError: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ModelError: public static final field Companion Lcom/example/petstore/models/ModelError$Companion;
 com/example/petstore/models/ModelFile$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ModelFile2$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ModelFile2: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/ModelFile2;
+com/example/petstore/models/ModelFile2: public final fun getChecksum ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public fun <init> ()V
+com/example/petstore/models/ModelFile2: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/ModelFile2: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ModelFile2: public fun hashCode ()I
+com/example/petstore/models/ModelFile2: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public static final field Companion Lcom/example/petstore/models/ModelFile2$Companion;
 com/example/petstore/models/ModelFile: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/ModelFile: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/ModelFile;
 com/example/petstore/models/ModelFile: public final fun getSize ()Ljava/lang/Long;
@@ -4836,8 +4836,6 @@ public final class com/example/petstore/models/AuditShelvesResponse
 public final class com/example/petstore/models/AuditShelvesResponse$Companion
 public final class com/example/petstore/models/Availability : java/lang/Enum
 public final class com/example/petstore/models/Availability$Companion
-public final class com/example/petstore/models/Binary
-public final class com/example/petstore/models/Binary$Companion
 public final class com/example/petstore/models/BinaryVault
 public final class com/example/petstore/models/BinaryVault$Companion
 public final class com/example/petstore/models/Blobs
@@ -4956,6 +4954,8 @@ public final class com/example/petstore/models/ModelError
 public final class com/example/petstore/models/ModelError$Companion
 public final class com/example/petstore/models/ModelFile
 public final class com/example/petstore/models/ModelFile$Companion
+public final class com/example/petstore/models/ModelFile2
+public final class com/example/petstore/models/ModelFile2$Companion
 public final class com/example/petstore/models/ModelResult
 public final class com/example/petstore/models/ModelResult$Companion
 public final class com/example/petstore/models/Moments

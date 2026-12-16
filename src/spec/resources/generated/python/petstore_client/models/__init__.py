@@ -38,7 +38,6 @@ from petstore_client.models.audit_shelves_response import (
     AuditShelvesResponse as AuditShelvesResponse,
 )
 from petstore_client.models.availability import Availability as Availability
-from petstore_client.models.binary import Binary as Binary
 from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
 from petstore_client.models.bucket import Bucket as Bucket
@@ -76,6 +75,7 @@ from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
+from petstore_client.models.file2 import File2 as File2
 from petstore_client.models.format_defaults import FormatDefaults as FormatDefaults
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState

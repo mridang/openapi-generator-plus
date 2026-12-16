@@ -396,13 +396,13 @@ public interface IStoreApi
     );
 
     /// <summary>The <c>PlanShelves</c> operation.</summary>
-    global::System.Threading.Tasks.Task<Binary> PlanShelvesAsync(
+    global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PlanShelves</c> operation with its status code, headers and body.</summary>
-    global::System.Threading.Tasks.Task<ApiResult<Binary>> PlanShelvesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
         PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );

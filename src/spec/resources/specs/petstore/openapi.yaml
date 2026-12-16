@@ -2243,7 +2243,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/binary'
+                $ref: '#/components/schemas/file'
 
   /store/order/{orderId}:
     get:
@@ -3542,13 +3542,6 @@ components:
             type: integer
             format: int64
 
-    # A component whose key is the name of a type: a reference to it is the model.
-    binary:
-      type: object
-      properties:
-        checksum:
-          type: string
-
     TreatmentChoice:
       description: A medication or a surgery, without a discriminator
       oneOf:
@@ -4128,6 +4121,13 @@ components:
       properties:
         size:
           type: integer
+    # A component whose key is the name of a type: a reference to it is the model. It comes after
+    # File, which keeps its name.
+    file:
+      type: object
+      properties:
+        checksum:
+          type: string
     ClientError:
       type: object
       properties:

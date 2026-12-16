@@ -864,7 +864,7 @@ Petstore::Client::Api::StoreApi#patch_memo(memo_id, memo, options = ?) [doc para
 Petstore::Client::Api::StoreApi#patch_memo_with_http_info(memo_id, memo, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#place_order(order = ?, options = ?) [doc param order: Order; param options: PlaceOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Order]
 Petstore::Client::Api::StoreApi#place_order_with_http_info(order = ?, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
-Petstore::Client::Api::StoreApi#plan_shelves(options) [doc param options: PlanShelvesOptions; raise: ApiException; return: Binary]
+Petstore::Client::Api::StoreApi#plan_shelves(options) [doc param options: PlanShelvesOptions; raise: ApiException; return: File2]
 Petstore::Client::Api::StoreApi#plan_shelves_with_http_info(options) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#reserve_stock(options = ?) [doc param options: ReserveStockOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ReserveStockResponse]
 Petstore::Client::Api::StoreApi#reserve_stock_with_http_info(options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
@@ -1405,15 +1405,6 @@ Petstore::Client::Models::Availability::ON_HOLD = "on-hold"
 Petstore::Client::Models::Availability::SOLD = "Sold"
 Petstore::Client::Models::Availability::VALUES = ["Available", "Sold", "on-hold", "o'clock", "a\\b", "$eq", "\#{x}"]
 Petstore::Client::Models::Availability::X = "\#{x}"
-Petstore::Client::Models::Binary#attribute checksum?: String
-Petstore::Client::Models::Binary#inspect() [doc return: String]
-Petstore::Client::Models::Binary#to_s()
-Petstore::Client::Models::Binary#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Binary]
-Petstore::Client::Models::Binary::ATTRIBUTE_MAP = Hash
-Petstore::Client::Models::Binary::JSON_KEY_MAP = Hash
-Petstore::Client::Models::Binary::OPENAPI_FORMATS = Hash
-Petstore::Client::Models::Binary::OPENAPI_TYPES = Hash
-Petstore::Client::Models::Binary::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::BinaryVault#attribute labels?: Hash<String, String>
 Petstore::Client::Models::BinaryVault#attribute seal?: String
 Petstore::Client::Models::BinaryVault#attribute shards?: Array<String>
@@ -1765,6 +1756,15 @@ Petstore::Client::Models::File#attribute size?: Integer
 Petstore::Client::Models::File#inspect() [doc return: String]
 Petstore::Client::Models::File#to_s()
 Petstore::Client::Models::File#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: File]
+Petstore::Client::Models::File2#attribute checksum?: String
+Petstore::Client::Models::File2#inspect() [doc return: String]
+Petstore::Client::Models::File2#to_s()
+Petstore::Client::Models::File2#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: File2]
+Petstore::Client::Models::File2::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::File2::JSON_KEY_MAP = Hash
+Petstore::Client::Models::File2::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::File2::OPENAPI_TYPES = Hash
+Petstore::Client::Models::File2::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::File::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::File::JSON_KEY_MAP = Hash
 Petstore::Client::Models::File::OPENAPI_FORMATS = Hash
@@ -3471,7 +3471,6 @@ class Petstore::Client::Models::ApprovedAdoption < Dry::Struct
 class Petstore::Client::Models::AttachPetFilesRequest < Dry::Struct
 class Petstore::Client::Models::Audit < Dry::Struct
 class Petstore::Client::Models::Availability
-class Petstore::Client::Models::Binary < Dry::Struct
 class Petstore::Client::Models::BinaryVault < Dry::Struct
 class Petstore::Client::Models::Blobs < Dry::Struct
 class Petstore::Client::Models::Bucket
@@ -3507,6 +3506,7 @@ class Petstore::Client::Models::EnumFlags::FlagEnum
 class Petstore::Client::Models::EnumFlags::RatioEnum
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::File < Dry::Struct
+class Petstore::Client::Models::File2 < Dry::Struct
 class Petstore::Client::Models::FormatDefaults < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState

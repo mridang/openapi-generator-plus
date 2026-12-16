@@ -1765,7 +1765,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func planShelves(options: PlanShelvesOptions) async throws -> Binary {
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
     let result = try await planShelvesWithHTTPInfo(options: options)
     guard let data = result.data else {
       throw ApiException(
@@ -1779,7 +1779,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   }
 
   /// Performs the planShelves operation and returns the full API result.
-  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   {
 
     let path = "/store/shelf-plan"
@@ -1812,7 +1812,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       body: requestBody,
       accepts: ["application/json"],
       contentType: "application/x-www-form-urlencoded",
-      returnType: "Binary",
+      returnType: "File2",
       auth: BaseApi.noAuthSentinel,
       operation: "StoreApi.planShelves",
       operationId: "planShelves",
@@ -1823,7 +1823,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       rawQuery: options.rawQuery
     )
 
-    return try await invokeAPIForResult(params, as: Binary.self)
+    return try await invokeAPIForResult(params, as: File2.self)
   }
 
   /// Reserve stock, answering with the existing or a new reservation

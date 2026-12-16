@@ -965,7 +965,6 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.exa
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo(com.example.petstore.api.options.AuditShelvesOptions)
-com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Binary> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo()
@@ -974,6 +973,7 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.exa
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Defaults> getDefaultsWithHttpInfo(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.File2> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.options.GetMemoOptions)
@@ -1041,7 +1041,6 @@ com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiRespons
 com.example.petstore.api.StoreApi: public com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.AuditShelvesResponse auditShelves()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.AuditShelvesResponse auditShelves(com.example.petstore.api.options.AuditShelvesOptions)
-com.example.petstore.api.StoreApi: public com.example.petstore.models.Binary planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.CountShelvesResponse countShelves()
@@ -1050,6 +1049,7 @@ com.example.petstore.api.StoreApi: public com.example.petstore.models.Defaults g
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Defaults getDefaults(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Department getDepartment()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Department getDepartment(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.File2 planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Memo getMemo(java.lang.String)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.options.GetMemoOptions)
@@ -1104,11 +1104,11 @@ com.example.petstore.api.StoreApi: public void traceMemo(java.lang.String, com.e
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Account> createAccountWithHttpInfo(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.ApiResponse> getAuditTrailWithHttpInfo(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.AuditShelvesResponse> auditShelvesWithHttpInfo(com.example.petstore.api.options.AuditShelvesOptions)
-com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Binary> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Category> getBySwatchWithHttpInfo(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.CountShelvesResponse> countShelvesWithHttpInfo(com.example.petstore.api.options.CountShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Defaults> getDefaultsWithHttpInfo(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Department> getDepartmentWithHttpInfo(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.File2> planShelvesWithHttpInfo(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Memo> getMemoWithHttpInfo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Memo> patchMemoWithHttpInfo(java.lang.String, com.example.petstore.models.Memo, com.example.petstore.api.options.PatchMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.NativeValues> getNativeValuesWithHttpInfo(com.example.petstore.api.options.GetNativeValuesOptions)
@@ -1143,11 +1143,11 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Account createAccount(com.example.petstore.models.Account, com.example.petstore.api.options.CreateAccountOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.ApiResponse getAuditTrail(com.example.petstore.api.options.GetAuditTrailOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.AuditShelvesResponse auditShelves(com.example.petstore.api.options.AuditShelvesOptions)
-com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Binary planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Category getBySwatch(com.example.petstore.models.Swatch, com.example.petstore.api.options.GetBySwatchOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.CountShelvesResponse countShelves(com.example.petstore.api.options.CountShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Defaults getDefaults(com.example.petstore.api.options.GetDefaultsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Department getDepartment(com.example.petstore.api.options.GetDepartmentOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.File2 planShelves(com.example.petstore.api.options.PlanShelvesOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Memo getMemo(java.lang.String, com.example.petstore.api.StoreApi$GetMemoServer, com.example.petstore.api.options.GetMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Memo patchMemo(java.lang.String, com.example.petstore.models.Memo, com.example.petstore.api.options.PatchMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.NativeValues getNativeValues(com.example.petstore.api.options.GetNativeValuesOptions)
@@ -3060,15 +3060,6 @@ com.example.petstore.models.Availability: public static final com.example.petsto
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability ON_HOLD
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability SOLD
 com.example.petstore.models.Availability: public static final com.example.petstore.models.Availability X
-com.example.petstore.models.Binary$Builder: public com.example.petstore.models.Binary build()
-com.example.petstore.models.Binary$Builder: public com.example.petstore.models.Binary$Builder checksum(java.lang.String)
-com.example.petstore.models.Binary: public boolean equals(java.lang.Object)
-com.example.petstore.models.Binary: public com.example.petstore.models.Binary$Builder toBuilder()
-com.example.petstore.models.Binary: public com.example.petstore.models.Binary()
-com.example.petstore.models.Binary: public final java.lang.String checksum
-com.example.petstore.models.Binary: public int hashCode()
-com.example.petstore.models.Binary: public java.lang.String toString()
-com.example.petstore.models.Binary: public static com.example.petstore.models.Binary$Builder builder()
 com.example.petstore.models.BinaryVault$Builder: public com.example.petstore.models.BinaryVault build()
 com.example.petstore.models.BinaryVault$Builder: public com.example.petstore.models.BinaryVault$Builder labels(java.util.Map<java.lang.String, byte[]>)
 com.example.petstore.models.BinaryVault$Builder: public com.example.petstore.models.BinaryVault$Builder seal(byte[])
@@ -3486,6 +3477,15 @@ com.example.petstore.models.EnumFlags: public java.lang.String toString()
 com.example.petstore.models.EnumFlags: public static com.example.petstore.models.EnumFlags$Builder builder()
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File build()
 com.example.petstore.models.File$Builder: public com.example.petstore.models.File$Builder size(java.lang.Long)
+com.example.petstore.models.File2$Builder: public com.example.petstore.models.File2 build()
+com.example.petstore.models.File2$Builder: public com.example.petstore.models.File2$Builder checksum(java.lang.String)
+com.example.petstore.models.File2: public boolean equals(java.lang.Object)
+com.example.petstore.models.File2: public com.example.petstore.models.File2$Builder toBuilder()
+com.example.petstore.models.File2: public com.example.petstore.models.File2()
+com.example.petstore.models.File2: public final java.lang.String checksum
+com.example.petstore.models.File2: public int hashCode()
+com.example.petstore.models.File2: public java.lang.String toString()
+com.example.petstore.models.File2: public static com.example.petstore.models.File2$Builder builder()
 com.example.petstore.models.File: public boolean equals(java.lang.Object)
 com.example.petstore.models.File: public com.example.petstore.models.File$Builder toBuilder()
 com.example.petstore.models.File: public com.example.petstore.models.File()
@@ -5145,7 +5145,6 @@ public class com.example.petstore.models.ApprovedAdoption extends com.example.pe
 public class com.example.petstore.models.AttachPetFilesRequest
 public class com.example.petstore.models.Audit
 public class com.example.petstore.models.AuditShelvesResponse
-public class com.example.petstore.models.Binary
 public class com.example.petstore.models.BinaryVault
 public class com.example.petstore.models.Blobs
 public class com.example.petstore.models.Car extends com.example.petstore.models.Vehicle
@@ -5168,6 +5167,7 @@ public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
 public class com.example.petstore.models.EnumFlags
 public class com.example.petstore.models.File
+public class com.example.petstore.models.File2
 public class com.example.petstore.models.FormatDefaults
 public class com.example.petstore.models.Freeform
 public class com.example.petstore.models.IdOrCode
@@ -5484,7 +5484,6 @@ public final class com.example.petstore.models.ApprovedAdoption$Builder
 public final class com.example.petstore.models.AttachPetFilesRequest$Builder
 public final class com.example.petstore.models.Audit$Builder
 public final class com.example.petstore.models.Availability extends java.lang.Enum<com.example.petstore.models.Availability>
-public final class com.example.petstore.models.Binary$Builder
 public final class com.example.petstore.models.BinaryVault$Builder
 public final class com.example.petstore.models.Blobs$Builder
 public final class com.example.petstore.models.Bucket extends java.lang.Enum<com.example.petstore.models.Bucket>
@@ -5518,6 +5517,7 @@ public final class com.example.petstore.models.EnumFlags$Builder
 public final class com.example.petstore.models.EnumFlags$FlagEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$FlagEnum>
 public final class com.example.petstore.models.EnumFlags$RatioEnum extends java.lang.Enum<com.example.petstore.models.EnumFlags$RatioEnum>
 public final class com.example.petstore.models.File$Builder
+public final class com.example.petstore.models.File2$Builder
 public final class com.example.petstore.models.FormatDefaults$Builder
 public final class com.example.petstore.models.Freeform$Builder
 public final class com.example.petstore.models.FulfilmentState extends java.lang.Enum<com.example.petstore.models.FulfilmentState>

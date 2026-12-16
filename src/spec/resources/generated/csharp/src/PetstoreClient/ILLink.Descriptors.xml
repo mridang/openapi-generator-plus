@@ -30,7 +30,6 @@
         <type fullname="PetstoreClient.Models.Audit" preserve="all" />
         <type fullname="PetstoreClient.Models.AuditShelvesResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.Availability" preserve="all" />
-        <type fullname="PetstoreClient.Models.Binary" preserve="all" />
         <type fullname="PetstoreClient.Models.BinaryVault" preserve="all" />
         <type fullname="PetstoreClient.Models.Blobs" preserve="all" />
         <type fullname="PetstoreClient.Models.Bucket" preserve="all" />
@@ -58,6 +57,7 @@
         <type fullname="PetstoreClient.Models.EnumFlags" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
         <type fullname="PetstoreClient.Models.File" preserve="all" />
+        <type fullname="PetstoreClient.Models.File2" preserve="all" />
         <type fullname="PetstoreClient.Models.FormatDefaults" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />

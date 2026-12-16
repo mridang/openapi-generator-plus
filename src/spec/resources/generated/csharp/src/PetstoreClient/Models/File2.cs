@@ -12,13 +12,13 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record Binary
+public record File2
 {
     [JsonPropertyName("checksum")]
     public string? Checksum { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(Binary? other)
+    public virtual bool Equals(File2? other)
     {
         return other is not null
             && (

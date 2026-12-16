@@ -18,7 +18,7 @@ namespace PetstoreClient\Models;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-class Binary implements \Ds\Hashable, \Stringable
+class File2 implements \Ds\Hashable, \Stringable
 {
     #[SerializedName('checksum')]
     public readonly ?string $checksum;

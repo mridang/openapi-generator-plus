@@ -21,11 +21,11 @@ import '../models/account.dart';
 import '../models/allowance.dart';
 import '../models/api_response.dart';
 import '../models/audit_shelves_response.dart';
-import '../models/binary.dart';
 import '../models/category.dart';
 import '../models/count_shelves_response.dart';
 import '../models/defaults.dart';
 import '../models/department.dart';
+import '../models/file2.dart';
 import '../models/memo.dart';
 import '../models/native_values.dart';
 import '../models/order.dart';
@@ -263,9 +263,9 @@ abstract interface class StoreApiInterface {
     Order? order,
     PlaceOrderOptions? options,
   );
-  Future<Binary> planShelves(PlanShelvesOptions options);
+  Future<File2> planShelves(PlanShelvesOptions options);
 
-  Future<ApiResult<Binary>> planShelvesWithHttpInfo(PlanShelvesOptions options);
+  Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options);
   Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options);
 
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
@@ -2440,14 +2440,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Plan the shelves
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Future<Binary> planShelves(PlanShelvesOptions options) async {
+  Future<File2> planShelves(PlanShelvesOptions options) async {
     final result = await planShelvesWithHttpInfo(options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
        * operation received an empty/undecodable body. Surface the uniform
        * typed ApiException (matching C#/Swift) instead of the Dart runtime
-       * TypeError that `null as Binary` would otherwise throw, so
+       * TypeError that `null as File2` would otherwise throw, so
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
@@ -2461,7 +2461,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
   /// Performs the planShelves operation and returns the full API result.
   @override
-  Future<ApiResult<Binary>> planShelvesWithHttpInfo(
+  Future<ApiResult<File2>> planShelvesWithHttpInfo(
     PlanShelvesOptions options,
   ) async {
     ArgumentError.checkNotNull(options.slots, 'slots');
@@ -2493,7 +2493,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     formBody['slots'] = options.slots;
     final Object requestBody = formBody;
 
-    return invokeApiForResult<Binary>(
+    return invokeApiForResult<File2>(
       method: 'POST',
       operation: 'StoreApi.planShelves',
       operationId: 'planShelves',
@@ -2504,14 +2504,14 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       body: requestBody,
       accepts: ['application/json'],
       contentType: 'application/x-www-form-urlencoded',
-      returnType: 'Binary',
+      returnType: 'File2',
       auth: noAuth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-      deserialize: (body) => deserialize(body, Binary.fromJson) as Binary,
+      deserialize: (body) => deserialize(body, File2.fromJson) as File2,
     );
   }
 
