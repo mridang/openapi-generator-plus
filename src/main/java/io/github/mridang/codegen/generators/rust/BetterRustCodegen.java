@@ -829,10 +829,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth/oauth";
     }
 
-    private boolean hasSecuritySchemeEnvVars() {
-        return Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"));
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {

@@ -1011,8 +1011,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected final FilePlan filePlan = new FilePlan();
 
     /** The supporting files declared so far, for tests of a language's layout. */
-    public FilePlan filePlan() {
-        return filePlan;
+    public List<FilePlan.PlannedFile> plannedFiles(Set<FileCondition> facts) {
+        return filePlan.files(facts);
     }
 
     /**
