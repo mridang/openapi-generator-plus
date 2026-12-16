@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators;
 
 import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
@@ -1523,7 +1524,7 @@ class AbstractBetterCodegenTest {
     codegen.wireDiscriminatorParents(all);
 
     assertEquals("PetFood", dry.parent);
-    assertFalse(AbstractBetterCodegen.setParentOnChild(all, "DryFood", "DeprecatedFood"));
+    assertFalse(DiscriminatorWiring.setParent(all, "DryFood", "DeprecatedFood"));
     assertEquals("PetFood", dry.parent);
   }
 
@@ -1548,10 +1549,10 @@ class AbstractBetterCodegenTest {
     all.put("Base", modelsMapOf(base));
     all.put("Child", modelsMapOf(child));
 
-    codegen("java").markClassicDiscriminatorInheritance(all);
+    DiscriminatorWiring.markClassicInheritance(all);
 
     assertAll(
-        () -> assertTrue(AbstractBetterCodegen.isClassicDiscriminatorBase(base)),
+        () -> assertTrue(DiscriminatorWiring.isClassicBase(base)),
         () -> assertEquals(true, base.vendorExtensions.get("x-allof-base")),
         () -> assertEquals(true, childId.vendorExtensions.get("x-inherited")),
         () -> assertEquals(null, extra.vendorExtensions.get("x-inherited")));
@@ -1560,7 +1561,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("a oneOf union is not a classic allOf base")
   void aUnionIsNotAClassicAllOfBase() {
-    assertFalse(AbstractBetterCodegen.isClassicDiscriminatorBase(unionOf("PetFood", "DryFood")));
+    assertFalse(DiscriminatorWiring.isClassicBase(unionOf("PetFood", "DryFood")));
   }
 
   @Test

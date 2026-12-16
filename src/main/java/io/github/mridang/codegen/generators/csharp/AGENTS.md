@@ -81,7 +81,7 @@ Opt-in (D189): `Configuration.Builder().ValidateConstraints(true)` runs the `int
 
 ### allOf with a discriminator uses inheritance (S4, 2026-11-16)
 Rule: the allOf parent with a discriminator is a base class and the subtypes extend it; a model reused in two unions must not be re-parented, so unions use only the parent's inheritance and nothing else.
-Why: a class has one parent. `setParentOnChild` keeping the first union that claims a child is the F802 defect (DryFood and WetFood extend `DeprecatedFood` instead of `PetFood`).
+Why: a class has one parent. `DiscriminatorWiring.setParent` keeping the first union that claims a child is the F802 defect (DryFood and WetFood extend `DeprecatedFood` instead of `PetFood`).
 Where: `BetterCSharpCodegen.setsDiscriminatorParent`, `models/model.mustache`.
 Test: `ComposedSchemaTest.mustache`.
 

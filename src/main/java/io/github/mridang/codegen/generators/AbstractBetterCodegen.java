@@ -28,6 +28,8 @@ import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
 import io.github.mridang.codegen.generators.model.SpelledDefaults;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
+import io.github.mridang.codegen.generators.model.RecursionIndirection;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -9777,7 +9779,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (setsDiscriminatorParent()) {
             wireDiscriminatorParents(result);
         }
-        markClassicDiscriminatorInheritance(result);
+        DiscriminatorWiring.markClassicInheritance(result);
         // Every model import list is rebuilt from the walker before the per-model passes below.
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -9797,7 +9799,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final String discPropName = model.discriminator.getPropertyBaseName();
                     for (final CodegenDiscriminator.MappedModel mapped :
                             model.discriminator.getMappedModels()) {
-                        removeDiscriminatorFromChild(
+                        DiscriminatorWiring.removeFromChild(
                                 result, mapped.getModelName(), discPropName);
                     }
                 }
@@ -9808,9 +9810,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Heap-indirect properties that participate in a model reference cycle
         // (direct self-reference or mutual recursion) so value-type languages
         // (Rust, Swift) compile instead of producing an infinite-size type.
-        if (indirectsRecursiveProperties()) {
-            indirectRecursiveProperties(result);
-        }
+        RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
@@ -10001,426 +10001,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Opt-in flag: value-type languages (Rust, Swift) must heap-indirect a
-     * property that participates in a model reference cycle, or the generated
-     * type has infinite size and fails to compile. Default {@code false}.
-     */
-    protected boolean indirectsRecursiveProperties() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
-    }
-
-    /**
-     * Marks a single scalar model property that participates in a reference
-     * cycle so the model template emits the language's heap indirection (Rust
-     * {@code Box<T>}, Swift {@code @Indirect}). Called for the property's copy
-     * in every var list, so it must be idempotent. Only invoked when
-     * {@link #indirectsRecursiveProperties()} is {@code true}. Default no-op.
-     */
-    protected void markRecursiveProperty(CodegenProperty prop) {
-        // A language with a descriptor that boxes recursive edges stores the property behind its
-        // indirection, which the template reads as isSelfRecursive; others override.
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION) {
-            prop.vendorExtensions.put("isSelfRecursive", true);
-        }
-    }
-
-    /**
-     * Heap-indirects every scalar (non-container) model-typed property that
-     * participates in a reference cycle — a direct self-reference (a TreeNode
-     * whose {@code child} is a TreeNode) or mutual recursion (Department.lead
-     * -> Employee.department -> Department). Builds a directed graph over scalar
-     * model references keyed by class name and, for each such property
-     * {@code M.f} of type {@code T}, marks it when {@code T} can reach {@code M}
-     * (so {@code M -> T -> ... -> M} closes a cycle). The mark is applied to the
-     * property's copy in EVERY var list (vars/allVars/requiredVars/optionalVars)
-     * because the field declaration and the constructor read different lists; a
-     * boxed field with an unboxed constructor parameter would not compile (Rust
-     * E0308).
-     */
-    private void indirectRecursiveProperties(Map<String, ModelsMap> models) {
-        final Set<String> modelNames = new HashSet<>();
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                modelNames.add(m.getModel().classname);
-            }
-        }
-        final Map<String, Set<String>> graph = new HashMap<>();
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                final CodegenModel model = m.getModel();
-                final Set<String> targets =
-                        graph.computeIfAbsent(model.classname, k -> new HashSet<>());
-                if (model.vars != null) {
-                    for (final CodegenProperty p : model.vars) {
-                        if (!p.isContainer
-                                && p.complexType != null
-                                && modelNames.contains(p.complexType)) {
-                            targets.add(p.complexType);
-                        }
-                    }
-                }
-                if (recursesThroughUnionVariants()) {
-                    for (final Set<String> variants :
-                            List.of(unionVariantsOf(model.oneOf), unionVariantsOf(model.anyOf))) {
-                        for (final String variant : variants) {
-                            if (modelNames.contains(variant)) {
-                                targets.add(variant);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                final CodegenModel model = m.getModel();
-                for (final List<CodegenProperty> list : List.of(
-                        model.vars == null ? List.<CodegenProperty>of() : model.vars,
-                        model.allVars == null ? List.<CodegenProperty>of() : model.allVars,
-                        model.requiredVars == null
-                                ? List.<CodegenProperty>of() : model.requiredVars,
-                        model.optionalVars == null
-                                ? List.<CodegenProperty>of() : model.optionalVars)) {
-                    for (final CodegenProperty p : list) {
-                        if (!p.isContainer
-                                && p.complexType != null
-                                && modelNames.contains(p.complexType)
-                                && reachesModel(graph, p.complexType, model.classname,
-                                        new HashSet<>())) {
-                            markRecursiveProperty(p);
-                        }
-                    }
-                }
-                if (recursesThroughUnionVariants() && model.getComposedSchemas() != null) {
-                    /* A cycle that closes through a union variant, with no property in between (a union
-                     * whose variant is the union itself, RC-11), is boxed on the variant. */
-                    for (final List<CodegenProperty> variants : Arrays.asList(
-                            model.getComposedSchemas().getOneOf(), model.getComposedSchemas().getAnyOf())) {
-                        if (variants == null) {
-                            continue;
-                        }
-                        for (final CodegenProperty variant : variants) {
-                            final String target = variant.complexType != null
-                                    ? variant.complexType : variant.dataType;
-                            if (!variant.isContainer && target != null && modelNames.contains(target)
-                                    && reachesModel(graph, target, model.classname, new HashSet<>())) {
-                                markRecursiveProperty(variant);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Opt-in for {@link #indirectRecursiveProperties}: whether a {@code oneOf} or {@code anyOf} union is an
-     * edge of a reference cycle. A value-type language that stores a union as an enum holding its variants
-     * by value (Rust, Swift) cannot size a struct whose property reaches the union back to itself, so the
-     * cycle's property needs the indirection. A language whose union is an interface (Go) does not. Default
-     * {@code false}.
-     */
-    protected boolean recursesThroughUnionVariants() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.boxesUnionVariants();
-    }
-
-    private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {
-        return variants == null ? Set.of() : variants;
-    }
-
-    /**
-     * Depth-first reachability over the scalar model-reference graph: returns
-     * true when {@code target} is reachable from {@code start} (inclusive — a
-     * direct self-reference where {@code start == target} returns true).
-     */
-    private static boolean reachesModel(
-            Map<String, Set<String>> graph, String start, String target, Set<String> seen) {
-        if (start.equals(target)) {
-            return true;
-        }
-        if (!seen.add(start)) {
-            return false;
-        }
-        final Set<String> next = graph.get(start);
-        if (next != null) {
-            for (final String n : next) {
-                if (reachesModel(graph, n, target, seen)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether the model is the base of a classic allOf inheritance: it carries
-     * a discriminator but is not a oneOf or anyOf union, and at least one
-     * schema maps to it through the discriminator (explicit mapping or the
-     * implicit schema name of a child that composes it with allOf).
-     */
-    static boolean isClassicDiscriminatorBase(final CodegenModel model) {
-        return model.discriminator != null
-                && model.oneOf.isEmpty()
-                && model.anyOf.isEmpty()
-                && model.discriminator.getMappedModels() != null
-                && !model.discriminator.getMappedModels().isEmpty();
-    }
-
-    /**
-     * Marks classic allOf inheritance for the templates (issue #104). The
-     * base gets {@code x-allof-base}; each mapped child that composes the
-     * base (its {@code parent} is the base) gets {@code x-allof-child}, and
-     * every property of the child that the base already declares gets
-     * {@code x-inherited} in each of the child's property lists, so a
-     * template can leave it to the base while the flattened lists stay
-     * complete for languages that repeat the fields.
-     */
-    void markClassicDiscriminatorInheritance(final Map<String, ModelsMap> allModels) {
-        final Map<String, CodegenModel> byClass = new HashMap<>();
-        for (final ModelsMap modelsMap : allModels.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                byClass.put(modelMap.getModel().classname, modelMap.getModel());
-            }
-        }
-        for (final CodegenModel base : byClass.values()) {
-            if (!isClassicDiscriminatorBase(base)) {
-                continue;
-            }
-            final Set<String> baseProps = new HashSet<>();
-            for (final CodegenProperty p : base.vars) {
-                baseProps.add(p.baseName);
-            }
-            boolean any = false;
-            for (final CodegenDiscriminator.MappedModel mapped :
-                    base.discriminator.getMappedModels()) {
-                final CodegenModel child = byClass.get(mapped.getModelName());
-                if (child == null || !base.classname.equals(child.parent)) {
-                    continue;
-                }
-                any = true;
-                for (final List<CodegenProperty> list : List.of(
-                        child.vars, child.allVars, child.requiredVars,
-                        child.optionalVars, child.readWriteVars)) {
-                    if (list == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty p : list) {
-                        if (baseProps.contains(p.baseName)) {
-                            p.vendorExtensions.put("x-inherited", true);
-                        }
-                    }
-                }
-            }
-            if (any) {
-                base.vendorExtensions.put("x-allof-base", true);
-            }
-        }
-    }
-
-    /**
-     * Claims every mapped variant of each discriminated union for that union,
-     * visiting the unions in the order the spec declares them (alphabetical
-     * when the declaration order is unknown). The first union to claim a
-     * variant keeps it.
+     * Claims the mapped variants of each discriminated union for it, in the order the spec declares the unions.
+     *
+     * @param allModels the models of the generation
      */
     void wireDiscriminatorParents(Map<String, ModelsMap> allModels) {
-        final List<String> declared = new ArrayList<>();
-        if (openAPI != null && openAPI.getComponents() != null
-                && openAPI.getComponents().getSchemas() != null) {
-            declared.addAll(openAPI.getComponents().getSchemas().keySet());
-        }
-        final List<CodegenModel> unions = new ArrayList<>();
-        for (final ModelsMap modelsMap : allModels.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.discriminator != null && !model.oneOf.isEmpty()) {
-                    unions.add(model);
-                }
-            }
-        }
-        unions.sort(
-                Comparator.comparingInt(
-                                (CodegenModel m) -> {
-                                    final int at = declared.indexOf(m.name);
-                                    return at < 0 ? Integer.MAX_VALUE : at;
-                                })
-                        .thenComparing(m -> m.classname));
-        for (final CodegenModel union : unions) {
-            for (final CodegenDiscriminator.MappedModel mapped :
-                    union.discriminator.getMappedModels()) {
-                setParentOnChild(allModels, mapped.getModelName(), union.classname);
-            }
-        }
+        DiscriminatorWiring.wireParents(allModels, openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null
+                ? List.of() : new ArrayList<>(openAPI.getComponents().getSchemas().keySet()));
     }
 
     /**
-     * Sets {@code parent} and {@code parentSchema} on a child
-     * model (identified by {@code childName}) to {@code parentName},
-     * but only if the child does not already have a parent. The first
-     * union that claims a variant keeps it: a later union that reuses
-     * the same variant never re-parents it (F802), so a variant's
-     * supertype does not depend on which union happens to be visited
-     * last.
+     * Gap K: defaults each variant's discriminator property to its mapping value, where the language asks for it.
      *
-     * @return {@code true} when this call claimed the child
-     */
-    static boolean setParentOnChild(
-            Map<String, ModelsMap> allModels, String childName, String parentName) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return false;
-        }
-        boolean claimed = false;
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            if (child.parent == null) {
-                child.parent = parentName;
-                child.parentSchema = parentName;
-                claimed = true;
-            }
-        }
-        return claimed;
-    }
-
-    /**
-     * Removes the named discriminator property from all field lists
-     * ({@code vars}, {@code requiredVars}, {@code optionalVars},
-     * {@code allVars}, {@code readWriteVars}) of the child model
-     * identified by {@code childName}.
-     */
-    private static void removeDiscriminatorFromChild(
-            Map<String, ModelsMap> allModels, String childName, String discPropName) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return;
-        }
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            child.vars.removeIf(p -> discPropName.equals(p.baseName));
-            child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.optionalVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.allVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.readWriteVars.removeIf(p -> discPropName.equals(p.baseName));
-        }
-    }
-
-    /**
-     * Gap K: defaults each variant's discriminator property to its mapping value, so serialization
-     * writes it. A value the document maps wins over the schema name another union implies for the
-     * same variant, so the unions with a mapping are applied last.
+     * @param result the models of the generation
      */
     void applyDiscriminatorDefaults(final Map<String, ModelsMap> result) {
-        if (!setsDiscriminatorDefaultOnChildren()) {
-            return;
+        if (setsDiscriminatorDefaultOnChildren()) {
+            DiscriminatorWiring.applyDefaults(result, demotesDiscriminatorFromRequiredVars(), sortVarsByDefaultValue(),
+                    this::formatDiscriminatorDefaultValue, this::discriminatorDefaultFor);
         }
-        final List<CodegenModel> unions = new ArrayList<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.discriminator != null && (!model.oneOf.isEmpty() || isClassicDiscriminatorBase(model))) {
-                    unions.add(model);
-                }
-            }
-        }
-        unions.sort(Comparator.comparing(model -> model.discriminator.getMapping() != null
-                && !model.discriminator.getMapping().isEmpty()));
-        for (final CodegenModel model : unions) {
-            final String discPropName = model.discriminator.getPropertyBaseName();
-            final boolean demote = demotesDiscriminatorFromRequiredVars();
-            final boolean resort = sortVarsByDefaultValue();
-            for (final CodegenDiscriminator.MappedModel mapped : model.discriminator.getMappedModels()) {
-                /* A schema that composes a discriminated oneOf through allOf is a descendant in
-                 * the generator's mapping, but it is not one of the union's variants, so the
-                 * union's discriminator values are not its own. */
-                if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
-                    continue;
-                }
-                setDiscriminatorDefaultOnChild(result, mapped.getModelName(), discPropName,
-                        formatDiscriminatorDefaultValue(mapped.getMappingName()), demote, resort);
-            }
-        }
-    }
-
-    /**
-     * Sets {@code defaultValue} on the discriminator property of the
-     * child model identified by {@code childName} (Gap K). The
-     * property keeps its required JSON shape in {@code vars} /
-     * {@code allVars} (so generated field declarations remain
-     * non-nullable). When {@code demote} is {@code true} it is also
-     * moved from {@code requiredVars} to {@code optionalVars} for
-     * languages whose constructor templates split required and
-     * optional parameter lists. When {@code resort} is {@code true},
-     * {@code vars} and {@code allVars} are re-sorted by presence of
-     * {@code defaultValue} (Elixir defstruct ordering).
-     */
-    private void setDiscriminatorDefaultOnChild(
-            Map<String, ModelsMap> allModels,
-            String childName,
-            String discPropName,
-            String defaultLiteral,
-            boolean demote,
-            boolean resort) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return;
-        }
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            CodegenProperty target = applyDiscriminatorDefault(
-                    child, child.vars, discPropName, defaultLiteral);
-            final CodegenProperty fromAllVars = applyDiscriminatorDefault(
-                    child, child.allVars, discPropName, defaultLiteral);
-            if (target == null) {
-                target = fromAllVars;
-            }
-            applyDiscriminatorDefault(child, child.readWriteVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child, child.requiredVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child, child.optionalVars, discPropName, defaultLiteral);
-
-            if (demote) {
-                child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
-                if (target != null) {
-                    final boolean alreadyOptional = child.optionalVars.stream()
-                            .anyMatch(p -> discPropName.equals(p.baseName));
-                    if (!alreadyOptional) {
-                        child.optionalVars.add(target);
-                    }
-                }
-                child.hasRequired = !child.requiredVars.isEmpty();
-            }
-
-            if (resort) {
-                child.vars.sort(
-                        Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
-                child.allVars.sort(
-                        Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
-            }
-        }
-    }
-
-    @Nullable
-    private CodegenProperty applyDiscriminatorDefault(
-            CodegenModel child,
-            @Nullable List<CodegenProperty> props,
-            String discPropName,
-            String defaultLiteral) {
-        if (props == null) {
-            return null;
-        }
-        CodegenProperty found = null;
-        for (final CodegenProperty prop : props) {
-            if (discPropName.equals(prop.baseName)) {
-                prop.defaultValue = discriminatorDefaultFor(child, prop, defaultLiteral);
-                prop.isDiscriminator = true;
-                if (found == null) {
-                    found = prop;
-                }
-            }
-        }
-        return found;
     }
 
     /**
