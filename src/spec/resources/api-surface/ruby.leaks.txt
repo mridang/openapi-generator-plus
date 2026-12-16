@@ -26,6 +26,7 @@ class Petstore::Client::Models::ConstChildA < Dry::Struct | models are Dry::Stru
 class Petstore::Client::Models::ConstChildB < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Counters < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::DecimalContainers < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::Default < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::DefaultedUnionHolder < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Defaults < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Department < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
@@ -34,9 +35,11 @@ class Petstore::Client::Models::DryFood < Dry::Struct | models are Dry::Struct c
 class Petstore::Client::Models::EdgeCases < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Employee < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::EnumFlags < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::Environment < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Error < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::File < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Freeform < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::GetWorkspaceWindowParameter < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Label < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::LabelMatch < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::LabelNot < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
@@ -105,6 +108,7 @@ class Petstore::Client::Models::Tag < Dry::Struct | models are Dry::Struct class
 class Petstore::Client::Models::Tagged < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Task < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::TextChoice < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::Thread < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Token < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::TracingConfiguration2 < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::TreeNode < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
@@ -114,6 +118,7 @@ class Petstore::Client::Models::UpstreamFailure < Dry::Struct | models are Dry::
 class Petstore::Client::Models::Vehicle < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::WetFood < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::WireNameShapes < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::Workspace < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::Wrapper < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::WrapperInner < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 Petstore::Client::Models::SetPetPreferencesRequest#attribute snooze?: ISO8601::Duration | format: duration maps to the iso8601 gem's Duration; Ruby has no duration type

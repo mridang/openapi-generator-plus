@@ -520,7 +520,7 @@ Circle::String toString()
 Circle::bool ==(Object other)
 Circle::final double radius
 Circle::int get hashCode
-Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
+Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, Authenticator? partnerAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::final AdoptionsApi adoptions
 Client::final DocumentsApi documents
@@ -908,6 +908,14 @@ EnumFlagsRatioEnum::enum value number1_dot_5
 EnumFlagsRatioEnum::enum value number2_dot_5
 EnumFlagsRatioEnum::final double value
 EnumFlagsRatioEnum::static EnumFlagsRatioEnum fromJson(double value)
+Environment::Environment copyWith({Object? region = copyUnset})
+Environment::Environment({String? region})
+Environment::Environment.fromJson(Map<String, dynamic> json)
+Environment::Map<String, dynamic> toJson()
+Environment::String toString()
+Environment::bool ==(Object other)
+Environment::final String? region
+Environment::int get hashCode
 ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
 ExportOrderLinesOptions::final Map<String, String>? headers
@@ -1288,6 +1296,22 @@ GetUpstreamOptions::final Map<String, String>? headers
 GetUpstreamOptions::final String? rawQuery
 GetUpstreamOptions::final int? maxRetries
 GetUpstreamOptions::final int? timeout
+GetWorkspaceOptions::GetWorkspaceOptions({required GetWorkspaceWindowParameter window, List<String>? expand, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetWorkspaceOptions::final CancellationToken? cancellationToken
+GetWorkspaceOptions::final GetWorkspaceWindowParameter window
+GetWorkspaceOptions::final List<String>? expand
+GetWorkspaceOptions::final Map<String, String>? headers
+GetWorkspaceOptions::final String? rawQuery
+GetWorkspaceOptions::final int? maxRetries
+GetWorkspaceOptions::final int? timeout
+GetWorkspaceWindowParameter::GetWorkspaceWindowParameter copyWith({String? from})
+GetWorkspaceWindowParameter::GetWorkspaceWindowParameter({required String from})
+GetWorkspaceWindowParameter::GetWorkspaceWindowParameter.fromJson(Map<String, dynamic> json)
+GetWorkspaceWindowParameter::Map<String, dynamic> toJson()
+GetWorkspaceWindowParameter::String toString()
+GetWorkspaceWindowParameter::bool ==(Object other)
+GetWorkspaceWindowParameter::final String from
+GetWorkspaceWindowParameter::int get hashCode
 GoneException::GoneException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 HeadMemoOptions::HeadMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 HeadMemoOptions::final CancellationToken? cancellationToken
@@ -1588,6 +1612,14 @@ Model2faSettingsValueValue::bool ==(Object other)
 Model2faSettingsValueValue::bool get isNote
 Model2faSettingsValueValue::bool get isTagged
 Model2faSettingsValueValue::int get hashCode
+ModelDefault::Map<String, dynamic> toJson()
+ModelDefault::ModelDefault copyWith({Object? kind = copyUnset})
+ModelDefault::ModelDefault({String? kind})
+ModelDefault::ModelDefault.fromJson(Map<String, dynamic> json)
+ModelDefault::String toString()
+ModelDefault::bool ==(Object other)
+ModelDefault::final String? kind
+ModelDefault::int get hashCode
 ModelError::Map<String, dynamic> toJson()
 ModelError::ModelError copyWith({Object? code = copyUnset, Object? message = copyUnset})
 ModelError::ModelError({int? code, String? message})
@@ -1811,6 +1843,7 @@ Parcel::bool ==(Object other)
 Parcel::bool get isLetter
 Parcel::bool get isPacket
 Parcel::int get hashCode
+PartnerAuthClientCredentialsAuthenticator::PartnerAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
 PatchMemoOptions::PatchMemoOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PatchMemoOptions::final CancellationToken? cancellationToken
 PatchMemoOptions::final Map<String, String>? headers
@@ -2972,6 +3005,7 @@ StoreApi::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOpti
 StoreApi::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
 StoreApi::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
+StoreApi::Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options)
 StoreApi::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
@@ -3006,6 +3040,7 @@ StoreApi::Future<StockItem> getStockItem(GetStockItemOptions? options)
 StoreApi::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<Swatch> getSwatch(GetSwatchOptions? options)
 StoreApi::Future<TreeNode> getTree(GetTreeOptions? options)
+StoreApi::Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options)
 StoreApi::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
@@ -3039,6 +3074,7 @@ StoreApiInterface::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStoc
 StoreApiInterface::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
 StoreApiInterface::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
+StoreApiInterface::Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options)
 StoreApiInterface::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
@@ -3073,6 +3109,7 @@ StoreApiInterface::Future<StockItem> getStockItem(GetStockItemOptions? options)
 StoreApiInterface::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<Swatch> getSwatch(GetSwatchOptions? options)
 StoreApiInterface::Future<TreeNode> getTree(GetTreeOptions? options)
+StoreApiInterface::Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options)
 StoreApiInterface::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
@@ -3258,6 +3295,14 @@ TextEntryTypeEnum::TextEntryTypeEnum(String value)
 TextEntryTypeEnum::enum value entry
 TextEntryTypeEnum::final String value
 TextEntryTypeEnum::static TextEntryTypeEnum fromJson(String value)
+Thread::Map<String, dynamic> toJson()
+Thread::String toString()
+Thread::Thread copyWith({Object? topic = copyUnset})
+Thread::Thread({String? topic})
+Thread::Thread.fromJson(Map<String, dynamic> json)
+Thread::bool ==(Object other)
+Thread::final String? topic
+Thread::int get hashCode
 Tier::String toJson()
 Tier::String toString()
 Tier::Tier(String value)
@@ -3577,6 +3622,29 @@ WireNameShapes::final String? code
 WireNameShapes::final String? parent
 WireNameShapes::final String? type
 WireNameShapes::int get hashCode
+Workspace::Map<String, dynamic> toJson()
+Workspace::String toString()
+Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset})
+Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels})
+Workspace::Workspace.fromJson(Map<String, dynamic> json)
+Workspace::bool ==(Object other)
+Workspace::final Environment? stage
+Workspace::final File? attachment
+Workspace::final ModelDefault? fallback
+Workspace::final String? accept
+Workspace::final Thread? worker
+Workspace::final WorkspaceChannels? channels
+Workspace::int get hashCode
+WorkspaceChannels::Object? get actualInstance
+WorkspaceChannels::Object? toJson()
+WorkspaceChannels::String toString()
+WorkspaceChannels::WorkspaceChannels(Object? actualInstance)
+WorkspaceChannels::WorkspaceChannels.bool_(bool value)
+WorkspaceChannels::WorkspaceChannels.fromJson(Object? json)
+WorkspaceChannels::bool ==(Object other)
+WorkspaceChannels::bool get isBool
+WorkspaceChannels::bool? get asBool
+WorkspaceChannels::int get hashCode
 Wrapper::Map<String, dynamic> toJson()
 Wrapper::String toString()
 Wrapper::Wrapper copyWith({Object? inner = copyUnset})
@@ -3711,6 +3779,7 @@ class DryFood
 class EdgeCases
 class Employee
 class EnumFlags
+class Environment
 class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
@@ -3765,6 +3834,8 @@ class GetSwatchOptions
 class GetTimestampGroupsOptions
 class GetTreeOptions
 class GetUpstreamOptions
+class GetWorkspaceOptions
+class GetWorkspaceWindowParameter
 class GoneException extends ClientException
 class HeadMemoOptions
 class HeadMemoResponseHeaders
@@ -3804,6 +3875,7 @@ class Memo
 class Metadata
 class MethodNotAllowedException extends ClientException
 class Model2faSettingsValueValue
+class ModelDefault
 class ModelError
 class Moments
 class NativeValues
@@ -3830,6 +3902,7 @@ class Order
 class Packet
 class PaginationException extends OpenAPIException
 class Parcel
+class PartnerAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class PatchMemoOptions
 class PatchMemoResponseHeaders
 class PayloadTooLargeException extends ClientException
@@ -3948,6 +4021,7 @@ class Task
 class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
+class Thread
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -3985,6 +4059,8 @@ class WatchOrderEnvelopesOptions
 class WatchOrdersOptions
 class WetFood
 class WireNameShapes
+class Workspace
+class WorkspaceChannels
 class Wrapper
 class WrapperInner
 const List<ServerConfiguration> allServers

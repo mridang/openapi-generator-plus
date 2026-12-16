@@ -753,6 +753,17 @@ EnumFlags.static readonly __requiredNullableFields: ReadonlySet<string>
 EnumFlags.static readonly __stringDecimalFields: ReadonlySet<string>
 EnumFlags.static readonly __uuidFields: ReadonlySet<string>
 EnumFlags.with(patch: Partial<EnumFlags>): EnumFlags
+Environment.__validate(): void
+Environment.constructor(data?: Partial<Environment>)
+Environment.equals(other: unknown): boolean
+Environment.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Environment.readonly region?: string | undefined
+Environment.static readonly __decimalFields: ReadonlySet<string>
+Environment.static readonly __propertyNames: ReadonlySet<string>
+Environment.static readonly __requiredNullableFields: ReadonlySet<string>
+Environment.static readonly __stringDecimalFields: ReadonlySet<string>
+Environment.static readonly __uuidFields: ReadonlySet<string>
+Environment.with(patch: Partial<Environment>): Environment
 File.__validate(): void
 File.constructor(data?: Partial<File>)
 File.equals(other: unknown): boolean
@@ -866,6 +877,19 @@ GetStagingPetInfoServerStagingServer.getUrl(): string
 GetStagingPetInfoServerStagingServer.readonly environment: GetStagingPetInfoServerEnvironment
 GetStagingPetInfoServerStagingServer.readonly version: GetStagingPetInfoServerVersion
 GetStockItemOptions.readonly asOf?: Date | undefined
+GetWorkspaceOptions.readonly expand?: string[] | undefined
+GetWorkspaceOptions.readonly window: GetWorkspaceWindowParameter
+GetWorkspaceWindowParameter.__validate(): void
+GetWorkspaceWindowParameter.constructor(data?: Partial<GetWorkspaceWindowParameter>)
+GetWorkspaceWindowParameter.equals(other: unknown): boolean
+GetWorkspaceWindowParameter.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+GetWorkspaceWindowParameter.readonly from: string
+GetWorkspaceWindowParameter.static readonly __decimalFields: ReadonlySet<string>
+GetWorkspaceWindowParameter.static readonly __propertyNames: ReadonlySet<string>
+GetWorkspaceWindowParameter.static readonly __requiredNullableFields: ReadonlySet<string>
+GetWorkspaceWindowParameter.static readonly __stringDecimalFields: ReadonlySet<string>
+GetWorkspaceWindowParameter.static readonly __uuidFields: ReadonlySet<string>
+GetWorkspaceWindowParameter.with(patch: Partial<GetWorkspaceWindowParameter>): GetWorkspaceWindowParameter
 GoneException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 HeadMemoResponseHeaders.readonly xRevision: number | undefined
 HeadMemoResponseHeaders.static from(headers: ResponseHeaders): HeadMemoResponseHeaders
@@ -1090,6 +1114,17 @@ Model2faSettingsValueValue.isTagged(): boolean
 Model2faSettingsValueValue.readonly __isAnyOfComposite: true
 Model2faSettingsValueValue.static readonly ANY_OF_SCHEMAS: string[]
 Model2faSettingsValueValue.toJSON(): unknown
+ModelDefault.__validate(): void
+ModelDefault.constructor(data?: Partial<ModelDefault>)
+ModelDefault.equals(other: unknown): boolean
+ModelDefault.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ModelDefault.readonly kind?: string | undefined
+ModelDefault.static readonly __decimalFields: ReadonlySet<string>
+ModelDefault.static readonly __propertyNames: ReadonlySet<string>
+ModelDefault.static readonly __requiredNullableFields: ReadonlySet<string>
+ModelDefault.static readonly __stringDecimalFields: ReadonlySet<string>
+ModelDefault.static readonly __uuidFields: ReadonlySet<string>
+ModelDefault.with(patch: Partial<ModelDefault>): ModelDefault
 ModelError.__validate(): void
 ModelError.constructor(data?: Partial<ModelError>)
 ModelError.equals(other: unknown): boolean
@@ -1330,6 +1365,7 @@ Parcel.static readonly DISCRIMINATOR_DEFAULT: "Letter"
 Parcel.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 Parcel.static readonly DISCRIMINATOR_PROPERTY: "kind"
 Parcel.static readonly ONE_OF_SCHEMAS: string[]
+PartnerAuthClientCredentialsAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string)
 PatchMemoResponseHeaders.readonly xArchived: boolean | undefined
 PatchMemoResponseHeaders.readonly xExpiresAt: Date | undefined
 PatchMemoResponseHeaders.readonly xLabels: string[] | undefined
@@ -2417,6 +2453,8 @@ StoreApi.getTimestampGroups(requestOptions?: RequestOptions): Promise<Array<{ [k
 StoreApi.getTimestampGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Date; }>>>
 StoreApi.getTree(requestOptions?: RequestOptions): Promise<TreeNode>
 StoreApi.getTreeWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<TreeNode>>
+StoreApi.getWorkspace(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<Workspace>
+StoreApi.getWorkspaceWithHttpInfo(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ApiResult<Workspace>>
 StoreApi.headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
@@ -2495,6 +2533,8 @@ StoreApiInterface.getTimestampGroups(requestOptions?: RequestOptions): Promise<A
 StoreApiInterface.getTimestampGroupsWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Array<{ [key: string]: Date; }>>>
 StoreApiInterface.getTree(requestOptions?: RequestOptions): Promise<TreeNode>
 StoreApiInterface.getTreeWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<TreeNode>>
+StoreApiInterface.getWorkspace(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<Workspace>
+StoreApiInterface.getWorkspaceWithHttpInfo(quote: string, options: GetWorkspaceOptions, requestOptions?: RequestOptions): Promise<ApiResult<Workspace>>
 StoreApiInterface.headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.headMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.listNativeAmounts(requestOptions?: RequestOptions): Promise<Array<Decimal>> [uses decimal.js:Decimal]
@@ -2654,6 +2694,17 @@ TextEntry.static readonly __requiredNullableFields: ReadonlySet<string>
 TextEntry.static readonly __stringDecimalFields: ReadonlySet<string>
 TextEntry.static readonly __uuidFields: ReadonlySet<string>
 TextEntry.with(patch: Partial<TextEntry>): TextEntry
+Thread.__validate(): void
+Thread.constructor(data?: Partial<Thread>)
+Thread.equals(other: unknown): boolean
+Thread.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Thread.readonly topic?: string | undefined
+Thread.static readonly __decimalFields: ReadonlySet<string>
+Thread.static readonly __propertyNames: ReadonlySet<string>
+Thread.static readonly __requiredNullableFields: ReadonlySet<string>
+Thread.static readonly __stringDecimalFields: ReadonlySet<string>
+Thread.static readonly __uuidFields: ReadonlySet<string>
+Thread.with(patch: Partial<Thread>): Thread
 TitledDiscriminatedMembers.asDryFood(): DryFood | null
 TitledDiscriminatedMembers.asWetFood(): WetFood | null
 TitledDiscriminatedMembers.constructor(instance: TitledDiscriminatedMembersType)
@@ -2902,6 +2953,29 @@ WireNameShapes.static readonly __stringDecimalFields: ReadonlySet<string>
 WireNameShapes.static readonly __uuidFields: ReadonlySet<string>
 WireNameShapes.static readonly __wireNames: Readonly<Record<string, string>>
 WireNameShapes.with(patch: Partial<WireNameShapes>): WireNameShapes
+Workspace.__validate(): void
+Workspace.constructor(data?: Partial<Workspace>)
+Workspace.equals(other: unknown): boolean
+Workspace.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Workspace.readonly accept?: string | undefined
+Workspace.readonly attachment?: File | undefined
+Workspace.readonly channels?: WorkspaceChannels | undefined
+Workspace.readonly fallback?: ModelDefault | undefined
+Workspace.readonly stage?: Environment | undefined
+Workspace.readonly worker?: Thread | undefined
+Workspace.static readonly __decimalFields: ReadonlySet<string>
+Workspace.static readonly __propertyNames: ReadonlySet<string>
+Workspace.static readonly __requiredNullableFields: ReadonlySet<string>
+Workspace.static readonly __stringDecimalFields: ReadonlySet<string>
+Workspace.static readonly __uuidFields: ReadonlySet<string>
+Workspace.with(patch: Partial<Workspace>): Workspace
+WorkspaceChannels.constructor(instance: WorkspaceChannelsType | WorkspaceChannelsType[])
+WorkspaceChannels.equals(other: unknown): boolean
+WorkspaceChannels.getActualInstance(): WorkspaceChannelsType
+WorkspaceChannels.getMatchedInstances(): WorkspaceChannelsType[]
+WorkspaceChannels.readonly __isAnyOfComposite: true
+WorkspaceChannels.static readonly ANY_OF_SCHEMAS: string[]
+WorkspaceChannels.toJSON(): unknown
 Wrapper.__validate(): void
 Wrapper.constructor(data?: Partial<Wrapper>)
 Wrapper.equals(other: unknown): boolean
@@ -2994,6 +3068,7 @@ class DryFood
 class EdgeCases
 class Employee
 class EnumFlags
+class Environment
 class File
 class ForbiddenException<T = unknown> extends ClientException<T>
 class FormatDefaults
@@ -3007,6 +3082,7 @@ class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer
 class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServer
 class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer
+class GetWorkspaceWindowParameter
 class GoneException<T = unknown> extends ClientException<T>
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
@@ -3033,6 +3109,7 @@ class Memo
 class Metadata
 class MethodNotAllowedException<T = unknown> extends ClientException<T>
 class Model2faSettingsValueValue
+class ModelDefault
 class ModelError
 class ModelResult
 class Moments
@@ -3060,6 +3137,7 @@ class Packet
 class PaginationException extends OpenAPIException
 class Paginator<T, C = never> implements AsyncIterable<T>
 class Parcel
+class PartnerAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
 class PatchMemoResponseHeaders
 class PayloadTooLargeException<T = unknown> extends ClientException<T>
 class PaymentRequiredException<T = unknown> extends ClientException<T>
@@ -3149,6 +3227,7 @@ class Task
 class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
+class Thread
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -3174,6 +3253,8 @@ class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuth
 class Vehicle
 class WetFood
 class WireNameShapes
+class Workspace
+class WorkspaceChannels
 class Wrapper
 class WrapperInner
 const AdoptionClassEnum: { readonly Economy: "economy"; readonly Business: "business"; }
@@ -3283,6 +3364,7 @@ interface GetPetByNoteOptions
 interface GetPetSummaryOptions
 interface GetPetTagOptions
 interface GetStockItemOptions
+interface GetWorkspaceOptions
 interface HealthApiInterface
 interface HttpAwareAuthenticator extends Authenticator
 interface ListPetArchiveOptions
@@ -3408,4 +3490,5 @@ type URI = string & { readonly __brand: "URI" }
 type UUID = string & { readonly __brand: "UUID" }
 type UploadPetDocumentDocumentTypeEnum = (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum]
 type UploadPetDocumentRequestDocumentTypeEnum = (typeof UploadPetDocumentRequestDocumentTypeEnum)[keyof typeof UploadPetDocumentRequestDocumentTypeEnum]
+type WorkspaceChannelsType = Array<string> | boolean
 type WrapperInnerModesEnum = (typeof WrapperInnerModesEnum)[keyof typeof WrapperInnerModesEnum]

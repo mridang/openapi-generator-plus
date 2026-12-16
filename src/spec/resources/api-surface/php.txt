@@ -504,6 +504,14 @@ PetstoreClient\Api\Options\GetUpstreamOptions::public readonly ?array $headers
 PetstoreClient\Api\Options\GetUpstreamOptions::public readonly ?int $maxRetries
 PetstoreClient\Api\Options\GetUpstreamOptions::public readonly ?int $timeout
 PetstoreClient\Api\Options\GetUpstreamOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetWorkspaceOptions::public function __construct(promoted PetstoreClient\Models\GetWorkspaceWindowParameter $window, promoted ?array $expand = NULL, promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $expand: list<list<string>>|null; $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?array $expand
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?array $headers
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?int $maxRetries
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?int $timeout
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly ?string $rawQuery
+PetstoreClient\Api\Options\GetWorkspaceOptions::public readonly PetstoreClient\Models\GetWorkspaceWindowParameter $window
 PetstoreClient\Api\Options\HeadMemoOptions::public function __construct(promoted ?int $timeout = NULL, promoted ?array $headers = NULL, promoted ?int $maxRetries = NULL, promoted ?string $rawQuery = NULL, promoted ?PetstoreClient\CancellationToken $cancellationToken = NULL) [doc $timeout: int|null; $headers: array<string,string>|null; $maxRetries: int|null; $rawQuery: string|null; $cancellationToken: PetstoreClient\CancellationToken|null]
 PetstoreClient\Api\Options\HeadMemoOptions::public readonly ?PetstoreClient\CancellationToken $cancellationToken
 PetstoreClient\Api\Options\HeadMemoOptions::public readonly ?array $headers
@@ -1140,6 +1148,8 @@ PetstoreClient\Api\StoreApi::public function getTimestampGroups(?PetstoreClient\
 PetstoreClient\Api\StoreApi::public function getTimestampGroupsWithHttpInfo(?PetstoreClient\Api\Options\GetTimestampGroupsOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetTimestampGroupsOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Map<string,DateTime>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getTree(?PetstoreClient\Api\Options\GetTreeOptions $options = NULL): PetstoreClient\Models\TreeNode [doc $options: PetstoreClient\Api\Options\GetTreeOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function getTreeWithHttpInfo(?PetstoreClient\Api\Options\GetTreeOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetTreeOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\TreeNode>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function getWorkspace(string $quote, PetstoreClient\Api\Options\GetWorkspaceOptions $options): PetstoreClient\Models\Workspace [doc $options: PetstoreClient\Api\Options\GetWorkspaceOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApi::public function getWorkspaceWithHttpInfo(string $quote, PetstoreClient\Api\Options\GetWorkspaceOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetWorkspaceOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Workspace>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function headMemo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): void [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function headMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApi::public function listNativeAmounts(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return Ds\Vector<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\Errors\SerializationException; throws PetstoreClient\CancelledException]
@@ -1206,6 +1216,8 @@ PetstoreClient\Api\StoreApiInterface::abstract public function getTimestampGroup
 PetstoreClient\Api\StoreApiInterface::abstract public function getTimestampGroupsWithHttpInfo(?PetstoreClient\Api\Options\GetTimestampGroupsOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetTimestampGroupsOptions|null; return PetstoreClient\ApiResult<Ds\Vector<Ds\Map<string,DateTime>>>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getTree(?PetstoreClient\Api\Options\GetTreeOptions $options = NULL): PetstoreClient\Models\TreeNode [doc $options: PetstoreClient\Api\Options\GetTreeOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function getTreeWithHttpInfo(?PetstoreClient\Api\Options\GetTreeOptions $options = NULL): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetTreeOptions|null; return PetstoreClient\ApiResult<PetstoreClient\Models\TreeNode>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getWorkspace(string $quote, PetstoreClient\Api\Options\GetWorkspaceOptions $options): PetstoreClient\Models\Workspace [doc $options: PetstoreClient\Api\Options\GetWorkspaceOptions; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
+PetstoreClient\Api\StoreApiInterface::abstract public function getWorkspaceWithHttpInfo(string $quote, PetstoreClient\Api\Options\GetWorkspaceOptions $options): PetstoreClient\ApiResult [doc $options: PetstoreClient\Api\Options\GetWorkspaceOptions; return PetstoreClient\ApiResult<PetstoreClient\Models\Workspace>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function headMemo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): void [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function headMemoWithHttpInfo(string $memoId, ?PetstoreClient\Api\Options\HeadMemoOptions $options = NULL): PetstoreClient\ApiResult [doc $memoId: string; $options: PetstoreClient\Api\Options\HeadMemoOptions|null; return PetstoreClient\ApiResult<null>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
 PetstoreClient\Api\StoreApiInterface::abstract public function listNativeAmounts(?PetstoreClient\Api\Options\ListNativeAmountsOptions $options = NULL): Ds\Vector [doc $options: PetstoreClient\Api\Options\ListNativeAmountsOptions|null; return Ds\Vector<Brick\Math\BigDecimal>; throws PetstoreClient\Errors\ApiException; throws PetstoreClient\CancelledException]
@@ -1375,6 +1387,8 @@ PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getAuthHea
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateAccessToken(): void
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
+PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET']
+PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::public function __construct(string $host, ?string $clientId = NULL, ?string $clientSecret = NULL)
 PetstoreClient\Auth\OAuth\PkceAuthAuthorizationCodeAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET', 'redirectUri' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI']
 PetstoreClient\Auth\OAuth\PkceAuthAuthorizationCodeAuthenticator::public function __construct(string $host, ?string $clientId = NULL, ?string $clientSecret = NULL, ?string $redirectUri = NULL)
 PetstoreClient\Auth\OAuth\PkceAuthImplicitAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID']
@@ -1436,7 +1450,7 @@ PetstoreClient\CallOutcome::public readonly int $statusCode
 PetstoreClient\CancellationToken::public function cancel(): void
 PetstoreClient\CancellationToken::public function isCancelled(): bool
 PetstoreClient\CancelledException::public function __construct(string $message = 'The call was cancelled', ?Throwable $previous = NULL) [doc $message: string; $previous: Throwable|null]
-PetstoreClient\Client::public function __construct(?PetstoreClient\Auth\Authenticator $authenticator = NULL, ?PetstoreClient\TransportOptions $transportOptions = NULL, ?PetstoreClient\ApiClient $apiClient = NULL, ?PetstoreClient\Auth\Authenticator $petStoreBasic = NULL, ?PetstoreClient\Auth\Authenticator $adminBasic = NULL, ?PetstoreClient\Auth\Authenticator $archiveDigest = NULL, ?PetstoreClient\Auth\Authenticator $petStoreBearer = NULL, ?PetstoreClient\Auth\Authenticator $serviceToken = NULL, ?PetstoreClient\Auth\Authenticator $apiKeyHeader = NULL, ?PetstoreClient\Auth\Authenticator $internalApiKey = NULL, ?PetstoreClient\Auth\Authenticator $apiKeyQuery = NULL, ?PetstoreClient\Auth\Authenticator $sessionCookie = NULL, ?PetstoreClient\Auth\Authenticator $apiKey = NULL, ?PetstoreClient\Auth\Authenticator $machineAuth = NULL, ?PetstoreClient\Auth\Authenticator $legacyAuth = NULL, ?PetstoreClient\Auth\Authenticator $userAuth = NULL, ?PetstoreClient\Auth\Authenticator $browserAuth = NULL, ?PetstoreClient\Auth\Authenticator $deviceAuth = NULL, ?PetstoreClient\Auth\Authenticator $adoptionAuth = NULL, ?PetstoreClient\Auth\Authenticator $pkceAuth = NULL, ?PetstoreClient\Auth\Authenticator $adoptionClientAuth = NULL, ?PetstoreClient\Auth\Authenticator $ssoAuth = NULL, ?PetstoreClient\CallHook $callHook = NULL) [doc $authenticator: PetstoreClient\Auth\Authenticator|null; $transportOptions: PetstoreClient\TransportOptions|null; $apiClient: PetstoreClient\ApiClient|null; $petStoreBasic: PetstoreClient\Auth\Authenticator|null; $adminBasic: PetstoreClient\Auth\Authenticator|null; $archiveDigest: PetstoreClient\Auth\Authenticator|null; $petStoreBearer: PetstoreClient\Auth\Authenticator|null; $serviceToken: PetstoreClient\Auth\Authenticator|null; $apiKeyHeader: PetstoreClient\Auth\Authenticator|null; $internalApiKey: PetstoreClient\Auth\Authenticator|null; $apiKeyQuery: PetstoreClient\Auth\Authenticator|null; $sessionCookie: PetstoreClient\Auth\Authenticator|null; $apiKey: PetstoreClient\Auth\Authenticator|null; $machineAuth: PetstoreClient\Auth\Authenticator|null; $legacyAuth: PetstoreClient\Auth\Authenticator|null; $userAuth: PetstoreClient\Auth\Authenticator|null; $browserAuth: PetstoreClient\Auth\Authenticator|null; $deviceAuth: PetstoreClient\Auth\Authenticator|null; $adoptionAuth: PetstoreClient\Auth\Authenticator|null; $pkceAuth: PetstoreClient\Auth\Authenticator|null; $adoptionClientAuth: PetstoreClient\Auth\Authenticator|null; $ssoAuth: PetstoreClient\Auth\Authenticator|null; $callHook: PetstoreClient\CallHook|null; throws InvalidArgumentException]
+PetstoreClient\Client::public function __construct(?PetstoreClient\Auth\Authenticator $authenticator = NULL, ?PetstoreClient\TransportOptions $transportOptions = NULL, ?PetstoreClient\ApiClient $apiClient = NULL, ?PetstoreClient\Auth\Authenticator $petStoreBasic = NULL, ?PetstoreClient\Auth\Authenticator $adminBasic = NULL, ?PetstoreClient\Auth\Authenticator $archiveDigest = NULL, ?PetstoreClient\Auth\Authenticator $petStoreBearer = NULL, ?PetstoreClient\Auth\Authenticator $serviceToken = NULL, ?PetstoreClient\Auth\Authenticator $apiKeyHeader = NULL, ?PetstoreClient\Auth\Authenticator $internalApiKey = NULL, ?PetstoreClient\Auth\Authenticator $apiKeyQuery = NULL, ?PetstoreClient\Auth\Authenticator $sessionCookie = NULL, ?PetstoreClient\Auth\Authenticator $apiKey = NULL, ?PetstoreClient\Auth\Authenticator $machineAuth = NULL, ?PetstoreClient\Auth\Authenticator $legacyAuth = NULL, ?PetstoreClient\Auth\Authenticator $userAuth = NULL, ?PetstoreClient\Auth\Authenticator $browserAuth = NULL, ?PetstoreClient\Auth\Authenticator $deviceAuth = NULL, ?PetstoreClient\Auth\Authenticator $adoptionAuth = NULL, ?PetstoreClient\Auth\Authenticator $pkceAuth = NULL, ?PetstoreClient\Auth\Authenticator $adoptionClientAuth = NULL, ?PetstoreClient\Auth\Authenticator $ssoAuth = NULL, ?PetstoreClient\Auth\Authenticator $partnerAuth = NULL, ?PetstoreClient\CallHook $callHook = NULL) [doc $authenticator: PetstoreClient\Auth\Authenticator|null; $transportOptions: PetstoreClient\TransportOptions|null; $apiClient: PetstoreClient\ApiClient|null; $petStoreBasic: PetstoreClient\Auth\Authenticator|null; $adminBasic: PetstoreClient\Auth\Authenticator|null; $archiveDigest: PetstoreClient\Auth\Authenticator|null; $petStoreBearer: PetstoreClient\Auth\Authenticator|null; $serviceToken: PetstoreClient\Auth\Authenticator|null; $apiKeyHeader: PetstoreClient\Auth\Authenticator|null; $internalApiKey: PetstoreClient\Auth\Authenticator|null; $apiKeyQuery: PetstoreClient\Auth\Authenticator|null; $sessionCookie: PetstoreClient\Auth\Authenticator|null; $apiKey: PetstoreClient\Auth\Authenticator|null; $machineAuth: PetstoreClient\Auth\Authenticator|null; $legacyAuth: PetstoreClient\Auth\Authenticator|null; $userAuth: PetstoreClient\Auth\Authenticator|null; $browserAuth: PetstoreClient\Auth\Authenticator|null; $deviceAuth: PetstoreClient\Auth\Authenticator|null; $adoptionAuth: PetstoreClient\Auth\Authenticator|null; $pkceAuth: PetstoreClient\Auth\Authenticator|null; $adoptionClientAuth: PetstoreClient\Auth\Authenticator|null; $ssoAuth: PetstoreClient\Auth\Authenticator|null; $partnerAuth: PetstoreClient\Auth\Authenticator|null; $callHook: PetstoreClient\CallHook|null; throws InvalidArgumentException]
 PetstoreClient\Client::public function __destruct()
 PetstoreClient\Client::public function close(): void
 PetstoreClient\Client::public function getAdoptions(): PetstoreClient\Api\AdoptionsApi
@@ -2205,6 +2219,12 @@ PetstoreClient\Models\EnumFlagsRatioEnum::public readonly string $name
 PetstoreClient\Models\EnumFlagsRatioEnum::public static function cases(): array
 PetstoreClient\Models\EnumFlagsRatioEnum::public static function from(float $value): PetstoreClient\Models\EnumFlagsRatioEnum
 PetstoreClient\Models\EnumFlagsRatioEnum::public static function tryFrom(float $value): ?PetstoreClient\Models\EnumFlagsRatioEnum
+PetstoreClient\Models\Environment::public function __construct(?string $region = NULL)
+PetstoreClient\Models\Environment::public function __toString(): string
+PetstoreClient\Models\Environment::public function equals(mixed $other): bool
+PetstoreClient\Models\Environment::public function hash(): mixed
+PetstoreClient\Models\Environment::public function withRegion(?string $region): PetstoreClient\Models\Environment
+PetstoreClient\Models\Environment::public readonly ?string $region
 PetstoreClient\Models\Error::protected const INT32_PROPERTIES = [ 0 => 'code']
 PetstoreClient\Models\Error::public function __construct(?int $code = NULL, ?string $message = NULL)
 PetstoreClient\Models\Error::public function __toString(): string
@@ -2272,6 +2292,12 @@ PetstoreClient\Models\GeoPoint::public readonly float $item0
 PetstoreClient\Models\GeoPoint::public readonly float $item1
 PetstoreClient\Models\GeoPoint::public readonly string $item2
 PetstoreClient\Models\GeoPoint::public static function fromArray(array $data): PetstoreClient\Models\GeoPoint [doc $data: array; throws InvalidArgumentException]
+PetstoreClient\Models\GetWorkspaceWindowParameter::public function __construct(string $from)
+PetstoreClient\Models\GetWorkspaceWindowParameter::public function __toString(): string
+PetstoreClient\Models\GetWorkspaceWindowParameter::public function equals(mixed $other): bool
+PetstoreClient\Models\GetWorkspaceWindowParameter::public function hash(): mixed
+PetstoreClient\Models\GetWorkspaceWindowParameter::public function withFrom(string $from): PetstoreClient\Models\GetWorkspaceWindowParameter
+PetstoreClient\Models\GetWorkspaceWindowParameter::public readonly string $from
 PetstoreClient\Models\IdOrCode::public function __construct(mixed $actualInstance = NULL)
 PetstoreClient\Models\IdOrCode::public function asString(): ?string
 PetstoreClient\Models\IdOrCode::public function equals(mixed $other): bool
@@ -2427,6 +2453,12 @@ PetstoreClient\Models\Model2faSettingsValueValue::public function isTagged(): bo
 PetstoreClient\Models\Model2faSettingsValueValue::public static function build(mixed $data): PetstoreClient\Models\Model2faSettingsValueValue
 PetstoreClient\Models\Model2faSettingsValueValue::public static function fromNote(PetstoreClient\Models\Note $value): PetstoreClient\Models\Model2faSettingsValueValue
 PetstoreClient\Models\Model2faSettingsValueValue::public static function fromTagged(PetstoreClient\Models\Tagged $value): PetstoreClient\Models\Model2faSettingsValueValue
+PetstoreClient\Models\ModelDefault::public function __construct(?string $kind = NULL)
+PetstoreClient\Models\ModelDefault::public function __toString(): string
+PetstoreClient\Models\ModelDefault::public function equals(mixed $other): bool
+PetstoreClient\Models\ModelDefault::public function hash(): mixed
+PetstoreClient\Models\ModelDefault::public function withKind(?string $kind): PetstoreClient\Models\ModelDefault
+PetstoreClient\Models\ModelDefault::public readonly ?string $kind
 PetstoreClient\Models\Moments::protected const ADDITIONAL_PROPERTIES_TYPE = '\\DateTime'
 PetstoreClient\Models\Moments::public function __construct(?string $label = NULL, ?Ds\Map $additionalProperties = NULL) [doc $additionalProperties: Ds\Map<string,DateTime>|null]
 PetstoreClient\Models\Moments::public function __toString(): string
@@ -3313,6 +3345,12 @@ PetstoreClient\Models\TextEntryTypeEnum::public readonly string $value
 PetstoreClient\Models\TextEntryTypeEnum::public static function cases(): array
 PetstoreClient\Models\TextEntryTypeEnum::public static function from(string|int $value): static
 PetstoreClient\Models\TextEntryTypeEnum::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\Thread::public function __construct(?string $topic = NULL)
+PetstoreClient\Models\Thread::public function __toString(): string
+PetstoreClient\Models\Thread::public function equals(mixed $other): bool
+PetstoreClient\Models\Thread::public function hash(): mixed
+PetstoreClient\Models\Thread::public function withTopic(?string $topic): PetstoreClient\Models\Thread
+PetstoreClient\Models\Thread::public readonly ?string $topic
 PetstoreClient\Models\Tier::case LARGE = 'l'
 PetstoreClient\Models\Tier::case MEDIUM = 'm'
 PetstoreClient\Models\Tier::case SMALL = 's'
@@ -3498,6 +3536,31 @@ PetstoreClient\Models\WireNameShapes::public readonly ?string $ab
 PetstoreClient\Models\WireNameShapes::public readonly ?string $code
 PetstoreClient\Models\WireNameShapes::public readonly ?string $parent
 PetstoreClient\Models\WireNameShapes::public readonly ?string $type
+PetstoreClient\Models\Workspace::public function __construct(?string $accept = NULL, ?PetstoreClient\Models\File $attachment = NULL, ?PetstoreClient\Models\Thread $worker = NULL, ?PetstoreClient\Models\Environment $stage = NULL, ?PetstoreClient\Models\ModelDefault $fallback = NULL, ?PetstoreClient\Models\WorkspaceChannels $channels = NULL)
+PetstoreClient\Models\Workspace::public function __toString(): string
+PetstoreClient\Models\Workspace::public function equals(mixed $other): bool
+PetstoreClient\Models\Workspace::public function hash(): mixed
+PetstoreClient\Models\Workspace::public function withAccept(?string $accept): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withAttachment(?PetstoreClient\Models\File $attachment): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withChannels(?PetstoreClient\Models\WorkspaceChannels $channels): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withFallback(?PetstoreClient\Models\ModelDefault $fallback): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withStage(?PetstoreClient\Models\Environment $stage): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withWorker(?PetstoreClient\Models\Thread $worker): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Environment $stage
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\File $attachment
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\ModelDefault $fallback
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Thread $worker
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\WorkspaceChannels $channels
+PetstoreClient\Models\Workspace::public readonly ?string $accept
+PetstoreClient\Models\WorkspaceChannels::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
+PetstoreClient\Models\WorkspaceChannels::public function asBool(): ?bool
+PetstoreClient\Models\WorkspaceChannels::public function equals(mixed $other): bool
+PetstoreClient\Models\WorkspaceChannels::public function getActualInstance(): mixed
+PetstoreClient\Models\WorkspaceChannels::public function getMatchedInstances(): array [doc return array<int,mixed>]
+PetstoreClient\Models\WorkspaceChannels::public function hash(): mixed
+PetstoreClient\Models\WorkspaceChannels::public function isBool(): bool
+PetstoreClient\Models\WorkspaceChannels::public static function build(mixed $data): PetstoreClient\Models\WorkspaceChannels
+PetstoreClient\Models\WorkspaceChannels::public static function fromBool(bool $value): PetstoreClient\Models\WorkspaceChannels
 PetstoreClient\Models\Wrapper::public function __construct(?PetstoreClient\Models\WrapperInner $inner = NULL)
 PetstoreClient\Models\Wrapper::public function __toString(): string
 PetstoreClient\Models\Wrapper::public function equals(mixed $other): bool
@@ -3688,6 +3751,7 @@ class PetstoreClient\Api\Options\GetSwatchOptions
 class PetstoreClient\Api\Options\GetTimestampGroupsOptions
 class PetstoreClient\Api\Options\GetTreeOptions
 class PetstoreClient\Api\Options\GetUpstreamOptions
+class PetstoreClient\Api\Options\GetWorkspaceOptions
 class PetstoreClient\Api\Options\HeadMemoOptions
 class PetstoreClient\Api\Options\ListNativeAmountsOptions
 class PetstoreClient\Api\Options\ListPetArchiveOptions
@@ -3824,10 +3888,12 @@ class PetstoreClient\Models\DryFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EdgeCases implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Employee implements Ds\Hashable, Stringable
 class PetstoreClient\Models\EnumFlags implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Environment implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Error implements Ds\Hashable, Stringable
 class PetstoreClient\Models\File implements Ds\Hashable, Stringable
 class PetstoreClient\Models\FormatDefaults implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable
+class PetstoreClient\Models\GetWorkspaceWindowParameter implements Ds\Hashable, Stringable
 class PetstoreClient\Models\IdOrCode implements Ds\Hashable
 class PetstoreClient\Models\JournalEntry implements Ds\Hashable
 class PetstoreClient\Models\Label implements Ds\Hashable, Stringable
@@ -3844,6 +3910,7 @@ class PetstoreClient\Models\MemberNotFound implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Memo implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Metadata implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Model2faSettingsValueValue implements Ds\Hashable
+class PetstoreClient\Models\ModelDefault implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Moments implements Ds\Hashable, Stringable
 class PetstoreClient\Models\NativeValues implements Ds\Hashable, Stringable
 class PetstoreClient\Models\NestedMapHolder implements Ds\Hashable, Stringable
@@ -3921,6 +3988,7 @@ class PetstoreClient\Models\Tally implements Ds\Hashable
 class PetstoreClient\Models\Task implements Ds\Hashable, Stringable
 class PetstoreClient\Models\TextChoice implements Ds\Hashable, Stringable
 class PetstoreClient\Models\TextEntry implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Thread implements Ds\Hashable, Stringable
 class PetstoreClient\Models\TitledDiscriminatedMembers implements Ds\Hashable
 class PetstoreClient\Models\TitledMembers implements Ds\Hashable
 class PetstoreClient\Models\Token implements Ds\Hashable, Stringable
@@ -3938,6 +4006,8 @@ class PetstoreClient\Models\UpstreamFailure implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WetFood implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WireNameShapes implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Workspace implements Ds\Hashable, Stringable
+class PetstoreClient\Models\WorkspaceChannels implements Ds\Hashable
 class PetstoreClient\Models\Wrapper implements Ds\Hashable, Stringable
 class PetstoreClient\Models\WrapperInner implements Ds\Hashable, Stringable
 class PetstoreClient\Psr18ApiClient extends PetstoreClient\AbstractApiClient implements PetstoreClient\ApiClient, PetstoreClient\StreamingApiClient
@@ -4015,6 +4085,7 @@ final class PetstoreClient\Auth\OAuth\DeviceAuthDeviceAuthorizationAuthenticator
 final class PetstoreClient\Auth\OAuth\LegacyAuthPasswordAuthenticator extends PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator
 final class PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator extends PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator
 final class PetstoreClient\Auth\OAuth\OAuth2TokenManager
+final class PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator extends PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator
 final class PetstoreClient\Auth\OAuth\PkceAuthAuthorizationCodeAuthenticator extends PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator
 final class PetstoreClient\Auth\OAuth\PkceAuthImplicitAuthenticator extends PetstoreClient\Auth\OAuth\OAuth2ImplicitAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator
 final class PetstoreClient\Auth\OAuth\SsoAuthAuthenticator extends PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator implements PetstoreClient\Auth\Authenticator, PetstoreClient\Auth\HttpAwareAuthenticator

@@ -21,7 +21,7 @@ import javax.annotation.Nullable;
  *       {@link Builder#literal(Function)}
  *   <li>{@code {refreshUrl}}: the refresh URL through the same function; a scheme without one drops the
  *       whole argument, or prints the text after the bar in {@code {refreshUrl|null}}
- *   <li>{@code {keyParamName}}: the API key's name, through {@link Builder#keyLiteral(Function)}
+ *   <li>{@code {keyParamName}}: the API key's name, through {@link Builder#keyLiteral(UnaryOperator)}
  *   <li>{@code {location}}: the API key's location, through {@link Builder#location(Function)}
  *   <li>{@code {scopes}}: the scopes, through {@link Builder#scopes(Function)}
  *   <li>{@code {credential:field}} and {@code {env:field}}: a credential field and the environment variable
