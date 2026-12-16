@@ -1509,7 +1509,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return List.of();
     }
 
-    private static String formatNodeScopes(@Nullable Map<String, String> scopes) {
+    static String formatNodeScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "'" + scope + "'");
     }
@@ -1591,7 +1591,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * An OAuth2 or OpenID Connect credential argument of the per-scheme constructor: the caller's
      * value, else the scheme's own environment variable, refused if it has a line break.
      */
-    private static String oauthArg(Map<String, String> envNames, String field) {
+    static String oauthArg(Map<String, String> envNames, String field) {
         return "resolveOAuthCredential(" + field + ", " + quoteSingle(envName(envNames, field))
                 + ", " + quoteSingle(oauthLabel(field)) + ")";
     }
@@ -1614,7 +1614,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /** The environment variable of a credential field; a scheme the shared pass did not name has none. */
-    private static String envName(Map<String, String> envNames, String field) {
+    static String envName(Map<String, String> envNames, String field) {
         return Objects.requireNonNull(envNames.get(field), "no environment variable for " + field);
     }
 
@@ -1632,67 +1632,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private List<String> buildNodeSuperArgs(SchemeAuthSpec spec, Map<String, String> envNames) {
-        if (spec.kind() == SchemeKind.BASIC) {
-            return List.of("host",
-                    "resolveCredential(username, " + quoteSingle(envName(envNames, "username"))
-                            + ", 'Basic auth username')",
-                    "resolveCredential(password, " + quoteSingle(envName(envNames, "password"))
-                            + ", 'Basic auth password')");
+        if (spec.kind() != SchemeKind.API_KEY) {
+            return NodeSchemeArguments.SUPER.of(spec, envNames);
         }
-        if (spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host",
-                    "resolveCredential(username, " + quoteSingle(envName(envNames, "username"))
-                            + ", 'Digest username')",
-                    "resolveCredential(password, " + quoteSingle(envName(envNames, "password"))
-                            + ", 'Digest password')");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host",
-                    "typeof token === 'function' ? token : resolveCredential(token, "
-                            + quoteSingle(envName(envNames, "token")) + ", 'Bearer token')");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
-            return List.of("host", quoteSingle(keyName),
-                    "resolveCredential(apiKey, " + quoteSingle(envName(envNames, "apiKey")) + ", "
-                            + quoteSingle("API key for '" + keyName + "'") + ")",
-                    "ApiKeyLocation." + spec.keyIn());
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
-                    "'" + spec.tokenUrl() + "'", formatNodeScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "null";
-            return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
-                    "'" + spec.tokenUrl() + "'", oauthArg(envNames, "username"),
-                    oauthArg(envNames, "password"), formatNodeScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "null";
-            return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
-                    "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
-                    oauthArg(envNames, "redirectUri"), formatNodeScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of("host", oauthArg(envNames, "clientId"),
-                    "'" + spec.authorizationUrl() + "'", formatNodeScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "null";
-            return List.of("host", oauthArg(envNames, "clientId"),
-                    "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
-                    formatNodeScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", "'" + spec.openIdConnectUrl() + "'",
-                    oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
-                    oauthArg(envNames, "redirectUri"), "[]");
-        }
-        return List.of();
+        // The key's name appears twice, once inside the label of a missing credential, so it is not a pattern.
+        final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
+        return List.of("host", quoteSingle(keyName),
+                "resolveCredential(apiKey, " + quoteSingle(envName(envNames, "apiKey")) + ", "
+                        + quoteSingle("API key for '" + keyName + "'") + ")",
+                "ApiKeyLocation." + spec.keyIn());
     }
 
     /**

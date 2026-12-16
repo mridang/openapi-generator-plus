@@ -1101,7 +1101,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     private SchemeConstructor schemeConstructor(
             SchemeAuthSpec spec, Map<String, String> envByParam) {
-        final List<String> superArgs = new ArrayList<>(buildRubySuperArgs(spec));
+        final List<String> superArgs = new ArrayList<>(RubySchemeArguments.SUPER.of(spec));
         final List<String> resolutions = new ArrayList<>();
         final StringBuilder signature = new StringBuilder("host");
         final StringBuilder rbs = new StringBuilder("String host");
@@ -1165,64 +1165,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         postProcessFile(Path.of(companionPath).toFile(), "source");
     }
 
-    private static String formatRubyScopes(@Nullable Map<String, String> scopes) {
+    static String formatRubyScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "'" + scope + "'");
     }
 
-    private List<String> buildRubySuperArgs(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("host", toRubyStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key",
-                    "ApiKeyLocation::" + spec.keyIn());
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            final String scopes = formatRubyScopes(spec.scopes());
-            return List.of("host", "client_id", "client_secret",
-                    "'" + spec.tokenUrl() + "'", scopes);
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "nil";
-            final String scopes = formatRubyScopes(spec.scopes());
-            return List.of("host", "client_id", "client_secret",
-                    "'" + spec.tokenUrl() + "'",
-                    "username", "password", scopes,
-                    "refresh_url: " + refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "nil";
-            final String scopes = formatRubyScopes(spec.scopes());
-            return List.of("host", "client_id", "client_secret",
-                    "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
-                    "redirect_uri", scopes,
-                    "refresh_url: " + refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            final String scopes = formatRubyScopes(spec.scopes());
-            return List.of("host", "client_id",
-                    "'" + spec.authorizationUrl() + "'", scopes);
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "'" + spec.refreshUrl() + "'" : "nil";
-            return List.of("host", "client_id",
-                    "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
-                    formatRubyScopes(spec.scopes()),
-                    "refresh_url: " + refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", "'" + spec.openIdConnectUrl() + "'",
-                    "client_id", "client_secret", "redirect_uri", "[]");
-        }
-        return List.of();
-    }
 
     /**
      * Puts an underscore after every third digit counted from the right, of a whole number such as

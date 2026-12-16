@@ -23,8 +23,13 @@ import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.operation.ExposedExtensions;
 import io.github.mridang.codegen.generators.model.SpecProse;
+import io.github.mridang.codegen.generators.model.SchemaDefaults;
+import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
+import io.github.mridang.codegen.generators.model.SpelledDefaults;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
+import io.github.mridang.codegen.generators.model.RecursionIndirection;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -182,14 +187,6 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
-
-    /** The descriptor's literal pattern of {@code kind} with {@code value} filled in, or null. */
-    @Nullable
-    private String descriptorLiteral(final Literal.Kind kind, final String value) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        final String pattern = descriptor.literal(kind);
-        return pattern == null ? null : pattern.replace("{0}", value);
-    }
 
     /** The literal kind of an enum kind: the raw type a descriptor declares is keyed by it. */
     private static Literal.Kind literalKind(final EnumValueKind kind, final boolean isLong) {
@@ -2167,142 +2164,101 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String toDefaultValue(Schema schema) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptorDefault(descriptor, schema);
+        return schemaDefaults.of(schema);
     }
 
-    /**
-     * The default of a schema for a language with a model descriptor, written in the descriptor's
-     * forms. A JSON null default is the null literal; a date is the date form; an array or map
-     * default is the container form, and an array or map with no default is the empty container
-     * of its instantiation class; a string enum keeps the raw default, which the enum post-processing
-     * turns into its member; any other scalar default is the literal of its kind. Anything else
-     * has no default.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private String descriptorDefault(final ModelDescriptor descriptor, final Schema schema) {
-        // A language that follows references reads the default of the referenced schema (an enum's or
-        // a nullable model's own default); the others read only through aliases.
-        final Schema unaliased = descriptor.followsReferencedDefaults()
-                ? ModelUtils.getReferencedSchema(this.openAPI, schema)
-                : ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (hasJsonNullDefault(unaliased)) {
-            return descriptor.defaultForm(ModelDescriptor.DefaultForm.NULL);
+    /** How a declared default is written; the decisions live in {@link SchemaDefaults}. */
+    private final SchemaDefaults schemaDefaults = new SchemaDefaults(new SchemaDefaults.Host() {
+        @Override
+        public ModelDescriptor descriptor() {
+            return modelDescriptor();
         }
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
-            final String containerDefault = toContainerDefaultValue(unaliased);
-            if (containerDefault != null) {
-                return containerDefault;
-            }
-            final ModelDescriptor.Container container = !ModelUtils.isArraySchema(unaliased)
-                    ? ModelDescriptor.Container.MAP
-                    : Boolean.TRUE.equals(unaliased.getUniqueItems())
-                            ? ModelDescriptor.Container.SET : ModelDescriptor.Container.LIST;
-            final String empty = descriptor.defaultForm(ModelDescriptor.DefaultForm.EMPTY_CONTAINER);
-            final String instantiation = descriptor.instantiation(container);
-            return empty == null || instantiation == null ? null : empty.replace("{0}", instantiation);
-        }
-        final Object value = unaliased.getDefault();
-        if (value == null) {
-            return null;
-        }
-        if (ModelUtils.isStringSchema(unaliased)) {
-            if (unaliased.getEnum() != null && !unaliased.getEnum().isEmpty()) {
-                if (!descriptor.rawEnumDefaults()) {
-                    return value.toString();
-                }
-                // A language that builds an enum from its raw value writes the literal, and a
-                // referenced enum's default is that literal given to the enum's initialiser.
-                final String literal = literalOf(descriptor, Literal.Kind.STRING, escapeStringDefault(String.valueOf(value)));
-                final String raw = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_RAW_VALUE);
-                if (schema.get$ref() != null && raw != null && literal != null) {
-                    return ModelDescriptor.fill(raw, toModelName(ModelUtils.getSimpleRef(schema.get$ref())), literal);
-                }
-                return literal;
-            }
-            final String escaped = escapeStringDefault(String.valueOf(value));
-            final io.github.mridang.codegen.generators.model.TypeNode.ScalarKind kind =
-                    ScalarDefaults.kindOfStringFormat(unaliased.getFormat());
-            final String typed = kind == null ? null
-                    : ScalarDefaults.render(descriptor, kind, String.valueOf(unaliased.getDefault()));
-            if (typed != null) {
-                return expandModelLayout(typed);
-            }
-            final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
-            if (formatted != null) {
-                return formatted.replace("{0}", escaped);
-            }
-            // A format the language types apart from its string (a UUID, a duration, a byte array) cannot
-            // hold a string literal, so the default is left out rather than written as code that does not compile.
-            final String text = descriptor.scalarText(TypeNode.ScalarKind.STRING);
-            if (unaliased.getFormat() != null && (!text.equals(getSchemaType(unaliased))
-                    || !text.equals(descriptor.scalarText(
-                            io.github.mridang.codegen.generators.model.ModelResolver.stringKind(unaliased.getFormat()))))) {
-                return null;
-            }
-            final String quoted = descriptor.literal(Literal.Kind.STRING);
-            // A language with no control pattern escapes the controls through its own string escape.
-            final String literal = quoted != null && !descriptor.hasControlStringPattern()
-                    ? quoted.replace("{0}", escaped)
-                    : descriptor.stringLiteral(String.valueOf(value));
-            final String wrapped = defaultForm(ModelDescriptor.DefaultForm.STRING, literal);
-            return wrapped != null ? wrapped : literal;
-        }
-        if (ModelUtils.isLongSchema(unaliased)) {
-            // An unformatted integer takes its own literal when the language types it apart (#270).
-            final boolean apart = descriptor.unformattedInteger() != null
-                    && NormalizeIntegerWidthRule.isUnformattedInteger(unaliased);
-            return literalOf(descriptor, apart ? Literal.Kind.UNFORMATTED_INTEGER : Literal.Kind.INT64,
-                    descriptor.groupDigits(String.valueOf(value)));
-        }
-        if (ModelUtils.isFloatSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.FLOAT32, String.valueOf(value));
-        }
-        if (ModelUtils.isDoubleSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.FLOAT64, String.valueOf(value));
-        }
-        if (ModelUtils.isNumberSchema(unaliased) || ModelUtils.isDecimalSchema(unaliased)) {
-            // A format: decimal value is exact, so it takes the language's decimal form.
-            if ("decimal".equals(unaliased.getFormat())) {
-                final String decimal = ScalarDefaults.render(descriptor,
-                        io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.DECIMAL, String.valueOf(value));
-                if (decimal != null) {
-                    return expandModelLayout(decimal);
-                }
-            }
-            return literalOf(descriptor, Literal.Kind.DECIMAL, escapeText(String.valueOf(value)));
-        }
-        if (ModelUtils.isIntegerSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.INT32, descriptor.groupDigits(value.toString()));
-        }
-        if (ModelUtils.isBooleanSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.BOOL,
-                    Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
-        }
-        return null;
-    }
 
-    /** The literal of a kind in the descriptor's pattern, or null when it declares none. */
-    @Nullable
-    private static String literalOf(final ModelDescriptor descriptor, final Literal.Kind kind, final String text) {
-        final String pattern = descriptor.literal(kind);
-        return pattern == null ? null : pattern.replace("{0}", text);
-    }
+        @Override
+        @Nullable
+        public OpenAPI openAPI() {
+            return AbstractBetterCodegen.this.openAPI;
+        }
+
+        @Override
+        public String toModelName(final String name) {
+            return AbstractBetterCodegen.this.toModelName(name);
+        }
+
+        @Override
+        public String toVarName(final String name) {
+            return AbstractBetterCodegen.this.toVarName(name);
+        }
+
+        @Override
+        public String getSchemaType(final Schema<?> schema) {
+            return AbstractBetterCodegen.this.getSchemaType(schema);
+        }
+
+        @Override
+        public String escapeText(final String text) {
+            return AbstractBetterCodegen.this.escapeText(text);
+        }
+
+        @Override
+        public String escapeStringDefault(final String text) {
+            return AbstractBetterCodegen.this.escapeStringDefault(text);
+        }
+
+        @Override
+        public String trueLiteral() {
+            return getTrueLiteral();
+        }
+
+        @Override
+        public String falseLiteral() {
+            return getFalseLiteral();
+        }
+
+        @Override
+        public String expandModelLayout(final String pattern) {
+            return AbstractBetterCodegen.this.expandModelLayout(pattern);
+        }
+
+        @Override
+        public String typeText(final Schema<?> schema) {
+            return legacyTypeDeclaration(schema);
+        }
+
+        @Override
+        public String modelPackage() {
+            return modelPackage;
+        }
+
+        @Override
+        public String moduleName() {
+            return String.valueOf(additionalProperties.get("moduleName"));
+        }
+
+        @Override
+        public String enumMemberName(final Schema<?> target, final String value) {
+            return AbstractBetterCodegen.this.enumMemberName(target, value, "String");
+        }
+
+        @Override
+        public String inlineEnumType(final CodegenProperty items, @Nullable final String ownerWire) {
+            return AbstractBetterCodegen.this.inlineEnumType(items, ownerWire);
+        }
+    });
 
     /**
      * A default form of the descriptor filled with its values in order ({@code {0}}, {@code {1}}),
-     * or null for a language without a descriptor or without the form.
+     * or null when the descriptor declares no such form.
      */
     @Nullable
     private String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        final String pattern = descriptor.defaultForm(form);
+        final String pattern = modelDescriptor().defaultForm(form);
         return pattern == null ? null : ModelDescriptor.fill(expandModelLayout(pattern), values);
+    }
+
+    /** How this generator writes a declared default. */
+    protected final SchemaDefaults schemaDefaults() {
+        return schemaDefaults;
     }
 
     /**
@@ -2315,226 +2271,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String escapeStringDefault(final String text) {
         final ModelDescriptor descriptor = modelDescriptor();
         return descriptor.escapeString(text);
-    }
-
-    /** The separator of the elements of a container default. */
-    private String defaultSeparator() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.defaultSeparator();
-    }
-
-    /**
-     * Renders the schema default of an array or map ({@code type: object} with typed
-     * {@code additionalProperties}) property as a literal of the language, so an optional
-     * property that is absent from a payload decodes to its default like a scalar one (D225).
-     * Each element is rendered by the language's own {@link #toDefaultValue} on the item
-     * schema, so a leaf is written exactly as a scalar default of that type is; nested arrays
-     * and maps recurse. A member of a referenced string enum, a {@code date} or
-     * {@code date-time} and a referenced model render through {@link #formatEnumDefault},
-     * {@link #formatDateDefault}, {@link #formatDateTimeDefault} and
-     * {@link #formatModelDefault}. Anything else yields {@code null}, and the property keeps no
-     * default: a union, and an inline enum where the language does not type the array as a list
-     * of that enum (see {@link #rendersInlineEnumDefaults}).
-     *
-     * @param schema the property schema
-     * @return the literal, or {@code null} when the schema is no container with a default
-     */
-    @Nullable
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    protected final String toContainerDefaultValue(@Nullable final Schema schema) {
-        if (schema == null) {
-            return null;
-        }
-        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (resolved == null || resolved.getDefault() == null) {
-            return null;
-        }
-        return containerLiteral(resolved, plainDefault(resolved.getDefault()), null);
-    }
-
-    /**
-     * The literal of an array or map default for a property whose codegen property is known,
-     * so an element that is an inline string enum can name its generated member (D225).
-     *
-     * @param property the codegen property the schema produced
-     * @return the literal, or {@code null} when the property carries no container default
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    protected final String toContainerDefaultValue(
-            @Nullable final Schema schema, @Nullable final CodegenProperty property) {
-        if (schema == null || property == null) {
-            return null;
-        }
-        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (resolved == null || resolved.getDefault() == null) {
-            return null;
-        }
-        final String enclosingWire = defaultOwnerWire;
-        defaultOwnerWire = property.baseName;
-        try {
-            return containerLiteral(resolved, plainDefault(resolved.getDefault()), property);
-        } finally {
-            defaultOwnerWire = enclosingWire;
-        }
-    }
-
-    /** The wire name of the property whose container default is being written, or null outside one. */
-    @Nullable
-    private String defaultOwnerWire;
-
-    /** Converts a parsed JSON default (a Jackson node or plain Java value) to plain Java values. */
-    @Nullable
-    private static Object plainDefault(@Nullable final Object value) {
-        if (value instanceof com.fasterxml.jackson.databind.JsonNode) {
-            return plainJson((com.fasterxml.jackson.databind.JsonNode) value);
-        }
-        return value;
-    }
-
-    /**
-     * Reads a JSON tree as plain values. A floating-point number is read as a
-     * {@link java.math.BigDecimal}, so a decimal element keeps the digits the document holds
-     * (a double would round them); an integral number is an {@code Integer}, a {@code Long} or
-     * a {@code BigInteger}.
-     */
-    @Nullable
-    private static Object plainJson(final com.fasterxml.jackson.databind.JsonNode node) {
-        if (node.isObject()) {
-            final Map<String, Object> object = new java.util.LinkedHashMap<>();
-            node.properties().forEach(e -> object.put(e.getKey(), plainJson(e.getValue())));
-            return object;
-        }
-        if (node.isArray()) {
-            final List<Object> array = new ArrayList<>();
-            node.forEach(element -> array.add(plainJson(element)));
-            return array;
-        }
-        if (node.isBoolean()) {
-            return node.booleanValue();
-        }
-        if (node.isTextual()) {
-            return node.textValue();
-        }
-        if (node.isFloatingPointNumber()) {
-            return node.decimalValue();
-        }
-        if (node.isIntegralNumber()) {
-            return node.bigIntegerValue().bitLength() < 32 ? (Object) node.intValue()
-                    : node.bigIntegerValue().bitLength() < 64 ? (Object) node.longValue()
-                    : node.bigIntegerValue();
-        }
-        return null;
-    }
-
-    /** Renders {@code value} as a literal of {@code schema}, or {@code null} if unsupported. */
-    @Nullable
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private String containerLiteral(
-            final Schema schema, @Nullable final Object value, @Nullable final CodegenProperty prop) {
-        if (value == null) {
-            return null;
-        }
-        final Schema resolved = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (ModelUtils.isArraySchema(resolved)) {
-            if (!(value instanceof List)) {
-                return null;
-            }
-            final Schema items = ModelUtils.getSchemaItems(resolved);
-            final CodegenProperty itemsProp = prop == null ? null : prop.items;
-            final List<String> elements = new ArrayList<>();
-            for (final Object element : (List<Object>) value) {
-                final String literal = containerLiteral(items, element, itemsProp);
-                if (literal == null) {
-                    return null;
-                }
-                elements.add(literal);
-            }
-            final String itemType = itemsProp != null && itemsProp.isEnum
-                    && itemsProp.allowableValues != null
-                    ? inlineEnumType(itemsProp) : legacyTypeDeclaration(items);
-            return formatArrayDefault(resolved, itemType, elements);
-        }
-        if (ModelUtils.isMapSchema(resolved)) {
-            final Object additional = resolved.getAdditionalProperties();
-            if (!(value instanceof Map) || !(additional instanceof Schema)) {
-                return null;
-            }
-            final Schema values = (Schema) additional;
-            final List<Map.Entry<String, String>> entries = new ArrayList<>();
-            final CodegenProperty valuesProp = prop == null ? null : prop.additionalProperties;
-            for (final Map.Entry<Object, Object> entry : ((Map<Object, Object>) value).entrySet()) {
-                final String key = toDefaultValue(
-                        new io.swagger.v3.oas.models.media.StringSchema()
-                                ._default(String.valueOf(entry.getKey())));
-                final String literal = containerLiteral(values, entry.getValue(), valuesProp);
-                if (key == null || literal == null) {
-                    return null;
-                }
-                entries.add(Map.entry(key, literal));
-            }
-            return formatMapDefault(resolved, legacyTypeDeclaration(values), entries);
-        }
-        if (!unionVariants(resolved).isEmpty()) {
-            return unionLiteral(resolved, value, prop == null ? null : prop.dataType);
-        }
-        final String referenced = referencedName(resolved);
-        if (referenced != null) {
-            return referencedLiteral(referenced, value);
-        }
-        if (ModelUtils.isDateSchema(resolved) || ModelUtils.isDateTimeSchema(resolved)) {
-            return dateDefault(resolved, value);
-        }
-        if (ModelUtils.isStringSchema(resolved) && resolved.getEnum() != null
-                && !resolved.getEnum().isEmpty()) {
-            return inlineEnumLiteral(resolved, value, prop);
-        }
-        if ("decimal".equals(resolved.getFormat()) && value instanceof Number) {
-            /* The parser may hand a number over as a double; its text is the spec's digits. */
-            return formatDecimalDefault(new java.math.BigDecimal(String.valueOf(value)));
-        }
-        final boolean plainString = ModelUtils.isStringSchema(resolved)
-                && (resolved.getEnum() == null || resolved.getEnum().isEmpty())
-                && legacyTypeDeclaration(resolved).equals(
-                        legacyTypeDeclaration(new io.swagger.v3.oas.models.media.StringSchema()));
-        final boolean scalar = (ModelUtils.isIntegerSchema(resolved)
-                        || ModelUtils.isNumberSchema(resolved)
-                        || ModelUtils.isBooleanSchema(resolved))
-                && (resolved.getEnum() == null || resolved.getEnum().isEmpty());
-        if (!plainString && !scalar) {
-            return null;
-        }
-        if (plainString != (value instanceof String)) {
-            return null;
-        }
-        final String own = formatScalarDefault(resolved, value);
-        if (own != null) {
-            return own;
-        }
-        final Schema leaf = new Schema<>();
-        leaf.setType(ModelUtils.getType(resolved));
-        final ModelDescriptor leafDescriptor = modelDescriptor();
-        // The copy is not the schema the integer rule rewrote, so an unformatted integer is told
-        // apart again here: it keeps its 32-bit literal in a language that types it apart (#270).
-        final boolean unformattedInteger = leafDescriptor.unformattedInteger() != null
-                && NormalizeIntegerWidthRule.isUnformattedInteger(resolved);
-        leaf.setFormat(unformattedInteger ? null : resolved.getFormat());
-        leaf.setDefault(value);
-        return toDefaultValue(leaf);
-    }
-
-    /**
-     * The language's own literal for a scalar default, or null to use the shared literal. A
-     * language whose number types cannot hold every value of a format (Node's {@code bigint} for
-     * {@code int64}) overrides this; the shared literal is the default for all others.
-     *
-     * @param resolved the schema the default belongs to
-     * @param value the default the spec gives
-     * @return the literal, or null for the shared one
-     */
-    @Nullable
-    protected String formatScalarDefault(final Schema<?> resolved, final Object value) {
-        return null;
     }
 
     /**
@@ -2661,32 +2397,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Whether the language types an array of an inline enum as a list of that enum, so an element
-     * default can name its member. A language whose array is typed as one enum keeps the default
-     * dropped until that typing is fixed (D225).
-     *
-     * @return {@code false} unless the language overrides it
-     */
-    protected boolean rendersInlineEnumDefaults() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.inlineEnumDefaults();
-    }
-
-    /** A model named in a default: its reference when the descriptor declares types, else its name. */
-    private String defaultTypeReference(final String type) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.declaresTypes()
-                ? DescriptorTypes.modelReference(type, descriptor, modelPackage) : type;
-    }
-
-    /**
      * The type a language names an inline enum with, as an element default writes it.
      *
      * @param items the codegen property of the enum elements
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        final String declared = declaredInlineEnumType();
+        return inlineEnumType(items, null);
+    }
+
+    private String inlineEnumType(final CodegenProperty items, @Nullable final String ownerWire) {
+        final String declared = declaredInlineEnumType(ownerWire);
         return declared != null
                 ? declared
                 : codeNames().inlineEnumType(currentModelClassname(), items.datatypeWithEnum);
@@ -2698,15 +2419,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * property or its model is not a decided one.
      */
     @Nullable
-    private String declaredInlineEnumType() {
+    private String declaredInlineEnumType(@Nullable final String ownerWire) {
         final SharedModelGenerator.Result generated = sharedModels();
-        if (generated == null || defaultOwnerWire == null) {
+        if (generated == null || ownerWire == null) {
             return null;
         }
         for (final DecidedModel model : generated.models().values()) {
             if (model.id().key().indexOf('#') < 0 && model.typeName().equals(currentModelClassname())) {
                 for (final DecidedModel.Field field : model.fields()) {
-                    if (defaultOwnerWire.equals(field.wireName()) && field.shape() != null
+                    if (ownerWire.equals(field.wireName()) && field.shape() != null
                             && field.shape().leaf().enumeration()) {
                         return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
                     }
@@ -2726,637 +2447,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String containerDefaultLiteral(final String literal) {
         return literal;
-    }
-
-    /**
-     * The member of an inline string enum that an element default names: the generated enum's
-     * type and the member the wire value maps to (D225). Null when the value is not one of the
-     * enum's values or the codegen property carries no enum for it.
-     */
-    @Nullable
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private String inlineEnumLiteral(
-            final Schema resolved, @Nullable final Object value, @Nullable final CodegenProperty prop) {
-        if (!rendersInlineEnumDefaults() || prop == null || !(value instanceof String)
-                || !resolved.getEnum().contains(value) || prop.allowableValues == null
-                || !(prop.allowableValues.get("enumVars") instanceof List)) {
-            return null;
-        }
-        final String wire = (String) value;
-        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
-            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                Object name = ((Map<String, Object>) entry).get("name");
-                if (name == null || String.valueOf(name).isEmpty()) {
-                    /* Dart names its variants in lower case. */
-                    name = ((Map<String, Object>) entry).get("nameLowercase");
-                }
-                if (name == null || String.valueOf(name).isEmpty() || prop.datatypeWithEnum == null) {
-                    /* The language names no member for this enum (dart types an array of inline
-                     * enum as one enum), so the element has no literal and the default is dropped. */
-                    return null;
-                }
-                return formatEnumDefault(inlineEnumType(prop), String.valueOf(name));
-            }
-        }
-        return null;
-    }
-
-    /**
-     * The branches of a union: its {@code oneOf}, else its {@code anyOf}. Empty when the schema is
-     * no union.
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static List<Schema> unionVariants(@Nullable final Schema schema) {
-        if (schema == null) {
-            return List.of();
-        }
-        if (schema.getOneOf() != null && !schema.getOneOf().isEmpty()) {
-            return schema.getOneOf();
-        }
-        if (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty()) {
-            return schema.getAnyOf();
-        }
-        return List.of();
-    }
-
-    /**
-     * Renders a union default (D235). The value must match exactly one branch: a discriminator
-     * picks the branch its tag names, otherwise the branch is the only one whose JSON type or enum
-     * accepts the value. A value that matches no branch or several is dropped with a warning, as
-     * is a branch the value cannot be rendered as. The branch's literal is wrapped by
-     * {@link #formatUnionDefault}.
-     *
-     * @param union     the union schema (oneOf or anyOf)
-     * @param value     the default as plain values
-     * @param unionType the language's type name of the union
-     * @return the literal, or {@code null} when the default is dropped
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private String unionLiteral(
-            final Schema union, @Nullable final Object value, @Nullable final String unionType) {
-        if (value == null || unionType == null) {
-            return null;
-        }
-        final List<Schema> variants = unionVariants(union);
-        final Integer branch = matchedUnionBranch(union, value);
-        if (branch == null) {
-            LOGGER.warn("The default {} of union {} matches no single branch, so it is dropped",
-                    value, unionType);
-            return null;
-        }
-        final Schema variant = variants.get(branch);
-        final String literal = containerLiteral(variant, value, null);
-        /* A reference to a scalar alias names no model: the branch is the scalar the alias stands for. */
-        final Schema aliased = variant.get$ref() == null ? null
-                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
-        final String branchType = variant.get$ref() != null
-                && !(aliased != null && isScalarAlias(aliased))
-                ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
-                : legacyTypeDeclaration(aliased != null ? aliased : variant);
-        final String wrapped = literal == null ? null
-                : formatUnionDefault(unionType, branch, branchType, literal,
-                        union.getOneOf() == null || union.getOneOf().isEmpty());
-        if (wrapped == null) {
-            LOGGER.warn("The default {} of union {} cannot be written as branch {}, so it is dropped",
-                    value, unionType, branchType);
-        }
-        return wrapped;
-    }
-
-    /** True when a component is a plain scalar (no enum, no members): a reference to it names no model. */
-    @SuppressWarnings("rawtypes")
-    private static boolean isScalarAlias(final Schema schema) {
-        return schema.getEnum() == null
-                && (schema.getProperties() == null || schema.getProperties().isEmpty())
-                && !ModelUtils.isComposedSchema(schema)
-                && (ModelUtils.isStringSchema(schema) || ModelUtils.isIntegerSchema(schema)
-                        || ModelUtils.isNumberSchema(schema) || ModelUtils.isBooleanSchema(schema));
-    }
-
-    /**
-     * The index of the one branch a union default matches, or {@code null} when none or several
-     * do.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private Integer matchedUnionBranch(final Schema union, final Object value) {
-        final List<Schema> variants = unionVariants(union);
-        final io.swagger.v3.oas.models.media.Discriminator discriminator = union.getDiscriminator();
-        if (discriminator != null && discriminator.getPropertyName() != null) {
-            if (!(value instanceof Map)) {
-                return null;
-            }
-            final Object tag = ((Map<?, ?>) value).get(discriminator.getPropertyName());
-            if (!(tag instanceof String)) {
-                return null;
-            }
-            final String mapped = discriminator.getMapping() == null
-                    ? null : discriminator.getMapping().get(tag);
-            final String target = mapped == null
-                    ? (String) tag : ModelUtils.getSimpleRef(mapped);
-            for (int index = 0; index < variants.size(); index++) {
-                final Schema variant = variants.get(index);
-                if (variant.get$ref() != null
-                        && target.equals(ModelUtils.getSimpleRef(variant.get$ref()))) {
-                    return index;
-                }
-            }
-            return null;
-        }
-        Integer found = null;
-        for (int index = 0; index < variants.size(); index++) {
-            if (acceptsDefault(variants.get(index), value)) {
-                if (found != null) {
-                    return null;
-                }
-                found = index;
-            }
-        }
-        return found;
-    }
-
-    /** Whether a union branch accepts a default value by its JSON type or its enum. */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private boolean acceptsDefault(final Schema variant, final Object value) {
-        final Schema resolved = variant.get$ref() == null ? variant
-                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
-        if (resolved == null) {
-            return false;
-        }
-        if (resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
-            return resolved.getEnum().stream().anyMatch(member -> member.equals(value));
-        }
-        if (ModelUtils.isComposedSchema(resolved)) {
-            return false;
-        }
-        if (ModelUtils.isStringSchema(resolved)) {
-            return value instanceof String;
-        }
-        if (ModelUtils.isIntegerSchema(resolved)) {
-            return value instanceof Integer || value instanceof Long
-                    || value instanceof java.math.BigInteger;
-        }
-        if (ModelUtils.isNumberSchema(resolved)) {
-            return value instanceof Number;
-        }
-        if (ModelUtils.isBooleanSchema(resolved)) {
-            return value instanceof Boolean;
-        }
-        if (ModelUtils.isArraySchema(resolved)) {
-            return value instanceof List;
-        }
-        return value instanceof Map && (ModelUtils.isMapSchema(resolved)
-                || ModelUtils.isObjectSchema(resolved) || resolved.getProperties() != null);
-    }
-
-    /**
-     * Wraps the literal of the matched branch as the language's union type (D235). The default
-     * writes nothing, so a language opts in by overriding this; a union whose branch cannot be
-     * built as a literal of the union stays dropped.
-     *
-     * @param unionType  the language's type name of the union
-     * @param branch     the index of the matched branch in the union's {@code oneOf} or
-     *                   {@code anyOf}
-     * @param branchType the language's type name of the matched branch
-     * @param literal    the branch's default rendered as a literal of its type
-     * @param anyOf      true when the union is an {@code anyOf}; a language whose {@code oneOf} and
-     *                   {@code anyOf} are different shapes (Rust: an enum and a struct of options)
-     *                   overrides this form, and the default delegates to the four-argument hook
-     * @return the literal of the union, or {@code null} when the language writes no such default
-     */
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType,
-            final int branch,
-            final String branchType,
-            final String literal,
-            final boolean anyOf) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (anyOf && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null
-                && (!descriptor.inclusiveUnionDefaultNeedsModelVariant() || namesAModelVariant(unionType))) {
-            return unionForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION, unionType, branchType, literal);
-        }
-        return formatUnionDefault(unionType, branch, branchType, literal);
-    }
-
-    @SuppressWarnings("rawtypes")
-    private boolean namesAModelVariant(final String unionType) {
-        for (final Map.Entry<String, Schema> entry : ModelUtils.getSchemas(this.openAPI).entrySet()) {
-            final List<?> variants = entry.getValue().getAnyOf();
-            if (variants == null || !unionType.equals(toModelName(entry.getKey()))) {
-                continue;
-            }
-            for (final Object variant : variants) {
-                final String ref = ((Schema) variant).get$ref();
-                final Schema target = ref == null
-                        ? null : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(ref));
-                if (target != null && (ModelUtils.isObjectSchema(target)
-                        || target.getProperties() != null || ModelUtils.isComposedSchema(target))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * A union default in the descriptor's form: {@code {0}} the union's type, {@code {1}} the branch
-     * literal, {@code {2}} the branch's type, {@code {3}} that type with a lower-case first letter,
-     * {@code {4}} the name of the branch's variant and {@code {5}} that name in snake case.
-     */
-    @Nullable
-    private String unionForm(final ModelDescriptor.DefaultForm form, final String unionType,
-            final String branchType, final String literal) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        final String pattern = defaultForm(form);
-        if (pattern == null || !DescriptorTypes.wrapsUnionDefault(descriptor, branchType)) {
-            return null;
-        }
-        /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
-         * which Dart's named constructor takes (string, int). */
-        final String fieldCased = branchType.isEmpty()
-                ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
-        final String variant = descriptor.variantBaseName(branchType);
-        return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased, variant,
-                NamingConvention.SNAKE_CASE.apply(variant));
-    }
-
-    /** The union default of a language whose {@code oneOf} and {@code anyOf} share one shape. */
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        return unionForm(ModelDescriptor.DefaultForm.UNION, unionType, branchType, literal);
-    }
-
-    /**
-     * The component name a schema references, directly or through a one-element {@code allOf}
-     * (the normaliser's spelling of a {@code $ref} with siblings), or {@code null}.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private static String referencedName(final Schema schema) {
-        String ref = schema.get$ref();
-        if (ref == null && schema.getAllOf() != null && schema.getAllOf().size() == 1
-                && schema.getAllOf().get(0) instanceof Schema) {
-            ref = ((Schema) schema.getAllOf().get(0)).get$ref();
-        }
-        return ref == null ? null : ModelUtils.getSimpleRef(ref);
-    }
-
-    /**
-     * Renders an element of a container default that is a referenced component: a member of
-     * a string enum through {@link #formatEnumDefault}, or a model built from the JSON object
-     * through {@link #formatModelDefault}. A primitive alias renders as its target type.
-     */
-    @Nullable
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private String referencedLiteral(final String name, final Object value) {
-        final Schema target = this.openAPI == null ? null : ModelUtils.getSchema(this.openAPI, name);
-        if (target == null) {
-            return null;
-        }
-        if (!unionVariants(target).isEmpty()) {
-            return unionLiteral(target, value, toModelName(name));
-        }
-        if (target.getEnum() != null && !target.getEnum().isEmpty()) {
-            if (!ModelUtils.isStringSchema(target) || !(value instanceof String)
-                    || !target.getEnum().contains(value)) {
-                return null;
-            }
-            return formatEnumDefault(
-                    toModelName(name), enumMemberName(target, (String) value, "String"));
-        }
-        if (ModelUtils.isComposedSchema(target) || ModelUtils.isMapSchema(target)
-                || target.getProperties() == null || target.getProperties().isEmpty()) {
-            /* A union or a free-form object has no constructor to write; an alias of a
-             * primitive or container is written as its target. */
-            if (ModelUtils.isComposedSchema(target) || ModelUtils.isObjectSchema(target)
-                    || ModelUtils.isMapSchema(target)) {
-                return null;
-            }
-            return containerLiteral(target, value, null);
-        }
-        if (!(value instanceof Map)) {
-            return null;
-        }
-        final Map<String, Object> object = (Map<String, Object>) value;
-        final Map<String, Schema> properties = target.getProperties();
-        if (!properties.keySet().containsAll(object.keySet())) {
-            return null;
-        }
-        final List<String> required =
-                target.getRequired() == null ? List.of() : target.getRequired();
-        final List<ModelDefaultField> fields = new ArrayList<>();
-        for (final Map.Entry<String, Schema> property : properties.entrySet()) {
-            final String key = property.getKey();
-            final boolean isRequired = required.contains(key);
-            if (!object.containsKey(key)) {
-                if (isRequired) {
-                    return null;
-                }
-                continue;
-            }
-            final String literal = containerLiteral(property.getValue(), object.get(key), null);
-            if (literal == null) {
-                return null;
-            }
-            fields.add(new ModelDefaultField(toVarName(key), isRequired, literal));
-        }
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (!required.isEmpty() && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_ZERO) != null) {
-            /* The constructor takes the required values in the form the field holds, so the default
-             * starts from the zero value and sets every field through its setter. */
-            final StringBuilder literal = new StringBuilder(defaultForm(
-                    ModelDescriptor.DefaultForm.MODEL_ZERO, defaultTypeReference(toModelName(name))));
-            for (final ModelDefaultField field : fields) {
-                literal.append(defaultForm(
-                        ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD, field.varName, field.literal));
-            }
-            return literal.toString();
-        }
-        return formatModelDefault(toModelName(name), fields);
-    }
-
-    /**
-     * Renders a {@code decimal} element of a container default as the language's exact decimal
-     * value. The default writes the scalar literal of the element, which is the language's
-     * {@link #toDefaultValue} of a decimal leaf.
-     *
-     * @param value the exact value the spec wrote
-     * @return the literal, or {@code null} when the language writes no decimal default
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (!descriptor.decimalElementDefaults()) {
-            // A language whose decimal takes no element literal writes no decimal element default (D225).
-            return null;
-        }
-        final String decimal = defaultForm(ModelDescriptor.DefaultForm.DECIMAL, value.toPlainString());
-        if (decimal != null) {
-            return decimal;
-        }
-        /* A literal that only prints the digits holds a float, not an exact decimal, so only a
-         * wrapping literal (Decimal("1.5")) is the element's value. */
-        final String declared = descriptorLiteral(Literal.Kind.DECIMAL, value.toPlainString());
-        if (declared != null && !declared.equals(value.toPlainString())) {
-            return declared;
-        }
-        final Schema leaf = new Schema<>();
-        leaf.setType("number");
-        leaf.setFormat("decimal");
-        leaf.setDefault(value);
-        return toDefaultValue(leaf);
-    }
-
-    /** Renders a {@code date} or {@code date-time} default through the language's hook. */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private String dateDefault(final Schema schema, final Object value) {
-        final boolean dateTime = ModelUtils.isDateTimeSchema(schema);
-        final String wire;
-        if (value instanceof java.util.Date) {
-            final java.time.Instant instant = ((java.util.Date) value).toInstant();
-            wire = dateTime
-                    ? instant.atOffset(java.time.ZoneOffset.UTC).toString()
-                    : instant.atOffset(java.time.ZoneOffset.UTC).toLocalDate().toString();
-        } else if (value instanceof java.time.OffsetDateTime) {
-            wire = value.toString();
-        } else if (value instanceof String) {
-            wire = (String) value;
-        } else {
-            return null;
-        }
-        try {
-            if (dateTime) {
-                return formatDateTimeDefault(java.time.OffsetDateTime.parse(wire));
-            }
-            return formatDateDefault(java.time.LocalDate.parse(wire));
-        } catch (java.time.DateTimeException e) {
-            return null;
-        }
-    }
-
-    /**
-     * Renders the default of a {@code date} or {@code date-time} scalar schema as the
-     * language's native value (D225), or {@code null} when the schema is neither or has no
-     * valid default. Each language's {@code toDefaultValue} calls this first.
-     *
-     * @param schema the resolved property schema
-     * @return the literal, or {@code null}
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    protected final String toDateDefaultValue(@Nullable final Schema schema) {
-        if (schema == null || schema.getDefault() == null
-                || !(ModelUtils.isDateSchema(schema) || ModelUtils.isDateTimeSchema(schema))) {
-            return null;
-        }
-        return dateDefault(schema, schema.getDefault());
-    }
-
-    /**
-     * Renders a member of a referenced string enum inside a container default, written as the
-     * language writes the scalar default of a property of that enum type.
-     *
-     * @param enumType the enum's type name
-     * @param member   the generated member name
-     * @return the literal, or {@code null} when the language writes no such default
-     */
-    @Nullable
-    protected String formatEnumDefault(final String enumType, final String member) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        final String spelled = descriptor.enumMemberSpelling() == ModelDescriptor.EnumMemberSpelling.LOWER_CASE
-                ? member.toLowerCase(Locale.ROOT) : member;
-        return defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER, defaultTypeReference(enumType), spelled);
-    }
-
-    /**
-     * Renders a {@code date} default as the language's native date value.
-     *
-     * @param date the parsed date
-     * @return the literal, or {@code null} when the language writes no such default
-     */
-    @Nullable
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        final String literal = descriptorLiteral(Literal.Kind.DATE, date.toString());
-        return literal != null ? literal : defaultForm(ModelDescriptor.DefaultForm.DATE, date.toString(),
-                Integer.toString(date.getYear()), Integer.toString(date.getMonthValue()),
-                Integer.toString(date.getDayOfMonth()));
-    }
-
-    /**
-     * Renders a {@code date-time} default as the language's native date-time value.
-     *
-     * @param dateTime the parsed instant with its offset
-     * @return the literal, or {@code null} when the language writes no such default
-     */
-    @Nullable
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        final String element = elementDateTimeDefault(dateTime);
-        if (element != null) {
-            return element;
-        }
-        final String literal = descriptorLiteral(Literal.Kind.DATE_TIME,
-                dateTime.format(java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")));
-        if (literal != null) {
-            return literal;
-        }
-        // {1} is the instant as seconds since the Unix epoch, with no trailing zeros.
-        final java.math.BigDecimal seconds = java.math.BigDecimal.valueOf(dateTime.toEpochSecond())
-                .add(java.math.BigDecimal.valueOf(dateTime.getNano(), 9))
-                .stripTrailingZeros();
-        final Object[] parts = {dateTime.toString(), seconds.toPlainString(), dateTime.getYear(),
-            dateTime.getMonthValue(), dateTime.getDayOfMonth(), dateTime.getHour(), dateTime.getMinute(),
-            dateTime.getSecond(), dateTime.getNano(), dateTime.getOffset().getTotalSeconds()};
-        final String[] args = Arrays.stream(parts).map(String::valueOf).toArray(String[]::new);
-        final String offset = dateTime.getOffset().getTotalSeconds() == 0
-                ? null : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME_OFFSET, args);
-        return offset != null ? offset : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, args);
-    }
-
-    @Nullable
-    private String elementDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        final int offset = dateTime.getOffset().getTotalSeconds();
-        if (offset == 0) {
-            return defaultForm(ModelDescriptor.DefaultForm.ELEMENT_DATE_TIME, dateTime.toLocalDate().toString(),
-                    String.format(Locale.ROOT, "%02d:%02d:%02d.%03d", dateTime.getHour(), dateTime.getMinute(),
-                            dateTime.getSecond(), dateTime.getNano() / 1_000_000));
-        }
-        final int micros = dateTime.getNano() / 1_000_000 * 1000;
-        final Object[] parts = {dateTime.getYear(), dateTime.getMonthValue(), dateTime.getDayOfMonth(),
-            dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(), micros, offset};
-        return defaultForm(ModelDescriptor.DefaultForm.ELEMENT_DATE_TIME_OFFSET,
-                Arrays.stream(parts).map(String::valueOf).toArray(String[]::new));
-    }
-
-    /**
-     * Renders a model inside a container default from the properties the JSON object sets, in
-     * the order the schema declares them; a property the object leaves out keeps the model's
-     * own default.
-     *
-     * @param modelType the model's type name
-     * @param fields    each property the object sets, rendered as a literal
-     * @return the literal, or {@code null} when the language writes no such default
-     */
-    @Nullable
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (fields.isEmpty() && descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY) != null) {
-            return defaultForm(ModelDescriptor.DefaultForm.MODEL_EMPTY, modelType);
-        }
-        final List<String> setters = new ArrayList<>();
-        final StringBuilder chained = new StringBuilder();
-        final List<ModelDefaultField> ordered = new ArrayList<>(fields);
-        if (descriptor.requiredArgumentsFirst()) {
-            // A stable sort: the required fields in declared order, then the optional ones.
-            ordered.sort((a, b) -> Boolean.compare(!a.required, !b.required));
-        }
-        final boolean chains = descriptor.defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD) != null;
-        for (final ModelDefaultField field : ordered) {
-            if (chains && !field.required) {
-                final String bare = field.varName.startsWith(descriptor.escapeText())
-                        ? field.varName.substring(descriptor.escapeText().length()) : field.varName;
-                chained.append(defaultForm(ModelDescriptor.DefaultForm.MODEL_CHAINED_FIELD, bare, field.literal));
-                continue;
-            }
-            final String setter = defaultForm(ModelDescriptor.DefaultForm.MODEL_FIELD, field.varName, field.literal);
-            if (setter == null) {
-                return null;
-            }
-            setters.add(setter);
-        }
-        final String model = defaultForm(ModelDescriptor.DefaultForm.MODEL, defaultTypeReference(modelType),
-                String.join(descriptor.modelFieldSeparator(), setters),
-                String.valueOf(additionalProperties.get("moduleName")));
-        return model == null ? null : model + chained;
-    }
-
-    /** One property of a model written inside a container default (D225). */
-    protected static final class ModelDefaultField {
-        /** The property's name in the language. */
-        public final String varName;
-        /** Whether the schema requires the property. */
-        public final boolean required;
-        /** The property's value rendered as a literal of its type. */
-        public final String literal;
-
-        ModelDefaultField(final String varName, final boolean required, final String literal) {
-            this.varName = varName;
-            this.required = required;
-            this.literal = literal;
-        }
-    }
-
-    /**
-     * Renders an array default from its rendered elements. The default writes nothing, so a
-     * language opts in to container defaults (D225) by overriding this and
-     * {@link #formatMapDefault}.
-     *
-     * @param schema   the array schema
-     * @param itemType the declared type of an element
-     * @param elements each element rendered as a literal
-     * @return the literal, or {@code null} when the language writes no container default
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String joined = String.join(defaultSeparator(), elements);
-        if (elements.size() > 1 && elements.stream().anyMatch(each -> each.contains("("))) {
-            final String wrapped = defaultForm(Boolean.TRUE.equals(schema.getUniqueItems())
-                    ? ModelDescriptor.DefaultForm.SET_OF_CALLS : ModelDescriptor.DefaultForm.LIST_OF_CALLS,
-                    String.join(",\n        ", elements), itemType);
-            if (wrapped != null) {
-                return wrapped;
-            }
-        }
-        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
-            final String emptySet = defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET);
-            if (elements.isEmpty() && emptySet != null) {
-                return emptySet;
-            }
-            final String set = defaultForm(ModelDescriptor.DefaultForm.SET, joined, itemType);
-            if (set != null) {
-                return set;
-            }
-        }
-        return defaultForm(ModelDescriptor.DefaultForm.LIST, joined, itemType);
-    }
-
-    /**
-     * Renders a map default from its rendered entries, keys first, in the order the
-     * specification writes them.
-     *
-     * @param schema    the map schema
-     * @param valueType the declared type of a value
-     * @param entries   each key and value rendered as literals
-     * @return the literal, or {@code null} when the language writes no container default
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final String empty = defaultForm(ModelDescriptor.DefaultForm.EMPTY_MAP);
-        if (entries.isEmpty() && empty != null) {
-            return empty;
-        }
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            final String pair = defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY, entry.getKey(), entry.getValue());
-            if (pair == null) {
-                return null;
-            }
-            pairs.add(pair);
-        }
-        final String emptyMap = pairs.isEmpty() ? defaultForm(ModelDescriptor.DefaultForm.EMPTY_MAP) : null;
-        return emptyMap != null ? emptyMap
-                : defaultForm(ModelDescriptor.DefaultForm.MAP, String.join(defaultSeparator(), pairs), valueType);
     }
 
     /**
@@ -4010,21 +3100,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // into every string enum. It is not part of the spec and
             // pollutes generated client enums in every language.
             stripGhostEnumValues(model);
-            resolveNonStringEnumDefaults(model);
+            enumDefaults.resolveNonString(model);
             for (final CodegenProperty prop : model.vars) {
                 sanitizeByteArrayExample(prop);
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
             }
             for (final CodegenProperty prop : model.allVars) {
                 sanitizeByteArrayExample(prop);
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
             }
             for (final CodegenProperty prop : model.optionalVars) {
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
                 applyUniqueItemsSetType(prop);
             }
             for (final CodegenProperty prop : model.requiredVars) {
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
                 applyUniqueItemsSetType(prop);
             }
 
@@ -4487,85 +3577,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return matched;
     }
 
-    /**
-     * Fixes a property's default value when the base class has set it to a
-     * Java-style enum reference (e.g. {@code "StatusEnum.Placed"}). The default
-     * implementation strips the prefix, lowercases the remaining value, and
-     * wraps it with the language's quote character via
-     * {@link #formatEnumStringLiteral(String)}. Subclasses that need a more
-     * exotic literal (e.g. Rust's {@code String::from("...")}) override
-     * {@link #formatEnumStringLiteral(String)}; subclasses with entirely
-     * different semantics (e.g. Python's class-prefixed form) override this
-     * method directly. The {@code model} parameter gives access to
-     * {@code model.classname}.
-     *
-     * @param prop  the property whose {@code defaultValue} may need rewriting
-     * @param model the enclosing model (provides {@code classname})
-     */
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
-                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
-                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
-            prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
-                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+    /** How the default of an enum property is written; the decisions live in {@link EnumPropertyDefaults}. */
+    private final EnumPropertyDefaults enumDefaults = new EnumPropertyDefaults(new EnumPropertyDefaults.Host() {
+        @Override
+        public ModelDescriptor descriptor() {
+            return modelDescriptor();
         }
-        if (descriptor.rawEnumDefaults()
-                && !descriptor.enumDefaultIsMember()
-                && prop.isEnum
-                && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            final EnumValueKind kind =
-                    EnumValueKind.valueOf(String.valueOf(prop.vendorExtensions.get("enumValueKind")));
-            if (enumRawType(kind, false).isEmpty()) {
-                // An enum with no raw type cannot be built from a raw value: its default is the case.
-                prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                        model.classname + prop.enumName,
-                        String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
-            } else {
-                // A number or integer enum takes the raw value of the member, which the template wraps.
-                prop.defaultValue = formatEnumLiteral(kind, String.valueOf(prop.vendorExtensions.get("enumDefaultWire")));
-            }
-            return;
+
+        @Override
+        @Nullable
+        public String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
+            return AbstractBetterCodegen.this.defaultForm(form, values);
         }
-        if (descriptor.inlineEnumsNamedByOwner()) {
-            // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
-            // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && !prop.isContainer && prop.defaultValue.contains(".")
-                    && !isQuotedLiteral(prop.defaultValue)) {
-                final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
-                if (parts.length == 2) {
-                    prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                            model.classname + parts[0], parts[1]);
-                }
-            }
-            return;
+
+        @Override
+        public String enumRawType(final EnumValueKind kind) {
+            return AbstractBetterCodegen.this.enumRawType(kind, false);
         }
-        if (descriptor.enumDefaultIsMember()) {
-            return;
+
+        @Override
+        public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+            return AbstractBetterCodegen.this.formatEnumLiteral(kind, value);
         }
-        if (descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null) {
-            fixEnumDefaultMember(prop, model);
-            return;
+
+        @Override
+        public boolean isQuotedLiteral(final String value) {
+            return AbstractBetterCodegen.isQuotedLiteral(value);
         }
-        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
-                && !isQuotedLiteral(prop.defaultValue) && !isNonStringEnum(prop)) {
-            final String varName = prop.defaultValue.substring(
-                    prop.defaultValue.lastIndexOf('.') + 1);
-            // The base class sets the default to an enum REFERENCE
-            // ({@code StatusEnum.Placed}); the segment after the dot is the
-            // generated variant identifier, whose casing is the variant-name
-            // casing (e.g. {@code Placed}, {@code MEDIUM}), NOT the wire value
-            // ({@code placed}, {@code medium}). Neither force-lowercasing nor
-            // keeping the identifier verbatim is correct in general -- sanitized
-            // variants such as {@code OnHold} (wire {@code on-hold}) match
-            // neither. Map the identifier back to its declared wire value via
-            // the enumVars table so the emitted literal is always the exact wire
-            // string, whatever its casing.
-            final String wireValue = enumWireValueForVariant(prop, varName);
-            prop.defaultValue =
-                    formatEnumStringLiteral(wireValue != null ? wireValue : varName);
+
+        @Override
+        public char quoteChar() {
+            return getQuoteChar();
         }
+
+        @Override
+        public String enumMemberName(final CodegenProperty prop, final String wire) {
+            return enumNameMapping.containsKey(wire)
+                    ? toEnumVarName(wire, prop.dataType)
+                    : enumMemberNameForWire(prop, wire, prop.dataType);
+        }
+
+        @Override
+        @Nullable
+        public String enumMemberForWireValue(final CodegenProperty prop, final String wire) {
+            return AbstractBetterCodegen.this.enumMemberForWireValue(prop, wire);
+        }
+
+        @Override
+        @Nullable
+        public String formatEnumDefault(final String enumType, final String member) {
+            return schemaDefaults.formatEnumDefault(enumType, member);
+        }
+    });
+
+    /** How this generator writes the default of an enum property. */
+    protected final EnumPropertyDefaults enumDefaults() {
+        return enumDefaults;
     }
 
     /**
@@ -4606,114 +3673,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return false;
-    }
-
-    /**
-     * Names the member of an enum-typed property's default, in the descriptor's enum-member form
-     * (TypeScript {@code OrderStatusEnum.Placed}): a string literal is not assignable to a string
-     * enum, so the default must name the member. A non-string enum's member is already matched by
-     * value ({@code enumDefaultMember}).
-     */
-    private void fixEnumDefaultMember(CodegenProperty prop, CodegenModel model) {
-        final String enumTypeName = model.classname + prop.enumName;
-        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
-            return;
-        }
-        if (prop.defaultValue != null && prop.isEnum && prop.allowableValues != null) {
-            String raw = prop.defaultValue;
-            // The default is the quoted wire value, or an earlier member reference.
-            if (raw.length() >= 2
-                    && raw.charAt(0) == getQuoteChar()
-                    && raw.charAt(raw.length() - 1) == getQuoteChar()) {
-                raw = raw.substring(1, raw.length() - 1);
-            } else if (raw.contains(".") && !isWireValueOf(prop, raw)) {
-                raw = raw.substring(raw.lastIndexOf('.') + 1);
-            }
-            final String memberName = enumNameMapping.containsKey(raw)
-                    ? toEnumVarName(raw, prop.dataType)
-                    : enumMemberNameForWire(prop, raw, prop.dataType);
-            prop.defaultValue = formatEnumDefault(enumTypeName, memberName);
-        }
-    }
-
-    /** Whether {@code wire} is the wire value of one of the property's enum members. */
-    @SuppressWarnings("unchecked")
-    private static boolean isWireValueOf(final CodegenProperty prop, final String wire) {
-        if (prop.allowableValues == null || !(prop.allowableValues.get("enumVars") instanceof List)) {
-            return false;
-        }
-        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
-            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Resolves the declared wire value of an enum variant given its generated
-     * variant identifier (the segment after the dot in a base-class enum
-     * default reference). Returns {@code null} when the property carries no
-     * matching {@code enumVars} entry, in which case the caller falls back to
-     * the identifier itself.
-     *
-     * @param prop    the enum property whose {@code allowableValues} hold the
-     *     variant table
-     * @param varName the generated variant identifier (e.g. {@code Placed})
-     * @return the variant's wire value (e.g. {@code placed}), or {@code null}
-     */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    protected static String enumWireValueForVariant(CodegenProperty prop, String varName) {
-        if (prop.allowableValues == null) {
-            return null;
-        }
-        final Object enumVars = prop.allowableValues.get("enumVars");
-        if (!(enumVars instanceof List)) {
-            return null;
-        }
-        for (final Object entry : (List<Object>) enumVars) {
-            if (!(entry instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> ev = (Map<String, Object>) entry;
-            if (varName.equals(String.valueOf(ev.get("name")))) {
-                final Object value = ev.get("value");
-                if (value != null) {
-                    return stripEnumValueQuotes(String.valueOf(value));
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Strips a single layer of surrounding single or double quotes. */
-    private static String stripEnumValueQuotes(String literal) {
-        if (literal.length() >= 2) {
-            final char first = literal.charAt(0);
-            final char last = literal.charAt(literal.length() - 1);
-            if ((first == '\'' && last == '\'') || (first == '"' && last == '"')) {
-                return literal.substring(1, literal.length() - 1);
-            }
-        }
-        return literal;
-    }
-
-    /**
-     * Wraps the enum value (preserving its wire casing) as a
-     * language-appropriate string literal used by
-     * {@link #fixEnumDefaultValue(CodegenProperty, CodegenModel)}. The default
-     * form is {@code <quote>value<quote>} using {@link #getQuoteChar()};
-     * languages with bespoke literal syntax (e.g. Rust's
-     * {@code String::from("...")}) override this hook.
-     *
-     * @param value the enum value (in its declared wire casing)
-     * @return the language-appropriate string literal
-     */
-    protected String formatEnumStringLiteral(String value) {
-        final char q = getQuoteChar();
-        return q + value + q;
     }
 
     /*
@@ -5913,8 +4872,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Names the member for a wire value from a property's final
      * {@code enumVars}, the table its template declares from, or falls back
-     * to {@link #toEnumVarName} when the property has none. The reverse of
-     * {@link #enumWireValueForVariant}.
+     * to {@link #toEnumVarName} when the property has none.
      */
     @SuppressWarnings("unchecked")
     protected String enumMemberNameForWire(CodegenProperty prop, String wire, String datatype) {
@@ -8226,7 +7184,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);
         captureRefSiblingDefault(property, p);
-        recordEnumDefaultWire(property, p);
+        EnumPropertyDefaults.recordDefaultWire(property, p);
         if (p != null && isNullableContainer(p)) {
             markNullableContainer(property, p);
         }
@@ -8234,7 +7192,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             /* D225: an array or map default is a real default, unlike the empty collection
              * some languages hand back for every container. An element that is an inline enum
              * needs the codegen property to name its member, so it is rendered here. */
-            final String literal = toContainerDefaultValue(p, property);
+            final String literal = schemaDefaults.containerDefault(p, property);
             if (literal != null) {
                 property.defaultValue = containerDefaultLiteral(literal);
                 property.vendorExtensions.put("containerDefault", true);
@@ -8259,8 +7217,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(p.get$ref()));
             final Object value = p.getDefault() != null ? p.getDefault()
                     : union == null ? null : union.getDefault();
-            if (union != null && value != null && !unionVariants(union).isEmpty()) {
-                final String literal = unionLiteral(union, plainDefault(value), property.dataType);
+            if (union != null && value != null && SchemaDefaults.isUnion(union)) {
+                final String literal = schemaDefaults.unionDefault(union, value, property.dataType);
                 if (literal != null) {
                     property.defaultValue = literal;
                     property.vendorExtensions.put("unionDefault", true);
@@ -8289,7 +7247,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Schema resolved = items.get$ref() == null ? items
                 : this.openAPI == null ? null
                 : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(items.get$ref()));
-        return resolved != null && !unionVariants(resolved).isEmpty();
+        return SchemaDefaults.isUnion(resolved);
     }
 
     /**
@@ -8381,69 +7339,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             property.defaultValue = stringValue;
         }
         property.vendorExtensions.put("enumDefaultWire", stringValue);
-    }
-
-    /**
-     * Keeps the wire text of an enum property's declared default in {@code enumDefaultWire}, so the
-     * default is matched to its member by value and not by the text a language happened to render.
-     * A default written next to a {@code $ref} is the one {@link #captureRefSiblingDefault} found;
-     * otherwise the property's own default is used.
-     */
-    @SuppressWarnings("rawtypes")
-    private static void recordEnumDefaultWire(final CodegenProperty property, @Nullable final Schema p) {
-        if (property == null) {
-            return;
-        }
-        Object wire = property.vendorExtensions.get("siblingDefault");
-        if (wire == null && p != null) {
-            wire = p.getDefault();
-        }
-        if (wire == null && p != null && p.getConst() != null) {
-            wire = p.getConst();
-        }
-        if (wire == null && p != null && p.getEnum() != null && p.getEnum().size() == 1) {
-            // The parser turns a const into a one-value enum, so that value is the const's default.
-            wire = p.getEnum().get(0);
-        }
-        if (wire != null) {
-            property.vendorExtensions.put("enumDefaultWire", String.valueOf(wire));
-        }
-    }
-
-    /**
-     * Gives each non-string enum property with a declared default the enum member that default names,
-     * written as {@code datatypeWithEnum.Member} the way the string enum default already is. The member
-     * is matched by value (a default {@code 1} names the member {@code 1.0} of a number enum). A default
-     * that names no member is dropped, since no member could represent it. A string enum keeps the
-     * default upstream gave it.
-     */
-    private void resolveNonStringEnumDefaults(final CodegenModel model) {
-        resolveNonStringEnumDefaults(model.vars);
-        resolveNonStringEnumDefaults(model.allVars);
-        resolveNonStringEnumDefaults(model.requiredVars);
-        resolveNonStringEnumDefaults(model.optionalVars);
-    }
-
-    private void resolveNonStringEnumDefaults(final List<CodegenProperty> props) {
-        for (final CodegenProperty prop : props) {
-            if (!prop.isEnum || !isNonStringEnum(prop)
-                    || !(prop.vendorExtensions.get("enumDefaultWire") instanceof String)) {
-                continue;
-            }
-            final String wire = (String) prop.vendorExtensions.get("enumDefaultWire");
-            final String member = enumMemberForWireValue(prop, wire);
-            prop.defaultValue = member == null ? null : prop.datatypeWithEnum + "." + member;
-            if (member != null) {
-                prop.vendorExtensions.put("enumDefaultMember", member);
-            }
-        }
-    }
-
-    /** Whether an enum property's values resolved to a kind other than string (number, integer, boolean). */
-    private static boolean isNonStringEnum(final CodegenProperty prop) {
-        return prop.vendorExtensions.get("enumValueKind") instanceof String
-                && EnumValueKind.valueOf((String) prop.vendorExtensions.get("enumValueKind"))
-                        != EnumValueKind.STRING;
     }
 
     /**
@@ -10342,20 +9237,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
         return discriminatorForm && !prop.isEnumRef
                 ? defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER, enumType, member)
-                : formatEnumDefault(enumType, member);
-    }
-
-    /**
-     * Whether a schema's default is the JSON null. A language renders that as its null literal; quoting
-     * its text would store the string {@code "null"} in a property of a non-string type.
-     *
-     * @param schema the schema, or null
-     * @return true when the default is a JSON null
-     */
-    protected static boolean hasJsonNullDefault(@Nullable final Schema<?> schema) {
-        return schema != null
-                && schema.getDefault() instanceof JsonNode
-                && ((JsonNode) schema.getDefault()).isNull();
+                : schemaDefaults.formatEnumDefault(enumType, member);
     }
 
     /**
@@ -10897,7 +9779,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (setsDiscriminatorParent()) {
             wireDiscriminatorParents(result);
         }
-        markClassicDiscriminatorInheritance(result);
+        DiscriminatorWiring.markClassicInheritance(result);
         // Every model import list is rebuilt from the walker before the per-model passes below.
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -10917,7 +9799,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final String discPropName = model.discriminator.getPropertyBaseName();
                     for (final CodegenDiscriminator.MappedModel mapped :
                             model.discriminator.getMappedModels()) {
-                        removeDiscriminatorFromChild(
+                        DiscriminatorWiring.removeFromChild(
                                 result, mapped.getModelName(), discPropName);
                     }
                 }
@@ -10928,16 +9810,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Heap-indirect properties that participate in a model reference cycle
         // (direct self-reference or mutual recursion) so value-type languages
         // (Rust, Swift) compile instead of producing an infinite-size type.
-        if (indirectsRecursiveProperties()) {
-            indirectRecursiveProperties(result);
-        }
+        RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
-        overlaySpelledDefaults(result);
+        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
@@ -11006,120 +9886,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
             }
         }
-    }
-
-    /**
-     * The shared model tree carries scalar and enum defaults only. A default this codegen spelled for a
-     * property outside the tree (a container, a model, a union or a discriminator default) is laid over
-     * the decided field, so its presence flags (absentable, guarded, obsolete) agree with the property
-     * the template prints.
-     *
-     * @param models every model, by schema name
-     */
-    private void overlaySpelledDefaults(final Map<String, ModelsMap> models) {
-        for (final ModelsMap modelsMap : models.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                final Object view = model.vendorExtensions.get("decided");
-                if (!(view instanceof DecidedModel)) {
-                    continue;
-                }
-                final Map<String, String> spelled = new HashMap<>();
-                final Set<String> discriminators = new HashSet<>();
-                final Set<String> containers = new HashSet<>();
-                for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
-                    if (props == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty prop : props) {
-                        if (prop.isDiscriminator) {
-                            discriminators.add(prop.baseName);
-                        }
-                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
-                                && !isImplicitContainerDefault(prop)) {
-                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
-                            if (prop.isContainer) {
-                                containers.add(prop.baseName);
-                            }
-                        }
-                    }
-                }
-                final List<DecidedModel.Field> replaced = new ArrayList<>();
-                final Map<String, DecidedModel.Field> byWire = new HashMap<>();
-                for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
-                    DecidedModel.Field next = field;
-                    if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
-                        next = field.withSpelledDefault(spelled.get(field.wireName()),
-                                containers.contains(field.wireName()), modelDescriptor());
-                    }
-                    final String bare = unwrappedAliasDefault(next);
-                    if (bare != null) {
-                        next = next.withDefault(bare);
-                    }
-                    next.emptyDefault(isEmptyCollectionDefault(next.defaultText()));
-                    if (discriminators.contains(next.wireName())) {
-                        next = next.asDiscriminator();
-                    }
-                    replaced.add(next);
-                    byWire.putIfAbsent(next.wireName(), next);
-                }
-                model.vendorExtensions.put("decided", ((DecidedModel) view).withFields(replaced));
-                for (final List<CodegenProperty> props :
-                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-                    if (props == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty prop : props) {
-                        final DecidedModel.Field field = byWire.get(prop.baseName);
-                        if (field != null) {
-                            prop.vendorExtensions.put("decided", field);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Whether a spelled default is the descriptor's literal for an empty list or map. */
-    private boolean isEmptyCollectionDefault(@Nullable final String text) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (text == null) {
-            return false;
-        }
-        for (final ModelDescriptor.DefaultForm form : Arrays.asList(
-                ModelDescriptor.DefaultForm.LIST, ModelDescriptor.DefaultForm.EMPTY_MAP)) {
-            if (descriptor.defaultForm(form) != null && text.equals(defaultForm(form, "", ""))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether the default of a property is the empty container the base class hands back for a
-     * container with no default of its own, on an optional property of a language that leaves such a
-     * container null.
-     */
-    private boolean isImplicitContainerDefault(final CodegenProperty prop) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.skipsImplicitContainerDefaults() && prop.isContainer
-                && !prop.required && !Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"));
-    }
-
-    /**
-     * A union that is a type alias has no constructor, so the default of a field of that type is the
-     * branch literal itself and not {@code new Union(literal)}; null when nothing is to unwrap.
-     */
-    @Nullable
-    private static String unwrappedAliasDefault(final DecidedModel.Field field) {
-        final String text = field.defaultText();
-        final Shape shape = field.shape();
-        if (text == null || shape == null || !shape.unionAlias()) {
-            return null;
-        }
-        final String prefix = "new " + shape.refName() + "(";
-        return text.startsWith(prefix) && text.endsWith(")")
-                ? text.substring(prefix.length(), text.length() - 1) : null;
     }
 
     /**
@@ -11235,426 +10001,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Opt-in flag: value-type languages (Rust, Swift) must heap-indirect a
-     * property that participates in a model reference cycle, or the generated
-     * type has infinite size and fails to compile. Default {@code false}.
-     */
-    protected boolean indirectsRecursiveProperties() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
-    }
-
-    /**
-     * Marks a single scalar model property that participates in a reference
-     * cycle so the model template emits the language's heap indirection (Rust
-     * {@code Box<T>}, Swift {@code @Indirect}). Called for the property's copy
-     * in every var list, so it must be idempotent. Only invoked when
-     * {@link #indirectsRecursiveProperties()} is {@code true}. Default no-op.
-     */
-    protected void markRecursiveProperty(CodegenProperty prop) {
-        // A language with a descriptor that boxes recursive edges stores the property behind its
-        // indirection, which the template reads as isSelfRecursive; others override.
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION) {
-            prop.vendorExtensions.put("isSelfRecursive", true);
-        }
-    }
-
-    /**
-     * Heap-indirects every scalar (non-container) model-typed property that
-     * participates in a reference cycle — a direct self-reference (a TreeNode
-     * whose {@code child} is a TreeNode) or mutual recursion (Department.lead
-     * -> Employee.department -> Department). Builds a directed graph over scalar
-     * model references keyed by class name and, for each such property
-     * {@code M.f} of type {@code T}, marks it when {@code T} can reach {@code M}
-     * (so {@code M -> T -> ... -> M} closes a cycle). The mark is applied to the
-     * property's copy in EVERY var list (vars/allVars/requiredVars/optionalVars)
-     * because the field declaration and the constructor read different lists; a
-     * boxed field with an unboxed constructor parameter would not compile (Rust
-     * E0308).
-     */
-    private void indirectRecursiveProperties(Map<String, ModelsMap> models) {
-        final Set<String> modelNames = new HashSet<>();
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                modelNames.add(m.getModel().classname);
-            }
-        }
-        final Map<String, Set<String>> graph = new HashMap<>();
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                final CodegenModel model = m.getModel();
-                final Set<String> targets =
-                        graph.computeIfAbsent(model.classname, k -> new HashSet<>());
-                if (model.vars != null) {
-                    for (final CodegenProperty p : model.vars) {
-                        if (!p.isContainer
-                                && p.complexType != null
-                                && modelNames.contains(p.complexType)) {
-                            targets.add(p.complexType);
-                        }
-                    }
-                }
-                if (recursesThroughUnionVariants()) {
-                    for (final Set<String> variants :
-                            List.of(unionVariantsOf(model.oneOf), unionVariantsOf(model.anyOf))) {
-                        for (final String variant : variants) {
-                            if (modelNames.contains(variant)) {
-                                targets.add(variant);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        for (final ModelsMap mm : models.values()) {
-            for (final ModelMap m : mm.getModels()) {
-                final CodegenModel model = m.getModel();
-                for (final List<CodegenProperty> list : List.of(
-                        model.vars == null ? List.<CodegenProperty>of() : model.vars,
-                        model.allVars == null ? List.<CodegenProperty>of() : model.allVars,
-                        model.requiredVars == null
-                                ? List.<CodegenProperty>of() : model.requiredVars,
-                        model.optionalVars == null
-                                ? List.<CodegenProperty>of() : model.optionalVars)) {
-                    for (final CodegenProperty p : list) {
-                        if (!p.isContainer
-                                && p.complexType != null
-                                && modelNames.contains(p.complexType)
-                                && reachesModel(graph, p.complexType, model.classname,
-                                        new HashSet<>())) {
-                            markRecursiveProperty(p);
-                        }
-                    }
-                }
-                if (recursesThroughUnionVariants() && model.getComposedSchemas() != null) {
-                    /* A cycle that closes through a union variant, with no property in between (a union
-                     * whose variant is the union itself, RC-11), is boxed on the variant. */
-                    for (final List<CodegenProperty> variants : Arrays.asList(
-                            model.getComposedSchemas().getOneOf(), model.getComposedSchemas().getAnyOf())) {
-                        if (variants == null) {
-                            continue;
-                        }
-                        for (final CodegenProperty variant : variants) {
-                            final String target = variant.complexType != null
-                                    ? variant.complexType : variant.dataType;
-                            if (!variant.isContainer && target != null && modelNames.contains(target)
-                                    && reachesModel(graph, target, model.classname, new HashSet<>())) {
-                                markRecursiveProperty(variant);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Opt-in for {@link #indirectRecursiveProperties}: whether a {@code oneOf} or {@code anyOf} union is an
-     * edge of a reference cycle. A value-type language that stores a union as an enum holding its variants
-     * by value (Rust, Swift) cannot size a struct whose property reaches the union back to itself, so the
-     * cycle's property needs the indirection. A language whose union is an interface (Go) does not. Default
-     * {@code false}.
-     */
-    protected boolean recursesThroughUnionVariants() {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.boxesUnionVariants();
-    }
-
-    private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {
-        return variants == null ? Set.of() : variants;
-    }
-
-    /**
-     * Depth-first reachability over the scalar model-reference graph: returns
-     * true when {@code target} is reachable from {@code start} (inclusive — a
-     * direct self-reference where {@code start == target} returns true).
-     */
-    private static boolean reachesModel(
-            Map<String, Set<String>> graph, String start, String target, Set<String> seen) {
-        if (start.equals(target)) {
-            return true;
-        }
-        if (!seen.add(start)) {
-            return false;
-        }
-        final Set<String> next = graph.get(start);
-        if (next != null) {
-            for (final String n : next) {
-                if (reachesModel(graph, n, target, seen)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether the model is the base of a classic allOf inheritance: it carries
-     * a discriminator but is not a oneOf or anyOf union, and at least one
-     * schema maps to it through the discriminator (explicit mapping or the
-     * implicit schema name of a child that composes it with allOf).
-     */
-    static boolean isClassicDiscriminatorBase(final CodegenModel model) {
-        return model.discriminator != null
-                && model.oneOf.isEmpty()
-                && model.anyOf.isEmpty()
-                && model.discriminator.getMappedModels() != null
-                && !model.discriminator.getMappedModels().isEmpty();
-    }
-
-    /**
-     * Marks classic allOf inheritance for the templates (issue #104). The
-     * base gets {@code x-allof-base}; each mapped child that composes the
-     * base (its {@code parent} is the base) gets {@code x-allof-child}, and
-     * every property of the child that the base already declares gets
-     * {@code x-inherited} in each of the child's property lists, so a
-     * template can leave it to the base while the flattened lists stay
-     * complete for languages that repeat the fields.
-     */
-    void markClassicDiscriminatorInheritance(final Map<String, ModelsMap> allModels) {
-        final Map<String, CodegenModel> byClass = new HashMap<>();
-        for (final ModelsMap modelsMap : allModels.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                byClass.put(modelMap.getModel().classname, modelMap.getModel());
-            }
-        }
-        for (final CodegenModel base : byClass.values()) {
-            if (!isClassicDiscriminatorBase(base)) {
-                continue;
-            }
-            final Set<String> baseProps = new HashSet<>();
-            for (final CodegenProperty p : base.vars) {
-                baseProps.add(p.baseName);
-            }
-            boolean any = false;
-            for (final CodegenDiscriminator.MappedModel mapped :
-                    base.discriminator.getMappedModels()) {
-                final CodegenModel child = byClass.get(mapped.getModelName());
-                if (child == null || !base.classname.equals(child.parent)) {
-                    continue;
-                }
-                any = true;
-                for (final List<CodegenProperty> list : List.of(
-                        child.vars, child.allVars, child.requiredVars,
-                        child.optionalVars, child.readWriteVars)) {
-                    if (list == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty p : list) {
-                        if (baseProps.contains(p.baseName)) {
-                            p.vendorExtensions.put("x-inherited", true);
-                        }
-                    }
-                }
-            }
-            if (any) {
-                base.vendorExtensions.put("x-allof-base", true);
-            }
-        }
-    }
-
-    /**
-     * Claims every mapped variant of each discriminated union for that union,
-     * visiting the unions in the order the spec declares them (alphabetical
-     * when the declaration order is unknown). The first union to claim a
-     * variant keeps it.
+     * Claims the mapped variants of each discriminated union for it, in the order the spec declares the unions.
+     *
+     * @param allModels the models of the generation
      */
     void wireDiscriminatorParents(Map<String, ModelsMap> allModels) {
-        final List<String> declared = new ArrayList<>();
-        if (openAPI != null && openAPI.getComponents() != null
-                && openAPI.getComponents().getSchemas() != null) {
-            declared.addAll(openAPI.getComponents().getSchemas().keySet());
-        }
-        final List<CodegenModel> unions = new ArrayList<>();
-        for (final ModelsMap modelsMap : allModels.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.discriminator != null && !model.oneOf.isEmpty()) {
-                    unions.add(model);
-                }
-            }
-        }
-        unions.sort(
-                Comparator.comparingInt(
-                                (CodegenModel m) -> {
-                                    final int at = declared.indexOf(m.name);
-                                    return at < 0 ? Integer.MAX_VALUE : at;
-                                })
-                        .thenComparing(m -> m.classname));
-        for (final CodegenModel union : unions) {
-            for (final CodegenDiscriminator.MappedModel mapped :
-                    union.discriminator.getMappedModels()) {
-                setParentOnChild(allModels, mapped.getModelName(), union.classname);
-            }
-        }
+        DiscriminatorWiring.wireParents(allModels, openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null
+                ? List.of() : new ArrayList<>(openAPI.getComponents().getSchemas().keySet()));
     }
 
     /**
-     * Sets {@code parent} and {@code parentSchema} on a child
-     * model (identified by {@code childName}) to {@code parentName},
-     * but only if the child does not already have a parent. The first
-     * union that claims a variant keeps it: a later union that reuses
-     * the same variant never re-parents it (F802), so a variant's
-     * supertype does not depend on which union happens to be visited
-     * last.
+     * Gap K: defaults each variant's discriminator property to its mapping value, where the language asks for it.
      *
-     * @return {@code true} when this call claimed the child
-     */
-    static boolean setParentOnChild(
-            Map<String, ModelsMap> allModels, String childName, String parentName) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return false;
-        }
-        boolean claimed = false;
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            if (child.parent == null) {
-                child.parent = parentName;
-                child.parentSchema = parentName;
-                claimed = true;
-            }
-        }
-        return claimed;
-    }
-
-    /**
-     * Removes the named discriminator property from all field lists
-     * ({@code vars}, {@code requiredVars}, {@code optionalVars},
-     * {@code allVars}, {@code readWriteVars}) of the child model
-     * identified by {@code childName}.
-     */
-    private static void removeDiscriminatorFromChild(
-            Map<String, ModelsMap> allModels, String childName, String discPropName) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return;
-        }
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            child.vars.removeIf(p -> discPropName.equals(p.baseName));
-            child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.optionalVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.allVars.removeIf(p -> discPropName.equals(p.baseName));
-            child.readWriteVars.removeIf(p -> discPropName.equals(p.baseName));
-        }
-    }
-
-    /**
-     * Gap K: defaults each variant's discriminator property to its mapping value, so serialization
-     * writes it. A value the document maps wins over the schema name another union implies for the
-     * same variant, so the unions with a mapping are applied last.
+     * @param result the models of the generation
      */
     void applyDiscriminatorDefaults(final Map<String, ModelsMap> result) {
-        if (!setsDiscriminatorDefaultOnChildren()) {
-            return;
+        if (setsDiscriminatorDefaultOnChildren()) {
+            DiscriminatorWiring.applyDefaults(result, demotesDiscriminatorFromRequiredVars(), sortVarsByDefaultValue(),
+                    this::formatDiscriminatorDefaultValue, this::discriminatorDefaultFor);
         }
-        final List<CodegenModel> unions = new ArrayList<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (model.discriminator != null && (!model.oneOf.isEmpty() || isClassicDiscriminatorBase(model))) {
-                    unions.add(model);
-                }
-            }
-        }
-        unions.sort(Comparator.comparing(model -> model.discriminator.getMapping() != null
-                && !model.discriminator.getMapping().isEmpty()));
-        for (final CodegenModel model : unions) {
-            final String discPropName = model.discriminator.getPropertyBaseName();
-            final boolean demote = demotesDiscriminatorFromRequiredVars();
-            final boolean resort = sortVarsByDefaultValue();
-            for (final CodegenDiscriminator.MappedModel mapped : model.discriminator.getMappedModels()) {
-                /* A schema that composes a discriminated oneOf through allOf is a descendant in
-                 * the generator's mapping, but it is not one of the union's variants, so the
-                 * union's discriminator values are not its own. */
-                if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
-                    continue;
-                }
-                setDiscriminatorDefaultOnChild(result, mapped.getModelName(), discPropName,
-                        formatDiscriminatorDefaultValue(mapped.getMappingName()), demote, resort);
-            }
-        }
-    }
-
-    /**
-     * Sets {@code defaultValue} on the discriminator property of the
-     * child model identified by {@code childName} (Gap K). The
-     * property keeps its required JSON shape in {@code vars} /
-     * {@code allVars} (so generated field declarations remain
-     * non-nullable). When {@code demote} is {@code true} it is also
-     * moved from {@code requiredVars} to {@code optionalVars} for
-     * languages whose constructor templates split required and
-     * optional parameter lists. When {@code resort} is {@code true},
-     * {@code vars} and {@code allVars} are re-sorted by presence of
-     * {@code defaultValue} (Elixir defstruct ordering).
-     */
-    private void setDiscriminatorDefaultOnChild(
-            Map<String, ModelsMap> allModels,
-            String childName,
-            String discPropName,
-            String defaultLiteral,
-            boolean demote,
-            boolean resort) {
-        final ModelsMap childModels = allModels.get(childName);
-        if (childModels == null) {
-            return;
-        }
-        for (final ModelMap modelMap : childModels.getModels()) {
-            final CodegenModel child = modelMap.getModel();
-            CodegenProperty target = applyDiscriminatorDefault(
-                    child, child.vars, discPropName, defaultLiteral);
-            final CodegenProperty fromAllVars = applyDiscriminatorDefault(
-                    child, child.allVars, discPropName, defaultLiteral);
-            if (target == null) {
-                target = fromAllVars;
-            }
-            applyDiscriminatorDefault(child, child.readWriteVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child, child.requiredVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child, child.optionalVars, discPropName, defaultLiteral);
-
-            if (demote) {
-                child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
-                if (target != null) {
-                    final boolean alreadyOptional = child.optionalVars.stream()
-                            .anyMatch(p -> discPropName.equals(p.baseName));
-                    if (!alreadyOptional) {
-                        child.optionalVars.add(target);
-                    }
-                }
-                child.hasRequired = !child.requiredVars.isEmpty();
-            }
-
-            if (resort) {
-                child.vars.sort(
-                        Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
-                child.allVars.sort(
-                        Comparator.comparing(p -> p.defaultValue != null ? 1 : 0));
-            }
-        }
-    }
-
-    @Nullable
-    private CodegenProperty applyDiscriminatorDefault(
-            CodegenModel child,
-            @Nullable List<CodegenProperty> props,
-            String discPropName,
-            String defaultLiteral) {
-        if (props == null) {
-            return null;
-        }
-        CodegenProperty found = null;
-        for (final CodegenProperty prop : props) {
-            if (discPropName.equals(prop.baseName)) {
-                prop.defaultValue = discriminatorDefaultFor(child, prop, defaultLiteral);
-                prop.isDiscriminator = true;
-                if (found == null) {
-                    found = prop;
-                }
-            }
-        }
-        return found;
     }
 
     /**

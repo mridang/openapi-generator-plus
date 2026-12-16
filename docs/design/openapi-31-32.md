@@ -209,7 +209,7 @@ All in `src/main/java/io/github/mridang/codegen/` unless noted. Order is the ord
 | Server `name` | `x-oas32-name` | `processServers` |
 | security scheme `deprecated`, `oauth2MetadataUrl` | `x-oas32-deprecated`, `x-oas32-oauth2MetadataUrl` | doc builder, oauth classes |
 | OAuth flow `deviceAuthorization` | `x-oas32-deviceAuthorization` on the scheme | device flow design (R9) |
-| discriminator `defaultMapping` | `x-oas32-discriminatorDefault` on the owning schema | `markClassicDiscriminatorInheritance` and the decoders |
+| discriminator `defaultMapping` | `x-oas32-discriminatorDefault` on the owning schema | `DiscriminatorWiring.markClassicInheritance` and the decoders |
 
 Anything the rewriter does not know is passed through and the stock parser's own messages apply. The extension is the only place that knows 3.2 exists; when swagger-parser ships 3.2 support, the extension and `Oas32Rewriter` are deleted and the carriers are read from the real fields. A document that mixes a carrier key spelling with a real key is a user error and is reported by the parser's own unexpected-attribute messages.
 

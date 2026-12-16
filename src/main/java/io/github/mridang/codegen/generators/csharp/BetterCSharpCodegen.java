@@ -585,11 +585,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
-        final String scopes = formatCSharpScopes(spec.scopes());
         final Map<String, Object> ctx = baseSchemeContext(spec);
         final Map<String, String> envNames = new HashMap<>();
         @SuppressWarnings("unchecked")
@@ -598,91 +594,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> envVar : envVars) {
             envNames.put(String.valueOf(envVar.get("field")), String.valueOf(envVar.get("envName")));
         }
-        final String namespaceSuffix;
-        final String superCall;
-        final String baseClass = spec.baseClass();
-        final String refreshArg =
-                spec.refreshUrl() != null ? "new Uri(\"" + spec.refreshUrl() + "\")" : "null";
-
-        if ("BasicAuthenticator".equals(baseClass) || "DigestAuthenticator".equals(baseClass)) {
-            superCall = "host, " + credential(envNames, "username") + ", "
-                    + credential(envNames, "password");
-            namespaceSuffix = null;
-        } else if ("BearerAuthenticator".equals(baseClass)) {
-            superCall = "host, " + credential(envNames, "token");
-            namespaceSuffix = null;
+        final String superCall = CSharpSchemeArguments.SUPER.joined(spec, envNames);
+        final String namespaceSuffix = spec.isOAuth() ? "OAuth" : null;
+        if (spec.kind() == SchemeKind.BEARER) {
             ctx.put("isBearer", true);
-        } else if ("ApiKeyAuthenticator".equals(baseClass)) {
-            final String loc = NamingConvention.PASCAL_CASE.apply(
-                    spec.keyIn() != null
-                            ? spec.keyIn().toLowerCase(Locale.ROOT)
-                            : "header");
-            superCall =
-                    "host, \""
-                            + escapeStringLiteralBody(java.util.Objects.toString(spec.keyParamName(), ""))
-                            + "\", " + credential(envNames, "apiKey") + ", ApiKeyLocation."
-                            + loc;
-            namespaceSuffix = null;
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, " + credential(envNames, "clientId") + ", "
-                            + credential(envNames, "clientSecret") + ", new Uri(\""
-                            + spec.tokenUrl()
-                            + "\"), "
-                            + scopes;
-            namespaceSuffix = "OAuth";
-        } else if ("OAuth2PasswordAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, " + credential(envNames, "clientId") + ", "
-                            + credential(envNames, "clientSecret") + ", new Uri(\""
-                            + spec.tokenUrl()
-                            + "\"), " + credential(envNames, "username") + ", "
-                            + credential(envNames, "password") + ", "
-                            + scopes
-                            + ", "
-                            + refreshArg;
-            namespaceSuffix = "OAuth";
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, " + credential(envNames, "clientId") + ", "
-                            + credential(envNames, "clientSecret") + ", new Uri(\""
-                            + spec.authorizationUrl()
-                            + "\"), new Uri(\""
-                            + spec.tokenUrl()
-                            + "\"), " + credential(envNames, "redirectUri") + ", "
-                            + scopes
-                            + ", "
-                            + refreshArg;
-            namespaceSuffix = "OAuth";
-        } else if ("OAuth2ImplicitAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, " + credential(envNames, "clientId") + ", new Uri(\""
-                            + spec.authorizationUrl()
-                            + "\"), "
-                            + scopes;
-            namespaceSuffix = "OAuth";
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, " + credential(envNames, "clientId") + ", new Uri(\""
-                            + spec.authorizationUrl()
-                            + "\"), new Uri(\""
-                            + spec.tokenUrl()
-                            + "\"), "
-                            + scopes
-                            + ", "
-                            + refreshArg;
-            namespaceSuffix = "OAuth";
-        } else if ("OpenIdConnectAuthenticator".equals(baseClass)) {
-            superCall =
-                    "host, new Uri(\""
-                            + spec.openIdConnectUrl()
-                            + "\"), " + credential(envNames, "clientId") + ", "
-                            + credential(envNames, "clientSecret") + ", "
-                            + credential(envNames, "redirectUri") + ", []";
-            namespaceSuffix = "OAuth";
-        } else {
-            LOGGER.warn("Unsupported scheme base class: {}", baseClass);
-            return "";
         }
 
         final List<Map<String, Object>> credentialParams = new ArrayList<>();
@@ -721,7 +636,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * The expression that resolves one credential field: the argument, else its environment
      * variable, else a failure. A {@code Uri} field is parsed from the variable's text.
      */
-    private static String credential(final Map<String, String> envNames, final String field) {
+    static String credential(final Map<String, String> envNames, final String field) {
         final String variable = envNames.get(field);
         return (isUriField(field) ? "ResolveUri(" : "ResolveCredential(")
                 + field + ", \"" + variable + "\")";
@@ -842,7 +757,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return true;
     }
 
-    private static String formatCSharpScopes(@Nullable Map<String, String> scopes) {
+    static String formatCSharpScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "\"" + scope + "\"");
     }

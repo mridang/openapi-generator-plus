@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators;
 
 import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.model.DiscriminatorWiring;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
@@ -1523,7 +1524,7 @@ class AbstractBetterCodegenTest {
     codegen.wireDiscriminatorParents(all);
 
     assertEquals("PetFood", dry.parent);
-    assertFalse(AbstractBetterCodegen.setParentOnChild(all, "DryFood", "DeprecatedFood"));
+    assertFalse(DiscriminatorWiring.setParent(all, "DryFood", "DeprecatedFood"));
     assertEquals("PetFood", dry.parent);
   }
 
@@ -1548,10 +1549,10 @@ class AbstractBetterCodegenTest {
     all.put("Base", modelsMapOf(base));
     all.put("Child", modelsMapOf(child));
 
-    codegen("java").markClassicDiscriminatorInheritance(all);
+    DiscriminatorWiring.markClassicInheritance(all);
 
     assertAll(
-        () -> assertTrue(AbstractBetterCodegen.isClassicDiscriminatorBase(base)),
+        () -> assertTrue(DiscriminatorWiring.isClassicBase(base)),
         () -> assertEquals(true, base.vendorExtensions.get("x-allof-base")),
         () -> assertEquals(true, childId.vendorExtensions.get("x-inherited")),
         () -> assertEquals(null, extra.vendorExtensions.get("x-inherited")));
@@ -1560,7 +1561,7 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("a oneOf union is not a classic allOf base")
   void aUnionIsNotAClassicAllOfBase() {
-    assertFalse(AbstractBetterCodegen.isClassicDiscriminatorBase(unionOf("PetFood", "DryFood")));
+    assertFalse(DiscriminatorWiring.isClassicBase(unionOf("PetFood", "DryFood")));
   }
 
   @Test
@@ -2802,28 +2803,6 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
-  @DisplayName("a language that does not type an inline enum array as a list drops its element default")
-  void anInlineEnumArrayDefaultIsDroppedWhereTheLanguageDoesNotRenderIt() {
-    final StringSchema mode = new StringSchema();
-    mode.setEnum(List.of("low", "high"));
-    final ArraySchema modes = new ArraySchema();
-    modes.setItems(mode);
-    modes.setDefault(List.of("low", "high"));
-    final AbstractBetterCodegen codegen =
-        new BetterJavaCodegen() {
-          @Override
-          protected boolean rendersInlineEnumDefaults() {
-            return false;
-          }
-        };
-    codegen.setOpenAPI(new OpenAPI());
-
-    final CodegenProperty property = codegen.fromProperty("modes", modes, false, false);
-
-    assertNull(property.vendorExtensions.get("containerDefault"));
-  }
-
-  @Test
   @DisplayName("an array of a referenced union takes the default of the one branch each element matches (D235)")
   void aUnionArrayDefaultWrapsTheMatchedBranch() {
     final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("integer"))));
@@ -2896,40 +2875,26 @@ class AbstractBetterCodegenTest {
     final ArraySchema pets = new ArraySchema();
     pets.setItems(refTo("Pet"));
     pets.setDefault(List.of(Map.of("kind", "Dry")));
-    final AbstractBetterCodegen codegen =
-        new BetterJavaCodegen() {
-          @Override
-          protected String formatModelDefault(
-              final String modelType, final List<ModelDefaultField> fields) {
-            return "new " + modelType + "()";
-          }
-        };
+    final AbstractBetterCodegen codegen = codegen("java");
     codegen.setOpenAPI(api);
 
     final CodegenProperty property = codegen.fromProperty("pets", pets, false, false);
 
     assertEquals(
-        "new java.util.ArrayList<>(java.util.List.of(Pet.ofDry(new Dry())))",
+        "new java.util.ArrayList<>(java.util.List.of(Pet.ofDry(Dry.builder().kind(\"Dry\").build())))",
         property.defaultValue);
   }
 
   @Test
   @DisplayName("a language that writes no union wrapper drops the union default (D235)")
   void aUnionDefaultIsDroppedWhereTheLanguageWritesNoWrapper() {
-    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(typed("string"), typed("integer"))));
+    final ArraySchema words = new ArraySchema();
+    words.setItems(typed("string"));
+    final OpenAPI api = specWith(Map.of("Level", anyOfSchema(words, typed("integer"))));
     final ArraySchema levels = new ArraySchema();
     levels.setItems(refTo("Level"));
-    levels.setDefault(List.of("high"));
-    final AbstractBetterCodegen codegen =
-        new BetterJavaCodegen() {
-          @Override
-          @javax.annotation.Nullable
-          protected String formatUnionDefault(
-              final String unionType, final int branch, final String branchType,
-              final String literal) {
-            return null;
-          }
-        };
+    levels.setDefault(List.of(List.of("high")));
+    final AbstractBetterCodegen codegen = codegen("java");
     codegen.setOpenAPI(api);
 
     final CodegenProperty property = codegen.fromProperty("levels", levels, false, false);
@@ -3875,20 +3840,19 @@ class AbstractBetterCodegenTest {
         final Schema<Object> unique = new Schema<>();
         unique.setUniqueItems(true);
         assertAll(
-                () -> assertEquals("Status.active", dart.formatEnumDefault("Status", "active")),
+                () -> assertEquals("Status.active", dart.schemaDefaults().formatEnumDefault("Status", "active")),
                 () -> assertEquals("DateTime.parse('2024-01-02')",
-                        dart.formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
+                        dart.schemaDefaults().formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
                 () -> assertEquals("DateTime.parse('2024-01-02T03:04Z')",
-                        dart.formatDateTimeDefault(java.time.OffsetDateTime.of(2024, 1, 2, 3, 4, 0, 0,
+                        dart.schemaDefaults().formatDateTimeDefault(java.time.OffsetDateTime.of(2024, 1, 2, 3, 4, 0, 0,
                                 java.time.ZoneOffset.UTC))),
-                () -> assertEquals("Decimal.parse('1.50')", dart.formatDecimalDefault(new BigDecimal("1.50"))),
-                () -> assertEquals("<int>[1, 2]", dart.formatArrayDefault(new Schema<>(), "int", List.of("1", "2"))),
-                () -> assertEquals("<int>{1, 2}", dart.formatArrayDefault(unique, "int", List.of("1", "2"))),
+                () -> assertEquals("Decimal.parse('1.50')", dart.schemaDefaults().formatDecimalDefault(new BigDecimal("1.50"))),
+                () -> assertEquals("<int>[1, 2]", dart.schemaDefaults().formatArrayDefault(new Schema<>(), "int", List.of("1", "2"))),
+                () -> assertEquals("<int>{1, 2}", dart.schemaDefaults().formatArrayDefault(unique, "int", List.of("1", "2"))),
                 () -> assertEquals("<String, int>{'a': 1}",
-                        dart.formatMapDefault(new Schema<>(), "int", List.of(Map.entry("'a'", "1")))),
+                        dart.schemaDefaults().formatMapDefault(new Schema<>(), "int", List.of(Map.entry("'a'", "1")))),
                 () -> assertEquals("'dry'", dart.formatDiscriminatorDefaultValue("dry")),
-                () -> assertTrue(dart.setsDiscriminatorDefaultOnChildren()),
-                () -> assertTrue(dart.rendersInlineEnumDefaults()));
+                () -> assertTrue(dart.setsDiscriminatorDefaultOnChildren()));
     }
 
     /**
@@ -3921,9 +3885,9 @@ class AbstractBetterCodegenTest {
         final BetterDartCodegen dart = new BetterDartCodegen();
         assertAll(
                 () -> assertEquals("ReadingLevel.string('high')",
-                        dart.formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
-                () -> assertEquals("ReadingLevel.int(7)", dart.formatUnionDefault("ReadingLevel", 1, "int", "7")),
-                () -> assertNull(dart.formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
+                        dart.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "String", "'high'")),
+                () -> assertEquals("ReadingLevel.int(7)", dart.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "int", "7")),
+                () -> assertNull(dart.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "List<String>", "[]")));
     }
 
     /** Java builds a union default through the union's {@code of<Variant>} factory, for a bare-named branch. */
@@ -3933,9 +3897,9 @@ class AbstractBetterCodegenTest {
                 new io.github.mridang.codegen.generators.java.BetterJavaCodegen();
         assertAll(
                 () -> assertEquals("Level.ofString(\"high\")",
-                        java.formatUnionDefault("Level", 0, "String", "\"high\"")),
-                () -> assertEquals("Level.ofLong(7L)", java.formatUnionDefault("Level", 1, "Long", "7L")),
-                () -> assertNull(java.formatUnionDefault("Level", 0, "List<String>", "x")));
+                        java.schemaDefaults().formatUnionDefault("Level", 0, "String", "\"high\"")),
+                () -> assertEquals("Level.ofLong(7L)", java.schemaDefaults().formatUnionDefault("Level", 1, "Long", "7L")),
+                () -> assertNull(java.schemaDefaults().formatUnionDefault("Level", 0, "List<String>", "x")));
     }
 
     @Test
@@ -3951,8 +3915,8 @@ class AbstractBetterCodegenTest {
     @Test
     void aDescriptorLanguageWritesAUnionDefaultInItsUnionForm() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
-        assertEquals("\"high\"", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
-        assertEquals("7", codegen.formatUnionDefault("ReadingLevel", 1, "integer", "7"));
+        assertEquals("\"high\"", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+        assertEquals("7", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "integer", "7"));
     }
 
     @Test
@@ -3982,16 +3946,15 @@ class AbstractBetterCodegenTest {
     @Test
     void aDescriptorLanguageWritesItsDefaultsInItsDefaultForms() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
-        assertEquals(":high", codegen.formatEnumDefault("Mode", "HIGH"));
-        assertEquals("~D[2024-01-31]", codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-31")));
-        assertEquals("[1, 2]", codegen.formatArrayDefault(
+        assertEquals(":high", codegen.schemaDefaults().formatEnumDefault("Mode", "HIGH"));
+        assertEquals("~D[2024-01-31]", codegen.schemaDefaults().formatDateDefault(java.time.LocalDate.parse("2024-01-31")));
+        assertEquals("[1, 2]", codegen.schemaDefaults().formatArrayDefault(
                 new io.swagger.v3.oas.models.media.ArraySchema(), "integer()", List.of("1", "2")));
-        assertEquals("MapSet.new([1])", codegen.formatArrayDefault(
+        assertEquals("MapSet.new([1])", codegen.schemaDefaults().formatArrayDefault(
                 new io.swagger.v3.oas.models.media.ArraySchema().uniqueItems(true), "integer()", List.of("1")));
-        assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.formatMapDefault(
+        assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.schemaDefaults().formatMapDefault(
                 new io.swagger.v3.oas.models.media.MapSchema(), "integer()",
                 List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
-        assertTrue(codegen.rendersInlineEnumDefaults());
     }
 
     @Test
@@ -4178,8 +4141,8 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageWritesDateDefaultsInItsForms() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
-                codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
-        assertEquals("Status.ACTIVE", codegen.formatEnumDefault("Status", "ACTIVE"));
+                codegen.schemaDefaults().formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
+        assertEquals("Status.ACTIVE", codegen.schemaDefaults().formatEnumDefault("Status", "ACTIVE"));
     }
 
     @Test
@@ -4306,15 +4269,15 @@ class AbstractBetterCodegenTest {
         final ArraySchema unique = new ArraySchema().items(new StringSchema());
         unique.setUniqueItems(true);
         assertEquals(List.of("['a', 'b']", "{'a'}", "set()"), List.of(
-            python.formatArrayDefault(new ArraySchema(), "StrictStr", List.of("'a'", "'b'")),
-            python.formatArrayDefault(unique, "StrictStr", List.of("'a'")),
-            python.formatArrayDefault(unique, "StrictStr", List.of())));
+            python.schemaDefaults().formatArrayDefault(new ArraySchema(), "StrictStr", List.of("'a'", "'b'")),
+            python.schemaDefaults().formatArrayDefault(unique, "StrictStr", List.of("'a'")),
+            python.schemaDefaults().formatArrayDefault(unique, "StrictStr", List.of())));
     }
 
     @Test
     @DisplayName("a descriptor language writes a map default with its entry pattern")
     void aDescriptorLanguageWritesAMapDefaultWithItsEntryPattern() {
-        assertEquals("{'a': 1, 'b': 2}", new BetterPythonCodegen().formatMapDefault(
+        assertEquals("{'a': 1, 'b': 2}", new BetterPythonCodegen().schemaDefaults().formatMapDefault(
             new io.swagger.v3.oas.models.media.MapSchema(), "StrictInt",
             List.of(Map.entry("'a'", "1"), Map.entry("'b'", "2"))));
     }
@@ -4322,16 +4285,16 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("a descriptor language builds a model default with named arguments")
     void aDescriptorLanguageBuildsAModelDefaultWithNamedArguments() {
-        assertEquals("Tag(id=1, name='x')", new BetterPythonCodegen().formatModelDefault("Tag", List.of(
-            new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
-            new AbstractBetterCodegen.ModelDefaultField("name", false, "'x'"))));
+        assertEquals("Tag(id=1, name='x')", new BetterPythonCodegen().schemaDefaults().formatModelDefault("Tag", List.of(
+            new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("id", true, "1"),
+            new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("name", false, "'x'"))));
     }
 
     @Test
     @DisplayName("a descriptor language names an enum member default with its pattern")
     void aDescriptorLanguageNamesAnEnumMemberDefaultWithItsPattern() {
         final BetterPythonCodegen python = new BetterPythonCodegen();
-        assertEquals("Status.ACTIVE", python.formatEnumDefault("Status", "ACTIVE"));
+        assertEquals("Status.ACTIVE", python.schemaDefaults().formatEnumDefault("Status", "ACTIVE"));
     }
 
     @Test
@@ -4343,9 +4306,9 @@ class AbstractBetterCodegenTest {
                 "datetime.datetime.fromisoformat(\"2024-01-02T03:04:05.000+00:00\")",
                 "Decimal(\"1.50\")"),
             List.of(
-                python.formatDateDefault(java.time.LocalDate.parse("2024-01-02")),
-                python.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")),
-                python.formatDecimalDefault(new BigDecimal("1.50"))));
+                python.schemaDefaults().formatDateDefault(java.time.LocalDate.parse("2024-01-02")),
+                python.schemaDefaults().formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")),
+                python.schemaDefaults().formatDecimalDefault(new BigDecimal("1.50"))));
     }
 
   @Test
@@ -4358,9 +4321,9 @@ class AbstractBetterCodegenTest {
   void aPythonUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterPythonCodegen codegen = new BetterPythonCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "StrictStr", "\"high\""));
+        "ReadingLevel(\"high\")", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "StrictStr", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "StrictInt", "7"));
+        "ReadingLevel(7)", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "StrictInt", "7"));
   }
 
   @Test
@@ -4454,15 +4417,15 @@ class AbstractBetterCodegenTest {
     @Test
     void anInclusiveUnionDefaultSetsTheMemberOfItsBranch() {
         assertEquals("Fallback { label: Some(Label::new()), ..Default::default() }",
-                new BetterRustCodegen().formatUnionDefault("Fallback", 0, "Label", "Label::new()", true));
+                new BetterRustCodegen().schemaDefaults().formatUnionDefault("Fallback", 0, "Label", "Label::new()", true));
     }
 
     @Test
     void anOptionalFieldOfAModelDefaultIsChainedOntoTheConstructor() {
         assertEquals("Tag::new(1).with_name(String::from(\"x\"))",
-                new BetterRustCodegen().formatModelDefault("Tag", List.of(
-                        new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
-                        new AbstractBetterCodegen.ModelDefaultField("name", false, "String::from(\"x\")"))));
+                new BetterRustCodegen().schemaDefaults().formatModelDefault("Tag", List.of(
+                        new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("id", true, "1"),
+                        new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("name", false, "String::from(\"x\")"))));
     }
 
     @Test
@@ -4545,7 +4508,7 @@ class AbstractBetterCodegenTest {
         modes.isContainer = true;
         modes.defaultValue = "<DefaultsModesEnum>[DefaultsModesEnum.low]";
 
-        new io.github.mridang.codegen.generators.dart.BetterDartCodegen().fixEnumDefaultValue(modes, model);
+        new io.github.mridang.codegen.generators.dart.BetterDartCodegen().enumDefaults().fix(modes, model);
 
         org.junit.jupiter.api.Assertions.assertEquals("<DefaultsModesEnum>[DefaultsModesEnum.low]",
                 modes.defaultValue);
@@ -4967,11 +4930,11 @@ class AbstractBetterCodegenTest {
     final AbstractBetterCodegen elixir = codegen("elixir");
     assertEquals(
         "~U[2024-01-02 03:04:05.120Z]",
-        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999Z")));
+        elixir.schemaDefaults().formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999Z")));
     assertEquals(
         "%DateTime{year: 2024, month: 1, day: 2, hour: 3, minute: 4, second: 5, microsecond: {120000, 3},"
             + " time_zone: \"Etc/UTC\", zone_abbr: \"UTC\", utc_offset: 7200, std_offset: 0}",
-        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999+02:00")));
+        elixir.schemaDefaults().formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999+02:00")));
   }
 
   @Test
@@ -4981,12 +4944,12 @@ class AbstractBetterCodegenTest {
     elixir.additionalProperties().put("moduleName", "Acme");
     assertEquals(
         "%Acme.Models.Tag{id: 1, name: \"x\"}",
-        elixir.formatModelDefault(
+        elixir.schemaDefaults().formatModelDefault(
             "Tag",
             List.of(
-                new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
-                new AbstractBetterCodegen.ModelDefaultField("name", false, "\"x\""))));
-    assertEquals("%Acme.Models.Tag{}", elixir.formatModelDefault("Tag", List.of()));
+                new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("id", true, "1"),
+                new io.github.mridang.codegen.generators.model.SchemaDefaults.ModelDefaultField("name", false, "\"x\""))));
+    assertEquals("%Acme.Models.Tag{}", elixir.schemaDefaults().formatModelDefault("Tag", List.of()));
   }
 
   @Test
@@ -5007,11 +4970,11 @@ class AbstractBetterCodegenTest {
                     .addSchemas("Scalars", scalars)
                     .addSchemas("Mixed", mixed)));
     assertEquals(
-        dart.formatUnionDefault("Scalars", 0, "String", "'high'", false),
-        dart.formatUnionDefault("Scalars", 0, "String", "'high'", true));
+        dart.schemaDefaults().formatUnionDefault("Scalars", 0, "String", "'high'", false),
+        dart.schemaDefaults().formatUnionDefault("Scalars", 0, "String", "'high'", true));
     assertNotEquals(
-        dart.formatUnionDefault("Mixed", 0, "String", "'high'", false),
-        dart.formatUnionDefault("Mixed", 0, "String", "'high'", true));
+        dart.schemaDefaults().formatUnionDefault("Mixed", 0, "String", "'high'", false),
+        dart.schemaDefaults().formatUnionDefault("Mixed", 0, "String", "'high'", true));
   }
 
 

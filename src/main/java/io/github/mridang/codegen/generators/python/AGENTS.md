@@ -214,9 +214,9 @@ Where: `api/api.mustache` (server enum block), `AbstractBetterCodegen.enrichOper
 Test: petstore per-operation servers in `test/api/*`.
 
 ### Defaults and numeric literals (D60, D61)
-Rule: a default on a `$ref` enum is the enum member; `fixEnumDefaultValue` acts only when `prop.isEnum`; a `Decimal` default is rendered `Decimal('1.5')`.
+Rule: a default on a `$ref` enum is the enum member; `EnumPropertyDefaults` acts only when `prop.isEnum`; a `Decimal` default is rendered `Decimal('1.5')`.
 Why: the prefixing step was corrupting every default containing a dot.
-Where: `BetterPythonCodegen.java` (`toDefaultValue`, `fixEnumDefaultValue`), `models/model.mustache` (`default_factory` for enum refs).
+Where: `BetterPythonCodegen.java` (`toDefaultValue`, `EnumPropertyDefaults`), `models/model.mustache` (`default_factory` for enum refs).
 Test: golden models with defaults.
 
 ### Integers (D54)

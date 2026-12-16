@@ -129,7 +129,6 @@ public final class RustModelDescriptor {
                 .variantNaming(VariantNaming.TYPE_TEXT, "", false)
                 .inlineEnumsNamedByOwner(true)
                 .inlineEnumTypeSuffix("Enum")
-                .inlineEnumDefaults(true)
                 // The owner's file declares each inline enum, such as PetStatusEnum.
                 .declaresInlineEnumsInOwner(true)
                 // An enum default is the variant, and a discriminator keeps its wire text.

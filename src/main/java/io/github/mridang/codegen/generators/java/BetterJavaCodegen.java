@@ -1042,7 +1042,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         additionalProperties.put("oauth2MetadataUrlSchemes", oauth2MetadataUrlSchemes);
     }
 
-    private static String formatJavaScopes(@Nullable Map<String, String> scopes) {
+    static String formatJavaScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "List.of()", "List.of(", ")",
                 scope -> "\"" + scope + "\"");
     }
@@ -1075,7 +1075,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      */
     private List<String> schemeSuperArgs(SchemeAuthSpec spec, Map<String, String> envNameByField) {
         final List<String> resolved = new ArrayList<>();
-        for (final String arg : buildJavaSuperArgs(spec)) {
+        for (final String arg : JavaSchemeArguments.SUPER.of(spec)) {
             final String envName = envNameByField.get(arg);
             resolved.add(
                     envName == null
@@ -1091,53 +1091,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return resolved;
     }
 
-    private List<String> buildJavaSuperArgs(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC
-                || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("host", "\"" + escapeJavaLiteral(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
-                    "ApiKeyLocation." + spec.keyIn());
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.tokenUrl() + "\"", formatJavaScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.tokenUrl() + "\"", "username", "password",
-                    formatJavaScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    "redirectUri", formatJavaScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of("host", "clientId",
-                    "\"" + spec.authorizationUrl() + "\"", formatJavaScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
-            return List.of("host", "clientId",
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    formatJavaScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
-                    "clientId", "clientSecret", "redirectUri", "List.of()");
-        }
-        return List.of();
-    }
 
     /** {@inheritDoc} */
     @Override

@@ -142,7 +142,7 @@ public final class KotlinModelDescriptor {
                 .defaultForm(DefaultForm.MAP_ENTRY, "{0} to {1}")
                 // Inline enum elements and an enum field's default are written as the entry
                 // (StatusEnum.PLACED); each child of a discriminated parent defaults its discriminator.
-                .defaultRules(true, true, true)
+                .defaultRules(true, true)
                 // A string literal escapes the dollar sign, which would start a string template.
                 .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
                 .stringEscapesDollar(true)

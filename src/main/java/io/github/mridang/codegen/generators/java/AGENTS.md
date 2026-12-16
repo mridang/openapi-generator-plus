@@ -76,8 +76,8 @@ Test: `test/api/*ApiTest.mustache` (golden `PetApiTest`).
 ### allOf with a discriminator uses class inheritance, once (S4, 2026-11-16)
 Rule: only the allOf-plus-discriminator parent is a superclass (`extends {{parent}}` in `model.mustache`); a model reused in two unions is not re-parented, unions use the polymorphic base and `@JsonTypeInfo`/`@JsonSubTypes`.
 Why: a Java class has one parent. F802 (the `DeprecatedFood` union re-parents `DryFood` and `WetFood`) is the bug this closes.
-Where: `models/model.mustache`. Not landed: F802 needs a shared-Java fix (`AbstractBetterCodegen.setParentOnChild` keeps the first union that claims a child).
-Landed (#104): the shared pass `markClassicDiscriminatorInheritance` marks the base (`x-allof-base`), its children (`x-allof-child`) and the inherited properties (`x-inherited`). The base is an abstract class with `@JsonTypeInfo`/`@JsonSubTypes`, the common fields and one protected constructor and no builder; a child declares only its own fields, passes the common ones through `super(...)` (`superArgs`, set by `BetterJavaCodegen.decorateClassicDiscriminatorChild`) and repeats the type info with `defaultImpl` so it still decodes as itself. Why no builder on the base: a static `builder()` or `toBuilder()` in both classes would clash on the return type. An unknown value fails with Jackson's invalid-type-id error naming it.
+Where: `models/model.mustache`. Not landed: F802 needs a shared-Java fix (`DiscriminatorWiring.setParent` keeps the first union that claims a child).
+Landed (#104): the shared pass `DiscriminatorWiring.markClassicInheritance` marks the base (`x-allof-base`), its children (`x-allof-child`) and the inherited properties (`x-inherited`). The base is an abstract class with `@JsonTypeInfo`/`@JsonSubTypes`, the common fields and one protected constructor and no builder; a child declares only its own fields, passes the common ones through `super(...)` (`superArgs`, set by `BetterJavaCodegen.decorateClassicDiscriminatorChild`) and repeats the type info with `defaultImpl` so it still decodes as itself. Why no builder on the base: a static `builder()` or `toBuilder()` in both classes would clash on the return type. An unknown value fails with Jackson's invalid-type-id error naming it.
 Test: `test/ComposedSchemaTest.mustache` (`AllOfDiscriminatorTests`, bhv unions 301-304, bhv serializationobject 301).
 
 ### Required plus nullable keeps the key (S5, D66, 2026-11-16)
@@ -276,7 +276,7 @@ Moved to the descriptor (the Java override or registration is deleted):
 | Scalar default literals (`5L`, `1.5F`, `2D`, `new java.math.BigDecimal("1")`, escaped strings) | `literals`, `stringEscape(CONTROL_CHARACTERS)` | `toDefaultValue` |
 | Null, enum member, date, empty and filled container, and model defaults | `defaultForm(...)`, `defaultSeparator` | `toDefaultValue`, `formatEnumDefault`, `formatDateDefault`, `formatDateTimeDefault`, `formatArrayDefault`, `formatMapDefault`, `formatModelDefault` |
 | Enum raw types and the `L` of a 64-bit enum literal | `enumRawType(...)`, `literals` | `enumRawType`, `formatEnumLiteral` |
-| An enum default stays the member reference; inline enum element defaults | `enumDefaultIsMember(true)`, `inlineEnumDefaults(true)` | `fixEnumDefaultValue`, `rendersInlineEnumDefaults` |
+| An enum default stays the member reference; inline enum element defaults | `enumDefaultIsMember(true)` | `EnumPropertyDefaults` |
 | allOf child extends its discriminated base; variant discriminator default | `parentForm(EXTENDS)`, `discriminatorOnVariant(true)` | `setsDiscriminatorParent`, `setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars` |
 
 Moved after that table, with the Java override deleted: the union default (`formatUnionDefault`, now `defaultForm(UNION, "{0}.of{2}({1})")` with `unionDefaultBareNames(true)`), the enum-typed discriminator default (`discriminatorDefaultFor`, the shared form of the descriptor's `ENUM_MEMBER`), the `LinkedHashSet` rewrite of a unique list default (`postProcessModelProperty`; the shared `SET` default form writes it), the `super(...)` argument list of an allOf child (`decorateClassicDiscriminatorChild`; the template prints `decided.inheritedFields`, the fields the shared inheritance pass marks as the parent's), the collection copy kind and class (`recordCollectionCopy`; `decided.copyKind`, `decided.copyImpl`), the union variant names and flags, a default written beside a `$ref` to an enum (`refSiblingEnumDefaultIsMember(true)`; the template no longer reads `siblingDefault...`), the redacted secret (`redactsSecrets(true)`; `decided.redacted`) and the empty-container initializer of an optional container (`skipsImplicitContainerDefaults(true)`).
@@ -295,7 +295,7 @@ What stays in code, each with its reason:
 
 - `BetterJavaCodegen.fromModel` and `endWithPeriod`: a formatting rule. The model's header Javadoc summary must end with a period under google_checks `SummaryJavadoc`; it changes the text of the author's description, not a model decision.
 - `BetterJavaCodegen.sdkOwnTypeNames`: a model named `Builder` cannot be a class nested in the class with that name, a fact of the language.
-- The legacy default text that `AbstractBetterCodegen.overlaySpelledDefaults` lays over a decided field (a container, a model or a union default). Every language that prints decided defaults shares it; the descriptor decides which of the texts a language keeps.
+- The legacy default text that `SpelledDefaults` lays over a decided field (a container, a model or a union default). Every language that prints decided defaults shares it; the descriptor decides which of the texts a language keeps.
 
 ## Differences from before the shared generator
 

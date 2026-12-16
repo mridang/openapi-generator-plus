@@ -1085,144 +1085,17 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
-        final String scopes = formatDartScopes(spec.scopes());
-        final List<String> imports;
-        final String constructorSig;
-        final String superCall;
-
-        if (spec.kind() == SchemeKind.BASIC) {
-            imports = List.of("basic_authenticator.dart");
-            constructorSig =
-                    "required String host, String? username, String? password, "
-                            + "(String username, String password) Function()? credentialsProvider, "
-                            + "Map<String, String>? environment";
-            superCall =
-                    "host: host, username: username, password: password, "
-                            + "credentialsProvider: credentialsProvider, environment: environment";
-        } else if (spec.kind() == SchemeKind.DIGEST) {
-            imports = List.of("digest_authenticator.dart");
-            constructorSig =
-                    "required String host, String? username, String? password, "
-                            + "Map<String, String>? environment";
-            superCall = "host: host, username: username, password: password, environment: environment";
-        } else if (spec.kind() == SchemeKind.BEARER) {
-            imports = List.of("dart:async", "bearer_authenticator.dart");
-            constructorSig =
-                    "required String host, String? token, "
-                            + "FutureOr<String> Function()? tokenProvider, "
-                            + "Map<String, String>? environment";
-            superCall =
-                    "host: host, token: token, tokenProvider: tokenProvider, "
-                            + "environment: environment";
-        } else if (spec.kind() == SchemeKind.API_KEY) {
-            final String loc = NamingConvention.CAMEL_CASE.apply(
-                    spec.keyIn() != null
-                            ? spec.keyIn().toLowerCase(Locale.ROOT)
-                            : "header");
-            imports = List.of("api_key_authenticator.dart", "api_key_location.dart");
-            constructorSig =
-                    "required String host, String? apiKey, String Function()? apiKeyProvider, "
-                            + "Map<String, String>? environment";
-            superCall =
-                    "host: host, keyParamName: '"
-                            + escapeDartString(java.util.Objects.toString(spec.keyParamName(), ""))
-                            + "', apiKey: apiKey, apiKeyProvider: apiKeyProvider, location: ApiKeyLocation."
-                            + loc
-                            + ", environment: environment";
-        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            imports = List.of("oauth2_client_credentials_authenticator.dart");
-            constructorSig =
-                    "required String host, String? clientId, String? clientSecret, "
-                            + "Map<String, String>? environment";
-            superCall =
-                    "host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: '"
-                            + spec.tokenUrl()
-                            + "', scopes: "
-                            + scopes
-                            + ", environment: environment";
-        } else if (spec.kind() == SchemeKind.PASSWORD) {
-            // An absent refresh URL is omitted, so the base class's null default applies.
-            final String refreshArg =
-                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
-            imports = List.of("oauth2_password_authenticator.dart");
-            constructorSig =
-                    "required String host, String? clientId, String? clientSecret, "
-                            + "String? username, String? password, "
-                            + "Map<String, String>? environment";
-            superCall =
-                    "host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: '"
-                            + spec.tokenUrl()
-                            + "'"
-                            + refreshArg
-                            + ", username: username, password: password, scopes: "
-                            + scopes
-                            + ", environment: environment";
-        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            // An absent refresh URL is omitted, so the base class's null default applies.
-            final String refreshArg =
-                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
-            imports = List.of("oauth2_authorization_code_authenticator.dart");
-            constructorSig =
-                    "required String host, String? clientId, String? clientSecret, "
-                            + "String? redirectUri, Map<String, String>? environment";
-            superCall =
-                    "host: host, clientId: clientId, clientSecret: clientSecret, "
-                            + "authorizationUrl: '"
-                            + spec.authorizationUrl()
-                            + "', tokenUrl: '"
-                            + spec.tokenUrl()
-                            + "', redirectUri: redirectUri, scopes: "
-                            + scopes
-                            + refreshArg
-                            + ", environment: environment";
-        } else if (spec.kind() == SchemeKind.IMPLICIT) {
-            imports = List.of("oauth2_implicit_authenticator.dart");
-            constructorSig = "required String host, String? clientId, "
-                    + "Map<String, String>? environment";
-            superCall =
-                    "host: host, clientId: clientId, authorizationUrl: '"
-                            + spec.authorizationUrl()
-                            + "', scopes: "
-                            + scopes
-                            + ", environment: environment";
-        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg =
-                    spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
-            imports = List.of("oauth2_device_authorization_authenticator.dart");
-            constructorSig = "required String host, String? clientId, "
-                    + "Map<String, String>? environment";
-            superCall =
-                    "host: host, clientId: clientId, deviceAuthorizationUrl: '"
-                            + spec.authorizationUrl()
-                            + "', tokenUrl: '"
-                            + spec.tokenUrl()
-                            + "', scopes: "
-                            + scopes
-                            + ", refreshUrl: "
-                            + refreshArg
-                            + ", environment: environment";
-            /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-            if (claimFirstScheme("device", spec)) {
-                final Map<String, Object> entry = new HashMap<>();
-                entry.put("className", baseSchemeContext(spec).get("className"));
-                entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
-                entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
-                entry.put("scopesLiteral", scopes);
-                deviceSchemes.add(entry);
-            }
-        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            imports = List.of("openid_connect_authenticator.dart");
-            constructorSig =
-                    "required String host, String? clientId, String? clientSecret, "
-                            + "String? redirectUri, Map<String, String>? environment";
-            superCall =
-                    "host: host, openIdConnectUrl: '"
-                            + spec.openIdConnectUrl()
-                            + "', clientId: clientId, clientSecret: clientSecret, "
-                            + "redirectUri: redirectUri, scopes: [], environment: environment";
-        } else {
-            LOGGER.warn("Unsupported scheme base class: {}", spec.baseClass());
-            return "";
+        final List<String> imports = DartSchemeArguments.IMPORTS.of(spec);
+        final String constructorSig = DartSchemeArguments.SIGNATURE.joined(spec);
+        final String superCall = DartSchemeArguments.SUPER.joined(spec);
+        /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION && claimFirstScheme("device", spec)) {
+            final Map<String, Object> entry = new HashMap<>();
+            entry.put("className", baseSchemeContext(spec).get("className"));
+            entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
+            entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
+            entry.put("scopesLiteral", formatDartScopes(spec.scopes()));
+            deviceSchemes.add(entry);
         }
 
         final Map<String, Object> ctx = baseSchemeContext(spec);
@@ -1311,7 +1184,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    private static String formatDartScopes(@Nullable Map<String, String> scopes) {
+    static String formatDartScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "'" + scope + "'");
     }

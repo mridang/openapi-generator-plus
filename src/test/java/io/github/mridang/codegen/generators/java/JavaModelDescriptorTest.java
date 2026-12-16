@@ -157,7 +157,6 @@ class JavaModelDescriptorTest {
     @Test
     void anEnumDefaultStaysTheMemberReference() {
         assertTrue(JAVA.enumDefaultIsMember());
-        assertTrue(JAVA.inlineEnumDefaults());
     }
 
     @Test

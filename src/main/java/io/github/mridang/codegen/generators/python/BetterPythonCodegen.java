@@ -1081,7 +1081,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         ctx.put("imports", buildPythonImports(spec));
         final List<Map<String, Object>> constructorParams = buildPythonConstructorParams(spec, ctx);
         ctx.put("constructorParams", constructorParams);
-        ctx.put("superArgs", buildPythonSuperArgs(spec));
+        ctx.put("superArgs", PythonSchemeArguments.SUPER.of(spec));
         final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         if (spec.isPrimary()) {
@@ -1292,80 +1292,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    private static List<String> buildPythonSuperArgs(SchemeAuthSpec spec) {
-        final String scopes = formatPythonScopes(spec.scopes());
-        if (spec.kind() == SchemeKind.BASIC
-                || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of(
-                    "host",
-                    "\"" + pythonStringBody(Objects.toString(spec.keyParamName(), "")) + "\"",
-                    "api_key",
-                    "ApiKeyLocation." + spec.keyIn());
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of(
-                    "host", "client_id", "client_secret", "\"" + spec.tokenUrl() + "\"", scopes);
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg =
-                    spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
-            return List.of(
-                    "host",
-                    "client_id",
-                    "client_secret",
-                    "\"" + spec.tokenUrl() + "\"",
-                    "username",
-                    "password",
-                    scopes,
-                    refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg =
-                    spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
-            return List.of(
-                    "host",
-                    "client_id",
-                    "client_secret",
-                    "\"" + spec.authorizationUrl() + "\"",
-                    "\"" + spec.tokenUrl() + "\"",
-                    "redirect_uri",
-                    scopes,
-                    refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of(
-                    "host", "client_id", "\"" + spec.authorizationUrl() + "\"", scopes);
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg =
-                    spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
-            return List.of(
-                    "host",
-                    "client_id",
-                    "\"" + spec.authorizationUrl() + "\"",
-                    "\"" + spec.tokenUrl() + "\"",
-                    scopes,
-                    refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of(
-                    "host",
-                    "\"" + spec.openIdConnectUrl() + "\"",
-                    "client_id",
-                    "client_secret",
-                    "redirect_uri",
-                    "[]");
-        }
-        return List.of();
-    }
 
-    private static String formatPythonScopes(@Nullable Map<String, String> scopes) {
+    static String formatPythonScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "\"" + scope + "\"");
     }

@@ -46,26 +46,26 @@ class BetterKotlinCodegenTest {
 
         @javax.annotation.Nullable
         String enumDefault(final String type, final String member) {
-            return formatEnumDefault(type, member);
+            return schemaDefaults().formatEnumDefault(type, member);
         }
 
         @javax.annotation.Nullable
         String dateDefault(final java.time.LocalDate date) {
-            return formatDateDefault(date);
+            return schemaDefaults().formatDateDefault(date);
         }
 
         @javax.annotation.Nullable
         String dateTimeDefault(final java.time.OffsetDateTime dateTime) {
-            return formatDateTimeDefault(dateTime);
+            return schemaDefaults().formatDateTimeDefault(dateTime);
         }
 
         @javax.annotation.Nullable
         String mapDefault(final List<Map.Entry<String, String>> entries) {
-            return formatMapDefault(new Schema<>(), "Int", entries);
+            return schemaDefaults().formatMapDefault(new Schema<>(), "Int", entries);
         }
 
         List<Boolean> defaultRules() {
-            return List.of(rendersInlineEnumDefaults(), setsDiscriminatorDefaultOnChildren());
+            return List.of(setsDiscriminatorDefaultOnChildren());
         }
     }
 
@@ -165,7 +165,7 @@ class BetterKotlinCodegenTest {
                 codegen.dateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")));
         assertEquals("mapOf(\"a\" to 1, \"b\" to 2)",
                 codegen.mapDefault(List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
-        assertEquals(List.of(true, true), codegen.defaultRules());
+        assertEquals(List.of(true), codegen.defaultRules());
     }
 
     @Test
@@ -435,7 +435,7 @@ class BetterKotlinCodegenTest {
     return new BetterKotlinCodegen() {
       @javax.annotation.Nullable
       String union() {
-        return formatUnionDefault("ReadingLevel", 0, branchType, literal);
+        return schemaDefaults().formatUnionDefault("ReadingLevel", 0, branchType, literal);
       }
     }.union();
   }

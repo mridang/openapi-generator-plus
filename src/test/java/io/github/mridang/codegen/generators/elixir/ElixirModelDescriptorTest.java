@@ -172,6 +172,5 @@ class ElixirModelDescriptorTest {
     void defaultedFieldsGoLastAndAVariantDefaultsItsDiscriminator() {
         assertEquals(FieldOrder.STRUCT_DEFAULT_LAST, ELIXIR.fieldOrder());
         assertTrue(ELIXIR.discriminatorOnVariant());
-        assertTrue(ELIXIR.inlineEnumDefaults());
     }
 }

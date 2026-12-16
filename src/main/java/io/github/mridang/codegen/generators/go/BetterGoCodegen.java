@@ -925,7 +925,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
-        ctx.put("superArgs", buildGoSuperArgs(spec));
+        ctx.put("superArgs", GoSchemeArguments.SUPER.of(spec));
         // Basic, Bearer, API-key and Digest base constructors validate their credentials and
         // return (T, error); the scheme wrapper forwards that error.
         ctx.put("fallible", spec.kind().validatesCredentials());
@@ -1091,60 +1091,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return false;
     }
 
-    private static String formatGoScopes(@Nullable Map<String, String> scopes) {
+    static String formatGoScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "nil", "[]string{", "}",
                 scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
     }
 
-    private List<String> buildGoSuperArgs(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token");
-        }
-        if (spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("host", "\"" + goStringBody(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
-                    "ApiKeyLocation" + NamingConvention.PASCAL_CASE.apply(spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.tokenUrl() + "\"", formatGoScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.tokenUrl() + "\"",
-                    "username", "password", formatGoScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
-            return List.of("host", "clientId", "clientSecret",
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    "redirectUri", formatGoScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
-            return List.of("host", "clientId",
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    formatGoScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of("host", "clientId",
-                    "\"" + spec.authorizationUrl() + "\"", formatGoScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
-                    "clientId", "clientSecret", "redirectUri", "nil");
-        }
-        return List.of();
-    }
 
     /**
      * Rewrites binary ({@code format: binary}) response bodies from

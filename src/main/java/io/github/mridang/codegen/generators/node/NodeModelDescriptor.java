@@ -310,7 +310,6 @@ public final class NodeModelDescriptor {
             .typesInlineEnumArrays(true)
             // An inline enum is named for its owner, its field and the suffix: PetStatusEnum.
             .inlineEnumTypeSuffix("Enum")
-            .inlineEnumDefaults(true)
             // Words the model-import filter must not treat as model classes. Temporal.* types come
             // from `temporal-polyfill`, not from generated models.
             .primitives(new java.util.HashSet<>(java.util.Arrays.asList("number", "boolean", "string", "object",

@@ -10,7 +10,6 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -876,86 +875,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
-        final List<Map<String, String>> constructorParams;
-        final List<String> superArgs;
-
-        if (spec.kind() == SchemeKind.BASIC) {
-            constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
-            superArgs = List.of("host", "username", "password");
-        } else if (spec.kind() == SchemeKind.BEARER) {
-            constructorParams = List.of(p("host", "&str"), p("token", "&str"));
-            superArgs = List.of("host", "token");
-        } else if (spec.kind() == SchemeKind.DIGEST) {
-            constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
-            superArgs = List.of("host", "username", "password");
-        } else if (spec.kind() == SchemeKind.API_KEY) {
-            final String loc = "ApiKeyLocation::" + NamingConvention.PASCAL_CASE.apply(
-                    spec.keyIn() != null
-                            ? spec.keyIn().toLowerCase(Locale.ROOT)
-                            : "header");
-            constructorParams = List.of(p("host", "&str"), p("api_key", "&str"));
-            superArgs = List.of("host", toRustStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key", loc);
-        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            constructorParams =
-                    List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"));
-            superArgs =
-                    List.of("host", "client_id", "client_secret",
-                            toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), formatRustScopes(spec.scopes()));
-        } else if (spec.kind() == SchemeKind.PASSWORD) {
-            // refresh_url is &str — empty string means "fall back to token_url"
-            final String refreshArg =
-                    spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
-            constructorParams =
-                    List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"),
-                            p("username", "&str"), p("password", "&str"));
-            // Signature: (host, client_id, client_secret, token_url, username, password, scopes, refresh_url)
-            superArgs =
-                    List.of("host", "client_id", "client_secret",
-                            toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
-                            "username", "password", formatRustScopes(spec.scopes()), refreshArg);
-        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            // refresh_url is &str — empty string means "fall back to token_url"
-            final String refreshArg =
-                    spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
-            constructorParams =
-                    List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"),
-                            p("redirect_uri", "&str"));
-            // Signature: (host, client_id, client_secret, authorization_url, token_url, redirect_uri, scopes, refresh_url)
-            superArgs =
-                    List.of("host", "client_id", "client_secret",
-                            toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
-                            "redirect_uri", formatRustScopes(spec.scopes()), refreshArg);
-        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            // refresh_url is &str — empty string means "fall back to token_url"
-            final String refreshArg =
-                    spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
-            constructorParams = List.of(p("host", "&str"), p("client_id", "&str"));
-            // Signature: (host, client_id, device_authorization_url, token_url, scopes, refresh_url)
-            superArgs =
-                    List.of("host", "client_id",
-                            toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
-                            toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
-                            formatRustScopes(spec.scopes()), refreshArg);
-        } else if (spec.kind() == SchemeKind.IMPLICIT) {
-            constructorParams = List.of(p("host", "&str"), p("client_id", "&str"));
-            superArgs =
-                    List.of("host", "client_id", toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
-                            formatRustScopes(spec.scopes()));
-        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            constructorParams =
-                    List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"),
-                            p("redirect_uri", "&str"));
-            superArgs =
-                    List.of("host", toRustStringLiteral(java.util.Objects.toString(spec.openIdConnectUrl(), "")),
-                            "client_id", "client_secret", "redirect_uri", "vec![]");
-        } else {
-            LOGGER.warn("Unsupported scheme base class: {}", spec.baseClass());
-            return "";
+        final List<Map<String, String>> constructorParams = new ArrayList<>();
+        for (final String param : RustSchemeArguments.PARAMETERS.of(spec)) {
+            final int colon = param.indexOf(':');
+            constructorParams.add(p(param.substring(0, colon), param.substring(colon + 1)));
         }
+        final List<String> superArgs = RustSchemeArguments.SUPER.of(spec);
 
         final Map<String, Object> ctx = baseSchemeContext(spec);
         /* Each credential field that has a shared environment variable becomes an optional
@@ -1085,7 +1011,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
-    private static String formatRustScopes(@Nullable Map<String, String> scopes) {
+    static String formatRustScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "vec![]", "vec![", "]",
                 scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\".to_string()");
     }

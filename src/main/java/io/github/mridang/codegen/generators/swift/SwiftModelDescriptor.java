@@ -177,7 +177,7 @@ public final class SwiftModelDescriptor {
                 .declaresInlineEnumsInOwner(true)
                 .typesInlineEnumArrays(true)
                 .followsReferencedDefaults(true)
-                .defaultRules(true, true, true)
+                .defaultRules(true, true)
                 .builtinTypes(java.util.List.of("String", "Bool", "Int", "Int64", "Float", "Double", "ExactDecimal", "DateComponents", "Date", "Duration", "UUID", "Data", "AnyCodable"))
                 .layout("Sources/{packageName}/Models", "{Name}.swift")
                 .apiLayout("Sources/{packageName}/Api")
