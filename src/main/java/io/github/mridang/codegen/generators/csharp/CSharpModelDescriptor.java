@@ -32,6 +32,7 @@ public final class CSharpModelDescriptor {
 
     /** The C# model descriptor. */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("csharp")
+            .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.XML)
             .statusClassName("NotImplemented", "NotImplementedStatusException")
             // IClient declares one property per API group, and CA1716 rejects an interface member named by
             // a Visual Basic keyword (Me, Error, Module): such a group takes the Api suffix of its type.

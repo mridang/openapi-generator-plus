@@ -81,6 +81,8 @@ public final class RubyModelDescriptor {
         fieldReserved.addAll(INHERITED_MEMBERS);
         final FieldCell plain = new FieldCell("{0}", "", IfIndirect.SKIP);
         return ModelDescriptor.builder("ruby")
+                .docComment("# ", io.github.mridang.codegen.generators.model.DocText.Escape.YARD)
+                .docProseUnescape(io.github.mridang.codegen.generators.model.DocText.Unescape.SINGLE_QUOTED)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .operationPrefix("call_")
                 .escapesReservedParameters()

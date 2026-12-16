@@ -641,6 +641,11 @@ public final class ModelDescriptor {
     private final boolean escapesReservedParameters;
     private final boolean keepsVariableNames;
     private final Map<String, String> statusClassNames;
+    private final String docCommentPrefix;
+    private final DocText.Escape docLineEscape;
+    private final DocText.Unescape docProseUnescape;
+    private final DocText.Escape docSingleLineEscape;
+    private final DocText.TagValue docTagValueSpelling;
     @Nullable
     private final NamingConvention clientPropertyCasing;
     private final Set<String> clientPropertySuffixedWords;
@@ -659,6 +664,11 @@ public final class ModelDescriptor {
         this.clientPropertyCasing = b.clientPropertyCasing;
         this.clientPropertySuffixedWords =
                 Collections.unmodifiableSet(new HashSet<>(b.clientPropertySuffixedWords));
+        this.docCommentPrefix = b.docCommentPrefix;
+        this.docLineEscape = b.docLineEscape;
+        this.docProseUnescape = b.docProseUnescape;
+        this.docSingleLineEscape = b.docSingleLineEscape;
+        this.docTagValueSpelling = b.docTagValueSpelling;
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -945,6 +955,31 @@ public final class ModelDescriptor {
     /** Lower-case words that cannot name the client's property for an API group and take the {@code Api} suffix. */
     public Set<String> clientPropertySuffixedWords() {
         return clientPropertySuffixedWords;
+    }
+
+    /** The marker written before every continuation line of a doc comment, with its trailing space. */
+    public String docCommentPrefix() {
+        return docCommentPrefix;
+    }
+
+    /** How one line of prose is made safe for the language's comment syntax (a terminator, markup). */
+    public DocText.Escape docLineEscape() {
+        return docLineEscape;
+    }
+
+    /** How the string-literal escaping of a description is reversed before the description is commented. */
+    public DocText.Unescape docProseUnescape() {
+        return docProseUnescape;
+    }
+
+    /** What the language escapes in a text folded onto one line. */
+    public DocText.Escape docSingleLineEscape() {
+        return docSingleLineEscape;
+    }
+
+    /** How the value of a doc tag is spelled for the language's tag parser. */
+    public DocText.TagValue docTagValueSpelling() {
+        return docTagValueSpelling;
     }
 
     /** The status class names the language spells differently, by status stem. */
@@ -2904,6 +2939,36 @@ public final class ModelDescriptor {
         private boolean escapesReservedParameters;
         private boolean keepsVariableNames;
         private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+        private String docCommentPrefix = "// ";
+        private DocText.Escape docLineEscape = DocText.Escape.NONE;
+        private DocText.Unescape docProseUnescape = DocText.Unescape.DOUBLE_QUOTED;
+        private DocText.Escape docSingleLineEscape = DocText.Escape.NONE;
+        private DocText.TagValue docTagValueSpelling = DocText.TagValue.PLAIN;
+
+        /** The continuation marker of a doc comment and how one line of prose is escaped inside it. */
+        public Builder docComment(String prefix, DocText.Escape lineEscape) {
+            this.docCommentPrefix = prefix;
+            this.docLineEscape = lineEscape;
+            return this;
+        }
+
+        /** How the string-literal escaping of a description is reversed, where it is not the shared way. */
+        public Builder docProseUnescape(DocText.Unescape unescape) {
+            this.docProseUnescape = unescape;
+            return this;
+        }
+
+        /** What is escaped in a text folded onto one line. */
+        public Builder docSingleLineEscape(DocText.Escape escape) {
+            this.docSingleLineEscape = escape;
+            return this;
+        }
+
+        /** How the value of a doc tag is spelled for the tag parser. */
+        public Builder docTagValueSpelling(DocText.TagValue spelling) {
+            this.docTagValueSpelling = spelling;
+            return this;
+        }
         @Nullable
         private NamingConvention clientPropertyCasing;
         private final Set<String> clientPropertySuffixedWords = new HashSet<>();

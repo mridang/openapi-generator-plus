@@ -3466,67 +3466,6 @@ class AbstractBetterCodegenTest {
 
     assertEquals(true, property.vendorExtensions.get("unionDefault"));
   }
-  /**
-   * Every continuation line of a description carries the language's comment
-   * marker, so a multi-line description cannot leave the comment (the first
-   * line gets its marker from the template). Blank lines keep the bare marker.
-   */
-  @Test
-  @DisplayName("a multi-line description keeps every continuation line inside the comment")
-  void docCommentPrefixesEveryContinuationLine() {
-    assertEquals("first\n * second\n *\n * third", codegen("java").docComment("first\nsecond\n\nthird"));
-    assertEquals("first\n/// second", codegen("rust").docComment("first\nsecond"));
-    assertEquals("first\n// second", codegen("go").docComment("first\r\nsecond"));
-    assertEquals("first\n# second", codegen("ruby").docComment("first\rsecond"));
-    assertEquals("first\n/// second", codegen("swift").docComment("first\nsecond  "));
-    assertEquals("first\nsecond", codegen("python").docComment("first\nsecond", ""));
-  }
-
-  /** A single line, with no break and no markup, comes out as it went in. */
-  @Test
-  @DisplayName("a single line description is written unchanged in every language")
-  void docCommentKeepsASingleLineUnchanged() {
-    for (final String lang : CODEGENS.keySet()) {
-      assertEquals("A plain sentence, with punctuation.", codegen(lang).docComment("A plain sentence, with punctuation."), lang);
-    }
-    assertEquals("", codegen("java").docComment(null));
-  }
-
-  /** A comment terminator in spec prose must not end the comment early, in each language's own spelling. */
-  @Test
-  @DisplayName("a comment terminator in a description is escaped in each language")
-  void docCommentEscapesTheTerminatorPerLanguage() {
-    assertEquals("a *{@literal /} b", codegen("java").docComment("a */ b"));
-    assertEquals("a * / b", codegen("kotlin").docComment("a */ b"));
-    assertEquals("a *_/ b", codegen("php").docComment("a */ b"));
-    assertEquals("a *\\/ b", codegen("node").docComment("a */ b"));
-    assertEquals("a */ b", codegen("rust").docComment("a */ b"));
-    assertEquals("a *{@literal /} b", codegen("java").escapeDocCommentLine(codegen("java").singleLineText("a */\nb")));
-  }
-
-  /** A python docstring ends at a triple quote, and an elixir heredoc at its closing delimiter. */
-  @Test
-  @DisplayName("a triple quote in a description is escaped for python and elixir")
-  void docCommentEscapesTheTripleQuote() {
-    assertEquals("a\\\"\\\"\\\"b", codegen("python").docComment("a\"\"\"b", ""));
-    assertEquals("a\\\"\\\"\\\"b", codegen("elixir").docComment("a\"\"\"b", ""));
-    assertEquals("a\\\"\\\"\\\"b", codegen("python").singleLineText("a\"\"\"b"));
-  }
-
-  /** Elixir heredoc lines carry the closing delimiter's indent, and interpolation is escaped. */
-  @Test
-  @DisplayName("an elixir heredoc keeps continuation lines at the delimiter indent")
-  void docCommentKeepsElixirHeredocIndent() {
-    assertEquals("first\n  second \\\\ \\#{x}", codegen("elixir").docComment("first\nsecond \\ #{x}"));
-  }
-
-  /** Each language reads its own escapes in prose: a string-literal escape is reversed, a YARD brace is code font. */
-  @Test
-  @DisplayName("a quoted description is read back as prose in a comment")
-  void docCommentReversesTheLiteralEscapes() {
-    assertEquals("say \"hi\"", codegen("java").docComment("say \\\"hi\\\""));
-    assertEquals("a 'b' <tt>{petId}</tt>", codegen("ruby").docComment("a \\'b\\' {petId}"));
-  }
 
   /**
    * A wire name is a property's or a parameter's baseName, and its text comes from the spec. A

@@ -35,6 +35,7 @@ public final class ElixirModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("elixir")
+                .docComment("  ", io.github.mridang.codegen.generators.model.DocText.Escape.HEREDOC)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "api", "opts", "options", "auth", "path", "query_params",
                         "header_params", "request_body", "cookie_parts", "declared_content_types", "server",

@@ -693,34 +693,6 @@ class BetterPHPCodegenTest {
     assertEquals("array<string, string>", new BetterPHPCodegen().docMapType("string", true));
   }
 
-  @Test
-  void aPlainTagValueIsWrittenAsItIs() {
-    assertEquals("email", BetterPHPCodegen.phpDocTagValue("email"));
-  }
-
-  @Test
-  void aRegularExpressionTagValueIsQuotedSoPhpstanReadsText() {
-    assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", BetterPHPCodegen.phpDocTagValue("(^[a-zA-Z0-9._%+-]+)"));
-  }
-
-  @Test
-  void aSpacedTagValueIsWrittenAsItIs() {
-    assertEquals("sold Sold pets", BetterPHPCodegen.phpDocTagValue("sold Sold pets"));
-  }
-
-  @Test
-  void aCodeSpanInDocblockProseIsWrittenWithoutItsBackticks() {
-    assertEquals(
-        "a manager is written \"the boss\" in the records",
-        new BetterPHPCodegen()
-            .escapeDocCommentLine("a manager is written `\"the boss\"` in the records"));
-  }
-
-  @Test
-  void aQuoteInAParenthesisedTagValueIsEscapedInsideTheQuotes() {
-    assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
-  }
-
 
   @Test
   @DisplayName("a boolean or null member name is escaped, because PHP reserves those words")

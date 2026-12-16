@@ -59,6 +59,7 @@ public final class SwiftModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("swift")
+                .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.NONE)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout", "headers",
                         "maxRetries")

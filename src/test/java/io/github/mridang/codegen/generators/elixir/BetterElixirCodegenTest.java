@@ -57,8 +57,8 @@ class BetterElixirCodegenTest {
   void neutralisesTheInterpolationOpenerInProse() {
     assertThat(new BetterElixirCodegen().escapeUnsafeCharacters("a #{b} c"))
         .isEqualTo("a \\#{b} c");
-    assertThat(BetterElixirCodegen.toHeredocText("a\\b #{c}")).isEqualTo("a\\\\b \\#{c}");
-    assertThat(BetterElixirCodegen.toHeredocText(null)).isEmpty();
+    assertThat(io.github.mridang.codegen.generators.model.DocText.heredoc("a\\b #{c}")).isEqualTo("a\\\\b \\#{c}");
+    assertThat(io.github.mridang.codegen.generators.model.DocText.heredoc(null)).isEmpty();
   }
 
   @Test

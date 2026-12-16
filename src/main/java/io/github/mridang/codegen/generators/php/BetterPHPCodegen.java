@@ -456,7 +456,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return super.addMustacheLambdas()
                 .put(
                         "phpdocDescription",
-                        (fragment, writer) -> writer.write(docComment(fragment.execute())))
+                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
                         "phpRegex",
                         (fragment, writer) -> writer.write(phpRegex(fragment.execute())))
@@ -464,25 +464,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         "phpSingleQuoted",
                         (fragment, writer) ->
                                 writer.write(PhpModelDescriptor.DESCRIPTOR.escapeString(fragment.execute())));
-    }
-
-    /** The docblock continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return " * ";
-    }
-
-    /**
-     * Breaks a comment terminator in one line of docblock prose, and drops the backticks of a
-     * Markdown code span. PHPStan's docblock lexer cannot pair the double quote of a quoted phrase
-     * that sits inside a code span with a space in it (a manager written as a code span of the
-     * quoted phrase): the stray quote opens a string that runs to the next quote, every
-     * {@code @param} in between is lost, and an array parameter is reported with no value type
-     * (missingType.iterableValue). The backticks carry nothing a PHP reader needs.
-     */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return line.replace("*/", "*_/").replace("`", "");
     }
 
     /**
@@ -505,28 +486,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
         return withDsGenerics(dataType == null ? "mixed" : dataType);
-    }
-
-    /** A {@code @example} value PHPStan reads as a path or a type, quoted unless it is one plain token. */
-    @Override
-    protected String docTagValue(@Nullable String text) {
-        return phpDocTagValue(super.docTagValue(text));
-    }
-
-    /**
-     * Quotes a doc tag value that begins with a parenthesis. PHPStan reads the value after
-     * {@code @example} as a path, a URI or a type, and rejects a parenthesised regular expression
-     * such as {@code (^[a-z]+)} as a type, while the quoted form is read as text. Every other value
-     * is written as it is.
-     *
-     * @param value the value, already escaped for a comment
-     * @return the value as PHPStan reads it
-     */
-    static String phpDocTagValue(String value) {
-        if (!value.startsWith("(")) {
-            return value;
-        }
-        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     /** {@inheritDoc} Also writes one file per inline enum the shared model generator named. */

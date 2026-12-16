@@ -908,23 +908,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return super.addMustacheLambdas()
                 .put(
                         "javadocDescription",
-                        (fragment, writer) -> writer.write(docComment(fragment.execute())))
+                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
                         "javaString",
                         (fragment, writer) ->
                                 writer.write(escapeForJavaString(fragment.execute())));
-    }
-
-    /** The javadoc continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return " * ";
-    }
-
-    /** Neutralises the comment terminator and HTML in one line of javadoc prose. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return escapeForJavadoc(line);
     }
 
     /**
@@ -958,29 +946,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
         return out.toString();
-    }
-
-    /**
-     * Neutralises the angle brackets and ampersands javadoc reads as HTML. An inline
-     * {@code literal} tag is used rather than an HTML entity because the
-     * formatting spec forbids entities in generated source, and because the
-     * rendered text is then the prose the document actually wrote.
-     *
-     * @param text the doc-comment prose to escape
-     * @return the prose with each angle bracket wrapped in an inline literal tag
-     */
-    private static String escapeForJavadoc(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        /* A literal comment terminator would end the doc comment early, so
-         * its slash is moved into an inline literal tag as well. A bare
-         * ampersand is a bad HTML entity to doclint, so it is wrapped too;
-         * it goes first so the tags added below are not rewritten. */
-        return text.replace("&", "{@literal &}")
-                .replace("<", "{@literal <}")
-                .replace(">", "{@literal >}")
-                .replace("*/", "*{@literal /}");
     }
 
     @Override

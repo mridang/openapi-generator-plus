@@ -5,6 +5,7 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ScalarDefaults;
 import io.github.mridang.codegen.generators.model.NamePipeline;
@@ -4790,7 +4791,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 .put(
                         "unescapeDocComment",
                         (fragment, writer) ->
-                                writer.write(unescapeDocComment(fragment.execute())))
+                                writer.write(DocText.Unescape.DOUBLE_QUOTED.apply(fragment.execute())))
                 .put(
                         "quotedLiteral",
                         (fragment, writer) ->
@@ -4805,16 +4806,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 writer.write(constructorParameterName(fragment.execute().trim())))
                 .put(
                         "singleLine",
-                        (fragment, writer) -> writer.write(singleLineText(fragment.execute())))
-                .put("docComment", (fragment, writer) -> writer.write(docComment(fragment.execute())))
-                .put("slashComment", (fragment, writer) -> writer.write(docComment(fragment.execute(), "// ")))
+                        (fragment, writer) -> writer.write(docText().singleLine(fragment.execute())))
+                .put("docComment", (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
+                .put("slashComment", (fragment, writer) -> writer.write(docText().comment(fragment.execute(), "// ")))
                 .put(
                         "docCommentLine",
                         (fragment, writer) ->
-                                writer.write(escapeDocCommentLine(singleLineText(fragment.execute()))))
+                                writer.write(docText().line(fragment.execute())))
                 .put(
                         "docTagValue",
-                        (fragment, writer) -> writer.write(docTagValue(fragment.execute())))
+                        (fragment, writer) -> writer.write(docText().tagValue(fragment.execute())))
                 .put(
                         "doubleQuotedBody",
                         (fragment, writer) -> {
@@ -4823,109 +4824,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         });
     }
 
-    /**
-     * Folds a text onto one line for a one-line context (a parameter line, a
-     * list item, a link). Overridden where the one-line context is itself a
-     * literal that a language must escape.
-     *
-     * @param text the raw text
-     * @return the text on one line
-     */
-    protected String singleLineText(String text) {
-        return text.replaceAll("\\s*[\\r\\n]+\\s*", " ").trim();
-    }
-
-    /**
-     * The marker written before every continuation line of a doc comment. The
-     * template writes the marker of the first line; {@link #docComment} adds it
-     * to each following line, so a multi-line description stays inside its
-     * comment. Overridden per language.
-     *
-     * @return the comment marker, including its trailing space
-     */
-    protected String docCommentPrefix() {
-        return "// ";
-    }
-
-    /**
-     * Makes one line of doc-comment prose safe for this language's comment
-     * syntax (a terminator, markup). Overridden where the language needs it.
-     *
-     * @param line one line, already unescaped and stripped of trailing space
-     * @return the line as it is written in the comment
-     */
-    protected String escapeDocCommentLine(String line) {
-        return line;
-    }
-
-    /**
-     * Reverses the string-literal escaping of description prose before it is
-     * commented. Overridden where a language's comment prose is not escaped the
-     * same way (Ruby reads only single quotes and backslashes).
-     *
-     * @param text the normalised description
-     * @return the prose as it reads in a comment
-     */
-    protected String unescapeDocCommentProse(String text) {
-        final String unescaped = unescapeDocComment(text);
-        return unescaped == null ? "" : unescaped;
-    }
-
-    /**
-     * Renders free prose as a doc comment body. The text is normalised to LF,
-     * unescaped, stripped of surrounding blank lines and trailing space per
-     * line, and every line after the first is prefixed with
-     * {@link #docCommentPrefix()}, so the comment cannot end early and a
-     * description with a line break stays inside the comment. A single line
-     * comes out unchanged, apart from the escaping of {@link #escapeDocCommentLine}.
-     *
-     * @param text the raw description, or {@code null}
-     * @return the comment body, without the marker of the first line
-     */
-    protected String docComment(@Nullable String text) {
-        return docComment(text, docCommentPrefix());
-    }
-
-    /**
-     * Renders free prose as a doc comment body with an explicit continuation
-     * prefix, for a comment style whose continuation lines differ from its
-     * marker (Python docstrings have no marker at all).
-     *
-     * @param text   the raw description, or {@code null}
-     * @param prefix the marker written before every line after the first
-     * @return the comment body, without the marker of the first line
-     */
-    protected String docComment(@Nullable String text, String prefix) {
-        if (text == null) {
-            return "";
-        }
-        final String prose =
-                unescapeDocCommentProse(text.replace("\r\n", "\n").replace("\r", "\n")).strip();
-        final String[] lines = prose.split("\n", -1);
-        final StringBuilder out = new StringBuilder(prose.length() + lines.length * prefix.length());
-        for (int i = 0; i < lines.length; i++) {
-            final String line = escapeDocCommentLine(lines[i].stripTrailing());
-            if (i > 0) {
-                out.append('\n');
-                out.append(line.isEmpty() ? prefix.stripTrailing() : prefix + line);
-            } else {
-                out.append(line);
-            }
-        }
-        return out.toString();
-    }
-
-    /**
-     * Renders the text of a doc tag value such as {@code @example}. The text is folded onto one
-     * line and passed through {@link #docComment}, so a comment terminator cannot end the comment.
-     * A language whose tag parser reads a token of its own (a path, a type) overrides this to
-     * quote a value that is not one plain token.
-     *
-     * @param text the raw value, or {@code null}
-     * @return the value as it is written after the tag
-     */
-    protected String docTagValue(@Nullable String text) {
-        return docComment(text == null ? null : singleLineText(text));
+    /** The doc comment text rules, with this language's comment idiom. */
+    protected final DocText docText() {
+        return new DocText(modelDescriptor());
     }
 
     /**
@@ -5097,28 +4998,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         .replace("\n", "\\n")
                         .replace("\t", "\\t")
                 + "\"";
-    }
-
-    /** Reverses string-literal escaping for doc-comment prose. */
-    @Nullable
-    private static String unescapeDocComment(@Nullable String text) {
-        if (text == null) {
-            return null;
-        }
-        final StringBuilder sb = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\' && i + 1 < text.length()) {
-                final char next = text.charAt(i + 1);
-                if (next == '"' || next == '\\') {
-                    sb.append(next);
-                    i++;
-                    continue;
-                }
-            }
-            sb.append(c);
-        }
-        return sb.toString();
     }
 
     /**

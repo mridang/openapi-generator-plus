@@ -178,6 +178,7 @@ public final class NodeModelDescriptor {
      * {@code Model} prefix, as a schema named like a TypeScript primitive does (D45, F173).
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
+            .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.TSDOC)
             .operationCasing(NamingConvention.CAMEL_CASE)
             .parameterCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "requestOptions", "server")

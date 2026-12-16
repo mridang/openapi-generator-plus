@@ -46,6 +46,8 @@ public final class PhpModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("php")
+                .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.PHPDOC)
+                .docTagValueSpelling(io.github.mridang.codegen.generators.model.DocText.TagValue.PHPDOC)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .operationPrefix("call_")
                 .injectedArguments("Param", "options", "server", "requestContentType", "auth", "timeout",

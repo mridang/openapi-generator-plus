@@ -775,7 +775,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         })
                 .put(
                         "rustdoc",
-                        (fragment, writer) -> writer.write(escapeRustdoc(fragment.execute())))
+                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(fragment.execute())))
                 // An optional field's default is already an Option: a null default is None, not Some(None).
                 .put(
                         "optionDefault",
@@ -783,7 +783,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "docCommentInner",
                         (fragment, writer) ->
-                                writer.write(docComment(fragment.execute(), "//! ")))
+                                writer.write(docText().comment(fragment.execute(), "//! ")))
                 .put(
                         "blockComment",
                         (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
@@ -827,20 +827,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Escapes the characters rustdoc reads as markup in spec prose: angle
-     * brackets (HTML tags) and square brackets (intra-doc links).
-     *
-     * @param text the doc comment text
-     * @return the text with those characters backslash-escaped
-     */
-    static String escapeRustdoc(String text) {
-        return text.replace("<", "\\<")
-                .replace(">", "\\>")
-                .replace("[", "\\[")
-                .replace("]", "\\]");
-    }
-
-    /**
      * Makes text safe inside a rust block comment. Rust block comments nest, so
      * a comment opener (as in a wildcard media type) or closer in spec text would unbalance
      * the comment; a backslash between the two characters neutralises each.
@@ -855,18 +841,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .replace("/*", "/\\*")
                 .replaceAll("[ \\t]*\\r?\\n", "\n * ")
                 .replace("\n * \n", "\n *\n");
-    }
-
-    /** The rustdoc continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "/// ";
-    }
-
-    /** Escapes the markup rustdoc reads in one line of spec prose. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return escapeRustdoc(line);
     }
 
     /** {@inheritDoc} */
@@ -1716,7 +1690,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     "description",
                     description == null
                             ? ""
-                            : escapeRustdoc(description.toString().replace("\\\"", "\"").replace("\\\\", "\\")));
+                            : io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(description.toString().replace("\\\"", "\"").replace("\\\\", "\\")));
             rows.add(copy);
         }
         final Map<String, Object> ctx = new HashMap<>();

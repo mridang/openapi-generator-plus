@@ -1116,68 +1116,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         "rubyComment",
                         (fragment, writer) ->
                                 writer.write(
-                                        escapeYardLinkBraces(
+                                        io.github.mridang.codegen.generators.model.DocText.Escape.YARD.apply(
                                                 fragment
                                                         .execute()
                                                         .replaceAll("\\s*[\\r\\n]+\\s*", " ")
                                                         .trim())))
                 .put(
                         "rubyDocComment",
-                        (fragment, writer) -> writer.write(docComment(fragment.execute())));
-    }
-
-    /** The YARD continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "# ";
-    }
-
-    /** Sets a brace-named word of one line of YARD prose in code font. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return escapeYardLinkBraces(line);
-    }
-
-    /** Reverses the single-quote escaping of a Ruby literal (see {@link #unescapeSingleQuoted}). */
-    @Override
-    protected String unescapeDocCommentProse(String text) {
-        return unescapeSingleQuoted(text);
-    }
-
-    /**
-     * Sets every word of a doc comment that contains a brace in code font. YARD reads {@code {name}}
-     * as a link and fails {@code --fail-on-warning} when it cannot resolve the name, which happens for
-     * a placeholder such as {@code #{petId}} in a description. Character references do not help:
-     * YARD decodes them before it looks for links. Code font keeps the braces as written.
-     */
-    static String escapeYardLinkBraces(String input) {
-        return BRACED_WORD.matcher(input)
-                .replaceAll(match -> Matcher.quoteReplacement("<tt>" + match.group() + "</tt>"));
-    }
-
-    private static final Pattern BRACED_WORD = Pattern.compile("\\S*[{}]\\S*");
-
-    /**
-     * Reverses {@link #escapeSingleQuoted} for text that {@link #escapeText}
-     * prepared for a literal but that lands in a line comment, where an
-     * escaped quote would show its backslash. Cannot be standardized because the
-     * other languages quote differently.
-     */
-    static String unescapeSingleQuoted(String input) {
-        final StringBuilder sb = new StringBuilder(input.length());
-        for (int i = 0; i < input.length(); i++) {
-            final char c = input.charAt(i);
-            if (c == '\\' && i + 1 < input.length()) {
-                final char next = input.charAt(i + 1);
-                if (next == '\'' || next == '\\') {
-                    sb.append(next);
-                    i++;
-                    continue;
-                }
-            }
-            sb.append(c);
-        }
-        return sb.toString();
+                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
     }
 
     /**

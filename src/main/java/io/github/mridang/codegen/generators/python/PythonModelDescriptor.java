@@ -46,6 +46,8 @@ public final class PythonModelDescriptor {
      * the {@code <pkg>._types} aliases over {@code ipaddress}.
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("python")
+            .docComment("# ", io.github.mridang.codegen.generators.model.DocText.Escape.DOCSTRING)
+            .docSingleLineEscape(io.github.mridang.codegen.generators.model.DocText.Escape.DOCSTRING)
             .operationCasing(NamingConvention.SNAKE_CASE)
             .reservedOperationNames(Set.of("object", "str", "int", "float", "bool", "bytes"))
             .injectedArguments("_param", "self", "options", "server", "request_content_type", "timeout",

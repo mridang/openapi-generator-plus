@@ -42,6 +42,7 @@ public final class RustModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("rust")
+                .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "options", "server", "request_content_type", "timeout",
                         "max_retries", "header", "raw_query", "call_options", "path", "query_params",

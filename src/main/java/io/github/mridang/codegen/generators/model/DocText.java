@@ -1,0 +1,259 @@
+package io.github.mridang.codegen.generators.model;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.annotation.Nullable;
+
+/**
+ * Decides the text of a doc comment: how description prose is unescaped, folded and continued over
+ * several lines. The rules are the same in every language; the comment marker and the escaping of one
+ * line are the language's idiom and come from its {@link ModelDescriptor}.
+ */
+public final class DocText {
+
+    /** What a language escapes in one line of documentation prose. */
+    public enum Escape {
+        /** Nothing: the prose is written as it is. */
+        NONE {
+            @Override
+            public String apply(String line) {
+                return line;
+            }
+        },
+        /**
+         * Javadoc: angle brackets and a bare ampersand are markup to doclint and a comment terminator
+         * ends the comment, so each is wrapped in an inline literal tag. The ampersand goes first, so
+         * the tags added after it are not rewritten.
+         */
+        JAVADOC {
+            @Override
+            public String apply(String line) {
+                return line.replace("&", "{@literal &}")
+                        .replace("<", "{@literal <}")
+                        .replace(">", "{@literal >}")
+                        .replace("*/", "*{@literal /}");
+            }
+        },
+        /** KDoc: Kotlin block comments nest, so an opening delimiter is as harmful as a closing one. */
+        KDOC {
+            @Override
+            public String apply(String line) {
+                return line.replace("*/", "* /").replace("/*", "/ *");
+            }
+        },
+        /** C# XML documentation: a line with a markup character is a CDATA section. */
+        XML {
+            @Override
+            public String apply(String line) {
+                if (line.indexOf('<') < 0 && line.indexOf('>') < 0 && line.indexOf('&') < 0) {
+                    return line;
+                }
+                return "<![CDATA[" + line.replace("]]>", "]]]]><![CDATA[>") + "]]>";
+            }
+        },
+        /** PHPDoc: no comment terminator and no code span. */
+        PHPDOC {
+            @Override
+            public String apply(String line) {
+                return line.replace("*/", "*_/").replace("`", "");
+            }
+        },
+        /** TSDoc: no comment terminator. */
+        TSDOC {
+            @Override
+            public String apply(String line) {
+                return line.replace("*/", "*\\/");
+            }
+        },
+        /** dartdoc: a square bracket is a reference to a declaration unless it opens a Markdown link. */
+        DARTDOC {
+            @Override
+            public String apply(String line) {
+                StringBuilder out = new StringBuilder(line.length());
+                for (int i = 0; i < line.length(); i++) {
+                    char c = line.charAt(i);
+                    if (c == '[') {
+                        int close = line.indexOf(']', i + 1);
+                        boolean link = close > 0 && close + 1 < line.length() && line.charAt(close + 1) == '(';
+                        if (!link) {
+                            out.append('\\');
+                        }
+                    } else if (c == ']') {
+                        boolean link = i + 1 < line.length() && line.charAt(i + 1) == '(';
+                        if (!link) {
+                            out.append('\\');
+                        }
+                    }
+                    out.append(c);
+                }
+                return out.toString();
+            }
+        },
+        /** rustdoc: angle brackets are HTML and square brackets are intra-doc links. */
+        RUSTDOC {
+            @Override
+            public String apply(String line) {
+                return line.replace("<", "\\<").replace(">", "\\>").replace("[", "\\[").replace("]", "\\]");
+            }
+        },
+        /** A Python docstring: a triple quote would end it. */
+        DOCSTRING {
+            @Override
+            public String apply(String line) {
+                return line.replace("\"\"\"", "\\\"\\\"\\\"");
+            }
+        },
+        /** An Elixir heredoc: a backslash and an interpolation are read, and a triple quote ends it. */
+        HEREDOC {
+            @Override
+            public String apply(String line) {
+                return heredoc(line).replace("\"\"\"", "\\\"\\\"\\\"");
+            }
+        },
+        /** YARD: a word in braces is a link, so it is written as code font. */
+        YARD {
+            @Override
+            public String apply(String line) {
+                return BRACED_WORD.matcher(line)
+                        .replaceAll(match -> Matcher.quoteReplacement("<tt>" + match.group() + "</tt>"));
+            }
+        };
+
+        /** One line of prose as it is written in the documentation. */
+        public abstract String apply(String line);
+    }
+
+    /** How the string-literal escaping of a description is reversed. */
+    public enum Unescape {
+        /** A double-quoted literal: an escaped double quote and a doubled backslash. */
+        DOUBLE_QUOTED('"'),
+        /** A single-quoted literal (Ruby): an escaped single quote and a doubled backslash. */
+        SINGLE_QUOTED('\'');
+
+        private final char quote;
+
+        Unescape(char quote) {
+            this.quote = quote;
+        }
+
+        /** The escaped text as it reads. */
+        public String apply(String text) {
+            StringBuilder sb = new StringBuilder(text.length());
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '\\' && i + 1 < text.length()) {
+                    char next = text.charAt(i + 1);
+                    if (next == quote || next == '\\') {
+                        sb.append(next);
+                        i++;
+                        continue;
+                    }
+                }
+                sb.append(c);
+            }
+            return sb.toString();
+        }
+    }
+
+    /** How the value of a doc tag is spelled for the language's tag parser. */
+    public enum TagValue {
+        /** As it is. */
+        PLAIN {
+            @Override
+            public String apply(String value) {
+                return value;
+            }
+        },
+        /** PHPDoc reads a value that opens with a parenthesis as a type, so such a value is quoted. */
+        PHPDOC {
+            @Override
+            public String apply(String value) {
+                if (!value.startsWith("(")) {
+                    return value;
+                }
+                return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+            }
+        };
+
+        /** The value, already safe for the comment, as it is written after the tag. */
+        public abstract String apply(String value);
+    }
+
+    private static final Pattern BRACED_WORD = Pattern.compile("\\S*[{}]\\S*");
+
+    /**
+     * Escapes what an Elixir heredoc reads: a backslash and the start of an interpolation.
+     *
+     * @param text the raw text, or {@code null}, which is empty
+     */
+    public static String heredoc(@Nullable String text) {
+        return text == null ? "" : text.replace("\\", "\\\\").replace("#{", "\\#{");
+    }
+
+    private final ModelDescriptor descriptor;
+
+    public DocText(ModelDescriptor descriptor) {
+        this.descriptor = descriptor;
+    }
+
+    /**
+     * Folds a text onto one line for a one-line context (a parameter line, a list item, a link), with
+     * the language's escaping of such a context.
+     */
+    public String singleLine(String text) {
+        return descriptor.docSingleLineEscape().apply(text.replaceAll("\\s*[\\r\\n]+\\s*", " ").trim());
+    }
+
+    /** One line of prose made safe for the language's comment syntax. */
+    public String escapeLine(String line) {
+        return descriptor.docLineEscape().apply(line);
+    }
+
+    /** A text folded onto one line and made safe for the language's comment syntax. */
+    public String line(String text) {
+        return escapeLine(singleLine(text));
+    }
+
+    /** Free prose as the body of a doc comment in the language's own comment style. */
+    public String comment(@Nullable String text) {
+        return comment(text, descriptor.docCommentPrefix());
+    }
+
+    /**
+     * Free prose as the body of a doc comment with an explicit continuation prefix, for a comment style
+     * whose continuation lines differ from the language's marker. The text is normalised to LF,
+     * unescaped, stripped of surrounding blank lines and of trailing space per line, and every line
+     * after the first is prefixed, so a description with a line break stays inside the comment. The
+     * template writes the marker of the first line.
+     *
+     * @param text the raw description, or {@code null}
+     * @param prefix the marker written before every line after the first
+     * @return the comment body, without the marker of the first line
+     */
+    public String comment(@Nullable String text, String prefix) {
+        if (text == null) {
+            return "";
+        }
+        String prose = descriptor.docProseUnescape().apply(text.replace("\r\n", "\n").replace("\r", "\n")).strip();
+        String[] lines = prose.split("\n", -1);
+        StringBuilder out = new StringBuilder(prose.length() + lines.length * prefix.length());
+        for (int i = 0; i < lines.length; i++) {
+            String line = escapeLine(lines[i].stripTrailing());
+            if (i > 0) {
+                out.append('\n');
+                out.append(line.isEmpty() ? prefix.stripTrailing() : prefix + line);
+            } else {
+                out.append(line);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * The value of a doc tag such as {@code @example}: folded onto one line, made safe for the comment,
+     * and then spelled as the language's tag parser needs it.
+     */
+    public String tagValue(@Nullable String text) {
+        return descriptor.docTagValueSpelling().apply(comment(text == null ? null : singleLine(text)));
+    }
+}

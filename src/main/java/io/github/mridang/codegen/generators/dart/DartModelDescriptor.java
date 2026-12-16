@@ -89,6 +89,7 @@ public final class DartModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("dart")
+            .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.DARTDOC)
             .operationCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
                     "serverUrl", "timeout", "headers", "maxRetries", "rawQuery", "queryParams",

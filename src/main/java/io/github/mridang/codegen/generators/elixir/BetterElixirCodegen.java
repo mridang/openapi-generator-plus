@@ -1001,8 +1001,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (entry instanceof Map) {
                 final Map<?, ?> example = (Map<?, ?>) entry;
                 final Map<String, Object> doc = new HashMap<>();
-                doc.put("summary", toHeredocText(Objects.toString(example.get("summary"), "")));
-                doc.put("value", toHeredocText(Objects.toString(example.get("value"), "")));
+                doc.put("summary", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("summary"), "")));
+                doc.put("value", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("value"), "")));
                 docs.add(doc);
             }
         }
@@ -1273,18 +1273,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return List.of();
     }
 
-    /** Heredoc content lines are indented to the closing delimiter (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "  ";
-    }
-
-    /** Escapes one line of prose for a heredoc: backslash, interpolation and the closing delimiter. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return toHeredocText(line).replace("\"\"\"", "\\\"\\\"\\\"");
-    }
-
     /**
      * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
      * emits a model/operation data type as a bare module ALIAS in typespec
@@ -1317,7 +1305,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
                 .put(
                         "elixirHeredoc",
-                        (fragment, writer) -> writer.write(toHeredocText(fragment.execute())))
+                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.heredoc(fragment.execute())))
                 .put(
                         "elixirRawText",
                         (fragment, writer) ->
@@ -1359,18 +1347,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .replace("\n", "\\n")
                 .replace("\r", "\\r")
                 .replace("\t", "\\t");
-    }
-
-    /**
-     * Escapes raw spec prose for the body of an interpolating heredoc: a
-     * backslash is doubled and the hash-brace opener is escaped, so the prose
-     * renders verbatim in the generated documentation.
-     */
-    static String toHeredocText(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        return text.replace("\\", "\\\\").replace("#{", "\\#{");
     }
 
     /**
