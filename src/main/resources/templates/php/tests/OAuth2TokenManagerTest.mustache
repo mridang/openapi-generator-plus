@@ -14,13 +14,13 @@ use {{invokerPackage}}\Errors\OAuth2TokenException;
 use {{invokerPackage}}\Auth\OAuth\OAuth2TokenManager;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 use {{invokerPackage}}\Auth\OAuth\DeviceAuthorization;
 use {{invokerPackage}}\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator;
 {{#oauthDeviceAuthorizationScheme}}
 use {{invokerPackage}}\Auth\OAuth\{{className}};
 {{/oauthDeviceAuthorizationScheme}}
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 
 function makeOAuth2TokenManagerResponse(
     string $accessToken,
@@ -1332,7 +1332,7 @@ test('token state set and read from several threads never shows a value that was
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials'])
     );
 })->group('auth030');
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
 function deviceAnswer(int $status, string $body): ApiHttpResponse
 {
@@ -1535,4 +1535,4 @@ test('the generated device scheme wrapper passes the spec URLs and scopes in dec
     expect($form['scope'] ?? null)->toBe({{{scopeLiteral}}});
 })->group('authoauthtwodevice706');
 {{/oauthDeviceAuthorizationScheme}}
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}

@@ -25,7 +25,7 @@ import java.util.Map;
  */
 public final class Servers {
 
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     /**
      * Server {{serverIndex}}: {@code {{{serverUrl}}}}{{#serverDescription}}
      *
@@ -42,11 +42,11 @@ public final class Servers {
 {{/serverVariables}}            ){{/hasVariables}}{{^hasVariables}}Map.of(){{/hasVariables}},
             {{#serverName}}"{{#lambda.javaString}}{{{serverName}}}{{/lambda.javaString}}"{{/serverName}}{{^serverName}}null{{/serverName}});
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     /** All server configurations in declaration order. */
     public static final List<ServerConfiguration> ALL = List.of(
-{{#serverConfigs}}            SERVER_{{serverIndex}}{{^-last}},{{/-last}}
-{{/serverConfigs}}    );
+{{#decided.clientServerConfigs}}            SERVER_{{serverIndex}}{{^-last}},{{/-last}}
+{{/decided.clientServerConfigs}}    );
 
     /**
      * The server the specification gives the name {@code name} (OpenAPI 3.2 {@code name}).

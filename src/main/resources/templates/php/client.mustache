@@ -100,12 +100,12 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
             $schemeAuthenticators[{{{schemeLiteral}}}] = ${{param}};
         }
 {{/schemeCredentials}}
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
         $hostAuthenticator = $authenticator ?? (array_values($schemeAuthenticators)[0] ?? null);
-{{/hasClientSchemes}}
-{{^hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
+{{^decided.clientHasClientSchemes}}
         $hostAuthenticator = $authenticator;
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
         $transportOptions ??= TransportOptions::builder()->build();
         $this->lifecycle = new ClientLifecycle();
         $this->sdkOwnsTransport = $apiClient === null;
@@ -118,12 +118,12 @@ class {{clientClassName}} implements \{{invokerPackage}}\{{clientClassName}}Inte
             );
         }
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
         foreach ([$authenticator, ...array_values($schemeAuthenticators)] as $credential) {
-{{/hasClientSchemes}}
-{{^hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
+{{^decided.clientHasClientSchemes}}
         foreach ([$authenticator] as $credential) {
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
             if ($credential instanceof HttpAwareAuthenticator) {
                 $credential->setApiClient($this->sdkTransport);
             }

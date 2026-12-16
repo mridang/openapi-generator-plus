@@ -77,7 +77,7 @@ class SkillsTest {
             position = next;
         }
     }
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 
     @Test
     @Tag("langjava049")
@@ -85,13 +85,13 @@ class SkillsTest {
     void theSkillDocumentsTheEnvironmentVariableOfEveryCredential() throws IOException {
         String skills = skills();
         String[] rows = {
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
             "| `{{schemeId}}` | `{{field}}` | `{{envName}}` |",
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
         };
         for (String row : rows) {
             assertTrue(skills.contains(row), "expected SKILLS.md to contain " + row);
         }
     }
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 }

@@ -62,22 +62,22 @@ describe 'README' do
 
   # bhv: langjava042
   it 'the README names the environment variable of every credential' do
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
     _(readme).must_include '| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |'
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
     _(readme).must_include 'an empty variable counts as unset'
     _(readme).must_include 'Every operation takes an optional Options object'
   end
 
   # bhv: langruby074
   it 'the README documents the credential per security scheme closing the client and cookie' do
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     _(readme).must_include '### Credentials per security scheme'
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     _(readme).must_include '`{{argName}}:`'
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     _(readme).must_include 'there is no per-call override'
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     _(readme).must_include '### Closing the client'
     _(readme).must_include 'a request already in flight finishes'
     _(readme).must_include '### Cookie parameters'
@@ -119,9 +119,9 @@ describe 'README' do
   it 'a generated SDK ships a quickstart example that builds a client and calls one operation' do
     _(quickstart).must_include "require '{{gemName}}'"
     _(quickstart).must_include '{{moduleName}}::{{clientClassName}}.with_token(host, token)'
-{{#hasExampleOperation}}
-    _(quickstart).must_include 'client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}'
-{{/hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
+    _(quickstart).must_include 'client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}'
+{{/decided.clientHasExampleOperation}}
     _(quickstart).must_include 'client.close'
   end
 

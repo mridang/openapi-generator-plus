@@ -12,9 +12,9 @@ import {{apiPackage}}.{{classname}};
 import {{invokerPackage}}.auth.Authenticator;
 import {{invokerPackage}}.auth.BearerAuthenticator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
 import {{{importName}}};
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -45,16 +45,16 @@ import javax.annotation.Nullable;
  *     .timeout(5000)
  *     .build();
  * {{clientClassName}} client = new {{clientClassName}}(authenticator, transport);
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
  *
  * // One optional credential per security scheme, named after the scheme
  * {{clientClassName}} client = {{clientClassName}}.builder(host)
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
  *     .{{methodName}}(...)
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
  *     .transportOptions(transport)
  *     .build();
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
  * }</pre>
  *
  * <p>The client is {@link AutoCloseable}, and {@link #close()} is graceful and idempotent: it
@@ -165,7 +165,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
         private Builder(String host) {
             this.host = Objects.requireNonNull(host, "host");
         }
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
 
         /**
          * Sets the credential for the {@code {{#lambda.javadocDescription}}{{{schemeId}}}{{/lambda.javadocDescription}}} security scheme.
@@ -176,7 +176,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
         public Builder {{methodName}}(@Nullable {{className}} authenticator) {
             return scheme("{{#lambda.javaString}}{{{schemeId}}}{{/lambda.javaString}}", authenticator);
         }
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 
         /**
          * Sets the HTTP transport configuration (proxy, TLS, timeouts, etc.).
@@ -214,7 +214,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook);
         }
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
 
         private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
             if (authenticator == null) {
@@ -224,7 +224,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             }
             return this;
         }
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     }
 
 {{#apiInfo}}

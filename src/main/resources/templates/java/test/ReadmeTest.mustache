@@ -107,7 +107,7 @@ class ReadmeTest {
 {{/apiInfo}}
         assertTrue(section.contains("{{clientClassName}}Interface"));
     }
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 
     @Test
     @Tag("langjava042")
@@ -115,16 +115,16 @@ class ReadmeTest {
     void theREADMENamesTheEnvironmentVariableOfEveryCredential() throws IOException {
         String readme = readme();
         String[] rows = {
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
             "| `{{schemeId}}` | `{{field}}` | `{{envName}}` |",
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
         };
         for (String row : rows) {
             assertTrue(readme.contains(row), "expected the README to contain " + row);
         }
         assertTrue(flattened().contains("counts as not set"));
     }
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 {{#generateExamples}}
 
     private static String read(String name) throws IOException {
@@ -154,14 +154,14 @@ class ReadmeTest {
         String quickstart = quickstart();
         assertTrue(quickstart.contains("public static void main(String[] args)"));
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token)"));
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
         assertTrue(quickstart.contains("try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token))"));
         assertTrue(quickstart.contains(
-                "client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}()"));
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+                "client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}()"));
+{{/decided.clientHasExampleOperation}}
+{{^decided.clientHasExampleOperation}}
         assertTrue(quickstart.contains("client.close()"));
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
     }
 
     @Test

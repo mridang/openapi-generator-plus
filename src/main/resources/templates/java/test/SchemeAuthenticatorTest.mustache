@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  */
 class SchemeAuthenticatorTest {
 
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
     /** The wrappers of the HTTP Basic security schemes. */
     @Nested
     class Basic {
@@ -162,7 +162,7 @@ class SchemeAuthenticatorTest {
         }
 
     }
-{{/hasBasicAuth}}
+{{/decided.clientHasBasicAuth}}
 
 {{#hasBearerAuth}}
     /** The wrappers of the HTTP Bearer security schemes. */
@@ -404,7 +404,7 @@ class SchemeAuthenticatorTest {
     }
 {{/hasBearerAuth}}
 
-{{#hasApiKeyAuth}}
+{{#decided.clientHasApiKeyAuth}}
     /** The wrappers of the API key security schemes. */
     @Nested
     class ApiKey {
@@ -589,7 +589,7 @@ class SchemeAuthenticatorTest {
         }
 
     }
-{{/hasApiKeyAuth}}
+{{/decided.clientHasApiKeyAuth}}
 
     @Test
     @Tag("misc193")
@@ -611,33 +611,33 @@ class SchemeAuthenticatorTest {
     @Tag("authscheme002")
     @DisplayName("explicit arguments need no environment")
     void explicitArgumentsNeedNoEnvironment() {
-        {{#hasBasicAuth}}
+        {{#decided.clientHasBasicAuth}}
         {
                 AdminBasicAuthenticator auth =
                         new AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret", Map.of());
                 assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders().get("Authorization"));
         }
-        {{/hasBasicAuth}}
+        {{/decided.clientHasBasicAuth}}
         {{#hasBearerAuth}}
         {
                 PetStoreBearerAuthenticator auth = new PetStoreBearerAuthenticator("https://api.example.com", "xyz", Map.of());
                 assertEquals("Bearer xyz", auth.getAuthHeaders().get("Authorization"));
         }
         {{/hasBearerAuth}}
-        {{#hasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 ApiKeyHeaderAuthenticator auth =
                         new ApiKeyHeaderAuthenticator("https://api.example.com", "explicit", Map.of());
                 assertEquals("explicit", auth.getAuthHeaders().get("X-API-Key"));
         }
-        {{/hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
     }
 
     @Test
     @Tag("authscheme003")
     @DisplayName("a scheme authenticator fails at construction naming its variable when it is empty")
     void schemeAuthenticatorFailsAtConstructionNamingItsVariableWhenItIsEmpty() {
-        {{#hasBasicAuth}}
+        {{#decided.clientHasBasicAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new AdminBasicAuthenticator("https://api.example.com", null, "from-env", Map.of()));
@@ -646,7 +646,7 @@ class SchemeAuthenticatorTest {
                                 + "pass it or set the " + "{{envVarPrefix}}_ADMIN_BASIC_USERNAME" + " environment variable",
                         ex.getMessage());
         }
-        {{/hasBasicAuth}}
+        {{/decided.clientHasBasicAuth}}
         {{#hasBearerAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
@@ -665,15 +665,15 @@ class SchemeAuthenticatorTest {
                 assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains(variable), ex.getMessage());
         }
         {{/hasBearerAuth}}
-        {{#hasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new ApiKeyHeaderAuthenticator(
                                 "https://api.example.com", null, Map.of("{{envVarPrefix}}_API_KEY_HEADER_API_KEY", "")));
                 assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains("{{envVarPrefix}}_API_KEY_HEADER_API_KEY"), ex.getMessage());
         }
-        {{/hasApiKeyAuth}}
-        {{#hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
                         new ApiKeyHeaderAuthenticator("https://api.example.com", null, Map.of()));
@@ -682,7 +682,7 @@ class SchemeAuthenticatorTest {
                                 + "pass it or set the " + "{{envVarPrefix}}_API_KEY_HEADER_API_KEY" + " environment variable",
                         ex.getMessage());
         }
-        {{/hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
     }
 
     @Test
@@ -745,12 +745,12 @@ class SchemeAuthenticatorTest {
                         new PetStoreBearerAuthenticator("https://api.example.com", "", Map.of("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN", "env-token")));
         }
         {{/hasBearerAuth}}
-        {{#hasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(
                         "https://api.example.com", "", Map.of("{{envVarPrefix}}_API_KEY_HEADER_API_KEY", "env-key")));
         }
-        {{/hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
     }
 
     @Test
@@ -764,12 +764,12 @@ class SchemeAuthenticatorTest {
                 assertTrue(java.util.Objects.requireNonNull(ex.getMessage()).contains("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN"), ex.getMessage());
         }
         {{/hasBearerAuth}}
-        {{#hasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(
                         "https://api.example.com", null, Map.of("{{envVarPrefix}}_API_KEY_HEADER_API_KEY", "")));
         }
-        {{/hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
     }
 
     @Test
@@ -782,12 +782,12 @@ class SchemeAuthenticatorTest {
                         new PetStoreBearerAuthenticator("https://api.example.com", null, Map.of("{{envVarPrefix}}_PET_STORE_BEARER_TOKEN", "bad\ntoken")));
         }
         {{/hasBearerAuth}}
-        {{#hasApiKeyAuth}}
+        {{#decided.clientHasApiKeyAuth}}
         {
                 assertThrows(IllegalArgumentException.class, () -> new ApiKeyHeaderAuthenticator(
                         "https://api.example.com", null, Map.of("{{envVarPrefix}}_API_KEY_HEADER_API_KEY", "abc\r\ndef")));
         }
-        {{/hasApiKeyAuth}}
+        {{/decided.clientHasApiKeyAuth}}
     }
 
 }

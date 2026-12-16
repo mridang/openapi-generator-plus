@@ -2,7 +2,7 @@
 
 require 'test_helper'
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
 # A credential that records the transport the client hands it, as an OAuth2 or
 # OpenID Connect authenticator needs it.
 class ClientTestHttpAwareCredential < {{moduleName}}::Auth::Authenticator
@@ -24,7 +24,7 @@ class ClientTestHttpAwareCredential < {{moduleName}}::Auth::Authenticator
   end
 end
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 describe 'Client' do
   parallelize_me!
 
@@ -256,7 +256,7 @@ describe 'Client' do
     _(problems).must_be_empty
   end
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
   # F857: one optional credential per security scheme, named after the scheme.
   def api_groups_of(client)
     client.instance_variables.map { |name| client.instance_variable_get(name) }.grep({{moduleName}}::Api::BaseApi)
@@ -267,7 +267,7 @@ describe 'Client' do
     keywords = {{moduleName}}::{{clientClassName}}.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[{{#clientSchemes}}{{argName}} {{/clientSchemes}}call_hook clock]
+    _(keywords).must_equal %i[{{#decided.clientClientSchemes}}{{argName}} {{/decided.clientClientSchemes}}call_hook clock]
   end
 
   # bhv: lifecycle030
@@ -275,8 +275,8 @@ describe 'Client' do
     credential = {{moduleName}}::Auth::BearerAuthenticator.new('http://127.0.0.1:1', 'scheme-token')
     default = {{moduleName}}::Auth::BearerAuthenticator.new('http://127.0.0.1:2', 'default-token')
 
-    with_default = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}: credential)
-    without_default = {{moduleName}}::{{clientClassName}}.new(nil, nil, {{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}: credential)
+    with_default = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}: credential)
+    without_default = {{moduleName}}::{{clientClassName}}.new(nil, nil, {{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}: credential)
 
     _(api_groups_of(with_default).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:2']
     _(api_groups_of(without_default).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:1']
@@ -300,10 +300,10 @@ describe 'Client' do
   it 'scheme credentials are copied when the API is built so later map changes do not reach it' do
     first = {{moduleName}}::Auth::BearerAuthenticator.new('http://127.0.0.1:1', 'first-token')
     second = {{moduleName}}::Auth::BearerAuthenticator.new('http://127.0.0.1:2', 'second-token')
-    credentials = { {{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}: first }
+    credentials = { {{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}: first }
 
     client = {{moduleName}}::{{clientClassName}}.new(nil, nil, **credentials)
-    credentials[:{{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}] = second
+    credentials[:{{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}] = second
 
     _(api_groups_of(client).map { |api| api.config.base_url }.uniq).must_equal ['http://127.0.0.1:1']
   end
@@ -321,7 +321,7 @@ describe 'Client' do
     default = ClientTestHttpAwareCredential.new('http://127.0.0.1:2')
     credential = ClientTestHttpAwareCredential.new('http://127.0.0.1:1')
 
-    client = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}: credential)
+    client = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}: credential)
 
     api_client = client.instance_variable_get(:@api_client)
     _(credential.injected).must_be_same_as api_client
@@ -332,14 +332,14 @@ describe 'Client' do
     default = ClientTestHttpAwareCredential.new('http://127.0.0.1:2')
     credential = ClientTestHttpAwareCredential.new('http://127.0.0.1:1')
 
-    client = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#clientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/clientSchemes}}: credential)
+    client = {{moduleName}}::{{clientClassName}}.new(default, nil, {{#decided.clientClientSchemes}}{{#-first}}{{argName}}{{/-first}}{{/decided.clientClientSchemes}}: credential)
 
     api_client = client.instance_variable_get(:@api_client)
     _(default.injected).must_be_same_as api_client
     _(credential.injected).must_be_same_as api_client
   end
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
   # bhv: lifecycle028
   it 'an explicit host and token win over the environment' do
     prefix = {{moduleName}}::Auth::BaseAuthenticator::ENV_PREFIX
@@ -515,16 +515,16 @@ describe 'Client' do
     listed = interface_methods(source, '_{{classname}}Interface')
     group = {{moduleName}}::Api::{{classname}}.new(nil, TEST_CONFIGURATION)
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
     _(listed).must_include '{{vendorExtensions.op.streamMethodName}}'
     _(group).must_respond_to :{{vendorExtensions.op.streamMethodName}}
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
     _(listed).must_include '{{operationId}}'
     _(listed).must_include '{{operationId}}_with_http_info'
     _(group).must_respond_to :{{operationId}}
     _(group).must_respond_to :{{operationId}}_with_http_info
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}
