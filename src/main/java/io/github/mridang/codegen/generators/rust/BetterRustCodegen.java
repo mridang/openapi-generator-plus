@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -566,7 +567,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             if (incomingOps != null) {
                 for (final CodegenOperation op : incomingOps) {
                     DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
-                    markMultipartFiles(op);
+                    MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, "BodySource", "Vec<BodySource>", null);
                 }
             }
         }
@@ -1372,37 +1373,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
                         || Boolean.TRUE.equals(data.get("hasJsonLinesStreamOperation")));
         return data;
-    }
-
-    /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a
-     * {@code Vec<BodySource>}. Plain bytes still convert with {@code .into()} from {@code Vec<u8>}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        markMultipartFileParams(op.formParams);
-        markMultipartFileParams(op.allParams);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String type = files ? "Vec<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = type;
-            p.datatypeWithEnum = type;
-        }
     }
 
     /**

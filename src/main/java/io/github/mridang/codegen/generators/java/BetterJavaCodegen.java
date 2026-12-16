@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -213,7 +214,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
-                    markMultipartFiles(op);
+                    MultipartFileParts.retype(op, MultipartFileParts.Rule.FORM_FILE_OR_BINARY, "BodySource", "List<BodySource>", "BodySource");
                 }
                 objs.put("hasBodyReturn", anyBodyReturn(ops));
             }
@@ -391,43 +392,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     ? "SseStream<" + d.get("streamItem") + ">"
                     : "JsonLinesStream<" + d.get("streamItem") + ">";
             op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
-        }
-    }
-
-    /**
-     * A multipart file parameter of an operation is a {@code BodySource} (a list of them for a
-     * multi-file field), in every signature, so a file is streamed rather than read whole. Only
-     * the operation's parameters change: a model keeps {@code InputStream} for the same property.
-     *
-     * @param op the operation to mark
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        retypeFileParams(op.formParams);
-        retypeFileParams(op.allParams);
-    }
-
-    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean file =
-                    p.isFormParam
-                            && (p.isFile
-                                    || p.isBinary
-                                    || (p.isArray
-                                            && p.items != null
-                                            && (p.items.isFile || p.items.isBinary)));
-            if (!file) {
-                continue;
-            }
-            final String type = p.isArray ? "List<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = "BodySource";
-            p.datatypeWithEnum = type;
         }
     }
 

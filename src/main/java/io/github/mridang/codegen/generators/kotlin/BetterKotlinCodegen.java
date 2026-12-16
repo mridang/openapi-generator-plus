@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -1393,7 +1394,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (objs.getOperations() != null) {
             for (final CodegenOperation op : objs.getOperations().getOperation()) {
                 DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
-                markMultipartFiles(op);
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FORM_FILE_OR_BINARY, "BodySource", "List<BodySource>", "BodySource");
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -1473,37 +1474,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         entry.put("import", name);
         entry.put("classname", model);
         imports.add(entry);
-    }
-
-    /**
-     * A multipart file part is a {@code BodySource} too, so the operation takes it in every
-     * signature and the body is streamed rather than read whole. A file array is a
-     * {@code List<BodySource>}. Only the operation's parameters change: a model keeps
-     * {@code ByteArray}, because its serializer and equality need the bytes.
-     *
-     * @param op the operation to mark
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        retypeFileParams(op.formParams);
-        retypeFileParams(op.allParams);
-    }
-
-    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            if (!p.isFormParam || !isFileParam(p)) {
-                continue;
-            }
-            final String type = p.isArray ? "List<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = "BodySource";
-            p.datatypeWithEnum = type;
-        }
     }
 
     /** Whether a form parameter is a file: a binary field or an array of them. */

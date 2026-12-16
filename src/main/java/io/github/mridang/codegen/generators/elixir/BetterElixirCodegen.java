@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -68,7 +69,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
                 DecidedBody.retypeStreamedUpload(
                         op, moduleName + ".BodySource.t()", moduleName + ".BodySource.t()");
-                markMultipartFiles(op, moduleName);
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, moduleName + ".BodySource.t()", "[" + moduleName + ".BodySource.t()]", null);
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -164,39 +165,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 return "DateTime.t()";
             default:
                 return "String.t()";
-        }
-    }
-
-    /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a list of
-     * {@code BodySource.t()}. Plain bytes still go in with {@code BodySource.of/1}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     * @param moduleName the generated package's module name
-     */
-    static void markMultipartFiles(final CodegenOperation op, final String moduleName) {
-        if (!op.isMultipart) {
-            return;
-        }
-        final String type = moduleName + ".BodySource.t()";
-        markMultipartFileParams(op.formParams, type);
-        markMultipartFileParams(op.allParams, type);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params, final String type) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String dataType = files ? "[" + type + "]" : type;
-            p.dataType = dataType;
-            p.baseType = dataType;
-            p.datatypeWithEnum = dataType;
         }
     }
 
