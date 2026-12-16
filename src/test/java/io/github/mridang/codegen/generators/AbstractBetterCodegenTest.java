@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
 import io.github.mridang.codegen.generators.dart.BetterDartCodegen;
@@ -46,6 +48,7 @@ import java.util.stream.Stream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -1900,15 +1903,15 @@ class AbstractBetterCodegenTest {
             .flows(flows);
 
     assertEquals(List.of("clientCredentials", "authorizationCode"),
-        AbstractBetterCodegen.declaredOAuthFlows(scheme));
-    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+        io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs.declaredOAuthFlows(scheme));
+    final List<SchemeAuthSpec> specs =
         codegen("java").buildSchemeAuthSpecs("sso", scheme);
     assertAll(
         () -> assertEquals(List.of("ClientCredentials", "AuthorizationCode"),
-            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::oauthSuffix).collect(Collectors.toList())),
+            specs.stream().map(SchemeAuthSpec::oauthSuffix).collect(Collectors.toList())),
         () -> assertEquals(List.of("OAuth2ClientCredentialsAuthenticator",
             "OAuth2AuthorizationCodeAuthenticator"),
-            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::baseClass).collect(Collectors.toList())));
+            specs.stream().map(SchemeAuthSpec::baseClass).collect(Collectors.toList())));
   }
 
   @Test
@@ -1929,7 +1932,7 @@ class AbstractBetterCodegenTest {
         .components(new io.swagger.v3.oas.models.Components().addSecuritySchemes("sso", scheme));
     final AbstractBetterCodegen codegen = codegen("java");
     codegen.processOpenAPI(openAPI);
-    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+    final List<SchemeAuthSpec> specs =
         codegen.buildSchemeAuthSpecs("sso", scheme);
     final List<String> implicitFields = specs.stream()
         .filter(spec -> "Implicit".equals(spec.oauthSuffix()))
@@ -1955,7 +1958,7 @@ class AbstractBetterCodegenTest {
     assertEquals(
         "Unsupported http security scheme 'negotiate' for 'legacy': only basic, bearer and digest"
             + " get an authenticator",
-        AbstractBetterCodegen.unsupportedSchemeMessage("legacy", negotiate));
+        io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs.unsupportedSchemeMessage("legacy", negotiate));
     assertEquals(null, codegen("java").buildSchemeAuthSpec("legacy", negotiate));
   }
 
@@ -1966,7 +1969,7 @@ class AbstractBetterCodegenTest {
         new io.swagger.v3.oas.models.security.SecurityScheme()
             .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
             .scheme("Digest");
-    final AbstractBetterCodegen.SchemeAuthSpec spec =
+    final SchemeAuthSpec spec =
         java.util.Objects.requireNonNull(codegen("java").buildSchemeAuthSpec("legacy", digest));
     assertEquals("DigestAuthenticator", spec.baseClass());
     assertEquals(java.util.List.of("host", "username", "password"), spec.paramNames());
@@ -3040,23 +3043,19 @@ class AbstractBetterCodegenTest {
         codegen.populateOperationDecorators(op);
         final Map<String, Object> deco =
                 Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
-        final List<Map<String, Object>> rows =
-                Objects.requireNonNull((List<Map<String, Object>>) deco.get("responseHeaders"));
+        final List<io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header> rows =
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                        .of(op, "ReadItem", codegen.responseHeaderDialect()).headers();
         assertAll(
                 () -> assertEquals(true, deco.get("hasResponseHeaders")),
                 () -> assertEquals("ReadItemResponseHeaders", deco.get("responseHeadersClassName")),
                 () -> assertEquals(List.of("X-Count", "X-Tags", "X-Done", "X-Until", "X-Day"),
-                        rows.stream().map(r -> r.get("wireName")).collect(Collectors.toList())),
-                () -> assertEquals("date-time", rows.get(3).get("kind")),
-                () -> assertEquals(true, rows.get(3).get("isDateTime")),
-                () -> assertEquals(false, rows.get(3).get("isString")),
-                () -> assertEquals("string", rows.get(4).get("kind")),
-                () -> assertEquals(false, rows.get(4).get("isDateTime")),
-                () -> assertEquals("integer", rows.get(0).get("kind")),
-                () -> assertEquals("How many", rows.get(0).get("description")),
-                () -> assertEquals("string", rows.get(1).get("kind")),
-                () -> assertEquals(true, rows.get(1).get("isArray")),
-                () -> assertEquals("boolean", rows.get(2).get("kind")));
+                        rows.stream().map(r -> r.wireName()).collect(Collectors.toList())),
+                () -> assertEquals(List.of("integer", "string", "boolean", "date-time", "string"),
+                        rows.stream().map(r -> r.kind()).collect(Collectors.toList())),
+                () -> assertEquals("How many.", rows.get(0).description()),
+                () -> assertTrue(rows.get(1).isArray()),
+                () -> assertEquals("OffsetDateTime", rows.get(3).itemType()));
     }
 
     @Test
@@ -3079,7 +3078,7 @@ class AbstractBetterCodegenTest {
     @DisplayName("an api_key scheme gets its own authenticator beside the SDK's ApiKeyAuthenticator")
     void anApiKeySchemeDoesNotRedefineTheBuiltInAuthenticator() {
         final AbstractBetterCodegen codegen = codegen("java");
-        final AbstractBetterCodegen.SchemeAuthSpec spec = Objects.requireNonNull(codegen.buildSchemeAuthSpec("api_key",
+        final SchemeAuthSpec spec = Objects.requireNonNull(codegen.buildSchemeAuthSpec("api_key",
                 new io.swagger.v3.oas.models.security.SecurityScheme()
                         .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
                         .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)
@@ -3133,8 +3132,9 @@ class AbstractBetterCodegenTest {
                 Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
         final List<Map<String, Object>> examples =
                 Objects.requireNonNull((List<Map<String, Object>>) deco.get("operationExamples"));
-        final List<Map<String, Object>> headers =
-                Objects.requireNonNull((List<Map<String, Object>>) deco.get("responseHeaders"));
+        final List<io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header> headers =
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                        .of(op, "PutItem", codegen.responseHeaderDialect()).headers();
         final List<Map<String, Object>> param = Objects.requireNonNull(
                 (List<Map<String, Object>>) op.pathParams.get(0).vendorExtensions.get("pluralExamples"));
         assertAll(
@@ -3143,7 +3143,7 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("{\"a\":1}", examples.get(0).get("value")),
                 () -> assertEquals("https://example.com/i.json", examples.get(1).get("value")),
                 () -> assertEquals("done", examples.get(2).get("value")),
-                () -> assertEquals("3", headers.get(0).get("example")),
+                () -> assertEquals("3", headers.get(0).example()),
                 () -> assertEquals("i1", param.get(0).get("value")),
                 () -> assertEquals(List.of(Map.of("name", "x-audience", "value", "internal")),
                         deco.get("exposedExtensions")));
@@ -3604,8 +3604,8 @@ class AbstractBetterCodegenTest {
         uri.dataType = "URI";
         codegen.populateParameterDecorators(text);
         codegen.populateParameterDecorators(uri);
-        assertTrue(Boolean.TRUE.equals(paramDecorator(text).get("stringTyped")));
-        assertFalse(Boolean.TRUE.equals(paramDecorator(uri).get("stringTyped")));
+        assertTrue(((DecidedParameter) Objects.requireNonNull(text.vendorExtensions.get("decided"))).stringTyped());
+        assertFalse(((DecidedParameter) Objects.requireNonNull(uri.vendorExtensions.get("decided"))).stringTyped());
     }
 
     @Test

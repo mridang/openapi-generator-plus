@@ -1,11 +1,19 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -36,6 +44,9 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.ExampleOperations;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -112,7 +123,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */
     private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
     /* Base classes whose catalogue-id test has been emitted once (see the per-scheme entries). */
-    private final java.util.Set<String> bhvIdsClaimed = new java.util.HashSet<>();
     /* Catalogue id of the empty-variable test, keyed by the scheme module it belongs to. */
     private static final Map<String, String> EMPTY_VARIABLE_BHV_IDS =
             Map.ofEntries(
@@ -240,114 +250,92 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", "src", clientClassFile + ".rs"));
+        filePlan.add("client.mustache", "src", clientClassFile + ".rs");
 
-        if (generateExamples) {
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Cargo builds every examples/*.rs as an example target with no manifest
              * entry, and clippy --all-targets lints it with the crate's own [lints]. */
-            supportingFiles.add(
-                    new SupportingFile("examples/quickstart.mustache", "examples", "quickstart.rs"));
-        }
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.rs");
+        });
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             /* The nextest profile only configures the test runner, so it ships with the tests. */
-            supportingFiles.add(new SupportingFile(
-                    "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                    "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "tests",
-                            "default_api_client_unit_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.rs");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "tests",
-                            "transport_options_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.rs");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "tests",
-                            "header_selector_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.rs");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "tests",
-                            "value_serializer_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.rs");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "tests",
-                            "configuration_test.rs"));
-        }
+                            "configuration_test.rs");
+        });
 
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper.mustache",
                             "tests",
-                            "testcontainers_helper.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/raw_server.mustache", "tests", "raw_server.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper.rs");
+            filePlan.add(
+                            "test/raw_server.mustache", "tests", "raw_server.rs");
+            filePlan.add(
                             "test/testcontainers_helper_test.mustache",
                             "tests",
-                            "testcontainers_helper_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "tests", "pet_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/store_api_test.mustache", "tests", "store_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper_test.rs");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "tests", "pet_api_test.rs");
+            filePlan.add(
+                            "test/api/store_api_test.mustache", "tests", "store_api_test.rs");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "tests",
-                            "default_api_client_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.rs");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "tests",
-                            "object_serializer_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/base_api_test.mustache", "tests", "base_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/metadata_test.mustache", "tests", "metadata_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.rs");
+            filePlan.add(
+                            "test/base_api_test.mustache", "tests", "base_api_test.rs");
+            filePlan.add(
+                            "test/metadata_test.mustache", "tests", "metadata_test.rs");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "tests",
-                            "composed_schema_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.rs");
+            filePlan.add(
                             "test/client_test.mustache",
                             "tests",
-                            "client_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.rs");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "tests",
-                            "api_error_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.rs");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "tests",
-                            "server_configuration_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.rs");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "tests",
-                            "server_variable_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.rs");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "tests",
-                            "api_result_test.rs"));
-        }
+                            "api_result_test.rs");
+        });
     }
 
     /**
@@ -361,166 +349,166 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String authDir = Path.of("src", "auth").toString();
-        return List.of(
-                new SupportingFileSpec("readme.mustache", "", "README.md"),
-                new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-                new SupportingFileSpec("configuration.mustache", "src", "configuration.rs"),
-                new SupportingFileSpec(
+        
+                filePlan.add("readme.mustache", "", "README.md");
+                filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("configuration.mustache", "src", "configuration.rs");
+                filePlan.add(
                         "errors/configuration_error.mustache",
                         "src/errors",
-                        "configuration_exception.rs"),
-                new SupportingFileSpec(
-                        "transport_options.mustache", "src", "transport_options.rs"),
-                new SupportingFileSpec(
-                        "server_configuration.mustache", "src", "server_configuration.rs"),
-                new SupportingFileSpec("servers.mustache", "src", "servers.rs"),
-                new SupportingFileSpec("errors/api_error.mustache", "src/errors", "api_exception.rs"),
-                new SupportingFileSpec(
+                        "configuration_exception.rs");
+                filePlan.add(
+                        "transport_options.mustache", "src", "transport_options.rs");
+                filePlan.add(
+                        "server_configuration.mustache", "src", "server_configuration.rs");
+                filePlan.add("servers.mustache", "src", "servers.rs");
+                filePlan.add("errors/api_error.mustache", "src/errors", "api_exception.rs");
+                filePlan.add(
                         "errors/serialization_error.mustache",
                         "src/errors",
-                        "serialization_exception.rs"),
-                new SupportingFileSpec(
+                        "serialization_exception.rs");
+                filePlan.add(
                         "errors/oauth2_server_error.mustache",
                         "src/errors",
-                        "oauth2_server_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_server_exception.rs");
+                filePlan.add(
                         "errors/oauth2_token_error.mustache",
                         "src/errors",
-                        "oauth2_token_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_token_exception.rs");
+                filePlan.add(
                         "errors/oauth2_authorization_code_error.mustache",
                         "src/errors",
-                        "oauth2_authorization_code_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/client_error.mustache", "src/errors", "client_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/server_error.mustache", "src/errors", "server_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_authorization_code_exception.rs");
+                filePlan.add(
+                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs");
+                filePlan.add(
+                        "errors/client_error.mustache", "src/errors", "client_exception.rs");
+                filePlan.add(
+                        "errors/server_error.mustache", "src/errors", "server_exception.rs");
+                filePlan.add(
                         "errors/bad_request_error.mustache",
                         "src/errors",
-                        "bad_request_exception.rs"),
-                new SupportingFileSpec(
+                        "bad_request_exception.rs");
+                filePlan.add(
                         "errors/unauthorized_error.mustache",
                         "src/errors",
-                        "unauthorized_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "src/errors", "forbidden_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "src/errors", "not_found_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "src/errors", "conflict_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "src/errors", "payment_required_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/gone_error.mustache", "src/errors", "gone_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/locked_error.mustache", "src/errors", "locked_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_exception.rs"),
-                new SupportingFileSpec(
+                        "unauthorized_exception.rs");
+                filePlan.add(
+                        "errors/forbidden_error.mustache", "src/errors", "forbidden_exception.rs");
+                filePlan.add(
+                        "errors/not_found_error.mustache", "src/errors", "not_found_exception.rs");
+                filePlan.add(
+                        "errors/conflict_error.mustache", "src/errors", "conflict_exception.rs");
+                filePlan.add(
+                        "errors/payment_required_error.mustache", "src/errors", "payment_required_exception.rs");
+                filePlan.add(
+                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_exception.rs");
+                filePlan.add(
+                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_exception.rs");
+                filePlan.add(
+                        "errors/gone_error.mustache", "src/errors", "gone_exception.rs");
+                filePlan.add(
+                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_exception.rs");
+                filePlan.add(
+                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_exception.rs");
+                filePlan.add(
+                        "errors/locked_error.mustache", "src/errors", "locked_exception.rs");
+                filePlan.add(
+                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_exception.rs");
+                filePlan.add(
+                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_exception.rs");
+                filePlan.add(
+                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_exception.rs");
+                filePlan.add(
+                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_exception.rs");
+                filePlan.add(
                         "errors/unprocessable_entity_error.mustache",
                         "src/errors",
-                        "unprocessable_entity_exception.rs"),
-                new SupportingFileSpec(
+                        "unprocessable_entity_exception.rs");
+                filePlan.add(
                         "errors/too_many_requests_error.mustache",
                         "src/errors",
-                        "too_many_requests_exception.rs"),
-                new SupportingFileSpec(
+                        "too_many_requests_exception.rs");
+                filePlan.add(
                         "errors/internal_server_error.mustache",
                         "src/errors",
-                        "internal_server_error_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/network_error.mustache", "src/errors", "network_exception.rs"),
-                new SupportingFileSpec(
+                        "internal_server_error_exception.rs");
+                filePlan.add(
+                        "errors/network_error.mustache", "src/errors", "network_exception.rs");
+                filePlan.add(
                         "errors/network_timeout_error.mustache",
                         "src/errors",
-                        "network_timeout_exception.rs"),
-                new SupportingFileSpec("errors/mod.mustache", "src/errors", "mod.rs"),
-                new SupportingFileSpec(
-                        "models/base64_serde.mustache", "src/models", "base64_serde.rs"),
-                new SupportingFileSpec(
-                        "proto_duration.mustache", "src", "proto_duration.rs"),
-                new SupportingFileSpec("date_time.mustache", "src", "date_time.rs"),
-                new SupportingFileSpec("clock.mustache", "src", "clock.rs"),
-                new SupportingFileSpec("json_value.mustache", "src", "json_value.rs"),
-                new SupportingFileSpec("header_selector.mustache", "src", "header_selector.rs"),
-                new SupportingFileSpec(
-                        "constraint_validator.mustache", "src", "constraint_validator.rs"),
-                new SupportingFileSpec(
-                        "object_serializer.mustache", "src", "object_serializer.rs"),
-                new SupportingFileSpec("value_serializer.mustache", "src", "value_serializer.rs"),
-                new SupportingFileSpec("utils/mod.mustache", "src/utils", "mod.rs"),
-                new SupportingFileSpec(
+                        "network_timeout_exception.rs");
+                filePlan.add("errors/mod.mustache", "src/errors", "mod.rs");
+                filePlan.add(
+                        "models/base64_serde.mustache", "src/models", "base64_serde.rs");
+                filePlan.add(
+                        "proto_duration.mustache", "src", "proto_duration.rs");
+                filePlan.add("date_time.mustache", "src", "date_time.rs");
+                filePlan.add("clock.mustache", "src", "clock.rs");
+                filePlan.add("json_value.mustache", "src", "json_value.rs");
+                filePlan.add("header_selector.mustache", "src", "header_selector.rs");
+                filePlan.add(
+                        "constraint_validator.mustache", "src", "constraint_validator.rs");
+                filePlan.add(
+                        "object_serializer.mustache", "src", "object_serializer.rs");
+                filePlan.add("value_serializer.mustache", "src", "value_serializer.rs");
+                filePlan.add("utils/mod.mustache", "src/utils", "mod.rs");
+                filePlan.add(
                         "utils/form_url_encode.mustache",
                         "src/utils",
-                        "form_url_encode.rs"),
-                new SupportingFileSpec(
-                        "trace_context_util.mustache", "src", "trace_context_util.rs"),
-                new SupportingFileSpec("call_hook.mustache", "src", "call_hook.rs"),
-                new SupportingFileSpec(
+                        "form_url_encode.rs");
+                filePlan.add(
+                        "trace_context_util.mustache", "src", "trace_context_util.rs");
+                filePlan.add("call_hook.mustache", "src", "call_hook.rs");
+                filePlan.add(
                         "open_telemetry_call_hook.mustache",
                         "src",
-                        "open_telemetry_call_hook.rs"),
-                new SupportingFileSpec("api_response.mustache", "src", "api_http_response.rs"),
-                new SupportingFileSpec("api_result.mustache", "src", "api_result.rs"),
-                new SupportingFileSpec(
-                        "api_stream_response.mustache", "src", "api_stream_response.rs"),
-                new SupportingFileSpec("body_source.mustache", "src", "body_source.rs"),
-                new SupportingFileSpec("byte_stream.mustache", "src", "byte_stream.rs"),
-                new SupportingFileSpec("event_stream.mustache", "src", "event_stream.rs"),
-                new SupportingFileSpec(
-                        "server_sent_event.mustache", "src", "server_sent_event.rs"),
-                new SupportingFileSpec("stream_options.mustache", "src", "stream_options.rs"),
-                new SupportingFileSpec(
-                        "json_lines_stream.mustache", "src", "json_lines_stream.rs"),
-                new SupportingFileSpec("sse_stream.mustache", "src", "sse_stream.rs"),
-                new SupportingFileSpec(
-                        "errors/stream_error.mustache", "src/errors", "stream_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/cancelled_error.mustache", "src/errors", "cancelled_exception.rs"),
-                new SupportingFileSpec(
+                        "open_telemetry_call_hook.rs");
+                filePlan.add("api_response.mustache", "src", "api_http_response.rs");
+                filePlan.add("api_result.mustache", "src", "api_result.rs");
+                filePlan.add(
+                        "api_stream_response.mustache", "src", "api_stream_response.rs");
+                filePlan.add("body_source.mustache", "src", "body_source.rs");
+                filePlan.add("byte_stream.mustache", "src", "byte_stream.rs");
+                filePlan.add("event_stream.mustache", "src", "event_stream.rs");
+                filePlan.add(
+                        "server_sent_event.mustache", "src", "server_sent_event.rs");
+                filePlan.add("stream_options.mustache", "src", "stream_options.rs");
+                filePlan.add(
+                        "json_lines_stream.mustache", "src", "json_lines_stream.rs");
+                filePlan.add("sse_stream.mustache", "src", "sse_stream.rs");
+                filePlan.add(
+                        "errors/stream_error.mustache", "src/errors", "stream_exception.rs");
+                filePlan.add(
+                        "errors/cancelled_error.mustache", "src/errors", "cancelled_exception.rs");
+                filePlan.add(
                         "errors/response_too_large_error.mustache",
                         "src/errors",
-                        "response_too_large_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "src/errors", "pagination_exception.rs"),
-                new SupportingFileSpec("paginator.mustache", "src", "paginator.rs"),
-                new SupportingFileSpec("link_header.mustache", "src", "link_header.rs"),
-                new SupportingFileSpec("api_client.mustache", "src", "api_client.rs"),
-                new SupportingFileSpec(
-                        "default_api_client.mustache", "src", "default_api_client.rs"),
-                new SupportingFileSpec("base_api.mustache", "src/api", "base_api.rs"),
-                new SupportingFileSpec("authenticator.mustache", authDir, "authenticator.rs"),
-                new SupportingFileSpec("lib.mustache", "src", "lib.rs"),
-                new SupportingFileSpec("cargo_toml.mustache", "", "Cargo.toml"),
-                new SupportingFileSpec("rustfmt_toml.mustache", "", "rustfmt.toml"),
-                new SupportingFileSpec("clippy_toml.mustache", "", "clippy.toml"),
-                new SupportingFileSpec("deny_toml.mustache", "", "deny.toml"),
-                new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-                new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-                new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-                new SupportingFileSpec(
+                        "response_too_large_exception.rs");
+                filePlan.add(
+                        "errors/pagination_error.mustache", "src/errors", "pagination_exception.rs");
+                filePlan.add("paginator.mustache", "src", "paginator.rs");
+                filePlan.add("link_header.mustache", "src", "link_header.rs");
+                filePlan.add("api_client.mustache", "src", "api_client.rs");
+                filePlan.add(
+                        "default_api_client.mustache", "src", "default_api_client.rs");
+                filePlan.add("base_api.mustache", "src/api", "base_api.rs");
+                filePlan.add("authenticator.mustache", authDir, "authenticator.rs");
+                filePlan.add("lib.mustache", "src", "lib.rs");
+                filePlan.add("cargo_toml.mustache", "", "Cargo.toml");
+                filePlan.add("rustfmt_toml.mustache", "", "rustfmt.toml");
+                filePlan.add("clippy_toml.mustache", "", "clippy.toml");
+                filePlan.add("deny_toml.mustache", "", "deny.toml");
+                filePlan.add("makefile.mustache", "", "Makefile");
+                filePlan.add("editorconfig.mustache", "", ".editorconfig");
+                filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
-                        "DEV-DEPENDENCIES"));
+                        "DEV-DEPENDENCIES");
     }
 
 
@@ -561,8 +549,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) incoming.get("operation");
             if (incomingOps != null) {
                 for (final CodegenOperation op : incomingOps) {
-                    markBinaryUpload(op);
-                    markMultipartFiles(op);
+                    DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
+                    MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, "BodySource", "Vec<BodySource>", null);
                 }
             }
         }
@@ -570,10 +558,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> operations = (Map<String, Object>) result.get("operations");
         boolean anyBinaryStream = false;
         boolean anyBodySource = false;
-        boolean anyPaged = false;
-        boolean anyCursorPaged = false;
-        boolean anyMorePaged = false;
-        boolean anyBodyPaged = false;
         boolean anyEventStream = false;
         boolean anyJsonLines = false;
         if (operations != null) {
@@ -581,10 +565,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    final boolean requiredMultipartBody =
-                            op.isMultipart
-                                    && op.formParams != null
-                                    && op.formParams.stream().anyMatch(p -> p.required);
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
                     }
@@ -593,30 +573,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             existing instanceof Map
                                     ? (Map<String, Object>) existing
                                     : new HashMap<>();
-                    opDecorators.put("requiredMultipartBody", requiredMultipartBody);
                     final boolean uploadsBodySource =
                             op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                     opDecorators.put("uploadsBodySource", uploadsBodySource);
                     anyBodySource |= uploadsBodySource;
-                    // The missing-body error names the first required form part, the
-                    // canonical wording every other SDK uses, not the Options struct.
-                    opDecorators.put(
-                            "firstRequiredFormParam",
-                            op.formParams == null
-                                    ? ""
-                                    : op.formParams.stream()
-                                            .filter(p -> p.required)
-                                            .map(p -> p.baseName)
-                                            .findFirst()
-                                            .orElse(""));
                     op.vendorExtensions.put("op", opDecorators);
                     reorderAuthMethodsToSpecOrder(op);
-                    anyBinaryStream |= markBinaryStream(op);
-                    final boolean paged = markPagination(op);
-                    anyPaged |= paged;
-                    anyCursorPaged |= paged && paginationFlag(op, "isToken", "isId");
-                    anyMorePaged |= paged && !paginationFlag(op, "isToken") && paginationFlag(op, "hasHasMore");
-                    anyBodyPaged |= paged && paginationFlag(op, "isBody");
+                    anyBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     final Object marked = op.vendorExtensions.get("op");
                     anyEventStream |=
                             marked instanceof Map
@@ -625,9 +588,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             marked instanceof Map
                                     && Boolean.TRUE.equals(
                                             ((Map<String, Object>) marked).get("streamsJsonLines"));
-                    if (marked instanceof Map) {
-                        writeResponseHeadersFile(op, (Map<String, Object>) marked);
-                    }
                 }
             }
             boolean anyModelImport = false;
@@ -647,10 +607,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             result.put("usesSerializedValue", anySerializedValue);
             result.put("hasBinaryStream", anyBinaryStream);
             result.put("hasBodySource", anyBodySource);
-            result.put("hasPagedOps", anyPaged);
-            result.put("hasCursorPagedOps", anyCursorPaged);
-            result.put("hasMorePagedOps", anyMorePaged);
-            result.put("hasBodyPagedOps", anyBodyPaged);
             result.put("hasSseStream", anyEventStream);
             result.put("hasJsonLinesStream", anyJsonLines);
             result.put("hasEventStream", anyEventStream || anyJsonLines);
@@ -849,10 +805,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth/oauth";
     }
 
-    private boolean hasSecuritySchemeEnvVars() {
-        return Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"));
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String toAuthFilename(String stem) {
@@ -861,51 +813,46 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
+    protected void planAuthFiles() {
+        super.planAuthFiles();
         // Rust needs explicit mod.rs files for each auth directory.
-        supportingFiles.add(new SupportingFile("auth/mod.mustache", getAuthDir(), "mod.rs"));
-        if (hasSecuritySchemeEnvVars()) {
-            supportingFiles.add(new SupportingFile("credentials.mustache", "src", "credentials.rs"));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(
-                    new SupportingFile("auth/oauth/mod.mustache", getOAuthDir(), "mod.rs"));
-        }
+        filePlan.add("auth/mod.mustache", getAuthDir(), "mod.rs");
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add("credentials.mustache", "src", "credentials.rs");
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add("auth/oauth/mod.mustache", getOAuthDir(), "mod.rs");
+        });
         // The Basic, Bearer and API-key authenticator tests are registered
         // here, not in processOpts: the security-scheme flags are only set once
         // the spec has been read, so a check in processOpts always saw them
         // false and the tests were never generated.
-        if (generateTests) {
-            if (hasSecuritySchemeEnvVars()) {
-                supportingFiles.add(
-                        new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+                filePlan.add(
                                 "test/scheme_authenticator_test.mustache",
                                 "tests",
-                                "scheme_authenticator_test.rs"));
-            }
-            if (hasBasicAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "scheme_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.BASIC, () -> {
+                filePlan.add(
                                 "test/basic_authenticator_test.mustache",
                                 "tests",
-                                "basic_authenticator_test.rs"));
-            }
-            if (hasBearerAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "basic_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.BEARER, () -> {
+                filePlan.add(
                                 "test/bearer_authenticator_test.mustache",
                                 "tests",
-                                "bearer_authenticator_test.rs"));
-            }
-            if (hasApiKeyAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "bearer_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.API_KEY, () -> {
+                filePlan.add(
                                 "test/api_key_authenticator_test.mustache",
                                 "tests",
-                                "api_key_authenticator_test.rs"));
-            }
-        }
+                                "api_key_authenticator_test.rs");
+            });
+        });
     }
 
     /**
@@ -914,46 +861,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/oauth2_token_manager_test.mustache",
-                        "tests",
-                        "oauth2_token_manager_test.rs",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/oauth2_auth_code_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_authorization_code_authenticator_test.rs",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_implicit_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_implicit_authenticator_test.rs",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/oauth2_client_credentials_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_client_credentials_authenticator_test.rs",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/oauth2_password_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_password_authenticator_test.rs",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/openid_connect_authenticator_test.mustache",
-                        "tests",
-                        "openid_connect_authenticator_test.rs",
-                        OAuthTestCondition.OIDC));
-    }
-
-    /**
-     * Claims a once-per-language test id for a scheme. An additional OAuth2 flow of a scheme (#91)
-     * never claims one: its scheme's primary authenticator already carries the scheme's tests.
-     */
-    private boolean claimOnce(SchemeAuthSpec spec, String id) {
-        return spec.isPrimary() && bhvIdsClaimed.add(id);
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2_token_manager_test.mustache", "tests", "oauth2_token_manager_test.rs");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_auth_code_authenticator_test.mustache", "tests", "oauth2_authorization_code_authenticator_test.rs");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2_implicit_authenticator_test.mustache", "tests", "oauth2_implicit_authenticator_test.rs");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2_client_credentials_authenticator_test.mustache", "tests", "oauth2_client_credentials_authenticator_test.rs");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2_password_authenticator_test.mustache", "tests", "oauth2_password_authenticator_test.rs");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid_connect_authenticator_test.mustache", "tests", "openid_connect_authenticator_test.rs");
+        });
     }
 
     /** {@inheritDoc} */
@@ -966,29 +882,29 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, String>> constructorParams;
         final List<String> superArgs;
 
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
             superArgs = List.of("host", "username", "password");
-        } else if ("BearerAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.BEARER) {
             constructorParams = List.of(p("host", "&str"), p("token", "&str"));
             superArgs = List.of("host", "token");
-        } else if ("DigestAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DIGEST) {
             constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
             superArgs = List.of("host", "username", "password");
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             final String loc = "ApiKeyLocation::" + NamingConvention.PASCAL_CASE.apply(
                     spec.keyIn() != null
                             ? spec.keyIn().toLowerCase(Locale.ROOT)
                             : "header");
             constructorParams = List.of(p("host", "&str"), p("api_key", "&str"));
             superArgs = List.of("host", toRustStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key", loc);
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             constructorParams =
                     List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"));
             superArgs =
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), formatRustScopes(spec.scopes()));
-        } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.PASSWORD) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -1000,7 +916,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             "username", "password", formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -1012,7 +928,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             "redirect_uri", formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -1023,12 +939,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.IMPLICIT) {
             constructorParams = List.of(p("host", "&str"), p("client_id", "&str"));
             superArgs =
                     List.of("host", "client_id", toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                             formatRustScopes(spec.scopes()));
-        } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             constructorParams =
                     List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"),
                             p("redirect_uri", "&str"));
@@ -1071,11 +987,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", toRustStringLiteral(String.valueOf(metadataUrl)));
         }
-        final boolean bearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         final String stem =
-                NamingConvention.SNAKE_CASE.apply(
-                        spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+                spec.fileStem();
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", ctx.get("className"));
         entry.put("schemeId", spec.schemeName());
@@ -1088,21 +1003,21 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         /* The id-tagged explicit-wins and env-read-once tests carry a catalogue id, which must
          * appear exactly once per language, so only the first scheme of each base class gets them. */
         final String baseClassName = spec.baseClass();
-        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && claimOnce(spec, "basic"));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && claimOnce(spec, "apikey"));
-        entry.put("bearerIdOnce", bearer && claimOnce(spec, "bearer"));
+        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && claimFirstScheme("basic", spec));
+        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && claimFirstScheme("apikey", spec));
+        entry.put("bearerIdOnce", bearer && claimFirstScheme("bearer", spec));
         /* The scheme-independent env tests (catalogue authbasic001, authbasic003, authscheme001 and
          * authscheme002) are rendered by every scheme, so only the first scheme carries their ids. */
-        entry.put("commonBhvOnce", claimOnce(spec, "common_env"));
+        entry.put("commonBhvOnce", claimFirstScheme("common_env", spec));
         /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-        entry.put("metadataUrlTest", metadataUrl != null && claimOnce(spec, "metadata_url"));
+        entry.put("metadataUrlTest", metadataUrl != null && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         /* The explicit-wins test (authscheme 009) carries its catalogue id in one module only. */
-        final boolean explicitWins = claimOnce(spec, "explicit_wins");
+        final boolean explicitWins = claimFirstScheme("explicit_wins", spec);
         entry.put("explicitWinsOnce", explicitWins);
         /* The explicit-over-environment test without the explicit-wins id (catalogue auth041) is
          * rendered by every other scheme, so only the first of them carries the id. */
-        entry.put("explicitNotOverriddenOnce", !explicitWins && claimOnce(spec, "explicit_not_overridden"));
+        entry.put("explicitNotOverriddenOnce", !explicitWins && claimFirstScheme("explicit_not_overridden", spec));
         final String emptyVariableBhv = EMPTY_VARIABLE_BHV_IDS.get(stem);
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
@@ -1126,7 +1041,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("bareArgs", String.join(", ", bareArgs));
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
-        final boolean mixedOnce = envParams.size() >= 2 && claimOnce(spec, "mixed_fields");
+        final boolean mixedOnce = envParams.size() >= 2 && claimFirstScheme("mixed_fields", spec);
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
             final List<String> mixedArgs = new ArrayList<>();
@@ -1162,12 +1077,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         // API-key schemes name an ApiKeyLocation variant in their superArgs, so
         // the wrapper module must import that enum; other base classes do not
         // (an unconditional import would be dead under -D warnings).
-        ctx.put("needsApiKeyLocation", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        ctx.put("needsApiKeyLocation", spec.kind() == SchemeKind.API_KEY);
         // The wrapper always returns Result: a missing credential is a ConfigurationException.
         // Basic, Bearer, API-key and Digest bases are themselves fallible; the OAuth bases are not.
-        ctx.put("fallible", java.util.Set.of(
-                "BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass()));
+        ctx.put("fallible", spec.kind().validatesCredentials());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1205,65 +1118,26 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
+            /* The template renders the prose through docComment, which escapes it once. */
+            if (param.containsKey("description") && p.unescapedDescription != null) {
+                param.put("description", p.unescapedDescription);
             }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Propagate the spec-level deprecation flag so the options template
-            // can emit `#[deprecated]` on the corresponding field/accessor,
-            // mirroring how model properties and operations already mark
-            // deprecated members. Only the marker is added; the parameter type
-            // is left untouched (e.g. an allowEmptyValue string stays a string).
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                // The options template renders the prose through docComment, which
-                // applies the rustdoc escape once, so the raw spec prose is passed on.
-                final String prose =
-                        p.unescapedDescription != null ? p.unescapedDescription : p.description;
-                param.put("description", prose);
-            }
-            params.add(param);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        // When the options struct carries any required (non-Option) field, the
-        // template drops the `Default` derive and the no-arg `new()` in favour
-        // of a `new(<required fields>)` constructor, so a required parameter
-        // cannot be silently defaulted to an empty/zero value.
-        context.put(
-                "hasRequiredParams", optionsParams.stream().anyMatch(p -> p.required));
-        // Whether the struct carries any optional (Option-typed) field. Drives
-        // the new() doc comment: the "optional fields ... chained setters
-        // below" sentence is only true when at least one optional param emits a
-        // setter.
-        context.put(
-                "hasOptionalParams", optionsParams.stream().anyMatch(p -> !p.required));
-        // `use crate::models::*;` is only emitted when a parameter is actually
-        // model-typed; an options struct made of primitives would otherwise
-        // carry a glob import that nothing resolves through.
-        context.put(
-                "hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
-        // A multipart file part is a BodySource, so the struct imports it only when one is carried.
+        /* The glob import of the models is written only when a field resolves through it. */
+        context.put("hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
         context.put(
                 "hasBodySourceParams",
                 optionsParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /**
@@ -1378,16 +1252,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        putFirstStreamOperation(objs, "streamsBinary", "binaryStream");
-        putFirstStreamOperation(objs, "uploadsBodySource", "bodySource");
-        putFirstStreamOperation(objs, "hasPagesMethod", "paged");
-        putFirstStreamOperation(objs, "streamsSse", "sseStream");
-        putFirstStreamOperation(objs, "streamsJsonLines", "jsonLinesStream");
+        ExampleOperations.put(objs, "uploadsBodySource", "bodySource");
         putGroupOperations(objs, "PetApi", "petGroup");
-        objs.put(
-                "hasEventStreamOperation",
-                Boolean.TRUE.equals(objs.get("hasSseStreamOperation"))
-                        || Boolean.TRUE.equals(objs.get("hasJsonLinesStreamOperation")));
         final Object schemas = objs.get("errorSchemas");
         if (schemas instanceof List) {
             for (final Object schema : (List<Object>) schemas) {
@@ -1399,201 +1265,52 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
         }
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put(
+                "hasEventStreamOperation",
+                Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
+                        || Boolean.TRUE.equals(data.get("hasJsonLinesStreamOperation")));
+        return data;
     }
 
     /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code Vec<u8>}. It runs before the shared pass, which copies the
-     * body type into the signature arguments. Multipart and every other body kind keep the type
-     * the spec maps.
+     * A paged operation's {@code _pages} method returns {@code Paginator<Item, Cursor, Body>}, with {@code ()}
+     * for the cursor of a {@code Link} or next URL list.
      */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "()" : paged.cursorType()) + ", " + op.returnType + ">");
+    }
+
+    @Override
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.events() ? stream.suffixedMethodName() : stream.methodName();
     }
 
     /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a
-     * {@code Vec<BodySource>}. Plain bytes still convert with {@code .into()} from {@code Vec<u8>}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        markMultipartFileParams(op.formParams);
-        markMultipartFileParams(op.allParams);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String type = files ? "Vec<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = type;
-            p.datatypeWithEnum = type;
-        }
-    }
-
-    /**
-     * Gives a paged operation the type its {@code _pages} method returns:
-     * {@code Paginator<Item, Cursor, Body>}, with {@code ()} for the cursor of a {@code Link} or next URL
-     * list.
-     *
-     * @return whether the operation has a paged method
-     */
-    @SuppressWarnings("unchecked")
-    static boolean markPagination(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "rustPaginatorType",
-                "Paginator<"
-                        + p.get("itemType")
-                        + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "()" : p.get("cursorType"))
-                        + ", "
-                        + op.returnType
-                        + ">");
-        return true;
-    }
-
-    /** Whether the operation's pagination map sets any of the named flags. */
-    @SuppressWarnings("unchecked")
-    private static boolean paginationFlag(final CodegenOperation op, final String... flags) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        for (final String flag : flags) {
-            if (Boolean.TRUE.equals(((Map<String, Object>) pagination).get(flag))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119): the return type becomes {@code ByteStream} and the decorator {@code streamsBinary}
-     * tells the templates to call {@code invoke_api_for_stream}.
+     * A streamed success response is returned as the stream type that carries it (D119).
      *
      * @return whether the operation streams a binary body
      */
     @SuppressWarnings("unchecked")
-    static boolean markBinaryStream(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return false;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
+        } else if (stream.events()) {
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "<" + d.get("streamItem") + ">";
         }
-        final boolean streamOnly = Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "String";
-            d.put("streamTyped", !"String".equals(item));
-            d.put("streamItemRust", item);
-            d.put("streamMethodName", op.operationId + "_stream");
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
-        }
-        return binary;
-    }
-
-    /**
-     * Hands the README and SKILLS the first operation whose decorator {@code flag} is set, as
-     * {@code <name>Operation} (with {@code <name>Group}, its operations map, and
-     * {@code has<Name>Operation}), so a Streaming example calls a real operation of the spec under
-     * generation. Nothing is rendered when the spec has none.
-     */
-    @SuppressWarnings("unchecked")
-    private static void putFirstStreamOperation(
-            final Map<String, Object> objs, final String flag, final String name) {
-        CodegenOperation found = null;
-        Object group = null;
-        final Object apiInfo = objs.get("apiInfo");
-        if (apiInfo instanceof Map) {
-            final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-            if (apis instanceof List) {
-                for (final Object api : (List<Object>) apis) {
-                    final Object operations = ((Map<String, Object>) api).get("operations");
-                    if (!(operations instanceof Map)) {
-                        continue;
-                    }
-                    final Object list = ((Map<String, Object>) operations).get("operation");
-                    if (!(list instanceof List)) {
-                        continue;
-                    }
-                    for (final Object candidate : (List<Object>) list) {
-                        final CodegenOperation op = (CodegenOperation) candidate;
-                        final Object decorators =
-                                op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                        if (found == null
-                                && decorators instanceof Map
-                                && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flag))) {
-                            found = op;
-                            group = operations;
-                        }
-                    }
-                }
-            }
-        }
-        objs.put(
-                "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                found != null);
-        if (found != null) {
-            objs.put(name + "Operation", found);
-            objs.put(name + "Group", group);
-        }
+        return stream.binary();
     }
 
     /**
@@ -1649,60 +1366,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** The modules of the {@code <Operation>ResponseHeaders} types written so far (D168). */
     private final List<String> responseHeadersModules = new ArrayList<>();
-
-    /**
-     * D168: writes the {@code <Operation>ResponseHeaders} struct of an operation whose success
-     * response declares headers into {@code src/api/options}, next to its options struct, and
-     * remembers the module for the options {@code mod.rs}.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> decorators) {
-        if (!Boolean.TRUE.equals(decorators.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(decorators.get("responseHeadersClassName"));
-        final String modName = NamingConvention.SNAKE_CASE.apply(className);
-        if (responseHeadersModules.contains(modName)) {
-            return;
-        }
-        final Object declared = decorators.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> copy = new HashMap<>(row);
-            /* A Set-Cookie header is a list of lines, one cookie per line: a cookie's Expires holds a
-             * comma, so the line is never split. */
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            copy.put("rustSetCookie", setCookie);
-            copy.put("isArray", setCookie || Boolean.TRUE.equals(row.get("isArray")));
-            /* A header read as a string is a String whatever its format (a uuid, a date), so the
-             * value is assignable; every other kind keeps its declared type. */
-            final String item = setCookie || Boolean.TRUE.equals(row.get("isString"))
-                    ? "String" : String.valueOf(row.get("itemDataType"));
-            copy.put("itemFieldType", item);
-            copy.put("fieldType", Boolean.TRUE.equals(copy.get("isArray")) ? "Vec<" + item + ">" : item);
-            final Object description = row.get("description");
-            /* The shared rows carry the core's escaped text (a quote as a backslash and a quote);
-             * the template renders without HTML escaping, so only the rustdoc escape is needed. */
-            copy.put(
-                    "description",
-                    description == null
-                            ? ""
-                            : io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(description.toString().replace("\\\"", "\"").replace("\\\\", "\\")));
-            rows.add(copy);
-        }
-        final Map<String, Object> ctx = new HashMap<>();
-        ctx.put("className", className);
-        ctx.put("operationId", op.operationId);
-        ctx.put("responseHeaders", rows);
-        ctx.put("parsesValues", rows.stream().anyMatch(row -> !Boolean.TRUE.equals(row.get("isString"))));
-        final String path = Path.of(getOutputDir(), "src", "api", "options", modName + ".rs").toString();
-        writeFile(path, renderOptionsTemplate("api/response_headers.mustache", ctx));
-        postProcessFile(Path.of(path).toFile(), "source");
-        responseHeadersModules.add(modName);
-    }
 
     /**
      * The module declarations, one per module name in first-seen order: an operation with two
@@ -1811,12 +1474,39 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
+         * assignable; every other kind keeps its declared type. The description arrives escaped for a string
+         * literal, and the template renders without HTML escaping, so only the rustdoc escape is needed. */
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> ResponseHeaderDialect.Value.text(
+                                kind == ResponseHeaderDialect.Kind.STRING ? "String" : declared))
+                .fields((item, list) -> list ? "Vec<" + item + ">" : item)
+                .descriptions(text -> io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(
+                        text.replace("\\\"", "\"").replace("\\\\", "\\")));
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        final String module = NamingConvention.SNAKE_CASE.apply(className);
+        if (!responseHeadersModules.contains(module)) {
+            responseHeadersModules.add(module);
+        }
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final String module = NamingConvention.SNAKE_CASE.apply(headers.className());
+        if (responseHeadersModules.contains(module)) {
+            return Map.of();
+        }
+        return Map.of("api/response_headers.mustache",
+                Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }
 
 }

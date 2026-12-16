@@ -414,11 +414,11 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{#queryParams}}
 {{#required}}
-{{^vendorExtensions.param.queryRequiredNullable}}
+{{^vendorExtensions.decided.queryRequiredNullable}}
         RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.guardsEmpty}}
-        if (options.{{vendorExtensions.pascalName}}{{#vendorExtensions.param.queryRequiredNullable}} is { Length: 0 }{{/vendorExtensions.param.queryRequiredNullable}}{{^vendorExtensions.param.queryRequiredNullable}}.ToString().Length == 0{{/vendorExtensions.param.queryRequiredNullable}})
+        if (options.{{vendorExtensions.pascalName}}{{#vendorExtensions.decided.queryRequiredNullable}} is { Length: 0 }{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}.ToString().Length == 0{{/vendorExtensions.decided.queryRequiredNullable}})
         {
             throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
         }
@@ -470,14 +470,14 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{^vendorExtensions.contentJson}}
         path = path.Replace(
             "{" + nameof({{paramName}}) + "}",
-{{#vendorExtensions.param.pathAllowReserved}}
+{{#vendorExtensions.decided.pathAllowReserved}}
             ValueSerializer.AllowReservedInPath(
                 (string)ValueSerializer.SerializeStyled(nameof({{paramName}}), {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!
             ),
-{{/vendorExtensions.param.pathAllowReserved}}
-{{^vendorExtensions.param.pathAllowReserved}}
+{{/vendorExtensions.decided.pathAllowReserved}}
+{{^vendorExtensions.decided.pathAllowReserved}}
             (string)ValueSerializer.SerializeStyled(nameof({{paramName}}), {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!,
-{{/vendorExtensions.param.pathAllowReserved}}
+{{/vendorExtensions.decided.pathAllowReserved}}
             StringComparison.Ordinal
         );
 {{/vendorExtensions.contentJson}}
@@ -497,7 +497,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 
         Dictionary<string, object?> queryParams = [];
 {{#queryParams}}
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* A content-encoded query value is the same compact JSON a
@@ -507,8 +507,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 options.{{vendorExtensions.pascalName}}
             );
         }
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryDeepObject}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
@@ -528,8 +528,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 queryParams[entry.Key] = entry.Value;
             }
         }
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
         if (options.{{vendorExtensions.pascalName}} == null)
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = "";
@@ -546,11 +546,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             );
         }
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
@@ -563,11 +563,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             );
         }
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyled}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.MaybeAllowReserved(
@@ -580,10 +580,10 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             );
         }
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         Dictionary<string, string> headerParams = [];
 {{#headerParams}}
@@ -612,7 +612,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#hasCookieParams}}
         List<string> cookieParts = [];
 {{#cookieParams}}
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* OpenAPI 3.2 style: cookie. CookiePairs validates every item
@@ -627,8 +627,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 cookieParts.Add(cookiePairs);
             }
         }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
         if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
@@ -669,7 +669,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             }
             cookieParts.Add(cookieName + "=" + cookieValue);
         }
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 {{/cookieParams}}
         if (cookieParts.Count > 0)
         {
@@ -729,7 +729,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.op.pagination.isUrlPaged}}
-        return await {{#vendorExtensions.op.streamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.op.streamsBinary}}{{#vendorExtensions.op.streamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItemCs}}}>({{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItemCs}}}>({{/vendorExtensions.op.streamsJsonLines}}{{^vendorExtensions.op.isStreamCall}}InvokeApiForResultAsync<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>({{/vendorExtensions.op.isStreamCall}}
+        return await {{#vendorExtensions.op.streamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.op.streamsBinary}}{{#vendorExtensions.op.streamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsJsonLines}}{{^vendorExtensions.op.streamsAny}}InvokeApiForResultAsync<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>({{/vendorExtensions.op.streamsAny}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -742,9 +742,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     Single-consume operations keep the plain literal. The not-first gate on
     the last consume fires once only for two-or-more declared types. }}
 {{#vendorExtensions.op.hasMultipleConsumes}}                effectiveRequestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.op.hasMultipleConsumes}}
-{{^vendorExtensions.op.isStreamCall}}
+{{^vendorExtensions.op.streamsAny}}
                 {{#returnType}}typeof({{{returnType}}}){{/returnType}}{{^returnType}}null{{/returnType}},
-{{/vendorExtensions.op.isStreamCall}}
+{{/vendorExtensions.op.streamsAny}}
 {{! Auth argument (F857). A secured operation uses the credential the client
     holds for the scheme its spec requires (ResolveSchemeAuth over the scheme
     names the operation lists); there is no per-call scheme override. When
@@ -758,7 +758,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.stringLiteral}}",
-                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.op.isStreamCall}}{{#vendorExtensions.op.hasMultiple2xx}},
+                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.hasMultiple2xx}},
                 decodeByStatus: (status, body) =>
                 {
 {{#vendorExtensions.op.successResponses}}
@@ -788,7 +788,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     return lastVariant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(lastVariant);
 {{/isLast}}
 {{/vendorExtensions.op.successResponses}}
-                }{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.isStreamCall}}{{#vendorExtensions.op.streamsSse}},
+                }{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.streamsSse}},
                 terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamTyped}},
                 text: true{{/vendorExtensions.op.streamTyped}},
                 streamOptions: streamOptions{{#vendorExtensions.op.streamRecordSeparated}},

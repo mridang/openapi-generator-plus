@@ -1,11 +1,18 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
 
+
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -26,6 +33,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -209,7 +217,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * the Zeitwerk-compatible snake_case layout under lib/.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String resolvedModuleName = Optional.ofNullable(
                 (String) additionalProperties.get(CodegenConstants.MODULE_NAME))
                 .orElse(moduleName);
@@ -221,104 +229,103 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 resolvedModuleName.replaceAll("::", "/"));
         final String libPath = Path.of(LIB_FOLDER, modulePath).toString();
         final String errorsPath = Path.of(libPath, "errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb"),
-            new SupportingFileSpec("configuration.mustache", libPath, "configuration.rb"),
-            new SupportingFileSpec("system_clock.mustache", libPath, "system_clock.rb"),
-            new SupportingFileSpec("transport_options.mustache", libPath, "transport_options.rb"),
-            new SupportingFileSpec("server_configuration.mustache", libPath, "server_configuration.rb"),
-            new SupportingFileSpec("server_variable.mustache", libPath, "server_variable.rb"),
-            new SupportingFileSpec("servers.mustache", libPath, "servers.rb"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsPath, "api_exception.rb"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsPath, "client_exception.rb"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsPath, "server_exception.rb"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsPath, "unauthorized_exception.rb"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsPath, "forbidden_exception.rb"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsPath, "not_found_exception.rb"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsPath, "conflict_exception.rb"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsPath, "payment_required_exception.rb"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_exception.rb"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsPath, "request_timeout_exception.rb"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsPath, "gone_exception.rb"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_exception.rb"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_exception.rb"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsPath, "locked_exception.rb"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsPath, "not_implemented_exception.rb"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_exception.rb"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_exception.rb"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_exception.rb"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_exception.rb"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_exception.rb"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsPath, "internal_server_error_exception.rb"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsPath, "network_exception.rb"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsPath, "network_timeout_exception.rb"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsPath, "stream_exception.rb"),
-            new SupportingFileSpec(
-                    "errors/cancelled_error.mustache", errorsPath, "cancelled_exception.rb"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsPath, "response_too_large_exception.rb"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsPath, "pagination_exception.rb"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsPath, "serialization_exception.rb"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_exception.rb"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_exception.rb"),
-            new SupportingFileSpec("version.mustache", libPath, "version.rb"),
-            new SupportingFileSpec("types.mustache", libPath, "types.rb"),
-            new SupportingFileSpec("header_selector.mustache", libPath, "header_selector.rb"),
-            new SupportingFileSpec("object_serializer.mustache", libPath, "object_serializer.rb"),
-            new SupportingFileSpec("value_serializer.mustache", libPath, "value_serializer.rb"),
-            new SupportingFileSpec("constraint_validator.mustache", libPath, "constraint_validator.rb"),
-            new SupportingFileSpec("trace_context_util.mustache", libPath, "trace_context_util.rb"),
-            new SupportingFileSpec("call_info.mustache", libPath, "call_info.rb"),
-            new SupportingFileSpec("call_outcome.mustache", libPath, "call_outcome.rb"),
-            new SupportingFileSpec("call_hook.mustache", libPath, "call_hook.rb"),
-            new SupportingFileSpec("api_response.mustache", libPath, "api_http_response.rb"),
-            new SupportingFileSpec("api_result.mustache", libPath, "api_result.rb"),
-            new SupportingFileSpec("response_headers.mustache", libPath, "response_headers.rb"),
-            new SupportingFileSpec("api_stream_response.mustache", libPath, "api_stream_response.rb"),
-            new SupportingFileSpec("body_source.mustache", libPath, "body_source.rb"),
-            new SupportingFileSpec("cancellation_token.mustache", libPath, "cancellation_token.rb"),
-            new SupportingFileSpec("byte_stream.mustache", libPath, "byte_stream.rb"),
-            new SupportingFileSpec("stream_body.mustache", libPath, "stream_body.rb"),
-            new SupportingFileSpec("event_stream.mustache", libPath, "event_stream.rb"),
-            new SupportingFileSpec("server_sent_event.mustache", libPath, "server_sent_event.rb"),
-            new SupportingFileSpec("stream_options.mustache", libPath, "stream_options.rb"),
-            new SupportingFileSpec("json_lines_stream.mustache", libPath, "json_lines_stream.rb"),
-            new SupportingFileSpec("sse_stream.mustache", libPath, "sse_stream.rb"),
-            new SupportingFileSpec("page.mustache", libPath, "page.rb"),
-            new SupportingFileSpec("link_header.mustache", libPath, "link_header.rb"),
-            new SupportingFileSpec("paginator.mustache", libPath, "paginator.rb"),
-            new SupportingFileSpec("api_client.mustache", libPath, "api_client.rb"),
-            new SupportingFileSpec("default_api_client.mustache", libPath, "default_api_client.rb"),
-            new SupportingFileSpec("base_api.mustache", Path.of(libPath, "api").toString(), "base_api.rb"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(libPath, "auth").toString(), "authenticator.rb"),
-            new SupportingFileSpec(
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb");
+            filePlan.add("configuration.mustache", libPath, "configuration.rb");
+            filePlan.add("system_clock.mustache", libPath, "system_clock.rb");
+            filePlan.add("transport_options.mustache", libPath, "transport_options.rb");
+            filePlan.add("server_configuration.mustache", libPath, "server_configuration.rb");
+            filePlan.add("server_variable.mustache", libPath, "server_variable.rb");
+            filePlan.add("servers.mustache", libPath, "servers.rb");
+            filePlan.add("errors/api_error.mustache", errorsPath, "api_exception.rb");
+            filePlan.add("errors/client_error.mustache", errorsPath, "client_exception.rb");
+            filePlan.add("errors/server_error.mustache", errorsPath, "server_exception.rb");
+            filePlan.add("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb");
+            filePlan.add("errors/unauthorized_error.mustache", errorsPath, "unauthorized_exception.rb");
+            filePlan.add("errors/forbidden_error.mustache", errorsPath, "forbidden_exception.rb");
+            filePlan.add("errors/not_found_error.mustache", errorsPath, "not_found_exception.rb");
+            filePlan.add("errors/conflict_error.mustache", errorsPath, "conflict_exception.rb");
+            filePlan.add("errors/payment_required_error.mustache", errorsPath, "payment_required_exception.rb");
+            filePlan.add("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_exception.rb");
+            filePlan.add("errors/request_timeout_error.mustache", errorsPath, "request_timeout_exception.rb");
+            filePlan.add("errors/gone_error.mustache", errorsPath, "gone_exception.rb");
+            filePlan.add("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_exception.rb");
+            filePlan.add("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_exception.rb");
+            filePlan.add("errors/locked_error.mustache", errorsPath, "locked_exception.rb");
+            filePlan.add("errors/not_implemented_error.mustache", errorsPath, "not_implemented_exception.rb");
+            filePlan.add("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_exception.rb");
+            filePlan.add("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_exception.rb");
+            filePlan.add("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_exception.rb");
+            filePlan.add("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_exception.rb");
+            filePlan.add("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_exception.rb");
+            filePlan.add("errors/internal_server_error.mustache", errorsPath, "internal_server_error_exception.rb");
+            filePlan.add("errors/network_error.mustache", errorsPath, "network_exception.rb");
+            filePlan.add("errors/network_timeout_error.mustache", errorsPath, "network_timeout_exception.rb");
+            filePlan.add("errors/stream_error.mustache", errorsPath, "stream_exception.rb");
+            filePlan.add(
+                    "errors/cancelled_error.mustache", errorsPath, "cancelled_exception.rb");
+            filePlan.add("errors/response_too_large_error.mustache", errorsPath, "response_too_large_exception.rb");
+            filePlan.add("errors/pagination_error.mustache", errorsPath, "pagination_exception.rb");
+            filePlan.add("errors/serialization_error.mustache", errorsPath, "serialization_exception.rb");
+            filePlan.add("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_exception.rb");
+            filePlan.add("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_exception.rb");
+            filePlan.add("version.mustache", libPath, "version.rb");
+            filePlan.add("types.mustache", libPath, "types.rb");
+            filePlan.add("header_selector.mustache", libPath, "header_selector.rb");
+            filePlan.add("object_serializer.mustache", libPath, "object_serializer.rb");
+            filePlan.add("value_serializer.mustache", libPath, "value_serializer.rb");
+            filePlan.add("constraint_validator.mustache", libPath, "constraint_validator.rb");
+            filePlan.add("trace_context_util.mustache", libPath, "trace_context_util.rb");
+            filePlan.add("call_info.mustache", libPath, "call_info.rb");
+            filePlan.add("call_outcome.mustache", libPath, "call_outcome.rb");
+            filePlan.add("call_hook.mustache", libPath, "call_hook.rb");
+            filePlan.add("api_response.mustache", libPath, "api_http_response.rb");
+            filePlan.add("api_result.mustache", libPath, "api_result.rb");
+            filePlan.add("response_headers.mustache", libPath, "response_headers.rb");
+            filePlan.add("api_stream_response.mustache", libPath, "api_stream_response.rb");
+            filePlan.add("body_source.mustache", libPath, "body_source.rb");
+            filePlan.add("cancellation_token.mustache", libPath, "cancellation_token.rb");
+            filePlan.add("byte_stream.mustache", libPath, "byte_stream.rb");
+            filePlan.add("stream_body.mustache", libPath, "stream_body.rb");
+            filePlan.add("event_stream.mustache", libPath, "event_stream.rb");
+            filePlan.add("server_sent_event.mustache", libPath, "server_sent_event.rb");
+            filePlan.add("stream_options.mustache", libPath, "stream_options.rb");
+            filePlan.add("json_lines_stream.mustache", libPath, "json_lines_stream.rb");
+            filePlan.add("sse_stream.mustache", libPath, "sse_stream.rb");
+            filePlan.add("page.mustache", libPath, "page.rb");
+            filePlan.add("link_header.mustache", libPath, "link_header.rb");
+            filePlan.add("paginator.mustache", libPath, "paginator.rb");
+            filePlan.add("api_client.mustache", libPath, "api_client.rb");
+            filePlan.add("default_api_client.mustache", libPath, "default_api_client.rb");
+            filePlan.add("base_api.mustache", Path.of(libPath, "api").toString(), "base_api.rb");
+            filePlan.add("authenticator.mustache", Path.of(libPath, "auth").toString(), "authenticator.rb");
+            filePlan.add(
                     "auth/all_of_authenticator.mustache",
                     Path.of(libPath, "auth").toString(),
-                    "all_of_authenticator.rb"),
-            new SupportingFileSpec(
+                    "all_of_authenticator.rb");
+            filePlan.add(
                     "auth/all_of_http_aware_authenticator.mustache",
                     Path.of(libPath, "auth").toString(),
-                    "all_of_http_aware_authenticator.rb"),
-            new SupportingFileSpec("gemfile.mustache", "", "Gemfile"),
-            new SupportingFileSpec("gemspec.mustache", "", resolvedGemName + ".gemspec"),
-            new SupportingFileSpec("rubocop.mustache", "", ".rubocop.yml"),
-            new SupportingFileSpec("steepfile.mustache", "", "Steepfile"),
-            new SupportingFileSpec("vendor_rbs.mustache", "sig", "vendor.rbs"),
-            new SupportingFileSpec("infrastructure_rbs.mustache", "sig", "infrastructure.rbs"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("rakefile.mustache", "", "Rakefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("yardopts.mustache", "", ".yardopts"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
+                    "all_of_http_aware_authenticator.rb");
+            filePlan.add("gemfile.mustache", "", "Gemfile");
+            filePlan.add("gemspec.mustache", "", resolvedGemName + ".gemspec");
+            filePlan.add("rubocop.mustache", "", ".rubocop.yml");
+            filePlan.add("steepfile.mustache", "", "Steepfile");
+            filePlan.add("vendor_rbs.mustache", "sig", "vendor.rbs");
+            filePlan.add("infrastructure_rbs.mustache", "sig", "infrastructure.rbs");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("rakefile.mustache", "", "Rakefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("yardopts.mustache", "", ".yardopts");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* A script outside lib/: the Makefile runs it with -Ilib and the Steepfile's
              * examples target type-checks it against sig/. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.rb"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.rb");
+        });
     }
 
     /**
@@ -509,8 +516,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", libPath, clientClassFile + ".rb"));
+        filePlan.add("client.mustache", libPath, clientClassFile + ".rb");
 
         // The generator owns the SDK-wide error base file in both cases: the
         // branded default `<moduleName>::<errorPrefix>Exception` and a custom
@@ -518,153 +524,125 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // branded root the whole error tree (ApiException, SerializationException,
         // SchemaMismatchError, OAuth) parents under, so one `rescue` catches
         // every SDK error.
-        supportingFiles.add(
-                new SupportingFile(
+        filePlan.add(
                         "errors/error_parent.mustache",
                         Path.of(libPath, "errors").toString(),
-                        apiErrorParentFile + ".rb"));
+                        apiErrorParentFile + ".rb");
 
         // The Steepfile type-checks the tests whenever any are emitted.
         additionalProperties.put("emitUnitTests", emitUnitTests());
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
-            supportingFiles.add(
-                    new SupportingFile("test/test_helper.mustache", "test", "test_helper.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DEV-DEPENDENCIES");
+            filePlan.add("test/test_helper.mustache", "test", "test_helper.rb");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "test",
-                            "default_api_client_unit_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.rb");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.rb");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",
-                            "header_selector_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.rb");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
-                            "value_serializer_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.rb");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "test",
-                            "trace_context_util_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.rb");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.rb");
+            filePlan.add(
                             "test/call_hook_test.mustache",
                             "test",
-                            "call_hook_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_test.rb");
+            filePlan.add(
                             "test/call_hook_recipe_test.mustache",
                             "test",
-                            "call_hook_recipe_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_recipe_test.rb");
+            filePlan.add(
                             "test/scheme_authenticator_test.mustache",
                             "test",
-                            "scheme_authenticator_test.rb"));
-        }
+                            "scheme_authenticator_test.rb");
+        });
         // The generated client has no gem_rbs_collection, so steep cannot see Faraday's
         // types from a vendored gem signature the way the real SDKs do. Emit a stub
         // mirroring the gem's surface (and class hierarchy) for every client, so the
         // shipped SDK type-checks on its own whether or not its tests are generated;
         // sig/vendor.rbs still adds the Connection#proxy= reopen the gem omits.
-        supportingFiles.add(new SupportingFile("faraday_rbs.mustache", "sig", "faraday.rbs"));
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.add("faraday_rbs.mustache", "sig", "faraday.rbs");
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/api/pet_api_test.mustache",
                             Path.of("test", "api").toString(),
-                            "pet_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "pet_api_test.rb");
+            filePlan.add(
                             "test/api/store_api_test.mustache",
                             Path.of("test", "api").toString(),
-                            "store_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store_api_test.rb");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.rb");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
-                            "object_serializer_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.rb");
+            filePlan.add(
                             "test/base_api_test.mustache",
                             "test",
-                            "base_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.rb");
+            filePlan.add(
                             "test/metadata_test.mustache",
                             "test",
-                            "metadata_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "metadata_test.rb");
+            filePlan.add(
                             "test/model_doc_test.mustache",
                             "test",
-                            "model_doc_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "model_doc_test.rb");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.rb");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.rb");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.rb");
+            filePlan.add(
                             "test/event_stream_test.mustache",
                             "test",
-                            "event_stream_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "event_stream_test.rb");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_result_test.rb");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.rb");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile("test/readme_test.mustache", "test", "readme_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile("test/skills_test.mustache", "test", "skills_test.rb"));
-        }
+                            "server_variable_test.rb");
+            filePlan.add("test/readme_test.mustache", "test", "readme_test.rb");
+            filePlan.add("test/skills_test.mustache", "test", "skills_test.rb");
+        });
     }
 
     /**
@@ -719,7 +697,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final Map<String, Object> early = (Map<String, Object>) objs.get("operations");
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
-                markBinaryUpload(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
                 markMultipartFileParts(op);
             }
         }
@@ -734,7 +712,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             return objs;
         }
         for (final CodegenOperation op : ops) {
-            markBinaryStream(op);
+            printStreamReturn(op, decidedOperation(op).stream());
             // A top-level byte response: the return schema itself is
             // `format: byte` (not a byte *field* of a model, which decodes via
             // OPENAPI_FORMATS, and not `binary`, which streams as a File).
@@ -763,104 +741,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 }
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
-            generateResponseHeadersFile(op);
         }
         return objs;
-    }
-
-    /**
-     * D168: an operation whose success responses declare headers gets a
-     * {@code <Operation>ResponseHeaders} class beside its Options class, with
-     * one reader per header and a {@code from_headers} factory that reads them
-     * from the raw response headers in their declared types. Its RBS goes to
-     * {@code sig/} like the Options one, and its file joins the Options
-     * requires of the entry file.
-     */
-    @SuppressWarnings("unchecked")
-    private void generateResponseHeadersFile(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final List<Map<String, Object>> headers = new ArrayList<>();
-        final StringBuilder accessors = new StringBuilder();
-        final StringBuilder sig = new StringBuilder();
-        final StringBuilder rbsSig = new StringBuilder();
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> header = new HashMap<>(row);
-            final String varName = String.valueOf(row.get("varName"));
-            final String kind = String.valueOf(row.get("kind"));
-            final String itemType = String.valueOf(row.get("itemDataType"));
-            // The parser of one value: an integer is checked against the int32
-            // range, a long against int64, and a number is read as the type the
-            // schema maps to (BigDecimal or Float).
-            final String parser;
-            if ("number".equals(kind)) {
-                parser = "BigDecimal".equals(itemType) ? "decimal" : "float";
-            } else {
-                parser = kind;
-            }
-            header.put("parser", parser);
-            header.put("isSetCookie", isSetCookie(String.valueOf(row.get("wireName"))));
-            // A header of any other schema (a date, a uuid) is read as the
-            // string it is on the wire, so its reader is typed String; a
-            // date-time is a Time.
-            if ("string".equals(kind)) {
-                header.put("dataType",
-                        Boolean.TRUE.equals(row.get("isArray")) ? "Array<String>" : "String");
-            } else if ("date-time".equals(kind)) {
-                header.put("dataType",
-                        Boolean.TRUE.equals(row.get("isArray")) ? "Array<Time>" : "Time");
-            }
-            final String rbsType = toRbsType(String.valueOf(header.get("dataType")));
-            header.put("rbsType", rbsType);
-            headers.add(header);
-            if (accessors.length() > 0) {
-                accessors.append(", ");
-                sig.append(", ");
-                rbsSig.append(", ");
-            }
-            accessors.append(':').append(varName);
-            sig.append(varName).append(": nil");
-            rbsSig.append('?').append(varName).append(": ").append(rbsType).append('?');
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("headers", headers);
-        context.put("accessorList", accessors.toString());
-        context.put("initializeSignature", sig.toString());
-        context.put("rbsInitializeSignature", rbsSig.toString());
-
-        final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
-        final String fileName = NamingConvention.SNAKE_CASE.apply(className);
-        final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");
-        final String rbPath = dir.resolve(fileName + ".rb").toString();
-        writeFile(rbPath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(rbPath).toFile(), "source");
-        final String rbsPath = dir.resolve(fileName + ".rbs").toString();
-        writeFile(rbsPath, renderOptionsTemplate("api/response_headers_rbs.mustache", context));
-        postProcessFile(Path.of(rbsPath).toFile(), "source");
-
-        additionalProperties.put("hasAnyOptionsClasses", true);
-        final List<String> requires = (List<String>) additionalProperties
-                .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
-        final String require = modulePath + "/api/options/" + fileName;
-        if (!requires.contains(require)) {
-            requires.add(require);
-        }
     }
 
     /**
@@ -884,118 +766,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
+    /** A streamed success response is returned as the stream type that carries it (D119). */
+    @SuppressWarnings("unchecked")
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
             return;
         }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119): the return type becomes {@code ByteStream}, and the decorator {@code streamsBinary}
-     * tells the API template to call {@code invoke_api_for_stream}.
-     */
-    @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op) {
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final boolean binary = "binary".equals(d.get("streamKind"));
-        d.put("streamsBinary", binary);
-        if (binary) {
-            op.returnType = "ByteStream";
-            op.returnBaseType = "ByteStream";
-            op.isResponseFile = false;
+        if (!stream.binary() && !stream.events()) {
+            return;
         }
-        final boolean sse = "sse".equals(kindOf(d)) && Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean jsonLines = "jsonlines".equals(kindOf(d)) && Boolean.TRUE.equals(d.get("streamOnly"));
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "String";
-            d.put("streamTyped", !"String".equals(item));
-            d.put("streamItemRuby", item);
-            op.returnType = sse ? "SseStream" : "JsonLinesStream";
-            op.returnBaseType = op.returnType;
-            op.isResponseFile = false;
-        }
-    }
-
-    @Nullable
-    private static Object kindOf(final Map<String, Object> decorators) {
-        return decorators.get("streamKind");
-    }
-
-    /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. The first paged operation is handed over the same way, as
-     * {@code pagedOperation}. Nothing is rendered when the spec has none.
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
+        op.returnType = stream.binary() ? "ByteStream" : stream.sse() ? "SseStream" : "JsonLinesStream";
+        op.returnBaseType = op.returnType;
+        op.isResponseFile = false;
     }
 
     /**
@@ -1004,37 +790,35 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * processOpts: the scheme flags are only set once the spec is parsed.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (hasOAuth2DeviceAuthorization) {
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.DEVICE_AUTHORIZATION, () -> {
             /* D191: one constant per file, so the device authorization value has a file of its own. */
-            supportingFiles.add(new SupportingFile(
-                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "device_authorization.rb"));
-        }
-        if (!generateTests) {
-            return;
-        }
-        addTestIf(hasBearerAuth, "bearer_authenticator_test");
-        addTestIf(hasApiKeyAuth, "api_key_authenticator_test");
-        addTestIf(hasBasicAuth, "basic_authenticator_test");
-        addTestIf(hasAnyOAuth2 || hasOpenIdConnect, "oauth2_token_manager_test");
-        addTestIf(hasOAuth2AuthorizationCode, "oauth2_auth_code_authenticator_test",
+            filePlan.add(
+                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "device_authorization.rb");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+        addTestIf(FileCondition.BEARER, "bearer_authenticator_test");
+        addTestIf(FileCondition.API_KEY, "api_key_authenticator_test");
+        addTestIf(FileCondition.BASIC, "basic_authenticator_test");
+        addTestIf(FileCondition.ANY_OAUTH_OR_OPENID, "oauth2_token_manager_test");
+        addTestIf(FileCondition.AUTHORIZATION_CODE, "oauth2_auth_code_authenticator_test",
                 "oauth2_authorization_code_authenticator_test");
-        addTestIf(hasOAuth2Implicit, "oauth2_implicit_authenticator_test");
-        addTestIf(hasOAuth2ClientCredentials, "oauth2_client_credentials_authenticator_test");
-        addTestIf(hasOAuth2Password, "oauth2_password_authenticator_test");
-        addTestIf(hasOpenIdConnect, "openid_connect_authenticator_test");
+        addTestIf(FileCondition.IMPLICIT, "oauth2_implicit_authenticator_test");
+        addTestIf(FileCondition.CLIENT_CREDENTIALS, "oauth2_client_credentials_authenticator_test");
+        addTestIf(FileCondition.PASSWORD, "oauth2_password_authenticator_test");
+        addTestIf(FileCondition.OPENID_CONNECT, "openid_connect_authenticator_test");
+        });
     }
 
-    private void addTestIf(boolean condition, String template) {
+    private void addTestIf(FileCondition condition, String template) {
         addTestIf(condition, template, template);
     }
 
-    private void addTestIf(boolean condition, String template, String file) {
-        if (condition) {
-            supportingFiles.add(
-                    new SupportingFile("test/" + template + ".mustache", "test", file + ".rb"));
-        }
+    private void addTestIf(FileCondition condition, String template, String file) {
+        filePlan.when(condition, () -> {
+            filePlan.add("test/" + template + ".mustache", "test", file + ".rb");
+        });
     }
 
     /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
@@ -1266,7 +1050,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         entry.put(
                 "metadataUrlTest",
                 metadataUrl != null
-                        && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         entry.put("className", ctx.get("className"));
         entry.put("namespace", spec.isOAuth() ? "Auth::OAuth" : "Auth");
@@ -1278,10 +1062,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
         entry.put("credentials", credentials);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-        final boolean device = "OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass());
+        final boolean device = spec.kind() == SchemeKind.DEVICE_AUTHORIZATION;
         entry.put(
                 "deviceTest",
-                device && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("deviceTest"))));
+                device && claimFirstScheme("device", spec));
         if (device) {
             entry.put("deviceFile", NamingConvention.SNAKE_CASE.apply(String.valueOf(ctx.get("className"))));
             entry.put("deviceAuthorizationUrl", spec.authorizationUrl());
@@ -1408,22 +1192,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     private List<String> buildRubySuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass()) || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", toRubyStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key",
                     "ApiKeyLocation::" + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id", "client_secret",
                     "'" + spec.tokenUrl() + "'", scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1432,7 +1216,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "username", "password", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1441,12 +1225,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "redirect_uri", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id",
                     "'" + spec.authorizationUrl() + "'", scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             return List.of("host", "client_id",
@@ -1454,7 +1238,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     formatRubyScopes(spec.scopes()),
                     "refresh_url: " + refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "'" + spec.openIdConnectUrl() + "'",
                     "client_id", "client_secret", "redirect_uri", "[]");
         }
@@ -1589,38 +1373,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
-        boolean hasAnyRequired = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("required", p.required);
-            // Per-field YARD documentation: mirror the `# @param` lines
-            // api.mustache emits for direct operation parameters, so option
-            // fields are documented with the same type and description as the
-            // parameters they wrap. dataType is the unqualified surface type
-            // (matching api.mustache); description/isDeprecated may be absent.
-            param.put("dataType", p.dataType);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            param.put("isDeprecated", p.isDeprecated);
-            // The named examples of the parameter, documented like the ones
-            // api.mustache writes for a path or body parameter.
-            final Object examples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (examples instanceof List<?> && !((List<?>) examples).isEmpty()) {
-                param.put("pluralExamples", examples);
-            }
-            params.add(param);
-            if (p.required) {
-                hasAnyRequired = true;
-            }
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         // Collect model type imports for require_relative
         final List<String> modelRequires = new ArrayList<>();
         for (final CodegenParameter p : optionsParams) {
@@ -1686,21 +1442,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (!firstAcc) accessors.append(", ");
         accessors.append(":timeout, :headers, :max_retries, :raw_query");
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        context.put("hasAnyRequired", hasAnyRequired);
+        context.put("hasAnyRequired", context.get("hasRequiredParams"));
         context.put("initializeSignature", sig.toString());
         context.put("accessorList", accessors.toString());
         context.put("modelRequires", modelRequires);
         context.put("hasModelRequires", !modelRequires.isEmpty());
-        context.put("hasCopy", hasPagesMethod(op));
-
-        generateOptionsRbsFile(op, optionsParams, className);
-
-        return renderOptionsTemplate("api/options.mustache", context);
+        generateOptionsRbsFile(op, optionsParams, options.className());
+        return true;
     }
 
     /**
@@ -1872,14 +1621,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
      * A model named like a Ruby class the Steep signatures use takes the Model suffix: in the models
      * module the constant shadowed the built-in, so Array[String] resolved to the non-generic model
      * and the type check failed. File is not listed; it is a plain model name in the petstore.
@@ -1890,4 +1631,60 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 "Array", "Hash", "Set", "Object", "String", "Integer", "Float", "Boolean",
                 "BigDecimal", "Date", "Time", "IPAddr");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header of any other schema (a date, a uuid) is read as the string it is on the wire, so its
+         * reader is typed String; a date-time is a Time. A number is read as the type its schema maps to. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.of(
+                                    "String", ResponseHeaderDialect.Parser.NONE, kind.key());
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "Time", ResponseHeaderDialect.Parser.DATE_TIME, kind.key());
+                        case NUMBER:
+                            return "BigDecimal".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DECIMAL, "decimal")
+                                    : ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "float");
+                        default:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.NONE, kind.key());
+                    }
+                })
+                .fields((item, list) -> list ? "Array<" + item + ">" : item)
+                .docTypes((item, list) -> toRbsType(list ? "Array<" + item + ">" : item));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("moduleName", moduleName);
+        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+        final String fileName = NamingConvention.SNAKE_CASE.apply(headers.className());
+        final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");
+        final Map<String, String> files = new LinkedHashMap<>();
+        files.put("api/response_headers.mustache", dir.resolve(fileName + ".rb").toString());
+        files.put("api/response_headers_rbs.mustache", dir.resolve(fileName + ".rbs").toString());
+        return files;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void responseHeadersWritten(String className) {
+        additionalProperties.put("hasAnyOptionsClasses", true);
+        final List<String> requires = (List<String>) additionalProperties
+                .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
+        final String require = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"))
+                + "/api/options/" + NamingConvention.SNAKE_CASE.apply(className);
+        if (!requires.contains(require)) {
+            requires.add(require);
+        }
+    }
+
 }

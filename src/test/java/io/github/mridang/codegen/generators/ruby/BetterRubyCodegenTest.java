@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
@@ -8,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
@@ -392,7 +392,7 @@ class BetterRubyCodegenTest {
         codegen.setOutputDir(outputDir.toString());
         codegen.processOpts();
 
-        final String source = codegen.generateOptionsFileContent(op, List.of(), "AddThingOptions");
+        final String source = java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(), "AddThingOptions"));
 
         assertFalse(source.contains("auth"), source);
         assertTrue(source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query"), source);
@@ -414,8 +414,8 @@ class BetterRubyCodegenTest {
     codegen.processOpts();
 
     org.junit.jupiter.api.Assertions.assertTrue(
-        codegen.supportingFiles().stream()
-            .anyMatch(f -> "faraday_rbs.mustache".equals(f.getTemplateFile())),
+        codegen.plannedFiles(java.util.Set.of()).stream()
+            .anyMatch(f -> "faraday_rbs.mustache".equals(f.template())),
         "a client without generated tests still ships sig/faraday.rbs");
   }
 

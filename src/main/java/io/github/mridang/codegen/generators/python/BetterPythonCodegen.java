@@ -1,6 +1,13 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
 
+
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -33,6 +40,8 @@ import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -249,7 +258,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
-                    markBinaryUpload(op);
+                    if (DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource")) {
+                        op.vendorExtensions.put("uploadsBodySource", true);
+                    }
                     markMultipartFileParts(op);
                 }
             }
@@ -261,8 +272,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final List<CodegenOperation> marked = (List<CodegenOperation>) operations.get("operation");
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
-                    markBinaryStream(op);
-                    writeResponseHeadersFile(op);
+                    printStreamReturn(op, decidedOperation(op).stream());
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -308,35 +318,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of {@code bytes}. It runs before the shared pass, which copies the body
-     * type into the signature arguments. Multipart and every other body kind keep the type the
-     * spec maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-        op.vendorExtensions.put("uploadsBodySource", true);
-    }
-
-    /**
      * A multipart file part is a {@code BodySource}, the type a raw binary body takes: a source is
      * read as the body is sent, so a large file is never held whole in memory, and bytes are wrapped
      * with {@code BodySource.of}. The annotation becomes {@code BodySource}, or
@@ -369,22 +350,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return;
         }
         for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-            if (!(decorators instanceof Map)
-                    || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasPagesMethod"))) {
+            final DecidedPagination paged = pagedBy(op);
+            if (paged == null) {
                 continue;
             }
             imports.add("from " + packageName + ".paginator import Paginator");
-            final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-            if (!(pagination instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> p = (Map<String, Object>) pagination;
             imports.add("from dataclasses import replace as _replace_options");
-            final Object model = p.get("itemModel");
+            final String model = paged.itemModel();
             if (model != null) {
-                imports.add("from " + modelPackage + "." + modelFileOfClass(model.toString())
-                        + " import " + model);
+                imports.add("from " + modelPackage + "." + modelFileOfClass(model) + " import " + model);
             }
         }
     }
@@ -403,39 +377,39 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return false;
     }
 
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator {@code streamsBinary}
-     * tells {@code api.mustache} to call {@code _invoke_api_for_stream}.
-     */
+    @Override
+    protected String streamTextType() {
+        return "str";
+    }
+
+    @Override
+    protected String streamItemType(DecidedStream stream) {
+        final String item = super.streamItemType(stream);
+        return "StrictStr".equals(item) ? "str" : item;
+    }
+
+    @Override
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.events() ? stream.suffixedMethodName() : stream.methodName();
+    }
+
+    /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        final boolean sse = "sse".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean jsonLines = "jsonlines".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        d.put("streamsBinary", binary);
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
-        }
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = text || declared == null ? "str" : declared.toString();
-            final boolean typed = !"str".equals(item) && !"StrictStr".equals(item);
-            d.put("streamTyped", typed);
-            d.put("streamItemPython", typed ? item : "str");
-            d.put("streamMethodPython", op.operationId + "_stream");
-            op.returnType = (sse ? "SseStream[" : "JsonLinesStream[") + (typed ? item : "str") + "]";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
+        } else if (stream.events()) {
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "[" + d.get("streamItem") + "]";
         }
     }
 
@@ -450,7 +424,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
             if (decorators instanceof Map
                     && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("streamTyped"))) {
-                items.add((String) ((Map<String, Object>) decorators).get("streamItemPython"));
+                items.add((String) ((Map<String, Object>) decorators).get("streamItem"));
             }
         }
         imports.addAll(planImportsOf(items).lines());
@@ -478,58 +452,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map,
-     * {@code hasBinaryStreamOperation} and {@code binaryStreamExample}, the imports, typed
-     * parameters and call arguments of a function that calls it), so the Streaming example calls a
-     * real operation of the spec under generation. Nothing is rendered when the spec has none.
+     * The Streaming and Pagination examples are functions that call the operation, so each one also gets the
+     * imports, typed parameters and call arguments of that function, as {@code <name>Example}.
      */
     @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            final String cap = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-            objs.put("has" + cap + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-                objs.put(name + "Example", binaryStreamExample(found));
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
+    protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
+        objs.put(name + "Example", binaryStreamExample(op));
     }
 
     /**
@@ -694,7 +622,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * classes, exceptions, auth, and configuration modules.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
         final String packagePath = pkg.replace('.', File.separatorChar);
@@ -702,87 +630,86 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final String modelPath = Path.of(packagePath, "models").toString();
         final String errorsPath = Path.of(packagePath, "errors").toString();
         final String authPath = Path.of(packagePath, "auth").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("models/__init__.mustache", modelPath, "__init__.py"),
-            new SupportingFileSpec("api/__init__.mustache", apiPath, "__init__.py"),
-            new SupportingFileSpec("__init__.mustache", packagePath, "__init__.py"),
-            new SupportingFileSpec("py_typed.mustache", packagePath, "py.typed"),
-            new SupportingFileSpec("api_client.mustache", packagePath, "api_client.py"),
-            new SupportingFileSpec("default_api_client.mustache", packagePath, "default_api_client.py"),
-            new SupportingFileSpec("api_response.mustache", packagePath, "api_http_response.py"),
-            new SupportingFileSpec("api_result.mustache", packagePath, "api_result.py"),
-            new SupportingFileSpec("api_stream_response.mustache", packagePath, "api_stream_response.py"),
-            new SupportingFileSpec("body_source.mustache", packagePath, "body_source.py"),
-            new SupportingFileSpec(
-                    "cancellation_token.mustache", packagePath, "cancellation_token.py"),
-            new SupportingFileSpec("paginator.mustache", packagePath, "paginator.py"),
-            new SupportingFileSpec("page.mustache", packagePath, "page.py"),
-            new SupportingFileSpec("link_header.mustache", packagePath, "link_header.py"),
-            new SupportingFileSpec("byte_stream.mustache", packagePath, "byte_stream.py"),
-            new SupportingFileSpec("event_stream.mustache", packagePath, "event_stream.py"),
-            new SupportingFileSpec("server_sent_event.mustache", packagePath, "server_sent_event.py"),
-            new SupportingFileSpec("stream_options.mustache", packagePath, "stream_options.py"),
-            new SupportingFileSpec("json_lines_stream.mustache", packagePath, "json_lines_stream.py"),
-            new SupportingFileSpec("sse_stream.mustache", packagePath, "sse_stream.py"),
-            new SupportingFileSpec("base_api.mustache", apiPath, "base_api.py"),
-            new SupportingFileSpec("configuration.mustache", packagePath, "configuration.py"),
-            new SupportingFileSpec("errors.mustache", errorsPath, "__init__.py"),
-            new SupportingFileSpec("errors/client_exception.mustache", errorsPath, "client_exception.py"),
-            new SupportingFileSpec("errors/server_exception.mustache", errorsPath, "server_exception.py"),
-            new SupportingFileSpec("errors/bad_request_exception.mustache", errorsPath, "bad_request_exception.py"),
-            new SupportingFileSpec("errors/unauthorized_exception.mustache", errorsPath, "unauthorized_exception.py"),
-            new SupportingFileSpec("errors/forbidden_exception.mustache", errorsPath, "forbidden_exception.py"),
-            new SupportingFileSpec("errors/not_found_exception.mustache", errorsPath, "not_found_exception.py"),
-            new SupportingFileSpec("errors/conflict_exception.mustache", errorsPath, "conflict_exception.py"),
-            new SupportingFileSpec("errors/payment_required_exception.mustache", errorsPath, "payment_required_exception.py"),
-            new SupportingFileSpec("errors/method_not_allowed_exception.mustache", errorsPath, "method_not_allowed_exception.py"),
-            new SupportingFileSpec("errors/request_timeout_exception.mustache", errorsPath, "request_timeout_exception.py"),
-            new SupportingFileSpec("errors/gone_exception.mustache", errorsPath, "gone_exception.py"),
-            new SupportingFileSpec("errors/payload_too_large_exception.mustache", errorsPath, "payload_too_large_exception.py"),
-            new SupportingFileSpec("errors/unsupported_media_type_exception.mustache", errorsPath, "unsupported_media_type_exception.py"),
-            new SupportingFileSpec("errors/locked_exception.mustache", errorsPath, "locked_exception.py"),
-            new SupportingFileSpec("errors/not_implemented_exception.mustache", errorsPath, "not_implemented_exception.py"),
-            new SupportingFileSpec("errors/bad_gateway_exception.mustache", errorsPath, "bad_gateway_exception.py"),
-            new SupportingFileSpec("errors/service_unavailable_exception.mustache", errorsPath, "service_unavailable_exception.py"),
-            new SupportingFileSpec("errors/gateway_timeout_exception.mustache", errorsPath, "gateway_timeout_exception.py"),
-            new SupportingFileSpec("errors/unprocessable_entity_exception.mustache", errorsPath, "unprocessable_entity_exception.py"),
-            new SupportingFileSpec("errors/too_many_requests_exception.mustache", errorsPath, "too_many_requests_exception.py"),
-            new SupportingFileSpec("errors/internal_server_error_exception.mustache", errorsPath, "internal_server_error_exception.py"),
-            new SupportingFileSpec("errors/network_exception.mustache", errorsPath, "network_exception.py"),
-            new SupportingFileSpec("errors/network_timeout_exception.mustache", errorsPath, "network_timeout_exception.py"),
-            new SupportingFileSpec("errors/stream_exception.mustache", errorsPath, "stream_exception.py"),
-            new SupportingFileSpec("errors/response_too_large_exception.mustache", errorsPath, "response_too_large_exception.py"),
-            new SupportingFileSpec("errors/pagination_exception.mustache", errorsPath, "pagination_exception.py"),
-            new SupportingFileSpec("errors/serialization_exception.mustache", errorsPath, "serialization_exception.py"),
-            new SupportingFileSpec("errors/oauth2_server_exception.mustache", errorsPath, "oauth2_server_exception.py"),
-            new SupportingFileSpec("errors/oauth2_token_exception.mustache", errorsPath, "oauth2_token_exception.py"),
-            new SupportingFileSpec("clock.mustache", packagePath, "clock.py"),
-            new SupportingFileSpec("_duration.mustache", packagePath, "_duration.py"),
-            new SupportingFileSpec("_types.mustache", packagePath, "_types.py"),
-            new SupportingFileSpec("_constraint_validator.mustache", packagePath, "_constraint_validator.py"),
-            new SupportingFileSpec("object_serializer.mustache", packagePath, "object_serializer.py"),
-            new SupportingFileSpec("value_serializer.mustache", packagePath, "value_serializer.py"),
-            new SupportingFileSpec("header_selector.mustache", packagePath, "header_selector.py"),
-            new SupportingFileSpec("trace_context_util.mustache", packagePath, "trace_context_util.py"),
-            new SupportingFileSpec("call_hook.mustache", packagePath, "call_hook.py"),
-            new SupportingFileSpec("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py"),
-            new SupportingFileSpec("transport_options.mustache", packagePath, "transport_options.py"),
-            new SupportingFileSpec("server_configuration.mustache", packagePath, "server_configuration.py"),
-            new SupportingFileSpec("servers.mustache", packagePath, "servers.py"),
-            new SupportingFileSpec("auth/__init__.mustache", authPath, "__init__.py"),
-            new SupportingFileSpec("authenticator.mustache", authPath, "authenticator.py"),
-            new SupportingFileSpec("auth/base_authenticator.mustache", authPath, "base_authenticator.py"),
-            new SupportingFileSpec("pyproject_toml.mustache", "", "pyproject.toml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.py"));
-        }
-        return specs;
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("models/__init__.mustache", modelPath, "__init__.py");
+            filePlan.add("api/__init__.mustache", apiPath, "__init__.py");
+            filePlan.add("__init__.mustache", packagePath, "__init__.py");
+            filePlan.add("py_typed.mustache", packagePath, "py.typed");
+            filePlan.add("api_client.mustache", packagePath, "api_client.py");
+            filePlan.add("default_api_client.mustache", packagePath, "default_api_client.py");
+            filePlan.add("api_response.mustache", packagePath, "api_http_response.py");
+            filePlan.add("api_result.mustache", packagePath, "api_result.py");
+            filePlan.add("api_stream_response.mustache", packagePath, "api_stream_response.py");
+            filePlan.add("body_source.mustache", packagePath, "body_source.py");
+            filePlan.add(
+                    "cancellation_token.mustache", packagePath, "cancellation_token.py");
+            filePlan.add("paginator.mustache", packagePath, "paginator.py");
+            filePlan.add("page.mustache", packagePath, "page.py");
+            filePlan.add("link_header.mustache", packagePath, "link_header.py");
+            filePlan.add("byte_stream.mustache", packagePath, "byte_stream.py");
+            filePlan.add("event_stream.mustache", packagePath, "event_stream.py");
+            filePlan.add("server_sent_event.mustache", packagePath, "server_sent_event.py");
+            filePlan.add("stream_options.mustache", packagePath, "stream_options.py");
+            filePlan.add("json_lines_stream.mustache", packagePath, "json_lines_stream.py");
+            filePlan.add("sse_stream.mustache", packagePath, "sse_stream.py");
+            filePlan.add("base_api.mustache", apiPath, "base_api.py");
+            filePlan.add("configuration.mustache", packagePath, "configuration.py");
+            filePlan.add("errors.mustache", errorsPath, "__init__.py");
+            filePlan.add("errors/client_exception.mustache", errorsPath, "client_exception.py");
+            filePlan.add("errors/server_exception.mustache", errorsPath, "server_exception.py");
+            filePlan.add("errors/bad_request_exception.mustache", errorsPath, "bad_request_exception.py");
+            filePlan.add("errors/unauthorized_exception.mustache", errorsPath, "unauthorized_exception.py");
+            filePlan.add("errors/forbidden_exception.mustache", errorsPath, "forbidden_exception.py");
+            filePlan.add("errors/not_found_exception.mustache", errorsPath, "not_found_exception.py");
+            filePlan.add("errors/conflict_exception.mustache", errorsPath, "conflict_exception.py");
+            filePlan.add("errors/payment_required_exception.mustache", errorsPath, "payment_required_exception.py");
+            filePlan.add("errors/method_not_allowed_exception.mustache", errorsPath, "method_not_allowed_exception.py");
+            filePlan.add("errors/request_timeout_exception.mustache", errorsPath, "request_timeout_exception.py");
+            filePlan.add("errors/gone_exception.mustache", errorsPath, "gone_exception.py");
+            filePlan.add("errors/payload_too_large_exception.mustache", errorsPath, "payload_too_large_exception.py");
+            filePlan.add("errors/unsupported_media_type_exception.mustache", errorsPath, "unsupported_media_type_exception.py");
+            filePlan.add("errors/locked_exception.mustache", errorsPath, "locked_exception.py");
+            filePlan.add("errors/not_implemented_exception.mustache", errorsPath, "not_implemented_exception.py");
+            filePlan.add("errors/bad_gateway_exception.mustache", errorsPath, "bad_gateway_exception.py");
+            filePlan.add("errors/service_unavailable_exception.mustache", errorsPath, "service_unavailable_exception.py");
+            filePlan.add("errors/gateway_timeout_exception.mustache", errorsPath, "gateway_timeout_exception.py");
+            filePlan.add("errors/unprocessable_entity_exception.mustache", errorsPath, "unprocessable_entity_exception.py");
+            filePlan.add("errors/too_many_requests_exception.mustache", errorsPath, "too_many_requests_exception.py");
+            filePlan.add("errors/internal_server_error_exception.mustache", errorsPath, "internal_server_error_exception.py");
+            filePlan.add("errors/network_exception.mustache", errorsPath, "network_exception.py");
+            filePlan.add("errors/network_timeout_exception.mustache", errorsPath, "network_timeout_exception.py");
+            filePlan.add("errors/stream_exception.mustache", errorsPath, "stream_exception.py");
+            filePlan.add("errors/response_too_large_exception.mustache", errorsPath, "response_too_large_exception.py");
+            filePlan.add("errors/pagination_exception.mustache", errorsPath, "pagination_exception.py");
+            filePlan.add("errors/serialization_exception.mustache", errorsPath, "serialization_exception.py");
+            filePlan.add("errors/oauth2_server_exception.mustache", errorsPath, "oauth2_server_exception.py");
+            filePlan.add("errors/oauth2_token_exception.mustache", errorsPath, "oauth2_token_exception.py");
+            filePlan.add("clock.mustache", packagePath, "clock.py");
+            filePlan.add("_duration.mustache", packagePath, "_duration.py");
+            filePlan.add("_types.mustache", packagePath, "_types.py");
+            filePlan.add("_constraint_validator.mustache", packagePath, "_constraint_validator.py");
+            filePlan.add("object_serializer.mustache", packagePath, "object_serializer.py");
+            filePlan.add("value_serializer.mustache", packagePath, "value_serializer.py");
+            filePlan.add("header_selector.mustache", packagePath, "header_selector.py");
+            filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
+            filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
+            filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
+            filePlan.add("transport_options.mustache", packagePath, "transport_options.py");
+            filePlan.add("server_configuration.mustache", packagePath, "server_configuration.py");
+            filePlan.add("servers.mustache", packagePath, "servers.py");
+            filePlan.add("auth/__init__.mustache", authPath, "__init__.py");
+            filePlan.add("authenticator.mustache", authPath, "authenticator.py");
+            filePlan.add("auth/base_authenticator.mustache", authPath, "base_authenticator.py");
+            filePlan.add("pyproject_toml.mustache", "", "pyproject.toml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.py");
+        });
     }
 
     @Override
@@ -842,149 +769,124 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", packagePath, clientClassFile + ".py"));
+        filePlan.add("client.mustache", packagePath, clientClassFile + ".py");
 
         // Spec-independent unit tests: they reference only runtime plumbing
         // (serializer, transport, header-selector, configuration, client), never
         // spec-derived models or APIs, so they compile against any generated SDK.
         // Emitted for the full golden suite and for real clients that opt in via
         // generateUnitTests.
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
-            supportingFiles.add(new SupportingFile("test/conftest.py", "", "conftest.py"));
-            supportingFiles.add(
-                    new SupportingFile("test/tests_init.py", "test", "__init__.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DEV-DEPENDENCIES");
+            filePlan.add("test/conftest.py", "", "conftest.py");
+            filePlan.add("test/tests_init.py", "test", "__init__.py");
+            filePlan.add(
                             "test/test_default_api_client_unit.mustache",
                             "test",
-                            "test_default_api_client_unit.py"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/test_event_stream.mustache", "test", "test_event_stream.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_default_api_client_unit.py");
+            filePlan.add(
+                            "test/test_event_stream.mustache", "test", "test_event_stream.py");
+            filePlan.add(
                             "test/test_transport_options.mustache",
                             "test",
-                            "test_transport_options.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_transport_options.py");
+            filePlan.add(
                             "test/test_header_selector.mustache",
                             "test",
-                            "test_header_selector.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_header_selector.py");
+            filePlan.add(
                             "test/test_value_serializer.mustache",
                             "test",
-                            "test_value_serializer.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_value_serializer.py");
+            filePlan.add(
                             "test/test_trace_context_util.mustache",
                             "test",
-                            "test_trace_context_util.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_trace_context_util.py");
+            filePlan.add(
                             "test/test_call_hook.mustache",
                             "test",
-                            "test_call_hook.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_call_hook.py");
+            filePlan.add(
                             "test/test_opentelemetry_call_hook.mustache",
                             "test",
-                            "test_opentelemetry_call_hook.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_opentelemetry_call_hook.py");
+            filePlan.add(
                             "test/test_configuration.mustache",
                             "test",
-                            "test_configuration.py"));
+                            "test_configuration.py");
             // ServerConfiguration/ServerVariable/ApiResult are spec-independent
             // runtime plumbing (server_configuration.py, api_result.py), so their
             // tests compile against any generated SDK and ship alongside the other
             // unit tests.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_server_configuration.mustache",
                             "test",
-                            "test_server_configuration.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_server_configuration.py");
+            filePlan.add(
                             "test/test_server_variable.mustache",
                             "test",
-                            "test_server_variable.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_server_variable.py");
+            filePlan.add(
                             "test/test_api_result.mustache",
                             "test",
-                            "test_api_result.py"));
-        }
+                            "test_api_result.py");
+        });
 
         // Petstore-coupled tests: they import spec-derived models/APIs
         // (Category, OrderStatusEnum, EdgeCases, PetApi, …) that exist only in
         // the petstore golden, so they are emitted only for the generator's own
         // golden validation, never shipped into real clients.
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiPath = Path.of("test", "api").toString();
-            supportingFiles.add(
-                    new SupportingFile("test/api_init.py", testApiPath, "__init__.py"));
+            filePlan.add("test/api_init.py", testApiPath, "__init__.py");
             // Chasm/squid container transport integration test — needs the
             // generator's fixture harness (openapi.yaml, certs, squid.conf)
             // written by writeTestFixtures(), so it is golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_default_api_client.mustache",
                             "test",
-                            "test_default_api_client.py"));
+                            "test_default_api_client.py");
             // Exercises every generated authenticator (ApiKey/Bearer/OAuth2…)
             // whose set varies by the spec's security schemes — golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_client.mustache",
                             "test",
-                            "test_client.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_client.py");
+            filePlan.add(
                             "test/api/test_pet_api.mustache",
                             testApiPath,
-                            "test_pet_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_pet_api.py");
+            filePlan.add(
                             "test/api/test_store_api.mustache",
                             testApiPath,
-                            "test_store_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_store_api.py");
+            filePlan.add(
                             "test/test_object_serializer.mustache",
                             "test",
-                            "test_object_serializer.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_object_serializer.py");
+            filePlan.add(
                             "test/test_base_api.mustache",
                             "test",
-                            "test_base_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_base_api.py");
+            filePlan.add(
                             "test/test_metadata.mustache",
                             "test",
-                            "test_metadata.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_metadata.py");
+            filePlan.add(
                             "test/test_composed_schema.mustache",
                             "test",
-                            "test_composed_schema.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_composed_schema.py");
+            filePlan.add(
                             "test/test_api_error.mustache",
                             "test",
-                            "test_api_error.py"));
-        }
+                            "test_api_error.py");
+        });
     }
 
     /** {@inheritDoc} */
@@ -1152,61 +1054,56 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
+    protected void planAuthFiles() {
+        super.planAuthFiles();
         // Standalone authenticator tests, emitted only when the spec's security
         // schemes produce the corresponding authenticator. Registered here, not
         // in processOpts: the scheme flags are only set once the spec is parsed.
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            supportingFiles.add(
-                    new SupportingFile("auth/_credentials.mustache", getAuthDir(), "_credentials.py"));
-            if (generateTests) {
-                supportingFiles.add(
-                        new SupportingFile(
-                                "test/test_credentials.mustache", "test", "test_credentials.py"));
-                supportingFiles.add(
-                        new SupportingFile(
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add("auth/_credentials.mustache", getAuthDir(), "_credentials.py");
+            filePlan.when(FileCondition.TESTS, () -> {
+                filePlan.add(
+                                "test/test_credentials.mustache", "test", "test_credentials.py");
+                filePlan.add(
                                 "test/test_scheme_authenticators.mustache",
                                 "test",
-                                "test_scheme_authenticators.py"));
-            }
-        }
-        if (generateTests) {
-            if (hasBearerAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "test_scheme_authenticators.py");
+            });
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.when(FileCondition.BEARER, () -> {
+                filePlan.add(
                                 "test/test_bearer_authenticator.mustache",
                                 "test",
-                                "test_bearer_authenticator.py"));
-            }
-            if (hasApiKeyAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "test_bearer_authenticator.py");
+            });
+            filePlan.when(FileCondition.API_KEY, () -> {
+                filePlan.add(
                                 "test/test_api_key_authenticator.mustache",
                                 "test",
-                                "test_api_key_authenticator.py"));
-            }
-        }
+                                "test_api_key_authenticator.py");
+            });
+        });
 
         // Python needs an explicit __init__.py for the oauth sub-package.
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "auth/oauth/__init__.mustache", getOAuthDir(), "__init__.py"));
-        }
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
+                            "auth/oauth/__init__.mustache", getOAuthDir(), "__init__.py");
+        });
     }
 
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("test/test_basic_authenticator.mustache", "test", "test_basic_authenticator.py", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("test/test_oauth2_token_manager.mustache", "test", "test_oauth2_token_manager.py", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("test/test_oauth2_auth_code_authenticator.mustache", "test", "test_oauth2_authorization_code_authenticator.py", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("test/test_oauth2_implicit_authenticator.mustache", "test", "test_oauth2_implicit_authenticator.py", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("test/test_oauth2_client_credentials_authenticator.mustache", "test", "test_oauth2_client_credentials_authenticator.py", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("test/test_oauth2_password_authenticator.mustache", "test", "test_oauth2_password_authenticator.py", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("test/test_openid_connect_authenticator.mustache", "test", "test_openid_connect_authenticator.py", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "test/test_basic_authenticator.mustache", "test", "test_basic_authenticator.py");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/test_oauth2_token_manager.mustache", "test", "test_oauth2_token_manager.py");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/test_oauth2_auth_code_authenticator.mustache", "test", "test_oauth2_authorization_code_authenticator.py");
+            filePlan.add(FileCondition.IMPLICIT, "test/test_oauth2_implicit_authenticator.mustache", "test", "test_oauth2_implicit_authenticator.py");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/test_oauth2_client_credentials_authenticator.mustache", "test", "test_oauth2_client_credentials_authenticator.py");
+            filePlan.add(FileCondition.PASSWORD, "test/test_oauth2_password_authenticator.mustache", "test", "test_oauth2_password_authenticator.py");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/test_openid_connect_authenticator.mustache", "test", "test_openid_connect_authenticator.py");
+        });
     }
 
     /** {@inheritDoc} */
@@ -1217,7 +1114,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<Map<String, Object>> constructorParams = buildPythonConstructorParams(spec, ctx);
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildPythonSuperArgs(spec));
-        final boolean bearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, constructorParams, bearer);
@@ -1238,7 +1135,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * the wrapper passes them (D191).
      */
     private void recordDeviceAuthorizationScheme(SchemeAuthSpec spec, String className) {
-        if (!"OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() != SchemeKind.DEVICE_AUTHORIZATION) {
             return;
         }
         final Map<String, Object> entry = new HashMap<>();
@@ -1289,7 +1186,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     private void recordSchemeAuthenticator(
             SchemeAuthSpec spec, List<Map<String, Object>> constructorParams, boolean bearer) {
-        final String className = spec.schemeClass() + spec.oauthSuffix() + "Authenticator";
+        final String className = spec.className();
         final List<Map<String, Object>> envParams = new ArrayList<>();
         for (final Map<String, Object> param : constructorParams) {
             if (Boolean.TRUE.equals(param.get("hasEnv"))) {
@@ -1306,8 +1203,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("envParams", envParams);
         entry.put("firstEnvName", envParams.get(0).get("envName"));
         entry.put("isBearer", bearer);
-        entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+        entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("flow", oauthFlow(spec.baseClass()));
         perSchemeAuthEntries.add(entry);
     }
@@ -1429,25 +1326,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @SuppressWarnings("StringConcatenationMissingWhitespace")
     private static List<String> buildPythonSuperArgs(SchemeAuthSpec spec) {
         final String scopes = formatPythonScopes(spec.scopes());
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of(
                     "host",
                     "\"" + pythonStringBody(Objects.toString(spec.keyParamName(), "")) + "\"",
                     "api_key",
                     "ApiKeyLocation." + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of(
                     "host", "client_id", "client_secret", "\"" + spec.tokenUrl() + "\"", scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1460,7 +1357,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1473,11 +1370,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of(
                     "host", "client_id", "\"" + spec.authorizationUrl() + "\"", scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1488,7 +1385,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of(
                     "host",
                     "\"" + spec.openIdConnectUrl() + "\"",
@@ -1540,40 +1437,21 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
                 optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
         /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
         imports.add("from typing import Mapping, Optional");
-
-        /* The shared pass that attaches the examples to the parameters runs after
-         * the options files are written, so attach them here for the doc comments. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("deprecated", p.isDeprecated);
-            param.put("vendorExtensions", p.vendorExtensions);
-            if (p.required) {
-                requiredParams.add(param);
-            } else {
-                optionalParams.add(param);
-            }
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
         context.put("imports", mergeImports(imports));
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
-        return renderOptionsTemplate("api/options.mustache", context);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
+            options.rows().get(i).remove("description");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1595,22 +1473,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        final String className = Objects.requireNonNull((String) schema.get("className"));
-        final String parentClassName = Objects.requireNonNull((String) schema.get("parentClassName"));
-        final boolean parentIsApi = "ApiException".equals(parentClassName);
-        schema.put("classFileName", NamingConvention.SNAKE_CASE.apply(className));
-        schema.put("parentIsApi", parentIsApi);
-        schema.put(
-                "parentImport",
-                parentIsApi
-                        ? packageName + ".errors"
-                        : packageName + ".errors." + NamingConvention.SNAKE_CASE.apply(parentClassName));
-        schema.put("modelFileName", toModelFilename(Objects.requireNonNull((String) schema.get("schemaName"))));
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         return Path.of(
@@ -1620,37 +1482,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "options",
                         fileName + ".py")
                 .toString();
-    }
-
-    /**
-     * Writes the typed response-header class of an operation whose success response declares
-     * headers (D168), next to its Options class, from {@code api/response_headers.mustache}.
-     *
-     * @param op the operation, after the shared pass filled its decorators
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op) {
-        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorator;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = Objects.requireNonNull((String) d.get("responseHeadersClassName"));
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("responseHeaders", d.get("responseHeaders"));
-        final Object rows = d.get("responseHeaders");
-        context.put("hasDateTime", rows instanceof List && ((List<Map<String, Object>>) rows).stream()
-                .anyMatch(row -> Boolean.TRUE.equals(row.get("isDateTime"))));
-        final String content = renderOptionsTemplate("api/response_headers.mustache", context);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, content);
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClasses.add(className);
     }
 
     /** {@inheritDoc} */
@@ -1685,4 +1516,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         .toString();
         writeFile(initPath, content);
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE,
+                (kind, declared) -> ResponseHeaderDialect.Value.of(
+                        declared,
+                        kind == ResponseHeaderDialect.Kind.DATE_TIME
+                                ? ResponseHeaderDialect.Parser.DATE_TIME
+                                : ResponseHeaderDialect.Parser.NONE,
+                        null));
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClasses.add(className);
+    }
+
 }

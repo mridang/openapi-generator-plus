@@ -1,8 +1,16 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -15,11 +23,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -250,103 +261,102 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * scaffolding.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String sf = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.SOURCE_FOLDER))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.PACKAGE_NAME))
                 .orElse(packageName);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "Errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.cs"),
-            new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs"),
-            new SupportingFileSpec("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs"),
-            new SupportingFileSpec("api_error.mustache", errorsFolder, "ApiException.cs"),
-            new SupportingFileSpec("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs"),
-            new SupportingFileSpec("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs"),
-            new SupportingFileSpec("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs"),
-            new SupportingFileSpec("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.cs"),
-            new SupportingFileSpec("errors/ClientException.mustache", errorsFolder, "ClientException.cs"),
-            new SupportingFileSpec("errors/ServerException.mustache", errorsFolder, "ServerException.cs"),
-            new SupportingFileSpec("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.cs"),
-            new SupportingFileSpec("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.cs"),
-            new SupportingFileSpec("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.cs"),
-            new SupportingFileSpec("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.cs"),
-            new SupportingFileSpec("errors/ConflictException.mustache", errorsFolder, "ConflictException.cs"),
-            new SupportingFileSpec("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.cs"),
-            new SupportingFileSpec("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.cs"),
-            new SupportingFileSpec("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.cs"),
-            new SupportingFileSpec("errors/GoneException.mustache", errorsFolder, "GoneException.cs"),
-            new SupportingFileSpec("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.cs"),
-            new SupportingFileSpec("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.cs"),
-            new SupportingFileSpec("errors/LockedException.mustache", errorsFolder, "LockedException.cs"),
-            new SupportingFileSpec("errors/NotImplementedStatusException.mustache", errorsFolder, "NotImplementedStatusException.cs"),
-            new SupportingFileSpec("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.cs"),
-            new SupportingFileSpec("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.cs"),
-            new SupportingFileSpec("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.cs"),
-            new SupportingFileSpec("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.cs"),
-            new SupportingFileSpec("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.cs"),
-            new SupportingFileSpec("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.cs"),
-            new SupportingFileSpec("errors/NetworkException.mustache", errorsFolder, "NetworkException.cs"),
-            new SupportingFileSpec("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.cs"),
-            new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.cs"),
-            new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.cs"),
-            new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.cs"),
-            new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.cs"),
-            new SupportingFileSpec("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs"),
-            new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.cs"),
-            new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.cs"),
-            new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.cs"),
-            new SupportingFileSpec("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs"),
-            new SupportingFileSpec("stream_options.mustache", invokerFolder, "StreamOptions.cs"),
-            new SupportingFileSpec("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.cs"),
-            new SupportingFileSpec("sse_stream.mustache", invokerFolder, "SseStream.cs"),
-            new SupportingFileSpec("paginator.mustache", invokerFolder, "Paginator.cs"),
-            new SupportingFileSpec("page.mustache", invokerFolder, "Page.cs"),
-            new SupportingFileSpec("link_header.mustache", invokerFolder, "LinkHeader.cs"),
-            new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.cs"),
-            new SupportingFileSpec("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs"),
-            new SupportingFileSpec("configuration.mustache", invokerFolder, "Configuration.cs"),
-            new SupportingFileSpec("transport_options.mustache", invokerFolder, "TransportOptions.cs"),
-            new SupportingFileSpec("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs"),
-            new SupportingFileSpec("servers.mustache", invokerFolder, "Servers.cs"),
-            new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs"),
-            new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.cs"),
-            new SupportingFileSpec("header_selector.mustache", invokerFolder, "HeaderSelector.cs"),
-            new SupportingFileSpec("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs"),
-            new SupportingFileSpec("trace_context_util.mustache", invokerFolder, "TraceContextUtil.cs"),
-            new SupportingFileSpec("call_hook.mustache", invokerFolder, "ICallHook.cs"),
-            new SupportingFileSpec("call_observer.mustache", invokerFolder, "ICallObserver.cs"),
-            new SupportingFileSpec("call_info.mustache", invokerFolder, "CallInfo.cs"),
-            new SupportingFileSpec("call_outcome.mustache", invokerFolder, "CallOutcome.cs"),
-            new SupportingFileSpec("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs"),
-            new SupportingFileSpec(
-                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs"),
-            new SupportingFileSpec("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml"),
-            new SupportingFileSpec("csproj.mustache", invokerFolder, pkg + ".csproj"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec("dotnet_tools.mustache", ".config", "dotnet-tools.json"),
-            new SupportingFileSpec("docfx.mustache", "", "docfx.json"),
-            new SupportingFileSpec("docfx_index.mustache", "", "index.md"),
-            new SupportingFileSpec("docfx_toc.mustache", "", "toc.yml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
+            filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
+            filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
+            filePlan.add("api_error.mustache", errorsFolder, "ApiException.cs");
+            filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs");
+            filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs");
+            filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs");
+            filePlan.add("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.cs");
+            filePlan.add("errors/ClientException.mustache", errorsFolder, "ClientException.cs");
+            filePlan.add("errors/ServerException.mustache", errorsFolder, "ServerException.cs");
+            filePlan.add("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.cs");
+            filePlan.add("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.cs");
+            filePlan.add("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.cs");
+            filePlan.add("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.cs");
+            filePlan.add("errors/ConflictException.mustache", errorsFolder, "ConflictException.cs");
+            filePlan.add("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.cs");
+            filePlan.add("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.cs");
+            filePlan.add("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.cs");
+            filePlan.add("errors/GoneException.mustache", errorsFolder, "GoneException.cs");
+            filePlan.add("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.cs");
+            filePlan.add("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.cs");
+            filePlan.add("errors/LockedException.mustache", errorsFolder, "LockedException.cs");
+            filePlan.add("errors/NotImplementedStatusException.mustache", errorsFolder, "NotImplementedStatusException.cs");
+            filePlan.add("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.cs");
+            filePlan.add("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.cs");
+            filePlan.add("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.cs");
+            filePlan.add("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.cs");
+            filePlan.add("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.cs");
+            filePlan.add("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.cs");
+            filePlan.add("errors/NetworkException.mustache", errorsFolder, "NetworkException.cs");
+            filePlan.add("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.cs");
+            filePlan.add("errors/StreamException.mustache", errorsFolder, "StreamException.cs");
+            filePlan.add("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.cs");
+            filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.cs");
+            filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.cs");
+            filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs");
+            filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
+            filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
+            filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
+            filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
+            filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
+            filePlan.add("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.cs");
+            filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.cs");
+            filePlan.add("paginator.mustache", invokerFolder, "Paginator.cs");
+            filePlan.add("page.mustache", invokerFolder, "Page.cs");
+            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.cs");
+            filePlan.add("api_result.mustache", invokerFolder, "ApiResult.cs");
+            filePlan.add("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs");
+            filePlan.add("configuration.mustache", invokerFolder, "Configuration.cs");
+            filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.cs");
+            filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs");
+            filePlan.add("servers.mustache", invokerFolder, "Servers.cs");
+            filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs");
+            filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.cs");
+            filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.cs");
+            filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs");
+            filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.cs");
+            filePlan.add("call_hook.mustache", invokerFolder, "ICallHook.cs");
+            filePlan.add("call_observer.mustache", invokerFolder, "ICallObserver.cs");
+            filePlan.add("call_info.mustache", invokerFolder, "CallInfo.cs");
+            filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.cs");
+            filePlan.add("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs");
+            filePlan.add(
+                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
+            filePlan.add("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs");
+            filePlan.add("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml");
+            filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("dotnet_tools.mustache", ".config", "dotnet-tools.json");
+            filePlan.add("docfx.mustache", "", "docfx.json");
+            filePlan.add("docfx_index.mustache", "", "index.md");
+            filePlan.add("docfx_toc.mustache", "", "toc.yml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* The quickstart is a project of its own next to the test project, which leaves
              * examples/** out of its compile items so the two entry points never meet. */
             final String quickstartFolder = Path.of("examples", "Quickstart").toString();
-            specs.add(new SupportingFileSpec(
-                "examples/Quickstart.csproj.mustache", quickstartFolder, "Quickstart.csproj"));
-            specs.add(new SupportingFileSpec(
-                "examples/Program.cs.mustache", quickstartFolder, "Program.cs"));
-        }
-        return specs;
+            filePlan.add(
+                "examples/Quickstart.csproj.mustache", quickstartFolder, "Quickstart.csproj");
+            filePlan.add(
+                "examples/Program.cs.mustache", quickstartFolder, "Program.cs");
+        });
     }
 
     @Override
@@ -378,138 +388,110 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
 
         final String clientClassName = (String) additionalProperties.get("clientClassName");
-        supportingFiles.add(
-                new SupportingFile(
-                        "client.mustache", invokerFolder, clientClassName + ".cs"));
-        supportingFiles.add(
-                new SupportingFile(
-                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs"));
+        filePlan.add(
+                        "client.mustache", invokerFolder, clientClassName + ".cs");
+        filePlan.add(
+                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs");
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/tests_csproj.mustache", "", packageName + ".Test.csproj"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/xunit.runner.mustache", "", "xunit.runner.json"));
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
+                            "test/tests_csproj.mustache", "", packageName + ".Test.csproj");
+            filePlan.add(
+                            "test/xunit.runner.mustache", "", "xunit.runner.json");
+            filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             "Test",
-                            "DefaultApiClientUnitTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTest.cs");
+            filePlan.add(
                             "test/EventStreamTest.mustache",
                             "Test",
-                            "EventStreamTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "EventStreamTest.cs");
+            filePlan.add(
                             "test/TransportOptionsTest.mustache",
                             "Test",
-                            "TransportOptionsTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTest.cs");
+            filePlan.add(
                             "test/HeaderSelectorTest.mustache",
                             "Test",
-                            "HeaderSelectorTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTest.cs");
+            filePlan.add(
                             "test/ValueSerializerTest.mustache",
                             "Test",
-                            "ValueSerializerTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTest.cs");
+            filePlan.add(
                             "test/SerializerProbeModel.mustache",
                             "Test",
-                            "SerializerProbeModel.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "SerializerProbeModel.cs");
+            filePlan.add(
                             "test/TraceContextUtilTest.mustache",
                             "Test",
-                            "TraceContextUtilTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/CallHookTest.mustache", "Test", "CallHookTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTest.cs");
+            filePlan.add(
+                            "test/CallHookTest.mustache", "Test", "CallHookTest.cs");
+            filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             "Test",
-                            "OpenTelemetryCallHookTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "OpenTelemetryCallHookTest.cs");
+            filePlan.add(
                             "test/ConfigurationTest.mustache",
                             "Test",
-                            "ConfigurationTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTest.cs");
+            filePlan.add(
                             "test/ServerConfigurationTest.mustache",
                             "Test",
-                            "ServerConfigurationTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTest.cs");
+            filePlan.add(
                             "test/ServerVariableTest.mustache",
                             "Test",
-                            "ServerVariableTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTest.cs");
+            filePlan.add(
                             "test/ApiResultTest.mustache",
                             "Test",
-                            "ApiResultTest.cs"));
-        }
-        if (generateTests) {
+                            "ApiResultTest.cs");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of("Test", "Api").toString();
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/Api/PetApiTest.mustache",
                             testApiFolder,
-                            "PetApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "PetApiTest.cs");
+            filePlan.add(
                             "test/Api/StoreApiTest.mustache",
                             testApiFolder,
-                            "StoreApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StoreApiTest.cs");
+            filePlan.add(
                             "test/DefaultApiClientTest.mustache",
                             "Test",
-                            "DefaultApiClientTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTest.cs");
+            filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             "Test",
-                            "ObjectSerializerTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTest.cs");
+            filePlan.add(
+                            "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs");
+            filePlan.add(
+                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs");
+            filePlan.add(
                             "test/BaseApiTest.mustache",
                             "Test",
-                            "BaseApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "BaseApiTest.cs");
+            filePlan.add(
                             "test/MetadataTest.mustache",
                             "Test",
-                            "MetadataTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MetadataTest.cs");
+            filePlan.add(
                             "test/ComposedSchemaTest.mustache",
                             "Test",
-                            "ComposedSchemaTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ComposedSchemaTest.cs");
+            filePlan.add(
                             "test/ClientTest.mustache",
                             "Test",
-                            "ClientTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTest.cs");
+            filePlan.add(
                             "test/ApiExceptionTest.mustache",
                             "Test",
-                            "ApiExceptionTest.cs"));
-        }
+                            "ApiExceptionTest.cs");
+        });
     }
 
     /**
@@ -519,23 +501,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * {@code processOpts}, so they cannot be read there.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BearerAuthenticatorTest.mustache", "Test", "BearerAuthenticatorTest.cs"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/ApiKeyAuthenticatorTest.mustache", "Test", "ApiKeyAuthenticatorTest.cs"));
-        }
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            supportingFiles.add(new SupportingFile(
-                    "test/SchemeAuthenticatorTest.mustache", "Test", "SchemeAuthenticatorTest.cs"));
-        }
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                    "test/BearerAuthenticatorTest.mustache", "Test", "BearerAuthenticatorTest.cs");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                    "test/ApiKeyAuthenticatorTest.mustache", "Test", "ApiKeyAuthenticatorTest.cs");
+        });
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add(
+                    "test/SchemeAuthenticatorTest.mustache", "Test", "SchemeAuthenticatorTest.cs");
+        });
+        });
     }
 
     /** {@inheritDoc} */
@@ -582,15 +563,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     /* {@inheritDoc} */
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("test/OAuth2ImplicitAuthenticatorTest.mustache", "Test", "OAuth2ImplicitAuthenticatorTest.cs", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("test/OAuth2ClientCredentialsAuthenticatorTest.mustache", "Test", "OAuth2ClientCredentialsAuthenticatorTest.cs", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("test/OAuth2PasswordAuthenticatorTest.mustache", "Test", "OAuth2PasswordAuthenticatorTest.cs", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("test/OpenIdConnectAuthenticatorTest.mustache", "Test", "OpenIdConnectAuthenticatorTest.cs", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs");
+            filePlan.add(FileCondition.IMPLICIT, "test/OAuth2ImplicitAuthenticatorTest.mustache", "Test", "OAuth2ImplicitAuthenticatorTest.cs");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/OAuth2ClientCredentialsAuthenticatorTest.mustache", "Test", "OAuth2ClientCredentialsAuthenticatorTest.cs");
+            filePlan.add(FileCondition.PASSWORD, "test/OAuth2PasswordAuthenticatorTest.mustache", "Test", "OAuth2PasswordAuthenticatorTest.cs");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/OpenIdConnectAuthenticatorTest.mustache", "Test", "OpenIdConnectAuthenticatorTest.cs");
+        });
     }
 
     /**
@@ -757,7 +739,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final List<Map<String, Object>> envVars,
             @Nullable final String metadataUrlLiteral) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         entry.put("hasOAuth2MetadataUrl", metadataUrlLiteral != null);
         if (metadataUrlLiteral != null) {
             entry.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
@@ -768,10 +750,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (namespaceSuffix != null) {
             entry.put("namespaceSuffix", namespaceSuffix);
         }
-        entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-        entry.put("isBearer", "BearerAuthenticator".equals(spec.baseClass()));
-        entry.put("isDigest", "DigestAuthenticator".equals(spec.baseClass()));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+        entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
+        entry.put("isDigest", spec.kind() == SchemeKind.DIGEST);
+        entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("isOAuth", spec.isOAuth());
         final String baseClass = spec.baseClass();
         entry.put("isPasswordFlow", "OAuth2PasswordAuthenticator".equals(baseClass));
@@ -831,7 +813,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 scheme.put("schemeName", entry.getKey());
                 scheme.put("paramName", arg);
                 scheme.put("argName", CSHARP_KEYWORDS.contains(arg) ? "@" + arg : arg);
-                scheme.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+                scheme.put("className", spec.className());
                 if (spec.isOAuth()) {
                     scheme.put("namespaceSuffix", "OAuth");
                 }
@@ -874,33 +856,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        /* The shared pass that attaches the named examples runs after the
-         * options files are written, so attach them to these parameters first. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         boolean hasAnyModelImports = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("baseName", p.baseName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            final Object pluralExamples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples != null) {
-                param.put("pluralExamples", pluralExamples);
-            }
-            params.add(param);
-            /* A content-based parameter (content: application/json) carries
-             * the model type in dataType only; baseType stays null. */
+            /* A content-based parameter carries the model type in dataType only, as does a $ref to a
+             * top-level enum. */
             if (p.dataType != null && componentModelNames().contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
@@ -911,12 +876,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     && !languageSpecificPrimitives.contains(p.baseType)) {
                 hasAnyModelImports = true;
             }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null) and the generated enum lives in the Models
-            // namespace, so the Options class still needs the Models import.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
+            if (p.isEnumRef && p.dataType != null && !languageSpecificPrimitives.contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
             if ((p.isArray || p.isMap)
@@ -928,26 +888,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
         context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        /* A paged operation's Options object can copy itself with another cursor, so every page is
-         * sent with its own cursor. */
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        if (pagination instanceof Map && cursorOptionStyle((Map<?, ?>) pagination)) {
-            final Object cursor = ((Map<?, ?>) pagination).get("requestParam");
-            context.put("hasCopy", true);
-            context.put("cursorType", ((Map<?, ?>) pagination).get("cursorType") + "?");
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", java.util.Objects.equals(param.get("baseName"), cursor));
-            }
-        }
-        context.put("params", params);
         context.put("hasModelImports", hasAnyModelImports);
-        return renderOptionsTemplate("api/options.mustache", context);
+        /* A C# Options object copies itself only to carry the next request value. */
+        context.put("hasCopy", context.get("hasCursorCopy"));
+        if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
+            context.put("cursorType", context.get("cursorType") + "?");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -991,8 +939,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         final Map<String, Object> early = (Map<String, Object>) objs.get("operations");
         if (early != null && early.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
-                markBinaryUpload(op);
-                markMultipartFiles(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FORM_FILE_OR_BINARY, "BodySource", "List<BodySource>", "BodySource");
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -1012,23 +960,15 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> deco =
                     existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
             final Object sigArgs = deco.get("signatureArgs");
-            boolean hasArgs = false;
-            if (sigArgs instanceof List) {
-                final List<Map<String, Object>> reordered =
-                        serverBeforeOptions((List<Map<String, Object>>) sigArgs);
-                deco.put("signatureArgs", reordered);
-                hasArgs = !reordered.isEmpty();
-            }
+            final boolean hasArgs = sigArgs instanceof List && !((List<?>) sigArgs).isEmpty();
             final boolean multiConsume = offersRequestContentTypeSelector(op);
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
-            markBinaryStream(op, deco);
-            markPaginator(deco);
+            printStreamReturn(op, deco, decidedOperation(op).stream());
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
-            writeResponseHeadersFile(op, deco);
             decideEmptyTextGuards(op);
             if (op.pathParams != null) {
                 op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
@@ -1054,236 +994,40 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
-     * responses declare headers, next to its Options class. A header read as a string (any schema
-     * that is not a number or a boolean) is typed {@code string}, so a format the parser does not
-     * read never gives a property the value cannot be assigned to.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(final CodegenOperation op, final Map<String, Object> deco) {
-        final Object declared = deco.get("responseHeaders");
-        if (!Boolean.TRUE.equals(deco.get("hasResponseHeaders")) || !(declared instanceof List)) {
-            return;
-        }
-        final String className = String.valueOf(deco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        boolean hasParsed = false;
-        int index = 0;
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final boolean isString = Boolean.TRUE.equals(source.get("isString"));
-            final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String itemType = isString
-                    ? "string"
-                    : Boolean.TRUE.equals(source.get("isDateTime"))
-                            ? "DateTimeOffset" : String.valueOf(source.get("itemDataType"));
-            row.put("itemType", itemType);
-            row.put("isSetCookie", setCookie);
-            row.put("fieldType", setCookie ? "List<string>" : isArray ? "List<" + itemType + ">" : itemType);
-            row.put("propertyName", NamingConvention.PASCAL_CASE.apply(String.valueOf(source.get("varName"))));
-            row.put("localName", "header" + index);
-            hasParsed |= !isString && !setCookie;
-            rows.add(row);
-            index++;
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("hasParsed", hasParsed);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-    }
-
-    /**
-     * Whether a header name is {@code Set-Cookie}, in any case. It is compared without a case mapping,
-     * which SpotBugs rejects in the generator (IMPROPER_UNICODE).
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
-     * A style whose request carries a cursor option that the next page copies: a token or id cursor,
-     * or an offset or page number. The Options object gets {@code WithCursor} for these.
-     */
-    private static boolean cursorOptionStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
-    }
-
-    /**
      * A paged operation returns a {@code Paginator<Item, Cursor?>}: the cursor type argument is the
-     * type of the cursor parameter made nullable (an int for an offset or page number), and
-     * {@code string?} for a URL-driven list (a {@code Link} header or a next URL in the body), whose
-     * pages carry no cursor. The shared detector computes the rest.
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> deco) {
-        final Object pagination = deco.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        final String cursor = Boolean.TRUE.equals(p.get("isUrlPaged")) ? "string" : String.valueOf(p.get("cursorType"));
-        p.put("csCursorType", cursor + "?");
-        if (p.get("requestParamName") != null) {
-            p.put("csRequestParamPascal", NamingConvention.PASCAL_CASE.apply(String.valueOf(p.get("requestParamName"))));
-        }
-        p.put("csPaginatorType", "Paginator<" + p.get("itemType") + ", " + cursor + "?>");
-    }
-
-    /**
-     * A multipart file parameter of an operation is a {@code BodySource} (a list of them for a
-     * multi-file field), in every signature, so a file is streamed rather than read whole. Only the
-     * operation's parameters change: a model keeps {@code System.IO.Stream} for the same property.
-     *
-     * @param op the operation to mark
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        retypeFileParams(op.formParams);
-        retypeFileParams(op.allParams);
-    }
-
-    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean file =
-                    p.isFormParam
-                            && (p.isFile
-                                    || p.isBinary
-                                    || (p.isArray
-                                            && p.items != null
-                                            && (p.items.isFile || p.items.isBinary)));
-            if (!file) {
-                continue;
-            }
-            final String type = p.isArray ? "List<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = "BodySource";
-            p.datatypeWithEnum = type;
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every signature,
-     * instead of a {@code Stream}. It runs before the shared pass, which copies the body type into
-     * the signature arguments. Multipart and every other body kind keep the type the spec maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator
-     * {@code streamsBinary} tells the template to call {@code InvokeApiForStreamAsync}.
-     */
-    static void markBinaryStream(final CodegenOperation op, final Map<String, Object> deco) {
-        final Object kind = deco.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        final boolean streamOnly = Boolean.TRUE.equals(deco.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        deco.put("streamsBinary", binary);
-        deco.put("streamsSse", sse);
-        deco.put("streamsJsonLines", jsonLines);
-        deco.put("isStreamCall", binary || sse || jsonLines);
-        if (binary) {
-            op.returnType = "ByteStream";
-            op.returnBaseType = "ByteStream";
-        }
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(deco.get("streamEventIsText"));
-            final Object declared = deco.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "string";
-            deco.put("streamTyped", !"string".equals(item));
-            deco.put("streamItemCs", item);
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
-        }
-    }
-
-    /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. Nothing is rendered when the spec has none.
+     * type of the cursor parameter made nullable, and {@code string?} for a URL-driven list, whose
+     * pages carry no cursor.
      */
     @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put(
-                    "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                    found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        final String cursor = (paged.urlPaged() ? "string" : paged.cursorType()) + "?";
+        view.put("csCursorType", cursor);
+        final String requestParamName = paged.requestParamName();
+        if (requestParamName != null) {
+            view.put("csRequestParamPascal", NamingConvention.PASCAL_CASE.apply(requestParamName));
         }
-        return super.postProcessSupportingFileData(objs);
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", " + cursor + ">");
+    }
+
+    @Override
+    protected String streamTextType() {
+        return "string";
+    }
+
+    /** A streamed success response is returned as the stream type that carries it (D119). */
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> deco, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
+        if (stream.binary()) {
+            op.returnType = "ByteStream";
+            op.returnBaseType = "ByteStream";
+        } else if (stream.events()) {
+            op.returnType = stream.sse()
+                    ? "SseStream<" + deco.get("streamItem") + ">"
+                    : "JsonLinesStream<" + deco.get("streamItem") + ">";
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+        }
     }
 
     /**
@@ -1310,44 +1054,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 java.util.Comparator.comparingInt(
                         am -> names.contains(am.name) ? names.indexOf(am.name) : unlisted));
         op.authMethods = sorted;
-    }
-
-    /**
-     * Returns the operation signature arguments with the per-operation server placed before the
-     * optional-parameters object: required parameters, then server, then options. A required
-     * options object stays before the server, because C# optional arguments must come last.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))
-                    && !Boolean.TRUE.equals(arg.get("nullable"))) {
-                /* A required options object (it holds a required parameter) is a required
-                 * argument, and C# requires every optional argument to come after it. */
-                return new ArrayList<>(args);
-            }
-        }
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
     }
 
     /**
@@ -1408,6 +1114,27 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + apiTemplateFiles().get(templateName);
         }
         return super.apiFilename(templateName, tag);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is typed string, so a format the parser does not read never gives a
+         * property the value cannot be assigned to. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.text("string");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTimeOffset", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.of(declared, ResponseHeaderDialect.Parser.NONE, null);
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }
 
 }

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -41,16 +42,12 @@ class OperationDecoratorTest {
             "effectiveProduces",
             "optionsClassName",
             "serverClassName",
-            "apiClassName",
             "optionsParamRequired",
             "hasOptionsParam",
             "optionsCallSettingsOnly",
             "optionsMinted",
             "optionsForEveryOperation",
-            "hasPerOperationServer",
             "requestBodyKind",
-            "returnKind",
-            "hasReturnType",
             "hasQueryParams",
             "hasHeaderParams",
             "hasFormParams",
@@ -72,11 +69,7 @@ class OperationDecoratorTest {
      */
     private static final List<String> PARAM_KEYS = List.of(
             "pluralExamples",
-            "hasPluralExamples",
-            "serializationMode",
-            "pathSerialisationKind",
-            "requiresPathEncoding",
-            "isScalar");
+            "hasPluralExamples");
 
     /**
      * Catalog of property-level decorator keys this test guards.
@@ -122,13 +115,9 @@ class OperationDecoratorTest {
         assertEquals("application/xml", deco.get("effectiveProduces"));
         assertEquals("GetPetByIdOptions", deco.get("optionsClassName"));
         assertEquals("GetPetByIdServer", deco.get("serverClassName"));
-        assertEquals("GetPetByIdApi", deco.get("apiClassName"));
         assertEquals(false, deco.get("optionsParamRequired"));
         assertEquals(false, deco.get("hasOptionsParam"));
-        assertEquals(false, deco.get("hasPerOperationServer"));
         assertEquals("none", deco.get("requestBodyKind"));
-        assertEquals("model", deco.get("returnKind"));
-        assertEquals(true, deco.get("hasReturnType"));
     }
 
     @Test
@@ -760,8 +749,6 @@ class OperationDecoratorTest {
                 (Map<String, Object>) op.vendorExtensions.get("op"));
         assertEquals("application/json", deco.get("effectiveConsumes"));
         assertEquals("application/json", deco.get("effectiveProduces"));
-        assertEquals("void", deco.get("returnKind"));
-        assertEquals(false, deco.get("hasReturnType"));
     }
 
     @Test
@@ -782,103 +769,23 @@ class OperationDecoratorTest {
         for (final String k : PARAM_KEYS) {
             assertTrue(deco.containsKey(k), "param decorator key present: " + k);
         }
-        assertEquals("scalar", deco.get("pathSerialisationKind"));
-        assertEquals(true, deco.get("requiresPathEncoding"));
-        assertEquals(true, deco.get("isScalar"));
         assertEquals(false, deco.get("hasPluralExamples"));
         assertTrue(((List<?>) Objects.requireNonNull(deco.get("pluralExamples"))).isEmpty());
-        assertEquals("default", deco.get("serializationMode"));
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void parameterDecoratorClassifiesDeepObjectQuery() {
+    void parameterDecisionsAreAttached() {
         final AbstractBetterCodegen codegen = new BetterJavaCodegen();
 
-        final CodegenParameter p = new CodegenParameter();
-        p.paramName = "filter";
-        p.isQueryParam = true;
-        p.isDeepObject = true;
-        p.isModel = true;
-
-        codegen.populateParameterDecorators(p);
-        final Map<String, Object> deco = Objects.requireNonNull(
-                (Map<String, Object>) p.vendorExtensions.get("param"));
-        assertEquals("deepObject", deco.get("serializationMode"));
-        assertEquals("none", deco.get("pathSerialisationKind"));
-        assertEquals(false, deco.get("isScalar"));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> queryDecorator(
-            boolean required,
-            boolean nullable,
-            boolean allowEmpty,
-            boolean deepObject,
-            boolean content,
-            boolean query) {
-        final AbstractBetterCodegen codegen = new BetterJavaCodegen();
         final CodegenParameter p = new CodegenParameter();
         p.paramName = "note";
-        p.isQueryParam = query;
-        p.isHeaderParam = !query;
-        p.required = required;
-        p.isNullable = nullable;
-        p.isAllowEmptyValue = allowEmpty;
-        p.isDeepObject = deepObject;
-        if (content) {
-            final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> media =
-                    new java.util.LinkedHashMap<>();
-            media.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
-            p.setContent(media);
-        }
+        p.isQueryParam = true;
+        p.required = true;
+        p.isNullable = true;
+
         codegen.populateParameterDecorators(p);
-        return Objects.requireNonNull((Map<String, Object>) p.vendorExtensions.get("param"));
-    }
-
-    @Test
-    void requiredNullableQueryIsItsOwnKind() {
-        final Map<String, Object> d = queryDecorator(true, true, false, false, false, true);
-        assertEquals("requiredNullable", d.get("querySerializationKind"));
-        assertEquals(true, d.get("queryRequiredNullable"));
-        assertEquals(false, d.get("queryStyled"));
-        assertEquals(false, d.get("queryStyledAllowEmpty"));
-    }
-
-    @Test
-    void requiredNullableQueryWithAllowEmptyValueStaysRequiredNullable() {
-        final Map<String, Object> d = queryDecorator(true, true, true, false, false, true);
-        assertEquals("requiredNullable", d.get("querySerializationKind"));
-        assertEquals(false, d.get("queryStyledAllowEmpty"));
-    }
-
-    @Test
-    void optionalNullableAndRequiredNonNullableQueryStayStyled() {
-        assertEquals(
-                "styled",
-                queryDecorator(false, true, false, false, false, true).get("querySerializationKind"));
-        assertEquals(
-                "styled",
-                queryDecorator(true, false, false, false, false, true).get("querySerializationKind"));
-        assertEquals(
-                false,
-                queryDecorator(false, true, false, false, false, true).get("queryRequiredNullable"));
-    }
-
-    @Test
-    void requiredNullableDeepObjectAndContentKeepTheirKind() {
-        assertEquals(
-                "deepObject",
-                queryDecorator(true, true, false, true, false, true).get("querySerializationKind"));
-        assertEquals(
-                "content",
-                queryDecorator(true, true, false, false, true, true).get("querySerializationKind"));
-    }
-
-    @Test
-    void requiredNullableHeaderIsNotAQueryKind() {
-        final Map<String, Object> d = queryDecorator(true, true, false, false, false, false);
-        assertEquals(false, d.get("queryRequiredNullable"));
+        final DecidedParameter decided = (DecidedParameter) Objects.requireNonNull(p.vendorExtensions.get("decided"));
+        assertTrue(decided.queryRequiredNullable());
     }
 
     @Test

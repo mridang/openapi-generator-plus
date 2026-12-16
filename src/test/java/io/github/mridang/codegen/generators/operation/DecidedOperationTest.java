@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.operation.DecidedOperation.Http;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenOperation;
+import java.util.Map;
+import java.util.Set;
 
 class DecidedOperationTest {
 
@@ -52,6 +57,23 @@ class DecidedOperationTest {
                 "get_pet", "GetPet", http("GET"), new DecidedOperation.Docs(null, null, null));
         assertEquals("GetPetOptions", decided.optionsClassName());
         assertEquals("GetPetServer", decided.serverClassName());
-        assertEquals("GetPetApi", decided.apiClassName());
+    }
+
+    @Test
+    void theBodyStreamAndPagingAreKeptWhenTheSignatureAndModelsFollow() {
+        CodegenOperation op = new CodegenOperation();
+        DecidedBody body = DecidedBody.of(op, "application/json");
+        DecidedStream stream = DecidedStream.of(op, body);
+        DecidedPagination paged = new DecidedPagination(Map.of("style", "token"));
+        DecidedOperation decided = new DecidedOperation(
+                        "get_pet", "GetPet", http("GET"), new DecidedOperation.Docs(null, null, null))
+                .withStream(body, stream)
+                .withPagination(paged)
+                .withSignature(List.of(), null)
+                .withModels(Set.of("Pet"));
+        assertSame(body, decided.body());
+        assertSame(stream, decided.stream());
+        assertSame(paged, decided.pagination());
+        assertNull(decided.withPagination(null).pagination());
     }
 }

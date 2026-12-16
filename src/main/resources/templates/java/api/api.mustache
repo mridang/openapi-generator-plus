@@ -46,7 +46,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.op.streamTyped}}
 
     private static final java.lang.reflect.Type {{operationId}}ItemType =
-            new TypeReference<{{{vendorExtensions.op.streamItemJava}}}>() {}.getType();
+            new TypeReference<{{{vendorExtensions.op.streamItem}}}>() {}.getType();
 {{/vendorExtensions.op.streamTyped}}
 {{#returnType}}
 {{^vendorExtensions.op.streamsBinary}}

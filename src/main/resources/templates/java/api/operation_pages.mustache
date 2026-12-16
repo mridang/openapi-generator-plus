@@ -44,7 +44,7 @@
     @Deprecated
 {{/isDeprecated}}
     @Override
-    public {{{vendorExtensions.op.pagination.javaPaginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgs}}) {
+    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgs}}) {
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
         final {{{dataType}}} pageOptions = {{#vendorExtensions.op.optionsParamRequired}}options.copy(){{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options == null ? new {{{dataType}}}() : options.copy(){{/vendorExtensions.op.optionsParamRequired}};
@@ -132,7 +132,7 @@
     @Deprecated
 {{/isDeprecated}}
     @Override
-    public {{{vendorExtensions.op.pagination.javaPaginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServerNoOptions}}) {
+    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServerNoOptions}}) {
         return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#isOptions}}null{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}});
     }
 {{/vendorExtensions.op.optionsArgOptional}}

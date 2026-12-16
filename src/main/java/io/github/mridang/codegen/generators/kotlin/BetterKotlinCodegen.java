@@ -1,9 +1,17 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.nio.file.Files;
@@ -16,6 +24,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -23,6 +32,8 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -495,7 +506,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * and optional test scaffolding.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String sf = Optional.ofNullable((String) additionalProperties.get("sourceFolder"))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get("invokerPackage"))
@@ -504,93 +515,92 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
         final String jvmInvokerFolder =
                 Path.of("src", "jvmMain", "kotlin", pkg.replace(".", "/")).toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".kt"),
-            new SupportingFileSpec("api_error.mustache", errorsFolder, "ApiException.kt"),
-            new SupportingFileSpec("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.kt"),
-            new SupportingFileSpec("errors/SerializationException.mustache", errorsFolder, "SerializationException.kt"),
-            new SupportingFileSpec("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.kt"),
-            new SupportingFileSpec("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.kt"),
-            new SupportingFileSpec("errors/ClientException.mustache", errorsFolder, "ClientException.kt"),
-            new SupportingFileSpec("errors/ServerException.mustache", errorsFolder, "ServerException.kt"),
-            new SupportingFileSpec("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.kt"),
-            new SupportingFileSpec("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.kt"),
-            new SupportingFileSpec("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.kt"),
-            new SupportingFileSpec("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.kt"),
-            new SupportingFileSpec("errors/ConflictException.mustache", errorsFolder, "ConflictException.kt"),
-            new SupportingFileSpec("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.kt"),
-            new SupportingFileSpec("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.kt"),
-            new SupportingFileSpec("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.kt"),
-            new SupportingFileSpec("errors/GoneException.mustache", errorsFolder, "GoneException.kt"),
-            new SupportingFileSpec("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.kt"),
-            new SupportingFileSpec("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.kt"),
-            new SupportingFileSpec("errors/LockedException.mustache", errorsFolder, "LockedException.kt"),
-            new SupportingFileSpec("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.kt"),
-            new SupportingFileSpec("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.kt"),
-            new SupportingFileSpec("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.kt"),
-            new SupportingFileSpec("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.kt"),
-            new SupportingFileSpec("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.kt"),
-            new SupportingFileSpec("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.kt"),
-            new SupportingFileSpec("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.kt"),
-            new SupportingFileSpec("errors/NetworkException.mustache", errorsFolder, "NetworkException.kt"),
-            new SupportingFileSpec("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.kt"),
-            new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.kt"),
-            new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt"),
-            new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt"),
-            new SupportingFileSpec("clock.mustache", invokerFolder, "Clock.kt"),
-            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.kt"),
-            new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.kt"),
-            new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt"),
-            new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.kt"),
-            new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.kt"),
-            new SupportingFileSpec("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt"),
-            new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.kt"),
-            new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.kt"),
-            new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.kt"),
-            new SupportingFileSpec("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt"),
-            new SupportingFileSpec("stream_options.mustache", invokerFolder, "StreamOptions.kt"),
-            new SupportingFileSpec("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.kt"),
-            new SupportingFileSpec("sse_stream.mustache", invokerFolder, "SseStream.kt"),
-            new SupportingFileSpec("paginator.mustache", invokerFolder, "Paginator.kt"),
-            new SupportingFileSpec("page.mustache", invokerFolder, "Page.kt"),
-            new SupportingFileSpec("link_header.mustache", invokerFolder, "LinkHeader.kt"),
-            new SupportingFileSpec("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt"),
-            new SupportingFileSpec("configuration.mustache", invokerFolder, "Configuration.kt"),
-            new SupportingFileSpec("transport_options.mustache", invokerFolder, "TransportOptions.kt"),
-            new SupportingFileSpec("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt"),
-            new SupportingFileSpec("servers.mustache", invokerFolder, "Servers.kt"),
-            new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.kt"),
-            new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.kt"),
-            new SupportingFileSpec("header_selector.mustache", invokerFolder, "HeaderSelector.kt"),
-            new SupportingFileSpec("constraint_validator.mustache", invokerFolder, "ConstraintValidator.kt"),
-            new SupportingFileSpec("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt"),
-            new SupportingFileSpec("call_hook.mustache", invokerFolder, "CallHook.kt"),
-            new SupportingFileSpec("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt"),
-            new SupportingFileSpec("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt"),
-            new SupportingFileSpec("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt"),
-            new SupportingFileSpec("build_gradle.mustache", "", "build.gradle.kts"),
-            new SupportingFileSpec("settings_gradle.mustache", "", "settings.gradle.kts"),
-            new SupportingFileSpec("gradle_properties.mustache", "", "gradle.properties"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("detekt_yml.mustache", "", "detekt.yml"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".kt");
+            filePlan.add("api_error.mustache", errorsFolder, "ApiException.kt");
+            filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.kt");
+            filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.kt");
+            filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.kt");
+            filePlan.add("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.kt");
+            filePlan.add("errors/ClientException.mustache", errorsFolder, "ClientException.kt");
+            filePlan.add("errors/ServerException.mustache", errorsFolder, "ServerException.kt");
+            filePlan.add("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.kt");
+            filePlan.add("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.kt");
+            filePlan.add("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.kt");
+            filePlan.add("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.kt");
+            filePlan.add("errors/ConflictException.mustache", errorsFolder, "ConflictException.kt");
+            filePlan.add("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.kt");
+            filePlan.add("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.kt");
+            filePlan.add("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.kt");
+            filePlan.add("errors/GoneException.mustache", errorsFolder, "GoneException.kt");
+            filePlan.add("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.kt");
+            filePlan.add("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.kt");
+            filePlan.add("errors/LockedException.mustache", errorsFolder, "LockedException.kt");
+            filePlan.add("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.kt");
+            filePlan.add("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.kt");
+            filePlan.add("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.kt");
+            filePlan.add("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.kt");
+            filePlan.add("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.kt");
+            filePlan.add("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.kt");
+            filePlan.add("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.kt");
+            filePlan.add("errors/NetworkException.mustache", errorsFolder, "NetworkException.kt");
+            filePlan.add("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.kt");
+            filePlan.add("errors/StreamException.mustache", errorsFolder, "StreamException.kt");
+            filePlan.add("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt");
+            filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt");
+            filePlan.add("clock.mustache", invokerFolder, "Clock.kt");
+            filePlan.add("system_clock.mustache", invokerFolder, "SystemClock.kt");
+            filePlan.add("api_client.mustache", invokerFolder, "ApiClient.kt");
+            filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt");
+            filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.kt");
+            filePlan.add("api_result.mustache", invokerFolder, "ApiResult.kt");
+            filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt");
+            filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
+            filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
+            filePlan.add("event_stream.mustache", invokerFolder, "EventStream.kt");
+            filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt");
+            filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.kt");
+            filePlan.add("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.kt");
+            filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.kt");
+            filePlan.add("paginator.mustache", invokerFolder, "Paginator.kt");
+            filePlan.add("page.mustache", invokerFolder, "Page.kt");
+            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.kt");
+            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt");
+            filePlan.add("configuration.mustache", invokerFolder, "Configuration.kt");
+            filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.kt");
+            filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt");
+            filePlan.add("servers.mustache", invokerFolder, "Servers.kt");
+            filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.kt");
+            filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.kt");
+            filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.kt");
+            filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.kt");
+            filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt");
+            filePlan.add("call_hook.mustache", invokerFolder, "CallHook.kt");
+            filePlan.add("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt");
+            filePlan.add("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt");
+            filePlan.add("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt");
+            filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
+            filePlan.add("settings_gradle.mustache", "", "settings.gradle.kts");
+            filePlan.add("gradle_properties.mustache", "", "gradle.properties");
+            filePlan.add("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("detekt_yml.mustache", "", "detekt.yml");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* The examples are a source root of the jvmTest compilation (build.gradle.kts adds
              * it next to src/spec/kotlin), so they compile and are linted with the tests and
              * never ship in the jar. */
-            specs.add(new SupportingFileSpec(
+            filePlan.add(
                 "examples/Quickstart.mustache",
                 Path.of("src", "examples", "kotlin", pkg.replace(".", "/"), "examples").toString(),
-                "Quickstart.kt"));
-        }
-        return specs;
+                "Quickstart.kt");
+        });
     }
 
     @Override
@@ -637,135 +647,108 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
         final String clientClassName = (String) additionalProperties.get("clientClassName");
-        supportingFiles.add(
-                new SupportingFile(
-                        "client.mustache", invokerFolder, clientClassName + ".kt"));
-        supportingFiles.add(
-                new SupportingFile(
+        filePlan.add(
+                        "client.mustache", invokerFolder, clientClassName + ".kt");
+        filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.kt"));
+                        clientClassName + "Interface.kt");
 
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             testFolder,
-                            "DefaultApiClientUnitTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTest.kt");
+            filePlan.add(
                             "test/TransportOptionsTest.mustache",
                             testFolder,
-                            "TransportOptionsTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTest.kt");
+            filePlan.add(
                             "test/HeaderSelectorTest.mustache",
                             testFolder,
-                            "HeaderSelectorTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTest.kt");
+            filePlan.add(
                             "test/ValueSerializerTest.mustache",
                             testFolder,
-                            "ValueSerializerTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTest.kt");
+            filePlan.add(
                             "test/TraceContextUtilTest.mustache",
                             testFolder,
-                            "TraceContextUtilTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTest.kt");
+            filePlan.add(
                             "test/CallHookTest.mustache",
                             testFolder,
-                            "CallHookTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CallHookTest.kt");
+            filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             testFolder,
-                            "OpenTelemetryCallHookTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "OpenTelemetryCallHookTest.kt");
+            filePlan.add(
                             "test/ConfigurationTest.mustache",
                             testFolder,
-                            "ConfigurationTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTest.kt");
+            filePlan.add(
                             "test/ServerConfigurationTest.mustache",
                             testFolder,
-                            "ServerConfigurationTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTest.kt");
+            filePlan.add(
                             "test/ServerVariableTest.mustache",
                             testFolder,
-                            "ServerVariableTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTest.kt");
+            filePlan.add(
                             "test/ApiResultTest.mustache",
                             testFolder,
-                            "ApiResultTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ApiResultTest.kt");
+            filePlan.add(
                             "test/EventStreamTest.mustache",
                             testFolder,
-                            "EventStreamTest.kt"));
-        }
+                            "EventStreamTest.kt");
+        });
 
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of(testFolder, "api").toString();
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt"));
-            supportingFiles.add(
-                    new SupportingFile("test/FakeClock.mustache", testFolder, "FakeClock.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/SquidContainer.mustache", testFolder, "SquidContainer.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                            "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt");
+            filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");
+            filePlan.add(
+                            "test/SquidContainer.mustache", testFolder, "SquidContainer.kt");
+            filePlan.add(
+                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt");
+            filePlan.add(
+                            "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt");
+            filePlan.add(
+                            "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.kt");
+            filePlan.add(
                             "test/DefaultApiClientTest.mustache",
                             testFolder,
-                            "DefaultApiClientTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTest.kt");
+            filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             testFolder,
-                            "ObjectSerializerTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTest.kt");
+            filePlan.add(
+                            "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt");
+            filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,
-                            "ClientTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTest.kt");
+            filePlan.add(
                             "test/ApiExceptionTest.mustache",
                             testFolder,
-                            "ApiExceptionTest.kt"));
+                            "ApiExceptionTest.kt");
             final String testModelsFolder = Path.of(testFolder, "models").toString();
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/MetadataTest.mustache",
                             testModelsFolder,
-                            "MetadataTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MetadataTest.kt");
+            filePlan.add(
                             "test/ComposedSchemaTest.mustache",
                             testModelsFolder,
-                            "ComposedSchemaTest.kt"));
-        }
+                            "ComposedSchemaTest.kt");
+        });
     }
 
     /**
@@ -776,61 +759,60 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * Basic, Bearer and API-key tests.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
         final String testBasicAuthFolder = Path.of(testFolder, "auth").toString();
         final String testAuthFolder = Path.of(testFolder, "auth", "oauth").toString();
-        if (hasBasicAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BasicAuthenticatorTest.mustache", testBasicAuthFolder, "BasicAuthenticatorTest.kt"));
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BearerAuthenticatorTest.mustache", testBasicAuthFolder, "BearerAuthenticatorTest.kt"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/ApiKeyAuthenticatorTest.mustache", testBasicAuthFolder, "ApiKeyAuthenticatorTest.kt"));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
-                    "test/OAuth2TokenManagerTest.mustache", testAuthFolder, "OAuth2TokenManagerTest.kt"));
-        }
-        if (hasOAuth2AuthorizationCode) {
-            supportingFiles.add(new SupportingFile(
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
+                    "test/BasicAuthenticatorTest.mustache", testBasicAuthFolder, "BasicAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                    "test/BearerAuthenticatorTest.mustache", testBasicAuthFolder, "BearerAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                    "test/ApiKeyAuthenticatorTest.mustache", testBasicAuthFolder, "ApiKeyAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
+                    "test/OAuth2TokenManagerTest.mustache", testAuthFolder, "OAuth2TokenManagerTest.kt");
+        });
+        filePlan.when(FileCondition.AUTHORIZATION_CODE, () -> {
+            filePlan.add(
                     "test/OAuth2AuthCodeAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2AuthorizationCodeAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2Implicit) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2AuthorizationCodeAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.IMPLICIT, () -> {
+            filePlan.add(
                     "test/OAuth2ImplicitAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2ImplicitAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2ClientCredentials) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2ImplicitAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.CLIENT_CREDENTIALS, () -> {
+            filePlan.add(
                     "test/OAuth2ClientCredentialsAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2ClientCredentialsAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2ClientCredentialsAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.PASSWORD, () -> {
+            filePlan.add(
                     "test/OAuth2PasswordAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2PasswordAuthenticatorTest.kt"));
-        }
-        if (hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2PasswordAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.OPENID_CONNECT, () -> {
+            filePlan.add(
                     "test/OpenIdConnectAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OpenIdConnectAuthenticatorTest.kt"));
-        }
+                    "OpenIdConnectAuthenticatorTest.kt");
+        });
+        });
     }
 
     /** {@inheritDoc} */
@@ -921,9 +903,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             + envNames.get(name) + "` (an empty value counts as unset)");
             constructorParams.add(param);
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             constructorParams.add(providerParam("tokenProvider"));
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             constructorParams.add(providerParam("apiKeyProvider"));
         }
         ctx.put("constructorParams", constructorParams);
@@ -1000,25 +982,25 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password",
                     "\"" + env.get("username") + "\"", "\"" + env.get("password") + "\"");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token?.takeIf { it.isNotEmpty() }", "tokenProvider", "\"" + env.get("token") + "\"");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + escapeKotlinString(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation." + spec.keyIn(), "apiKeyProvider",
                     "\"" + env.get("apiKey") + "\"");
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", resolvedCredential("clientId", env),
                     resolvedCredential("clientSecret", env),
                     "\"" + spec.tokenUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1027,7 +1009,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("username", env), resolvedCredential("password", env),
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1036,18 +1018,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("redirectUri", env), formatKotlinScopes(spec.scopes()),
                     refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     resolvedCredential("clientId", env), resolvedCredential("clientSecret", env),
                     resolvedCredential("redirectUri", env), "listOf()");
@@ -1057,49 +1039,23 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            // An Options class is never serialized, so a free-form parameter keeps its plain type here
-            // (the @Contextual marker is only for model properties and would need an import it lacks).
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
+            /* An Options class is never serialized, so a free-form parameter keeps its plain type. */
             param.put("dataType", p.dataType == null ? null : p.dataType.replace("@Contextual ", ""));
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the spec parameter's `deprecated` flag onto the Options
-            // field so the Kotlin template can emit a `@Deprecated` annotation
-            // and KDoc `@deprecated` tag, mirroring how model properties already
-            // surface deprecation (see models/model.mustache `{{#deprecated}}`).
-            // A query/header/form/cookie param marked `deprecated: true` in the
-            // spec otherwise reaches the caller via the Options object with no
-            // deprecation warning; the type is left unchanged (e.g. the
-            // allowEmptyValue `status` string stays a String?), only the marker
-            // is added.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description onto the Options field so
-            // the Kotlin template can emit a per-property KDoc, matching the
-            // other SDKs (Java, Node, C#, Go, Swift, Dart, Rust, ...). Only set
-            // when non-blank so the template's {{#description}} gate stays false
-            // for parameters without a description.
-            if (p.description != null && !p.description.isBlank()) {
-                param.put("description", p.description);
+            if (p.description != null && p.description.isBlank()) {
+                param.remove("description");
             }
-            // The named examples of the parameter go into the same KDoc, as they
-            // do for a required parameter on the operation (F893).
             final List<Map<String, Object>> examples = kdocExamples(p);
-            if (!examples.isEmpty()) {
-                param.put("pluralExamples", examples);
-                param.put("hasPluralExamples", true);
-            }
-            params.add(param);
-            if (p.required) {
-                requiredParams.add(param);
+            param.put("hasPluralExamples", !examples.isEmpty());
+            if (examples.isEmpty()) {
+                param.remove("pluralExamples");
             } else {
-                optionalParams.add(param);
+                param.put("pluralExamples", examples);
             }
         }
 
@@ -1151,120 +1107,71 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         final boolean usesUuid = extraImports.stream().anyMatch(path -> path.startsWith("kotlin.uuid."));
 
-        final String apiPkg = apiPackage();
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPkg + ".options");
+        context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        // A paged operation's Options object can copy itself, so every page is sent with its own cursor.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        context.put(
-                "hasCopy",
-                opDecorators instanceof Map
-                        && Boolean.TRUE.equals(((Map<?, ?>) opDecorators).get("hasPagesMethod")));
-        context.put("params", params);
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
         context.put("usesUuid", usesUuid);
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
-    /**
-     * D168: writes the {@code <Operation>ResponseHeaders} class of an operation whose success
-     * response declares headers, next to its Options class (package {@code <api>.options}). Each
-     * row gets the name of the parse helper for its kind, and the class only declares the helpers
-     * its rows use.
-     *
-     * @param op the operation
-     * @param opDeco the operation decorator map holding the D168 rows
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> opDeco) {
-        if (!Boolean.TRUE.equals(opDeco.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(opDeco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> parsers = new LinkedHashSet<>();
-        final Set<String> extraImports = new LinkedHashSet<>();
-        final Object declared = opDeco.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final String itemType = String.valueOf(source.get("itemDataType"));
-            /* Set-Cookie is read line by line as a list of strings, never split on a comma. */
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String parser;
-            switch (setCookie ? "" : String.valueOf(source.get("kind"))) {
-                case "integer":
-                    parser = "parseInteger";
-                    break;
-                case "long":
-                    parser = "parseLong";
-                    break;
-                case "boolean":
-                    parser = "parseBoolean";
-                    break;
-                case "date-time":
-                    parser = "parseDateTime";
-                    break;
-                case "number":
-                    parser = itemType.endsWith("BigDecimal")
-                            ? "parseDecimal" : itemType.endsWith("Float") ? "parseFloat" : "parseDouble";
-                    break;
-                default:
-                    parser = null;
-                    break;
-            }
-            if (parser != null) {
-                parsers.add(parser);
-                row.put("parser", parser);
-            }
-            if (source.get("description") != null) {
-                row.put("description", kdocLine(String.valueOf(source.get("description"))));
-            }
-            /* A header read as a string is typed String whatever its format (a uuid, a date), so
-             * the value is assignable; a date-time is an OffsetDateTime. */
-            final String item = !setCookie && "date-time".equals(source.get("kind"))
-                    ? "OffsetDateTime"
-                    : parser == null ? "String" : itemType;
-            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
-            final String fieldType = isArray ? "List<" + item + ">" : item;
-            row.put("setCookie", setCookie);
-            row.put("fieldType", fieldType);
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is typed String whatever its format (a uuid, a date), so the value is
+         * assignable; a date-time is an OffsetDateTime. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.INTEGER, "parseInteger");
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.LONG, "parseLong");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.BOOLEAN, "parseBoolean");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTime");
+                        case NUMBER:
+                            if (declared.endsWith("BigDecimal")) {
+                                return ResponseHeaderDialect.Value.of(
+                                        declared, ResponseHeaderDialect.Parser.DECIMAL, "parseDecimal");
+                            }
+                            return declared.endsWith("Float")
+                                    ? ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.FLOAT, "parseFloat")
+                                    : ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "parseDouble");
+                        default:
+                            return ResponseHeaderDialect.Value.text("String");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .descriptions(text -> kdocLine(text));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final Set<String> extraImports = new java.util.TreeSet<>();
+        for (final DecidedResponseHeaders.Header header : headers.headers()) {
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (mapping.getValue().startsWith("java.") && typeReferencesName(fieldType, mapping.getKey())) {
+                if (mapping.getValue().startsWith("java.")
+                        && typeReferencesName(header.fieldType(), mapping.getKey())) {
                     extraImports.add(mapping.getValue());
                 }
             }
-            if ("parseDateTime".equals(parser)) {
-                extraImports.add("java.time.format.DateTimeParseException");
-            }
-            rows.add(row);
         }
-        final Map<String, Object> context = new HashMap<>();
+        if (headers.usesDateTime()) {
+            extraImports.add("java.time.format.DateTimeParseException");
+        }
         context.put("package", apiPackage() + ".options");
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("extraImports", new ArrayList<>(new java.util.TreeSet<>(extraImports)));
-        for (final String parser : parsers) {
-            context.put(parser, true);
-        }
-        context.put("hasParser", !parsers.isEmpty());
-        context.put("needsIntegerPattern", parsers.contains("parseInteger") || parsers.contains("parseLong"));
-        context.put("needsDecimalPattern", parsers.contains("parseDouble") || parsers.contains("parseFloat")
-                || parsers.contains("parseDecimal"));
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
+        context.put("extraImports", new ArrayList<>(extraImports));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /**
@@ -1388,13 +1295,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             OperationsMap objs, List<ModelMap> allModels) {
         if (objs.getOperations() != null) {
             for (final CodegenOperation op : objs.getOperations().getOperation()) {
-                markBinaryUpload(op);
-                markMultipartFiles(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FORM_FILE_OR_BINARY, "BodySource", "List<BodySource>", "BodySource");
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         boolean anyBodySource = false;
-        boolean anyPaginator = false;
         final List<Map<String, String>> imports = importsOf(result);
         boolean anyBinaryStream = false;
         boolean anySseStream = false;
@@ -1404,18 +1310,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 if (op.vendorExtensions == null) {
                     continue;
                 }
-                final Object deco = op.vendorExtensions.get("op");
-                markBinaryStream(op);
-                anyPaginator |= markPaginator(op, imports);
+                printStreamReturn(op, decidedOperation(op).stream());
+                addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
                 anyBinaryStream |= "ByteStream".equals(op.returnType);
                 anySseStream |= "SseStream".equals(op.returnBaseType);
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
-                if (deco instanceof Map) {
-                    final Map<String, Object> opDeco = (Map<String, Object>) deco;
-                    writeResponseHeadersFile(op, opDeco);
-                }
             }
         }
         if (result.getOperations() != null) {
@@ -1424,7 +1325,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     path -> !path.startsWith(invokerPackage + ".") && !path.startsWith("kotlin.collections."));
         }
         result.put("hasBodySource", anyBodySource);
-        result.put("hasPaginator", anyPaginator);
         result.put("hasBinaryStream", anyBinaryStream);
         result.put("hasSseStream", anySseStream);
         result.put("hasJsonLinesStream", anyJsonLinesStream);
@@ -1444,84 +1344,33 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return imports instanceof List ? (List<Map<String, String>>) imports : new ArrayList<>();
     }
 
-    /**
-     * A paged operation returns a {@code Paginator<Item, Cursor>} ({@code Unit} as the cursor of a list
-     * followed by a URL) from a plain method named {@code <operation>Pages}. The type is handed to the
-     * templates as {@code kotlinPaginatorType}, and the item model is imported when the API class does
-     * not already import it.
-     *
-     * @param op the operation to mark
-     * @param imports the import entries of the API class
-     * @return whether the operation has a paged method
-     */
-    @SuppressWarnings("unchecked")
-    boolean markPaginator(final CodegenOperation op, final List<Map<String, String>> imports) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "kotlinPaginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Unit" : p.get("cursorType")) + ">");
-        final Object model = p.get("itemModel");
-        if (model != null) {
-            final String name = modelPackage() + "." + model;
-            boolean present = false;
-            for (final Map<String, String> entry : imports) {
-                present |= name.equals(entry.get("import"));
-            }
-            if (!present) {
-                final Map<String, String> entry = new HashMap<>();
-                entry.put("import", name);
-                entry.put("classname", String.valueOf(model));
-                imports.add(entry);
-            }
-        }
-        return true;
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Unit" : paged.cursorType()) + ">");
     }
 
     /**
-     * A multipart file part is a {@code BodySource} too, so the operation takes it in every
-     * signature and the body is streamed rather than read whole. A file array is a
-     * {@code List<BodySource>}. Only the operation's parameters change: a model keeps
-     * {@code ByteArray}, because its serializer and equality need the bytes.
-     *
-     * @param op the operation to mark
+     * Imports the model of the items of a paged operation when the API class does not already import it: the
+     * paginator type is the only place that names it.
      */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
+    void addPagedItemImport(final CodegenOperation op, final List<Map<String, String>> imports) {
+        final DecidedPagination paged = pagedBy(op);
+        final String model = paged == null ? null : paged.itemModel();
+        if (model == null) {
             return;
         }
-        retypeFileParams(op.formParams);
-        retypeFileParams(op.allParams);
-    }
-
-    private static void retypeFileParams(@Nullable final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            if (!p.isFormParam || !isFileParam(p)) {
-                continue;
+        final String name = modelPackage() + "." + model;
+        for (final Map<String, String> entry : imports) {
+            if (name.equals(entry.get("import"))) {
+                return;
             }
-            final String type = p.isArray ? "List<BodySource>" : "BodySource";
-            p.dataType = type;
-            p.baseType = "BodySource";
-            p.datatypeWithEnum = type;
         }
-    }
-
-    /** Whether a form parameter is a file: a binary field or an array of them. */
-    private static boolean isFileParam(final CodegenParameter p) {
-        return p.isFile
-                || p.isBinary
-                || (p.isArray && p.items != null && (p.items.isFile || p.items.isBinary));
+        final Map<String, String> entry = new HashMap<>();
+        entry.put("import", name);
+        entry.put("classname", model);
+        imports.add(entry);
     }
 
     /** Whether an operation takes a {@code BodySource} as its raw body or as a multipart file part. */
@@ -1532,135 +1381,28 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return op.formParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource"));
     }
 
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code ByteArray}. It runs before the shared pass, which copies the
-     * body type into the signature arguments. Multipart and every other body kind keep the type
-     * the spec maps.
-     *
-     * @param op the operation to mark
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
+    /** A streamed success response is returned as the stream type that carries it (D119). */
+    @SuppressWarnings("unchecked")
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
             return;
         }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator
-     * {@code streamsBinary} tells the templates to call {@code invokeApiForStream}.
-     *
-     * @param op the operation to mark
-     */
-    @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op) {
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
-        }
-        final boolean sse = "sse".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean jsonLines = "jsonlines".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "String";
-            d.put("streamTyped", !"String".equals(item));
-            d.put("streamItemKotlin", item);
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
+        } else if (stream.events()) {
+            op.returnType = stream.sse()
+                    ? "SseStream<" + d.get("streamItem") + ">"
+                    : "JsonLinesStream<" + d.get("streamItem") + ">";
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
         }
     }
 
-    /**
-     * Hands the README and SKILLS the first operation of each stream kind, as
-     * {@code binaryStreamOperation}, {@code sseStreamOperation} and
-     * {@code jsonLinesStreamOperation} (each with a {@code ...Group}, its operations map, and a
-     * {@code has...Operation} flag), so the Streaming examples call a real operation of the spec
-     * under generation. Nothing is rendered for a kind the spec has no operation of.
-     *
-     * @param objs the supporting file data
-     * @return the data with the streaming example operations added
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
 
     /** Whether the file is a direct child of the model package folder: models and enums. */
     private boolean isModelSourceFile(String relativePath) {

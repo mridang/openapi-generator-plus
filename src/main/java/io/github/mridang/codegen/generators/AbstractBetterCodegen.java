@@ -1,9 +1,18 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import java.util.EnumMap;
+import io.github.mridang.codegen.generators.files.FileCondition;
+import io.github.mridang.codegen.generators.files.FilePlan;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedErrors;
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -104,8 +113,20 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.ExampleOperations;
+import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
+import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.OperationExamples;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -936,6 +957,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         openapiNormalizer().putIfAbsent("NORMALIZER_CLASS", io.github.mridang.codegen.PreNormalizer.class.getName());
         setEnablePostProcessFile(true);
         supportingFiles.clear();
+        filePlan.clear();
 
         if (additionalProperties.containsKey("generateTests")) {
             generateTests =
@@ -966,7 +988,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put("sseTerminator", sseTerminator);
         additionalProperties.put("hasSseTerminator", !sseTerminator.isEmpty());
-        processPaginationOptions();
+        paginationDetector = PaginationDetector.fromOptions(
+                additionalProperties.get("pagination"), additionalProperties.get("paginationOverrides"));
+        additionalProperties.put("pagination", paginationDetector.mode());
 
         getPropertyOrDefault("clientClassName", "Client");
 
@@ -997,36 +1021,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             getPropertyOrDefault("licenseUrl", "https://opensource.org/licenses/" + licenseId);
         }
 
-        for (SupportingFileSpec spec : getSupportingFileSpecs()) {
-            supportingFiles.add(
-                    new SupportingFile(spec.template(), spec.folder(), spec.outputName()));
-        }
+        planFiles();
     }
 
     /**
-     * Declarative list of supporting files to register during
-     * {@link #processOpts()}. Subclasses override this hook to
-     * eliminate boilerplate {@code supportingFiles.add(new
-     * SupportingFile(...))} calls. The default is an empty list.
-     *
-     * <p>This hook is invoked at the end of the base
-     * {@code processOpts()} after subclass-specific property
-     * resolution has completed in {@code super.processOpts()};
-     * however, because the subclass override of
-     * {@code processOpts} calls {@code super.processOpts()}
-     * first, any fields the subclass computes in its own
-     * {@code processOpts} body must be resolved <em>before</em>
-     * the {@code super} call if they are referenced from this
-     * method. Conditional or imperative supporting files (e.g.
-     * those gated by {@code generateTests} or computed from
-     * resolved options) should remain in the subclass
-     * {@code processOpts} body.
-     *
-     * @return list of supporting file specifications to
-     *     register; empty by default
+     * The supporting files of this SDK. Rows are declared here and in {@link #processOpts()}, and
+     * the plan decides which of them are written once the document has been read.
      */
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
-        return List.of();
+    protected final FilePlan filePlan = new FilePlan();
+
+    /** The supporting files declared so far, for tests of a language's layout. */
+    public List<FilePlan.PlannedFile> plannedFiles(Set<FileCondition> facts) {
+        return filePlan.files(facts);
+    }
+
+    /**
+     * Declares the files every client of this language gets. Called at the end of the base
+     * {@code processOpts()}, so a row can only use what is resolved by then; a file that depends
+     * on an option or on the security schemes carries a {@link FileCondition}.
+     */
+    protected void planFiles() {
+        // No files by default.
+    }
+
+    /** Registers the planned files, now that the options and the security schemes are known. */
+    private void registerPlannedFiles() {
+        planAuthFiles();
+        final EnumSet<FileCondition> facts = EnumSet.noneOf(FileCondition.class);
+        final Map<FileCondition, Boolean> known = new EnumMap<>(FileCondition.class);
+        known.put(FileCondition.TESTS, generateTests);
+        known.put(FileCondition.UNIT_TESTS, emitUnitTests());
+        known.put(FileCondition.EXAMPLES, generateExamples);
+        known.put(FileCondition.BASIC, hasBasicAuth);
+        known.put(FileCondition.BEARER, hasBearerAuth);
+        known.put(FileCondition.API_KEY, hasApiKeyAuth);
+        known.put(FileCondition.DIGEST, hasDigestAuth);
+        known.put(FileCondition.CLIENT_CREDENTIALS, hasOAuth2ClientCredentials);
+        known.put(FileCondition.PASSWORD, hasOAuth2Password);
+        known.put(FileCondition.AUTHORIZATION_CODE, hasOAuth2AuthorizationCode);
+        known.put(FileCondition.IMPLICIT, hasOAuth2Implicit);
+        known.put(FileCondition.DEVICE_AUTHORIZATION, hasOAuth2DeviceAuthorization);
+        known.put(FileCondition.OPENID_CONNECT, hasOpenIdConnect);
+        known.put(
+                FileCondition.SCHEME_ENV_VARS,
+                Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars")));
+        known.forEach((fact, holds) -> {
+            if (holds) {
+                facts.add(fact);
+            }
+        });
+        for (final FilePlan.PlannedFile file : filePlan.files(facts)) {
+            supportingFiles.add(new SupportingFile(file.template(), file.folder(), file.name()));
+        }
     }
 
     /**
@@ -1119,6 +1165,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
+        for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
+                {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
+            final CodegenOperation found = ExampleOperations.put(objs, kind[0], kind[1]);
+            if (found != null) {
+                describeExampleOperation(objs, kind[1], found);
+            }
+        }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {
             objs.put("exampleOperation", example);
@@ -1126,6 +1179,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * Adds what the language needs to print a call of a stream or paged example operation, beyond the
+     * operation itself.
+     *
+     * @param objs the supporting file data
+     * @param name the stem of the example's keys, such as {@code sseStream}
+     * @param op the example operation
+     */
+    protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
     }
 
     private static boolean needsNoInput(final CodegenOperation op) {
@@ -1154,48 +1218,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean emitUnitTests() {
         return generateTests || generateUnitTests;
-    }
-
-    /**
-     * Specification for a supporting file to register. Used by
-     * {@link #getSupportingFileSpecs()} as a lightweight
-     * data-carrier alternative to constructing
-     * {@link SupportingFile} instances directly. Implemented as
-     * a plain final class (rather than a record) because the
-     * project targets Java 11.
-     */
-    protected static final class SupportingFileSpec {
-        private final String template;
-        private final String folder;
-        private final String outputName;
-
-        /**
-         * Creates a new specification for a supporting file.
-         *
-         * @param template   the Mustache template name
-         * @param folder     the destination sub-folder relative to the output dir
-         * @param outputName the generated file name
-         */
-        public SupportingFileSpec(String template, String folder, String outputName) {
-            this.template = template;
-            this.folder = folder;
-            this.outputName = outputName;
-        }
-
-        /** Returns the Mustache template name. */
-        public String template() {
-            return template;
-        }
-
-        /** Returns the destination sub-folder relative to the output dir. */
-        public String folder() {
-            return folder;
-        }
-
-        /** Returns the generated file name. */
-        public String outputName() {
-            return outputName;
-        }
     }
 
     /**
@@ -1352,7 +1374,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // below and the template sees the filled list at render time.
         additionalProperties.put("perSchemeAuthModules", perSchemeAuthModules);
         additionalProperties.put("perSchemeOAuthModules", perSchemeOAuthModules);
-        registerAuthSupportingFiles();
+        registerPlannedFiles();
         generatePerSchemeAuthenticators(openAPI);
         processServers(openAPI);
         putShadowableBuiltinTypes(openAPI);
@@ -1473,7 +1495,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             } else if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                    && hasDeviceFlow(entry.getKey())) {
+                    && securitySchemeSpecs.all(entry.getKey(), scheme).stream()
+                            .anyMatch(spec -> spec.kind() == SchemeKind.DEVICE_AUTHORIZATION)) {
                 hasOAuth2DeviceAuthorization = true;
             }
             if (scheme.getType() == SecurityScheme.Type.OAUTH2
@@ -1500,12 +1523,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         || hasOAuth2AuthorizationCode
                         || hasOAuth2Implicit
                         || hasOAuth2DeviceAuthorization;
-    }
-
-    /** Whether the named scheme declares a device authorization flow in the raw document (D191). */
-    private boolean hasDeviceFlow(String schemeName) {
-        final RawSpecReader.RawSecurityScheme raw = rawSecuritySchemes().get(schemeName);
-        return raw != null && raw.hasDeviceFlow();
     }
 
     /** Environment variable of every credential field of every scheme (F862). */
@@ -1648,7 +1665,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     // =========================================================================
-    // registerAuthSupportingFiles — base implementation (non-abstract)
+    // planAuthFiles — base implementation (non-abstract)
     // =========================================================================
 
     /*
@@ -1657,374 +1674,115 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the security-scheme flags set in #detectSecuritySchemes).
      *
      * Subclasses that need additional files (e.g. test OAuth helpers, Rust
-     * mod.rs) should call super.registerAuthSupportingFiles() and then
+     * mod.rs) should call super.planAuthFiles() and then
      * add their extras. Subclasses that have no additional files (Ruby, Go,
      * Kotlin, Swift, Dart, Elixir) can skip the override entirely.
      */
     /**
-     * Condition controlling when an OAuth test file is added.
-     * Used by {@link #getOAuthTestFileSpecs()} + the base-class loop
-     * in {@link #registerAuthSupportingFiles()}.
+     * Declares the authenticator test files of the golden suite. Called from
+     * {@link #planAuthFiles()}; a language without such files declares none.
      */
-    protected enum OAuthTestCondition {
-        /** Token manager + any authenticator test (hasAnyOAuth2 || hasOpenIdConnect). */
-        ANY_OAUTH2_OR_OIDC,
-        /** Auth-code authenticator test. */
-        AUTH_CODE,
-        /** Implicit authenticator test. */
-        IMPLICIT,
-        /** Client-credentials authenticator test. */
-        CLIENT_CREDENTIALS,
-        /** Password authenticator test. */
-        PASSWORD,
-        /** OpenID Connect authenticator test. */
-        OIDC,
-        /** HTTP Basic authenticator test. */
-        BASIC
+    protected void planOAuthTestFiles() {
+        // No authenticator tests by default.
     }
 
-    /** Descriptor for a single OAuth test supporting file. */
-    public static final class OAuthTestFileSpec {
-        private final String templatePath;
-        private final String outputDir;
-        private final String outputFile;
-        private final OAuthTestCondition condition;
-
-        public OAuthTestFileSpec(
-                String templatePath,
-                String outputDir,
-                String outputFile,
-                OAuthTestCondition condition) {
-            this.templatePath = templatePath;
-            this.outputDir = outputDir;
-            this.outputFile = outputFile;
-            this.condition = condition;
-        }
-
-        /** Returns the template path relative to the language template root. */
-        public String templatePath() { return templatePath; }
-
-        /** Returns the output directory for the generated file. */
-        public String outputDir() { return outputDir; }
-
-        /** Returns the output filename for the generated file. */
-        public String outputFile() { return outputFile; }
-
-        /** Returns the condition controlling when this file is emitted. */
-        public OAuthTestCondition condition() { return condition; }
-    }
-
-    /**
-     * Returns the list of OAuth test files to register. Override in each
-     * language subclass; the base class loops over these and applies the
-     * {@link OAuthTestCondition} filter inside
-     * {@link #registerAuthSupportingFiles()}. Default: empty (no test files).
-     */
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of();
-    }
-
-    protected void registerAuthSupportingFiles() {
+    /** Declares the files that depend on the security schemes: the runtime classes and their tests. */
+    protected void planAuthFiles() {
         if (emitsBaseAuthenticator()) {
-            supportingFiles.add(new SupportingFile(
+            filePlan.add(
                     "auth/base_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("base_authenticator")));
+                    toAuthFilename("base_authenticator"));
         }
-        supportingFiles.add(new SupportingFile(
+        filePlan.add(
                 "auth/http_aware_authenticator.mustache",
                 getAuthDir(),
-                toAuthFilename(httpAwareAuthenticatorStem())));
-        if (hasBasicAuth) {
-            supportingFiles.add(new SupportingFile(
+                toAuthFilename(httpAwareAuthenticatorStem()));
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                     "auth/basic_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("basic_authenticator")));
-        }
+                    toAuthFilename("basic_authenticator"));
+        });
         // The client facade's withToken factory builds a BearerAuthenticator whatever
         // schemes the spec declares, so the class is always generated.
-        supportingFiles.add(new SupportingFile(
+        filePlan.add(
                 "auth/bearer_authenticator.mustache",
                 getAuthDir(),
-                toAuthFilename("bearer_authenticator")));
-        if (hasDigestAuth) {
-            supportingFiles.add(new SupportingFile(
+                toAuthFilename("bearer_authenticator"));
+        filePlan.when(FileCondition.DIGEST, () -> {
+            filePlan.add(
                     "auth/digest_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("digest_authenticator")));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("digest_authenticator"));
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                     "auth/api_key_location.mustache",
                     getAuthDir(),
-                    toAuthFilename("api_key_location")));
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("api_key_location"));
+            filePlan.add(
                     "auth/api_key_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("api_key_authenticator")));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("api_key_authenticator"));
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_token_manager")));
-        }
-        if (hasOAuth2ClientCredentials || hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_token_manager"));
+        });
+        filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
+            filePlan.add(
                     "auth/oauth/client_auth_method.mustache",
                     getOAuthDir(),
-                    toAuthFilename("client_auth_method")));
-        }
-        if (hasOAuth2ClientCredentials) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("client_auth_method"));
+        });
+        filePlan.when(FileCondition.CLIENT_CREDENTIALS, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_client_credentials_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_client_credentials_authenticator")));
-        }
-        if (hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_client_credentials_authenticator"));
+        });
+        filePlan.when(FileCondition.PASSWORD, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_password_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_password_authenticator")));
-        }
-        if (hasOAuth2AuthorizationCode) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_password_authenticator"));
+        });
+        filePlan.when(FileCondition.AUTHORIZATION_CODE, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_auth_code_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_authorization_code_authenticator")));
-        }
-        if (hasOAuth2Implicit) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_authorization_code_authenticator"));
+        });
+        filePlan.when(FileCondition.IMPLICIT, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_implicit_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_implicit_authenticator")));
-        }
-        if (hasOAuth2DeviceAuthorization) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_implicit_authenticator"));
+        });
+        filePlan.when(FileCondition.DEVICE_AUTHORIZATION, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_device_authorization_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_device_authorization_authenticator")));
-        }
-        if (hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_device_authorization_authenticator"));
+        });
+        filePlan.when(FileCondition.OPENID_CONNECT, () -> {
+            filePlan.add(
                     "auth/oauth/openid_connect_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("openid_connect_authenticator")));
-        }
+                    toAuthFilename("openid_connect_authenticator"));
+        });
 
-        // B3: Process per-language OAuth test file declarations
-        if (generateTests) {
-            for (final OAuthTestFileSpec spec : getOAuthTestFileSpecs()) {
-                final boolean shouldAdd;
-                if (spec.condition() == OAuthTestCondition.ANY_OAUTH2_OR_OIDC) {
-                    shouldAdd = hasAnyOAuth2 || hasOpenIdConnect;
-                } else if (spec.condition() == OAuthTestCondition.AUTH_CODE) {
-                    shouldAdd = hasOAuth2AuthorizationCode;
-                } else if (spec.condition() == OAuthTestCondition.IMPLICIT) {
-                    shouldAdd = hasOAuth2Implicit;
-                } else if (spec.condition() == OAuthTestCondition.CLIENT_CREDENTIALS) {
-                    shouldAdd = hasOAuth2ClientCredentials;
-                } else if (spec.condition() == OAuthTestCondition.PASSWORD) {
-                    shouldAdd = hasOAuth2Password;
-                } else if (spec.condition() == OAuthTestCondition.OIDC) {
-                    shouldAdd = hasOpenIdConnect;
-                } else if (spec.condition() == OAuthTestCondition.BASIC) {
-                    shouldAdd = hasBasicAuth;
-                } else {
-                    shouldAdd = false;
-                }
-                if (shouldAdd) {
-                    supportingFiles.add(
-                            new SupportingFile(spec.templatePath(), spec.outputDir(), spec.outputFile()));
-                }
-            }
-        }
+        planOAuthTestFiles();
     }
 
     // =========================================================================
     // SchemeAuthSpec — language-agnostic descriptor for a single security scheme
     // =========================================================================
 
-    /**
-     * Language-agnostic descriptor for a single OpenAPI security scheme.
-     * Built once by {@link #buildSchemeAuthSpec} and passed to the
-     * language-specific {@link #renderSchemeAuthenticator} to produce source.
-     */
-    public static final class SchemeAuthSpec {
-        private final String schemeName;
-        private final String schemeClass;
-        private final String oauthSuffix;
-        private final String baseClass;
-        private final boolean isOAuth;
-        private final List<String> paramNames;
-        @Nullable private final String keyParamName;
-        @Nullable private final String keyIn;
-        @Nullable private final String tokenUrl;
-        @Nullable private final String authorizationUrl;
-        @Nullable private final String refreshUrl;
-        @Nullable private final String openIdConnectUrl;
-        @Nullable private final Map<String, String> scopes;
-        private final boolean primary;
 
-        public SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
-                String baseClass, boolean isOAuth, List<String> paramNames,
-                @Nullable String keyParamName, @Nullable String keyIn,
-                @Nullable String tokenUrl, @Nullable String authorizationUrl,
-                @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
-                @Nullable Map<String, String> scopes) {
-            this(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth, paramNames,
-                    keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl, openIdConnectUrl,
-                    scopes, true);
-        }
-
-        private SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
-                String baseClass, boolean isOAuth, List<String> paramNames,
-                @Nullable String keyParamName, @Nullable String keyIn,
-                @Nullable String tokenUrl, @Nullable String authorizationUrl,
-                @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
-                @Nullable Map<String, String> scopes, boolean primary) {
-            this.primary = primary;
-            this.schemeName = schemeName;
-            this.schemeClass = schemeClass;
-            this.oauthSuffix = oauthSuffix;
-            this.baseClass = baseClass;
-            this.isOAuth = isOAuth;
-            this.paramNames = List.copyOf(paramNames);
-            this.keyParamName = keyParamName;
-            this.keyIn = keyIn;
-            this.tokenUrl = tokenUrl;
-            this.authorizationUrl = authorizationUrl;
-            this.refreshUrl = refreshUrl;
-            this.openIdConnectUrl = openIdConnectUrl;
-            this.scopes = scopes != null ? Collections.unmodifiableMap(new LinkedHashMap<>(scopes)) : null;
-        }
-
-        /**
-         * Whether this is the scheme's primary authenticator. A scheme with several OAuth2 flows
-         * has one primary authenticator (its first flow, the one the client takes as the credential
-         * for the scheme) and one more for each further flow (#91). Registrations that describe the
-         * scheme as a whole (the client credentials, the per-scheme tests, the metadata) use only
-         * the primary one; the additional classes are written alone.
-         */
-        public boolean isPrimary() {
-            return primary;
-        }
-
-        /** This spec as an additional flow's authenticator: the same class, not the scheme's primary. */
-        SchemeAuthSpec asAdditional() {
-            return new SchemeAuthSpec(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth,
-                    paramNames, keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl,
-                    openIdConnectUrl, scopes, false);
-        }
-
-        public String schemeName() { return schemeName; }
-        public String schemeClass() { return schemeClass; }
-        public String oauthSuffix() { return oauthSuffix; }
-        public String baseClass() { return baseClass; }
-        public boolean isOAuth() { return isOAuth; }
-        public List<String> paramNames() { return paramNames; }
-        @Nullable public String keyParamName() { return keyParamName; }
-        @Nullable public String keyIn() { return keyIn; }
-        @Nullable public String tokenUrl() { return tokenUrl; }
-        @Nullable public String authorizationUrl() { return authorizationUrl; }
-        @Nullable public String refreshUrl() { return refreshUrl; }
-        @Nullable public String openIdConnectUrl() { return openIdConnectUrl; }
-        @Nullable public Map<String, String> scopes() { return scopes; }
-    }
-
-    /**
-     * Builds a {@link SchemeAuthSpec} from a raw OpenAPI security scheme entry.
-     * Returns {@code null} for unsupported / unrecognised scheme types.
-     */
-    @Nullable
-    protected SchemeAuthSpec buildSchemeAuthSpec(String schemeName, SecurityScheme scheme) {
-        return buildSchemeAuthSpec(schemeName, scheme, true);
-    }
-
-    @Nullable
-    private SchemeAuthSpec buildSchemeAuthSpec(
-            String schemeName, SecurityScheme scheme, boolean warn) {
-        final SchemeAuthSpec spec = buildSchemeAuthSpecAs(
-                schemeName, NamingConvention.PASCAL_CASE.apply(schemeName), scheme, warn);
-        if (spec == null) {
-            return null;
-        }
-        final String cls = CodeNames.schemeClassName(schemeName, spec.oauthSuffix());
-        return cls.equals(spec.schemeClass())
-                ? spec : buildSchemeAuthSpecAs(schemeName, cls, scheme, false);
-    }
-
-    @Nullable
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only HTTP scheme constants (basic/bearer)")
-    private SchemeAuthSpec buildSchemeAuthSpecAs(
-            String schemeName, String cls, SecurityScheme scheme, boolean warn) {
-        if (scheme.getType() == SecurityScheme.Type.HTTP) {
-            if ("basic".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "BasicAuthenticator", false,
-                        List.of("host", "username", "password"),
-                        null, null, null, null, null, null, null);
-            }
-            if ("bearer".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "BearerAuthenticator", false,
-                        List.of("host", "token"),
-                        null, null, null, null, null, null, null);
-            }
-            if ("digest".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "DigestAuthenticator", false,
-                        List.of("host", "username", "password"),
-                        null, null, null, null, null, null, null);
-            }
-        } else if (scheme.getType() == SecurityScheme.Type.APIKEY) {
-            final String location =
-                    NamingConvention.UPPER_SNAKE_CASE.apply(scheme.getIn().toString());
-            return new SchemeAuthSpec(schemeName, cls, "", "ApiKeyAuthenticator", false,
-                    List.of("host", "apiKey"),
-                    scheme.getName(), location, null, null, null, null, null);
-        } else if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
-            return buildOAuthSpec(schemeName, scheme);
-        } else if (scheme.getType() == SecurityScheme.Type.OPENIDCONNECT) {
-            return new SchemeAuthSpec(schemeName, cls, "", "OpenIdConnectAuthenticator", true,
-                    List.of("host", "clientId", "clientSecret", "redirectUri"),
-                    null, null, null, null, null, scheme.getOpenIdConnectUrl(), null);
-        }
-        if (warn) {
-            LOGGER.warn("{}", unsupportedSchemeMessage(schemeName, scheme));
-        }
-        return null;
-    }
-
-    /** The flows an OAuth2 scheme declares, in the order {@link #buildOAuthSpec} prefers them. */
-    static List<String> declaredOAuthFlows(SecurityScheme scheme) {
-        final List<String> flows = new ArrayList<>();
-        if (scheme.getFlows() == null) {
-            return flows;
-        }
-        if (scheme.getFlows().getClientCredentials() != null) {
-            flows.add("clientCredentials");
-        }
-        if (scheme.getFlows().getPassword() != null) {
-            flows.add("password");
-        }
-        if (scheme.getFlows().getAuthorizationCode() != null) {
-            flows.add("authorizationCode");
-        }
-        if (scheme.getFlows().getImplicit() != null) {
-            flows.add("implicit");
-        }
-        return flows;
-    }
-
-    /** F1061: the message for a security scheme no authenticator is generated for. */
-    static String unsupportedSchemeMessage(String schemeName, SecurityScheme scheme) {
-        if (scheme.getType() == SecurityScheme.Type.HTTP) {
-            return "Unsupported http security scheme '" + scheme.getScheme() + "' for '"
-                    + schemeName + "': only basic, bearer and digest get an authenticator";
-        }
-        return "Unsupported security scheme type " + scheme.getType() + " for '" + schemeName
-                + "': no authenticator is generated";
-    }
 
     /**
      * Logs one warning per ambiguous oneOf of the spec as loaded. Runs once per
@@ -2126,123 +1884,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 + " and " + names.get(names.size() - 1);
     }
 
-    /** The name of each OAuth2 flow's authenticator class, after the scheme's name. */
-    private static final Map<String, String> OAUTH_FLOW_SUFFIXES = Map.of(
-            "clientCredentials", "ClientCredentials",
-            "password", "Password",
-            "authorizationCode", "AuthorizationCode",
-            "implicit", "Implicit",
-            "deviceAuthorization", "DeviceAuthorization");
+    private final SecuritySchemeSpecs securitySchemeSpecs =
+            new SecuritySchemeSpecs(name -> rawSecuritySchemes().get(name));
 
-    /**
-     * The flows an OAuth2 scheme declares, in the order the generator builds their authenticators:
-     * the flows of the document in {@link #declaredOAuthFlows} order, then the device
-     * authorization flow, which the raw document declares (D191).
-     */
-    private List<String> declaredFlowNames(final String schemeName, final SecurityScheme scheme) {
-        final List<String> flows = declaredOAuthFlows(scheme);
-        if (hasDeviceFlow(schemeName)) {
-            flows.add("deviceAuthorization");
-        }
-        return flows;
-    }
-
-    /**
-     * One authenticator per flow the OAuth2 scheme declares (#91). The first flow in
-     * {@link #declaredFlowNames} order is the scheme's primary authenticator, which the client
-     * constructors and the scheme credentials use; each further flow gets its own authenticator
-     * class, named after the scheme and that flow.
-     */
+    /** The scheme's primary authenticator, or null when no authenticator is generated for it. */
     @Nullable
-    private SchemeAuthSpec buildOAuthSpec(String schemeName, SecurityScheme scheme) {
-        final List<SchemeAuthSpec> all = buildOAuthSpecs(schemeName, scheme);
-        return all.isEmpty() ? null : all.get(0);
+    protected SchemeAuthSpec buildSchemeAuthSpec(String schemeName, SecurityScheme scheme) {
+        return securitySchemeSpecs.primary(schemeName, scheme);
     }
 
-    private List<SchemeAuthSpec> buildOAuthSpecs(final String schemeName, final SecurityScheme scheme) {
-        final List<SchemeAuthSpec> specs = new ArrayList<>();
-        for (final String flow : declaredFlowNames(schemeName, scheme)) {
-            final String suffix = OAUTH_FLOW_SUFFIXES.getOrDefault(flow, flow);
-            final SchemeAuthSpec spec = buildOAuthFlowSpec(
-                    schemeName, CodeNames.schemeClassName(schemeName, suffix), scheme, flow);
-            if (spec != null) {
-                specs.add(specs.isEmpty() ? spec : spec.asAdditional());
-            }
-        }
-        return specs;
-    }
-
-    /**
-     * The authenticator of one named OAuth2 flow, or null when the flow is not one the generator
-     * builds an authenticator for.
-     */
-    @Nullable
-    private SchemeAuthSpec buildOAuthFlowSpec(
-            String schemeName, String cls, SecurityScheme scheme, String flow) {
-        final var flows = scheme.getFlows() != null ? scheme.getFlows() : new io.swagger.v3.oas.models.security.OAuthFlows();
-        switch (flow) {
-            case "clientCredentials": {
-                final var flowSpec = flows.getClientCredentials();
-                return new SchemeAuthSpec(schemeName, cls, "ClientCredentials",
-                        "OAuth2ClientCredentialsAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret"),
-                        null, null, flowSpec.getTokenUrl(), null, null, null, flowSpec.getScopes());
-            }
-            case "password": {
-                final var flowSpec = flows.getPassword();
-                return new SchemeAuthSpec(schemeName, cls, "Password",
-                        "OAuth2PasswordAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret", "username", "password"),
-                        null, null, flowSpec.getTokenUrl(), null, flowSpec.getRefreshUrl(), null,
-                        flowSpec.getScopes());
-            }
-            case "authorizationCode": {
-                final var flowSpec = flows.getAuthorizationCode();
-                return new SchemeAuthSpec(schemeName, cls, "AuthorizationCode",
-                        "OAuth2AuthorizationCodeAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret", "redirectUri"),
-                        null, null, flowSpec.getTokenUrl(), flowSpec.getAuthorizationUrl(),
-                        flowSpec.getRefreshUrl(), null, flowSpec.getScopes());
-            }
-            case "implicit": {
-                final var flowSpec = flows.getImplicit();
-                return new SchemeAuthSpec(schemeName, cls, "Implicit",
-                        "OAuth2ImplicitAuthenticator", true,
-                        List.of("host", "clientId"),
-                        null, null, null, flowSpec.getAuthorizationUrl(), null, null,
-                        flowSpec.getScopes());
-            }
-            case "deviceAuthorization": {
-                final RawSpecReader.RawSecurityScheme device = rawSecuritySchemes().get(schemeName);
-                if (device != null && device.hasDeviceFlow()) {
-                    // D191: a public client; the device code is shown to the user, who approves it elsewhere.
-                    return new SchemeAuthSpec(schemeName, cls, "DeviceAuthorization",
-                            "OAuth2DeviceAuthorizationAuthenticator", true,
-                            List.of("host", "clientId"),
-                            null, null, device.deviceTokenUrl(), device.deviceAuthorizationUrl(),
-                            device.deviceRefreshUrl(), null, device.deviceScopes());
-                }
-                break;
-            }
-            default:
-                break;
-        }
-        LOGGER.warn("Unsupported OAuth2 flow for scheme: {}", schemeName);
-        return null;
-    }
-
-    /**
-     * Every authenticator a security scheme gets: one per declared OAuth2 flow (#91), or the single
-     * authenticator of any other scheme. The first is the primary one {@link #buildSchemeAuthSpec}
-     * returns.
-     */
+    /** Every authenticator a security scheme gets, the primary one first. */
     protected List<SchemeAuthSpec> buildSchemeAuthSpecs(String schemeName, SecurityScheme scheme) {
-        if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
-            return buildOAuthSpecs(schemeName, scheme);
-        }
-        final SchemeAuthSpec spec = buildSchemeAuthSpec(schemeName, scheme);
-        return spec == null ? List.of() : List.of(spec);
+        return securitySchemeSpecs.all(schemeName, scheme);
+    }
+
+    /** The once-per-language claims of {@link #claimFirstScheme}. */
+    private final Set<String> schemeClaims = new HashSet<>();
+
+    /**
+     * Whether {@code spec} is the first scheme to take {@code claim}, for output that only one
+     * scheme of a client carries (a test with a catalogue id, say). An additional OAuth2 flow of a
+     * scheme (#91) never takes one: its scheme's primary authenticator already does.
+     */
+    protected boolean claimFirstScheme(String claim, SchemeAuthSpec spec) {
+        return spec.isPrimary() && schemeClaims.add(claim);
     }
 
     // =========================================================================
@@ -2265,8 +1930,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String code = renderSchemeAuthenticator(spec);
             if (code == null || code.isBlank()) continue;
             final String dir = spec.isOAuth() ? getOAuthDir() : getAuthDir();
-            final String stem = NamingConvention.SNAKE_CASE.apply(
-                    spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+            final String stem = spec.fileStem();
             // Record the module stem so a language with an explicit module
             // manifest (rust's auth/mod.rs) can declare this generated file.
             // Split by directory so each mod.rs declares only its own files.
@@ -7397,728 +7061,129 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return created;
     }
 
-    /** Response media types that are server-sent events. */
-    private static final Set<String> SSE_MEDIA_TYPES = Set.of("text/event-stream");
-
-    /** Response media types that are JSON Lines (one kind, three spellings). */
-    private static final Set<String> JSON_LINES_MEDIA_TYPES =
-            Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
-
     /**
-     * Whether a media type is a JSON text sequence (RFC 7464): {@code application/json-seq} or
-     * a structured suffix {@code +json-seq}. It streams like JSON Lines, with records instead of
-     * lines.
+     * The text type of this language, which an event or line that is not decoded is handed over as.
+     *
+     * @return the printed text type
      */
-    private static boolean isJsonSeqMediaType(String mt) {
-        return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
+    protected String streamTextType() {
+        return "String";
     }
 
     /**
-     * Computes the streaming decorators of an operation from its spec signals: the 2xx
-     * response media types and the request body kind. Written under non-{@code x-} names:
-     * {@code streamKind} ({@code sse | jsonlines | binary | none}, the response side),
-     * {@code streamRecordSeparated} (the jsonlines kind is a JSON text sequence),
-     * {@code hasStreamMethod}, {@code streamOnly} (no buffered method is generated),
-     * {@code streamItemType} (the item or event schema type, null for binary),
-     * {@code streamEventIsText} (the event data is the raw string), {@code hasStreamRequestBody}
-     * and {@code streamMethodName}.
+     * The printed type of one event or line of a stream.
+     *
+     * @param stream the decided stream of the operation
+     * @return the item type
+     */
+    protected String streamItemType(DecidedStream stream) {
+        return Objects.requireNonNullElse(stream.decodedItemType(), streamTextType());
+    }
+
+    /**
+     * Whether the events or lines of a stream are decoded as a schema type, rather than handed over as text.
+     *
+     * @param stream the decided stream of the operation
+     * @return whether the item is decoded
+     */
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return !streamTextType().equals(streamItemType(stream));
+    }
+
+    /**
+     * The name the language gives the stream method of an operation.
+     *
+     * @param stream the decided stream of the operation
+     * @return the method name
+     */
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.methodName();
+    }
+
+    /**
+     * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
+     * keeps the decision itself on the decided operation for the language to print its stream types from.
      */
     private void populateStreamDecorators(CodegenOperation op, Map<String, Object> d) {
-        String kind = "none";
-        boolean hasJsonSuccess = false;
-        boolean hasBinarySuccess = false;
-        boolean recordSeparated = false;
-        org.openapitools.codegen.CodegenProperty itemSchema = null;
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse r : op.responses) {
-                if (r == null || r.code == null || !r.code.startsWith("2")
-                        || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e
-                        : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    final org.openapitools.codegen.CodegenProperty schema =
-                            e.getValue() == null ? null : e.getValue().getSchema();
-                    if (SSE_MEDIA_TYPES.contains(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "sse";
-                            itemSchema = schema;
-                        }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "jsonlines";
-                            recordSeparated = isJsonSeqMediaType(mt);
-                            itemSchema = schema;
-                        }
-                    } else if ("application/octet-stream".equals(mt)
-                            || (schema != null && schema.isBinary)) {
-                        hasBinarySuccess = true;
-                        if ("none".equals(kind)) {
-                            kind = "binary";
-                        }
-                    } else if (mt.contains("json")) {
-                        hasJsonSuccess = true;
-                    }
-                }
-            }
-        }
-        if (("sse".equals(kind) || "jsonlines".equals(kind)) && (hasJsonSuccess || hasBinarySuccess)) {
-            LOGGER.warn(
-                    "Operation {} mixes a streaming 2xx media type with another one; no stream"
-                            + " method is generated for it.",
-                    op.operationId);
-            kind = "none";
-            itemSchema = null;
-        }
-        final boolean requestBody = "binary".equals(deriveRequestBodyKind(op));
-        final boolean streamOnly = "sse".equals(kind) || "jsonlines".equals(kind);
-        final boolean textEvent =
-                "sse".equals(kind) && (itemSchema == null || (itemSchema.isString
-                        && !itemSchema.isModel && !itemSchema.isEnum));
-        d.put("streamKind", kind);
-        // true when the jsonlines kind is a JSON text sequence (RFC 7464): records are
-        // introduced by the RS byte 0x1E and end with LF, instead of one item per line.
-        d.put("streamRecordSeparated", "jsonlines".equals(kind) && recordSeparated);
-        d.put("hasStreamMethod", !"none".equals(kind) || requestBody);
-        d.put("streamOnly", streamOnly);
-        d.put("streamItemType", streamOnly && itemSchema != null ? itemSchema.dataType : null);
-        d.put("streamEventIsText", textEvent);
-        d.put("hasStreamRequestBody", requestBody);
-        d.put("streamMethodName", CodeNames.streamMethodName(op.nickname == null ? op.operationId : op.nickname));
-    }
-
-    /** Request parameter names of a token cursor, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_REQUEST = Set.of(
-            "cursor", "after", "pagetoken", "nexttoken", "continuationtoken", "marker");
-
-    /** Response property names of a next-page token, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_RESPONSE = Set.of(
-            "nextcursor", "nextpagetoken", "nexttoken", "nextmarker", "nextcontinuationtoken",
-            "continuationtoken", "next");
-
-    /** Tier 2: the id-cursor request parameters, compared like the token names. */
-    private static final Set<String> PAGINATION_ID_REQUEST = Set.of("startingafter", "afterid", "after");
-
-    /** Tier 2: the response properties that carry the id of the last item, the next cursor. */
-    private static final Set<String> PAGINATION_ID_RESPONSE = Set.of("lastid", "nextcursor");
-
-    /** Tier 4: the offset request parameter. */
-    private static final Set<String> PAGINATION_OFFSET_REQUEST = Set.of("offset");
-
-    /** Tier 4: the page request parameter of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_REQUEST = Set.of("page");
-
-    /** Tier 4: the limit parameter of offset paging. */
-    private static final Set<String> PAGINATION_LIMIT = Set.of("limit");
-
-    /** Tier 4: the page-size parameters of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_SIZE = Set.of("perpage", "pagesize", "size", "limit");
-
-    /** Tiers 2 and 4: the boolean response property that says whether a further page exists. */
-    private static final Set<String> PAGINATION_HAS_MORE = Set.of("hasmore");
-
-    /** Tier 5: the next-URL response property names, besides a string with format uri or uri-reference. */
-    private static final Set<String> PAGINATION_NEXT_URL = Set.of("nexturl", "nexturi", "nextlink");
-
-    /** The styles an override may name. */
-    private static final Set<String> PAGINATION_STYLES = Set.of("token", "link", "offset", "page", "id", "body");
-
-    /** The global switch of the {@code pagination} option: {@code auto} (the default) or {@code off}. */
-    private boolean paginationEnabled = true;
-
-    /** The {@code paginationOverrides} option: operation id to an explicit model, or {@code none}. */
-    private Map<String, Object> paginationOverrides = Map.of();
-
-    /** The skip reasons already logged, so the two passes over an operation log each one once. */
-    private final Set<String> paginationLogged = new HashSet<>();
-
-    /** The component models by class name, so a response that is a reference can be read. */
-    private final Map<String, CodegenModel> paginationModels = new HashMap<>();
-
-    /** Reads the {@code pagination} and {@code paginationOverrides} options. */
-    @SuppressWarnings("unchecked")
-    private void processPaginationOptions() {
-        final Object switchValue = additionalProperties.get("pagination");
-        final String mode = switchValue == null ? "auto" : switchValue.toString().trim().toLowerCase(Locale.ROOT);
-        if (!mode.equals("auto") && !mode.equals("off")) {
-            throw new IllegalArgumentException("pagination must be auto or off: " + switchValue);
-        }
-        paginationEnabled = mode.equals("auto");
-        additionalProperties.put("pagination", mode);
-        final Object raw = additionalProperties.get("paginationOverrides");
-        if (raw == null || raw.toString().isBlank()) {
-            paginationOverrides = Map.of();
-            return;
-        }
-        try {
-            final Object parsed = raw instanceof Map
-                    ? raw
-                    : new com.fasterxml.jackson.databind.ObjectMapper().readValue(raw.toString(), Map.class);
-            paginationOverrides = new HashMap<>((Map<String, Object>) parsed);
-        } catch (IOException | ClassCastException e) {
-            throw new IllegalArgumentException(
-                    "paginationOverrides must be a JSON object that maps an operation id to none or to"
-                            + " {style, requestParam, responseProperty, itemsProperty}: " + raw, e);
+        final DecidedBody body = decideBody(op);
+        final DecidedStream stream = DecidedStream.of(op, body);
+        decidedOperations.put(op, decidedOperation(op).withStream(body, stream));
+        d.put("streamKind", stream.kind().key());
+        d.put("streamRecordSeparated", stream.recordSeparated());
+        d.put("hasStreamMethod", stream.hasMethod());
+        d.put("streamOnly", stream.events());
+        d.put("streamItemType", stream.declaredItemType());
+        d.put("streamEventIsText", stream.eventIsText());
+        d.put("hasStreamRequestBody", stream.requestBody());
+        d.put("streamMethodName", streamMethodName(stream));
+        d.put("streamsBinary", stream.binary());
+        d.put("streamsSse", stream.sse());
+        d.put("streamsJsonLines", stream.jsonLines());
+        d.put("streamsAny", stream.binary() || stream.events());
+        if (stream.events()) {
+            d.put("streamTyped", isStreamTyped(stream));
+            d.put("streamItem", streamItemType(stream));
         }
     }
 
-    /** Remembers the component models so the pagination detector can read a response that is a reference. */
-    private void capturePaginationModels(List<ModelMap> allModels) {
-        if (allModels == null) {
-            return;
-        }
-        for (final ModelMap m : allModels) {
-            final CodegenModel model = m == null ? null : m.getModel();
-            if (model != null && model.classname != null) {
-                paginationModels.put(model.classname, model);
-            }
-        }
-    }
-
-    /** What the detector settled on for one operation: a style and the names it reads. */
-    private static final class PaginationPlan {
-        private final String style;
-        @Nullable private final String requestParam;
-        @Nullable private final String responseProperty;
-        @Nullable private final String itemsProperty;
-        @Nullable private final String hasMoreProperty;
-        private final String source;
-
-        PaginationPlan(String style, @Nullable String requestParam, @Nullable String responseProperty,
-                @Nullable String itemsProperty, @Nullable String hasMoreProperty, String source) {
-            this.style = style;
-            this.requestParam = requestParam;
-            this.responseProperty = responseProperty;
-            this.itemsProperty = itemsProperty;
-            this.hasMoreProperty = hasMoreProperty;
-            this.source = source;
-        }
-
-        String style() { return style; }
-        @Nullable String requestParam() { return requestParam; }
-        @Nullable String responseProperty() { return responseProperty; }
-        @Nullable String itemsProperty() { return itemsProperty; }
-        @Nullable String hasMoreProperty() { return hasMoreProperty; }
-        String source() { return source; }
-    }
-
-    /** Why an operation is not paged, thrown inside the detector and logged once by its caller. */
-    private static final class NotPaged extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        NotPaged(String reason) {
-            super(reason, null, false, false);
-        }
-    }
+    /** Which operations are paged and how; configured by the {@code pagination} options. */
+    private PaginationDetector paginationDetector = PaginationDetector.fromOptions(null, null);
 
     /**
-     * Computes the pagination decorators of an operation (design 4.2, D124): {@code hasPagesMethod},
-     * {@code pagesMethodName} and, when the operation is paged, {@code pagination} with {@code style}
-     * ({@code token | link}), {@code isToken}, {@code isLink}, {@code source}
-     * ({@code inference | hint | override}), {@code requestParam} and {@code requestParamName}
-     * (the cursor query parameter, wire and language name), {@code cursorType} (its data type, which
-     * the next cursor follows), {@code responseProperty}, {@code responsePropertyName} and
-     * {@code responsePropertyGetter} (the next-cursor property), {@code itemsProperty},
-     * {@code itemsPropertyName} and {@code itemsPropertyGetter} (the array property, absent when the
-     * body is the array), {@code itemsFromBody} and {@code itemType}. The precedence is the
-     * {@code paginationOverrides} option, then a vendor hint, then inference; an operation that is
-     * not eligible gets no paged method and one log line that names it and says why.
+     * Stamps the paging decision of an operation on its decorators: {@code hasPagesMethod},
+     * {@code pagesMethodName} and, for a paged operation, {@code pagination} (what the templates read). The
+     * decision itself is kept on the decided operation. The Options pass and the decorator pass both call it.
      */
     private void populatePaginationDecorators(CodegenOperation op, Map<String, Object> d) {
         d.remove("pagination");
         d.put("hasPagesMethod", false);
         d.put("pagesMethodName", CodeNames.pagesMethodName(op.nickname == null ? op.operationId : op.nickname));
-        if (!paginationEnabled) {
+        final DecidedPagination paged = paginationDetector.decide(op, decideBody(op));
+        decidedOperations.put(op, decidedOperation(op).withPagination(paged));
+        if (paged == null) {
             return;
         }
-        final String id = op.operationId;
-        final Object override = paginationOverrides.containsKey(id)
-                ? paginationOverrides.get(id)
-                : op.operationIdOriginal == null ? null : paginationOverrides.get(op.operationIdOriginal);
-        if (override instanceof String && ((String) override).equalsIgnoreCase("none")) {
-            return;
-        }
-        try {
-            final PaginationPlan plan = planPagination(op, override);
-            if (plan == null) {
-                return;
-            }
-            final Map<String, Object> pagination = resolvePagination(op, plan);
-            d.put("pagination", pagination);
-            d.put("hasPagesMethod", true);
-        } catch (NotPaged skipped) {
-            if (paginationLogged.add(id + ": " + skipped.getMessage())) {
-                LOGGER.info("Operation {} gets no paged method: {}", id, skipped.getMessage());
-            }
-        }
-    }
-
-    /** The plan for an operation: the override, else a vendor hint, else inference; null when no signal. */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    private PaginationPlan planPagination(CodegenOperation op, @Nullable Object override) {
-        if (override != null) {
-            if (!(override instanceof Map)) {
-                throw new NotPaged("its override is neither none nor an object");
-            }
-            final Map<String, Object> o = (Map<String, Object>) override;
-            final String style = String.valueOf(o.get("style")).toLowerCase(Locale.ROOT);
-            if (!PAGINATION_STYLES.contains(style)) {
-                throw new NotPaged("its override names the style " + o.get("style")
-                        + ", and only token, link, offset, page, id and body are supported");
-            }
-            return new PaginationPlan(style, text(o.get("requestParam")), text(o.get("responseProperty")),
-                    text(o.get("itemsProperty")), text(o.get("hasMoreProperty")), "override");
-        }
-        final PaginationPlan hint = paginationHint(op);
-        if (hint != null) {
-            return hint;
-        }
-        return inferPagination(op);
-    }
-
-    @Nullable
-    private static String text(@Nullable Object value) {
-        return value == null ? null : value.toString();
-    }
-
-    /** Strips the path prefix a vendor hint puts before a name; a nested path is not supported. */
-    @Nullable
-    private static String hintName(@Nullable Object value) {
-        if (value == null) {
-            return null;
-        }
-        String s = value.toString().trim();
-        for (final String prefix : new String[] {"$request.query.", "$request.", "$response.body.", "$response.", "$."}) {
-            if (s.startsWith(prefix)) {
-                s = s.substring(prefix.length());
-                break;
-            }
-        }
-        return s.isEmpty() || s.contains(".") || s.contains("[") ? null : s;
+        final Map<String, Object> view = paged.view();
+        printPagination(paged, op, view);
+        d.put("pagination", view);
+        d.put("hasPagesMethod", true);
     }
 
     /**
-     * Reads {@code x-fern-pagination} and {@code x-speakeasy-pagination} (the cursor type only) into a
-     * plan. A hint of another style is left for the tier that ships it and has no effect now.
+     * Adds what the language prints for a paged operation, such as the type of its paginator, to the values
+     * the templates read under {@code pagination}.
+     *
+     * @param paged the decided paging of the operation
+     * @param op the operation
+     * @param view the values the templates read
      */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    private PaginationPlan paginationHint(CodegenOperation op) {
-        if (op.vendorExtensions == null) {
-            return null;
-        }
-        final Object fern = op.vendorExtensions.get("x-fern-pagination");
-        if (fern instanceof Map) {
-            final Map<String, Object> f = (Map<String, Object>) fern;
-            if (f.containsKey("cursor") && f.containsKey("next_cursor")) {
-                final String results = hintName(f.get("results"));
-                return new PaginationPlan("token", hintName(f.get("cursor")), hintName(f.get("next_cursor")),
-                        results, null, "hint");
-            }
-            LOGGER.info("Operation {} carries an x-fern-pagination hint of a style that is not supported yet;"
-                    + " it is ignored", op.operationId);
-        }
-        final Object speakeasy = op.vendorExtensions.get("x-speakeasy-pagination");
-        if (speakeasy instanceof Map) {
-            final Map<String, Object> s = (Map<String, Object>) speakeasy;
-            if ("cursor".equals(s.get("type")) && s.get("outputs") instanceof Map) {
-                final Map<String, Object> outputs = (Map<String, Object>) s.get("outputs");
-                String request = null;
-                if (s.get("inputs") instanceof List) {
-                    for (final Object input : (List<Object>) s.get("inputs")) {
-                        if (input instanceof Map && "cursor".equals(((Map<String, Object>) input).get("type"))) {
-                            request = text(((Map<String, Object>) input).get("name"));
-                        }
-                    }
-                }
-                return new PaginationPlan("token", request, hintName(outputs.get("nextCursor")),
-                        hintName(outputs.get("results")), null, "hint");
-            }
-            LOGGER.info("Operation {} carries an x-speakeasy-pagination hint of a style that is not supported"
-                    + " yet; it is ignored", op.operationId);
-        }
-        return null;
-    }
-
-    private static String pagingKey(@Nullable String name) {
-        return name == null ? "" : name.toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
     }
 
     /**
-     * Infers the style from names alone (design 4.2, D129): tier 1 (a token cursor), tier 2 (an id
-     * cursor with a has_more flag), tier 3 (a declared {@code Link} header), tier 4 (offset and limit,
-     * or page and a page size) and tier 5 (a next URL in the body). Every style that matches counts;
-     * two matches make the operation ambiguous, so it is not paged. Returns null when the operation
-     * shows no signal of any style; throws when it shows one that cannot be followed, so the log says why.
+     * The decided paging of an operation, once its decorators are populated.
+     *
+     * @param op the operation
+     * @return the paging, or null when the operation has no paged method
      */
     @Nullable
-    private PaginationPlan inferPagination(CodegenOperation op) {
-        final List<CodegenParameter> tokenRequest = queryNamed(op, PAGINATION_TOKEN_REQUEST);
-        final List<CodegenParameter> idRequest = queryNamed(op, PAGINATION_ID_REQUEST);
-        final List<CodegenParameter> offsetRequest = queryNamed(op, PAGINATION_OFFSET_REQUEST);
-        final List<CodegenParameter> pageRequest = queryNamed(op, PAGINATION_PAGE_REQUEST);
-        final boolean limitParam = !queryNamed(op, PAGINATION_LIMIT).isEmpty();
-        final boolean pageSizeParam = !queryNamed(op, PAGINATION_PAGE_SIZE).isEmpty();
-        final CodegenResponse success = successResponse(op);
-        final CodegenProperty schema = jsonSchema(success);
-        final List<CodegenProperty> props = schema == null || schema.isArray ? List.of() : propertiesOf(schema);
-        final List<CodegenProperty> tokenResponse = namedProperties(props, PAGINATION_TOKEN_RESPONSE);
-        final List<CodegenProperty> idResponse = namedProperties(props, PAGINATION_ID_RESPONSE);
-        final List<CodegenProperty> hasMore = booleanNamed(props, PAGINATION_HAS_MORE);
-        final List<CodegenProperty> nextUrl = nextUrlProperties(props);
-        final String hasMoreName = hasMore.isEmpty() ? null : hasMore.get(0).baseName;
-        final boolean link = success != null && declaresLink(success);
-        final boolean noCursorRequest = tokenRequest.isEmpty() && idRequest.isEmpty()
-                && offsetRequest.isEmpty() && pageRequest.isEmpty();
-        final List<PaginationPlan> matches = new ArrayList<>();
-        if (link) {
-            matches.add(new PaginationPlan("link", null, null, null, null, "inference"));
-        }
-        if (!tokenRequest.isEmpty() && !tokenResponse.isEmpty()) {
-            requireOne(tokenRequest, "it has more than one cursor query parameter candidate");
-            requireOne(tokenResponse, "its response has more than one next-cursor property candidate");
-            matches.add(new PaginationPlan("token", tokenRequest.get(0).baseName,
-                    tokenResponse.get(0).baseName, null, null, "inference"));
-        }
-        if (!idRequest.isEmpty() && !idResponse.isEmpty() && !hasMore.isEmpty()) {
-            requireOne(idRequest, "it has more than one id cursor query parameter candidate");
-            requireOne(idResponse, "its response has more than one last-id property candidate");
-            matches.add(new PaginationPlan("id", idRequest.get(0).baseName, idResponse.get(0).baseName,
-                    null, hasMoreName, "inference"));
-        }
-        if (!offsetRequest.isEmpty() && limitParam) {
-            requireOne(offsetRequest, "it has more than one offset query parameter candidate");
-            matches.add(new PaginationPlan("offset", offsetRequest.get(0).baseName, null, null, hasMoreName,
-                    "inference"));
-        }
-        if (!pageRequest.isEmpty() && pageSizeParam) {
-            requireOne(pageRequest, "it has more than one page query parameter candidate");
-            matches.add(new PaginationPlan("page", pageRequest.get(0).baseName, null, null, hasMoreName,
-                    "inference"));
-        }
-        if (noCursorRequest && !nextUrl.isEmpty()) {
-            requireOne(nextUrl, "its response has more than one next-URL property candidate");
-            matches.add(new PaginationPlan("body", null, nextUrl.get(0).baseName, null, null, "inference"));
-        }
-        if (matches.isEmpty()) {
-            if (!tokenRequest.isEmpty() || !tokenResponse.isEmpty()) {
-                throw new NotPaged(tokenRequest.isEmpty()
-                        ? "it returns a next-cursor property but takes no cursor query parameter"
-                        : "it takes a cursor query parameter but its response has no next-cursor property");
-            }
-            return null;
-        }
-        if (matches.size() > 1) {
-            final List<String> names = new ArrayList<>();
-            for (final PaginationPlan match : matches) {
-                names.add(match.style());
-            }
-            throw new NotPaged("it matches more than one style (" + String.join(", ", names) + ")");
-        }
-        return matches.get(0);
+    protected final DecidedPagination pagedBy(CodegenOperation op) {
+        return decidedOperation(op).pagination();
     }
 
-    /** The query parameters whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenParameter> queryNamed(CodegenOperation op, Set<String> names) {
-        final List<CodegenParameter> found = new ArrayList<>();
-        if (op.queryParams != null) {
-            for (final CodegenParameter p : op.queryParams) {
-                if (names.contains(pagingKey(p.baseName))) {
-                    found.add(p);
-                }
+    /** Stamps what the operations of one api file page with, which decides what the file imports. */
+    private void putPagedOperationFlags(Map<String, Object> objs, @Nullable List<CodegenOperation> ops) {
+        final List<DecidedPagination> paged = new ArrayList<>();
+        for (final CodegenOperation op : ops == null ? List.<CodegenOperation>of() : ops) {
+            final DecidedPagination decided = pagedBy(op);
+            if (decided != null) {
+                paged.add(decided);
             }
         }
-        return found;
-    }
-
-    /** The properties whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenProperty> namedProperties(List<CodegenProperty> props, Set<String> names) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : props) {
-            if (names.contains(pagingKey(p.baseName))) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    /** The boolean properties whose names are in the set. */
-    private static List<CodegenProperty> booleanNamed(List<CodegenProperty> props, Set<String> names) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : namedProperties(props, names)) {
-            if (p.isBoolean) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    /**
-     * The next-URL candidates of a body (tier 5): a string named next_url, next_uri, nextlink or next_link,
-     * optional or nullable only. A format-only uri property is not enough: many response models carry one
-     * (a homepage, for instance), so it would page them by accident.
-     */
-    private static List<CodegenProperty> nextUrlProperties(List<CodegenProperty> props) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : props) {
-            final boolean named = p.isString && PAGINATION_NEXT_URL.contains(pagingKey(p.baseName));
-            if (named && (!p.required || p.isNullable)) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    private static void requireOne(List<?> candidates, String reason) {
-        if (candidates.size() > 1) {
-            throw new NotPaged(reason);
-        }
-    }
-
-    /** The property of an object schema with the given name, or null. */
-    @Nullable
-    private CodegenProperty propertyNamed(CodegenProperty schema, @Nullable String name) {
-        if (name == null) {
-            return null;
-        }
-        for (final CodegenProperty p : propertiesOf(schema)) {
-            if (p.baseName.equals(name)) {
-                return p;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Checks a plan against the operation (design 4.2 rules 1 to 5) and returns the map the templates
-     * read; throws {@link NotPaged} with the reason when the operation cannot be paged.
-     */
-    private Map<String, Object> resolvePagination(CodegenOperation op, PaginationPlan plan) {
-        if (!"GET".equalsIgnoreCase(op.httpMethod)) {
-            throw new NotPaged("it is not a GET operation");
-        }
-        if (op.servers != null && !op.servers.isEmpty()) {
-            throw new NotPaged("it declares servers of its own");
-        }
-        if (isStreamed(op)) {
-            throw new NotPaged("it is streamed");
-        }
-        final CodegenResponse success = successResponse(op);
-        final CodegenProperty schema = jsonSchema(success);
-        if (schema == null) {
-            throw new NotPaged("it does not have exactly one 2xx response with a JSON body");
-        }
-        final String style = plan.style();
-        final boolean link = style.equals("link");
-        final boolean body = style.equals("body");
-        final boolean integerCursor = style.equals("offset") || style.equals("page");
-        final Map<String, Object> m = new LinkedHashMap<>();
-        m.put("style", style);
-        m.put("isToken", style.equals("token"));
-        m.put("isLink", link);
-        m.put("isOffset", style.equals("offset"));
-        m.put("isPage", style.equals("page"));
-        m.put("isId", style.equals("id"));
-        m.put("isBody", body);
-        m.put("isUrlPaged", link || body);
-        m.put("source", plan.source());
-        CodegenProperty items = null;
-        if (schema.isArray) {
-            if (!link) {
-                throw new NotPaged("its response body is an array and a cursor or a next URL needs an object");
-            }
-            items = schema;
-            m.put("itemsFromBody", true);
-        } else {
-            final List<CodegenProperty> arrays = new ArrayList<>();
-            for (final CodegenProperty p : propertiesOf(schema)) {
-                if (p.isArray) {
-                    arrays.add(p);
-                }
-            }
-            if (plan.itemsProperty() != null) {
-                for (final CodegenProperty p : arrays) {
-                    if (p.baseName.equals(plan.itemsProperty())) {
-                        items = p;
-                    }
-                }
-                if (items == null) {
-                    throw new NotPaged("its response has no array property " + plan.itemsProperty());
-                }
-            } else if (arrays.size() == 1) {
-                items = arrays.get(0);
-            } else {
-                throw new NotPaged(arrays.isEmpty()
-                        ? "its response has no array property"
-                        : "its response has more than one array property");
-            }
-            m.put("itemsFromBody", false);
-            m.put("itemsProperty", items.baseName);
-            m.put("itemsPropertyName", items.name);
-            m.put("itemsPropertyGetter", items.getter);
-        }
-        if (items.items == null) {
-            throw new NotPaged("its item list has no item type");
-        }
-        m.put("itemType", items.items.dataType);
-        m.put("itemModel", items.items.isModel || items.items.isEnumRef ? items.items.complexType : null);
-        if (link) {
-            return m;
-        }
-        if (body) {
-            final CodegenProperty next = propertyNamed(schema, plan.responseProperty());
-            if (next == null) {
-                throw new NotPaged("its response has no property " + plan.responseProperty());
-            }
-            m.put("nextUrlProperty", next.baseName);
-            m.put("nextUrlPropertyName", next.name);
-            m.put("nextUrlPropertyGetter", next.getter);
-            m.put("nextUrlIsUri", next.isUri);
-            return m;
-        }
-        CodegenParameter cursor = null;
-        if (op.queryParams != null) {
-            for (final CodegenParameter p : op.queryParams) {
-                if (p.baseName.equals(plan.requestParam())) {
-                    cursor = p;
-                }
-            }
-        }
-        if (cursor == null) {
-            throw new NotPaged("it has no query parameter " + plan.requestParam());
-        }
-        if (cursor.required) {
-            throw new NotPaged("its cursor parameter " + cursor.baseName + " is required");
-        }
-        m.put("requestParam", cursor.baseName);
-        m.put("requestParamName", cursor.paramName);
-        m.put("cursorType", cursor.dataType);
-        if (integerCursor) {
-            if (!cursor.isInteger) {
-                throw new NotPaged("its " + style + " parameter " + cursor.baseName + " is not a 32-bit integer");
-            }
-            m.put("cursorIsString", false);
-        } else {
-            final CodegenProperty next = propertyNamed(schema, plan.responseProperty());
-            if (next == null) {
-                throw new NotPaged("its response has no property " + plan.responseProperty());
-            }
-            final boolean strings = cursor.isString && next.isString;
-            final boolean integers = (cursor.isInteger || cursor.isLong) && (next.isInteger || next.isLong);
-            if (!strings && !integers) {
-                throw new NotPaged("its cursor parameter " + cursor.baseName + " and its response property "
-                        + next.baseName + " are not both strings or both integers");
-            }
-            m.put("cursorIsString", strings);
-            m.put("responseProperty", next.baseName);
-            m.put("responsePropertyName", next.name);
-            m.put("responsePropertyGetter", next.getter);
-        }
-        final CodegenProperty more = propertyNamed(schema, plan.hasMoreProperty());
-        if (plan.hasMoreProperty() != null && (more == null || !more.isBoolean)) {
-            throw new NotPaged("its has_more property " + plan.hasMoreProperty() + " is not a boolean");
-        }
-        if (style.equals("id") && more == null) {
-            throw new NotPaged("it has no boolean has_more property, so its end cannot be told");
-        }
-        m.put("hasHasMore", more != null);
-        if (more != null) {
-            m.put("hasMoreProperty", more.baseName);
-            m.put("hasMorePropertyName", more.name);
-            m.put("hasMorePropertyGetter", more.getter);
-        }
-        return m;
-    }
-
-    /** The one 2xx response, or null when the operation has none or several. */
-    @Nullable
-    private static CodegenResponse successResponse(CodegenOperation op) {
-        CodegenResponse found = null;
-        if (op.responses != null) {
-            for (final CodegenResponse r : op.responses) {
-                if (r != null && r.code != null && r.code.startsWith("2")) {
-                    if (found != null) {
-                        return null;
-                    }
-                    found = r;
-                }
-            }
-        }
-        return found;
-    }
-
-    /** The schema of the one JSON body of a response, or null when there is none or several. */
-    @Nullable
-    private static CodegenProperty jsonSchema(@Nullable CodegenResponse r) {
-        if (r == null || r.getContent() == null) {
-            return null;
-        }
-        CodegenProperty found = null;
-        for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e : r.getContent().entrySet()) {
-            final String mt = baseMediaType(e.getKey());
-            if (mt.equals("application/json") || mt.endsWith("+json")) {
-                if (found != null || e.getValue() == null) {
-                    return null;
-                }
-                found = e.getValue().getSchema();
-            }
-        }
-        return found;
-    }
-
-    private static boolean declaresLink(CodegenResponse r) {
-        if (r.headers != null) {
-            for (final CodegenProperty h : r.headers) {
-                if (h != null && "link".equalsIgnoreCase(h.baseName)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /** The properties of an object schema, read from the schema itself or from its component model. */
-    private List<CodegenProperty> propertiesOf(CodegenProperty schema) {
-        if (schema.vars != null && !schema.vars.isEmpty()) {
-            return schema.vars;
-        }
-        final CodegenModel model = paginationModels.get(schema.complexType != null ? schema.complexType : schema.dataType);
-        if (model == null) {
-            return List.of();
-        }
-        return model.allVars != null && !model.allVars.isEmpty()
-                ? model.allVars
-                : model.vars == null ? List.of() : model.vars;
-    }
-
-    /** Whether the operation is streamed, so it is never paged (D123). */
-    private static boolean isStreamed(CodegenOperation op) {
-        if (op.responses != null) {
-            for (final CodegenResponse r : op.responses) {
-                if (r == null || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    if (SSE_MEDIA_TYPES.contains(mt) || JSON_LINES_MEDIA_TYPES.contains(mt)
-                            || mt.equals("application/octet-stream")) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return "binary".equals(deriveRequestBodyKind(op));
-    }
-
-    private static String baseMediaType(String mediaType) {
-        if (mediaType == null) {
-            return "";
-        }
-        final int semicolon = mediaType.indexOf(';');
-        final String bare = semicolon < 0 ? mediaType : mediaType.substring(0, semicolon);
-        return bare.trim().toLowerCase(Locale.ROOT);
+        objs.put("hasPagedOps", !paged.isEmpty());
+        objs.put("hasCursorPagedOps", paged.stream().anyMatch(DecidedPagination::readsCursor));
+        objs.put("hasMorePagedOps", paged.stream().anyMatch(DecidedPagination::readsHasMore));
+        objs.put("hasBodyPagedOps", paged.stream().anyMatch(p -> p.style() == DecidedPagination.Style.BODY));
     }
 
     /**
@@ -8361,73 +7426,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return names;
     }
 
-    /**
-     * Exposes the status-to-variant mapping recorded by
-     * {@link MultipleSuccessResponsesRule}: {@code hasMultiple2xx},
-     * {@code successUnionType}, {@code successResponses} (one row per 2xx
-     * status code, ascending, a {@code 2XX} range last: {@code statusCode},
-     * {@code returnType}, {@code isRange}, {@code variantIndex},
-     * {@code isFirst}, {@code isLast}) and {@code successVariants} (one row
-     * per distinct schema: {@code returnType}, {@code statusCodes}).
-     * Single-schema operations get {@code hasMultiple2xx=false} and empty lists.
-     */
-    private void populateSuccessResponses(CodegenOperation op, Map<String, Object> d) {
-        final Object raw = op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES);
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final List<Map<String, Object>> variants = new ArrayList<>();
-        if (raw instanceof List<?>) {
-            final Map<String, Map<String, Object>> byType = new java.util.LinkedHashMap<>();
-            for (final Object item : (List<?>) raw) {
-                final Map<?, ?> entry = (Map<?, ?>) item;
-                final String status = String.valueOf(entry.get("status"));
-                final String type =
-                        legacyTypeDeclaration(new Schema<>().$ref(String.valueOf(entry.get("ref"))));
-                final Map<String, Object> variant =
-                        byType.computeIfAbsent(
-                                type,
-                                t -> {
-                                    final Map<String, Object> v = new java.util.LinkedHashMap<>();
-                                    v.put("returnType", t);
-                                    v.put("statusCodes", new ArrayList<String>());
-                                    return v;
-                                });
-                @SuppressWarnings("unchecked")
-                final List<String> codes = (List<String>) variant.get("statusCodes");
-                if (codes != null) {
-                    codes.add(status);
-                }
-                final Map<String, Object> row = new java.util.LinkedHashMap<>();
-                row.put("statusCode", status);
-                row.put("returnType", type);
-                row.put("isRange", status.endsWith("XX"));
-                row.put("variantIndex", new ArrayList<>(byType.keySet()).indexOf(type));
-                rows.add(row);
-            }
-            variants.addAll(byType.values());
-            // The success union has one variant per distinct type, named as a union's variants
-            // are (#299), so each row carries the name of its type's variant.
-            final List<CodegenProperty> typed = new ArrayList<>();
-            for (final Map<String, Object> variant : variants) {
-                final CodegenProperty property = new CodegenProperty();
-                property.dataType = (String) variant.get("returnType");
-                typed.add(property);
-            }
-            final List<String> names = variantNames(typed);
-            final Map<String, String> nameByType = new HashMap<>();
-            for (int i = 0; i < variants.size(); i++) {
-                variants.get(i).put("variantName", names.get(i));
-                nameByType.put((String) variants.get(i).get("returnType"), names.get(i));
-            }
-            for (int i = 0; i < rows.size(); i++) {
-                rows.get(i).put("variantName", nameByType.get((String) rows.get(i).get("returnType")));
-                rows.get(i).put("isFirst", i == 0);
-                rows.get(i).put("isLast", i == rows.size() - 1);
-            }
+    private List<String> successVariantNames(List<String> types) {
+        final List<CodegenProperty> typed = new ArrayList<>();
+        for (final String type : types) {
+            final CodegenProperty property = new CodegenProperty();
+            property.dataType = type;
+            typed.add(property);
         }
-        d.put("hasMultiple2xx", !rows.isEmpty());
-        d.put("successResponses", rows);
-        d.put("successVariants", variants);
-        d.put("successUnionType", rows.isEmpty() ? null : op.returnType);
+        return variantNames(typed);
     }
 
     /**
@@ -8439,18 +7445,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final String errorSuffix() {
         return CodeNames.ERROR_SUFFIX;
-    }
-
-    /**
-     * The model class name of a declared error schema as it is spelled in the generated error
-     * types. The default is the data type as it is; a language whose data types are qualified
-     * names (php) returns the bare class name.
-     *
-     * @param dataType the data type of the response model
-     * @return the model class name
-     */
-    protected String errorSchemaModelName(String dataType) {
-        return dataType;
     }
 
     /**
@@ -8476,16 +7470,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
-    /**
-     * Adds language-specific keys, such as a file name, to one entry of {@code errorSchemas}
-     * before the templates see it. The default adds nothing.
-     *
-     * @param schema the entry, with {@code className} among its keys
-     */
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        // no language-specific keys by default
-    }
-
     /** Names of the error schema classes already written, so each is written once. */
     private final java.util.Set<String> writtenErrorSchemas = new java.util.HashSet<>();
 
@@ -8508,148 +7492,83 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Rows of declared error responses per operation, keyed by operation, in generation order. */
-    private final Map<String, List<Map<String, Object>>> declaredErrorsByOperation =
-            new java.util.LinkedHashMap<>();
+    /** The error types of the document, decided as its operations are generated. */
+    @Nullable
+    private DecidedErrors decidedErrors;
+
+    /** The response headers of each operation, decided once (D168). */
+    private final IdentityHashMap<CodegenOperation, DecidedResponseHeaders> decidedResponseHeaders = new IdentityHashMap<>();
 
     /**
-     * D168: the response headers the operation's 2xx responses declare, merged in status order
-     * (the first declaration of a name wins, names compared without case; Content-Type is left
-     * out). Each row gives the wire name ({@code wireName}), the language's field name
-     * ({@code varName}), the language's type ({@code dataType}, and {@code itemDataType} for an
-     * array), the value kind ({@code kind}: string, integer, long, number or boolean, the
-     * array's item kind for an array, {@code date-time} for a {@code format: date-time} string,
-     * any other schema read as string), {@code isArray} and
-     * {@code description}. {@code hasResponseHeaders} and {@code responseHeadersClassName}
-     * ({@code <OperationId>ResponseHeaders}) go with it.
+     * How the language writes the {@code <Operation>ResponseHeaders} type (D168).
+     *
+     * @return the type, parser and naming idiom of a response header
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String pascal) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> seen = new HashSet<>();
-        final Object rawDeclared =
-                op.vendorExtensions == null ? null : op.vendorExtensions.get("declaredResponseHeaders");
-        @SuppressWarnings("unchecked")
-        final Map<String, Map<String, String>> declaredHeaders = rawDeclared instanceof Map
-                ? (Map<String, Map<String, String>>) rawDeclared
-                : Collections.emptyMap();
-        if (op.responses != null) {
-            for (final CodegenResponse response : op.responses) {
-                if (response == null || !response.is2xx || response.headers == null) {
-                    continue;
-                }
-                for (final CodegenProperty header : response.headers) {
-                    if (header == null || header.baseName == null) {
-                        continue;
-                    }
-                    final String lower = header.baseName.toLowerCase(Locale.ROOT);
-                    if ("content-type".equals(lower) || !seen.add(lower)) {
-                        continue;
-                    }
-                    final CodegenProperty value = header.isArray && header.items != null
-                            ? header.items : header;
-                    final String kind;
-                    if (value.isBoolean) {
-                        kind = "boolean";
-                    } else if (value.isLong) {
-                        kind = "long";
-                    } else if (value.isInteger) {
-                        kind = "integer";
-                    } else if (value.isNumber || value.isFloat || value.isDouble) {
-                        kind = "number";
-                    } else if (value.isDateTime) {
-                        kind = "date-time";
-                    } else {
-                        kind = "string";
-                    }
-                    final Map<String, Object> row = new HashMap<>();
-                    row.put("wireName", header.baseName);
-                    row.put("varName", header.name);
-                    row.put("dataType", header.dataType);
-                    row.put("itemDataType", header.isArray && header.items != null
-                            ? header.items.dataType : header.dataType);
-                    row.put("kind", kind);
-                    row.put("isString", "string".equals(kind));
-                    row.put("isInteger", "integer".equals(kind));
-                    row.put("isLong", "long".equals(kind));
-                    row.put("isNumber", "number".equals(kind));
-                    row.put("isBoolean", "boolean".equals(kind));
-                    row.put("isDateTime", "date-time".equals(kind));
-                    row.put("isArray", header.isArray);
-                    final Map<String, String> declared = declaredHeaders.get(lower);
-                    String description = header.description == null ? "" : header.description;
-                    if (description.isEmpty() && declared != null) {
-                        description = declared.getOrDefault("description", "");
-                    }
-                    final String example = declared == null ? "" : declared.getOrDefault("example", "");
-                    row.put("description", description);
-                    row.put("hasDescription", !description.isEmpty());
-                    row.put("example", example);
-                    row.put("hasExample", !example.isEmpty());
-                    rows.add(row);
-                }
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> ResponseHeaderDialect.Value.text(declared));
+    }
+
+    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
+        final DecidedResponseHeaders headers =
+                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+        decidedResponseHeaders.put(op, headers);
+        d.put("hasResponseHeaders", headers.present());
+        d.put("responseHeadersClassName", headers.className());
+    }
+
+    private void writeResponseHeadersFiles(List<CodegenOperation> ops) {
+        for (final CodegenOperation op : ops) {
+            final DecidedResponseHeaders headers = decidedResponseHeaders.get(op);
+            if (headers == null || !headers.present()) {
+                continue;
             }
+            final Map<String, Object> context = new HashMap<>();
+            context.put("decided", headers);
+            context.put("className", headers.className());
+            context.put("operationId", op.operationId);
+            responseHeadersFiles(op, headers, context).forEach((template, path) -> {
+                writeFile(path, renderOptionsTemplate(template, context));
+                postProcessFile(Path.of(path).toFile(), "source");
+            });
+            responseHeadersWritten(headers.className());
         }
-        d.put("responseHeaders", rows);
-        d.put("hasResponseHeaders", !rows.isEmpty());
-        d.put("responseHeadersClassName", pascal + "ResponseHeaders");
     }
 
     /**
-     * Exposes the error responses an operation declares on its decorator map:
-     * {@code errorResponses} (one row per distinct status, a default response
-     * last: {@code status}, {@code statusClass}, {@code statusClassName},
-     * {@code schemaName}, {@code schemaClassName}, {@code hasSchema},
-     * {@code isDefault}, {@code isRange}, {@code isFirst}, {@code isLast}),
-     * {@code hasErrorResponses} and {@code errorSchemaResponses}, the rows that
-     * carry a schema. The spec-level {@code errorSchemas} list (one entry per
-     * distinct schema with the status class it subclasses, plus {@code classFilename},
-     * {@code schemaFilename}, {@code parentFilename} and {@code parentIsApi}) is refreshed in
-     * {@code additionalProperties} every time an operation is seen.
+     * The files of an operation's response headers type, template to path. The default is one file beside
+     * the Options class.
+     *
+     * @param op the operation
+     * @param headers the decided headers
+     * @param context the template context, to which a language adds its own names
+     * @return the template of each file and where it is written, in order
+     */
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        return Map.of("api/response_headers.mustache", getOptionsFilePath(op.operationId, headers.className()));
+    }
+
+    /**
+     * Called after a response headers type was written, for a language that lists its files.
+     *
+     * @param className the name of the type
+     */
+    protected void responseHeadersWritten(String className) {
+        // nothing to record by default
+    }
+
+    /**
+     * Exposes the error responses an operation declares on its decorator map and refreshes the
+     * spec-level {@code errorSchemas} list, which covers the operations seen so far.
      */
     private void populateErrorResponses(CodegenOperation op, Map<String, Object> d) {
-        final List<ErrorResponses.Declared> declared = new ArrayList<>();
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse response : op.responses) {
-                if (response.code == null || !ErrorResponses.isErrorStatus(response.code)) {
-                    continue;
-                }
-                final boolean model = response.isModel && response.dataType != null;
-                declared.add(
-                        new ErrorResponses.Declared(
-                                response.code, model ? errorSchemaModelName(response.dataType) : null));
-            }
+        if (decidedErrors == null) {
+            decidedErrors = new DecidedErrors(
+                    stem -> codeNames().statusClassName(stem, errorSuffix()), this::toModelFilename);
         }
-        final String suffix = errorSuffix();
-        final List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        final List<Map<String, Object>> withSchema = new ArrayList<>();
-        for (final Map<String, Object> row : rows) {
-            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
-                withSchema.add(new java.util.LinkedHashMap<>(row));
-            }
-        }
-        for (int i = 0; i < withSchema.size(); i++) {
-            withSchema.get(i).put("isFirst", i == 0);
-            withSchema.get(i).put("isLast", i == withSchema.size() - 1);
-        }
-        d.put("errorResponses", rows);
-        d.put("hasErrorResponses", !rows.isEmpty());
-        d.put("errorSchemaResponses", withSchema);
-        d.put("hasErrorSchemaResponses", !withSchema.isEmpty());
-        declaredErrorsByOperation.put(op.httpMethod + " " + op.path, rows);
-        final List<Map<String, Object>> schemas =
-                ErrorResponses.distinctSchemas(
-                        new ArrayList<>(declaredErrorsByOperation.values()), suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        for (final Map<String, Object> schema : schemas) {
-            final String className = Objects.requireNonNull((String) schema.get("className"));
-            final String schemaName = Objects.requireNonNull((String) schema.get("schemaName"));
-            final String parentClassName = Objects.requireNonNull((String) schema.get("parentClassName"));
-            schema.put("classFilename", NamingConvention.SNAKE_CASE.apply(className));
-            schema.put("schemaFilename", toModelFilename(schemaName));
-            schema.put("parentFilename", NamingConvention.SNAKE_CASE.apply(parentClassName));
-            schema.put("parentIsApi", ErrorResponses.API.equals(schema.get("parentStem")));
-            decorateErrorSchema(schema);
-        }
+        d.putAll(decidedErrors.add(op));
+        final List<Map<String, Object>> schemas = decidedErrors.schemas();
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
         writeErrorSchemaFiles(schemas);
@@ -8667,13 +7586,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         for (final CodegenOperation op : ops) {
-            final Object d = op.vendorExtensions == null ? null : op.vendorExtensions.get(OP_DECORATOR_NS);
-            final Object pagination = d instanceof Map ? ((Map<?, ?>) d).get("pagination") : null;
-            final Object model = pagination instanceof Map ? ((Map<?, ?>) pagination).get("itemModel") : null;
-            if (model == null) {
+            final DecidedPagination paged = pagedBy(op);
+            final String name = paged == null ? null : paged.itemModel();
+            if (name == null) {
                 continue;
             }
-            final String name = model.toString();
             final String path = toModelImport(name);
             if (imports.stream().noneMatch(i -> path.equals(i.get("import")))) {
                 final Map<String, String> entry = new HashMap<>();
@@ -8729,19 +7646,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *       {@code produces} or {@code "application/json"} as a default)</li>
      *   <li>{@code optionsClassName} — {@code Pascalcase(operationId) + "Options"}</li>
      *   <li>{@code serverClassName} — {@code Pascalcase(operationId) + "Server"}</li>
-     *   <li>{@code apiClassName} — {@code Pascalcase(operationId) + "Api"}</li>
      *   <li>{@code optionsParamRequired} — true iff any options-eligible
      *       parameter is {@code required} (replaces legacy
      *       {@code vendorExtensions.hasRequiredOptions})</li>
      *   <li>{@code hasOptionsParam} — true iff the operation has any
      *       options-eligible parameter (query/header/form/cookie)</li>
-     *   <li>{@code hasPerOperationServer} — true iff {@code op.servers} is
-     *       non-empty</li>
      *   <li>{@code requestBodyKind} — one of {@code "none" | "json" |
      *       "form" | "multipart" | "binary" | "text" | "other"}</li>
-     *   <li>{@code returnKind} — one of {@code "void" | "primitive" |
-     *       "model" | "container"}</li>
-     *   <li>{@code hasReturnType} — true iff {@code returnType != null}</li>
      *   <li>{@code hasQueryParams|hasHeaderParams|hasFormParams|
      *        hasCookieParams|hasPathParams|hasBodyParam} — convenience
      *        booleans equivalent to the {@code op.<list>.isEmpty()}
@@ -8798,7 +7709,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final DecidedOperation named = decidedOperation(op);
         d.put("optionsClassName", named.optionsClassName());
         d.put("serverClassName", named.serverClassName());
-        d.put("apiClassName", named.apiClassName());
 
         // O6 — Options-param required flag (promoted from vendorExtensions.hasRequiredOptions)
         final List<CodegenParameter> optionsParams = collectOptionsParams(op);
@@ -8821,20 +7731,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("optionsForEveryOperation", mintsOptionsForEveryOperation());
 
         // O7 — Per-operation server presence
-        d.put("hasPerOperationServer", op.servers != null && !op.servers.isEmpty());
 
         // O8 — Request-body kind (none/json/form/multipart/binary/text/other)
-        d.put("requestBodyKind", deriveRequestBodyKind(op));
+        final DecidedBody body = decideBody(op);
+        d.put("requestBodyKind", body.kind().key());
+        d.put("requiredMultipartBody", body.requiredMultipart());
+        // The missing-body error names the first required form field, not the Options object.
+        d.put("firstRequiredFormParam", body.firstRequiredField());
 
         // Phase 1.14 — Required-but-empty body indicator. Promoted from the
         // upstream spec-level "x-is-empty-body" extension that
         // CleanEmptyRequestBodiesRule attaches to the RequestBody in Tag
         // mode. Surfacing it on the operation decorator removes the last
         // vendorExtensions.x-* reference from any template.
-        d.put("requestBodyIsRequiredButEmpty", isRequestBodyRequiredButEmpty(op));
+        d.put("requestBodyIsRequiredButEmpty", body.requiredButEmpty());
 
         // F1062 — per-status success variants for multi-2xx operations.
-        populateSuccessResponses(op, d);
+        SuccessResponses.of(
+                        op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES),
+                        ref -> legacyTypeDeclaration(new Schema<>().$ref(ref)),
+                        this::successVariantNames)
+                .writeTo(d, op.returnType);
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -8850,8 +7767,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         populateResponseHeaders(op, d, named.typeStem());
 
         // O10 — Return kind classification
-        d.put("returnKind", deriveReturnKind(op));
-        d.put("hasReturnType", op.returnType != null);
 
         // Convenience booleans (mirrors the {{#list}}{{#-first}}…{{/-first}}{{/list}} pattern)
         d.put("hasQueryParams", op.queryParams != null && !op.queryParams.isEmpty());
@@ -8872,12 +7787,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // since its type varies per auth method (resolved from the outer
         // {{#authMethods}} scope at render time).
         final DecidedOperation decided = new SharedOperationGenerator(codeNames()).withSignature(
-                named, op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
+                decidedOperation(op), op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
         decidedOperations.put(op, decided);
         final List<Map<String, Object>> sigArgs = new ArrayList<>();
         final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();
-        for (final DecidedOperation.Argument argument : decided.arguments()) {
+        for (final DecidedOperation.Argument argument : serverPlacement().place(decided.arguments())) {
             sigArgs.add(signatureArg(argument));
+        }
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
             if (argument.role() != DecidedOperation.Argument.Role.SERVER) {
                 sigArgsNoServer.add(signatureArg(argument));
             }
@@ -8893,7 +7810,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // options entry; the overload body delegates with {@code null} for it.
         final boolean optionsArgOptional = hasOptionsArg(sigArgs) && !anyRequired;
         d.put("optionsArgOptional", optionsArgOptional);
-        d.put("signatureArgsNoOptions", stripOptions(sigArgs));
         d.put("signatureArgsNoServerNoOptions", stripOptions(sigArgsNoServer));
         // The arguments a caller must always pass: the optional ones (nullable body, optional
         // options, server) are left out. A template for a language whose interface cannot carry
@@ -8934,6 +7850,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
+    }
+
+    /**
+     * Where the signatures of the language put the server selector of an operation that declares servers.
+     *
+     * @return the placement
+     */
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.AFTER_REQUIRED_OPTIONS;
     }
 
     /**
@@ -9082,189 +8007,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return cp;
     }
 
-    /**
-     * Marks each form field whose Encoding Object declares {@code allowReserved: true} (D164), so
-     * the form encoder keeps the reserved characters of that field literal. Only an
-     * {@code application/x-www-form-urlencoded} body is affected: the specification gives
-     * {@code allowReserved} no effect in a multipart body.
-     */
+    /** Decides how each field of a form or multipart body is written (D164, D165, D166). */
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
         final List<CodegenParameter> params = super.fromRequestBodyToFormParameters(body, imports);
-        final io.swagger.v3.oas.models.parameters.RequestBody resolved =
-                org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(openAPI, body);
-        if (resolved == null || resolved.getContent() == null) {
-            return params;
-        }
-        applyMultipartEncoding(resolved, params);
-        final io.swagger.v3.oas.models.media.MediaType form =
-                resolved.getContent().get("application/x-www-form-urlencoded");
-        if (form == null || form.getEncoding() == null) {
-            return params;
-        }
-        final boolean alsoMultipart = multipartMediaType(resolved) != null;
-        for (final CodegenParameter param : params) {
-            final io.swagger.v3.oas.models.media.Encoding encoding =
-                    form.getEncoding().get(param.baseName);
-            if (encoding == null) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            if (Boolean.TRUE.equals(encoding.getAllowReserved())) {
-                param.vendorExtensions.put("allowReserved", true);
-            }
-            // D165: style and explode of the Encoding Object write the field with the query
-            // rules. deepObject is not applied (the field keeps the default form style), and a
-            // body that may also be sent as multipart keeps the plain value, which the
-            // multipart encoder needs. The parser fills a missing style with form, which with
-            // no explode is the default form encoding, so only a different style or an
-            // explicit explode changes the field.
-            final boolean styled = encoding.getExplode() != null
-                    || (encoding.getStyle() != null
-                            && encoding.getStyle() != io.swagger.v3.oas.models.media.Encoding.StyleEnum.FORM);
-            if (styled && !alsoMultipart) {
-                final String style =
-                        encoding.getStyle() == null ? "form" : encoding.getStyle().toString();
-                if (!"deepObject".equals(style)) {
-                    param.style = style;
-                    param.isExplode = encoding.getExplode() != null
-                            ? encoding.getExplode()
-                            : "form".equals(style);
-                    param.vendorExtensions.put("formStyled", true);
-                }
-            }
-        }
+        FormFieldEncoding.decide(openAPI, body, params);
         return params;
-    }
-
-    /** The first {@code multipart/*} media type of a request body, or null. */
-    @Nullable
-    private static io.swagger.v3.oas.models.media.MediaType multipartMediaType(
-            io.swagger.v3.oas.models.parameters.RequestBody body) {
-        if (body.getContent() == null) {
-            return null;
-        }
-        for (final Map.Entry<String, io.swagger.v3.oas.models.media.MediaType> entry
-                : body.getContent().entrySet()) {
-            if (entry.getKey().toLowerCase(Locale.ROOT).startsWith("multipart/")) {
-                return entry.getValue();
-            }
-        }
-        return null;
-    }
-
-    /**
-     * D166: the Encoding Object of a multipart part. A single concrete {@code contentType}
-     * (no list, no wildcard) becomes the part's Content-Type ({@code partContentType}), and
-     * each declared part header with a value the document fixes (its schema's
-     * {@code default}, {@code const} or single {@code enum} value) is sent with that value
-     * ({@code partHeaders}). Content-Type and Content-Disposition in {@code headers} are
-     * ignored (the specification describes them elsewhere), and a header without a fixed
-     * value, or with a name or value that cannot be written as a header, is not sent.
-     */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void applyMultipartEncoding(
-            io.swagger.v3.oas.models.parameters.RequestBody body, List<CodegenParameter> params) {
-        final io.swagger.v3.oas.models.media.MediaType multipart = multipartMediaType(body);
-        if (multipart == null || multipart.getEncoding() == null) {
-            return;
-        }
-        for (final CodegenParameter param : params) {
-            final io.swagger.v3.oas.models.media.Encoding encoding =
-                    multipart.getEncoding().get(param.baseName);
-            if (encoding == null) {
-                continue;
-            }
-            String contentType = null;
-            if (encoding.getContentType() != null) {
-                final String declared = encoding.getContentType().trim();
-                if (!declared.isEmpty() && !declared.contains(",") && !declared.contains("*")
-                        && isHeaderValue(declared)) {
-                    contentType = declared;
-                }
-            }
-            final List<Map<String, Object>> headers = new ArrayList<>();
-            if (encoding.getHeaders() != null) {
-                for (final Map.Entry<String, io.swagger.v3.oas.models.headers.Header> entry
-                        : encoding.getHeaders().entrySet()) {
-                    final String name = entry.getKey();
-                    if ("content-type".equalsIgnoreCase(name)
-                            || "content-disposition".equalsIgnoreCase(name)
-                            || !name.matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+")) {
-                        continue;
-                    }
-                    final String value = fixedHeaderValue(entry.getValue());
-                    if (value == null || !isHeaderValue(value)) {
-                        continue;
-                    }
-                    final Map<String, Object> header = new LinkedHashMap<>();
-                    header.put("name", name);
-                    header.put("value", value);
-                    headers.add(header);
-                }
-            }
-            if (contentType == null && headers.isEmpty()) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            param.vendorExtensions.put("partEncoded", true);
-            if (contentType != null) {
-                param.vendorExtensions.put("partContentType", contentType);
-            }
-            param.vendorExtensions.put("partHeaders", headers);
-        }
-    }
-
-    /** The value a header's schema fixes: its default, const or single enum value. */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private String fixedHeaderValue(io.swagger.v3.oas.models.headers.Header header) {
-        io.swagger.v3.oas.models.headers.Header resolved = header;
-        if (header.get$ref() != null) {
-            resolved = org.openapitools.codegen.utils.ModelUtils.getReferencedHeader(openAPI, header);
-        }
-        if (resolved == null || resolved.getSchema() == null) {
-            return null;
-        }
-        final Schema schema = org.openapitools.codegen.utils.ModelUtils.getReferencedSchema(
-                openAPI, resolved.getSchema());
-        if (schema == null) {
-            return null;
-        }
-        Object value = schema.getDefault();
-        if (value == null) {
-            value = schema.getConst();
-        }
-        if (value == null && schema.getEnum() != null && schema.getEnum().size() == 1) {
-            value = schema.getEnum().get(0);
-        }
-        if (value == null || value instanceof Map || value instanceof List) {
-            return null;
-        }
-        return String.valueOf(value);
-    }
-
-    /**
-     * Whether a string can be written as a header value and as a string literal of every SDK:
-     * visible ASCII, space and tab, without a quote, backslash, dollar, hash, backtick or brace
-     * (which start an escape or an interpolation in one of the twelve languages).
-     */
-    private static boolean isHeaderValue(String value) {
-        for (int i = 0; i < value.length(); i++) {
-            final char c = value.charAt(i);
-            if (c != '\t' && (c < 0x20 || c > 0x7e)) {
-                return false;
-            }
-            if ("\"'\\$#`{}".indexOf(c) >= 0) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**
@@ -9293,10 +8042,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * build their own parameter maps use it to type the field as nullable.
      */
     protected static boolean isRequiredNullableQuery(CodegenParameter p) {
-        final Object decorator =
-                p.vendorExtensions == null ? null : p.vendorExtensions.get("param");
-        return decorator instanceof Map
-                && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("queryRequiredNullable"));
+        final Object decided = p.vendorExtensions == null ? null : p.vendorExtensions.get("decided");
+        return decided instanceof DecidedParameter && ((DecidedParameter) decided).queryRequiredNullable();
     }
 
     /** Whether the document under generation declares OpenAPI 3.2. */
@@ -9353,16 +8100,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *       examples (replaces legacy
      *       {@code vendorExtensions.examples})</li>
      *   <li>{@code hasPluralExamples} — true iff the list is non-empty</li>
-     *   <li>{@code serializationMode} — one of {@code "form" | "deepObject" |
-     *       "spaceDelimited" | "pipeDelimited" | "default"}</li>
-     *   <li>{@code pathSerialisationKind} — one of {@code "scalar" | "array" |
-     *       "object"} for path parameters; {@code "none"} otherwise</li>
-     *   <li>{@code requiresPathEncoding} — true iff path-param value should
-     *       be percent-encoded (always true today; reserved for future
-     *       passthrough modes)</li>
-     *   <li>{@code isScalar} — true iff parameter is a primitive scalar
-     *       (not container, not model)</li>
      * </ul>
+     *
+     * <p>How the parameter is written into a request is decided by {@link DecidedParameter} and attached as
+     * {@code {{vendorExtensions.decided}}}.
      */
     @SuppressWarnings("unchecked")
     protected void populateParameterDecorators(CodegenParameter param) {
@@ -9391,55 +8132,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("pluralExamples", examples);
         d.put("hasPluralExamples", !examples.isEmpty());
 
-        // P1 — Serialization mode (style/explode/deepObject 4-way nest)
-        d.put("serializationMode", deriveSerializationMode(param));
+        param.vendorExtensions.put("decided", DecidedParameter.of(
+                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document()));
 
-        // Phase 1.5 — Query-parameter serialization strategy. Captures the
-        // five mutually-exclusive query-param emission branches that every
-        // language's api template currently expresses as a nested
-        // {{#isDeepObject}}/{{#content}}/{{#isAllowEmptyValue}} cascade:
-        //   "deepObject"        — explode an object into bracketed keys
-        //   "content"           — serialize via the content media-type codec
-        //   "requiredNullable"  — required and nullable: RFC 6570 style
-        //                         serialization, emit "" when the value is null
-        //   "styledAllowEmpty"  — RFC 6570 style serialization, emit "" when
-        //                         the value is absent (allowEmptyValue:true)
-        //   "styled"            — RFC 6570 style serialization, omit when absent
-        // The single string lets a template select one block instead of
-        // nesting; the boolean mirrors below let jmustache (which has no
-        // switch) pick a section directly.
-        final String querySerializationKind = deriveQuerySerializationKind(param);
-        d.put("querySerializationKind", querySerializationKind);
-        d.put("queryDeepObject", "deepObject".equals(querySerializationKind));
-        d.put("queryContent", "content".equals(querySerializationKind));
-        d.put(
-                "queryStyledAllowEmpty",
-                "styledAllowEmpty".equals(querySerializationKind));
-        d.put(
-                "queryRequiredNullable",
-                "requiredNullable".equals(querySerializationKind));
-        d.put("queryStyled", "styled".equals(querySerializationKind));
-
-        // A required blank check (`value == null || value.isEmpty()`, `value == ""`) is valid only on
-        // the language's string type. A uri, uuid or date value can be a string schema that the
-        // language maps to its own type (java.net.URI, System.Uri), and that type has no such check.
-        d.put("getterName", accessorName(param.paramName));
-        d.put("stringTyped", param.isString && !param.isUuid
-                && Objects.equals(param.dataType, typeMapping.get("string")));
-
-        // G1 — allowReserved (OAS): when true, RFC-3986 reserved characters in
-        // a query value are left literal instead of percent-encoded. Carried
-        // from the raw Parameter by the fromParameter override (no native
-        // CodegenParameter field exists) and surfaced here for the api template.
-        d.put(
-                "allowReserved",
-                Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved")));
-        // D163: a cookie parameter written with the OpenAPI 3.2 `style: cookie`.
-        d.put("cookieStyle", Boolean.TRUE.equals(param.vendorExtensions.get("cookieStyle")));
-        // D164: allowReserved on a path parameter (OpenAPI 3.2 only; 3.0 and 3.1 restrict it to
-        // query parameters) and on a form-urlencoded field through its Encoding Object.
+        // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
-        d.put("pathAllowReserved", allowReserved && param.isPathParam && isOpenApi32Document());
         d.put("formAllowReserved", allowReserved && param.isFormParam);
         // D165: a form-urlencoded field whose Encoding Object sets style or explode is written
         // with the query rules ({{style}} and {{isExplode}} hold the encoding's values).
@@ -9454,17 +8151,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 ? param.vendorExtensions.get("partHeaders")
                 : Collections.emptyList());
 
-        // P2 / P3 — Path serialisation kind + encoding requirement
-        d.put("pathSerialisationKind", derivePathSerialisationKind(param));
-        d.put("requiresPathEncoding", param.isPathParam);
-
-        // Scalar/container/model classification (P4 family)
-        d.put(
-                "isScalar",
-                !param.isContainer
-                        && !param.isModel
-                        && !param.isFile
-                        && !param.isBinary);
     }
 
     /**
@@ -9669,6 +8355,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Mustache idiom
      * {@code {{#list.0}}{{mediaType}}{{/list.0}}{{^list}}application/json{{/list}}}.
      */
+    private static DecidedBody decideBody(CodegenOperation op) {
+        return DecidedBody.of(op, effectiveMediaType(op.consumes));
+    }
+
     private static String effectiveMediaType(List<Map<String, String>> list) {
         if (list != null && !list.isEmpty()) {
             final Map<String, String> first = list.get(0);
@@ -9723,143 +8413,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("nullable", argument.optional());
         m.put("isNullable", argument.nullable());
         return m;
-    }
-
-    /**
-     * Classifies an operation's request body into one of
-     * {@code "none" | "json" | "form" | "multipart" | "binary" |
-     * "text" | "other"} based on declared {@code consumes} media-types
-     * and the presence of {@code formParams}.
-     */
-    private static String deriveRequestBodyKind(CodegenOperation op) {
-        if (op.bodyParam == null && (op.formParams == null || op.formParams.isEmpty())) {
-            return "none";
-        }
-        if (op.isMultipart) {
-            return "multipart";
-        }
-        if (op.formParams != null && !op.formParams.isEmpty()) {
-            return "form";
-        }
-        if (op.bodyParam != null && op.bodyParam.isBinary) {
-            return "binary";
-        }
-        final String mt = effectiveMediaType(op.consumes).toLowerCase(Locale.ROOT);
-        if (mt.contains("json")) {
-            return "json";
-        }
-        if (mt.startsWith("text/")) {
-            return "text";
-        }
-        if (mt.contains("form-urlencoded")) {
-            return "form";
-        }
-        if (mt.contains("multipart")) {
-            return "multipart";
-        }
-        return "other";
-    }
-
-    /**
-     * Returns {@code true} when {@link CleanEmptyRequestBodiesRule} has
-     * tagged the operation's request body as required-but-empty. The rule
-     * sets {@code x-is-empty-body} on the spec-level
-     * {@code RequestBody.extensions}; openapi-generator propagates that
-     * onto the CodegenParameter's vendorExtensions during processing.
-     */
-    private static boolean isRequestBodyRequiredButEmpty(CodegenOperation op) {
-        if (op.bodyParam == null || op.bodyParam.vendorExtensions == null) {
-            return false;
-        }
-        final Object v = op.bodyParam.vendorExtensions.get("x-is-empty-body");
-        return Boolean.TRUE.equals(v);
-    }
-
-    /**
-     * Classifies an operation's return type into one of
-     * {@code "void" | "primitive" | "model" | "container"}.
-     */
-    private static String deriveReturnKind(CodegenOperation op) {
-        if (op.returnType == null) {
-            return "void";
-        }
-        if (op.isArray || op.isMap || op.returnContainer != null) {
-            return "container";
-        }
-        if (op.returnBaseType != null && !op.returnBaseType.isEmpty()
-                && Character.isUpperCase(op.returnBaseType.charAt(0))) {
-            return "model";
-        }
-        return "primitive";
-    }
-
-    /**
-     * Classifies a parameter's serialization style + explode combo into
-     * one of {@code "form" | "deepObject" | "spaceDelimited" |
-     * "pipeDelimited" | "default"}. Used by query-param templates that
-     * currently nest 3-4 levels of style/explode conditionals.
-     */
-    private static String deriveSerializationMode(CodegenParameter param) {
-        if (param.isDeepObject) {
-            return "deepObject";
-        }
-        final String style = param.style;
-        if (style == null) {
-            return "default";
-        }
-        switch (style) {
-            case "form":
-                return "form";
-            case "spaceDelimited":
-                return "spaceDelimited";
-            case "pipeDelimited":
-                return "pipeDelimited";
-            default:
-                return "default";
-        }
-    }
-
-    /**
-     * Classifies a query parameter's emission strategy into one of
-     * {@code "deepObject" | "content" | "requiredNullable" | "styledAllowEmpty"
-     * | "styled"}.
-     * Mirrors the precedence of the nested template cascade exactly:
-     * deepObject wins over content, content wins over the styled branches,
-     * a required nullable parameter (its null is sent as an empty value) wins
-     * over {@code allowEmptyValue}, and {@code allowEmptyValue} only
-     * distinguishes the two remaining styled cases.
-     */
-    private static String deriveQuerySerializationKind(CodegenParameter param) {
-        if (param.isDeepObject) {
-            return "deepObject";
-        }
-        if (param.getContent() != null && !param.getContent().isEmpty()) {
-            return "content";
-        }
-        if (param.isQueryParam && param.required && param.isNullable) {
-            return "requiredNullable";
-        }
-        if (param.isAllowEmptyValue) {
-            return "styledAllowEmpty";
-        }
-        return "styled";
-    }
-
-    /**
-     * Classifies a path parameter's value shape into one of
-     * {@code "scalar" | "array" | "object" | "none"}.
-     */
-    private static String derivePathSerialisationKind(CodegenParameter param) {
-        if (!param.isPathParam) {
-            return "none";
-        }
-        if (param.isArray) {
-            return "array";
-        }
-        if (param.isMap || param.isModel) {
-            return "object";
-        }
-        return "scalar";
     }
 
     // =========================================================================
@@ -10859,7 +9412,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         objs = super.postProcessOperationsWithModels(objs, allModels);
         applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
-        capturePaginationModels(allModels);
+        paginationDetector.capture(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations != null) {
             final String classname = (String) operations.get("classname");
@@ -10971,12 +9524,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                     stampOptionsNullable(op);
                 }
+                writeResponseHeadersFiles(ops);
             }
             if (ops != null) {
                 applyCentralOperationImports(objs, allModels, ops);
             }
             putErrorSchemaImports(objs, ops);
             putPaginationImports(objs, ops);
+            putPagedOperationFlags(objs, ops);
         }
         cleanupBadImports(objs);
 
@@ -11746,7 +10301,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = operationExamples(operation);
+        final List<Map<String, Object>> examples = new OperationExamples(AbstractBetterCodegen::buildPluralExamplesList, AbstractBetterCodegen::renderExampleValue)
+                .of(openAPI, operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -11757,87 +10313,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
-    }
-
-    /**
-     * D169: the examples of an operation, as rows of {@code heading} ("Request body" or
-     * "Response <status>"), {@code summary}, {@code description} and {@code value} (compact
-     * JSON or the plain value; an external example's URL). Read from the first media type of
-     * the request body and of each 2xx response, from its {@code examples} or else its
-     * {@code example}.
-     */
-    private List<Map<String, Object>> operationExamples(Operation operation) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        if (operation.getRequestBody() != null) {
-            final io.swagger.v3.oas.models.parameters.RequestBody body =
-                    org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(
-                            openAPI, operation.getRequestBody());
-            if (body != null) {
-                addMediaTypeExamples(rows, "Request body", body.getContent());
-            }
-        }
-        if (operation.getResponses() != null) {
-            for (final Map.Entry<String, io.swagger.v3.oas.models.responses.ApiResponse> entry
-                    : operation.getResponses().entrySet()) {
-                if (!entry.getKey().startsWith("2")) {
-                    continue;
-                }
-                final io.swagger.v3.oas.models.responses.ApiResponse response =
-                        org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(
-                                openAPI, entry.getValue());
-                if (response != null) {
-                    addMediaTypeExamples(rows, "Response " + entry.getKey(), response.getContent());
-                }
-            }
-        }
-        return rows;
-    }
-
-    private void addMediaTypeExamples(
-            List<Map<String, Object>> rows,
-            String heading,
-            @Nullable io.swagger.v3.oas.models.media.Content content) {
-        if (content == null || content.isEmpty()) {
-            return;
-        }
-        final io.swagger.v3.oas.models.media.MediaType media = content.values().iterator().next();
-        if (media == null) {
-            return;
-        }
-        List<Map<String, Object>> found = new ArrayList<>();
-        if (media.getExamples() != null && !media.getExamples().isEmpty()) {
-            final Map<String, Object> resolved = new LinkedHashMap<>();
-            for (final Map.Entry<String, io.swagger.v3.oas.models.examples.Example> e
-                    : media.getExamples().entrySet()) {
-                io.swagger.v3.oas.models.examples.Example ex = e.getValue();
-                if (ex != null && ex.get$ref() != null && openAPI != null
-                        && openAPI.getComponents() != null
-                        && openAPI.getComponents().getExamples() != null) {
-                    final String ref = ex.get$ref();
-                    final io.swagger.v3.oas.models.examples.Example target = openAPI.getComponents()
-                            .getExamples().get(ref.substring(ref.lastIndexOf('/') + 1));
-                    if (target != null) {
-                        ex = target;
-                    }
-                }
-                resolved.put(e.getKey(), ex);
-            }
-            found = buildPluralExamplesList(resolved);
-        } else if (media.getExample() != null) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("summary", "Example");
-            entry.put("description", "");
-            entry.put("value", renderExampleValue(media.getExample()));
-            found.add(entry);
-        }
-        for (final Map<String, Object> entry : found) {
-            if (String.valueOf(entry.get("value")).isEmpty()) {
-                continue;
-            }
-            entry.put("heading", heading);
-            entry.put("hasDescription", !String.valueOf(entry.get("description")).isEmpty());
-            rows.add(entry);
-        }
     }
 
     /**
@@ -12145,7 +10620,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, SecurityScheme> entry :
                 spec.getComponents().getSecuritySchemes().entrySet()) {
             final SchemeAuthSpec authSpec =
-                    buildSchemeAuthSpec(entry.getKey(), entry.getValue(), false);
+                    securitySchemeSpecs.primary(entry.getKey(), entry.getValue(), false);
             if (authSpec == null) {
                 continue;
             }
@@ -12447,14 +10922,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Generates an Options file for the given operation.
-     * Subclasses override to produce language-idiomatic content.
-     * Returns null if no Options file should be generated.
+     * Generates the Options file of an operation: the class is decided once for every language, then
+     * completed by {@link #completeOptions} and rendered.
+     *
+     * @return the content of the file, or null when the language writes no file for the operation
      */
     @Nullable
-    protected String generateOptionsFileContent(
+    public String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        return null;
+        /* The pass that attaches the named examples runs after the Options files are written. */
+        capturePluralExamplesForParameters(optionsParams);
+        final DecidedOptions options =
+                DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
+        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+    }
+
+    /**
+     * Adds to a decided Options class what the language prints in its own way: the type and the name
+     * of each field, the imports of the file.
+     *
+     * @param options the decided class, with its rows and context to complete
+     * @return true when the language writes a file for it
+     */
+    protected boolean completeOptions(DecidedOptions options) {
+        return false;
     }
 
     /**

@@ -3,12 +3,12 @@
 from typing import Optional, cast
 
 {{^parentIsApi}}
-from {{parentImport}} import {{parentClassName}}
+from {{packageName}}.errors.{{parentFilename}} import {{parentClassName}}
 {{/parentIsApi}}
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException
 from {{packageName}}.errors.serialization_exception import SerializationException
-from {{packageName}}.models.{{modelFileName}} import {{schemaName}}
+from {{packageName}}.models.{{schemaFilename}} import {{schemaName}}
 
 
 class {{className}}({{parentClassName}}):

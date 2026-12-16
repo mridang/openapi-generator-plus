@@ -11,8 +11,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   """
 
   @typedoc """
-{{#headers}}
-  * `{{name}}` - The `{{wireName}}` header.{{#hasDescription}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
+{{#decided.headers}}
+  * `{{fieldName}}` - The `{{wireName}}` header.{{#hasDescription}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
 {{#hasExample}}
 
     Example:
@@ -20,18 +20,18 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
         {{#lambda.elixirHeredoc}}{{{example}}}{{/lambda.elixirHeredoc}}
 
 {{/hasExample}}
-{{/headers}}
+{{/decided.headers}}
   """
   @type t :: %__MODULE__{
-{{#headers}}
-          {{name}}: {{{typespec}}} | nil,
-{{/headers}}
+{{#decided.headers}}
+          {{fieldName}}: {{{fieldType}}} | nil,
+{{/decided.headers}}
         }
 
   defstruct [
-{{#headers}}
-    {{name}}: nil,
-{{/headers}}
+{{#decided.headers}}
+    {{fieldName}}: nil,
+{{/decided.headers}}
   ]
 
   @doc """
@@ -42,37 +42,37 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   @spec from_headers({{moduleName}}.ResponseHeaders.t() | nil) :: t()
   def from_headers(headers) do
     %__MODULE__{
-{{#headers}}
+{{#decided.headers}}
 {{#setCookie}}
-      {{name}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
+      {{fieldName}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
 {{/setCookie}}
-{{#plainText}}
-      {{name}}: header(headers, "{{lowerName}}"),
-{{/plainText}}
-{{#textList}}
-      {{name}}: split_lines(headers, "{{lowerName}}"),
-{{/textList}}
-{{#parsedScalar}}
-      {{name}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
-{{/parsedScalar}}
-{{#parsedList}}
-      {{name}}:
+{{#isPlainText}}
+      {{fieldName}}: header(headers, "{{lowerName}}"),
+{{/isPlainText}}
+{{#isTextList}}
+      {{fieldName}}: split_lines(headers, "{{lowerName}}"),
+{{/isTextList}}
+{{#isParsedScalar}}
+      {{fieldName}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
+{{/isParsedScalar}}
+{{#isParsedList}}
+      {{fieldName}}:
         case split_lines(headers, "{{lowerName}}") do
           nil -> nil
           items -> Enum.map(items, &{{parser}}(&1, "{{wireName}}", "{{kind}}"))
         end,
-{{/parsedList}}
-{{/headers}}
+{{/isParsedList}}
+{{/decided.headers}}
     }
   end
 
   defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
-{{#usesWithValue}}
+{{#decided.readsBeyondText}}
 
   defp with_value(nil, _parse), do: nil
   defp with_value(value, parse), do: parse.(value)
-{{/usesWithValue}}
-{{#usesSplit}}
+{{/decided.readsBeyondText}}
+{{#decided.hasSplitList}}
 
   defp split_lines(headers, name) do
     case {{moduleName}}.ResponseHeaders.get_all(headers, name) do
@@ -80,8 +80,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       lines -> Enum.flat_map(lines, fn line -> line |> String.split(",") |> Enum.map(&String.trim/1) end)
     end
   end
-{{/usesSplit}}
-{{#usesInteger}}
+{{/decided.hasSplitList}}
+{{#decided.usesInteger}}
 
   defp parse_integer(value, wire_name, kind) do
     case Integer.parse(value) do
@@ -89,8 +89,8 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/usesInteger}}
-{{#usesNumber}}
+{{/decided.usesInteger}}
+{{#decided.usesDouble}}
 
   defp parse_number(value, wire_name, kind) do
     case Float.parse(value) do
@@ -98,14 +98,14 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/usesNumber}}
-{{#usesBoolean}}
+{{/decided.usesDouble}}
+{{#decided.usesBoolean}}
 
   defp parse_boolean("true", _wire_name, _kind), do: true
   defp parse_boolean("false", _wire_name, _kind), do: false
   defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
-{{/usesBoolean}}
-{{#usesDateTime}}
+{{/decided.usesBoolean}}
+{{#decided.usesDateTime}}
 
   defp parse_date_time(value, wire_name, kind) do
     case DateTime.from_iso8601(value) do
@@ -113,13 +113,13 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
       _ -> invalid!(wire_name, kind, value)
     end
   end
-{{/usesDateTime}}
-{{#usesParser}}
+{{/decided.usesDateTime}}
+{{#decided.usesParser}}
 
   @spec invalid!(String.t(), String.t(), String.t()) :: no_return()
   defp invalid!(wire_name, kind, value) do
     raise {{moduleName}}.Errors.SerializationException,
       message: "Response header '#{wire_name}' is not a valid #{kind}: '#{value}'"
   end
-{{/usesParser}}
+{{/decided.usesParser}}
 end

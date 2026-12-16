@@ -11,7 +11,7 @@
           spec_operation_id: '{{#lambda.rubyQuoted}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.rubyQuoted}}',
           url_template: '{{#lambda.rubyQuoted}}{{{path}}}{{/lambda.rubyQuoted}}',
           request_options: options{{#vendorExtensions.op.streamOnly}},
-          item_type: {{#vendorExtensions.op.streamTyped}}'{{{vendorExtensions.op.streamItemRuby}}}'{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}},
+          item_type: {{#vendorExtensions.op.streamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
           terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}

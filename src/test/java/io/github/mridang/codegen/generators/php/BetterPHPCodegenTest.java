@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,39 +75,6 @@ class BetterPHPCodegenTest {
     @Test
     void controlCharacterUsesDoubleQuotedEscape() {
         assertEquals("\"a\\tb\\$c\"", BetterPHPCodegen.toPhpStringLiteral("a\tb$c"));
-    }
-
-    @Test
-    void placesTheServerBeforeAnOptionalOptionsObject() {
-        final Map<String, Object> path = Map.of("paramName", "petId");
-        final Map<String, Object> options =
-                Map.of("paramName", "options", "isOptions", true, "nullable", true);
-        final Map<String, Object> server = Map.of("paramName", "server", "isServer", true);
-
-        assertEquals(
-                List.of(path, server, options),
-                BetterPHPCodegen.serverBeforeOptions(List.of(path, options, server)));
-    }
-
-    @Test
-    void keepsARequiredOptionsObjectBeforeTheServer() {
-        final Map<String, Object> path = Map.of("paramName", "petId");
-        final Map<String, Object> options = Map.of("paramName", "options", "isOptions", true);
-        final Map<String, Object> server = Map.of("paramName", "server", "isServer", true);
-
-        assertEquals(
-                List.of(path, options, server),
-                BetterPHPCodegen.serverBeforeOptions(List.of(path, options, server)));
-    }
-
-    @Test
-    void keepsASignatureWithoutAServerUnchanged() {
-        final Map<String, Object> path = Map.of("paramName", "petId");
-        final Map<String, Object> options =
-                Map.of("paramName", "options", "isOptions", true, "nullable", true);
-
-        assertEquals(
-                List.of(path, options), BetterPHPCodegen.serverBeforeOptions(List.of(path, options)));
     }
 
     @Test
@@ -187,7 +155,7 @@ class BetterPHPCodegenTest {
         filter.required = false;
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions"));
 
         assertTrue(content.contains("public readonly mixed $filter = null"));
         assertFalse(content.contains("?mixed"));
@@ -211,7 +179,7 @@ class BetterPHPCodegenTest {
         dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions"));
 
         assertTrue(content.contains("use Acme\\Models\\DimensionsEnum;"), content);
         assertFalse(content.contains("Models\\\\Acme"), content);
@@ -311,10 +279,10 @@ class BetterPHPCodegenTest {
         return entry;
     }
 
-    private static AbstractBetterCodegen.SchemeAuthSpec scheme(String baseClass, String... params) {
+    private static SchemeAuthSpec scheme(String baseClass, String... params) {
         final List<String> paramNames = new ArrayList<>(List.of("host"));
         paramNames.addAll(List.of(params));
-        return new AbstractBetterCodegen.SchemeAuthSpec(
+        return new SchemeAuthSpec(
                 "scheme", "Scheme", "", baseClass, false, paramNames,
                 null, null, null, null, null, null, null);
     }
@@ -348,13 +316,6 @@ class BetterPHPCodegenTest {
         assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList("A, B,"));
         assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList(List.of(" A ", "B", " ")));
         assertEquals(List.of(), BetterPHPCodegen.authorList(null));
-    }
-
-    @Test
-    void anErrorSchemaIsNamedByItsBareModelClassNotItsQualifiedName() {
-        final BetterPHPCodegen codegen = new BetterPHPCodegen();
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("\\Pkg\\Models\\ProjectNotFound"));
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("ProjectNotFound"));
     }
 
     @Test
@@ -942,5 +903,4 @@ class BetterPHPCodegenTest {
                                 .collect(java.util.stream.Collectors.joining("\n")));
             }
         }
-    }
-}
+    }}

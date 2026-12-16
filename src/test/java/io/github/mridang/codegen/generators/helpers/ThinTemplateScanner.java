@@ -4,6 +4,8 @@ import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
@@ -84,12 +86,14 @@ public final class ThinTemplateScanner {
 
   /**
    * The names of the decided view: every public no-argument accessor, public field and record
-   * component of {@link DecidedModel}, {@link DecidedTuple} and the classes nested in them. A
+   * component of {@link DecidedModel}, {@link DecidedTuple}, {@link DecidedParameter} and the classes
+   * nested in them. A
    * {@code getX} or {@code isX} accessor counts as {@code x} as well, because mustache reads both.
    */
   public static Set<String> decidedNames() {
     final Set<String> names = new HashSet<>();
-    final List<Class<?>> todo = new ArrayList<>(List.of(DecidedModel.class, DecidedTuple.class));
+    final List<Class<?>> todo = new ArrayList<>(List.of(
+            DecidedModel.class, DecidedTuple.class, DecidedParameter.class, DecidedResponseHeaders.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);

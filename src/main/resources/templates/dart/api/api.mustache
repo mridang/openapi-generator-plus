@@ -170,7 +170,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
   @override
   Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}, [{{#vendorExtensions.op.hasMultipleConsumes}}String? requestContentType, {{/vendorExtensions.op.hasMultipleConsumes}}StreamOptions? streamOptions]) async {
 {{>api/operation_prelude}}
-    return {{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{^vendorExtensions.op.streamsSse}}invokeApiForJsonLines{{/vendorExtensions.op.streamsSse}}<{{{vendorExtensions.op.streamItemDart}}}>(
+    return {{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{^vendorExtensions.op.streamsSse}}invokeApiForJsonLines{{/vendorExtensions.op.streamsSse}}<{{{vendorExtensions.op.streamItem}}}>(
       method: '{{httpMethod}}',
       operation: '{{classname}}.{{operationId}}',
       operationId: '{{#lambda.dartString}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.dartString}}',
@@ -217,11 +217,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       decoder: (data) => {{{.}}},
 {{/vendorExtensions.op.streamItemDecode}}
 {{^vendorExtensions.op.streamItemDecode}}
-      decoder: (data) => deserialize(data, {{{vendorExtensions.op.streamItemDart}}}.fromJson) as {{{vendorExtensions.op.streamItemDart}}},
+      decoder: (data) => deserialize(data, {{{vendorExtensions.op.streamItem}}}.fromJson) as {{{vendorExtensions.op.streamItem}}},
 {{/vendorExtensions.op.streamItemDecode}}
 {{/vendorExtensions.op.streamItemIsModel}}
 {{^vendorExtensions.op.streamItemIsModel}}
-      decoder: (data) => deserializeRaw(data) as {{{vendorExtensions.op.streamItemDart}}},
+      decoder: (data) => deserializeRaw(data) as {{{vendorExtensions.op.streamItem}}},
 {{/vendorExtensions.op.streamItemIsModel}}
 {{/vendorExtensions.op.streamTyped}}
 {{#vendorExtensions.op.streamsSse}}

@@ -5,7 +5,7 @@ use crate::errors::SerializationException;
 /// read in their declared types.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct {{className}} {
-{{#responseHeaders}}
+{{#decided.headers}}
 {{#hasDescription}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
@@ -19,10 +19,10 @@ pub struct {{className}} {
     /// ```
 {{/hasExample}}
     {{varName}}: Option<{{{fieldType}}}>,
-{{/responseHeaders}}
+{{/decided.headers}}
 }
 
-{{#parsesValues}}
+{{#decided.declaresParsedKinds}}
 /// The error for a header value that does not parse as its declared type.
 fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     SerializationException::new(
@@ -31,7 +31,7 @@ fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     )
 }
 
-{{/parsesValues}}
+{{/decided.declaresParsedKinds}}
 impl {{className}} {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A
@@ -40,11 +40,11 @@ impl {{className}} {
     /// line by line, since a cookie may contain a comma.
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
-{{#responseHeaders}}
-{{#rustSetCookie}}
+{{#decided.headers}}
+{{#isSetCookie}}
             {{varName}}: Some(headers.get_all("{{{wireName}}}")).filter(|lines| !lines.is_empty()),
-{{/rustSetCookie}}
-{{^rustSetCookie}}
+{{/isSetCookie}}
+{{^isSetCookie}}
 {{#isArray}}
 {{#isString}}
             {{varName}}: headers
@@ -122,11 +122,11 @@ impl {{className}} {
                 .transpose()?,
 {{/isString}}
 {{/isArray}}
-{{/rustSetCookie}}
-{{/responseHeaders}}
+{{/isSetCookie}}
+{{/decided.headers}}
         })
     }
-{{#responseHeaders}}
+{{#decided.headers}}
 
 {{#hasDescription}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -141,7 +141,7 @@ impl {{className}} {
     /// ```
 {{/hasExample}}
 {{#isArray}}
-    pub fn {{varName}}(&self) -> Option<&[{{{itemFieldType}}}]> {
+    pub fn {{varName}}(&self) -> Option<&[{{{itemType}}}]> {
         self.{{varName}}.as_deref()
     }
 {{/isArray}}
@@ -157,5 +157,5 @@ impl {{className}} {
     }
 {{/isString}}
 {{/isArray}}
-{{/responseHeaders}}
+{{/decided.headers}}
 }

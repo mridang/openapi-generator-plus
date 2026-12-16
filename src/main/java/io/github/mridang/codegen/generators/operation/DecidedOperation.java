@@ -25,13 +25,23 @@ public final class DecidedOperation {
     @Nullable
     private final TypeRef returnType;
     private final SortedSet<String> models;
+    @Nullable
+    private final DecidedBody body;
+    @Nullable
+    private final DecidedStream stream;
+    @Nullable
+    private final DecidedPagination pagination;
 
     DecidedOperation(String methodName, String typeStem, Http http, Docs docs) {
-        this(methodName, typeStem, http, docs, List.of(), null, new TreeSet<>());
+        this(methodName, typeStem, http, docs, List.of(), null, new TreeSet<>(), null, null, null);
     }
 
     private DecidedOperation(String methodName, String typeStem, Http http, Docs docs, List<Argument> arguments,
-            @Nullable TypeRef returnType, SortedSet<String> models) {
+            @Nullable TypeRef returnType, SortedSet<String> models, @Nullable DecidedBody body,
+            @Nullable DecidedStream stream, @Nullable DecidedPagination pagination) {
+        this.body = body;
+        this.stream = stream;
+        this.pagination = pagination;
         this.methodName = methodName;
         this.typeStem = typeStem;
         this.http = http;
@@ -42,11 +52,54 @@ public final class DecidedOperation {
     }
 
     DecidedOperation withSignature(List<Argument> signature, @Nullable TypeRef returns) {
-        return new DecidedOperation(methodName, typeStem, http, docs, signature, returns, models);
+        return new DecidedOperation(methodName, typeStem, http, docs, signature, returns, models,
+                body, stream, pagination);
     }
 
     DecidedOperation withModels(Set<String> names) {
-        return new DecidedOperation(methodName, typeStem, http, docs, arguments, returnType, new TreeSet<>(names));
+        return new DecidedOperation(methodName, typeStem, http, docs, arguments, returnType, new TreeSet<>(names),
+                body, stream, pagination);
+    }
+
+    /**
+     * The same operation with its request body and its streaming decided.
+     *
+     * @param decidedBody the request body
+     * @param decidedStream the streaming
+     * @return the operation
+     */
+    public DecidedOperation withStream(DecidedBody decidedBody, DecidedStream decidedStream) {
+        return new DecidedOperation(methodName, typeStem, http, docs, arguments, returnType, models,
+                decidedBody, decidedStream, pagination);
+    }
+
+    /**
+     * The same operation with its paging decided, which replaces any earlier answer.
+     *
+     * @param paged the paging, or null when the operation gets no paged method
+     * @return the operation
+     */
+    public DecidedOperation withPagination(@Nullable DecidedPagination paged) {
+        return new DecidedOperation(methodName, typeStem, http, docs, arguments, returnType, models,
+                body, stream, paged);
+    }
+
+    /** The request body, or null before it is decided. */
+    @Nullable
+    public DecidedBody body() {
+        return body;
+    }
+
+    /** How the operation streams, or null before it is decided. */
+    @Nullable
+    public DecidedStream stream() {
+        return stream;
+    }
+
+    /** How the operation pages, or null when it has no paged method or before it is decided. */
+    @Nullable
+    public DecidedPagination pagination() {
+        return pagination;
     }
 
     /** The name of the method, as the language writes it. */
@@ -67,11 +120,6 @@ public final class DecidedOperation {
     /** The name of the operation's Server class. */
     public String serverClassName() {
         return typeStem + "Server";
-    }
-
-    /** The name of the operation's Api class. */
-    public String apiClassName() {
-        return typeStem + "Api";
     }
 
     /** The verb and the path of the operation. */

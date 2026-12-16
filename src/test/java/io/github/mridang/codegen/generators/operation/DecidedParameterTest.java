@@ -1,0 +1,123 @@
+package io.github.mridang.codegen.generators.operation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.operation.DecidedParameter.Query;
+import java.util.LinkedHashMap;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenMediaType;
+import org.openapitools.codegen.CodegenParameter;
+
+class DecidedParameterTest {
+
+    @Test
+    void deepObjectWinsOverEveryOtherQueryKind() {
+        CodegenParameter param = query();
+        param.isDeepObject = true;
+        param.required = true;
+        param.isNullable = true;
+        param.isAllowEmptyValue = true;
+
+        assertTrue(decide(param).queryDeepObject());
+        assertFalse(decide(param).queryRequiredNullable());
+    }
+
+    @Test
+    void contentWinsOverTheStyledKinds() {
+        CodegenParameter param = query();
+        LinkedHashMap<String, CodegenMediaType> content = new LinkedHashMap<>();
+        content.put("application/json", new CodegenMediaType(null, null, null));
+        param.setContent(content);
+        param.isAllowEmptyValue = true;
+
+        assertTrue(decide(param).queryContent());
+        assertFalse(decide(param).queryStyledAllowEmpty());
+    }
+
+    @Test
+    void requiredNullableWinsOverAllowEmptyValue() {
+        CodegenParameter param = query();
+        param.required = true;
+        param.isNullable = true;
+        param.isAllowEmptyValue = true;
+
+        assertEquals(Query.REQUIRED_NULLABLE, decide(param).query());
+    }
+
+    @Test
+    void requiredNullableNeedsAQueryParameter() {
+        CodegenParameter param = new CodegenParameter();
+        param.required = true;
+        param.isNullable = true;
+
+        assertEquals(Query.STYLED, decide(param).query());
+    }
+
+    @Test
+    void allowEmptyValueSelectsTheStyledKind() {
+        CodegenParameter param = query();
+        param.isAllowEmptyValue = true;
+
+        assertTrue(decide(param).queryStyledAllowEmpty());
+        assertTrue(decide(query()).queryStyled());
+    }
+
+    @Test
+    void onlyThePlainStringTypeIsStringTyped() {
+        CodegenParameter param = query();
+        param.isString = true;
+        param.dataType = "String";
+        assertTrue(decide(param).stringTyped());
+
+        param.dataType = "URI";
+        assertFalse(decide(param).stringTyped());
+
+        param.dataType = "String";
+        param.isUuid = true;
+        assertFalse(decide(param).stringTyped());
+
+        param.isUuid = false;
+        param.isString = false;
+        assertFalse(decide(param).stringTyped());
+    }
+
+    @Test
+    void readsTheFlagsCapturedFromTheDocument() {
+        CodegenParameter param = query();
+        assertFalse(decide(param).allowReserved());
+        assertFalse(decide(param).cookieStyle());
+
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("cookieStyle", true);
+        assertTrue(decide(param).allowReserved());
+        assertTrue(decide(param).cookieStyle());
+    }
+
+    @Test
+    void reservedPathValuesNeedOpenApi32() {
+        CodegenParameter param = new CodegenParameter();
+        param.isPathParam = true;
+        param.vendorExtensions.put("allowReserved", true);
+
+        assertFalse(DecidedParameter.of(param, "String", "Id", false).pathAllowReserved());
+        assertTrue(DecidedParameter.of(param, "String", "Id", true).pathAllowReserved());
+        assertFalse(DecidedParameter.of(query(), "String", "Id", true).pathAllowReserved());
+    }
+
+    @Test
+    void keepsTheGetterName() {
+        assertEquals("PetId", decide(query()).getterName());
+    }
+
+    private static DecidedParameter decide(CodegenParameter param) {
+        return DecidedParameter.of(param, "String", "PetId", false);
+    }
+
+    private static CodegenParameter query() {
+        CodegenParameter param = new CodegenParameter();
+        param.isQueryParam = true;
+        return param;
+    }
+}

@@ -1,5 +1,13 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -10,7 +18,6 @@ import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -44,6 +51,8 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -154,6 +163,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return kept;
     }
 
+
+    /** A required Options object follows the server selector. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.OPTIONS_MOVED_AFTER;
+    }
+
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -235,100 +251,99 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * infrastructure in the lib/src/ directory.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String srcDir = Path.of("lib", "src").toString();
         final String errorsDir = Path.of(srcDir, "errors").toString();
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("configuration.mustache", srcDir, "configuration.dart"),
-            new SupportingFileSpec("transport_options.mustache", srcDir, "transport_options.dart"),
-            new SupportingFileSpec("server_configuration.mustache", srcDir, "server_configuration.dart"),
-            new SupportingFileSpec("servers.mustache", srcDir, "servers.dart"),
-            new SupportingFileSpec("errors/root_exception.mustache", errorsDir, errorPrefixSnake() + "_exception.dart"),
-            new SupportingFileSpec("errors/api_exception.mustache", errorsDir, "api_exception.dart"),
-            new SupportingFileSpec("errors/client_exception.mustache", errorsDir, "client_exception.dart"),
-            new SupportingFileSpec("errors/server_exception.mustache", errorsDir, "server_exception.dart"),
-            new SupportingFileSpec("errors/bad_request_exception.mustache", errorsDir, "bad_request_exception.dart"),
-            new SupportingFileSpec("errors/unauthorized_exception.mustache", errorsDir, "unauthorized_exception.dart"),
-            new SupportingFileSpec("errors/forbidden_exception.mustache", errorsDir, "forbidden_exception.dart"),
-            new SupportingFileSpec("errors/not_found_exception.mustache", errorsDir, "not_found_exception.dart"),
-            new SupportingFileSpec("errors/conflict_exception.mustache", errorsDir, "conflict_exception.dart"),
-            new SupportingFileSpec("errors/payment_required_exception.mustache", errorsDir, "payment_required_exception.dart"),
-            new SupportingFileSpec("errors/method_not_allowed_exception.mustache", errorsDir, "method_not_allowed_exception.dart"),
-            new SupportingFileSpec("errors/request_timeout_exception.mustache", errorsDir, "request_timeout_exception.dart"),
-            new SupportingFileSpec("errors/gone_exception.mustache", errorsDir, "gone_exception.dart"),
-            new SupportingFileSpec("errors/payload_too_large_exception.mustache", errorsDir, "payload_too_large_exception.dart"),
-            new SupportingFileSpec("errors/unsupported_media_type_exception.mustache", errorsDir, "unsupported_media_type_exception.dart"),
-            new SupportingFileSpec("errors/locked_exception.mustache", errorsDir, "locked_exception.dart"),
-            new SupportingFileSpec("errors/not_implemented_exception.mustache", errorsDir, "not_implemented_exception.dart"),
-            new SupportingFileSpec("errors/bad_gateway_exception.mustache", errorsDir, "bad_gateway_exception.dart"),
-            new SupportingFileSpec("errors/service_unavailable_exception.mustache", errorsDir, "service_unavailable_exception.dart"),
-            new SupportingFileSpec("errors/gateway_timeout_exception.mustache", errorsDir, "gateway_timeout_exception.dart"),
-            new SupportingFileSpec("errors/unprocessable_entity_exception.mustache", errorsDir, "unprocessable_entity_exception.dart"),
-            new SupportingFileSpec("errors/too_many_requests_exception.mustache", errorsDir, "too_many_requests_exception.dart"),
-            new SupportingFileSpec("errors/internal_server_error_exception.mustache", errorsDir, "internal_server_error_exception.dart"),
-            new SupportingFileSpec("errors/network_exception.mustache", errorsDir, "network_exception.dart"),
-            new SupportingFileSpec("errors/network_timeout_exception.mustache", errorsDir, "network_timeout_exception.dart"),
-            new SupportingFileSpec("errors/stream_exception.mustache", errorsDir, "stream_exception.dart"),
-            new SupportingFileSpec("errors/response_too_large_exception.mustache", errorsDir, "response_too_large_exception.dart"),
-            new SupportingFileSpec("errors/serialization_exception.mustache", errorsDir, "serialization_exception.dart"),
-            new SupportingFileSpec("errors/oauth2_server_exception.mustache", errorsDir, "oauth2_server_exception.dart"),
-            new SupportingFileSpec("errors/oauth2_token_exception.mustache", errorsDir, "oauth2_token_exception.dart"),
-            new SupportingFileSpec("header_selector.mustache", srcDir, "header_selector.dart"),
-            new SupportingFileSpec("object_serializer.mustache", srcDir, "object_serializer.dart"),
-            new SupportingFileSpec("iso8601_duration.mustache", srcDir, "iso8601_duration.dart"),
-            new SupportingFileSpec("value_serializer.mustache", srcDir, "value_serializer.dart"),
-            new SupportingFileSpec("constraint_validator.mustache", srcDir, "constraint_validator.dart"),
-            new SupportingFileSpec("trace_context_util.mustache", srcDir, "trace_context_util.dart"),
-            new SupportingFileSpec("call_hook.mustache", srcDir, "call_hook.dart"),
-            new SupportingFileSpec("call_info.mustache", srcDir, "call_info.dart"),
-            new SupportingFileSpec("call_outcome.mustache", srcDir, "call_outcome.dart"),
-            new SupportingFileSpec("api_response.mustache", srcDir, "api_http_response.dart"),
-            new SupportingFileSpec("api_result.mustache", srcDir, "api_result.dart"),
-            new SupportingFileSpec("api_stream_response.mustache", srcDir, "api_stream_response.dart"),
-            new SupportingFileSpec("body_source.mustache", srcDir, "body_source.dart"),
-            new SupportingFileSpec("body_source_files_io.mustache", srcDir, "body_source_files_io.dart"),
-            new SupportingFileSpec("body_source_files_web.mustache", srcDir, "body_source_files_web.dart"),
-            new SupportingFileSpec("byte_stream.mustache", srcDir, "byte_stream.dart"),
-            new SupportingFileSpec("paginator.mustache", srcDir, "paginator.dart"),
-            new SupportingFileSpec("page.mustache", srcDir, "page.dart"),
-            new SupportingFileSpec("link_header.mustache", srcDir, "link_header.dart"),
-            new SupportingFileSpec("errors/pagination_exception.mustache", errorsDir, "pagination_exception.dart"),
-            new SupportingFileSpec("errors/cancelled_exception.mustache", errorsDir, "cancelled_exception.dart"),
-            new SupportingFileSpec("event_stream.mustache", srcDir, "event_stream.dart"),
-            new SupportingFileSpec("server_sent_event.mustache", srcDir, "server_sent_event.dart"),
-            new SupportingFileSpec("stream_options.mustache", srcDir, "stream_options.dart"),
-            new SupportingFileSpec("cancellation_token.mustache", srcDir, "cancellation_token.dart"),
-            new SupportingFileSpec("clock.mustache", srcDir, "clock.dart"),
-            new SupportingFileSpec("json_lines_stream.mustache", srcDir, "json_lines_stream.dart"),
-            new SupportingFileSpec("sse_stream.mustache", srcDir, "sse_stream.dart"),
-            new SupportingFileSpec("retry_after.mustache", srcDir, "retry_after.dart"),
-            new SupportingFileSpec("api_client.mustache", srcDir, "api_client.dart"),
-            new SupportingFileSpec("abstract_api_client.mustache", srcDir, "abstract_api_client.dart"),
-            new SupportingFileSpec("default_api_client.mustache", srcDir, "default_api_client.dart"),
-            new SupportingFileSpec("default_api_client_io.mustache", srcDir, "default_api_client_io.dart"),
-            new SupportingFileSpec("default_api_client_web.mustache", srcDir, "default_api_client_web.dart"),
-            new SupportingFileSpec("environment.mustache", srcDir, "environment.dart"),
-            new SupportingFileSpec("environment_io.mustache", srcDir, "environment_io.dart"),
-            new SupportingFileSpec("environment_web.mustache", srcDir, "environment_web.dart"),
-            new SupportingFileSpec("base_api.mustache", Path.of(srcDir, "api").toString(), "base_api.dart"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(srcDir, "auth").toString(), "authenticator.dart"),
-            new SupportingFileSpec("barrel.mustache", "lib", pkg + ".dart"),
-            new SupportingFileSpec("pubspec.mustache", "", "pubspec.yaml"),
-            new SupportingFileSpec("analysis_options.mustache", "", "analysis_options.yaml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("configuration.mustache", srcDir, "configuration.dart");
+            filePlan.add("transport_options.mustache", srcDir, "transport_options.dart");
+            filePlan.add("server_configuration.mustache", srcDir, "server_configuration.dart");
+            filePlan.add("servers.mustache", srcDir, "servers.dart");
+            filePlan.add("errors/root_exception.mustache", errorsDir, errorPrefixSnake() + "_exception.dart");
+            filePlan.add("errors/api_exception.mustache", errorsDir, "api_exception.dart");
+            filePlan.add("errors/client_exception.mustache", errorsDir, "client_exception.dart");
+            filePlan.add("errors/server_exception.mustache", errorsDir, "server_exception.dart");
+            filePlan.add("errors/bad_request_exception.mustache", errorsDir, "bad_request_exception.dart");
+            filePlan.add("errors/unauthorized_exception.mustache", errorsDir, "unauthorized_exception.dart");
+            filePlan.add("errors/forbidden_exception.mustache", errorsDir, "forbidden_exception.dart");
+            filePlan.add("errors/not_found_exception.mustache", errorsDir, "not_found_exception.dart");
+            filePlan.add("errors/conflict_exception.mustache", errorsDir, "conflict_exception.dart");
+            filePlan.add("errors/payment_required_exception.mustache", errorsDir, "payment_required_exception.dart");
+            filePlan.add("errors/method_not_allowed_exception.mustache", errorsDir, "method_not_allowed_exception.dart");
+            filePlan.add("errors/request_timeout_exception.mustache", errorsDir, "request_timeout_exception.dart");
+            filePlan.add("errors/gone_exception.mustache", errorsDir, "gone_exception.dart");
+            filePlan.add("errors/payload_too_large_exception.mustache", errorsDir, "payload_too_large_exception.dart");
+            filePlan.add("errors/unsupported_media_type_exception.mustache", errorsDir, "unsupported_media_type_exception.dart");
+            filePlan.add("errors/locked_exception.mustache", errorsDir, "locked_exception.dart");
+            filePlan.add("errors/not_implemented_exception.mustache", errorsDir, "not_implemented_exception.dart");
+            filePlan.add("errors/bad_gateway_exception.mustache", errorsDir, "bad_gateway_exception.dart");
+            filePlan.add("errors/service_unavailable_exception.mustache", errorsDir, "service_unavailable_exception.dart");
+            filePlan.add("errors/gateway_timeout_exception.mustache", errorsDir, "gateway_timeout_exception.dart");
+            filePlan.add("errors/unprocessable_entity_exception.mustache", errorsDir, "unprocessable_entity_exception.dart");
+            filePlan.add("errors/too_many_requests_exception.mustache", errorsDir, "too_many_requests_exception.dart");
+            filePlan.add("errors/internal_server_error_exception.mustache", errorsDir, "internal_server_error_exception.dart");
+            filePlan.add("errors/network_exception.mustache", errorsDir, "network_exception.dart");
+            filePlan.add("errors/network_timeout_exception.mustache", errorsDir, "network_timeout_exception.dart");
+            filePlan.add("errors/stream_exception.mustache", errorsDir, "stream_exception.dart");
+            filePlan.add("errors/response_too_large_exception.mustache", errorsDir, "response_too_large_exception.dart");
+            filePlan.add("errors/serialization_exception.mustache", errorsDir, "serialization_exception.dart");
+            filePlan.add("errors/oauth2_server_exception.mustache", errorsDir, "oauth2_server_exception.dart");
+            filePlan.add("errors/oauth2_token_exception.mustache", errorsDir, "oauth2_token_exception.dart");
+            filePlan.add("header_selector.mustache", srcDir, "header_selector.dart");
+            filePlan.add("object_serializer.mustache", srcDir, "object_serializer.dart");
+            filePlan.add("iso8601_duration.mustache", srcDir, "iso8601_duration.dart");
+            filePlan.add("value_serializer.mustache", srcDir, "value_serializer.dart");
+            filePlan.add("constraint_validator.mustache", srcDir, "constraint_validator.dart");
+            filePlan.add("trace_context_util.mustache", srcDir, "trace_context_util.dart");
+            filePlan.add("call_hook.mustache", srcDir, "call_hook.dart");
+            filePlan.add("call_info.mustache", srcDir, "call_info.dart");
+            filePlan.add("call_outcome.mustache", srcDir, "call_outcome.dart");
+            filePlan.add("api_response.mustache", srcDir, "api_http_response.dart");
+            filePlan.add("api_result.mustache", srcDir, "api_result.dart");
+            filePlan.add("api_stream_response.mustache", srcDir, "api_stream_response.dart");
+            filePlan.add("body_source.mustache", srcDir, "body_source.dart");
+            filePlan.add("body_source_files_io.mustache", srcDir, "body_source_files_io.dart");
+            filePlan.add("body_source_files_web.mustache", srcDir, "body_source_files_web.dart");
+            filePlan.add("byte_stream.mustache", srcDir, "byte_stream.dart");
+            filePlan.add("paginator.mustache", srcDir, "paginator.dart");
+            filePlan.add("page.mustache", srcDir, "page.dart");
+            filePlan.add("link_header.mustache", srcDir, "link_header.dart");
+            filePlan.add("errors/pagination_exception.mustache", errorsDir, "pagination_exception.dart");
+            filePlan.add("errors/cancelled_exception.mustache", errorsDir, "cancelled_exception.dart");
+            filePlan.add("event_stream.mustache", srcDir, "event_stream.dart");
+            filePlan.add("server_sent_event.mustache", srcDir, "server_sent_event.dart");
+            filePlan.add("stream_options.mustache", srcDir, "stream_options.dart");
+            filePlan.add("cancellation_token.mustache", srcDir, "cancellation_token.dart");
+            filePlan.add("clock.mustache", srcDir, "clock.dart");
+            filePlan.add("json_lines_stream.mustache", srcDir, "json_lines_stream.dart");
+            filePlan.add("sse_stream.mustache", srcDir, "sse_stream.dart");
+            filePlan.add("retry_after.mustache", srcDir, "retry_after.dart");
+            filePlan.add("api_client.mustache", srcDir, "api_client.dart");
+            filePlan.add("abstract_api_client.mustache", srcDir, "abstract_api_client.dart");
+            filePlan.add("default_api_client.mustache", srcDir, "default_api_client.dart");
+            filePlan.add("default_api_client_io.mustache", srcDir, "default_api_client_io.dart");
+            filePlan.add("default_api_client_web.mustache", srcDir, "default_api_client_web.dart");
+            filePlan.add("environment.mustache", srcDir, "environment.dart");
+            filePlan.add("environment_io.mustache", srcDir, "environment_io.dart");
+            filePlan.add("environment_web.mustache", srcDir, "environment_web.dart");
+            filePlan.add("base_api.mustache", Path.of(srcDir, "api").toString(), "base_api.dart");
+            filePlan.add("authenticator.mustache", Path.of(srcDir, "auth").toString(), "authenticator.dart");
+            filePlan.add("barrel.mustache", "lib", pkg + ".dart");
+            filePlan.add("pubspec.mustache", "", "pubspec.yaml");
+            filePlan.add("analysis_options.mustache", "", "analysis_options.yaml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Outside lib/, so it never ships as package API; it imports the package by
              * its own name, and dart analyze covers the directory with the package rules. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.dart"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.dart");
+        });
     }
 
     @Override
@@ -347,141 +362,114 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", srcDir, clientClassFile + ".dart"));
+        filePlan.add("client.mustache", srcDir, clientClassFile + ".dart");
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
+                            "DEV-DEPENDENCIES");
             // Declares every behaviour id the tests carry as a tag, so the runner does not
             // warn about undeclared tags.
-            supportingFiles.add(new SupportingFile("dart_test.mustache", "", "dart_test.yaml"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("dart_test.mustache", "", "dart_test.yaml");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "test",
-                            "default_api_client_unit_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.dart");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.dart");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",
-                            "header_selector_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.dart");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
-                            "value_serializer_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.dart");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "test",
-                            "trace_context_util_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/call_hook_test.mustache", "test", "call_hook_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.dart");
+            filePlan.add(
+                            "test/call_hook_test.mustache", "test", "call_hook_test.dart");
+            filePlan.add(
                             "test/call_hook_recipe_test.mustache",
                             "test",
-                            "call_hook_recipe_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_recipe_test.dart");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.dart"));
-        }
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.dart");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper.mustache",
                             "test",
-                            "testcontainers_helper.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper.dart");
+            filePlan.add(
                             "test/fake_clock.mustache",
                             "test",
-                            "fake_clock.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "test", "pet_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "fake_clock.dart");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "test", "pet_api_test.dart");
+            filePlan.add(
                             "test/api/store_api_test.mustache",
                             "test",
-                            "store_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store_api_test.dart");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.dart");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
-                            "object_serializer_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/base_api_test.mustache", "test", "base_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.dart");
+            filePlan.add(
+                            "test/base_api_test.mustache", "test", "base_api_test.dart");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.dart");
+            filePlan.add(
                             "test/readme_test.mustache",
                             "test",
-                            "readme_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "readme_test.dart");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/metadata_test.mustache", "test", "metadata_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.dart");
+            filePlan.add(
+                            "test/metadata_test.mustache", "test", "metadata_test.dart");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.dart");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.dart");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.dart");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_result_test.dart");
+            filePlan.add(
                             "test/event_stream_test.mustache",
                             "test",
-                            "event_stream_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "event_stream_test.dart");
+            filePlan.add(
                             "test/default_api_client_web_test.mustache",
                             "test",
-                            "default_api_client_web_test.dart"));
-        }
+                            "default_api_client_web_test.dart");
+        });
     }
 
     /**
@@ -490,34 +478,31 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * processOpts: the scheme flags are only set once the spec is parsed.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
-        addTestIf(hasBasicAuth, "basic_authenticator_test");
-        addTestIf(hasBearerAuth, "bearer_authenticator_test");
-        addTestIf(hasApiKeyAuth, "api_key_authenticator_test");
-        addTestIf(hasAnyOAuth2 || hasOpenIdConnect, "oauth2_token_manager_test");
-        addTestIf(
-                hasOAuth2AuthorizationCode,
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
+        addTestIf(FileCondition.BASIC, "basic_authenticator_test");
+        addTestIf(FileCondition.BEARER, "bearer_authenticator_test");
+        addTestIf(FileCondition.API_KEY, "api_key_authenticator_test");
+        addTestIf(FileCondition.ANY_OAUTH_OR_OPENID, "oauth2_token_manager_test");
+        addTestIf(FileCondition.AUTHORIZATION_CODE,
                 "oauth2_auth_code_authenticator_test",
                 "oauth2_authorization_code_authenticator_test");
-        addTestIf(hasOAuth2Implicit, "oauth2_implicit_authenticator_test");
-        addTestIf(hasOAuth2ClientCredentials, "oauth2_client_credentials_authenticator_test");
-        addTestIf(hasOAuth2Password, "oauth2_password_authenticator_test");
-        addTestIf(hasOpenIdConnect, "openid_connect_authenticator_test");
+        addTestIf(FileCondition.IMPLICIT, "oauth2_implicit_authenticator_test");
+        addTestIf(FileCondition.CLIENT_CREDENTIALS, "oauth2_client_credentials_authenticator_test");
+        addTestIf(FileCondition.PASSWORD, "oauth2_password_authenticator_test");
+        addTestIf(FileCondition.OPENID_CONNECT, "openid_connect_authenticator_test");
+        });
     }
 
-    private void addTestIf(boolean condition, String template) {
+    private void addTestIf(FileCondition condition, String template) {
         addTestIf(condition, template, template);
     }
 
-    private void addTestIf(boolean condition, String template, String file) {
-        if (condition) {
-            supportingFiles.add(
-                    new SupportingFile("test/" + template + ".mustache", "test", file + ".dart"));
-        }
+    private void addTestIf(FileCondition condition, String template, String file) {
+        filePlan.when(condition, () -> {
+            filePlan.add("test/" + template + ".mustache", "test", file + ".dart");
+        });
     }
 
     /**
@@ -585,37 +570,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         tagDecimal(property.items);
     }
 
-    /**
-     * Returns the operation signature arguments with the per-operation server placed before the
-     * optional-parameters object: required parameters, then server, then options. Adding security
-     * to an operation adds the options argument, and it must never move an existing server
-     * argument.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
-    }
-
     /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
     @SuppressWarnings("unchecked")
     private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
@@ -625,7 +579,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             generated.models().values().forEach(model -> models.put(model.typeName(), model));
         }
         opDeco.put("returnDecode", responseDecoder(models, op.returnType, "body"));
-        final Object item = opDeco.get("streamItemDart");
+        final Object item = opDeco.get("streamItem");
         opDeco.put("streamItemDecode", item == null ? null : responseDecoder(models, item.toString(), "data"));
         final Object rows = opDeco.get("successResponses");
         if (rows instanceof List) {
@@ -920,7 +874,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> uploads = (Map<String, Object>) objs.get("operations");
         if (uploads != null && uploads.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) uploads.get("operation")) {
-                markBinaryUpload(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
                 markMultipartFiles(op);
                 /* A List<Decimal> or Map<String, Decimal> response decodes through the same
                  * container leaf as a model field, so its items carry the same flags. */
@@ -963,19 +917,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                                     : new HashMap<>();
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     opDeco.put("hasMultipleConsumes", hasMultipleConsumes);
-                    markBinaryStream(op, opDeco);
+                    printStreamReturn(op, opDeco, decidedOperation(op).stream());
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
-                    markPaginator(opDeco);
-                    writeResponseHeadersFile(op, opDeco);
-                    final Object sigArgs = opDeco.get("signatureArgs");
-                    if (sigArgs instanceof List) {
-                        opDeco.put(
-                                "signatureArgs",
-                                serverBeforeOptions((List<Map<String, Object>>) sigArgs));
-                    }
                     op.vendorExtensions.put("op", opDeco);
                     final Object declared = opDeco.get("errorSchemaResponses");
                     if (declared instanceof List) {
@@ -1022,34 +968,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code Uint8List}. It runs before the shared pass, which copies the
-     * body type into the signature arguments. Multipart and every other body kind keep the type
-     * the spec maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-    }
-
-    /**
      * A file part of a multipart body is a {@code BodySource}, the type a raw binary body takes, so
      * every file input is one type and is streamed, never read whole into memory. An array of files
      * is a {@code List<BodySource>}. Plain bytes are wrapped with {@code BodySource.of}.
@@ -1080,61 +998,35 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "void" : paged.cursorType()) + ">");
+    }
+
     /**
-     * Gives a paged operation the Dart type of its paginator, {@code dartPaginatorType}: the item
-     * type and the type of the cursor parameter, or {@code void} for a list that is followed by its
-     * {@code Link} header.
+     * A streamed success response is returned as the stream type that carries it (D119), and the template is
+     * told whether the item of an event or line is a model, which decodes through its own factory.
      */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> decorators, @Nullable final DecidedStream stream) {
+        if (stream == null) {
             return;
         }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "dartPaginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "void" : p.get("cursorType")) + ">");
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator
-     * {@code streamsBinary} tells the API template to call {@code invokeApiForStream}.
-     */
-    static void markBinaryStream(final CodegenOperation op, final Map<String, Object> decorators) {
-        final Object kind = decorators.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        decorators.put("streamsBinary", binary);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
-        }
-        final boolean streamOnly = Boolean.TRUE.equals(decorators.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        decorators.put("streamsSse", sse);
-        decorators.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(decorators.get("streamEventIsText"));
-            final Object declared = decorators.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "String";
-            decorators.put("streamTyped", !"String".equals(item));
-            decorators.put("streamItemDart", item);
+        } else if (stream.events()) {
+            final String item = String.valueOf(decorators.get("streamItem"));
             decorators.put("streamItemIsModel", item.matches("[A-Z][A-Za-z0-9_]*")
                     && !Set.of("String", "Object", "DateTime", "Duration", "Uint8List", "UuidValue").contains(item));
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "<" + item + ">";
         }
     }
 
     /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. The first paged operation is handed over the same way, as
-     * {@code pagedOperation}. Nothing is rendered when the spec has none.
+     * Tells the constraint validator templates which kinds of constraint the models carry.
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -1144,45 +1036,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal"};
         for (int kind = 0; kind < kindFlags.length; kind++) {
             objs.put(kindFlags[kind], constraintKinds[kind]);
-        }
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
         }
         return super.postProcessSupportingFileData(objs);
     }
@@ -1260,16 +1113,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final String scopes = formatDartScopes(spec.scopes());
         final List<String> imports;
         final String constructorSig;
         final String superCall;
 
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             imports = List.of("basic_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
@@ -1278,13 +1128,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, username: username, password: password, "
                             + "credentialsProvider: credentialsProvider, environment: environment";
-        } else if ("DigestAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DIGEST) {
             imports = List.of("digest_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
                             + "Map<String, String>? environment";
             superCall = "host: host, username: username, password: password, environment: environment";
-        } else if ("BearerAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.BEARER) {
             imports = List.of("dart:async", "bearer_authenticator.dart");
             constructorSig =
                     "required String host, String? token, "
@@ -1293,7 +1143,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, token: token, tokenProvider: tokenProvider, "
                             + "environment: environment";
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             final String loc = NamingConvention.CAMEL_CASE.apply(
                     spec.keyIn() != null
                             ? spec.keyIn().toLowerCase(Locale.ROOT)
@@ -1308,7 +1158,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', apiKey: apiKey, apiKeyProvider: apiKeyProvider, location: ApiKeyLocation."
                             + loc
                             + ", environment: environment";
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             imports = List.of("oauth2_client_credentials_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1319,7 +1169,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.PASSWORD) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1336,7 +1186,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + ", username: username, password: password, scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1354,7 +1204,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + refreshArg
                             + ", environment: environment";
-        } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.IMPLICIT) {
             imports = List.of("oauth2_implicit_authenticator.dart");
             constructorSig = "required String host, String? clientId, "
                     + "Map<String, String>? environment";
@@ -1364,7 +1214,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
             imports = List.of("oauth2_device_authorization_authenticator.dart");
@@ -1381,17 +1231,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + refreshArg
                             + ", environment: environment";
             /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-            if (deviceSchemes.isEmpty()) {
+            if (claimFirstScheme("device", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", baseSchemeContext(spec).get("className"));
                 entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
                 entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
                 entry.put("scopesLiteral", scopes);
-                if (spec.isPrimary()) {
-                    deviceSchemes.add(entry);
-                }
+                deviceSchemes.add(entry);
             }
-        } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             imports = List.of("openid_connect_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1412,13 +1260,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             final String literal = "'" + escapeDartString(String.valueOf(metadataUrl)) + "'";
             ctx.put("metadataUrlLiteral", literal);
             /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-            if (metadataUrlSchemes.isEmpty()) {
+            if (claimFirstScheme("metadata_url", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", ctx.get("className"));
                 entry.put("metadataUrlLiteral", literal);
-                if (spec.isPrimary()) {
-                    metadataUrlSchemes.add(entry);
-                }
+                metadataUrlSchemes.add(entry);
             }
         }
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));
@@ -1503,32 +1349,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("name", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
-            }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the native CodegenParameter.deprecated flag so the
-            // options template can emit @Deprecated on the field, mirroring
-            // how operations and model properties already render it.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final List<Map<String, String>> optionsImports = new ArrayList<>();
         // Every model the parameters name, whatever container holds it, each imported once.
         final Set<String> named = new TreeSet<>();
@@ -1543,31 +1367,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             optionsImports.add(imp);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        // A paged operation that follows a token cursor can copy its Options with the next cursor,
-        // so every page is sent with its own cursor and everything else unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
-        context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", Objects.equals(param.get("name"), cursorName));
-            }
-        }
-        context.put("params", params);
         /* A file part of a multipart body is a BodySource, imported from the body_source library. */
         context.put(
                 "hasBodySourceImport",
@@ -1580,15 +1380,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         /* F857: an operation uses the credential of the scheme its spec names, set on the
          * client; there is no per-call authenticator. */
         context.put("hasAuthField", false);
-        // Relative import from lib/src/api/options/ up to the generic
-        // Authenticator at lib/src/auth/authenticator.dart, mirroring how
-        // model imports are formed (../../models/<file>.dart).
         context.put(
                 "authImport",
-                "../../auth/"
-                        + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName())
-                        + ".dart");
-        return renderOptionsTemplate("api/options.mustache", context);
+                "../../auth/" + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName()) + ".dart");
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1611,89 +1406,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return Path.of(
                         getOutputDir(), "lib", "src", "api", "options", fileName + ".dart")
                 .toString();
-    }
-
-    /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
-     * response declares headers, next to its Options class under {@code lib/src/api/options/},
-     * and records it for the package barrel. A field is typed by the header's value kind
-     * (String, int, double, bool, DateTime, or a List of one), the type its parser returns.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> opDeco) {
-        if (!Boolean.TRUE.equals(opDeco.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = Objects.requireNonNull((String) opDeco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> declared =
-                Objects.requireNonNull((List<Map<String, Object>>) opDeco.get("responseHeaders"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        boolean usesSplit = false;
-        boolean usesInteger = false;
-        boolean usesNumber = false;
-        boolean usesBoolean = false;
-        boolean usesDateTime = false;
-        boolean usesSetCookie = false;
-        for (final Map<String, Object> source : declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final String kind = Objects.requireNonNull((String) row.get("kind"));
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            final String itemType;
-            final String parser;
-            switch (setCookie ? "set-cookie" : kind) {
-                case "set-cookie":
-                    itemType = "String";
-                    parser = "";
-                    usesSetCookie = true;
-                    break;
-                case "integer":
-                case "long":
-                    itemType = "int";
-                    parser = "_integer";
-                    usesInteger = true;
-                    break;
-                case "number":
-                    itemType = "double";
-                    parser = "_number";
-                    usesNumber = true;
-                    break;
-                case "boolean":
-                    itemType = "bool";
-                    parser = "_boolean";
-                    usesBoolean = true;
-                    break;
-                case "date-time":
-                    itemType = "DateTime";
-                    parser = "_dateTime";
-                    usesDateTime = true;
-                    break;
-                default:
-                    itemType = "String";
-                    parser = "";
-                    break;
-            }
-            final boolean isArray = Boolean.TRUE.equals(row.get("isArray"));
-            usesSplit |= isArray && !setCookie;
-            row.put("parser", parser);
-            row.put("hasParser", !parser.isEmpty());
-            row.put("isSetCookie", setCookie);
-            row.put("dartType", setCookie || isArray ? "List<" + itemType + ">" : itemType);
-            rows.add(row);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("usesSplit", usesSplit);
-        context.put("usesSetCookie", usesSetCookie);
-        context.put("usesInteger", usesInteger);
-        context.put("usesNumber", usesNumber);
-        context.put("usesBoolean", usesBoolean);
-        context.put("usesDateTime", usesDateTime);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClasses.add(className);
     }
 
     /**
@@ -1789,14 +1501,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return sb.toString();
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
     /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
@@ -1844,4 +1548,35 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         return result;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of(
+                                    "int", ResponseHeaderDialect.Parser.INTEGER, "_integer");
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "double", ResponseHeaderDialect.Parser.DOUBLE, "_number");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    "bool", ResponseHeaderDialect.Parser.BOOLEAN, "_boolean");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "_dateTime");
+                        default:
+                            return ResponseHeaderDialect.Value.of("String", ResponseHeaderDialect.Parser.NONE, "");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item);
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClasses.add(className);
+    }
+
 }

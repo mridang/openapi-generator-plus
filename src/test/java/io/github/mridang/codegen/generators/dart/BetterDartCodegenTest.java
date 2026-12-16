@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,25 +51,6 @@ class BetterDartCodegenTest {
   @Test
   void leavesAPlainApiKeyNameUnchanged() {
     assertThat(BetterDartCodegen.escapeDartString("X-API-Key")).isEqualTo("X-API-Key");
-  }
-
-  @Test
-  void placesTheServerBeforeTheOptionsObject() {
-    final Map<String, Object> path = Map.of("paramName", "petId");
-    final Map<String, Object> options = Map.of("paramName", "options", "isOptions", true);
-    final Map<String, Object> server = Map.of("paramName", "server", "isServer", true);
-
-    assertThat(BetterDartCodegen.serverBeforeOptions(List.of(path, options, server)))
-        .containsExactly(path, server, options);
-  }
-
-  @Test
-  void keepsASignatureWithoutAServerUnchanged() {
-    final Map<String, Object> path = Map.of("paramName", "petId");
-    final Map<String, Object> options = Map.of("paramName", "options", "isOptions", true);
-
-    assertThat(BetterDartCodegen.serverBeforeOptions(List.of(path, options)))
-        .containsExactly(path, options);
   }
 
   @Test
@@ -817,4 +799,9 @@ class BetterDartCodegenTest {
     assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 
+
+  @Test
+  void serverSelectorPlacement() {
+    org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
+  }
 }

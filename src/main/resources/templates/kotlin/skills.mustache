@@ -514,7 +514,7 @@ import {{apiPackage}}.options.{{{dataType}}}
 {{/vendorExtensions.op.signatureArgsNoServer}}
 
 suspend fun listEverything(client: {{clientClassName}}{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-    val list: {{{vendorExtensions.op.pagination.kotlinPaginatorType}}} = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    val list: {{{vendorExtensions.op.pagination.paginatorType}}} = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     list.items().collect { item: {{{vendorExtensions.op.pagination.itemType}}} -> println(item) }
     list.pages().collect { page: Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.op.pagination.isUrlPaged}}Unit{{/vendorExtensions.op.pagination.isUrlPaged}}{{^vendorExtensions.op.pagination.isUrlPaged}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.op.pagination.isUrlPaged}}> ->
         println("${page.items.size} items, status ${page.result.statusCode}")

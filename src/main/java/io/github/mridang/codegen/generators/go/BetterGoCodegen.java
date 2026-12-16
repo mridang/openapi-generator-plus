@@ -1,14 +1,22 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,6 +40,8 @@ import javax.annotation.Nullable;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenDiscriminator;
@@ -157,6 +167,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public String getName() {
         return "go-plus";
+    }
+
+
+    /** The server selector leads the Options object, required or not. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
     /** Returns a short description shown in the help output. */
@@ -309,312 +326,280 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", "pkg", clientClassFile + ".go"));
+        filePlan.add("client.mustache", "pkg", clientClassFile + ".go");
         additionalProperties.put("credentialSchemes", credentialSchemes);
-        supportingFiles.add(new SupportingFile("credentials.mustache", "pkg", "credentials.go"));
+        filePlan.add("credentials.mustache", "pkg", "credentials.go");
 
-        if (generateExamples) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "examples/quickstart.mustache", "examples/quickstart", "main.go"));
-        }
+        filePlan.when(FileCondition.EXAMPLES, () -> {
+            filePlan.add(
+                            "examples/quickstart.mustache", "examples/quickstart", "main.go");
+        });
 
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper_test.mustache",
                             "test",
-                            "testcontainers_helper_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "test", "pet_api_test.go"));
+                            "testcontainers_helper_test.go");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "test", "pet_api_test.go");
             /* Golden only: it is written against the fixture's own operations. */
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/paginator_test.mustache", "pkg", "paginator_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/tuple_test.mustache", "pkg/tuple", "tuple_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/model_test.mustache", "test", "model_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/readme_test.mustache", "test", "readme_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/skills_test.mustache", "test", "skills_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/store_api_test.mustache", "test", "store_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                            "test/paginator_test.mustache", "pkg", "paginator_test.go");
+            filePlan.add(
+                            "test/tuple_test.mustache", "pkg/tuple", "tuple_test.go");
+            filePlan.add("test/model_test.mustache", "test", "model_test.go");
+            filePlan.add("test/readme_test.mustache", "test", "readme_test.go");
+            filePlan.add("test/skills_test.mustache", "test", "skills_test.go");
+            filePlan.add(
+                            "test/api/store_api_test.mustache", "test", "store_api_test.go");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.go");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "pkg",
-                            "object_serializer_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.go");
+            filePlan.add(
                             "test/iso8601_test.mustache",
                             "test",
-                            "iso8601_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "iso8601_test.go");
+            filePlan.add(
                             "test/base_api_test.mustache",
                             "test",
-                            "base_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.go");
+            filePlan.add(
                             "test/metadata_test.mustache",
                             "test",
-                            "metadata_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "metadata_test.go");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.go");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.go");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.go");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.go");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/otelhook_test.mustache", "test", "otelhook_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.go");
+            filePlan.add(
+                            "test/otelhook_test.mustache", "test", "otelhook_test.go");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.go"));
-        }
+                            "api_result_test.go");
+        });
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "pkg",
-                            "value_serializer_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.go");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "pkg",
-                            "header_selector_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.go");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.go");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.go");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "pkg",
-                            "trace_context_util_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/call_hook_test.mustache", "pkg", "call_hook_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/event_stream_test.mustache", "pkg", "event_stream_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.go");
+            filePlan.add(
+                            "test/call_hook_test.mustache", "pkg", "call_hook_test.go");
+            filePlan.add(
+                            "test/event_stream_test.mustache", "pkg", "event_stream_test.go");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "pkg",
-                            "default_api_client_unit_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.go");
+            filePlan.add(
                             "test/base_api_unit_test.mustache",
                             "pkg",
-                            "base_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.go");
+            filePlan.add(
                             "test/request_option_test.mustache",
                             "pkg",
-                            "request_option_test.go"));
-        }
+                            "request_option_test.go");
+        });
     }
 
     /** {@inheritDoc} */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
-        return List.of(
-                new SupportingFileSpec("readme.mustache", "", "README.md"),
-                new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-                new SupportingFileSpec("doc.mustache", "pkg", "doc.go"),
-                new SupportingFileSpec("configuration.mustache", "pkg", "configuration.go"),
-                new SupportingFileSpec(
-                        "transport_options.mustache", "pkg", "transport_options.go"),
-                new SupportingFileSpec(
-                        "server_configuration.mustache", "pkg", "server_configuration.go"),
-                new SupportingFileSpec("servers.mustache", "pkg", "servers.go"),
-                new SupportingFileSpec(
-                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go"),
-                new SupportingFileSpec("api_error.mustache", "pkg/errors", "api_exception.go"),
-                new SupportingFileSpec(
-                        "errors/client_error.mustache", "pkg/errors", "client_exception.go"),
-                new SupportingFileSpec(
-                        "errors/server_error.mustache", "pkg/errors", "server_exception.go"),
-                new SupportingFileSpec(
+    protected void planFiles() {
+        
+                filePlan.add("readme.mustache", "", "README.md");
+                filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("doc.mustache", "pkg", "doc.go");
+                filePlan.add("configuration.mustache", "pkg", "configuration.go");
+                filePlan.add(
+                        "transport_options.mustache", "pkg", "transport_options.go");
+                filePlan.add(
+                        "server_configuration.mustache", "pkg", "server_configuration.go");
+                filePlan.add("servers.mustache", "pkg", "servers.go");
+                filePlan.add(
+                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go");
+                filePlan.add("api_error.mustache", "pkg/errors", "api_exception.go");
+                filePlan.add(
+                        "errors/client_error.mustache", "pkg/errors", "client_exception.go");
+                filePlan.add(
+                        "errors/server_error.mustache", "pkg/errors", "server_exception.go");
+                filePlan.add(
                         "errors/bad_request_error.mustache",
                         "pkg/errors",
-                        "bad_request_exception.go"),
-                new SupportingFileSpec(
+                        "bad_request_exception.go");
+                filePlan.add(
                         "errors/unauthorized_error.mustache",
                         "pkg/errors",
-                        "unauthorized_exception.go"),
-                new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_exception.go"),
-                new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "pkg/errors", "not_found_exception.go"),
-                new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "pkg/errors", "conflict_exception.go"),
-                new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_exception.go"),
-                new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_exception.go"),
-                new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_exception.go"),
-                new SupportingFileSpec(
-                        "errors/gone_error.mustache", "pkg/errors", "gone_exception.go"),
-                new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_exception.go"),
-                new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_exception.go"),
-                new SupportingFileSpec(
-                        "errors/locked_error.mustache", "pkg/errors", "locked_exception.go"),
-                new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_exception.go"),
-                new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_exception.go"),
-                new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_exception.go"),
-                new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_exception.go"),
-                new SupportingFileSpec(
+                        "unauthorized_exception.go");
+                filePlan.add(
+                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_exception.go");
+                filePlan.add(
+                        "errors/not_found_error.mustache", "pkg/errors", "not_found_exception.go");
+                filePlan.add(
+                        "errors/conflict_error.mustache", "pkg/errors", "conflict_exception.go");
+                filePlan.add(
+                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_exception.go");
+                filePlan.add(
+                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_exception.go");
+                filePlan.add(
+                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_exception.go");
+                filePlan.add(
+                        "errors/gone_error.mustache", "pkg/errors", "gone_exception.go");
+                filePlan.add(
+                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_exception.go");
+                filePlan.add(
+                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_exception.go");
+                filePlan.add(
+                        "errors/locked_error.mustache", "pkg/errors", "locked_exception.go");
+                filePlan.add(
+                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_exception.go");
+                filePlan.add(
+                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_exception.go");
+                filePlan.add(
+                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_exception.go");
+                filePlan.add(
+                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_exception.go");
+                filePlan.add(
                         "errors/unprocessable_entity_error.mustache",
                         "pkg/errors",
-                        "unprocessable_entity_exception.go"),
-                new SupportingFileSpec(
+                        "unprocessable_entity_exception.go");
+                filePlan.add(
                         "errors/too_many_requests_error.mustache",
                         "pkg/errors",
-                        "too_many_requests_exception.go"),
-                new SupportingFileSpec(
+                        "too_many_requests_exception.go");
+                filePlan.add(
                         "errors/internal_server_error.mustache",
                         "pkg/errors",
-                        "internal_server_error_exception.go"),
-                new SupportingFileSpec(
-                        "errors/network_error.mustache", "pkg/errors", "network_exception.go"),
-                new SupportingFileSpec(
+                        "internal_server_error_exception.go");
+                filePlan.add(
+                        "errors/network_error.mustache", "pkg/errors", "network_exception.go");
+                filePlan.add(
                         "errors/network_timeout_error.mustache",
                         "pkg/errors",
-                        "network_timeout_exception.go"),
-                new SupportingFileSpec(
-                        "errors/stream_error.mustache", "pkg/errors", "stream_exception.go"),
-                new SupportingFileSpec(
+                        "network_timeout_exception.go");
+                filePlan.add(
+                        "errors/stream_error.mustache", "pkg/errors", "stream_exception.go");
+                filePlan.add(
                         "errors/response_too_large_error.mustache",
                         "pkg/errors",
-                        "response_too_large_exception.go"),
-                new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "pkg/errors", "pagination_exception.go"),
-                new SupportingFileSpec(
+                        "response_too_large_exception.go");
+                filePlan.add(
+                        "errors/pagination_error.mustache", "pkg/errors", "pagination_exception.go");
+                filePlan.add(
                         "errors/serialization_error.mustache",
                         "pkg/errors",
-                        "serialization_exception.go"),
-                new SupportingFileSpec(
+                        "serialization_exception.go");
+                filePlan.add(
                         "errors/oauth2_server_error.mustache",
                         "pkg/errors",
-                        "oauth2_server_exception.go"),
-                new SupportingFileSpec(
+                        "oauth2_server_exception.go");
+                filePlan.add(
                         "errors/oauth2_token_error.mustache",
                         "pkg/errors",
-                        "oauth2_token_exception.go"),
-                new SupportingFileSpec("errors_exports.mustache", "pkg", "errors.go"),
-                new SupportingFileSpec("header_selector.mustache", "pkg", "header_selector.go"),
-                new SupportingFileSpec(
-                        "object_serializer.mustache", "pkg", "object_serializer.go"),
-                new SupportingFileSpec("iso8601.mustache", "pkg", "iso8601.go"),
-                new SupportingFileSpec("value_serializer.mustache", "pkg", "value_serializer.go"),
-                new SupportingFileSpec(
-                        "trace_context_util.mustache", "pkg", "trace_context_util.go"),
-                new SupportingFileSpec("call_hook.mustache", "pkg", "call_hook.go"),
-                new SupportingFileSpec("otelhook.mustache", "pkg/otelhook", "otelhook.go"),
-                new SupportingFileSpec("api_response.mustache", "pkg", "api_http_response.go"),
-                new SupportingFileSpec("api_result.mustache", "pkg", "api_result.go"),
-                new SupportingFileSpec(
-                        "api_stream_response.mustache", "pkg", "api_stream_response.go"),
-                new SupportingFileSpec("body_source_alias.mustache", "pkg", "body_source.go"),
-                new SupportingFileSpec(
-                        "body_source.mustache", "pkg/internal/bodysource", "body_source.go"),
-                new SupportingFileSpec("page.mustache", "pkg", "page.go"),
-                new SupportingFileSpec("paginator.mustache", "pkg", "paginator.go"),
-                new SupportingFileSpec("link_header.mustache", "pkg", "link_header.go"),
-                new SupportingFileSpec("byte_stream.mustache", "pkg", "byte_stream.go"),
-                new SupportingFileSpec("event_stream.mustache", "pkg", "event_stream.go"),
-                new SupportingFileSpec(
-                        "server_sent_event.mustache", "pkg", "server_sent_event.go"),
-                new SupportingFileSpec(
-                        "json_lines_stream.mustache", "pkg", "json_lines_stream.go"),
-                new SupportingFileSpec("sse_stream.mustache", "pkg", "sse_stream.go"),
-                new SupportingFileSpec("api_client.mustache", "pkg", "api_client.go"),
-                new SupportingFileSpec(
-                        "default_api_client.mustache", "pkg", "default_api_client.go"),
-                new SupportingFileSpec("base_api.mustache", "pkg", "base_api.go"),
-                new SupportingFileSpec(
-                        "constraint_validator.mustache", "pkg", "constraint_validator.go"),
-                new SupportingFileSpec("request_option.mustache", "pkg", "request_option.go"),
-                new SupportingFileSpec("path_utils.mustache", "pkg", "path_utils.go"),
-                new SupportingFileSpec("authenticator.mustache", "pkg", "authenticator.go"),
-                new SupportingFileSpec("go_mod.mustache", "", "go.mod"),
-                new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-                new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-                new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-                new SupportingFileSpec(
+                        "oauth2_token_exception.go");
+                filePlan.add("errors_exports.mustache", "pkg", "errors.go");
+                filePlan.add("header_selector.mustache", "pkg", "header_selector.go");
+                filePlan.add(
+                        "object_serializer.mustache", "pkg", "object_serializer.go");
+                filePlan.add("iso8601.mustache", "pkg", "iso8601.go");
+                filePlan.add("value_serializer.mustache", "pkg", "value_serializer.go");
+                filePlan.add(
+                        "trace_context_util.mustache", "pkg", "trace_context_util.go");
+                filePlan.add("call_hook.mustache", "pkg", "call_hook.go");
+                filePlan.add("otelhook.mustache", "pkg/otelhook", "otelhook.go");
+                filePlan.add("api_response.mustache", "pkg", "api_http_response.go");
+                filePlan.add("api_result.mustache", "pkg", "api_result.go");
+                filePlan.add(
+                        "api_stream_response.mustache", "pkg", "api_stream_response.go");
+                filePlan.add("body_source_alias.mustache", "pkg", "body_source.go");
+                filePlan.add(
+                        "body_source.mustache", "pkg/internal/bodysource", "body_source.go");
+                filePlan.add("page.mustache", "pkg", "page.go");
+                filePlan.add("paginator.mustache", "pkg", "paginator.go");
+                filePlan.add("link_header.mustache", "pkg", "link_header.go");
+                filePlan.add("byte_stream.mustache", "pkg", "byte_stream.go");
+                filePlan.add("event_stream.mustache", "pkg", "event_stream.go");
+                filePlan.add(
+                        "server_sent_event.mustache", "pkg", "server_sent_event.go");
+                filePlan.add(
+                        "json_lines_stream.mustache", "pkg", "json_lines_stream.go");
+                filePlan.add("sse_stream.mustache", "pkg", "sse_stream.go");
+                filePlan.add("api_client.mustache", "pkg", "api_client.go");
+                filePlan.add(
+                        "default_api_client.mustache", "pkg", "default_api_client.go");
+                filePlan.add("base_api.mustache", "pkg", "base_api.go");
+                filePlan.add(
+                        "constraint_validator.mustache", "pkg", "constraint_validator.go");
+                filePlan.add("request_option.mustache", "pkg", "request_option.go");
+                filePlan.add("path_utils.mustache", "pkg", "path_utils.go");
+                filePlan.add("authenticator.mustache", "pkg", "authenticator.go");
+                filePlan.add("go_mod.mustache", "", "go.mod");
+                filePlan.add("makefile.mustache", "", "Makefile");
+                filePlan.add("editorconfig.mustache", "", ".editorconfig");
+                filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
-                        "DEV-DEPENDENCIES"),
-                new SupportingFileSpec("golangci.mustache", "", ".golangci.yml"),
-                new SupportingFileSpec("models/set.mustache", "pkg/models", "set.go"),
-                new SupportingFileSpec(
-                        "models/json_marshal.mustache", "pkg/models", "json_marshal.go"),
-                new SupportingFileSpec(
+                        "DEV-DEPENDENCIES");
+                filePlan.add("golangci.mustache", "", ".golangci.yml");
+                filePlan.add("models/set.mustache", "pkg/models", "set.go");
+                filePlan.add(
+                        "models/json_marshal.mustache", "pkg/models", "json_marshal.go");
+                filePlan.add(
                         "internal/protoduration.mustache",
                         "pkg/internal/protoduration",
-                        "protoduration.go"),
-                new SupportingFileSpec(
+                        "protoduration.go");
+                filePlan.add(
                         "internal/exactdecimal.mustache",
                         "pkg/internal/exactdecimal",
-                        "exactdecimal.go"),
-                new SupportingFileSpec(
+                        "exactdecimal.go");
+                filePlan.add(
                         "internal/clock.mustache",
                         "pkg/internal/clock",
-                        "clock.go"),
-                new SupportingFileSpec(
+                        "clock.go");
+                filePlan.add(
                         "internal/tuple.mustache",
                         "pkg/tuple",
-                        "tuple.go"),
-                new SupportingFileSpec(
-                        "models/date_time.mustache", "pkg/models", "date_time.go"));
+                        "tuple.go");
+                filePlan.add(
+                        "models/date_time.mustache", "pkg/models", "date_time.go");
     }
 
     /**
@@ -670,8 +655,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final Set<String> goPrimitives =
                 Set.of(
                         "string", "bool", "int32", "int64", "float32", "float64",
@@ -685,23 +671,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         boolean hasTimeImport = false;
         boolean hasDecimalImport = false;
         boolean hasIntEnum = false;
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("name", optionsFieldName(p.paramName));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
             param.put("isReader", "io.Reader".equals(p.dataType) || "*BodySource".equals(p.dataType));
-            // A parameter declared `deprecated: true` in the spec must carry that
-            // signal onto its Options field. The native CodegenParameter.deprecated
-            // flag is threaded here so the template can emit the Go deprecation doc
-            // comment, mirroring the operation (api.mustache) and model-property
-            // (model.mustache) deprecation idioms.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
+            final String className = options.className();
             /* An inline enum parameter is a named type with a constant per allowed
              * value, like an inline enum on a model (F876). */
             final boolean inlineEnum =
@@ -748,7 +723,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     hasIntEnum = true;
                 }
             }
-            params.add(param);
             // A date-time options param emits the generated
             // models.DateTime wrapper, which is reported as a
             // primitive (or sits inside a map) and would otherwise skip the model
@@ -791,11 +765,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", "options");
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("hasIntEnum", hasIntEnum);
         context.put("moduleName", packageName);
         if (hasModelImport) {
@@ -822,7 +792,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (hasDecimalImport) {
             context.put("hasDecimalImport", true);
         }
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -857,48 +827,42 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * them false and the tests were never generated.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (hasDigestAuth) {
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        additionalProperties.put("hasSchemeBasic", hasBasicAuth);
+        additionalProperties.put("hasSchemeBearer", hasBearerAuth);
+        additionalProperties.put("hasSchemeApiKey", hasApiKeyAuth);
+        additionalProperties.put("hasSchemeOAuth", hasAnyOAuth2 || hasOpenIdConnect);
+        filePlan.when(FileCondition.DIGEST, () -> {
             /* D192: the module-internal seam the tests use to fix a digest answer's client nonce. */
-            supportingFiles.add(
-                    new SupportingFile("internal/digestseam.mustache", "internal/digestseam", "digestseam.go"));
-        }
-        if (!generateTests) {
-            return;
-        }
-        if (hasBasicAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("internal/digestseam.mustache", "internal/digestseam", "digestseam.go");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                             "test/basic_authenticator_test.mustache",
                             "test",
-                            "basic_authenticator_test.go"));
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "basic_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
                             "test/bearer_authenticator_test.mustache",
                             "test",
-                            "bearer_authenticator_test.go"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "bearer_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                             "test/api_key_authenticator_test.mustache",
                             "test",
-                            "api_key_authenticator_test.go"));
-        }
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            additionalProperties.put("hasSchemeBasic", hasBasicAuth);
-            additionalProperties.put("hasSchemeBearer", hasBearerAuth);
-            additionalProperties.put("hasSchemeApiKey", hasApiKeyAuth);
-            additionalProperties.put("hasSchemeOAuth", hasAnyOAuth2 || hasOpenIdConnect);
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_key_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add(
                             "test/scheme_authenticator_test.mustache",
                             "test",
-                            "scheme_authenticator_test.go"));
-        }
+                            "scheme_authenticator_test.go");
+        });
+        });
     }
 
     /**
@@ -907,43 +871,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/oauth2_token_manager_test.mustache",
-                        "test",
-                        "oauth2_token_manager_test.go",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/oauth2_auth_code_authenticator_test.mustache",
-                        "test",
-                        "oauth2_authorization_code_authenticator_test.go",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_pkce_unit_test.mustache",
-                        "pkg/auth/oauth",
-                        "oauth2_pkce_test.go",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_implicit_authenticator_test.mustache",
-                        "test",
-                        "oauth2_implicit_authenticator_test.go",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/oauth2_client_credentials_authenticator_test.mustache",
-                        "test",
-                        "oauth2_client_credentials_authenticator_test.go",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/oauth2_password_authenticator_test.mustache",
-                        "test",
-                        "oauth2_password_authenticator_test.go",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/openid_connect_authenticator_test.mustache",
-                        "test",
-                        "openid_connect_authenticator_test.go",
-                        OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2_token_manager_test.mustache", "test", "oauth2_token_manager_test.go");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_auth_code_authenticator_test.mustache", "test", "oauth2_authorization_code_authenticator_test.go");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_pkce_unit_test.mustache", "pkg/auth/oauth", "oauth2_pkce_test.go");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2_implicit_authenticator_test.mustache", "test", "oauth2_implicit_authenticator_test.go");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2_client_credentials_authenticator_test.mustache", "test", "oauth2_client_credentials_authenticator_test.go");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2_password_authenticator_test.mustache", "test", "oauth2_password_authenticator_test.go");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid_connect_authenticator_test.mustache", "test", "openid_connect_authenticator_test.go");
+        });
     }
 
     /**
@@ -965,7 +902,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> envVar : envVars) {
             envNames.put(String.valueOf(envVar.get("field")), String.valueOf(envVar.get("envName")));
         }
-        final boolean isBearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean isBearer = spec.kind() == SchemeKind.BEARER;
         final String resolver = spec.isOAuth() ? "auth.ResolveCredential" : "ResolveCredential";
         ctx.put("package", spec.isOAuth() ? "oauth" : "auth");
         final List<String> imports = new ArrayList<>();
@@ -989,8 +926,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", buildGoSuperArgs(spec));
         // Basic, Bearer, API-key and Digest base constructors validate their credentials and
         // return (T, error); the scheme wrapper forwards that error.
-        ctx.put("fallible", Set.of("BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass()));
+        ctx.put("fallible", spec.kind().validatesCredentials());
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, isBearer, ctx);
         }
@@ -1013,16 +949,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             final boolean isBearer,
             final Map<String, Object> ctx) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         /* D190: authscheme700 reads the metadata URL constant of the first scheme that declares one. */
         entry.put(
                 "metadataUrlTest",
                 Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
-                        && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
         entry.put("failsNamingId", nullIfEmpty(FAILS_NAMING_IDS.getOrDefault((String) entry.get("className"), "")));
         entry.put("package", spec.isOAuth() ? "oauth" : "auth");
-        final boolean isBasic = "BasicAuthenticator".equals(spec.baseClass());
+        final boolean isBasic = spec.kind() == SchemeKind.BASIC;
         entry.put("isBasic", isBasic);
         /* The basic-credential behaviours carry one behaviour id each, so only the
          * first Basic scheme names its tests with them (one test per id). */
@@ -1031,7 +967,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         /* The api-key behaviour ids name the first API-key scheme only, so one test name carries one id. */
         entry.put(
                 "firstApiKey",
-                "ApiKeyAuthenticator".equals(spec.baseClass())
+                spec.kind() == SchemeKind.API_KEY
                         && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey"))));
         /* authscheme001 names the first scheme that does not carry the basic id, so one
          * test name never carries two behaviour ids. */
@@ -1042,7 +978,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
          * first Bearer and the first API-key scheme name their tests with those ids. */
         final boolean firstBearer = isBearer && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstBearer")));
         entry.put("firstBearer", firstBearer);
-        final boolean isApiKey = "ApiKeyAuthenticator".equals(spec.baseClass());
+        final boolean isApiKey = spec.kind() == SchemeKind.API_KEY;
         final boolean firstApiKey = isApiKey && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey")));
         entry.put("firstApiKey", firstApiKey);
         entry.put("isBearer", isBearer);
@@ -1169,53 +1105,50 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return "[]string{" + String.join(", ", quoted) + "}";
     }
 
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)"
-                    + " — toLowerCase(Locale.ROOT) is intentional and safe here")
     private List<String> buildGoSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + goStringBody(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation" + NamingConvention.PASCAL_CASE.apply(spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"",
                     "username", "password", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     "redirectUri", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     "clientId", "clientSecret", "redirectUri", "nil");
         }
@@ -1306,7 +1239,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     op.vendorExtensions.put(
                             "hasMultipleConsumes", hasMultipleConsumes);
                     stampContentParams(op);
-                    markBinaryUpload(op);
+                    DecidedBody.retypeStreamedUpload(op, "*BodySource", "BodySource");
                     markMultipartFiles(op);
                 }
                 /* The API file dot-imports the models package only when one of its operations names a
@@ -1326,10 +1259,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
-        reorderServerBeforeOptions(processed);
         markBinaryStreams(processed);
-        markPagination(processed);
-        writeResponseHeadersFiles(processed);
         return processed;
     }
 
@@ -1376,180 +1306,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * D168: writes one {@code pkg/options/<op>_response_headers.go} per operation whose success
-     * responses declare headers, next to that operation's Options struct. Each row of the shared
-     * {@code responseHeaders} decorator gets its Go item type ({@code int32}, {@code int64},
-     * {@code float32} or {@code float64}, {@code bool}, {@code models.DateTime}, else
-     * {@code string}: a header of any other
-     * schema is read as a string), the unexported field and exported getter names, and the
-     * lower-cased name it is looked up by.
-     *
-     * @param objs the processed operations map
+     * A paged operation needs the Go paginator type, the cursor type ({@code NoCursor} for a list whose
+     * next page is a URL) and the field of the options struct that holds the cursor.
      */
-    @SuppressWarnings("unchecked")
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void writeResponseHeadersFiles(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-            if (!(decorators instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> d = (Map<String, Object>) decorators;
-            if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-                continue;
-            }
-            final String className = String.valueOf(d.get("responseHeadersClassName"));
-            final List<Map<String, Object>> rows = new ArrayList<>();
-            boolean hasParsed = false;
-            boolean hasNumeric = false;
-            boolean hasArray = false;
-            boolean hasDateTime = false;
-            final Object declared = d.get("responseHeaders");
-            if (!(declared instanceof List)) {
-                continue;
-            }
-            for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-                final Map<String, Object> row = new HashMap<>(source);
-                final String kind = String.valueOf(source.get("kind"));
-                final String itemType;
-                if ("integer".equals(kind)) {
-                    itemType = "int32";
-                } else if ("long".equals(kind)) {
-                    itemType = "int64";
-                } else if ("number".equals(kind)) {
-                    itemType = "float32".equals(source.get("itemDataType")) ? "float32" : "float64";
-                } else if ("boolean".equals(kind)) {
-                    itemType = "bool";
-                } else if ("date-time".equals(kind)) {
-                    itemType = "models.DateTime";
-                    hasDateTime = true;
-                } else {
-                    itemType = "string";
-                }
-                final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-                final String getter = String.valueOf(source.get("varName"));
-                String field = getter.isEmpty()
-                        ? "value"
-                        : getter.substring(0, 1).toLowerCase(Locale.ROOT) + getter.substring(1);
-                if (reservedWords.contains(field.toLowerCase(Locale.ROOT))) {
-                    field = field + "Value";
-                }
-                row.put("goItemType", itemType);
-                row.put("goFieldType", isArray ? "[]" + itemType : "*" + itemType);
-                row.put("goGetterName", getter);
-                row.put("goFieldName", field);
-                row.put("goLookupName", String.valueOf(source.get("wireName")).toLowerCase(Locale.ROOT));
-                // A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma.
-                row.put("goSetCookie", "set-cookie".equals(row.get("goLookupName")));
-                row.put("goBitSize", "float32".equals(itemType) || "int32".equals(itemType) ? "32" : "64");
-                row.put("goItemIsString", "string".equals(itemType));
-                hasParsed |= !"string".equals(itemType);
-                hasNumeric |= !"string".equals(itemType) && !"bool".equals(itemType)
-                        && !"models.DateTime".equals(itemType);
-                hasArray |= isArray;
-                rows.add(row);
-            }
-            final Map<String, Object> context = new HashMap<>();
-            context.put("className", className);
-            context.put("packageName", "options");
-            context.put("operationId", op.operationId);
-            context.put("rows", rows);
-            context.put("hasParsedHeaders", hasParsed);
-            context.put("hasNumericHeaders", hasNumeric);
-            context.put("hasArrayHeaders", hasArray);
-            context.put("hasDateTimeHeaders", hasDateTime);
-            context.put("moduleName", packageName);
-            final String filePath = Path.of(
-                    getOutputDir(), "pkg", "options",
-                    NamingConvention.SNAKE_CASE.apply(className) + ".go").toString();
-            writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-            postProcessFile(Path.of(filePath).toFile(), "source");
-        }
-    }
-
-    /**
-     * Gives a paged operation the Go names the templates need: the paginator type, the cursor type
-     * ({@code NoCursor} for a list whose next page is a URL, a {@code Link} header or a body property) and the field of the
-     * options struct that holds the cursor. The shared detector has already decided which operations
-     * are paged.
-     *
-     * @param objs the processed operations map
-     */
-    @SuppressWarnings("unchecked")
-    private static void markPagination(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            markPaged(op);
-        }
-    }
-
-    /**
-     * Stamps the Go names of one paged operation.
-     *
-     * @param op the operation
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaged(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        final boolean urlPaged = Boolean.TRUE.equals(p.get("isUrlPaged"));
-        final String cursorType = urlPaged ? "NoCursor" : String.valueOf(p.get("cursorType"));
-        p.put("goCursorType", cursorType);
-        p.put("goPaginatorType", "*Paginator[" + p.get("itemType") + ", " + cursorType + "]");
-        if (!urlPaged) {
-            p.put("goCursorField", optionsFieldName(String.valueOf(p.get("requestParamName"))));
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code *BodySource}: the operation takes it, in every
-     * signature, instead of an {@code io.Reader}. It runs before the shared pass, which copies
-     * the body type into the signature arguments. Multipart and every other body kind keep the
-     * type the spec maps.
-     *
-     * @param op the operation
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "*BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "*BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "*BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "*BodySource";
-                }
-            }
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        final String cursorType = paged.urlPaged() ? "NoCursor" : String.valueOf(paged.cursorType());
+        view.put("goCursorType", cursorType);
+        view.put("paginatorType", "*Paginator[" + paged.itemType() + ", " + cursorType + "]");
+        if (paged.sendsCursor()) {
+            view.put("goCursorField", optionsFieldName(String.valueOf(paged.requestParamName())));
         }
     }
 
@@ -1592,7 +1358,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * @param objs the processed operations map
      */
     @SuppressWarnings("unchecked")
-    private static void markBinaryStreams(final OperationsMap objs) {
+    private void markBinaryStreams(final OperationsMap objs) {
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations == null) {
             return;
@@ -1602,177 +1368,47 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             return;
         }
         for (final CodegenOperation op : ops) {
-            markBinaryStream(op);
+            printStreamReturn(op, decidedOperation(op).stream());
         }
     }
 
+    @Override
+    protected String streamTextType() {
+        return "string";
+    }
+
+    @Override
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return stream.decodedItemType() != null;
+    }
+
     /**
-     * Rewrites one operation whose {@code streamKind} is {@code binary}.
-     *
-     * @param op the operation
+     * A streamed success response is returned as a pointer to the stream type that carries it (D119), never
+     * by value and never as a slice.
      */
     @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op) {
+    static void printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        final boolean sse = "sse".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean jsonLines =
-                "jsonlines".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        d.put("streamsBinary", binary);
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (binary) {
+        if (!stream.binary() && !stream.events()) {
+            return;
+        }
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
-            op.returnContainer = null;
-            op.isArray = false;
-            op.vendorExtensions.put("returnByValue", false);
+        } else {
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "[" + d.get("streamItem") + "]";
         }
-        if (sse || jsonLines) {
-            /* An event stream whose data is text hands it over raw; every other
-             * stream decodes each line or data field as the declared schema. */
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String declaredType = declared == null ? null : declared.toString();
-            final boolean typed = !text && declaredType != null;
-            final String item = typed && declaredType != null ? declaredType : "string";
-            d.put("streamTyped", typed);
-            d.put("streamData", item);
-            op.returnType = (sse ? "SseStream[" : "JsonLinesStream[") + item + "]";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
-            op.returnContainer = null;
-            op.isArray = false;
-            op.vendorExtensions.put("returnByValue", false);
-        }
-    }
-
-    /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. Nothing is rendered when the spec has none.
-     *
-     * @param objs the supporting file data
-     * @return the data with the stream operation added
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null
-                                            ? null
-                                            : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put(
-                    "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                    found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Whether an operation returning this Go type hands it back by value: a
-     * slice (byte slices included), a map or a string (F877).
-     *
-     * @param returnType the Go return type, or null for a void operation
-     * @return true when the type is returned by value
-     */
-    static boolean returnsByValue(@Nullable final String returnType) {
-        return returnType != null
-                && (returnType.startsWith("[]")
-                        || returnType.startsWith("map[")
-                        || "string".equals(returnType));
-    }
-
-    /**
-     * Moves the per-operation {@code server} argument in front of the
-     * {@code options} argument of every operation's {@code signatureArgs}, so
-     * the argument order is required parameters, then server, then the
-     * optional-parameters object (decision F803): adding security to an
-     * operation, which adds an options argument, never moves an existing
-     * argument. The shared list is built path, body, options, server; this
-     * rewrites it in place after the shared decorator pass has run.
-     *
-     * @param objs the processed operations map
-     */
-    @SuppressWarnings("unchecked")
-    private static void reorderServerBeforeOptions(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            final Object decorator = op.vendorExtensions.get("op");
-            if (!(decorator instanceof Map)) {
-                continue;
-            }
-            for (final String key : Arrays.asList("signatureArgs", "signatureArgsNoOptions")) {
-                final Object list = ((Map<String, Object>) decorator).get(key);
-                if (list instanceof List) {
-                    moveServerBeforeOptions((List<Map<String, Object>>) list);
-                }
-            }
-        }
-    }
-
-    static void moveServerBeforeOptions(final List<Map<String, Object>> args) {
-        int optionsAt = -1;
-        int serverAt = -1;
-        for (int i = 0; i < args.size(); i++) {
-            if (Boolean.TRUE.equals(args.get(i).get("isOptions"))) {
-                optionsAt = i;
-            } else if (Boolean.TRUE.equals(args.get(i).get("isServer"))) {
-                serverAt = i;
-            }
-        }
-        if (optionsAt >= 0 && serverAt > optionsAt) {
-            final Map<String, Object> server = args.remove(serverAt);
-            args.add(optionsAt, server);
-        }
+        op.returnContainer = null;
+        op.isArray = false;
+        op.vendorExtensions.put("returnByValue", false);
     }
 
     /**
@@ -2010,4 +1646,60 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "GetAdditionalProperties",
                 "WithAdditionalProperties");
     }
+
+    /**
+     * Whether an operation returning this Go type hands it back by value: a
+     * slice (byte slices included), a map or a string (F877).
+     *
+     * @param returnType the Go return type, or null for a void operation
+     * @return true when the type is returned by value
+     */
+    static boolean returnsByValue(@Nullable final String returnType) {
+        return returnType != null
+                && (returnType.startsWith("[]")
+                        || returnType.startsWith("map[")
+                        || "string".equals(returnType));
+    }
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* The parser of a number takes the bit size of the type. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of("int32", ResponseHeaderDialect.Parser.INTEGER, "32");
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of("int64", ResponseHeaderDialect.Parser.LONG, "64");
+                        case NUMBER:
+                            return "float32".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of("float32", ResponseHeaderDialect.Parser.FLOAT, "32")
+                                    : ResponseHeaderDialect.Value.of("float64", ResponseHeaderDialect.Parser.DOUBLE, "64");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, "64");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "models.DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "64");
+                        default:
+                            return ResponseHeaderDialect.Value.of("string", ResponseHeaderDialect.Parser.NONE, "64");
+                    }
+                })
+                .fields((item, list) -> (list ? "[]" : "*") + item)
+                .fieldNames((wireName, getter) -> {
+                    final String field = getter.isEmpty()
+                            ? "value"
+                            : getter.substring(0, 1).toLowerCase(Locale.ROOT) + getter.substring(1);
+                    return reservedWords.contains(field.toLowerCase(Locale.ROOT)) ? field + "Value" : field;
+                });
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("packageName", "options");
+        context.put("moduleName", packageName);
+        return Map.of("api/response_headers.mustache", Path.of(
+                getOutputDir(), "pkg", "options",
+                NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
+    }
+
 }

@@ -42,7 +42,7 @@
   @Deprecated('This operation is deprecated.')
 {{/isDeprecated}}
   @override
-  {{{vendorExtensions.op.pagination.dartPaginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}) {
+  {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}) {
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
     final pageOptions = options{{^vendorExtensions.op.optionsParamRequired}} ?? const {{{dataType}}}(){{/vendorExtensions.op.optionsParamRequired}};
