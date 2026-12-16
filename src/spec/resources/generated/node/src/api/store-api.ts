@@ -39,6 +39,7 @@ import {
   SubmitTicket,
   Swatch,
   TreeNode,
+  ShelfSlot,
   ShelfCounts,
   Reservation,
   ReservationReceipt,

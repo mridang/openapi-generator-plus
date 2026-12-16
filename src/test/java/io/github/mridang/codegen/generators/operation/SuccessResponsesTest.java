@@ -49,8 +49,8 @@ class SuccessResponsesTest {
 
         assertEquals(
                 List.of(
-                        Map.of("returnType", "Pet", "isModel", true, "statusCodes", List.of("200", "2XX"), "variantName", "PetVariant"),
-                        Map.of("returnType", "Job", "isModel", true, "statusCodes", List.of("201"), "variantName", "JobVariant")),
+                        Map.of("returnType", "Pet", "isModel", true, "models", Set.of(), "statusCodes", List.of("200", "2XX"), "variantName", "PetVariant"),
+                        Map.of("returnType", "Job", "isModel", true, "models", Set.of(), "statusCodes", List.of("201"), "variantName", "JobVariant")),
                 written.get("successVariants"));
     }
 

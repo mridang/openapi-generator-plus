@@ -1006,13 +1006,21 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 continue;
             }
             for (final Object variant : (List<Object>) variants) {
-                final String type = String.valueOf(((Map<String, Object>) variant).get("returnType"));
-                /* The models a container member names are imported with the operation's models. */
-                if (Boolean.TRUE.equals(((Map<String, Object>) variant).get("isModel")) && present.add(type)) {
-                    final Map<String, String> imp = new java.util.LinkedHashMap<>();
-                    imp.put("className", type);
-                    imp.put("classname", type);
-                    imports.add(imp);
+                /* A member that is a list or a map is decoded into the models it names. */
+                final Map<String, Object> member = (Map<String, Object>) variant;
+                final List<Object> named = new ArrayList<>(
+                        (Set<?>) Objects.requireNonNull(member.get("models")));
+                if (Boolean.TRUE.equals(member.get("isModel"))) {
+                    named.add(0, member.get("returnType"));
+                }
+                for (final Object model : named) {
+                    final String type = String.valueOf(model);
+                    if (present.add(type)) {
+                        final Map<String, String> imp = new java.util.LinkedHashMap<>();
+                        imp.put("className", type);
+                        imp.put("classname", type);
+                        imports.add(imp);
+                    }
                 }
             }
         }

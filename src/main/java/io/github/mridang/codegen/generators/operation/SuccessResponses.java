@@ -45,11 +45,13 @@ public final class SuccessResponses {
         }
         Map<String, List<String>> codesByType = new LinkedHashMap<>();
         Set<String> modelTypes = new HashSet<>();
+        Map<String, Set<String>> modelsByType = new HashMap<>();
         for (Object item : (List<?>) recorded) {
             Map<?, ?> entry = (Map<?, ?>) item;
             String status = String.valueOf(entry.get("status"));
             Member member = typeOf.apply(String.valueOf(entry.get("ref")));
             String type = member.text();
+            modelsByType.put(type, member.models());
             if (member.isModel()) {
                 modelTypes.add(type);
             }
@@ -70,6 +72,7 @@ public final class SuccessResponses {
             Map<String, Object> variant = new LinkedHashMap<>();
             variant.put("returnType", types.get(i));
             variant.put("isModel", modelTypes.contains(types.get(i)));
+            variant.put("models", modelsByType.get(types.get(i)));
             variant.put("statusCodes", codesByType.get(types.get(i)));
             variant.put("variantName", names.get(i));
             variants.add(variant);
