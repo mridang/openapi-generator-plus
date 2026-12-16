@@ -1183,7 +1183,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (p.examples == null || p.examples.isEmpty()) {
             return result;
         }
-        for (final Map<String, Object> example : buildPluralExamplesList(p.examples)) {
+        for (final Map<String, Object> example : io.github.mridang.codegen.generators.model.DocExamples.named(p.examples)) {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("summary", kdocLine(String.valueOf(example.get("summary"))));
             entry.put("value", kdocLine(String.valueOf(example.get("value"))));

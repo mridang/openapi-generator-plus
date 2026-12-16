@@ -20,6 +20,8 @@ import io.github.mridang.codegen.generators.files.ProjectMetadata;
 import io.github.mridang.codegen.generators.model.EnumKinds;
 import io.github.mridang.codegen.generators.model.EnumMembers;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.ExposedExtensions;
 import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -4824,7 +4826,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         // Gap 16: Example value sanitization (Python)
         if (sanitizesExampleValues()) {
-            sanitizePropertyExampleValue(property);
+            DocExamples.sanitize(property);
         }
 
         markNativeFormats(property);
@@ -6396,171 +6398,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    /**
-     * Sanitizes a property's example value for languages that
-     * cannot render Java-style example strings. Strips Java null
-     * literals and byte-array toString artefacts; wraps bare
-     * strings in single quotes with proper escaping.
-     */
-    private static void sanitizePropertyExampleValue(CodegenProperty property) {
-        if (property.example == null) {
-            return;
-        }
-        if ("null".equals(property.example) || property.example.startsWith("[B@")) {
-            property.example = null;
-        } else if (property.isString
-                && !property.example.startsWith("'")
-                && !property.example.startsWith("\"")) {
-            property.example = "'" + property.example.replace("'", "\\'") + "'";
-        }
-    }
-
     // =========================================================================
     // Gap BD — Plural examples surfaced into property/parameter docstrings
     // =========================================================================
-
-    /**
-     * Builds a Mustache-friendly list of {@code {summary, description, value}}
-     * maps from an OAS named-examples source. Accepts either a
-     * {@code Map<String, io.swagger.v3.oas.models.examples.Example>} (the
-     * native form used by parameters and media types) or a raw
-     * {@code Map<String, Object>} parsed from an {@code x-examples} extension.
-     */
-    @SuppressWarnings("unchecked")
-    protected static List<Map<String, Object>> buildPluralExamplesList(Object raw) {
-        if (!(raw instanceof Map)) {
-            return new ArrayList<>();
-        }
-        final Map<String, Object> rawMap = (Map<String, Object>) raw;
-        if (rawMap.isEmpty()) {
-            return new ArrayList<>();
-        }
-        final List<Map<String, Object>> result = new ArrayList<>();
-        for (final Map.Entry<String, Object> entry : rawMap.entrySet()) {
-            final Object exObj = entry.getValue();
-            String summary = entry.getKey();
-            String description = null;
-            Object value = null;
-            if (exObj instanceof io.swagger.v3.oas.models.examples.Example) {
-                final io.swagger.v3.oas.models.examples.Example ex =
-                        (io.swagger.v3.oas.models.examples.Example) exObj;
-                if (ex.getSummary() != null) {
-                    summary = ex.getSummary();
-                }
-                description = ex.getDescription();
-                value = ex.getValue();
-                // D169: an example kept in another document is shown by its URL.
-                if (value == null && ex.getExternalValue() != null) {
-                    value = ex.getExternalValue();
-                }
-            } else if (exObj instanceof Map) {
-                final Map<String, Object> ex = (Map<String, Object>) exObj;
-                if (ex.get("summary") != null) {
-                    summary = String.valueOf(ex.get("summary"));
-                }
-                if (ex.get("description") != null) {
-                    description = String.valueOf(ex.get("description"));
-                }
-                value = ex.get("value") != null ? ex.get("value") : ex.get("externalValue");
-            } else {
-                value = exObj;
-            }
-            final Map<String, Object> mustacheEntry = new HashMap<>();
-            mustacheEntry.put("summary", summary == null ? "" : summary);
-            mustacheEntry.put("description", description == null ? "" : description);
-            mustacheEntry.put("value", renderExampleValue(value));
-            result.add(mustacheEntry);
-        }
-        return result;
-    }
-
-    /**
-     * Renders an OAS example value as a single-line string. Primitives are
-     * stringified directly; complex values are serialized as compact JSON so
-     * they remain readable inside a docstring.
-     */
-    private static String renderExampleValue(@Nullable Object value) {
-        if (value == null) {
-            return "";
-        }
-        if (value instanceof CharSequence
-                || value instanceof Number
-                || value instanceof Boolean) {
-            return value.toString();
-        }
-        try {
-            return io.swagger.v3.core.util.Json.mapper().writeValueAsString(value);
-        } catch (Exception e) {
-            return value.toString();
-        }
-    }
-
-    /**
-     * Captures any OAS plural {@code examples} declared on a property's
-     * schema (OAS 3.1 schema-level {@code examples} list, or the
-     * {@code x-examples} extension that callers may use on OAS 3.0 schemas)
-     * and stores a Mustache-friendly list under
-     * {@code property.vendorExtensions["pluralExamples"]}. Templates read
-     * the list via {@code {{#vendorExtensions.pluralExamples}}}.
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    protected static void capturePropertyPluralExamples(
-            CodegenProperty property, Schema schema) {
-        if (property == null || schema == null) {
-            return;
-        }
-        List<Map<String, Object>> examples = Collections.emptyList();
-        if (schema.getExtensions() != null
-                && schema.getExtensions().containsKey("x-examples")) {
-            examples = buildPluralExamplesList(schema.getExtensions().get("x-examples"));
-        }
-        if (examples.isEmpty()
-                && schema.getExamples() != null
-                && !schema.getExamples().isEmpty()) {
-            final List<Map<String, Object>> list = new ArrayList<>();
-            int idx = 1;
-            for (final Object ex : (List<Object>) schema.getExamples()) {
-                final Map<String, Object> entry = new HashMap<>();
-                entry.put("summary", "Example " + idx++);
-                entry.put("description", "");
-                entry.put("value", renderExampleValue(ex));
-                list.add(entry);
-            }
-            examples = list;
-        }
-        if (!examples.isEmpty()) {
-            if (property.vendorExtensions == null) {
-                property.vendorExtensions = new HashMap<>();
-            }
-            property.vendorExtensions.put("pluralExamples", examples);
-        }
-    }
-
-    /**
-     * Converts the OAS named {@code examples} map carried on each
-     * {@link CodegenParameter} into a Mustache-friendly list under
-     * {@code parameter.vendorExtensions["pluralExamples"]}. Templates read
-     * the list via {@code {{#vendorExtensions.pluralExamples}}}.
-     */
-    protected static void capturePluralExamplesForParameters(
-            List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter param : params) {
-            if (param == null || param.examples == null || param.examples.isEmpty()) {
-                continue;
-            }
-            final List<Map<String, Object>> list = buildPluralExamplesList(param.examples);
-            if (list.isEmpty()) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            param.vendorExtensions.put("pluralExamples", list);
-        }
-    }
 
     // =========================================================================
     // Decorator pass — operation / parameter / property properties
@@ -7524,7 +7364,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("summary", "Example");
             entry.put("description", "");
-            entry.put("value", renderExampleValue(resolved.getExample()));
+            entry.put("value", DocExamples.render(resolved.getExample()));
             cp.vendorExtensions.put("pluralExamples", new ArrayList<>(List.of(entry)));
         }
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
@@ -7659,7 +7499,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // P6 — Plural examples (mirror of vendorExtensions.pluralExamples)
         List<Map<String, Object>> examples = Collections.emptyList();
         if (param.examples != null && !param.examples.isEmpty()) {
-            examples = buildPluralExamplesList(param.examples);
+            examples = DocExamples.named(param.examples);
         }
         // Mirror the flat-key write done by capturePluralExamplesForParameters
         // so this method is order-independent: if the flat write already ran,
@@ -8382,7 +8222,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (outermost && !propertyNamed) {
             property = resolveCachedPropertyName(name, property);
         }
-        capturePropertyPluralExamples(property, p);
+        DocExamples.captureForProperty(property, p);
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);
         captureRefSiblingDefault(property, p);
@@ -8736,14 +8576,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 generateOptionsFilesForOps(ops, objs);
                 // Gap BD: surface plural examples on parameters for docstrings
                 for (final CodegenOperation op : ops) {
-                    capturePluralExamplesForParameters(op.allParams);
-                    capturePluralExamplesForParameters(op.pathParams);
-                    capturePluralExamplesForParameters(op.queryParams);
-                    capturePluralExamplesForParameters(op.headerParams);
-                    capturePluralExamplesForParameters(op.cookieParams);
-                    capturePluralExamplesForParameters(op.formParams);
+                    DocExamples.captureForParameters(op.allParams);
+                    DocExamples.captureForParameters(op.pathParams);
+                    DocExamples.captureForParameters(op.queryParams);
+                    DocExamples.captureForParameters(op.headerParams);
+                    DocExamples.captureForParameters(op.cookieParams);
+                    DocExamples.captureForParameters(op.formParams);
                     if (op.bodyParam != null) {
-                        capturePluralExamplesForParameters(
+                        DocExamples.captureForParameters(
                                 Collections.singletonList(op.bodyParam));
                     }
                 }
@@ -9546,7 +9386,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = new OperationExamples(AbstractBetterCodegen::buildPluralExamplesList, AbstractBetterCodegen::renderExampleValue)
+        final List<Map<String, Object>> examples = new OperationExamples(io.github.mridang.codegen.generators.model.DocExamples::named, io.github.mridang.codegen.generators.model.DocExamples::render)
                 .of(openAPI, operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
@@ -9554,7 +9394,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // from the document so a header reached through $ref keeps them.
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
         // D170: the vendor extensions the exposedExtensions option names.
-        final List<Map<String, Object>> exposed = exposedExtensionsOf(operation);
+        final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
@@ -9595,49 +9435,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (example == null && header.getSchema() != null) {
                     example = header.getSchema().getExample();
                 }
-                info.put("example", example == null ? "" : renderExampleValue(example));
+                info.put("example", example == null ? "" : DocExamples.render(example));
                 out.putIfAbsent(h.getKey().toLowerCase(Locale.ROOT), info);
             }
         }
         return out;
-    }
-
-    /**
-     * D170: the operation's vendor extensions named by the {@code exposedExtensions} option,
-     * in the option's order, as rows of {@code name} and {@code value} (the plain value or
-     * compact JSON).
-     */
-    private List<Map<String, Object>> exposedExtensionsOf(Operation operation) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        if (operation.getExtensions() == null) {
-            return rows;
-        }
-        for (final String name : exposedExtensionNames()) {
-            if (!operation.getExtensions().containsKey(name)) {
-                continue;
-            }
-            final Map<String, Object> row = new HashMap<>();
-            row.put("name", name);
-            row.put("value", renderExampleValue(operation.getExtensions().get(name)));
-            rows.add(row);
-        }
-        return rows;
-    }
-
-    /** The names listed in the {@code exposedExtensions} option, each starting with {@code x-}. */
-    private List<String> exposedExtensionNames() {
-        final Object raw = additionalProperties.get("exposedExtensions");
-        final List<String> names = new ArrayList<>();
-        if (raw == null) {
-            return names;
-        }
-        for (final String part : java.util.regex.Pattern.compile(",").split(String.valueOf(raw), -1)) {
-            final String name = part.trim();
-            if (name.startsWith("x-") && !names.contains(name)) {
-                names.add(name);
-            }
-        }
-        return names;
     }
 
     /**
@@ -9902,7 +9704,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
         /* The pass that attaches the named examples runs after the Options files are written. */
-        capturePluralExamplesForParameters(optionsParams);
+        DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
         return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;

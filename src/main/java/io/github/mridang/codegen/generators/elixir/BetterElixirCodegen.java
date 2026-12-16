@@ -726,7 +726,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
            itself when that copy is not there yet. */
         Object plural = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
         if (!(plural instanceof List) && p.examples != null && !p.examples.isEmpty()) {
-            plural = buildPluralExamplesList(p.examples);
+            plural = io.github.mridang.codegen.generators.model.DocExamples.named(p.examples);
         }
         if (!(plural instanceof List)) {
             return docs;

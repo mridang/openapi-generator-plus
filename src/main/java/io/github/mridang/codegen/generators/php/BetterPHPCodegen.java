@@ -1398,7 +1398,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         if (!(pluralExamples instanceof List) && p.examples != null && !p.examples.isEmpty()) {
             /* The options class is written before the shared pass lifts the OAS examples map into
              * pluralExamples, so read the map itself. */
-            pluralExamples = buildPluralExamplesList(p.examples);
+            pluralExamples = io.github.mridang.codegen.generators.model.DocExamples.named(p.examples);
         }
         if (!(pluralExamples instanceof List)) {
             return lines;
