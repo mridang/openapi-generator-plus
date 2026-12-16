@@ -936,4 +936,17 @@ class BetterJavaCodegenTest {
     void serverSelectorPlacement() {
       org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterJavaCodegen().serverPlacement());
     }
+
+    @org.junit.jupiter.api.Test
+    void anExampleThatEndsACommentIsEscapedInTheJavadoc() {
+        io.github.mridang.codegen.generators.model.DocText docText =
+                new io.github.mridang.codegen.generators.model.DocText(JavaModelDescriptor.DESCRIPTOR);
+        org.junit.jupiter.api.Assertions.assertAll(
+                () -> org.junit.jupiter.api.Assertions.assertEquals(
+                        "{\"accept\":\"*{@literal /}*\"}",
+                        BetterJavaCodegen.javadocCode("{\"accept\":\"*/*\"}", docText)),
+                () -> org.junit.jupiter.api.Assertions.assertEquals(
+                        "{@code {\"accept\":\"text\"}}",
+                        BetterJavaCodegen.javadocCode("{\"accept\":\"text\"}", docText)));
+    }
 }

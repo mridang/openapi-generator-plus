@@ -671,9 +671,24 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                         "javadocDescription",
                         (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
+                        "javadocCode",
+                        (fragment, writer) -> writer.write(javadocCode(fragment.execute(), docText())))
+                .put(
                         "javaString",
                         (fragment, writer) ->
                                 writer.write(escapeForJavaString(fragment.execute())));
+    }
+
+    /**
+     * A literal value in a javadoc comment. It is inline code, except when it holds the end of a
+     * comment: an inline code tag interprets nothing, so such a value is escaped as prose is (#370).
+     *
+     * @param value the raw text
+     * @param docText how the language writes prose into a comment
+     * @return the text for the comment
+     */
+    static String javadocCode(String value, io.github.mridang.codegen.generators.model.DocText docText) {
+        return value.contains("*/") ? docText.comment(value) : "{@code " + value + "}";
     }
 
     /**
