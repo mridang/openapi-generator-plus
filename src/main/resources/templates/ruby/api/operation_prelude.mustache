@@ -25,7 +25,7 @@
 {{/bodyParam}}
 {{#queryParams}}
 {{#required}}
-        if options.nil?{{^vendorExtensions.param.queryRequiredNullable}} || options.{{paramName}}.nil?{{/vendorExtensions.param.queryRequiredNullable}}
+        if options.nil?{{^vendorExtensions.decided.queryRequiredNullable}} || options.{{paramName}}.nil?{{/vendorExtensions.decided.queryRequiredNullable}}
           raise ArgumentError,
                 "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         end
@@ -90,12 +90,12 @@
         path = '{{{path}}}'
 {{#pathParams}}
 {{=<% %>=}}
-<%#vendorExtensions.param.queryContent%>
+<%#vendorExtensions.decided.queryContent%>
         path = path.gsub('{<%& vendorExtensions.wireLiteral%>}', ::<%moduleName%>::ValueSerializer.encode_path_segment(::<%moduleName%>::ObjectSerializer.serialize(<%paramName%>)))
-<%/vendorExtensions.param.queryContent%>
-<%^vendorExtensions.param.queryContent%>
-        path = path.gsub('{<%& vendorExtensions.wireLiteral%>}', <%#vendorExtensions.param.pathAllowReserved%>::<%moduleName%>::ValueSerializer.allow_reserved_in_path(<%/vendorExtensions.param.pathAllowReserved%>::<%moduleName%>::ValueSerializer.serialize_styled('<%& vendorExtensions.wireLiteral%>', <%#isByteArray%>::<%moduleName%>::ObjectSerializer.encode_base64_param(<%paramName%>)<%/isByteArray%><%^isByteArray%><%#isUuid%>::<%moduleName%>::ObjectSerializer.validate_uuid(<%paramName%>)<%/isUuid%><%^isUuid%><%paramName%><%/isUuid%><%/isByteArray%>, :path, '<%& dataType%>', nil, '<%style%>', <%isExplode%>).to_s<%#vendorExtensions.param.pathAllowReserved%>)<%/vendorExtensions.param.pathAllowReserved%>)
-<%/vendorExtensions.param.queryContent%>
+<%/vendorExtensions.decided.queryContent%>
+<%^vendorExtensions.decided.queryContent%>
+        path = path.gsub('{<%& vendorExtensions.wireLiteral%>}', <%#vendorExtensions.decided.pathAllowReserved%>::<%moduleName%>::ValueSerializer.allow_reserved_in_path(<%/vendorExtensions.decided.pathAllowReserved%>::<%moduleName%>::ValueSerializer.serialize_styled('<%& vendorExtensions.wireLiteral%>', <%#isByteArray%>::<%moduleName%>::ObjectSerializer.encode_base64_param(<%paramName%>)<%/isByteArray%><%^isByteArray%><%#isUuid%>::<%moduleName%>::ObjectSerializer.validate_uuid(<%paramName%>)<%/isUuid%><%^isUuid%><%paramName%><%/isUuid%><%/isByteArray%>, :path, '<%& dataType%>', nil, '<%style%>', <%isExplode%>).to_s<%#vendorExtensions.decided.pathAllowReserved%>)<%/vendorExtensions.decided.pathAllowReserved%>)
+<%/vendorExtensions.decided.queryContent%>
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -109,83 +109,83 @@
         # @type var query_params: Hash[String, untyped]
         query_params = {}
 {{#queryParams}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
         if options.{{paramName}}.nil?
           query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
         else
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
               '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
-              {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+              {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
         end
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
               '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
-              {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+              {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
         end
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryDeepObject}}
         query_params.merge!(::{{moduleName}}::ValueSerializer.serialize_deep_object('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}})) unless options.nil? || options.{{paramName}}.nil?
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryContent}}
         query_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ObjectSerializer.serialize(options.{{paramName}}) unless options.nil? || options.{{paramName}}.nil?
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryStyled}}
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
               '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
-              {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}
+              {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
         end
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         # @type var header_params: Hash[String, String]
         header_params = {}
 {{#headerParams}}
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ObjectSerializer.serialize(options.{{paramName}}) unless options.nil? || options.{{paramName}}.nil?
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
         header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, :header, '{{{dataType}}}', nil, '{{style}}', {{isExplode}}).to_s unless options.nil? || options.{{paramName}}.nil?
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
 {{/headerParams}}
 {{#hasCookieParams}}
         cookie_parts = [] # : Array[String]
 {{#cookieParams}}
 {{=<% %>=}}
         unless options.nil? || options.<%paramName%>.nil?
-<%#vendorExtensions.param.cookieStyle%>
+<%#vendorExtensions.decided.cookieStyle%>
           # OAS 3.2 style: cookie writes its own name=value pairs, each piece
           # checked against the RFC 6265 cookie-octet set and never encoded.
           cookie_pairs = ::<%moduleName%>::ValueSerializer.cookie_pairs('<%& vendorExtensions.wireLiteral%>', options.<%paramName%>, <%isExplode%>)
           cookie_parts << cookie_pairs unless cookie_pairs.empty?
-<%/vendorExtensions.param.cookieStyle%>
-<%^vendorExtensions.param.cookieStyle%>
+<%/vendorExtensions.decided.cookieStyle%>
+<%^vendorExtensions.decided.cookieStyle%>
           # RFC 6265 — validate the operation-level cookie value the same way
           # the auth-provided cookie path does in base_api, so a CR/LF or other
           # control character fails closed instead of being injected into the
           # Cookie request header. Pass the raw value through without
           # URL-encoding, mirroring the auth path.
-<%#vendorExtensions.param.queryContent%>
+<%#vendorExtensions.decided.queryContent%>
           cookie_value = ::<%moduleName%>::ValueSerializer.encode_content_cookie(::<%moduleName%>::ObjectSerializer.serialize(options.<%paramName%>))
-<%/vendorExtensions.param.queryContent%>
-<%^vendorExtensions.param.queryContent%>
+<%/vendorExtensions.decided.queryContent%>
+<%^vendorExtensions.decided.queryContent%>
           cookie_value = ::<%moduleName%>::ValueSerializer.serialize_styled('<%& vendorExtensions.wireLiteral%>', options.<%paramName%>, :cookie, '<%& dataType%>', nil, '<%style%>', <%isExplode%>).to_s
-<%/vendorExtensions.param.queryContent%>
+<%/vendorExtensions.decided.queryContent%>
           unless cookie_value.match?(/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/)
             raise ArgumentError, "Cookie value for '<%& vendorExtensions.wireLiteralDouble%>' contains characters forbidden by RFC 6265"
           end
           cookie_parts << "<%& vendorExtensions.wireLiteralDouble%>=#{cookie_value}"
-<%/vendorExtensions.param.cookieStyle%>
+<%/vendorExtensions.decided.cookieStyle%>
         end
 <%={{ }}=%>
 {{/cookieParams}}

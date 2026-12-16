@@ -70,7 +70,7 @@ Test: `DefaultApiClientUnitTest`.
 ### Parameter order is fixed (S8, 2026-11-16)
 Rule: required parameters, then the server, then the `*Options` object, always, whether or not the operation has security; adding security never moves an argument.
 Why: a positional options parameter inserted before the server silently broke existing server-only call sites.
-Where: `api/api.mustache`, `BetterJavaCodegen.populateOperationDecorators` (`serverBeforeOptions`, `callArgsNullServer`). Landed.
+Where: `api/api.mustache`, `BetterJavaCodegen.serverPlacement` (`operation/ServerPlacement`) and `BetterJavaCodegen.populateOperationDecorators` (`callArgsNullServer`). Landed.
 Test: `test/api/*ApiTest.mustache` (golden `PetApiTest`).
 
 ### allOf with a discriminator uses class inheritance, once (S4, 2026-11-16)

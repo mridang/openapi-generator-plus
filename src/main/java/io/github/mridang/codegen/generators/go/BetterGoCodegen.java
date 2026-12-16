@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.go;
 import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -157,6 +158,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public String getName() {
         return "go-plus";
+    }
+
+
+    /** The server selector leads the Options object, required or not. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
     /** Returns a short description shown in the help output. */
@@ -1326,7 +1334,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
-        reorderServerBeforeOptions(processed);
         markBinaryStreams(processed);
         markPagination(processed);
         writeResponseHeadersFiles(processed);
@@ -1711,71 +1718,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether an operation returning this Go type hands it back by value: a
-     * slice (byte slices included), a map or a string (F877).
-     *
-     * @param returnType the Go return type, or null for a void operation
-     * @return true when the type is returned by value
-     */
-    static boolean returnsByValue(@Nullable final String returnType) {
-        return returnType != null
-                && (returnType.startsWith("[]")
-                        || returnType.startsWith("map[")
-                        || "string".equals(returnType));
-    }
-
-    /**
-     * Moves the per-operation {@code server} argument in front of the
-     * {@code options} argument of every operation's {@code signatureArgs}, so
-     * the argument order is required parameters, then server, then the
-     * optional-parameters object (decision F803): adding security to an
-     * operation, which adds an options argument, never moves an existing
-     * argument. The shared list is built path, body, options, server; this
-     * rewrites it in place after the shared decorator pass has run.
-     *
-     * @param objs the processed operations map
-     */
-    @SuppressWarnings("unchecked")
-    private static void reorderServerBeforeOptions(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            final Object decorator = op.vendorExtensions.get("op");
-            if (!(decorator instanceof Map)) {
-                continue;
-            }
-            for (final String key : Arrays.asList("signatureArgs", "signatureArgsNoOptions")) {
-                final Object list = ((Map<String, Object>) decorator).get(key);
-                if (list instanceof List) {
-                    moveServerBeforeOptions((List<Map<String, Object>>) list);
-                }
-            }
-        }
-    }
-
-    static void moveServerBeforeOptions(final List<Map<String, Object>> args) {
-        int optionsAt = -1;
-        int serverAt = -1;
-        for (int i = 0; i < args.size(); i++) {
-            if (Boolean.TRUE.equals(args.get(i).get("isOptions"))) {
-                optionsAt = i;
-            } else if (Boolean.TRUE.equals(args.get(i).get("isServer"))) {
-                serverAt = i;
-            }
-        }
-        if (optionsAt >= 0 && serverAt > optionsAt) {
-            final Map<String, Object> server = args.remove(serverAt);
-            args.add(optionsAt, server);
-        }
-    }
-
-    /**
      * Marks every parameter declared with {@code content} (instead of
      * {@code schema}) so the api template encodes it through the SDK's own
      * object serializer in every location (decision F054). The per-location
@@ -2009,5 +1951,19 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "UnmarshalJSON",
                 "GetAdditionalProperties",
                 "WithAdditionalProperties");
+    }
+
+    /**
+     * Whether an operation returning this Go type hands it back by value: a
+     * slice (byte slices included), a map or a string (F877).
+     *
+     * @param returnType the Go return type, or null for a void operation
+     * @return true when the type is returned by value
+     */
+    static boolean returnsByValue(@Nullable final String returnType) {
+        return returnType != null
+                && (returnType.startsWith("[]")
+                        || returnType.startsWith("map[")
+                        || "string".equals(returnType));
     }
 }

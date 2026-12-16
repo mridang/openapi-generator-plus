@@ -1,0 +1,133 @@
+package io.github.mridang.codegen.generators.operation;
+
+import java.util.Objects;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenParameter;
+
+/**
+ * How a parameter is written into a request, decided once and the same way for every language. A template reads
+ * it from {@code vendorExtensions.decided} inside a parameter and prints the branch the answer names.
+ */
+public final class DecidedParameter {
+
+    /** How a query parameter is written. The constants are in order of precedence. */
+    public enum Query {
+        /** An object written as bracketed keys. */
+        DEEP_OBJECT,
+        /** A value written by the codec of the media type its {@code content} declares. */
+        CONTENT,
+        /** Required and nullable: written by its style, and a null is sent as an empty value. */
+        REQUIRED_NULLABLE,
+        /** Written by its style, and an absent value is sent as an empty value. */
+        STYLED_ALLOW_EMPTY,
+        /** Written by its style, and an absent value is left out. */
+        STYLED;
+
+        /**
+         * Decides how the parameter is written when it is a query parameter.
+         *
+         * @param parameter the parameter
+         * @return the kind
+         */
+        static Query of(CodegenParameter parameter) {
+            if (parameter.isDeepObject) {
+                return DEEP_OBJECT;
+            }
+            if (parameter.getContent() != null && !parameter.getContent().isEmpty()) {
+                return CONTENT;
+            }
+            if (parameter.isQueryParam && parameter.required && parameter.isNullable) {
+                return REQUIRED_NULLABLE;
+            }
+            return parameter.isAllowEmptyValue ? STYLED_ALLOW_EMPTY : STYLED;
+        }
+    }
+
+    private final Query query;
+    private final boolean stringTyped;
+    private final String getterName;
+    private final boolean allowReserved;
+    private final boolean cookieStyle;
+    private final boolean pathAllowReserved;
+
+    private DecidedParameter(CodegenParameter parameter, @Nullable String stringType, String getterName,
+            boolean openApi32) {
+        this.query = Query.of(parameter);
+        this.stringTyped = parameter.isString && !parameter.isUuid && Objects.equals(parameter.dataType, stringType);
+        this.getterName = getterName;
+        this.allowReserved = flag(parameter, "allowReserved");
+        this.cookieStyle = flag(parameter, "cookieStyle");
+        this.pathAllowReserved = allowReserved && parameter.isPathParam && openApi32;
+    }
+
+    /**
+     * Decides how a parameter is written.
+     *
+     * @param parameter the parameter, with the type as the language prints it
+     * @param stringType the type the language prints for a plain string
+     * @param getterName the parameter's name as it follows {@code get} in an accessor of the language
+     * @param openApi32 whether the document declares OpenAPI 3.2
+     * @return the decisions
+     */
+    public static DecidedParameter of(CodegenParameter parameter, @Nullable String stringType, String getterName,
+            boolean openApi32) {
+        return new DecidedParameter(parameter, stringType, getterName, openApi32);
+    }
+
+    private static boolean flag(CodegenParameter parameter, String key) {
+        return parameter.vendorExtensions != null && Boolean.TRUE.equals(parameter.vendorExtensions.get(key));
+    }
+
+    /** How the parameter is written when it is a query parameter. */
+    public Query query() {
+        return query;
+    }
+
+    public boolean queryDeepObject() {
+        return query == Query.DEEP_OBJECT;
+    }
+
+    public boolean queryContent() {
+        return query == Query.CONTENT;
+    }
+
+    public boolean queryRequiredNullable() {
+        return query == Query.REQUIRED_NULLABLE;
+    }
+
+    public boolean queryStyledAllowEmpty() {
+        return query == Query.STYLED_ALLOW_EMPTY;
+    }
+
+    public boolean queryStyled() {
+        return query == Query.STYLED;
+    }
+
+    /**
+     * Whether the parameter is printed as the language's string type. A blank check is valid only on that
+     * type: a uri, uuid or date value can be a string schema the language maps to a type of its own.
+     */
+    public boolean stringTyped() {
+        return stringTyped;
+    }
+
+    /** The name of the parameter as it follows {@code get} in an accessor of the language. */
+    public String getterName() {
+        return getterName;
+    }
+
+    /** Whether reserved characters of the value stay literal instead of percent-encoded. */
+    public boolean allowReserved() {
+        return allowReserved;
+    }
+
+    /** Whether a cookie parameter is written with the OpenAPI 3.2 {@code style: cookie} (D163). */
+    public boolean cookieStyle() {
+        return cookieStyle;
+    }
+
+    /** Whether reserved characters of a path value stay literal, which only OpenAPI 3.2 allows (D164). */
+    public boolean pathAllowReserved() {
+        return pathAllowReserved;
+    }
+}

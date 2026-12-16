@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,46 +49,10 @@ class BetterGoCodegenTest {
     assertThat(file).contains("Status *GuildJoinRequestApplicationStatus");
   }
 
-  private static Map<String, Object> arg(String kind) {
-    final Map<String, Object> m = new HashMap<>();
-    m.put("isPath", "path".equals(kind));
-    m.put("isOptions", "options".equals(kind));
-    m.put("isServer", "server".equals(kind));
-    m.put("paramName", kind);
-    return m;
-  }
-
-  private static List<Object> names(List<Map<String, Object>> args) {
-    final List<Object> out = new ArrayList<>();
-    for (final Map<String, Object> a : args) {
-      out.add(a.get("paramName"));
-    }
-    return out;
-  }
-
   @Test
   void byteOrderMarkInAnEnumValueIsWrittenAsAnEscape() {
     assertThat(new BetterGoCodegen().toEnumValue("gold\uFEFF", "string"))
         .isEqualTo("\"gold\\ufeff\"");
-  }
-
-  @Test
-  void movesTheServerInFrontOfTheOptionsObject() {
-    final List<Map<String, Object>> args = new ArrayList<>();
-    args.add(arg("path"));
-    args.add(arg("options"));
-    args.add(arg("server"));
-    BetterGoCodegen.moveServerBeforeOptions(args);
-    assertThat(names(args)).containsExactly("path", "server", "options");
-  }
-
-  @Test
-  void leavesAServerOnlySignatureUnchanged() {
-    final List<Map<String, Object>> args = new ArrayList<>();
-    args.add(arg("path"));
-    args.add(arg("server"));
-    BetterGoCodegen.moveServerBeforeOptions(args);
-    assertThat(names(args)).containsExactly("path", "server");
   }
 
   /* F1154: an apiKey name goes into a Go string literal, so a quote, a backslash and a control
@@ -409,5 +374,10 @@ class BetterGoCodegenTest {
   void aModelNamedLikeAPredeclaredIdentifierTakesThePrefix() {
     assertEquals("ModelString", new BetterGoCodegen().toModelName("string"));
     assertEquals("ModelType", new BetterGoCodegen().toModelName("Type"));
+  }
+
+  @Test
+  void serverSelectorPlacement() {
+    org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }
 }

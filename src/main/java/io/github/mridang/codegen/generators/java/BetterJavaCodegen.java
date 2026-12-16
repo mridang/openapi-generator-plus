@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -112,6 +113,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     public String getName() {
         return "java-plus";
+    }
+
+
+    /** Every argument can be passed null, so the server selector leads a required Options object too. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
     /** Returns a short description shown in the help output. */
@@ -548,12 +556,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     "Paginator<" + p.get("itemType") + ", "
                             + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Void" : p.get("cursorType")) + ">");
         }
-        for (final String key : new String[] {"signatureArgs", "signatureArgsNoOptions"}) {
-            final Object list = d.get(key);
-            if (list instanceof List) {
-                d.put(key, serverBeforeOptions((List<Map<String, Object>>) list));
-            }
-        }
         final Object noServer = d.get("signatureArgsNoServer");
         if (noServer instanceof List) {
             final List<Map<String, Object>> withNullServer = new ArrayList<>();
@@ -579,30 +581,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         arg.put("isOptions", false);
         arg.put("paramName", "null");
         return arg;
-    }
-
-    /** Returns a copy of the list with the server entry moved before the options entry. */
-    static List<Map<String, Object>> serverBeforeOptions(List<Map<String, Object>> args) {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        Map<String, Object> server = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                server = arg;
-            }
-        }
-        for (final Map<String, Object> arg : args) {
-            if (arg == server) {
-                continue;
-            }
-            if (server != null && Boolean.TRUE.equals(arg.get("isOptions"))) {
-                out.add(server);
-            }
-            out.add(arg);
-        }
-        if (server != null && !out.contains(server)) {
-            out.add(server);
-        }
-        return out;
     }
 
     /**

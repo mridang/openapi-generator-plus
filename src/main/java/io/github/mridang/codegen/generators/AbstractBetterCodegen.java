@@ -106,6 +106,10 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.OperationExamples;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -8361,73 +8365,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return names;
     }
 
-    /**
-     * Exposes the status-to-variant mapping recorded by
-     * {@link MultipleSuccessResponsesRule}: {@code hasMultiple2xx},
-     * {@code successUnionType}, {@code successResponses} (one row per 2xx
-     * status code, ascending, a {@code 2XX} range last: {@code statusCode},
-     * {@code returnType}, {@code isRange}, {@code variantIndex},
-     * {@code isFirst}, {@code isLast}) and {@code successVariants} (one row
-     * per distinct schema: {@code returnType}, {@code statusCodes}).
-     * Single-schema operations get {@code hasMultiple2xx=false} and empty lists.
-     */
-    private void populateSuccessResponses(CodegenOperation op, Map<String, Object> d) {
-        final Object raw = op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES);
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final List<Map<String, Object>> variants = new ArrayList<>();
-        if (raw instanceof List<?>) {
-            final Map<String, Map<String, Object>> byType = new java.util.LinkedHashMap<>();
-            for (final Object item : (List<?>) raw) {
-                final Map<?, ?> entry = (Map<?, ?>) item;
-                final String status = String.valueOf(entry.get("status"));
-                final String type =
-                        legacyTypeDeclaration(new Schema<>().$ref(String.valueOf(entry.get("ref"))));
-                final Map<String, Object> variant =
-                        byType.computeIfAbsent(
-                                type,
-                                t -> {
-                                    final Map<String, Object> v = new java.util.LinkedHashMap<>();
-                                    v.put("returnType", t);
-                                    v.put("statusCodes", new ArrayList<String>());
-                                    return v;
-                                });
-                @SuppressWarnings("unchecked")
-                final List<String> codes = (List<String>) variant.get("statusCodes");
-                if (codes != null) {
-                    codes.add(status);
-                }
-                final Map<String, Object> row = new java.util.LinkedHashMap<>();
-                row.put("statusCode", status);
-                row.put("returnType", type);
-                row.put("isRange", status.endsWith("XX"));
-                row.put("variantIndex", new ArrayList<>(byType.keySet()).indexOf(type));
-                rows.add(row);
-            }
-            variants.addAll(byType.values());
-            // The success union has one variant per distinct type, named as a union's variants
-            // are (#299), so each row carries the name of its type's variant.
-            final List<CodegenProperty> typed = new ArrayList<>();
-            for (final Map<String, Object> variant : variants) {
-                final CodegenProperty property = new CodegenProperty();
-                property.dataType = (String) variant.get("returnType");
-                typed.add(property);
-            }
-            final List<String> names = variantNames(typed);
-            final Map<String, String> nameByType = new HashMap<>();
-            for (int i = 0; i < variants.size(); i++) {
-                variants.get(i).put("variantName", names.get(i));
-                nameByType.put((String) variants.get(i).get("returnType"), names.get(i));
-            }
-            for (int i = 0; i < rows.size(); i++) {
-                rows.get(i).put("variantName", nameByType.get((String) rows.get(i).get("returnType")));
-                rows.get(i).put("isFirst", i == 0);
-                rows.get(i).put("isLast", i == rows.size() - 1);
-            }
+    private List<String> successVariantNames(List<String> types) {
+        final List<CodegenProperty> typed = new ArrayList<>();
+        for (final String type : types) {
+            final CodegenProperty property = new CodegenProperty();
+            property.dataType = type;
+            typed.add(property);
         }
-        d.put("hasMultiple2xx", !rows.isEmpty());
-        d.put("successResponses", rows);
-        d.put("successVariants", variants);
-        d.put("successUnionType", rows.isEmpty() ? null : op.returnType);
+        return variantNames(typed);
     }
 
     /**
@@ -8729,19 +8674,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *       {@code produces} or {@code "application/json"} as a default)</li>
      *   <li>{@code optionsClassName} — {@code Pascalcase(operationId) + "Options"}</li>
      *   <li>{@code serverClassName} — {@code Pascalcase(operationId) + "Server"}</li>
-     *   <li>{@code apiClassName} — {@code Pascalcase(operationId) + "Api"}</li>
      *   <li>{@code optionsParamRequired} — true iff any options-eligible
      *       parameter is {@code required} (replaces legacy
      *       {@code vendorExtensions.hasRequiredOptions})</li>
      *   <li>{@code hasOptionsParam} — true iff the operation has any
      *       options-eligible parameter (query/header/form/cookie)</li>
-     *   <li>{@code hasPerOperationServer} — true iff {@code op.servers} is
-     *       non-empty</li>
      *   <li>{@code requestBodyKind} — one of {@code "none" | "json" |
      *       "form" | "multipart" | "binary" | "text" | "other"}</li>
-     *   <li>{@code returnKind} — one of {@code "void" | "primitive" |
-     *       "model" | "container"}</li>
-     *   <li>{@code hasReturnType} — true iff {@code returnType != null}</li>
      *   <li>{@code hasQueryParams|hasHeaderParams|hasFormParams|
      *        hasCookieParams|hasPathParams|hasBodyParam} — convenience
      *        booleans equivalent to the {@code op.<list>.isEmpty()}
@@ -8798,7 +8737,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final DecidedOperation named = decidedOperation(op);
         d.put("optionsClassName", named.optionsClassName());
         d.put("serverClassName", named.serverClassName());
-        d.put("apiClassName", named.apiClassName());
 
         // O6 — Options-param required flag (promoted from vendorExtensions.hasRequiredOptions)
         final List<CodegenParameter> optionsParams = collectOptionsParams(op);
@@ -8821,7 +8759,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("optionsForEveryOperation", mintsOptionsForEveryOperation());
 
         // O7 — Per-operation server presence
-        d.put("hasPerOperationServer", op.servers != null && !op.servers.isEmpty());
 
         // O8 — Request-body kind (none/json/form/multipart/binary/text/other)
         d.put("requestBodyKind", deriveRequestBodyKind(op));
@@ -8834,7 +8771,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requestBodyIsRequiredButEmpty", isRequestBodyRequiredButEmpty(op));
 
         // F1062 — per-status success variants for multi-2xx operations.
-        populateSuccessResponses(op, d);
+        SuccessResponses.of(
+                        op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES),
+                        ref -> legacyTypeDeclaration(new Schema<>().$ref(ref)),
+                        this::successVariantNames)
+                .writeTo(d, op.returnType);
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -8850,8 +8791,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         populateResponseHeaders(op, d, named.typeStem());
 
         // O10 — Return kind classification
-        d.put("returnKind", deriveReturnKind(op));
-        d.put("hasReturnType", op.returnType != null);
 
         // Convenience booleans (mirrors the {{#list}}{{#-first}}…{{/-first}}{{/list}} pattern)
         d.put("hasQueryParams", op.queryParams != null && !op.queryParams.isEmpty());
@@ -8876,8 +8815,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         decidedOperations.put(op, decided);
         final List<Map<String, Object>> sigArgs = new ArrayList<>();
         final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();
-        for (final DecidedOperation.Argument argument : decided.arguments()) {
+        for (final DecidedOperation.Argument argument : serverPlacement().place(decided.arguments())) {
             sigArgs.add(signatureArg(argument));
+        }
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
             if (argument.role() != DecidedOperation.Argument.Role.SERVER) {
                 sigArgsNoServer.add(signatureArg(argument));
             }
@@ -8893,7 +8834,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // options entry; the overload body delegates with {@code null} for it.
         final boolean optionsArgOptional = hasOptionsArg(sigArgs) && !anyRequired;
         d.put("optionsArgOptional", optionsArgOptional);
-        d.put("signatureArgsNoOptions", stripOptions(sigArgs));
         d.put("signatureArgsNoServerNoOptions", stripOptions(sigArgsNoServer));
         // The arguments a caller must always pass: the optional ones (nullable body, optional
         // options, server) are left out. A template for a language whose interface cannot carry
@@ -8934,6 +8874,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
+    }
+
+    /**
+     * Where the signatures of the language put the server selector of an operation that declares servers.
+     *
+     * @return the placement
+     */
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.AFTER_REQUIRED_OPTIONS;
     }
 
     /**
@@ -9293,10 +9242,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * build their own parameter maps use it to type the field as nullable.
      */
     protected static boolean isRequiredNullableQuery(CodegenParameter p) {
-        final Object decorator =
-                p.vendorExtensions == null ? null : p.vendorExtensions.get("param");
-        return decorator instanceof Map
-                && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("queryRequiredNullable"));
+        final Object decided = p.vendorExtensions == null ? null : p.vendorExtensions.get("decided");
+        return decided instanceof DecidedParameter && ((DecidedParameter) decided).queryRequiredNullable();
     }
 
     /** Whether the document under generation declares OpenAPI 3.2. */
@@ -9353,16 +9300,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *       examples (replaces legacy
      *       {@code vendorExtensions.examples})</li>
      *   <li>{@code hasPluralExamples} — true iff the list is non-empty</li>
-     *   <li>{@code serializationMode} — one of {@code "form" | "deepObject" |
-     *       "spaceDelimited" | "pipeDelimited" | "default"}</li>
-     *   <li>{@code pathSerialisationKind} — one of {@code "scalar" | "array" |
-     *       "object"} for path parameters; {@code "none"} otherwise</li>
-     *   <li>{@code requiresPathEncoding} — true iff path-param value should
-     *       be percent-encoded (always true today; reserved for future
-     *       passthrough modes)</li>
-     *   <li>{@code isScalar} — true iff parameter is a primitive scalar
-     *       (not container, not model)</li>
      * </ul>
+     *
+     * <p>How the parameter is written into a request is decided by {@link DecidedParameter} and attached as
+     * {@code {{vendorExtensions.decided}}}.
      */
     @SuppressWarnings("unchecked")
     protected void populateParameterDecorators(CodegenParameter param) {
@@ -9391,55 +9332,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("pluralExamples", examples);
         d.put("hasPluralExamples", !examples.isEmpty());
 
-        // P1 — Serialization mode (style/explode/deepObject 4-way nest)
-        d.put("serializationMode", deriveSerializationMode(param));
+        param.vendorExtensions.put("decided", DecidedParameter.of(
+                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document()));
 
-        // Phase 1.5 — Query-parameter serialization strategy. Captures the
-        // five mutually-exclusive query-param emission branches that every
-        // language's api template currently expresses as a nested
-        // {{#isDeepObject}}/{{#content}}/{{#isAllowEmptyValue}} cascade:
-        //   "deepObject"        — explode an object into bracketed keys
-        //   "content"           — serialize via the content media-type codec
-        //   "requiredNullable"  — required and nullable: RFC 6570 style
-        //                         serialization, emit "" when the value is null
-        //   "styledAllowEmpty"  — RFC 6570 style serialization, emit "" when
-        //                         the value is absent (allowEmptyValue:true)
-        //   "styled"            — RFC 6570 style serialization, omit when absent
-        // The single string lets a template select one block instead of
-        // nesting; the boolean mirrors below let jmustache (which has no
-        // switch) pick a section directly.
-        final String querySerializationKind = deriveQuerySerializationKind(param);
-        d.put("querySerializationKind", querySerializationKind);
-        d.put("queryDeepObject", "deepObject".equals(querySerializationKind));
-        d.put("queryContent", "content".equals(querySerializationKind));
-        d.put(
-                "queryStyledAllowEmpty",
-                "styledAllowEmpty".equals(querySerializationKind));
-        d.put(
-                "queryRequiredNullable",
-                "requiredNullable".equals(querySerializationKind));
-        d.put("queryStyled", "styled".equals(querySerializationKind));
-
-        // A required blank check (`value == null || value.isEmpty()`, `value == ""`) is valid only on
-        // the language's string type. A uri, uuid or date value can be a string schema that the
-        // language maps to its own type (java.net.URI, System.Uri), and that type has no such check.
-        d.put("getterName", accessorName(param.paramName));
-        d.put("stringTyped", param.isString && !param.isUuid
-                && Objects.equals(param.dataType, typeMapping.get("string")));
-
-        // G1 — allowReserved (OAS): when true, RFC-3986 reserved characters in
-        // a query value are left literal instead of percent-encoded. Carried
-        // from the raw Parameter by the fromParameter override (no native
-        // CodegenParameter field exists) and surfaced here for the api template.
-        d.put(
-                "allowReserved",
-                Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved")));
-        // D163: a cookie parameter written with the OpenAPI 3.2 `style: cookie`.
-        d.put("cookieStyle", Boolean.TRUE.equals(param.vendorExtensions.get("cookieStyle")));
-        // D164: allowReserved on a path parameter (OpenAPI 3.2 only; 3.0 and 3.1 restrict it to
-        // query parameters) and on a form-urlencoded field through its Encoding Object.
+        // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
-        d.put("pathAllowReserved", allowReserved && param.isPathParam && isOpenApi32Document());
         d.put("formAllowReserved", allowReserved && param.isFormParam);
         // D165: a form-urlencoded field whose Encoding Object sets style or explode is written
         // with the query rules ({{style}} and {{isExplode}} hold the encoding's values).
@@ -9454,17 +9351,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 ? param.vendorExtensions.get("partHeaders")
                 : Collections.emptyList());
 
-        // P2 / P3 — Path serialisation kind + encoding requirement
-        d.put("pathSerialisationKind", derivePathSerialisationKind(param));
-        d.put("requiresPathEncoding", param.isPathParam);
-
-        // Scalar/container/model classification (P4 family)
-        d.put(
-                "isScalar",
-                !param.isContainer
-                        && !param.isModel
-                        && !param.isFile
-                        && !param.isBinary);
     }
 
     /**
@@ -9773,93 +9659,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Object v = op.bodyParam.vendorExtensions.get("x-is-empty-body");
         return Boolean.TRUE.equals(v);
-    }
-
-    /**
-     * Classifies an operation's return type into one of
-     * {@code "void" | "primitive" | "model" | "container"}.
-     */
-    private static String deriveReturnKind(CodegenOperation op) {
-        if (op.returnType == null) {
-            return "void";
-        }
-        if (op.isArray || op.isMap || op.returnContainer != null) {
-            return "container";
-        }
-        if (op.returnBaseType != null && !op.returnBaseType.isEmpty()
-                && Character.isUpperCase(op.returnBaseType.charAt(0))) {
-            return "model";
-        }
-        return "primitive";
-    }
-
-    /**
-     * Classifies a parameter's serialization style + explode combo into
-     * one of {@code "form" | "deepObject" | "spaceDelimited" |
-     * "pipeDelimited" | "default"}. Used by query-param templates that
-     * currently nest 3-4 levels of style/explode conditionals.
-     */
-    private static String deriveSerializationMode(CodegenParameter param) {
-        if (param.isDeepObject) {
-            return "deepObject";
-        }
-        final String style = param.style;
-        if (style == null) {
-            return "default";
-        }
-        switch (style) {
-            case "form":
-                return "form";
-            case "spaceDelimited":
-                return "spaceDelimited";
-            case "pipeDelimited":
-                return "pipeDelimited";
-            default:
-                return "default";
-        }
-    }
-
-    /**
-     * Classifies a query parameter's emission strategy into one of
-     * {@code "deepObject" | "content" | "requiredNullable" | "styledAllowEmpty"
-     * | "styled"}.
-     * Mirrors the precedence of the nested template cascade exactly:
-     * deepObject wins over content, content wins over the styled branches,
-     * a required nullable parameter (its null is sent as an empty value) wins
-     * over {@code allowEmptyValue}, and {@code allowEmptyValue} only
-     * distinguishes the two remaining styled cases.
-     */
-    private static String deriveQuerySerializationKind(CodegenParameter param) {
-        if (param.isDeepObject) {
-            return "deepObject";
-        }
-        if (param.getContent() != null && !param.getContent().isEmpty()) {
-            return "content";
-        }
-        if (param.isQueryParam && param.required && param.isNullable) {
-            return "requiredNullable";
-        }
-        if (param.isAllowEmptyValue) {
-            return "styledAllowEmpty";
-        }
-        return "styled";
-    }
-
-    /**
-     * Classifies a path parameter's value shape into one of
-     * {@code "scalar" | "array" | "object" | "none"}.
-     */
-    private static String derivePathSerialisationKind(CodegenParameter param) {
-        if (!param.isPathParam) {
-            return "none";
-        }
-        if (param.isArray) {
-            return "array";
-        }
-        if (param.isMap || param.isModel) {
-            return "object";
-        }
-        return "scalar";
     }
 
     // =========================================================================
@@ -11746,7 +11545,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = operationExamples(operation);
+        final List<Map<String, Object>> examples = new OperationExamples(AbstractBetterCodegen::buildPluralExamplesList, AbstractBetterCodegen::renderExampleValue)
+                .of(openAPI, operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -11757,87 +11557,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
-    }
-
-    /**
-     * D169: the examples of an operation, as rows of {@code heading} ("Request body" or
-     * "Response <status>"), {@code summary}, {@code description} and {@code value} (compact
-     * JSON or the plain value; an external example's URL). Read from the first media type of
-     * the request body and of each 2xx response, from its {@code examples} or else its
-     * {@code example}.
-     */
-    private List<Map<String, Object>> operationExamples(Operation operation) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        if (operation.getRequestBody() != null) {
-            final io.swagger.v3.oas.models.parameters.RequestBody body =
-                    org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(
-                            openAPI, operation.getRequestBody());
-            if (body != null) {
-                addMediaTypeExamples(rows, "Request body", body.getContent());
-            }
-        }
-        if (operation.getResponses() != null) {
-            for (final Map.Entry<String, io.swagger.v3.oas.models.responses.ApiResponse> entry
-                    : operation.getResponses().entrySet()) {
-                if (!entry.getKey().startsWith("2")) {
-                    continue;
-                }
-                final io.swagger.v3.oas.models.responses.ApiResponse response =
-                        org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(
-                                openAPI, entry.getValue());
-                if (response != null) {
-                    addMediaTypeExamples(rows, "Response " + entry.getKey(), response.getContent());
-                }
-            }
-        }
-        return rows;
-    }
-
-    private void addMediaTypeExamples(
-            List<Map<String, Object>> rows,
-            String heading,
-            @Nullable io.swagger.v3.oas.models.media.Content content) {
-        if (content == null || content.isEmpty()) {
-            return;
-        }
-        final io.swagger.v3.oas.models.media.MediaType media = content.values().iterator().next();
-        if (media == null) {
-            return;
-        }
-        List<Map<String, Object>> found = new ArrayList<>();
-        if (media.getExamples() != null && !media.getExamples().isEmpty()) {
-            final Map<String, Object> resolved = new LinkedHashMap<>();
-            for (final Map.Entry<String, io.swagger.v3.oas.models.examples.Example> e
-                    : media.getExamples().entrySet()) {
-                io.swagger.v3.oas.models.examples.Example ex = e.getValue();
-                if (ex != null && ex.get$ref() != null && openAPI != null
-                        && openAPI.getComponents() != null
-                        && openAPI.getComponents().getExamples() != null) {
-                    final String ref = ex.get$ref();
-                    final io.swagger.v3.oas.models.examples.Example target = openAPI.getComponents()
-                            .getExamples().get(ref.substring(ref.lastIndexOf('/') + 1));
-                    if (target != null) {
-                        ex = target;
-                    }
-                }
-                resolved.put(e.getKey(), ex);
-            }
-            found = buildPluralExamplesList(resolved);
-        } else if (media.getExample() != null) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("summary", "Example");
-            entry.put("description", "");
-            entry.put("value", renderExampleValue(media.getExample()));
-            found.add(entry);
-        }
-        for (final Map<String, Object> entry : found) {
-            if (String.valueOf(entry.get("value")).isEmpty()) {
-                continue;
-            }
-            entry.put("heading", heading);
-            entry.put("hasDescription", !String.valueOf(entry.get("description")).isEmpty());
-            rows.add(entry);
-        }
     }
 
     /**

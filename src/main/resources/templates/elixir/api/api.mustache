@@ -398,7 +398,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # raises before any HTTP call rather than silently omitting the parameter.
     # A required nullable param is the exception: a nil value is sent as an
     # empty value, so only a nil Options struct or an empty string is refused.
-    if is_nil(options){{^vendorExtensions.param.queryRequiredNullable}} or is_nil(options.{{paramName}}){{/vendorExtensions.param.queryRequiredNullable}} or options.{{paramName}} == "" do
+    if is_nil(options){{^vendorExtensions.decided.queryRequiredNullable}} or is_nil(options.{{paramName}}){{/vendorExtensions.decided.queryRequiredNullable}} or options.{{paramName}} == "" do
       raise ArgumentError,
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
     end
@@ -435,7 +435,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     path = "{{{path}}}"
 {{#pathParams}}
 {{=<% %>=}}
-    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.param.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.param.queryContent%><%^vendorExtensions.param.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/isByteArray%><%^isByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/items.isUuid%><%^items.isUuid%><%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/isByteArray%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.param.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.param.pathAllowReserved%><%/vendorExtensions.param.queryContent%>)
+    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/isByteArray%><%^isByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/items.isUuid%><%^items.isUuid%><%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/isByteArray%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -460,23 +460,23 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/servers}}
     query_params = []
 {{#queryParams}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{#vendorExtensions.decided.queryDeepObject}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do
         query_params ++ Enum.sort(Enum.to_list({{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})))
       else
         query_params
       end
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryContent}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", {{moduleName}}.ObjectSerializer.serialize(options.{{paramName}})}]
       else
         query_params
       end
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
     query_params =
       if is_nil(options.{{paramName}}) do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}", ""}]
@@ -484,10 +484,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
             {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/isByteArray}}, :query, "{{{dataType}}}", {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})}]
+            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       end
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
     # allowEmptyValue means the server tolerates an empty value IF the caller
     # chooses to send the key — it does NOT mean the SDK must always emit the
     # key. An omitted optional param is dropped entirely (bare presence check,
@@ -498,28 +498,28 @@ defmodule {{moduleName}}.Api.{{classname}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
             {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/isByteArray}}, :query, "{{{dataType}}}", {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})}]
+            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
       end
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyled}}
     query_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}){{#isExplode}} and options.{{paramName}} != []{{/isExplode}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
             {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/isByteArray}}, :query, "{{{dataType}}}", {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, "{{style}}", {{isExplode}}),
-            {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})}]
+            {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
       end
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
     header_params = %{}
 {{#headerParams}}
     header_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
-        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.param.queryContent}}{{^vendorExtensions.param.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/isByteArray}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.param.queryContent}})
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/isByteArray}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
       else
         header_params
       end
@@ -528,7 +528,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     cookie_parts = []
 {{#cookieParams}}
 {{=<% %>=}}
-<%#vendorExtensions.param.cookieStyle%>
+<%#vendorExtensions.decided.cookieStyle%>
     # OpenAPI 3.2 style: cookie; cookie_pairs/4 writes the name=value pairs and
     # applies the RFC 6265 cookie-octet check to every item, key and value.
     cookie_parts =
@@ -540,8 +540,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         cookie_parts
       end
-<%/vendorExtensions.param.cookieStyle%>
-<%^vendorExtensions.param.cookieStyle%>
+<%/vendorExtensions.decided.cookieStyle%>
+<%^vendorExtensions.decided.cookieStyle%>
     cookie_parts =
       if not is_nil(options) and not is_nil(options.<%paramName%>) do
         # RFC 6265 — operation-level cookie params are interpolated raw into the
@@ -550,7 +550,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         # programmer error and would otherwise enable header injection; fail
         # closed with the identical ArgumentError the auth-cookie path raises.
         cookie_value =
-          <%#vendorExtensions.param.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.param.queryContent%><%^vendorExtensions.param.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/isByteArray%><%^isByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/isByteArray%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.param.queryContent%>
+          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/isByteArray%><%^isByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/isByteArray%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
           |> to_string()
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
@@ -562,7 +562,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         cookie_parts
       end
-<%/vendorExtensions.param.cookieStyle%>
+<%/vendorExtensions.decided.cookieStyle%>
 <%={{ }}=%>
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params

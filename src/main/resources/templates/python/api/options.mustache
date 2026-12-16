@@ -34,7 +34,7 @@ class {{className}}:
 {{#deprecated}}
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
-    {{paramName}}: {{#vendorExtensions.param.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.param.queryRequiredNullable}}{{^vendorExtensions.param.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.param.queryRequiredNullable}}
+    {{paramName}}: {{#vendorExtensions.decided.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.decided.queryRequiredNullable}}
 {{/requiredParams}}
 {{#optionalParams}}
 {{#vendorExtensions.pluralExamples}}

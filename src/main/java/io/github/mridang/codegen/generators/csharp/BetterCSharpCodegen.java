@@ -1012,13 +1012,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> deco =
                     existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
             final Object sigArgs = deco.get("signatureArgs");
-            boolean hasArgs = false;
-            if (sigArgs instanceof List) {
-                final List<Map<String, Object>> reordered =
-                        serverBeforeOptions((List<Map<String, Object>>) sigArgs);
-                deco.put("signatureArgs", reordered);
-                hasArgs = !reordered.isEmpty();
-            }
+            final boolean hasArgs = sigArgs instanceof List && !((List<?>) sigArgs).isEmpty();
             final boolean multiConsume = offersRequestContentTypeSelector(op);
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
@@ -1310,44 +1304,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 java.util.Comparator.comparingInt(
                         am -> names.contains(am.name) ? names.indexOf(am.name) : unlisted));
         op.authMethods = sorted;
-    }
-
-    /**
-     * Returns the operation signature arguments with the per-operation server placed before the
-     * optional-parameters object: required parameters, then server, then options. A required
-     * options object stays before the server, because C# optional arguments must come last.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))
-                    && !Boolean.TRUE.equals(arg.get("nullable"))) {
-                /* A required options object (it holds a required parameter) is a required
-                 * argument, and C# requires every optional argument to come after it. */
-                return new ArrayList<>(args);
-            }
-        }
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
     }
 
     /**

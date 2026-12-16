@@ -84,7 +84,7 @@ Query side (D98): the Options typespec is `T | nil`; struct fields default to `n
 
 ### Content parameters use the SDK serializer (S2, 2026-11-16)
 
-Rule: a `content: application/json` parameter in query, header, path or cookie goes through `ObjectSerializer.serialize/1`, never `Jason.encode!`. Why: identical bytes in all twelve. Where: `api/api.mustache` (`vendorExtensions.param.queryContent` branches in each location). Test: `test/value_serializer_test.mustache`, `test/base_api_test.mustache`.
+Rule: a `content: application/json` parameter in query, header, path or cookie goes through `ObjectSerializer.serialize/1`, never `Jason.encode!`. Why: identical bytes in all twelve. Where: `api/api.mustache` (`vendorExtensions.decided.queryContent` branches in each location). Test: `test/value_serializer_test.mustache`, `test/base_api_test.mustache`.
 
 ### Schema constraints are not enforced (S3, 2026-11-16)
 

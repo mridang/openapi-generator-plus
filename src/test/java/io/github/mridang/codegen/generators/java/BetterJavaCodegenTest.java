@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.stream.Stream;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -154,19 +155,6 @@ class BetterJavaCodegenTest {
     void apiKeyNameIsEscapedForJavaLiteral() {
         assertEquals("X-Api\\\"Key\\\\", BetterJavaCodegen.escapeJavaLiteral("X-Api\"Key\\"));
         assertEquals("X-Api'Key$", BetterJavaCodegen.escapeJavaLiteral("X-Api'Key$"));
-    }
-
-    /* F803 — the server argument comes before the options object. */
-    @Test
-    void serverArgumentPrecedesTheOptionsObject() {
-        Map<String, Object> path = Map.of("kind", "path", "paramName", "petId");
-        Map<String, Object> options = Map.of("kind", "options", "isOptions", true, "paramName", "options");
-        Map<String, Object> server = Map.of("kind", "server", "isServer", true, "paramName", "server");
-        List<Map<String, Object>> reordered =
-                BetterJavaCodegen.serverBeforeOptions(List.of(path, options, server));
-        assertEquals(List.of(path, server, options), reordered);
-        assertEquals(List.of(path, options), BetterJavaCodegen.serverBeforeOptions(List.of(path, options)));
-        assertEquals(List.of(path, server), BetterJavaCodegen.serverBeforeOptions(List.of(path, server)));
     }
 
     @Test
@@ -943,4 +931,9 @@ class BetterJavaCodegenTest {
     assertTrue(skills.contains("changed(Refusal model, RefusalError value)"), skills);
     assertTrue(Pattern.compile("import [\\w.]+\\.\\*;\\n\\nclass Models").matcher(skills).find(), skills);
   }
+
+    @Test
+    void serverSelectorPlacement() {
+      org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterJavaCodegen().serverPlacement());
+    }
 }

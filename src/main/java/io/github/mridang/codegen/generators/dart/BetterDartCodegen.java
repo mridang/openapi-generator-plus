@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -152,6 +153,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return kept;
+    }
+
+
+    /** A required Options object follows the server selector. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.OPTIONS_MOVED_AFTER;
     }
 
     /** Returns a short description shown in the help output. */
@@ -585,37 +593,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         tagDecimal(property.items);
     }
 
-    /**
-     * Returns the operation signature arguments with the per-operation server placed before the
-     * optional-parameters object: required parameters, then server, then options. Adding security
-     * to an operation adds the options argument, and it must never move an existing server
-     * argument.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
-    }
-
     /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
     @SuppressWarnings("unchecked")
     private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
@@ -970,12 +947,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     markPaginator(opDeco);
                     writeResponseHeadersFile(op, opDeco);
-                    final Object sigArgs = opDeco.get("signatureArgs");
-                    if (sigArgs instanceof List) {
-                        opDeco.put(
-                                "signatureArgs",
-                                serverBeforeOptions((List<Map<String, Object>>) sigArgs));
-                    }
                     op.vendorExtensions.put("op", opDeco);
                     final Object declared = opDeco.get("errorSchemaResponses");
                     if (declared instanceof List) {

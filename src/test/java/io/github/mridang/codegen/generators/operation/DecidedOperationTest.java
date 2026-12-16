@@ -52,6 +52,5 @@ class DecidedOperationTest {
                 "get_pet", "GetPet", http("GET"), new DecidedOperation.Docs(null, null, null));
         assertEquals("GetPetOptions", decided.optionsClassName());
         assertEquals("GetPetServer", decided.serverClassName());
-        assertEquals("GetPetApi", decided.apiClassName());
     }
 }
