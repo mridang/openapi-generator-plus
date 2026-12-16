@@ -497,6 +497,31 @@ class BetterPHPCodegenTest {
         assertTrue(Integer.parseInt(parallel.group(2)) < 48, "a chunk is smaller than the 48 file default");
     }
 
+    /* One process per tool took longer than the whole benchmark limit on a large spec. */
+    @Test
+    void theFormattersRunInParallel() {
+        final String script = String.join("\n", new BetterPHPCodegen().getFormatterCommands());
+        assertThat(script)
+            .contains("opcache.jit=tracing", "export PHP_INI_SCAN_DIR=:/tmp/php-ini")
+            .contains("->setParallelConfig(new PhpCsFixer\\\\Runner\\\\Parallel\\\\ParallelConfig(")
+            .contains("php-cs-fixer fix --quiet --config=/tmp/php-cs-fixer.php")
+            .contains("xargs -0 -n1 -P \"$(nproc)\"", "vendor/bin/phpcbf \"$@\"");
+    }
+
+    /* A parallel worker returns its diffs in one message, which overflowed rector's buffer on a large spec. */
+    @Test
+    void rectorDoesNotReportDiffs() {
+        assertThat(new BetterPHPCodegen().getFormatterCommands())
+            .contains("vendor/bin/rector process --no-progress-bar --no-diffs");
+    }
+
+    /* Only phpcbf's success-with-fixes exit code is tolerated, in every shard. */
+    @Test
+    void aFailingPhpcbfShardFailsTheFormatter() {
+        assertThat(String.join("\n", new BetterPHPCodegen().getFormatterCommands()))
+            .contains("|| [ $? -eq 1 ] || { printf \"%s\\n\" \"$out\"; exit 1; }");
+    }
+
     private static String generatedDefaultApi(String dir, String spec) throws IOException {
         return generatedFile(dir, "DefaultApi.php", spec);
     }
