@@ -144,7 +144,7 @@ class BetterGoCodegenTest {
   /** Exposes the protected default formatting the descriptor drives to this test. */
   private static final class DefaultProbe extends BetterGoCodegen {
     void fixSibling(CodegenProperty prop) {
-      fixEnumDefaultValue(prop, new CodegenModel());
+      enumDefaults().fix(prop, new CodegenModel());
     }
 
     @javax.annotation.Nullable String unionDefault(String union, int branch, String type, String literal) {

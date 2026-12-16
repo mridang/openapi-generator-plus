@@ -24,6 +24,8 @@ import io.github.mridang.codegen.generators.model.DocExamples;
 import io.github.mridang.codegen.generators.operation.ExposedExtensions;
 import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.SchemaDefaults;
+import io.github.mridang.codegen.generators.model.EnumPropertyDefaults;
+import io.github.mridang.codegen.generators.model.SpelledDefaults;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -3096,21 +3098,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // into every string enum. It is not part of the spec and
             // pollutes generated client enums in every language.
             stripGhostEnumValues(model);
-            resolveNonStringEnumDefaults(model);
+            enumDefaults.resolveNonString(model);
             for (final CodegenProperty prop : model.vars) {
                 sanitizeByteArrayExample(prop);
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
             }
             for (final CodegenProperty prop : model.allVars) {
                 sanitizeByteArrayExample(prop);
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
             }
             for (final CodegenProperty prop : model.optionalVars) {
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
                 applyUniqueItemsSetType(prop);
             }
             for (final CodegenProperty prop : model.requiredVars) {
-                fixEnumDefaultValue(prop, model);
+                enumDefaults.fix(prop, model);
                 applyUniqueItemsSetType(prop);
             }
 
@@ -3573,85 +3575,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return matched;
     }
 
-    /**
-     * Fixes a property's default value when the base class has set it to a
-     * Java-style enum reference (e.g. {@code "StatusEnum.Placed"}). The default
-     * implementation strips the prefix, lowercases the remaining value, and
-     * wraps it with the language's quote character via
-     * {@link #formatEnumStringLiteral(String)}. Subclasses that need a more
-     * exotic literal (e.g. Rust's {@code String::from("...")}) override
-     * {@link #formatEnumStringLiteral(String)}; subclasses with entirely
-     * different semantics (e.g. Python's class-prefixed form) override this
-     * method directly. The {@code model} parameter gives access to
-     * {@code model.classname}.
-     *
-     * @param prop  the property whose {@code defaultValue} may need rewriting
-     * @param model the enclosing model (provides {@code classname})
-     */
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
-                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
-                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
-            prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
-                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+    /** How the default of an enum property is written; the decisions live in {@link EnumPropertyDefaults}. */
+    private final EnumPropertyDefaults enumDefaults = new EnumPropertyDefaults(new EnumPropertyDefaults.Host() {
+        @Override
+        public ModelDescriptor descriptor() {
+            return modelDescriptor();
         }
-        if (descriptor.rawEnumDefaults()
-                && !descriptor.enumDefaultIsMember()
-                && prop.isEnum
-                && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            final EnumValueKind kind =
-                    EnumValueKind.valueOf(String.valueOf(prop.vendorExtensions.get("enumValueKind")));
-            if (enumRawType(kind, false).isEmpty()) {
-                // An enum with no raw type cannot be built from a raw value: its default is the case.
-                prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                        model.classname + prop.enumName,
-                        String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
-            } else {
-                // A number or integer enum takes the raw value of the member, which the template wraps.
-                prop.defaultValue = formatEnumLiteral(kind, String.valueOf(prop.vendorExtensions.get("enumDefaultWire")));
-            }
-            return;
+
+        @Override
+        @Nullable
+        public String defaultForm(final ModelDescriptor.DefaultForm form, final String... values) {
+            return AbstractBetterCodegen.this.defaultForm(form, values);
         }
-        if (descriptor.inlineEnumsNamedByOwner()) {
-            // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
-            // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && !prop.isContainer && prop.defaultValue.contains(".")
-                    && !isQuotedLiteral(prop.defaultValue)) {
-                final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
-                if (parts.length == 2) {
-                    prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
-                            model.classname + parts[0], parts[1]);
-                }
-            }
-            return;
+
+        @Override
+        public String enumRawType(final EnumValueKind kind) {
+            return AbstractBetterCodegen.this.enumRawType(kind, false);
         }
-        if (descriptor.enumDefaultIsMember()) {
-            return;
+
+        @Override
+        public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+            return AbstractBetterCodegen.this.formatEnumLiteral(kind, value);
         }
-        if (descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null) {
-            fixEnumDefaultMember(prop, model);
-            return;
+
+        @Override
+        public boolean isQuotedLiteral(final String value) {
+            return AbstractBetterCodegen.isQuotedLiteral(value);
         }
-        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
-                && !isQuotedLiteral(prop.defaultValue) && !isNonStringEnum(prop)) {
-            final String varName = prop.defaultValue.substring(
-                    prop.defaultValue.lastIndexOf('.') + 1);
-            // The base class sets the default to an enum REFERENCE
-            // ({@code StatusEnum.Placed}); the segment after the dot is the
-            // generated variant identifier, whose casing is the variant-name
-            // casing (e.g. {@code Placed}, {@code MEDIUM}), NOT the wire value
-            // ({@code placed}, {@code medium}). Neither force-lowercasing nor
-            // keeping the identifier verbatim is correct in general -- sanitized
-            // variants such as {@code OnHold} (wire {@code on-hold}) match
-            // neither. Map the identifier back to its declared wire value via
-            // the enumVars table so the emitted literal is always the exact wire
-            // string, whatever its casing.
-            final String wireValue = enumWireValueForVariant(prop, varName);
-            prop.defaultValue =
-                    formatEnumStringLiteral(wireValue != null ? wireValue : varName);
+
+        @Override
+        public char quoteChar() {
+            return getQuoteChar();
         }
+
+        @Override
+        public String enumMemberName(final CodegenProperty prop, final String wire) {
+            return enumNameMapping.containsKey(wire)
+                    ? toEnumVarName(wire, prop.dataType)
+                    : enumMemberNameForWire(prop, wire, prop.dataType);
+        }
+
+        @Override
+        @Nullable
+        public String enumMemberForWireValue(final CodegenProperty prop, final String wire) {
+            return AbstractBetterCodegen.this.enumMemberForWireValue(prop, wire);
+        }
+
+        @Override
+        @Nullable
+        public String formatEnumDefault(final String enumType, final String member) {
+            return schemaDefaults.formatEnumDefault(enumType, member);
+        }
+    });
+
+    /** How this generator writes the default of an enum property. */
+    protected final EnumPropertyDefaults enumDefaults() {
+        return enumDefaults;
     }
 
     /**
@@ -3692,114 +3671,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return false;
-    }
-
-    /**
-     * Names the member of an enum-typed property's default, in the descriptor's enum-member form
-     * (TypeScript {@code OrderStatusEnum.Placed}): a string literal is not assignable to a string
-     * enum, so the default must name the member. A non-string enum's member is already matched by
-     * value ({@code enumDefaultMember}).
-     */
-    private void fixEnumDefaultMember(CodegenProperty prop, CodegenModel model) {
-        final String enumTypeName = model.classname + prop.enumName;
-        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            prop.defaultValue = schemaDefaults.formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
-            return;
-        }
-        if (prop.defaultValue != null && prop.isEnum && prop.allowableValues != null) {
-            String raw = prop.defaultValue;
-            // The default is the quoted wire value, or an earlier member reference.
-            if (raw.length() >= 2
-                    && raw.charAt(0) == getQuoteChar()
-                    && raw.charAt(raw.length() - 1) == getQuoteChar()) {
-                raw = raw.substring(1, raw.length() - 1);
-            } else if (raw.contains(".") && !isWireValueOf(prop, raw)) {
-                raw = raw.substring(raw.lastIndexOf('.') + 1);
-            }
-            final String memberName = enumNameMapping.containsKey(raw)
-                    ? toEnumVarName(raw, prop.dataType)
-                    : enumMemberNameForWire(prop, raw, prop.dataType);
-            prop.defaultValue = schemaDefaults.formatEnumDefault(enumTypeName, memberName);
-        }
-    }
-
-    /** Whether {@code wire} is the wire value of one of the property's enum members. */
-    @SuppressWarnings("unchecked")
-    private static boolean isWireValueOf(final CodegenProperty prop, final String wire) {
-        if (prop.allowableValues == null || !(prop.allowableValues.get("enumVars") instanceof List)) {
-            return false;
-        }
-        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
-            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Resolves the declared wire value of an enum variant given its generated
-     * variant identifier (the segment after the dot in a base-class enum
-     * default reference). Returns {@code null} when the property carries no
-     * matching {@code enumVars} entry, in which case the caller falls back to
-     * the identifier itself.
-     *
-     * @param prop    the enum property whose {@code allowableValues} hold the
-     *     variant table
-     * @param varName the generated variant identifier (e.g. {@code Placed})
-     * @return the variant's wire value (e.g. {@code placed}), or {@code null}
-     */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    protected static String enumWireValueForVariant(CodegenProperty prop, String varName) {
-        if (prop.allowableValues == null) {
-            return null;
-        }
-        final Object enumVars = prop.allowableValues.get("enumVars");
-        if (!(enumVars instanceof List)) {
-            return null;
-        }
-        for (final Object entry : (List<Object>) enumVars) {
-            if (!(entry instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> ev = (Map<String, Object>) entry;
-            if (varName.equals(String.valueOf(ev.get("name")))) {
-                final Object value = ev.get("value");
-                if (value != null) {
-                    return stripEnumValueQuotes(String.valueOf(value));
-                }
-            }
-        }
-        return null;
-    }
-
-    /** Strips a single layer of surrounding single or double quotes. */
-    private static String stripEnumValueQuotes(String literal) {
-        if (literal.length() >= 2) {
-            final char first = literal.charAt(0);
-            final char last = literal.charAt(literal.length() - 1);
-            if ((first == '\'' && last == '\'') || (first == '"' && last == '"')) {
-                return literal.substring(1, literal.length() - 1);
-            }
-        }
-        return literal;
-    }
-
-    /**
-     * Wraps the enum value (preserving its wire casing) as a
-     * language-appropriate string literal used by
-     * {@link #fixEnumDefaultValue(CodegenProperty, CodegenModel)}. The default
-     * form is {@code <quote>value<quote>} using {@link #getQuoteChar()};
-     * languages with bespoke literal syntax (e.g. Rust's
-     * {@code String::from("...")}) override this hook.
-     *
-     * @param value the enum value (in its declared wire casing)
-     * @return the language-appropriate string literal
-     */
-    protected String formatEnumStringLiteral(String value) {
-        final char q = getQuoteChar();
-        return q + value + q;
     }
 
     /*
@@ -4999,8 +4870,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Names the member for a wire value from a property's final
      * {@code enumVars}, the table its template declares from, or falls back
-     * to {@link #toEnumVarName} when the property has none. The reverse of
-     * {@link #enumWireValueForVariant}.
+     * to {@link #toEnumVarName} when the property has none.
      */
     @SuppressWarnings("unchecked")
     protected String enumMemberNameForWire(CodegenProperty prop, String wire, String datatype) {
@@ -7312,7 +7182,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);
         captureRefSiblingDefault(property, p);
-        recordEnumDefaultWire(property, p);
+        EnumPropertyDefaults.recordDefaultWire(property, p);
         if (p != null && isNullableContainer(p)) {
             markNullableContainer(property, p);
         }
@@ -7467,69 +7337,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             property.defaultValue = stringValue;
         }
         property.vendorExtensions.put("enumDefaultWire", stringValue);
-    }
-
-    /**
-     * Keeps the wire text of an enum property's declared default in {@code enumDefaultWire}, so the
-     * default is matched to its member by value and not by the text a language happened to render.
-     * A default written next to a {@code $ref} is the one {@link #captureRefSiblingDefault} found;
-     * otherwise the property's own default is used.
-     */
-    @SuppressWarnings("rawtypes")
-    private static void recordEnumDefaultWire(final CodegenProperty property, @Nullable final Schema p) {
-        if (property == null) {
-            return;
-        }
-        Object wire = property.vendorExtensions.get("siblingDefault");
-        if (wire == null && p != null) {
-            wire = p.getDefault();
-        }
-        if (wire == null && p != null && p.getConst() != null) {
-            wire = p.getConst();
-        }
-        if (wire == null && p != null && p.getEnum() != null && p.getEnum().size() == 1) {
-            // The parser turns a const into a one-value enum, so that value is the const's default.
-            wire = p.getEnum().get(0);
-        }
-        if (wire != null) {
-            property.vendorExtensions.put("enumDefaultWire", String.valueOf(wire));
-        }
-    }
-
-    /**
-     * Gives each non-string enum property with a declared default the enum member that default names,
-     * written as {@code datatypeWithEnum.Member} the way the string enum default already is. The member
-     * is matched by value (a default {@code 1} names the member {@code 1.0} of a number enum). A default
-     * that names no member is dropped, since no member could represent it. A string enum keeps the
-     * default upstream gave it.
-     */
-    private void resolveNonStringEnumDefaults(final CodegenModel model) {
-        resolveNonStringEnumDefaults(model.vars);
-        resolveNonStringEnumDefaults(model.allVars);
-        resolveNonStringEnumDefaults(model.requiredVars);
-        resolveNonStringEnumDefaults(model.optionalVars);
-    }
-
-    private void resolveNonStringEnumDefaults(final List<CodegenProperty> props) {
-        for (final CodegenProperty prop : props) {
-            if (!prop.isEnum || !isNonStringEnum(prop)
-                    || !(prop.vendorExtensions.get("enumDefaultWire") instanceof String)) {
-                continue;
-            }
-            final String wire = (String) prop.vendorExtensions.get("enumDefaultWire");
-            final String member = enumMemberForWireValue(prop, wire);
-            prop.defaultValue = member == null ? null : prop.datatypeWithEnum + "." + member;
-            if (member != null) {
-                prop.vendorExtensions.put("enumDefaultMember", member);
-            }
-        }
-    }
-
-    /** Whether an enum property's values resolved to a kind other than string (number, integer, boolean). */
-    private static boolean isNonStringEnum(final CodegenProperty prop) {
-        return prop.vendorExtensions.get("enumValueKind") instanceof String
-                && EnumValueKind.valueOf((String) prop.vendorExtensions.get("enumValueKind"))
-                        != EnumValueKind.STRING;
     }
 
     /**
@@ -10010,7 +9817,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
-        overlaySpelledDefaults(result);
+        SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
@@ -10079,120 +9886,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
             }
         }
-    }
-
-    /**
-     * The shared model tree carries scalar and enum defaults only. A default this codegen spelled for a
-     * property outside the tree (a container, a model, a union or a discriminator default) is laid over
-     * the decided field, so its presence flags (absentable, guarded, obsolete) agree with the property
-     * the template prints.
-     *
-     * @param models every model, by schema name
-     */
-    private void overlaySpelledDefaults(final Map<String, ModelsMap> models) {
-        for (final ModelsMap modelsMap : models.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                final Object view = model.vendorExtensions.get("decided");
-                if (!(view instanceof DecidedModel)) {
-                    continue;
-                }
-                final Map<String, String> spelled = new HashMap<>();
-                final Set<String> discriminators = new HashSet<>();
-                final Set<String> containers = new HashSet<>();
-                for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars)) {
-                    if (props == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty prop : props) {
-                        if (prop.isDiscriminator) {
-                            discriminators.add(prop.baseName);
-                        }
-                        if (prop.defaultValue != null && !prop.defaultValue.isEmpty()
-                                && !isImplicitContainerDefault(prop)) {
-                            spelled.putIfAbsent(prop.baseName, prop.defaultValue);
-                            if (prop.isContainer) {
-                                containers.add(prop.baseName);
-                            }
-                        }
-                    }
-                }
-                final List<DecidedModel.Field> replaced = new ArrayList<>();
-                final Map<String, DecidedModel.Field> byWire = new HashMap<>();
-                for (final DecidedModel.Field field : ((DecidedModel) view).fields()) {
-                    DecidedModel.Field next = field;
-                    if (field.defaultText() == null && spelled.containsKey(field.wireName())) {
-                        next = field.withSpelledDefault(spelled.get(field.wireName()),
-                                containers.contains(field.wireName()), modelDescriptor());
-                    }
-                    final String bare = unwrappedAliasDefault(next);
-                    if (bare != null) {
-                        next = next.withDefault(bare);
-                    }
-                    next.emptyDefault(isEmptyCollectionDefault(next.defaultText()));
-                    if (discriminators.contains(next.wireName())) {
-                        next = next.asDiscriminator();
-                    }
-                    replaced.add(next);
-                    byWire.putIfAbsent(next.wireName(), next);
-                }
-                model.vendorExtensions.put("decided", ((DecidedModel) view).withFields(replaced));
-                for (final List<CodegenProperty> props :
-                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-                    if (props == null) {
-                        continue;
-                    }
-                    for (final CodegenProperty prop : props) {
-                        final DecidedModel.Field field = byWire.get(prop.baseName);
-                        if (field != null) {
-                            prop.vendorExtensions.put("decided", field);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /** Whether a spelled default is the descriptor's literal for an empty list or map. */
-    private boolean isEmptyCollectionDefault(@Nullable final String text) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        if (text == null) {
-            return false;
-        }
-        for (final ModelDescriptor.DefaultForm form : Arrays.asList(
-                ModelDescriptor.DefaultForm.LIST, ModelDescriptor.DefaultForm.EMPTY_MAP)) {
-            if (descriptor.defaultForm(form) != null && text.equals(defaultForm(form, "", ""))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether the default of a property is the empty container the base class hands back for a
-     * container with no default of its own, on an optional property of a language that leaves such a
-     * container null.
-     */
-    private boolean isImplicitContainerDefault(final CodegenProperty prop) {
-        final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor.skipsImplicitContainerDefaults() && prop.isContainer
-                && !prop.required && !Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault"));
-    }
-
-    /**
-     * A union that is a type alias has no constructor, so the default of a field of that type is the
-     * branch literal itself and not {@code new Union(literal)}; null when nothing is to unwrap.
-     */
-    @Nullable
-    private static String unwrappedAliasDefault(final DecidedModel.Field field) {
-        final String text = field.defaultText();
-        final Shape shape = field.shape();
-        if (text == null || shape == null || !shape.unionAlias()) {
-            return null;
-        }
-        final String prefix = "new " + shape.refName() + "(";
-        return text.startsWith(prefix) && text.endsWith(")")
-                ? text.substring(prefix.length(), text.length() - 1) : null;
     }
 
     /**

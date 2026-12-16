@@ -205,7 +205,7 @@ Test: `BetterKotlinCodegenTypeMappingTest.escapesApiKeyNamesForAKotlinStringLite
 Rule: a property or parameter wire name (`baseName`) is printed only as `{{{vendorExtensions.wireLiteral}}}`, so `$parent` becomes `\$parent` in `@SerialName` and in every header, query, path and cookie name (D263, issue #302). The value is computed once in `AbstractBetterCodegen`; the `$` rule is the shared table, not a per-template fix.
 
 ### Default values (D59, D60, D61)
-Rule: a numeric default is an exact literal of the field type (`Long` gets `L`, `Float` gets `f` and a decimal point, `Double` a decimal point, bare number `java.math.BigDecimal("1.5")`); string defaults are quoted and escaped; a default on a `$ref` enum is the typed member (`Availability.ON_HOLD`), kept by the no-op `fixEnumDefaultValue`; arrays default to `mutableListOf()` or `mutableSetOf()` and maps to `mutableMapOf()`; a required property with a default is filled when absent.
+Rule: a numeric default is an exact literal of the field type (`Long` gets `L`, `Float` gets `f` and a decimal point, `Double` a decimal point, bare number `java.math.BigDecimal("1.5")`); string defaults are quoted and escaped; a default on a `$ref` enum is the typed member (`Availability.ON_HOLD`), kept by the no-op `EnumPropertyDefaults`; arrays default to `mutableListOf()` or `mutableSetOf()` and maps to `mutableMapOf()`; a required property with a default is filled when absent.
 Why: the default must compile for its type and must apply when the key is missing while an explicit null is preserved.
 Where: `KotlinModelDescriptor` (the default forms).
 Test: `GenerateKotlinClientTest` golden and generated `ObjectSerializerTest`.

@@ -4507,7 +4507,7 @@ class AbstractBetterCodegenTest {
         modes.isContainer = true;
         modes.defaultValue = "<DefaultsModesEnum>[DefaultsModesEnum.low]";
 
-        new io.github.mridang.codegen.generators.dart.BetterDartCodegen().fixEnumDefaultValue(modes, model);
+        new io.github.mridang.codegen.generators.dart.BetterDartCodegen().enumDefaults().fix(modes, model);
 
         org.junit.jupiter.api.Assertions.assertEquals("<DefaultsModesEnum>[DefaultsModesEnum.low]",
                 modes.defaultValue);
