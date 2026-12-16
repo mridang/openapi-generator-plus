@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -1959,151 +1960,6 @@ class AbstractBetterCodegenTest {
             ids.add((String) entry.get("schemeId"));
         }
         return ids;
-    }
-
-    @Test
-    @DisplayName("an operation's accepted schemes follow its own security order, not the components'")
-    void securitySchemeOrderFollowsTheOperation() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(requirement("zKey"), requirement("aBearer")));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertAll(
-                () -> assertEquals(List.of("zKey", "aBearer"), schemeIds(order)),
-                () -> assertEquals("zKey", order.get(0).get("paramName")),
-                () -> assertEquals("aBearer", order.get(1).get("paramName")));
-    }
-
-    @Test
-    @DisplayName("each accepted scheme carries the OAuth scopes its security requirement declares")
-    void securitySchemeOrderCarriesTheRequirementScopes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        final io.swagger.v3.oas.models.security.SecurityRequirement read = requirement("zKey");
-        read.put("zKey", List.of("pets:read", "pets:write"));
-        final io.swagger.v3.oas.models.security.SecurityRequirement bearer = requirement("aBearer");
-        operation.setSecurity(List.of(read, bearer));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertAll(
-                () -> assertEquals(List.of("pets:read", "pets:write"), order.get(0).get("scopes")),
-                () -> assertEquals(List.of(), order.get(1).get("scopes")));
-    }
-
-    @Test
-    @DisplayName("a scheme named by two requirements keeps the scopes of the first that names it")
-    void securitySchemeOrderUsesTheFirstRequirementsScopes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        final io.swagger.v3.oas.models.security.SecurityRequirement first = requirement("zKey");
-        first.put("zKey", List.of("pets:read"));
-        final io.swagger.v3.oas.models.security.SecurityRequirement second = requirement("zKey");
-        second.put("zKey", List.of("pets:write"));
-        operation.setSecurity(List.of(first, second));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertEquals(List.of("pets:read"), order.get(0).get("scopes"));
-    }
-
-    @Test
-    @DisplayName("the scope summary lists each accepted scheme's scopes once, in declaration order")
-    void scopeSummaryListsEachSchemesScopes() {
-        final Map<String, Object> read = Map.of("schemeId", "machineAuth",
-                "scopes", List.of("pets:read", "pets:write"));
-        final Map<String, Object> again = Map.of("schemeId", "machineAuth",
-                "scopes", List.of("pets:write"));
-        final Map<String, Object> bearer = Map.of("schemeId", "aBearer", "scopes", List.of());
-        final List<Map<String, Object>> alternatives = List.of(
-                Map.of("schemes", List.of(read)),
-                Map.of("schemes", List.of(again)),
-                Map.of("schemes", List.of(bearer)));
-        assertEquals("`pets:read`, `pets:write` of `machineAuth`",
-                AbstractBetterCodegen.scopeSummary(alternatives));
-    }
-
-    @Test
-    @DisplayName("an operation whose accepted schemes name no scope has an empty scope summary")
-    void scopeSummaryIsEmptyWithoutScopes() {
-        final Map<String, Object> key = Map.of("schemeId", "zKey", "scopes", List.of());
-        assertEquals("", AbstractBetterCodegen.scopeSummary(List.of(Map.of("schemes", List.of(key)))));
-    }
-
-    @Test
-    @DisplayName("an operation that declares no security inherits the global order")
-    void securitySchemeOrderFallsBackToGlobal() {
-        final io.swagger.v3.oas.models.OpenAPI spec =
-                securedSpec(List.of(requirement("zKey"), requirement("aBearer")));
-        assertEquals(
-                List.of("zKey", "aBearer"),
-                schemeIds(codegen("go").securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec)));
-    }
-
-    @Test
-    @DisplayName("security: [] on the operation yields no scheme, even under a global requirement")
-    void securitySchemeOrderIsEmptyForNoSecurity() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(List.of(requirement("zKey")));
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(new ArrayList<>());
-        final io.swagger.v3.oas.models.Operation inheriting = new io.swagger.v3.oas.models.Operation();
-        assertAll(
-                () -> assertTrue(codegen("java").securitySchemeOrder(operation, spec).isEmpty()),
-                () -> assertTrue(codegen("java")
-                        .securitySchemeOrder(inheriting, securedSpec(new ArrayList<>())).isEmpty()),
-                () -> assertTrue(codegen("java").securitySchemeOrder(inheriting, securedSpec(null)).isEmpty()));
-    }
-
-    @Test
-    @DisplayName("a scheme named in several alternatives or an AND group is listed once, at its first position")
-    void securitySchemeOrderListsEachSchemeOnce() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(
-                requirement("zKey", "aBearer"), requirement("aBearer"), requirement("zKey")));
-        assertEquals(
-                List.of("zKey", "aBearer"),
-                schemeIds(codegen("python").securitySchemeOrder(operation, spec)));
-    }
-
-    @Test
-    @DisplayName("a scheme the client holds no credential for is left out of the order")
-    void securitySchemeOrderSkipsUnheldSchemes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(
-                requirement("mTls"), requirement("missing"), requirement("aBearer")));
-        assertEquals(
-                List.of("aBearer"),
-                schemeIds(codegen("ruby").securitySchemeOrder(operation, spec)));
-    }
-
-    @Test
-    @DisplayName("the client takes one credential per supported scheme, in component order")
-    void clientSchemesListsEachSupportedScheme() {
-        final List<Map<String, Object>> schemes = codegen("kotlin").schemeCredentials(securedSpec(null));
-        assertAll(
-                () -> assertEquals(List.of("zKey", "aBearer"), schemeIds(schemes)),
-                () -> assertEquals("zKey", schemes.get(0).get("paramName")),
-                () -> assertEquals("ZKeyAuthenticator", schemes.get(0).get("className")),
-                () -> assertEquals("ABearerAuthenticator", schemes.get(1).get("className")));
-    }
-
-    @Test
-    @DisplayName("only schemes that declare a description are listed, with the text decoded")
-    void schemeDescriptionsListOnlyDescribedSchemes() {
-        final Components components = new Components();
-        components.addSecuritySchemes("zKey", new io.swagger.v3.oas.models.security.SecurityScheme()
-                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
-                .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)
-                .name("X-Key")
-                .description("  Sent as &amp; header.  "));
-        components.addSecuritySchemes("aBearer", new io.swagger.v3.oas.models.security.SecurityScheme()
-                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
-                .scheme("bearer"));
-        final OpenAPI spec = new OpenAPI().components(components);
-        final List<Map<String, Object>> described = codegen("kotlin").schemeDescriptions(spec);
-        assertAll(
-                () -> assertEquals(List.of("zKey"), schemeIds(described)),
-                () -> assertEquals("Sent as & header.", described.get(0).get("description")),
-                () -> assertEquals(
-                        List.of(), codegen("kotlin").schemeDescriptions(new OpenAPI())));
     }
 
     @Test
@@ -5453,4 +5309,6 @@ class AbstractBetterCodegenTest {
         dart.formatUnionDefault("Mixed", 0, "String", "'high'", false),
         dart.formatUnionDefault("Mixed", 0, "String", "'high'", true));
   }
+
+
 }

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -13,6 +14,8 @@ import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
+import io.github.mridang.codegen.generators.files.LineLengthGuard;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
 import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.CodeNames;
@@ -1219,10 +1222,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // MultipleSuccessResponsesRule); single-schema operations are untouched.
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
-        final List<Map<String, Object>> sharedClientSchemes = schemeCredentials(openAPI);
+        final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
-        final List<Map<String, Object>> sharedSchemeDescriptions = schemeDescriptions(openAPI);
+        final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
         additionalProperties.put("securitySchemeDescriptions", sharedSchemeDescriptions);
         additionalProperties.put("hasSecuritySchemeDescriptions", !sharedSchemeDescriptions.isEmpty());
         additionalProperties.put("hasBasicAuth", hasBasicAuth);
@@ -1679,6 +1682,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private final SecuritySchemeSpecs securitySchemeSpecs =
             new SecuritySchemeSpecs(name -> rawSecuritySchemes().get(name));
+
+    private final SecurityRequirements securityRequirements = new SecurityRequirements(securitySchemeSpecs);
 
     /** The scheme's primary authenticator, or null when no authenticator is generated for it. */
     @Nullable
@@ -9737,20 +9742,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         decoratorMap(op.vendorExtensions, OP_DECORATOR_NS)
                 .put("securityNone", isSecurityNone(operation, openAPI));
-        final List<Map<String, Object>> schemeOrder = securitySchemeOrder(operation, openAPI);
+        final List<Map<String, Object>> schemeOrder = securityRequirements.securitySchemeOrder(operation, openAPI);
         final Map<String, Object> opDecorator = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
         opDecorator.put("securitySchemeOrder", schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
-        final List<Map<String, Object>> alternatives = securityAlternatives(operation, openAPI);
+        final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
         opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
         // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
-        final String scopeSummary = scopeSummary(alternatives);
+        final String scopeSummary = SecurityRequirements.scopeSummary(alternatives);
         opDecorator.put("scopeSummary", scopeSummary);
         opDecorator.put("hasScopeSummary", !scopeSummary.isEmpty());
         opDecorator.put("scopesNote", scopeSummary.isEmpty()
                 ? "" : "Requires the OAuth scopes " + scopeSummary + ".");
-        final List<Map<String, Object>> groups = securityGroups(operation, openAPI);
+        final List<Map<String, Object>> groups = securityRequirements.securityGroups(operation, openAPI);
         opDecorator.put("securityGroups", groups);
         boolean allOf = false;
         for (final Map<String, Object> group : groups) {
@@ -9853,280 +9858,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return names;
-    }
-
-    /**
-     * The security alternatives an operation accepts: one entry per requirement object, in
-     * order, each listing {@code schemes} (the {@code schemeId}s the requirement names that the
-     * client holds a credential for, in the order it names them). A requirement that names two
-     * schemes is one alternative that needs both credentials at once. Requirements that name no
-     * scheme the client holds are left out.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return the alternatives, each as a map with a {@code schemes} list of {@code schemeId}
-     *     entries
-     */
-    final List<Map<String, Object>> securityAlternatives(
-            final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> alternatives = new ArrayList<>();
-        if (requirements == null) {
-            return alternatives;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null) {
-                continue;
-            }
-            final List<Map<String, Object>> schemes = new ArrayList<>();
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("schemeId", schemeId);
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    schemes.add(entry);
-                }
-            }
-            if (!schemes.isEmpty()) {
-                final Map<String, Object> alternative = new LinkedHashMap<>();
-                alternative.put("schemes", schemes);
-                alternative.put("schemeIds", schemes);
-                alternative.put("isAnd", schemes.size() > 1);
-                alternatives.add(alternative);
-            }
-        }
-        return alternatives;
-    }
-
-    /**
-     * The OAuth scopes of the accepted schemes as text, each scheme's scopes in declaration order
-     * ({@code `pets:read`, `pets:write` of `machineAuth`}), schemes joined by a semicolon. Empty
-     * when no accepted scheme names a scope (#271).
-     *
-     * @param alternatives the security alternatives of one operation
-     * @return the scopes as text, or an empty string
-     */
-    static String scopeSummary(List<Map<String, Object>> alternatives) {
-        final Map<String, List<String>> byScheme = new LinkedHashMap<>();
-        for (final Map<String, Object> alternative : alternatives) {
-            final Object schemes = alternative.get("schemes");
-            for (final Object item : schemes instanceof List ? (List<?>) schemes : List.of()) {
-                final Map<?, ?> scheme = (Map<?, ?>) item;
-                final List<String> scopes =
-                        byScheme.computeIfAbsent((String) scheme.get("schemeId"), k -> new ArrayList<>());
-                final Object declared = scheme.get("scopes");
-                for (final Object scope : declared instanceof List ? (List<?>) declared : List.of()) {
-                    if (!scopes.contains((String) scope)) {
-                        scopes.add((String) scope);
-                    }
-                }
-            }
-        }
-        final List<String> parts = new ArrayList<>();
-        for (final Map.Entry<String, List<String>> entry : byScheme.entrySet()) {
-            if (!entry.getValue().isEmpty()) {
-                parts.add(String.join(", ", entry.getValue().stream().map(v -> "`" + v + "`").collect(java.util.stream.Collectors.toList()))
-                        + " of `" + entry.getKey() + "`");
-            }
-        }
-        return String.join("; ", parts);
-    }
-
-    /**
-     * The OAuth scopes a Security Requirement Object declares for one of its schemes, in the
-     * order the document lists them (#271). A scheme that declares none (an API key, an
-     * HTTP scheme, or an OAuth scheme named with an empty list) yields an empty list, which the
-     * authenticator answers with its configured scopes.
-     *
-     * @param requirement the requirement object that names the scheme
-     * @param schemeId the scheme the requirement names
-     * @return a new list of scope names; empty when the requirement declares none
-     */
-    static List<String> requirementScopes(
-            final io.swagger.v3.oas.models.security.SecurityRequirement requirement,
-            final String schemeId) {
-        final List<String> scopes = new ArrayList<>();
-        final List<String> declared = requirement.get(schemeId);
-        if (declared != null) {
-            scopes.addAll(declared);
-        }
-        return scopes;
-    }
-
-    /**
-     * The security schemes an operation accepts, in the order its own security block lists
-     * them (F857). Core reassigns {@code authMethods} after {@code fromOperation} and lists them
-     * in the order the components declare them, so the order the spec asks for is lost there; a
-     * client that holds a credential per scheme needs it to pick the first accepted scheme it
-     * holds a credential for.
-     *
-     * <p>The operation's own {@code security} wins; an operation that declares none inherits the
-     * global one; {@code security: []} (on the operation, or inherited as an empty global
-     * requirement) yields an empty list, meaning no credential is sent. Each requirement object
-     * contributes its schemes in the order it names them, requirements are read in order, and a
-     * scheme named twice (across alternatives, or in an AND group) is listed once, at its first
-     * position. A scheme the client holds no credential for (not in the components, or of a type
-     * the generator builds no authenticator for) is left out.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return one {@code schemeId} and {@code paramName} entry per accepted scheme, in order
-     */
-    final List<Map<String, Object>> securitySchemeOrder(
-            final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> order = new ArrayList<>();
-        if (requirements == null) {
-            return order;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        final Set<String> seen = new HashSet<>();
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null) {
-                continue;
-            }
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId) && seen.add(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("schemeId", schemeId);
-                    entry.put("paramName", NamingConvention.CAMEL_CASE.apply(schemeId));
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    order.add(entry);
-                }
-            }
-        }
-        return order;
-    }
-
-    /**
-     * The alternatives of an operation's security block, each as the schemes it names together
-     * (an AND group): every entry of the list is one requirement object, in order, holding
-     * {@code schemes}, a list of {@code name} entries for the schemes the client holds a
-     * credential for. A requirement that names two schemes yields one group of two, so a client
-     * sends the credentials of both; a scheme the client holds no credential for is left out of its
-     * group, and a group left empty is dropped. The same inheritance rules as {@link #securitySchemeOrder} apply.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return the groups in the order the spec lists them; empty when there is none
-     */
-    final List<Map<String, Object>> securityGroups(final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> groups = new ArrayList<>();
-        if (requirements == null) {
-            return groups;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null || requirement.isEmpty()) {
-                continue;
-            }
-            final List<Map<String, Object>> names = new ArrayList<>();
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("name", schemeId);
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    names.add(entry);
-                }
-            }
-            if (!names.isEmpty()) {
-                final Map<String, Object> group = new LinkedHashMap<>();
-                group.put("schemes", names);
-                groups.add(group);
-            }
-        }
-        return groups;
-    }
-
-    /**
-     * One entry per distinct security scheme the client takes a credential for (F857), in the
-     * order the components declare them: {@code schemeId}, the camel-case {@code paramName} the
-     * client names the credential by, and the {@code className} of the authenticator that
-     * serves it. Schemes the generator builds no authenticator for are left out.
-     *
-     * @param spec the parsed document
-     * @return the client-level schemes; empty when the document declares none
-     */
-    final List<Map<String, Object>> schemeCredentials(final OpenAPI spec) {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        if (spec == null
-                || spec.getComponents() == null
-                || spec.getComponents().getSecuritySchemes() == null) {
-            return out;
-        }
-        for (final Map.Entry<String, SecurityScheme> entry :
-                spec.getComponents().getSecuritySchemes().entrySet()) {
-            final SchemeAuthSpec authSpec =
-                    securitySchemeSpecs.primary(entry.getKey(), entry.getValue(), false);
-            if (authSpec == null) {
-                continue;
-            }
-            final Map<String, Object> scheme = new LinkedHashMap<>();
-            scheme.put("schemeId", entry.getKey());
-            scheme.put("paramName", NamingConvention.CAMEL_CASE.apply(entry.getKey()));
-            scheme.put(
-                    "className",
-                    authSpec.schemeClass() + authSpec.oauthSuffix() + "Authenticator");
-            out.add(scheme);
-        }
-        return out;
-    }
-
-    /**
-     * Lists every security scheme that declares a {@code description}, in component order, for the
-     * README and SKILLS sections that describe the credentials. The text is plain: HTML entities
-     * are decoded, as for the other documentation text of the document.
-     *
-     * @param spec the parsed document
-     * @return one {@code schemeId} and {@code description} entry per described scheme; empty when
-     *     no scheme declares a description
-     */
-    final List<Map<String, Object>> schemeDescriptions(final OpenAPI spec) {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        if (spec == null
-                || spec.getComponents() == null
-                || spec.getComponents().getSecuritySchemes() == null) {
-            return out;
-        }
-        for (final Map.Entry<String, SecurityScheme> entry :
-                spec.getComponents().getSecuritySchemes().entrySet()) {
-            final SecurityScheme scheme = entry.getValue();
-            if (scheme == null || scheme.getDescription() == null) {
-                continue;
-            }
-            final String text = SpecProse.unescape(scheme.getDescription()).strip();
-            if (text.isEmpty()) {
-                continue;
-            }
-            final Map<String, Object> described = new LinkedHashMap<>();
-            described.put("schemeId", entry.getKey());
-            described.put("description", text);
-            out.add(described);
-        }
-        return out;
     }
 
     /**
@@ -10526,94 +10257,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
         final LineLengthDirectives directives = lineLengthDirectives(relativePath);
-        if (directives == null) {
-            return null;
-        }
-        final List<String> marked = new ArrayList<>(lines);
-        final int[] string = enclosingMultiLineString(lines, index, directives.multiLineStringOpen());
-        if (string.length == 2) {
-            final String start = lines.get(string[0]);
-            final String indent = start.substring(0, start.length() - start.stripLeading().length());
-            final String disable = indent + directives.comment(directives.disable());
-            if (string[0] > 0 && lines.get(string[0] - 1).equals(disable)) {
-                return marked;
-            }
-            marked.add(string[1] + 1, indent + directives.comment(directives.enable()));
-            marked.add(string[0], disable);
-            return marked;
-        }
-        final String line = lines.get(index);
-        final String indent = line.substring(0, line.length() - line.stripLeading().length());
-        final String mark =
-                insideBlockComment(lines, index)
-                        ? indent + "* " + directives.ignoreNextLine()
-                        : indent + directives.comment(directives.ignoreNextLine());
-        if (index > 0 && lines.get(index - 1).equals(mark)) {
-            return marked;
-        }
-        marked.add(index, mark);
-        return marked;
-    }
-
-    /**
-     * How a language's linter is told to skip its line-length check, in the linter's own words. The
-     * default {@link #markLongLine} needs nothing else: it puts {@code ignoreNextLine} in a comment on
-     * the line above a long line (as {@code * ignoreNextLine} inside a block comment), and puts
-     * {@code disable} and {@code enable} around a multi-line string, where a comment would become part
-     * of the text.
-     *
-     * <p>{@code commentOpen} and {@code commentClose} wrap a comment, such as {@code //} and nothing,
-     * {@code #} and nothing, or {@code /*} and {@code *}{@code /}
-     * {@code ignoreNextLine} is the directive that skips the check on the next line
-     * {@code disable} is the directive that turns the check off until {@code enable}
-     * {@code enable} is the directive that turns the check back on
-     * {@code multiLineStringOpen} matches a line that opens a multi-line string; its first group is the
-     *     word that closes it, or {@code null} when the language has none the linter measures
-     */
-    public static final class LineLengthDirectives {
-        private final String commentOpen;
-        private final String commentClose;
-        private final String ignoreNextLine;
-        private final String disable;
-        private final String enable;
-        @Nullable private final Pattern multiLineStringOpen;
-
-        public LineLengthDirectives(
-                String commentOpen,
-                String commentClose,
-                String ignoreNextLine,
-                String disable,
-                String enable,
-                @Nullable Pattern multiLineStringOpen) {
-            this.commentOpen = commentOpen;
-            this.commentClose = commentClose;
-            this.ignoreNextLine = ignoreNextLine;
-            this.disable = disable;
-            this.enable = enable;
-            this.multiLineStringOpen = multiLineStringOpen;
-        }
-
-        /** The directive as a comment of its own, such as {@code // directive} or {@code /* directive *}{@code /}. */
-        public String comment(String directive) {
-            return commentOpen + " " + directive + (commentClose.isEmpty() ? "" : " " + commentClose);
-        }
-
-        public String ignoreNextLine() {
-            return ignoreNextLine;
-        }
-
-        public String disable() {
-            return disable;
-        }
-
-        public String enable() {
-            return enable;
-        }
-
-        @Nullable
-        public Pattern multiLineStringOpen() {
-            return multiLineStringOpen;
-        }
+        return directives == null ? null : LineLengthGuard.mark(directives, lines, index);
     }
 
     /**
@@ -10838,48 +10482,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private Map<String, String> modelFileByClass = Collections.emptyMap();
 
-    /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
-    private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
-        if (open == null) {
-            return new int[0];
-        }
-        int start = -1;
-        Pattern close = null;
-        for (int line = 0; line < lines.size(); line++) {
-            if (close == null) {
-                final java.util.regex.Matcher opening = open.matcher(lines.get(line));
-                if (line < index && opening.find()) {
-                    start = line;
-                    close = Pattern.compile("^\\s*" + Pattern.quote(opening.group(1)) + "\\b");
-                }
-            } else if (close.matcher(lines.get(line)).find()) {
-                if (line >= index) {
-                    return line == index ? new int[0] : new int[] {start, line};
-                }
-                close = null;
-            }
-        }
-        return new int[0];
-    }
-
-    /**
-     * Whether line {@code index} is a {@code *} line of a {@code /* … *}{@code /} block comment: it starts
-     * with {@code *}, and the lines above it that also start with {@code *} lead up to one that opens the
-     * comment.
-     */
-    private static boolean insideBlockComment(List<String> lines, int index) {
-        for (int line = index; line >= 0; line--) {
-            final String text = lines.get(line).trim();
-            if (line < index && text.startsWith("/*")) {
-                return !text.contains("*/");
-            }
-            if (!text.startsWith("*") || text.startsWith("*/")) {
-                return false;
-            }
-        }
-        return false;
-    }
-
     /**
      * Runs after the formatter, so no later pass can undo a mark. Every file under the output
      * directory is read as text, and each line still longer than {@link #maxLineLength()} is handed to
@@ -10887,55 +10489,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * rewritten; a file that is rewritten differs only by the marks.
      */
     void enforceMaxLineLength() {
-        final int limit = maxLineLength();
-        if (limit <= 0) {
-            return;
-        }
-        final Path root = Path.of(getOutputDir());
-        final List<Path> files;
-        try (Stream<Path> walk = Files.walk(root)) {
-            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
-        }
-        for (Path file : files) {
-            final String relativePath = root.relativize(file).toString().replace('\\', '/');
-            markLongLinesOf(relativePath, file, limit);
-        }
-    }
-
-    private void markLongLinesOf(String relativePath, Path file, int limit) {
-        final List<String> original;
-        try {
-            original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
-        } catch (MalformedInputException e) {
-            LOGGER.debug("Not marking long lines in {}: it is not UTF-8 text.", file);
-            return;
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read " + file, e);
-        }
-        List<String> current = original;
-        int i = 0;
-        while (i < current.size()) {
-            if (current.get(i).length() <= limit) {
-                i++;
-                continue;
-            }
-            final int before = current.size();
-            final List<String> marked = markLongLine(relativePath, current, i);
-            if (marked == null) {
-                return;
-            }
-            current = List.copyOf(marked);
-            i += current.size() - before + 1;
-        }
-        if (!current.equals(original)) {
-            try {
-                Files.writeString(file, String.join("\n", current), StandardCharsets.UTF_8);
-            } catch (IOException e) {
-                throw new UncheckedIOException("Cannot write " + file, e);
-            }
-        }
+        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine);
     }
 
     /**

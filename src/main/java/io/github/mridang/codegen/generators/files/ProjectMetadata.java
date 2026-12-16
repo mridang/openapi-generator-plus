@@ -27,6 +27,8 @@ public final class ProjectMetadata {
     private final Logger logger;
 
     /**
+     * Creates the decisions for one generator.
+     *
      * @param additionalProperties the generator's template values, written in place
      * @param inputSpec where the document was loaded from, or null
      * @param logger where spec warnings are logged
