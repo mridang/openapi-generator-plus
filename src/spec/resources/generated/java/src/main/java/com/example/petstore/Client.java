@@ -36,6 +36,7 @@ import com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator;
 import com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator;
 import com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator;
 import com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator;
+import com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
@@ -92,6 +93,7 @@ import javax.annotation.Nullable;
  *     .pkceAuth(...)
  *     .adoptionClientAuth(...)
  *     .ssoAuth(...)
+ *     .partnerAuth(...)
  *     .transportOptions(transport)
  *     .build();
  * }</pre>
@@ -403,6 +405,16 @@ public final class Client implements ClientInterface {
      */
     public Builder ssoAuth(@Nullable SsoAuthAuthenticator authenticator) {
       return scheme("ssoAuth", authenticator);
+    }
+
+    /**
+     * Sets the credential for the {@code partnerAuth} security scheme.
+     *
+     * @param authenticator the credential, or {@code null} for none
+     * @return this builder
+     */
+    public Builder partnerAuth(@Nullable PartnerAuthClientCredentialsAuthenticator authenticator) {
+      return scheme("partnerAuth", authenticator);
     }
 
     /**

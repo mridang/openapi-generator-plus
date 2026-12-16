@@ -53,7 +53,7 @@ pub struct StoreApi {
     base: BaseApi,
 }
 
-impl Default for StoreApi {
+impl std::default::Default for StoreApi {
     /// Creates a StoreApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {
@@ -2453,6 +2453,158 @@ impl StoreApi {
         self.base.invoke_api_for_result::<TreeNode>(params).await
     }
 
+    /// Reads a workspace
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    ///
+    /// Response 200 example: Example
+    /// ```json
+    /// {"accept":"*/*"}
+    /// ```
+    pub async fn get_workspace(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> Result<Workspace, crate::Error> {
+        let result = self.get_workspace_with_http_info(quote, options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for get_workspace but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the get_workspace operation and returns the full API result.
+    pub async fn get_workspace_with_http_info(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> Result<ApiResult<Workspace>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.get_workspace_invoke(quote, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the get_workspace operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn get_workspace_invoke(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Workspace>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        if quote.is_empty() {
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_workspace",
+                        "quote"
+                    ),
+                ),
+            ));
+        }
+        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
+         * URL parser would collapse it and silently re-route the request. */
+        if quote == "." || quote == ".." {
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "quote"),
+                ),
+            ));
+        }
+
+        let mut path = "/store/workspaces/{quote}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "quote",
+            Some(&object_serializer::stringify_param(
+                &quote, "simple", false,
+            )?),
+            None,
+            "path",
+            "String",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{quote}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        /* Required deepObject query parameter: a missing Options is rejected. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_workspace",
+                        "window"
+                    ),
+                ),
+            )
+        })?;
+        for (k, v) in object_serializer::deep_object_pairs("window", &opts.window)? {
+            query_params.push((k, v, false));
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.expand {
+                for (k, v) in object_serializer::deep_object_pairs("expand", val)? {
+                    query_params.push((k, v, false));
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.get_workspace",
+            method: "GET",
+            path: &path,
+            operation_id: "getWorkspace",
+            url_template: "/store/workspaces/{quote}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Workspace",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_result::<Workspace>(params).await
+    }
+
     /// Checks that a memo exists with a HEAD request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed
@@ -4140,6 +4292,16 @@ pub trait StoreApiTrait {
         &self,
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>>;
+    fn get_workspace(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<Workspace, crate::Error>>;
+    fn get_workspace_with_http_info(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>>;
     fn head_memo(
         &self,
         memo_id: String,
@@ -4566,6 +4728,21 @@ impl StoreApiTrait for StoreApi {
         options: Option<&GetTreeOptions>,
     ) -> impl Future<Output = Result<ApiResult<TreeNode>, crate::Error>> {
         StoreApi::get_tree_with_http_info(self, options)
+    }
+    fn get_workspace(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<Workspace, crate::Error>> {
+        StoreApi::get_workspace(self, quote, options)
+    }
+
+    fn get_workspace_with_http_info(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Workspace>, crate::Error>> {
+        StoreApi::get_workspace_with_http_info(self, quote, options)
     }
     fn head_memo(
         &self,

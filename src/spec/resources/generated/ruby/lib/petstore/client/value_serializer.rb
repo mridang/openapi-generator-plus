@@ -427,6 +427,7 @@ module Petstore::Client
       # @type var empty: Hash[String, String]
       empty = {}
       return empty if value.nil?
+      return deep_object_items(param_name, value) if value.is_a?(Array)
 
       fields = value.is_a?(Hash) ? value : JSON.parse(ObjectSerializer.serialize(value))
       return empty unless fields.is_a?(Hash)
@@ -438,6 +439,16 @@ module Petstore::Client
 
         result["#{param_name}[#{key}]"] = ObjectSerializer.stringify(val)
       end
+    end
+
+    # A deepObject list is written under its indexes, in the order of its items.
+    def self.deep_object_items(param_name, items)
+      # @type var acc: Hash[String, String]
+      acc = {}
+      items.each_with_index do |item, index|
+        acc["#{param_name}[#{index}]"] = ObjectSerializer.stringify(item) unless item.nil?
+      end
+      acc
     end
 
     # Drop the time of day from a DateTime or Time, in an array as well.
@@ -452,7 +463,7 @@ module Petstore::Client
       end
     end
 
-    private_class_method :date_only, :serialize_nil, :serialize_array, :serialize_query_array, :encode_item,
+    private_class_method :date_only, :deep_object_items, :serialize_nil, :serialize_array, :serialize_query_array, :encode_item,
                          :object_fields, :serialize_object, :object_field_text, :cookie_octets
   end
 end

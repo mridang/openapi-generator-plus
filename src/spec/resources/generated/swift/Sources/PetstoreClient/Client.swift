@@ -103,6 +103,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - pkceAuth: Credential for the `pkceAuth` security scheme (typically ``PkceAuthAuthorizationCodeAuthenticator``), or nil for none.
   ///   - adoptionClientAuth: Credential for the `adoptionClientAuth` security scheme (typically ``AdoptionClientAuthClientCredentialsAuthenticator``), or nil for none.
   ///   - ssoAuth: Credential for the `ssoAuth` security scheme (typically ``SsoAuthAuthenticator``), or nil for none.
+  ///   - partnerAuth: Credential for the `partnerAuth` security scheme (typically ``PartnerAuthClientCredentialsAuthenticator``), or nil for none.
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
   ///     default transport settings when omitted.
   ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
@@ -129,6 +130,7 @@ public final class Client: ClientProtocol, Sendable {
     pkceAuth: Authenticator? = nil,
     adoptionClientAuth: Authenticator? = nil,
     ssoAuth: Authenticator? = nil,
+    partnerAuth: Authenticator? = nil,
     transportOptions: TransportOptions? = nil,
     callHook: (any CallHook)? = nil
   ) throws {
@@ -189,6 +191,9 @@ public final class Client: ClientProtocol, Sendable {
     }
     if let credential = ssoAuth {
       schemes["ssoAuth"] = credential
+    }
+    if let credential = partnerAuth {
+      schemes["partnerAuth"] = credential
     }
     try self.init(
       baseURL: host, authenticator: nil, schemes: schemes, transportOptions: transportOptions,

@@ -35,7 +35,7 @@ pub struct AdoptionsApi {
     base: BaseApi,
 }
 
-impl Default for AdoptionsApi {
+impl std::default::Default for AdoptionsApi {
     /// Creates a AdoptionsApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

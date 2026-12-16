@@ -166,6 +166,8 @@ mod get_timestamp_groups_options;
 pub use get_timestamp_groups_options::*;
 mod get_tree_options;
 pub use get_tree_options::*;
+mod get_workspace_options;
+pub use get_workspace_options::*;
 mod head_memo_options;
 pub use head_memo_options::*;
 mod list_native_amounts_options;

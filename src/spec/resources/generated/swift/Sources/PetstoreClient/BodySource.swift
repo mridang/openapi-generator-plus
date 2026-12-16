@@ -542,7 +542,7 @@ final class BodyPump: @unchecked Sendable {
       self.pumped = made
       self.stream = made
     #endif
-    let thread = Thread { [self] in run() }
+    let thread = Foundation.Thread { [self] in run() }
     thread.start()
   }
 

@@ -1109,6 +1109,9 @@ class ValueSerializerTest {
           ValueSerializer.serializeDeepObject("filter", Map.of("color", "blue", "size", "large"));
       assertEquals("blue", result.get("filter[color]"));
       assertEquals("large", result.get("filter[size]"));
+      assertEquals(
+          Map.of("expand[0]", "a", "expand[1]", "b"),
+          ValueSerializer.serializeDeepObject("expand", List.of("a", "b")));
     }
 
     @Test

@@ -3165,6 +3165,52 @@ paths:
         '204':
           description: Submitted
 
+  # One operation for names and text that once broke a generated SDK: models named like types a
+  # language owns (#300, #367), a path parameter named like a reserved word (#366), a required
+  # deepObject object and a deepObject list (#361, #362), an inline enum array inside a union
+  # (#365), and an example that closes a block comment (#370).
+  /store/workspaces/{quote}:
+    get:
+      tags: [store]
+      summary: Reads a workspace
+      operationId: getWorkspace
+      security: []
+      parameters:
+        - name: quote
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: window
+          in: query
+          required: true
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            required: [from]
+            properties:
+              from:
+                type: string
+        - name: expand
+          in: query
+          required: false
+          style: deepObject
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: The workspace
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workspace'
+              example:
+                accept: '*/*'
+
 security:
   - petStoreBasic: []
   - petStoreBearer: []
@@ -3294,6 +3340,14 @@ components:
     ssoAuth:
       type: openIdConnect
       openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration
+    # A quote in the token URL and in a scope name, which a string literal must escape (#360).
+    partnerAuth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: "https://auth.example.com/o'neil/token"
+          scopes:
+            "read:o'neil": Read as a partner
 
   schemas:
 
@@ -4004,6 +4058,41 @@ components:
       properties:
         size:
           type: integer
+    Thread:
+      type: object
+      properties:
+        topic:
+          type: string
+    Environment:
+      type: object
+      properties:
+        region:
+          type: string
+    Default:
+      type: object
+      properties:
+        kind:
+          type: string
+    Workspace:
+      type: object
+      properties:
+        accept:
+          type: string
+        attachment:
+          $ref: '#/components/schemas/File'
+        worker:
+          $ref: '#/components/schemas/Thread'
+        stage:
+          $ref: '#/components/schemas/Environment'
+        fallback:
+          $ref: '#/components/schemas/Default'
+        channels:
+          anyOf:
+            - type: array
+              items:
+                type: string
+                enum: [email, sms]
+            - type: boolean
     ClientError:
       type: object
       properties:

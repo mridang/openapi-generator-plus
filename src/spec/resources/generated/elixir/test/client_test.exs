@@ -1205,6 +1205,9 @@ defmodule PetstoreClient.ClientTest do
     assert :get_tree in store_listed
     assert :get_tree! in store_listed
     assert :get_tree_with_http_info in store_listed
+    assert :get_workspace in store_listed
+    assert :get_workspace! in store_listed
+    assert :get_workspace_with_http_info in store_listed
     assert :head_memo in store_listed
     assert :head_memo! in store_listed
     assert :head_memo_with_http_info in store_listed

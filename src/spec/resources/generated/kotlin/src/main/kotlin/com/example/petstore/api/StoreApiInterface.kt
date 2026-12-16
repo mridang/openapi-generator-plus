@@ -37,6 +37,7 @@ import com.example.petstore.api.options.GetSwatchGroupsOptions
 import com.example.petstore.api.options.GetSwatchOptions
 import com.example.petstore.api.options.GetTimestampGroupsOptions
 import com.example.petstore.api.options.GetTreeOptions
+import com.example.petstore.api.options.GetWorkspaceOptions
 import com.example.petstore.api.options.HeadMemoOptions
 import com.example.petstore.api.options.ListNativeAmountsOptions
 import com.example.petstore.api.options.OptionsMemoOptions
@@ -65,6 +66,7 @@ import com.example.petstore.models.StockItem
 import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
 import com.example.petstore.models.TreeNode
+import com.example.petstore.models.Workspace
 import java.math.BigDecimal
 import java.time.OffsetDateTime
 import kotlin.collections.List
@@ -259,6 +261,18 @@ interface StoreApiInterface {
 
     /** The `getTree` operation with its status code, headers and body. */
     suspend fun getTreeWithHttpInfo(options: GetTreeOptions? = null): ApiResult<TreeNode>
+
+    /** The `getWorkspace` operation. */
+    suspend fun getWorkspace(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): Workspace
+
+    /** The `getWorkspace` operation with its status code, headers and body. */
+    suspend fun getWorkspaceWithHttpInfo(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): ApiResult<Workspace>
 
     /** The `headMemo` operation. */
     suspend fun headMemo(

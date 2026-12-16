@@ -88,7 +88,7 @@ class Client:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``adoption_auth``, ``pkce_auth``, ``adoption_client_auth``, ``sso_auth``).
+    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``adoption_auth``, ``pkce_auth``, ``adoption_client_auth``, ``sso_auth``, ``partner_auth``).
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -143,6 +143,7 @@ class Client:
         pkce_auth: Optional[Authenticator] = None,
         adoption_client_auth: Optional[Authenticator] = None,
         sso_auth: Optional[Authenticator] = None,
+        partner_auth: Optional[Authenticator] = None,
     ) -> None:
         """Creates a new client from its credentials and transport options.
 
@@ -191,6 +192,7 @@ class Client:
             pkce_auth: The credential of the ``pkceAuth`` security scheme.
             adoption_client_auth: The credential of the ``adoptionClientAuth`` security scheme.
             sso_auth: The credential of the ``ssoAuth`` security scheme.
+            partner_auth: The credential of the ``partnerAuth`` security scheme.
 
         Raises:
             ValueError: If no credential is given at all.
@@ -234,6 +236,8 @@ class Client:
             schemes["adoptionClientAuth"] = adoption_client_auth
         if sso_auth is not None:
             schemes["ssoAuth"] = sso_auth
+        if partner_auth is not None:
+            schemes["partnerAuth"] = partner_auth
         credentials = ([authenticator] if authenticator is not None else []) + list(
             schemes.values()
         )

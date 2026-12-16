@@ -49,6 +49,8 @@ module Petstore::Client
       def get_timestamp_groups_with_http_info: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Time]]]
       def get_tree: (?Options::GetTreeOptions? options) -> Models::TreeNode
       def get_tree_with_http_info: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ApiResult[Models::TreeNode]
+      def get_workspace: (String quote, Options::GetWorkspaceOptions options) -> Models::Workspace
+      def get_workspace_with_http_info: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ApiResult[Models::Workspace]
       def head_memo: (String memo_id, ?Options::HeadMemoOptions? options) -> void
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]
@@ -118,6 +120,8 @@ module Petstore::Client
       def get_timestamp_groups_with_http_info: (?Options::GetTimestampGroupsOptions? options) -> ::Petstore::Client::ApiResult[Array[Hash[String, Time]]]
       def get_tree: (?Options::GetTreeOptions? options) -> Models::TreeNode
       def get_tree_with_http_info: (?Options::GetTreeOptions? options) -> ::Petstore::Client::ApiResult[Models::TreeNode]
+      def get_workspace: (String quote, Options::GetWorkspaceOptions options) -> Models::Workspace
+      def get_workspace_with_http_info: (String quote, Options::GetWorkspaceOptions options) -> ::Petstore::Client::ApiResult[Models::Workspace]
       def head_memo: (String memo_id, ?Options::HeadMemoOptions? options) -> void
       def head_memo_with_http_info: (String memo_id, ?Options::HeadMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def list_native_amounts: (?Options::ListNativeAmountsOptions? options) -> Array[BigDecimal]

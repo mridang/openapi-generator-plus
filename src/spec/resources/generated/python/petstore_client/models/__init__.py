@@ -56,6 +56,7 @@ from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
+from petstore_client.models.default import Default as Default
 from petstore_client.models.defaulted_union_holder import (
     DefaultedUnionHolder as DefaultedUnionHolder,
 )
@@ -67,12 +68,16 @@ from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
+from petstore_client.models.environment import Environment as Environment
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
 from petstore_client.models.format_defaults import FormatDefaults as FormatDefaults
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
+from petstore_client.models.get_workspace_window_parameter import (
+    GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
+)
 from petstore_client.models.id_or_code import IdOrCode as IdOrCode
 from petstore_client.models.journal_entry import JournalEntry as JournalEntry
 from petstore_client.models.label import Label as Label
@@ -210,6 +215,7 @@ from petstore_client.models.tally import Tally as Tally
 from petstore_client.models.task import Task as Task
 from petstore_client.models.text_choice import TextChoice as TextChoice
 from petstore_client.models.text_entry import TextEntry as TextEntry
+from petstore_client.models.thread import Thread as Thread
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.titled_discriminated_members import (
     TitledDiscriminatedMembers as TitledDiscriminatedMembers,
@@ -240,5 +246,9 @@ from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamF
 from petstore_client.models.vehicle import Vehicle as Vehicle
 from petstore_client.models.wet_food import WetFood as WetFood
 from petstore_client.models.wire_name_shapes import WireNameShapes as WireNameShapes
+from petstore_client.models.workspace import Workspace as Workspace
+from petstore_client.models.workspace_channels import (
+    WorkspaceChannels as WorkspaceChannels,
+)
 from petstore_client.models.wrapper import Wrapper as Wrapper
 from petstore_client.models.wrapper_inner import WrapperInner as WrapperInner

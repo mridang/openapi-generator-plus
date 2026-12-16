@@ -36,7 +36,7 @@ public class ChasmFixture : IAsyncLifetime
             BaseUrl = sharedChasm;
             HttpsBaseUrl = {{{builtin.Environment}}}.GetEnvironmentVariable("CHASM_HTTPS_URL")!;
             ProxyUrl = sharedProxy;
-            AuthProxyUrl = $"http://{{{{builtin.Environment}}}.GetEnvironmentVariable("PROXY_AUTH_HOST_PORT")}";
+            AuthProxyUrl = "http://" + {{{builtin.Environment}}}.GetEnvironmentVariable("PROXY_AUTH_HOST_PORT");
             {{{builtin.Environment}}}.SetEnvironmentVariable("API_BASE_URL", BaseUrl);
             return;
         }

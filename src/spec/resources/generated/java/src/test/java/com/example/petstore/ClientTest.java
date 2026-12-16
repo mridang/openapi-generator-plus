@@ -162,6 +162,7 @@ class ClientTest {
                 "pkceAuth",
                 "adoptionClientAuth",
                 "ssoAuth",
+                "partnerAuth",
                 "build",
                 "callHook",
                 "transportOptions")
@@ -744,6 +745,8 @@ class ClientTest {
     assertTrue(storeListed.contains("getTimestampGroupsWithHttpInfo"));
     assertTrue(storeListed.contains("getTree"));
     assertTrue(storeListed.contains("getTreeWithHttpInfo"));
+    assertTrue(storeListed.contains("getWorkspace"));
+    assertTrue(storeListed.contains("getWorkspaceWithHttpInfo"));
     assertTrue(storeListed.contains("headMemo"));
     assertTrue(storeListed.contains("headMemoWithHttpInfo"));
     assertTrue(storeListed.contains("listNativeAmounts"));
@@ -1174,6 +1177,7 @@ class ClientTest {
             com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator.class,
             com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator.class,
             com.example.petstore.auth.oauth.SsoAuthAuthenticator.class,
+            com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator.class,
             Authenticator.class)
         .forEach(
             wrapper ->

@@ -342,6 +342,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_swatch_groups` | `GET /store/swatch-groups` | none |
 | `get_timestamp_groups` | `GET /store/timestamp-groups` | none |
 | `get_tree` | `GET /store/tree` | none |
+| `get_workspace` | `GET /store/workspaces/{quote}` | none |
 | `head_memo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `list_native_amounts` | `GET /store/native-values/amounts` | none |
 | `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
@@ -412,6 +413,8 @@ token from a callback instead and reads no variable.
 | `legacyAuth` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` |
 | `machineAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` |
 | `machineAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` |
+| `partnerAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` |
+| `partnerAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` |
 | `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
 | `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
 | `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |

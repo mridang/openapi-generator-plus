@@ -295,6 +295,20 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>GetWorkspace</c> operation.</summary>
+    global::System.Threading.Tasks.Task<Workspace> GetWorkspaceAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>GetWorkspace</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<Workspace>> GetWorkspaceWithHttpInfoAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>HeadMemo</c> operation.</summary>
     global::System.Threading.Tasks.Task HeadMemoAsync(
         string memoId,

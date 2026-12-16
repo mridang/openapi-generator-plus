@@ -684,6 +684,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('getSwatchGroups')->toContain('getSwatchGroupsWithHttpInfo');
     expect($storeListed)->toContain('getTimestampGroups')->toContain('getTimestampGroupsWithHttpInfo');
     expect($storeListed)->toContain('getTree')->toContain('getTreeWithHttpInfo');
+    expect($storeListed)->toContain('getWorkspace')->toContain('getWorkspaceWithHttpInfo');
     expect($storeListed)->toContain('headMemo')->toContain('headMemoWithHttpInfo');
     expect($storeListed)->toContain('listNativeAmounts')->toContain('listNativeAmountsWithHttpInfo');
     expect($storeListed)->toContain('optionsMemo')->toContain('optionsMemoWithHttpInfo');
@@ -1032,6 +1033,7 @@ test('the client provides a generated wrapper class for every security scheme th
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(class_exists(\PetstoreClient\Auth\OAuth\AdoptionClientAuthClientCredentialsAuthenticator::class))->toBeTrue();
     expect(class_exists(\PetstoreClient\Auth\OAuth\SsoAuthAuthenticator::class))->toBeTrue();
+    expect(class_exists(\PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::class))->toBeTrue();
 })->group('misc073');
 
 test('a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {

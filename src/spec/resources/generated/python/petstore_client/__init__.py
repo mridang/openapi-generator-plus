@@ -109,6 +109,7 @@ __all__ = [
     "Counters",
     "Coverage",
     "DecimalContainers",
+    "Default",
     "DefaultedUnionHolder",
     "Defaults",
     "DefaultsMeasure",
@@ -118,12 +119,14 @@ __all__ = [
     "EdgeCases",
     "Employee",
     "EnumFlags",
+    "Environment",
     "Error",
     "File",
     "FormatDefaults",
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "GetWorkspaceWindowParameter",
     "IdOrCode",
     "JournalEntry",
     "Label",
@@ -225,6 +228,7 @@ __all__ = [
     "Task",
     "TextChoice",
     "TextEntry",
+    "Thread",
     "Tier",
     "TitledDiscriminatedMembers",
     "TitledMembers",
@@ -243,6 +247,8 @@ __all__ = [
     "Vehicle",
     "WetFood",
     "WireNameShapes",
+    "Workspace",
+    "WorkspaceChannels",
     "Wrapper",
     "WrapperInner",
 ]
@@ -433,6 +439,9 @@ from petstore_client.models.coverage import (
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
 )
+from petstore_client.models.default import (
+    Default as Default,
+)
 from petstore_client.models.defaulted_union_holder import (
     DefaultedUnionHolder as DefaultedUnionHolder,
 )
@@ -460,6 +469,9 @@ from petstore_client.models.employee import (
 from petstore_client.models.enum_flags import (
     EnumFlags as EnumFlags,
 )
+from petstore_client.models.environment import (
+    Environment as Environment,
+)
 from petstore_client.models.error import (
     Error as Error,
 )
@@ -477,6 +489,9 @@ from petstore_client.models.fulfilment_state import (
 )
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
+)
+from petstore_client.models.get_workspace_window_parameter import (
+    GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
@@ -781,6 +796,9 @@ from petstore_client.models.text_choice import (
 from petstore_client.models.text_entry import (
     TextEntry as TextEntry,
 )
+from petstore_client.models.thread import (
+    Thread as Thread,
+)
 from petstore_client.models.tier import (
     Tier as Tier,
 )
@@ -834,6 +852,12 @@ from petstore_client.models.wet_food import (
 )
 from petstore_client.models.wire_name_shapes import (
     WireNameShapes as WireNameShapes,
+)
+from petstore_client.models.workspace import (
+    Workspace as Workspace,
+)
+from petstore_client.models.workspace_channels import (
+    WorkspaceChannels as WorkspaceChannels,
 )
 from petstore_client.models.wrapper import (
     Wrapper as Wrapper,

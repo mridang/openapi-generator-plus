@@ -68,13 +68,13 @@ impl RejectedAdoption {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for RejectedAdoption {
+impl std::default::Default for RejectedAdoption {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */
             outcome: "rejected".to_string(),
-            adoption_id: Default::default(),
-            reason: Default::default(),
+            adoption_id: std::default::Default::default(),
+            reason: std::default::Default::default(),
         }
     }
 }

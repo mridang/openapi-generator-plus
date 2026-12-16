@@ -47,6 +47,7 @@ use PetstoreClient\Api\Options\GetSwatchOptions;
 use PetstoreClient\Api\Options\GetSwatchGroupsOptions;
 use PetstoreClient\Api\Options\GetTimestampGroupsOptions;
 use PetstoreClient\Api\Options\GetTreeOptions;
+use PetstoreClient\Api\Options\GetWorkspaceOptions;
 use PetstoreClient\Api\Options\HeadMemoOptions;
 use PetstoreClient\Api\Options\ListNativeAmountsOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
@@ -1942,6 +1943,117 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'getTree',
             urlTemplate: '/store/tree',
             cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Reads a workspace
+     *
+     * Response 200 example: Example
+     * {"accept":"*_/*"}
+     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function getWorkspace(string $quote, GetWorkspaceOptions $options): \PetstoreClient\Models\Workspace
+    {
+        $apiResult = $this->getWorkspaceWithHttpInfo($quote, $options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for getWorkspace but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\Workspace $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\Workspace>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function getWorkspaceWithHttpInfo(string $quote, GetWorkspaceOptions $options): ApiResult
+    {
+        if ($quote === '') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            throw new \InvalidArgumentException("Missing the required parameter 'quote' when calling StoreApi.getWorkspace");
+        }
+
+        $path = '/store/workspaces/{quote}';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'quote',
+            $quote,
+            'path',
+            'string',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'quote' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        if ($options->window instanceof \PetstoreClient\Models\GetWorkspaceWindowParameter) {
+            $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('window', $options->window));
+        }
+        if ($options->expand !== null) {
+            $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('expand', $options->expand));
+        }
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<\PetstoreClient\Models\Workspace> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\Workspace::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [],
+            operationId: 'getWorkspace',
+            urlTemplate: '/store/workspaces/{quote}',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

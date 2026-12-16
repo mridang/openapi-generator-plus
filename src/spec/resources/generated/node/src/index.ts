@@ -130,4 +130,5 @@ export { AdoptionAuthAuthorizationCodeAuthenticator } from "./auth/oauth/adoptio
 export { PkceAuthAuthorizationCodeAuthenticator } from "./auth/oauth/pkce-auth-authorization-code-authenticator.js";
 export { AdoptionClientAuthClientCredentialsAuthenticator } from "./auth/oauth/adoption-client-auth-client-credentials-authenticator.js";
 export { SsoAuthAuthenticator } from "./auth/oauth/sso-auth-authenticator.js";
+export { PartnerAuthClientCredentialsAuthenticator } from "./auth/oauth/partner-auth-client-credentials-authenticator.js";
 export { ClientAuthMethod } from "./auth/oauth/client-auth-method.js";

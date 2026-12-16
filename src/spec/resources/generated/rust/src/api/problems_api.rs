@@ -34,7 +34,7 @@ pub struct ProblemsApi {
     base: BaseApi,
 }
 
-impl Default for ProblemsApi {
+impl std::default::Default for ProblemsApi {
     /// Creates a ProblemsApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

@@ -40,6 +40,7 @@ import com.example.petstore.api.options.GetSwatchGroupsOptions
 import com.example.petstore.api.options.GetSwatchOptions
 import com.example.petstore.api.options.GetTimestampGroupsOptions
 import com.example.petstore.api.options.GetTreeOptions
+import com.example.petstore.api.options.GetWorkspaceOptions
 import com.example.petstore.api.options.HeadMemoOptions
 import com.example.petstore.api.options.ListNativeAmountsOptions
 import com.example.petstore.api.options.OptionsMemoOptions
@@ -73,6 +74,7 @@ import com.example.petstore.models.StockItem
 import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
 import com.example.petstore.models.TreeNode
+import com.example.petstore.models.Workspace
 import java.math.BigDecimal
 import java.time.OffsetDateTime
 import kotlin.collections.List
@@ -1276,6 +1278,83 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "getTree",
             urlTemplate = "/store/tree",
+        )
+    }
+
+    /**
+     * Reads a workspace
+     *
+     * Response 200 example: Example
+     * `{"accept":"* / *"}`
+     * @param quote  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return Workspace
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun getWorkspace(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): Workspace =
+        getWorkspaceWithHttpInfo(
+            quote,
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for getWorkspace but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [getWorkspace] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun getWorkspaceWithHttpInfo(
+        quote: String,
+        options: GetWorkspaceOptions,
+    ): ApiResult<Workspace> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(quote) {
+            "Missing the required parameter 'quote' when calling StoreApi.getWorkspace"
+        }
+        require(quote.isNotEmpty()) {
+            "Missing the required parameter 'quote' when calling StoreApi.getWorkspace"
+        }
+        requireNotNull(options.window) {
+            "Missing the required parameter 'window' when calling StoreApi.getWorkspace"
+        }
+        var path =
+            "/store/workspaces/{quote}"
+                .replace(
+                    "{" + "quote" + "}",
+                    ValueSerializer.serializeStyled("quote", quote, "path", "String", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        queryParams.putAll(ValueSerializer.serializeDeepObject("window", options.window))
+        if (options.expand != null) {
+            queryParams.putAll(ValueSerializer.serializeDeepObject("expand", options.expand))
+        }
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            Workspace,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.getWorkspace",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "getWorkspace",
+            urlTemplate = "/store/workspaces/{quote}",
         )
     }
 

@@ -477,6 +477,8 @@ describe Petstore::Client::ValueSerializer do
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'color' => 'blue', 'size' => 'large' })
       _(result['filter[color]']).must_equal('blue')
       _(result['filter[size]']).must_equal('large')
+      list = Petstore::Client::ValueSerializer.serialize_deep_object('expand', %w[a b])
+      _(list).must_equal({ 'expand[0]' => 'a', 'expand[1]' => 'b' })
     end
 
     # bhv: serializationparam111

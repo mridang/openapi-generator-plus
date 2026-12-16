@@ -82,6 +82,9 @@ public protocol StoreApiProtocol: Sendable {
     -> ApiResult<[[String: Date]]>
   func getTree(options: GetTreeOptions?) async throws -> TreeNode
   func getTreeWithHTTPInfo(options: GetTreeOptions?) async throws -> ApiResult<TreeNode>
+  func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace
+  func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
+    -> ApiResult<Workspace>
   func headMemo(memoId: String, options: HeadMemoOptions?) async throws
   func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions?) async throws -> ApiResult<
     Void
@@ -337,6 +340,18 @@ extension StoreApiProtocol {
   /// The `getTreeWithHTTPInfo` operation with every optional parameter left out.
   public func getTreeWithHTTPInfo() async throws -> ApiResult<TreeNode> {
     try await self.getTreeWithHTTPInfo(options: nil)
+  }
+
+  /// The `getWorkspace` operation with every optional parameter left out.
+  public func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace {
+    try await self.getWorkspace(quote: quote, options: options)
+  }
+
+  /// The `getWorkspaceWithHTTPInfo` operation with every optional parameter left out.
+  public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
+    -> ApiResult<Workspace>
+  {
+    try await self.getWorkspaceWithHTTPInfo(quote: quote, options: options)
   }
 
   /// The `headMemo` operation with every optional parameter left out.

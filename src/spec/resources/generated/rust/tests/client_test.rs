@@ -477,6 +477,8 @@ fn the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_s
         .with_adoption_client_auth(BearerAuthenticator::new(host, "test-token").unwrap());
     let _ = petstore::Credentials::new()
         .with_sso_auth(BearerAuthenticator::new(host, "test-token").unwrap());
+    let _ = petstore::Credentials::new()
+        .with_partner_auth(BearerAuthenticator::new(host, "test-token").unwrap());
 }
 #[test]
 /* bhv: lifecycle039 */
@@ -3112,6 +3114,33 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn get_workspace(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<Workspace, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_workspace({:?}, options={})",
+            quote,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_workspace_with_http_info(
+        &self,
+        quote: String,
+        options: Option<&GetWorkspaceOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Workspace>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_workspace_with_http_info({:?}, options={})",
+            quote,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn head_memo(
         &self,
         memo_id: String,
@@ -3713,6 +3742,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"get_timestamp_groups_with_http_info".to_string()));
     assert!(store_listed.contains(&"get_tree".to_string()));
     assert!(store_listed.contains(&"get_tree_with_http_info".to_string()));
+    assert!(store_listed.contains(&"get_workspace".to_string()));
+    assert!(store_listed.contains(&"get_workspace_with_http_info".to_string()));
     assert!(store_listed.contains(&"head_memo".to_string()));
     assert!(store_listed.contains(&"head_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"list_native_amounts".to_string()));

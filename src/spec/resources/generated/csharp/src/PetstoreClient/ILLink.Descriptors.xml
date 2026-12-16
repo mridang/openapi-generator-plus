@@ -53,11 +53,13 @@
         <type fullname="PetstoreClient.Models.EdgeCases" preserve="all" />
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />
         <type fullname="PetstoreClient.Models.EnumFlags" preserve="all" />
+        <type fullname="PetstoreClient.Models.Environment" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
         <type fullname="PetstoreClient.Models.File" preserve="all" />
         <type fullname="PetstoreClient.Models.FormatDefaults" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
+        <type fullname="PetstoreClient.Models.GetWorkspaceWindowParameter" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />
         <type fullname="PetstoreClient.Models.JournalEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Label" preserve="all" />
@@ -74,6 +76,7 @@
         <type fullname="PetstoreClient.Models.Memo" preserve="all" />
         <type fullname="PetstoreClient.Models.Metadata" preserve="all" />
         <type fullname="PetstoreClient.Models.Model2faSettingsValueValue" preserve="all" />
+        <type fullname="PetstoreClient.Models.ModelDefault" preserve="all" />
         <type fullname="PetstoreClient.Models.Moments" preserve="all" />
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
@@ -164,6 +167,7 @@
         <type fullname="PetstoreClient.Models.Task" preserve="all" />
         <type fullname="PetstoreClient.Models.TextChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TextEntry" preserve="all" />
+        <type fullname="PetstoreClient.Models.Thread" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledDiscriminatedMembers" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledMembers" preserve="all" />
@@ -182,6 +186,8 @@
         <type fullname="PetstoreClient.Models.Vehicle" preserve="all" />
         <type fullname="PetstoreClient.Models.WetFood" preserve="all" />
         <type fullname="PetstoreClient.Models.WireNameShapes" preserve="all" />
+        <type fullname="PetstoreClient.Models.Workspace" preserve="all" />
+        <type fullname="PetstoreClient.Models.WorkspaceChannels" preserve="all" />
         <type fullname="PetstoreClient.Models.Wrapper" preserve="all" />
         <type fullname="PetstoreClient.Models.WrapperInner" preserve="all" />
     </assembly>

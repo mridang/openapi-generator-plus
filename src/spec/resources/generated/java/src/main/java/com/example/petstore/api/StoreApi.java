@@ -38,6 +38,7 @@ import com.example.petstore.api.options.GetSwatchGroupsOptions;
 import com.example.petstore.api.options.GetSwatchOptions;
 import com.example.petstore.api.options.GetTimestampGroupsOptions;
 import com.example.petstore.api.options.GetTreeOptions;
+import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.api.options.HeadMemoOptions;
 import com.example.petstore.api.options.ListNativeAmountsOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
@@ -68,6 +69,7 @@ import com.example.petstore.models.StockItem;
 import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
 import com.example.petstore.models.TreeNode;
+import com.example.petstore.models.Workspace;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -143,6 +145,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type getTreeTypeRef =
       new TypeReference<TreeNode>() {}.getType();
+
+  private static final java.lang.reflect.Type getWorkspaceTypeRef =
+      new TypeReference<Workspace>() {}.getType();
 
   private static final java.lang.reflect.Type listNativeAmountsTypeRef =
       new TypeReference<List<BigDecimal>>() {}.getType();
@@ -2123,6 +2128,83 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "getTree",
         "/store/tree",
+        callRawQuery);
+  }
+
+  /**
+   * Reads a workspace
+   *
+   * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
+   *
+   * @param quote (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Workspace}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public Workspace getWorkspace(String quote, GetWorkspaceOptions options) {
+    return requireBody(getWorkspaceWithHttpInfo(quote, options), "getWorkspace");
+  }
+
+  /**
+   * Reads a workspace
+   *
+   * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
+   *
+   * @param quote (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Workspace}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Workspace> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options) {
+    if (quote == null || quote.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'quote' when calling StoreApi.getWorkspace");
+    }
+    if (java.util.Objects.isNull(options) || options.window() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'window' when calling StoreApi.getWorkspace");
+    }
+    String path =
+        "/store/workspaces/{quote}"
+            .replace(
+                "{" + "quote" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "quote", quote, "path", "String", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.window() != null) {
+      queryParams.putAll(ValueSerializer.serializeDeepObject("window", options.window()));
+    }
+    if (options.expand() != null) {
+      queryParams.putAll(ValueSerializer.serializeDeepObject("expand", options.expand()));
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "getWorkspace",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        getWorkspaceTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "getWorkspace",
+        "/store/workspaces/{quote}",
         callRawQuery);
   }
 

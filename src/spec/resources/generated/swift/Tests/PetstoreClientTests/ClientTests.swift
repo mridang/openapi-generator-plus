@@ -716,6 +716,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET": "env-value",
         "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI": "env-value",
       ])
+    _ = try PartnerAuthClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientId: nil, clientSecret: nil,
+      environment: [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET": "env-value",
+      ])
   }
 
   /* An explicit credential needs no environment at all. */
@@ -770,6 +776,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try SsoAuthAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
       redirectUri: "explicit-value", environment: [:])
+    _ = try PartnerAuthClientCredentialsAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      environment: [:])
   }
 
   // bhv: authscheme700
@@ -895,6 +904,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     do {
       let hostAlone: (String) throws -> SsoAuthAuthenticator = {
         try SsoAuthAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> PartnerAuthClientCredentialsAuthenticator = {
+        try PartnerAuthClientCredentialsAuthenticator(host: $0)
       }
       _ = hostAlone
     }
@@ -1092,6 +1107,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         _ = try SsoAuthAuthenticator(
           host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
           environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationException.invalidArgument(
+        "Missing the credential 'clientId': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try PartnerAuthClientCredentialsAuthenticator(
+          host: "https://api.example.com", clientId: nil, clientSecret: nil, environment: [:])
       }
     }
   }
@@ -1545,6 +1569,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       PkceAuthAuthorizationCodeAuthenticator.self,
       AdoptionClientAuthClientCredentialsAuthenticator.self,
       SsoAuthAuthenticator.self,
+      PartnerAuthClientCredentialsAuthenticator.self,
     ]
     #expect(
       declared.contains {
@@ -1614,6 +1639,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       })
     #expect(
       declared.contains { ObjectIdentifier($0) == ObjectIdentifier(SsoAuthAuthenticator.self) })
+    #expect(
+      declared.contains {
+        ObjectIdentifier($0) == ObjectIdentifier(PartnerAuthClientCredentialsAuthenticator.self)
+      })
   }
 
   // MARK: - Call hook
@@ -3736,6 +3765,28 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace {
+    let parts: [String] = [
+      String(describing: quote)
+    ]
+    var call = "getWorkspace(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
+    -> ApiResult<Workspace>
+  {
+    let parts: [String] = [
+      String(describing: quote)
+    ]
+    var call = "getWorkspaceWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func headMemo(memoId: String, options: HeadMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4309,6 +4360,8 @@ private func environmentClient(
     #expect(storeListed.contains("getTimestampGroupsWithHTTPInfo"))
     #expect(storeListed.contains("getTree"))
     #expect(storeListed.contains("getTreeWithHTTPInfo"))
+    #expect(storeListed.contains("getWorkspace"))
+    #expect(storeListed.contains("getWorkspaceWithHTTPInfo"))
     #expect(storeListed.contains("headMemo"))
     #expect(storeListed.contains("headMemoWithHTTPInfo"))
     #expect(storeListed.contains("listNativeAmounts"))

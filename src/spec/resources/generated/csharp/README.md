@@ -36,10 +36,10 @@ dotnet add package PetstoreClient
 using PetstoreClient;
 
 var host =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
 var token =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
 var result = await client.Documents.SearchDocumentsAsync();
@@ -250,6 +250,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `GetSwatchGroups` | `GET /store/swatch-groups` | none |
 | `GetTimestampGroups` | `GET /store/timestamp-groups` | none |
 | `GetTree` | `GET /store/tree` | none |
+| `GetWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `HeadMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `ListNativeAmounts` | `GET /store/native-values/amounts` | none |
 | `OptionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
@@ -307,6 +308,8 @@ empty value counts as unset. A credential that is neither passed nor set fails t
 | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` | `legacyAuth` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` | `machineAuth` | `clientId` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` | `machineAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` | `partnerAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` | `partnerAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` | `petStoreBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` | `petStoreBasic` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` | `petStoreBearer` | `token` |

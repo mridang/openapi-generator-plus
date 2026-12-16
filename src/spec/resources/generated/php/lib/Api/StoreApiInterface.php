@@ -41,6 +41,7 @@ use PetstoreClient\Api\Options\GetSwatchOptions;
 use PetstoreClient\Api\Options\GetSwatchGroupsOptions;
 use PetstoreClient\Api\Options\GetTimestampGroupsOptions;
 use PetstoreClient\Api\Options\GetTreeOptions;
+use PetstoreClient\Api\Options\GetWorkspaceOptions;
 use PetstoreClient\Api\Options\HeadMemoOptions;
 use PetstoreClient\Api\Options\ListNativeAmountsOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
@@ -436,6 +437,25 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function getTreeWithHttpInfo(?GetTreeOptions $options = null): ApiResult;
+
+    /**
+     * Reads a workspace
+     *
+     * Response 200 example: Example
+     * {"accept":"*_/*"}
+     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function getWorkspace(string $quote, GetWorkspaceOptions $options): \PetstoreClient\Models\Workspace;
+
+    /**
+     * @param GetWorkspaceOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\Workspace>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function getWorkspaceWithHttpInfo(string $quote, GetWorkspaceOptions $options): ApiResult;
 
     /**
      * Checks that a memo exists with a HEAD request
