@@ -495,10 +495,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/label";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -596,10 +596,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/{petId}/label";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -725,10 +725,10 @@ public class PetApi : BaseApi, IPetApi
         );
         string path = "/pet/{petId}/photos";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -833,10 +833,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/treatment";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -907,10 +907,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/notes/append";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1031,10 +1031,10 @@ public class PetApi : BaseApi, IPetApi
         );
         string path = "/pet/{petId}/attachments";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1205,10 +1205,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1340,10 +1340,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/documents/{documentId}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1354,10 +1354,10 @@ public class PetApi : BaseApi, IPetApi
             StringComparison.Ordinal
         );
         path = path.Replace(
-            "{" + nameof(documentId) + "}",
+            "{" + "documentId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(documentId),
+                    "documentId",
                     documentId,
                     "path",
                     "long",
@@ -1450,10 +1450,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/born-on/{bornOn}";
         path = path.Replace(
-            "{" + nameof(bornOn) + "}",
+            "{" + "bornOn" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(bornOn),
+                    "bornOn",
                     bornOn,
                     "path",
                     "DateOnly",
@@ -1704,10 +1704,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/external";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1816,10 +1816,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/multi";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -1919,10 +1919,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2019,10 +2019,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar/thumbnail";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2132,10 +2132,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2288,10 +2288,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/byName/{name}";
         path = path.Replace(
-            "{" + nameof(name) + "}",
+            "{" + "name" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(name),
+                    "name",
                     name,
                     "path",
                     "string",
@@ -2557,10 +2557,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/passport";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2653,10 +2653,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/photos/{photoId}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2667,10 +2667,10 @@ public class PetApi : BaseApi, IPetApi
             StringComparison.Ordinal
         );
         path = path.Replace(
-            "{" + nameof(photoId) + "}",
+            "{" + "photoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(photoId),
+                    "photoId",
                     photoId,
                     "path",
                     "long",
@@ -2804,10 +2804,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/{petId}/summary/{asOf}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2818,10 +2818,10 @@ public class PetApi : BaseApi, IPetApi
             StringComparison.Ordinal
         );
         path = path.Replace(
-            "{" + nameof(asOf) + "}",
+            "{" + "asOf" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(asOf),
+                    "asOf",
                     asOf,
                     "path",
                     "DateOnly",
@@ -2982,10 +2982,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/{petId}/tag/{tagName}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -2996,10 +2996,10 @@ public class PetApi : BaseApi, IPetApi
             StringComparison.Ordinal
         );
         path = path.Replace(
-            "{" + nameof(tagName) + "}",
+            "{" + "tagName" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(tagName),
+                    "tagName",
                     tagName,
                     "path",
                     "string",
@@ -3239,10 +3239,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/staging";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -4773,10 +4773,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/machine-read";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -4856,10 +4856,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/catalog-entries";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -4956,10 +4956,10 @@ public class PetApi : BaseApi, IPetApi
         );
         string path = "/pet/{petId}/webhooks";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5091,10 +5091,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/{petId}/reminder";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5413,10 +5413,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5495,10 +5495,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5578,10 +5578,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5666,10 +5666,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/avatar/thumbnail";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5790,10 +5790,10 @@ public class PetApi : BaseApi, IPetApi
         }
         string path = "/pet/{petId}/preferences";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -5950,10 +5950,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -6067,10 +6067,10 @@ public class PetApi : BaseApi, IPetApi
         );
         string path = "/pet/{petId}/certificate";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -6186,10 +6186,10 @@ public class PetApi : BaseApi, IPetApi
         );
         string path = "/pet/{petId}/documents";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -6317,10 +6317,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/documents";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",
@@ -6424,10 +6424,10 @@ public class PetApi : BaseApi, IPetApi
     {
         string path = "/pet/{petId}/scan";
         path = path.Replace(
-            "{" + nameof(petId) + "}",
+            "{" + "petId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(petId),
+                    "petId",
                     petId,
                     "path",
                     "long",

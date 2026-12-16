@@ -196,10 +196,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     {
         string path = "/adoptions/{adoptionId}";
         path = path.Replace(
-            "{" + nameof(adoptionId) + "}",
+            "{" + "adoptionId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(adoptionId),
+                    "adoptionId",
                     adoptionId,
                     "path",
                     "Guid",
@@ -306,10 +306,10 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     {
         string path = "/adoptions/{adoptionId}/contract";
         path = path.Replace(
-            "{" + nameof(adoptionId) + "}",
+            "{" + "adoptionId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(adoptionId),
+                    "adoptionId",
                     adoptionId,
                     "path",
                     "Guid",

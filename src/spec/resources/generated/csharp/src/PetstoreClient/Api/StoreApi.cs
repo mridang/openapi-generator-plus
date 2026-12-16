@@ -472,10 +472,10 @@ public class StoreApi : BaseApi, IStoreApi
     {
         string path = "/store/order/{orderId}";
         path = path.Replace(
-            "{" + nameof(orderId) + "}",
+            "{" + "orderId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(orderId),
+                    "orderId",
                     orderId,
                     "path",
                     "long",
@@ -777,10 +777,10 @@ public class StoreApi : BaseApi, IStoreApi
     {
         string path = "/store/by-swatch/{pathSwatch}";
         path = path.Replace(
-            "{" + nameof(pathSwatch) + "}",
+            "{" + "pathSwatch" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(pathSwatch),
+                    "pathSwatch",
                     pathSwatch,
                     "path",
                     "Swatch",
@@ -1327,10 +1327,10 @@ public class StoreApi : BaseApi, IStoreApi
         }
         string path = "/store/memos/{memoId}";
         path = path.Replace(
-            "{" + nameof(memoId) + "}",
+            "{" + "memoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memoId),
+                    "memoId",
                     memoId,
                     "path",
                     "string",
@@ -1688,10 +1688,10 @@ public class StoreApi : BaseApi, IStoreApi
     {
         string path = "/store/order/{orderId}";
         path = path.Replace(
-            "{" + nameof(orderId) + "}",
+            "{" + "orderId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(orderId),
+                    "orderId",
                     orderId,
                     "path",
                     "long",
@@ -1811,10 +1811,10 @@ public class StoreApi : BaseApi, IStoreApi
         );
         string path = "/store/order/by-tracking/{trackingId}";
         path = path.Replace(
-            "{" + nameof(trackingId) + "}",
+            "{" + "trackingId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(trackingId),
+                    "trackingId",
                     trackingId,
                     "path",
                     "Guid",
@@ -2343,10 +2343,10 @@ public class StoreApi : BaseApi, IStoreApi
         }
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
-            "{" + nameof(memoId) + "}",
+            "{" + "memoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memoId),
+                    "memoId",
                     memoId,
                     "path",
                     "string",
@@ -2509,10 +2509,10 @@ public class StoreApi : BaseApi, IStoreApi
         }
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
-            "{" + nameof(memoId) + "}",
+            "{" + "memoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memoId),
+                    "memoId",
                     memoId,
                     "path",
                     "string",
@@ -2648,10 +2648,10 @@ public class StoreApi : BaseApi, IStoreApi
         }
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
-            "{" + nameof(memoId) + "}",
+            "{" + "memoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memoId),
+                    "memoId",
                     memoId,
                     "path",
                     "string",
@@ -3375,10 +3375,10 @@ public class StoreApi : BaseApi, IStoreApi
         }
         string path = "/store/memos/{memoId}/revisions";
         path = path.Replace(
-            "{" + nameof(memoId) + "}",
+            "{" + "memoId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memoId),
+                    "memoId",
                     memoId,
                     "path",
                     "string",

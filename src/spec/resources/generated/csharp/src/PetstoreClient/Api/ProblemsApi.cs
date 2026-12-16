@@ -127,10 +127,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/fallbacks/{fallbackId}";
         path = path.Replace(
-            "{" + nameof(fallbackId) + "}",
+            "{" + "fallbackId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(fallbackId),
+                    "fallbackId",
                     fallbackId,
                     "path",
                     "string",
@@ -238,10 +238,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/members/{memberId}";
         path = path.Replace(
-            "{" + nameof(memberId) + "}",
+            "{" + "memberId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(memberId),
+                    "memberId",
                     memberId,
                     "path",
                     "string",
@@ -349,10 +349,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/projects/{projectId}";
         path = path.Replace(
-            "{" + nameof(projectId) + "}",
+            "{" + "projectId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(projectId),
+                    "projectId",
                     projectId,
                     "path",
                     "string",
@@ -460,10 +460,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/ranges/{rangeId}";
         path = path.Replace(
-            "{" + nameof(rangeId) + "}",
+            "{" + "rangeId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(rangeId),
+                    "rangeId",
                     rangeId,
                     "path",
                     "string",
@@ -573,10 +573,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/upstreams/{upstreamId}";
         path = path.Replace(
-            "{" + nameof(upstreamId) + "}",
+            "{" + "upstreamId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(upstreamId),
+                    "upstreamId",
                     upstreamId,
                     "path",
                     "string",
@@ -686,10 +686,10 @@ public class ProblemsApi : BaseApi, IProblemsApi
         }
         string path = "/locks/{lockId}";
         path = path.Replace(
-            "{" + nameof(lockId) + "}",
+            "{" + "lockId" + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    nameof(lockId),
+                    "lockId",
                     lockId,
                     "path",
                     "string",
