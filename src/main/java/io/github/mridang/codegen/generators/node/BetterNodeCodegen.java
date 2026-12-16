@@ -844,11 +844,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final Map<String, Object> successRow = (Map<String, Object>) row;
                 final SuccessResponses.Member member = (SuccessResponses.Member) Objects.requireNonNull(successRow.get("member"));
                 if (member.isModel()) {
+                    successRow.put("decodeJson", "ObjectSerializer.deserialize(json, " + member.text() + ")!");
+                    successRow.put("decodeValue", "ObjectSerializer.deserialize(value, " + member.text() + ")");
+                    successRow.put("decodeWrappedValue", "ObjectSerializer.deserialize(value, " + member.text() + ")!");
                     continue;
                 }
                 final TypeNode node = member.node();
                 successRow.put("decodeJson", memberDecoder(node, generated, member.text(), "json"));
                 successRow.put("decodeValue", memberDecoder(node, generated, member.text(), "value"));
+                successRow.put("decodeWrappedValue", memberDecoder(node, generated, member.text(), "value"));
             }
         }
     }

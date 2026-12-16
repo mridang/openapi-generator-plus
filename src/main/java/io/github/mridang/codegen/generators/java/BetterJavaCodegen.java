@@ -1240,4 +1240,20 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
 
+
+    /** {@inheritDoc} */
+    @Override
+    protected void completeSuccessResponses(final Map<String, Object> decorators) {
+        final Object rows = decorators.get("successResponses");
+        if (!(rows instanceof List)) {
+            return;
+        }
+        for (final Object value : (List<?>) rows) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) value;
+            /* A model is written fully qualified, as it may share its name with a type of the API class. */
+            final String qualifier = isModelMember(row) ? modelPackage() + "." : "";
+            row.put("decodeType", qualifier + row.get("returnType"));
+        }
+    }
 }

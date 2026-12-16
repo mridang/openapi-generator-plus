@@ -1329,4 +1329,21 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String name = relativePath.substring(at + folder.length());
         return name.endsWith(".kt") && name.indexOf('/') < 0;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void completeSuccessResponses(final Map<String, Object> decorators) {
+        final Object variants = decorators.get("successVariants");
+        if (!(variants instanceof List)) {
+            return;
+        }
+        for (final Object value : (List<?>) variants) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> variant = (Map<String, Object>) value;
+            /* The models a container member names are imported with the operation's models. */
+            variant.put("importLine", Boolean.TRUE.equals(variant.get("isModel"))
+                    ? "import " + modelPackage() + "." + variant.get("returnType")
+                    : "");
+        }
+    }
 }

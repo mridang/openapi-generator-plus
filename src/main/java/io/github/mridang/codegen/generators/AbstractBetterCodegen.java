@@ -5469,6 +5469,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Lets a language print what its template needs for each member of a success union, once the
+     * members are decided. Called with the operation's decorators, which hold the members only when
+     * the operation has more than one success response.
+     */
+    protected void completeSuccessResponses(Map<String, Object> decorators) {}
+
+    /** Whether a row of a success union decodes into a model itself, not into a container or a scalar. */
+    protected static boolean isModelMember(Map<String, Object> row) {
+        final Object member = row.get("member");
+        return member instanceof SuccessResponses.Member && ((SuccessResponses.Member) member).isModel();
+    }
+
+    /**
      * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
      * keeps the decision itself on the decided operation for the language to print its stream types from.
      */
@@ -6169,6 +6182,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         this::successMember,
                         types -> successVariantNames(op, types))
                 .writeTo(d, op.returnType);
+        completeSuccessResponses(d);
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);

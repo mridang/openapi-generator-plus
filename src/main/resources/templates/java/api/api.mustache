@@ -447,14 +447,14 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
                     if ({{#isRange}}successStatus >= 200 && successStatus < 300{{/isRange}}{{^isRange}}successStatus == {{statusCode}}{{/isRange}}) {
                         return decodeVariant(
                                 successBody,
-                                new TypeReference<{{#member.isModel}}{{{modelPackage}}}.{{/member.isModel}}{{{returnType}}}>() {}.getType(),
+                                new TypeReference<{{{decodeType}}}>() {}.getType(),
                                 {{{vendorExtensions.op.successUnionType}}}::new);
                     }
 {{/isLast}}
 {{#isLast}}
                     return decodeVariant(
                             successBody,
-                            new TypeReference<{{#member.isModel}}{{{modelPackage}}}.{{/member.isModel}}{{{returnType}}}>() {}.getType(),
+                            new TypeReference<{{{decodeType}}}>() {}.getType(),
                             {{{vendorExtensions.op.successUnionType}}}::new);
 {{/isLast}}
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
