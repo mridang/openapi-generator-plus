@@ -287,6 +287,11 @@ func NewAdoption(id uuid.UUID, petId int64, adoptedAt DateTime, homeVisit bool, 
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Adoption) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewAdoption, so an unset field takes its schema default here (D225). */
+	if o.FeeUsd == nil {
+		var defaultFeeUsd float64 = 0.5
+		o.FeeUsd = &defaultFeeUsd
+	}
 	type Alias Adoption
 	return marshalJSON((Alias)(o))
 }

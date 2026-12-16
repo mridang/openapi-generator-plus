@@ -232,6 +232,61 @@ func NewFormatDefaults() *FormatDefaults {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o FormatDefaults) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Identifier == nil {
+		var defaultIdentifier uuid.UUID = uuid.MustParse("3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f")
+		o.Identifier = &defaultIdentifier
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Homepage == nil {
+		var defaultHomepage string = "https://example.com/start"
+		o.Homepage = &defaultHomepage
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Alarm == nil {
+		var defaultAlarm string = "08:30:15"
+		o.Alarm = &defaultAlarm
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Interval == nil {
+		var defaultInterval time.Duration = time.Duration(5400000000000)
+		o.Interval = &defaultInterval
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Token == nil {
+		var defaultToken []byte = []byte{104, 101, 108, 108, 111}
+		o.Token = &defaultToken
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Gateway == nil {
+		var defaultGateway netip.Addr = netip.MustParseAddr("192.0.2.1")
+		o.Gateway = &defaultGateway
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Relay == nil {
+		var defaultRelay netip.Addr = netip.MustParseAddr("2001:db8::1")
+		o.Relay = &defaultRelay
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Fee == nil {
+		var defaultFee decimal.Decimal = decimal.RequireFromString("12.5")
+		o.Fee = &defaultFee
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.Total == nil {
+		var defaultTotal decimal.Decimal = decimal.RequireFromString("7.25")
+		o.Total = &defaultTotal
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.CreatedOn == nil {
+		var defaultCreatedOn civil.Date = civil.Date{Year: 2024, Month: 1, Day: 2}
+		o.CreatedOn = &defaultCreatedOn
+	}
+	/* A struct literal does not go through NewFormatDefaults, so an unset field takes its schema default here (D225). */
+	if o.CreatedAt == nil {
+		var defaultCreatedAt DateTime = DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))
+		o.CreatedAt = &defaultCreatedAt
+	}
 	type Alias FormatDefaults
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {

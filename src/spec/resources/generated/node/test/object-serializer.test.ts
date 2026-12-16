@@ -2960,6 +2960,20 @@ describe("ObjectSerializer", () => {
       expect(JSON.parse(ObjectSerializer.serialize(item)).availability).toBe(
         "on-hold",
       );
+      const literal = ObjectSerializer.withSchemaDefaults(
+        { priority: Priority.Number1 },
+        "StockItem",
+      );
+      expect(JSON.parse(ObjectSerializer.serialize(literal)).availability).toBe(
+        "on-hold",
+      );
+      const given = ObjectSerializer.withSchemaDefaults(
+        { availability: Availability.Sold },
+        "StockItem",
+      );
+      expect(JSON.parse(ObjectSerializer.serialize(given)).availability).toBe(
+        "Sold",
+      );
     });
 
     // bhv: serializationobject196

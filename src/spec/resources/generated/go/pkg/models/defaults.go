@@ -502,6 +502,106 @@ func NewDefaults() *Defaults {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Defaults) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Retries == nil {
+		var defaultRetries int32 = 3
+		o.Retries = &defaultRetries
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Mode == nil {
+		var defaultMode DefaultsModeEnum = DefaultsModeEnumMedium
+		o.Mode = &defaultMode
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Greeting == nil {
+		var defaultGreeting string = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"
+		o.Greeting = &defaultGreeting
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Swatch == nil {
+		var defaultSwatch Swatch = SwatchGreen
+		o.Swatch = &defaultSwatch
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Ratio == nil {
+		var defaultRatio float64 = 1.5
+		o.Ratio = &defaultRatio
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Scale == nil {
+		var defaultScale float32 = 0.25
+		o.Scale = &defaultScale
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Weight == nil {
+		var defaultWeight float64 = 2
+		o.Weight = &defaultWeight
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Ceiling == nil {
+		var defaultCeiling int64 = 9000000000
+		o.Ceiling = &defaultCeiling
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Enabled == nil {
+		var defaultEnabled bool = true
+		o.Enabled = &defaultEnabled
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Tags == nil {
+		var defaultTags []string = []string{"alpha", "beta"}
+		o.Tags = &defaultTags
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Limits == nil {
+		var defaultLimits map[string]int32 = map[string]int32{"low": 1, "high": 9}
+		o.Limits = &defaultLimits
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Since == nil {
+		var defaultSince civil.Date = civil.Date{Year: 2024, Month: 1, Day: 2}
+		o.Since = &defaultSince
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Swatches == nil {
+		var defaultSwatches []Swatch = []Swatch{SwatchRed, SwatchBlue}
+		o.Swatches = &defaultSwatches
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Dates == nil {
+		var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
+		o.Dates = &defaultDates
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Stamps == nil {
+		var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
+		o.Stamps = &defaultStamps
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Categories == nil {
+		var defaultCategories []Category = []Category{NewCategory().WithId(1).WithName("first")}
+		o.Categories = &defaultCategories
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Modes == nil {
+		var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
+		o.Modes = &defaultModes
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Amounts == nil {
+		var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
+		o.Amounts = &defaultAmounts
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Measure == nil {
+		var defaultMeasure DefaultsMeasure = NewDefaultsMeasureFromInt64(7)
+		o.Measure = &defaultMeasure
+	}
+	/* A struct literal does not go through NewDefaults, so an unset field takes its schema default here (D225). */
+	if o.Readings == nil {
+		var defaultReadings []ReadingLevel = []ReadingLevel{NewReadingLevelFromString("high")}
+		o.Readings = &defaultReadings
+	}
 	type Alias Defaults
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
