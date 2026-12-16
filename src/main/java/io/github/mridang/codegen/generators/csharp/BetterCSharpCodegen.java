@@ -21,6 +21,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -936,13 +937,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         context.put("operationId", op.operationId);
         /* A paged operation's Options object can copy itself with another cursor, so every page is
          * sent with its own cursor. */
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        if (pagination instanceof Map && cursorOptionStyle((Map<?, ?>) pagination)) {
-            final Object cursor = ((Map<?, ?>) pagination).get("requestParam");
+        final DecidedPagination paged = pagedBy(op);
+        if (paged != null && paged.sendsCursor()) {
+            final Object cursor = paged.requestParam();
             context.put("hasCopy", true);
-            context.put("cursorType", ((Map<?, ?>) pagination).get("cursorType") + "?");
+            context.put("cursorType", paged.cursorType() + "?");
             for (final Map<String, Object> param : params) {
                 param.put("isCursor", java.util.Objects.equals(param.get("baseName"), cursor));
             }
@@ -1025,7 +1024,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
             printStreamReturn(op, deco);
-            markPaginator(deco);
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
             flagJsonContent(op.headerParams);
@@ -1109,35 +1107,19 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A style whose request carries a cursor option that the next page copies: a token or id cursor,
-     * or an offset or page number. The Options object gets {@code WithCursor} for these.
-     */
-    private static boolean cursorOptionStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
-    }
-
-    /**
      * A paged operation returns a {@code Paginator<Item, Cursor?>}: the cursor type argument is the
-     * type of the cursor parameter made nullable (an int for an offset or page number), and
-     * {@code string?} for a URL-driven list (a {@code Link} header or a next URL in the body), whose
-     * pages carry no cursor. The shared detector computes the rest.
+     * type of the cursor parameter made nullable, and {@code string?} for a URL-driven list, whose
+     * pages carry no cursor.
      */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> deco) {
-        final Object pagination = deco.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        final String cursor = (paged.urlPaged() ? "string" : paged.cursorType()) + "?";
+        view.put("csCursorType", cursor);
+        final String requestParamName = paged.requestParamName();
+        if (requestParamName != null) {
+            view.put("csRequestParamPascal", NamingConvention.PASCAL_CASE.apply(requestParamName));
         }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        final String cursor = Boolean.TRUE.equals(p.get("isUrlPaged")) ? "string" : String.valueOf(p.get("cursorType"));
-        p.put("csCursorType", cursor + "?");
-        if (p.get("requestParamName") != null) {
-            p.put("csRequestParamPascal", NamingConvention.PASCAL_CASE.apply(String.valueOf(p.get("requestParamName"))));
-        }
-        p.put("csPaginatorType", "Paginator<" + p.get("itemType") + ", " + cursor + "?>");
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", " + cursor + ">");
     }
 
     /**

@@ -100,7 +100,7 @@ impl {{classname}}Trait for Fake{{classname}} {
 {{#vendorExtensions.op.hasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.rustPaginatorType}}} {
+    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{:?},{{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}} options={}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})", {{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options.is_some(){{/isOptions}}{{/vendorExtensions.op.signatureArgs}}));
         Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
     }

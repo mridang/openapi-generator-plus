@@ -465,7 +465,7 @@ public static class ListEverything
 {
     public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
-        {{{vendorExtensions.op.pagination.csPaginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)
         {
             Console.WriteLine(item);

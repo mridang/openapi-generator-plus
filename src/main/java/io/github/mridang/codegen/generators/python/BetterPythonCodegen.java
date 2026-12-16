@@ -33,6 +33,7 @@ import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -370,22 +371,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return;
         }
         for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-            if (!(decorators instanceof Map)
-                    || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasPagesMethod"))) {
+            final DecidedPagination paged = pagedBy(op);
+            if (paged == null) {
                 continue;
             }
             imports.add("from " + packageName + ".paginator import Paginator");
-            final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-            if (!(pagination instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> p = (Map<String, Object>) pagination;
             imports.add("from dataclasses import replace as _replace_options");
-            final Object model = p.get("itemModel");
+            final String model = paged.itemModel();
             if (model != null) {
-                imports.add("from " + modelPackage + "." + modelFileOfClass(model.toString())
-                        + " import " + model);
+                imports.add("from " + modelPackage + "." + modelFileOfClass(model) + " import " + model);
             }
         }
     }

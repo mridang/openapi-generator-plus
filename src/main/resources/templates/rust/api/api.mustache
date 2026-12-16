@@ -1376,7 +1376,7 @@ impl {{classname}} {
 {{#vendorExtensions.op.hasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.rustPaginatorType}}} {
+    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         let api = self.clone();
 {{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
@@ -1584,7 +1584,7 @@ pub trait {{classname}}Trait {
 {{#vendorExtensions.op.hasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.rustPaginatorType}}};
+    ) -> {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.op.hasPagesMethod}}
 {{/vendorExtensions.op.streamOnly}}
 {{/operation}}
@@ -1694,7 +1694,7 @@ impl {{classname}}Trait for {{classname}} {
 {{#vendorExtensions.op.hasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.rustPaginatorType}}} {
+    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,
 {{#vendorExtensions.op.signatureArgs}}

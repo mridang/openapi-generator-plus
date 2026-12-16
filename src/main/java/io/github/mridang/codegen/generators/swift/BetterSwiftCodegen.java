@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -390,7 +391,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
         d.put("hasOptionsObject", hasOptionsObject);
         printStreamReturn(op, d);
-        markPaginator(d);
         for (final String key : List.of(
                 "signatureArgs", "signatureArgsNoOptions")) {
             final Object value = d.get(key);
@@ -400,24 +400,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Gives a paged operation the Swift type of its paginator, {@code paginatorType}: the item type
-     * and the type of the request parameter that starts the next page, or {@code Void} for a list
-     * whose next page is a URL (its {@code Link} header or a URL in its body).
-     *
-     * @param decorators the operation's decorator map
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "paginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Void" : p.get("cursorType")) + ">");
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Void" : paged.cursorType()) + ">");
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
@@ -1167,19 +1154,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         // with the next request value, so every page is sent with its own value and everything else
         // unchanged.
         final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
+        final DecidedPagination paged = pagedBy(op);
+        final boolean cursorCopy = paged != null && paged.sendsCursor();
         context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
+        if (paged != null && cursorCopy) {
+            final Object cursorName = paged.requestParamName();
+            context.put("cursorType", paged.cursorType());
             for (final Map<String, Object> param : params) {
                 param.put("isCursor", Objects.equals(param.get("name"), cursorName));
             }

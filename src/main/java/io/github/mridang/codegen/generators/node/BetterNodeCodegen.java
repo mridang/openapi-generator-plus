@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.GeneratorLanguage;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -702,7 +703,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     // A multipart file part is named in the request body union of a multi-type operation.
                     hasBinaryUpload |=
                             hasMultipartFileUpload(op) && offersRequestContentTypeSelector(op);
-                    hasPagedOperation |= markPagedOperation(op);
+                    hasPagedOperation |= pagedBy(op) != null;
                     final Object marked = op.vendorExtensions.get("op");
                     if (marked instanceof Map) {
                         hasSseStream |=
@@ -897,34 +898,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                 || (p.items != null && (p.items.isFile || p.items.isBinary)));
     }
 
-    /**
-     * A paged operation gets a {@code <operation>Pages} method that returns a {@code Paginator}; this
-     * records the type of that return value as {@code paginatorType} on the pagination decorator, so
-     * the class and the interface both say it. A list that follows a next URL, in the {@code Link} header
-     * or in the body, has no cursor, so its cursor type is {@code never}.
-     *
-     * @return whether the operation has a paged method
-     */
-    @SuppressWarnings("unchecked")
-    static boolean markPagedOperation(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)
-                || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasPagesMethod"))) {
-            return false;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "paginatorType",
-                "Paginator<"
-                        + p.get("itemType")
-                        + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "never" : p.get("cursorType"))
-                        + ">");
-        return true;
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "never" : paged.cursorType()) + ">");
     }
 
     /**
@@ -945,17 +923,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             present.add(imp.get("className"));
         }
         for (final CodegenOperation op : ops) {
-            final Object deco = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-            final Object pagination =
-                    deco instanceof Map ? ((Map<String, Object>) deco).get("pagination") : null;
-            if (!(pagination instanceof Map)) {
-                continue;
-            }
-            final Object model = ((Map<String, Object>) pagination).get("itemModel");
-            if (model != null && present.add(model.toString())) {
+            final DecidedPagination paged = pagedBy(op);
+            final String model = paged == null ? null : paged.itemModel();
+            if (model != null && present.add(model)) {
                 final Map<String, String> imp = new java.util.LinkedHashMap<>();
-                imp.put("className", model.toString());
-                imp.put("classname", model.toString());
+                imp.put("className", model);
+                imp.put("classname", model);
                 imports.add(imp);
             }
         }

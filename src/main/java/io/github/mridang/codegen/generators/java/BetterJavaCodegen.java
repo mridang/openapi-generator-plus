@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -365,6 +366,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 && (op.consumes == null || op.consumes.size() <= 1);
     }
 
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Void" : paged.cursorType()) + ">");
+    }
+
     /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
     static void printStreamReturn(final CodegenOperation op) {
@@ -475,14 +483,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             return;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object pagination = d.get("pagination");
-        if (pagination instanceof Map) {
-            final Map<String, Object> p = (Map<String, Object>) pagination;
-            p.put(
-                    "javaPaginatorType",
-                    "Paginator<" + p.get("itemType") + ", "
-                            + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Void" : p.get("cursorType")) + ">");
-        }
         for (final String key : new String[] {"signatureArgs", "signatureArgsNoOptions"}) {
             final Object list = d.get(key);
             if (list instanceof List) {

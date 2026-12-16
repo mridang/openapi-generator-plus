@@ -44,6 +44,7 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -969,7 +970,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     decideEmptyTextGuards(op, "String");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
-                    markPaginator(opDeco);
                     writeResponseHeadersFile(op, opDeco);
                     final Object sigArgs = opDeco.get("signatureArgs");
                     if (sigArgs instanceof List) {
@@ -1081,22 +1081,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /**
-     * Gives a paged operation the Dart type of its paginator, {@code dartPaginatorType}: the item
-     * type and the type of the cursor parameter, or {@code void} for a list that is followed by its
-     * {@code Link} header.
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "dartPaginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "void" : p.get("cursorType")) + ">");
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "void" : paged.cursorType()) + ">");
     }
 
     /**
@@ -1494,20 +1483,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("operationId", op.operationId);
         // A paged operation that follows a token cursor can copy its Options with the next cursor,
         // so every page is sent with its own cursor and everything else unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
+        final DecidedPagination paged = pagedBy(op);
+        final boolean cursorCopy = paged != null && paged.sendsCursor();
         context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
+        if (paged != null && cursorCopy) {
+            final Object cursorName = paged.requestParamName();
+            context.put("cursorType", paged.cursorType());
             for (final Map<String, Object> param : params) {
                 param.put("isCursor", Objects.equals(param.get("name"), cursorName));
             }

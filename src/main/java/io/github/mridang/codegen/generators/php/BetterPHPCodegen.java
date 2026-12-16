@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -1371,17 +1372,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
         // A paged operation's Options object can copy itself with another cursor, so every page is
         // sent with its own one.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
+        final DecidedPagination paged = pagedBy(op);
         boolean hasPageCursor = false;
         String pageCursorType = "string";
-        if (pagination instanceof Map && isCursorStyle((Map<?, ?>) pagination)) {
-            final Map<?, ?> token = (Map<?, ?>) pagination;
+        if (paged != null && paged.sendsCursor()) {
             hasPageCursor = true;
             for (final Map<String, Object> param : params) {
                 final boolean cursor =
-                        java.util.Objects.equals(param.get("paramName"), token.get("requestParamName"));
+                        java.util.Objects.equals(param.get("paramName"), paged.requestParamName());
                 param.put("isPageCursor", cursor);
                 if (cursor) {
                     pageCursorType = String.valueOf(param.get("phpType"));
@@ -1778,7 +1776,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         writeResponseHeadersFile(op, decoMap);
                         markUntypedMixedBodies(decoMap);
-                        hasPagedOperation |= markPaged(op, decoMap);
+                        hasPagedOperation |= pagedBy(op) != null;
                         final Object sigArgs = decoMap.get("signatureArgs");
                         if (sigArgs instanceof List) {
                             final List<Map<String, Object>> ordered =
@@ -1870,49 +1868,20 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Adds the PHP types of the paged method to the pagination decorators: {@code phpItemType} (the
-     * documented item type, fully qualified for a model), {@code phpCursorParamType} (the type of the
-     * cursor the request sends: {@code int} for an offset or a page number) and {@code phpCursorType}
-     * ({@code null} for a list that is followed by a {@code Link} header or a next URL in the body).
-     *
-     * @param op the operation
-     * @param decorators the operation decorators, which hold the shared {@code pagination} map
-     * @return whether the operation has a paged method
+     * A paged method needs the documented item type (fully qualified for a model), the type of the cursor the
+     * request sends ({@code int} for an offset or a page number) and the cursor type of the paginator
+     * ({@code null} for a list that is followed by a URL).
      */
-    @SuppressWarnings("unchecked")
-    boolean markPaged(final CodegenOperation op, final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        String item = paged.itemType();
+        if (paged.itemModel() != null && !item.startsWith("\\")) {
+            item = "\\" + invokerPackage + "\\Models\\" + paged.itemModel();
         }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        String item = String.valueOf(p.get("itemType"));
-        if (p.get("itemModel") != null && !item.startsWith("\\")) {
-            item = "\\" + invokerPackage + "\\Models\\" + p.get("itemModel");
-        }
-        p.put("phpItemType", withDsGenerics(item));
-        /* An offset or a page number is sent as an integer; the other cursors keep their own type. */
-        final String cursorParamType = Boolean.TRUE.equals(p.get("isOffset")) || Boolean.TRUE.equals(p.get("isPage"))
-                ? "int"
-                : String.valueOf(p.get("cursorType"));
-        p.put("phpCursorParamType", cursorParamType);
-        p.put("phpCursorType",
-                Boolean.TRUE.equals(p.get("isLink")) || Boolean.TRUE.equals(p.get("isBody")) ? "null" : cursorParamType);
-        return true;
-    }
-
-    /**
-     * Whether the paged method sends a cursor option with each request: a token, an id, an offset or a
-     * page number. A list followed by a link or a next URL in the body sends none.
-     *
-     * @param pagination the shared {@code pagination} map of the operation
-     * @return whether the options carry the page cursor
-     */
-    static boolean isCursorStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
+        view.put("phpItemType", withDsGenerics(item));
+        final String cursorParamType = paged.countsPages() ? "int" : String.valueOf(paged.cursorType());
+        view.put("phpCursorParamType", cursorParamType);
+        view.put("phpCursorType", paged.urlPaged() ? "null" : cursorParamType);
     }
 
     @Override

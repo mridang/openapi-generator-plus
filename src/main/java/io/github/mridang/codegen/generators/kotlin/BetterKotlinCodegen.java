@@ -24,6 +24,7 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -1396,7 +1397,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         boolean anyBodySource = false;
-        boolean anyPaginator = false;
         final List<Map<String, String>> imports = importsOf(result);
         boolean anyBinaryStream = false;
         boolean anySseStream = false;
@@ -1408,7 +1408,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 }
                 final Object deco = op.vendorExtensions.get("op");
                 printStreamReturn(op);
-                anyPaginator |= markPaginator(op, imports);
+                addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);
                 anyBinaryStream |= "ByteStream".equals(op.returnType);
@@ -1426,7 +1426,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     path -> !path.startsWith(invokerPackage + ".") && !path.startsWith("kotlin.collections."));
         }
         result.put("hasBodySource", anyBodySource);
-        result.put("hasPaginator", anyPaginator);
         result.put("hasBinaryStream", anyBinaryStream);
         result.put("hasSseStream", anySseStream);
         result.put("hasJsonLinesStream", anyJsonLinesStream);
@@ -1446,46 +1445,33 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return imports instanceof List ? (List<Map<String, String>>) imports : new ArrayList<>();
     }
 
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Unit" : paged.cursorType()) + ">");
+    }
+
     /**
-     * A paged operation returns a {@code Paginator<Item, Cursor>} ({@code Unit} as the cursor of a list
-     * followed by a URL) from a plain method named {@code <operation>Pages}. The type is handed to the
-     * templates as {@code kotlinPaginatorType}, and the item model is imported when the API class does
-     * not already import it.
-     *
-     * @param op the operation to mark
-     * @param imports the import entries of the API class
-     * @return whether the operation has a paged method
+     * Imports the model of the items of a paged operation when the API class does not already import it: the
+     * paginator type is the only place that names it.
      */
-    @SuppressWarnings("unchecked")
-    boolean markPaginator(final CodegenOperation op, final List<Map<String, String>> imports) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
+    void addPagedItemImport(final CodegenOperation op, final List<Map<String, String>> imports) {
+        final DecidedPagination paged = pagedBy(op);
+        final String model = paged == null ? null : paged.itemModel();
+        if (model == null) {
+            return;
         }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "kotlinPaginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Unit" : p.get("cursorType")) + ">");
-        final Object model = p.get("itemModel");
-        if (model != null) {
-            final String name = modelPackage() + "." + model;
-            boolean present = false;
-            for (final Map<String, String> entry : imports) {
-                present |= name.equals(entry.get("import"));
-            }
-            if (!present) {
-                final Map<String, String> entry = new HashMap<>();
-                entry.put("import", name);
-                entry.put("classname", String.valueOf(model));
-                imports.add(entry);
+        final String name = modelPackage() + "." + model;
+        for (final Map<String, String> entry : imports) {
+            if (name.equals(entry.get("import"))) {
+                return;
             }
         }
-        return true;
+        final Map<String, String> entry = new HashMap<>();
+        entry.put("import", name);
+        entry.put("classname", model);
+        imports.add(entry);
     }
 
     /**

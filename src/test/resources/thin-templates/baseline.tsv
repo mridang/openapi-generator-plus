@@ -1607,7 +1607,7 @@ kotlin/api/api.mustache	section:hasEnumValues	5
 kotlin/api/api.mustache	section:hasEventStream	1
 kotlin/api/api.mustache	section:hasFormParams	4
 kotlin/api/api.mustache	section:hasJsonLinesStream	1
-kotlin/api/api.mustache	section:hasPaginator	1
+kotlin/api/api.mustache	section:hasPagedOps	1
 kotlin/api/api.mustache	section:hasSseStream	1
 kotlin/api/api.mustache	section:hasSseTerminator	2
 kotlin/api/api.mustache	section:hasVariables	2
@@ -1650,7 +1650,7 @@ kotlin/api/api_interface.mustache	section:hasBinaryStream	1
 kotlin/api/api_interface.mustache	section:hasBodySource	1
 kotlin/api/api_interface.mustache	section:hasEventStream	1
 kotlin/api/api_interface.mustache	section:hasJsonLinesStream	1
-kotlin/api/api_interface.mustache	section:hasPaginator	1
+kotlin/api/api_interface.mustache	section:hasPagedOps	1
 kotlin/api/api_interface.mustache	section:hasSseStream	1
 kotlin/api/api_interface.mustache	section:isDeprecated	5
 kotlin/api/api_interface.mustache	section:isServer	5

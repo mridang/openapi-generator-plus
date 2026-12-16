@@ -134,7 +134,7 @@ public final class DecidedStream {
      * @param body the decided request body of the operation
      * @return whether the operation is never paged because it streams
      */
-    public static boolean excludesPagination(CodegenOperation op, DecidedBody body) {
+    static boolean excludesPagination(CodegenOperation op, DecidedBody body) {
         if (op.responses != null) {
             for (CodegenResponse r : op.responses) {
                 if (r == null || r.getContent() == null) {

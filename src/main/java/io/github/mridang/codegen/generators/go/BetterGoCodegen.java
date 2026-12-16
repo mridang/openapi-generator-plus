@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -1329,7 +1330,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
         reorderServerBeforeOptions(processed);
         markBinaryStreams(processed);
-        markPagination(processed);
         writeResponseHeadersFiles(processed);
         return processed;
     }
@@ -1477,50 +1477,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Gives a paged operation the Go names the templates need: the paginator type, the cursor type
-     * ({@code NoCursor} for a list whose next page is a URL, a {@code Link} header or a body property) and the field of the
-     * options struct that holds the cursor. The shared detector has already decided which operations
-     * are paged.
-     *
-     * @param objs the processed operations map
+     * A paged operation needs the Go paginator type, the cursor type ({@code NoCursor} for a list whose
+     * next page is a URL) and the field of the options struct that holds the cursor.
      */
-    @SuppressWarnings("unchecked")
-    private static void markPagination(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            markPaged(op);
-        }
-    }
-
-    /**
-     * Stamps the Go names of one paged operation.
-     *
-     * @param op the operation
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaged(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        final boolean urlPaged = Boolean.TRUE.equals(p.get("isUrlPaged"));
-        final String cursorType = urlPaged ? "NoCursor" : String.valueOf(p.get("cursorType"));
-        p.put("goCursorType", cursorType);
-        p.put("goPaginatorType", "*Paginator[" + p.get("itemType") + ", " + cursorType + "]");
-        if (!urlPaged) {
-            p.put("goCursorField", optionsFieldName(String.valueOf(p.get("requestParamName"))));
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        final String cursorType = paged.urlPaged() ? "NoCursor" : String.valueOf(paged.cursorType());
+        view.put("goCursorType", cursorType);
+        view.put("paginatorType", "*Paginator[" + paged.itemType() + ", " + cursorType + "]");
+        if (paged.sendsCursor()) {
+            view.put("goCursorField", optionsFieldName(String.valueOf(paged.requestParamName())));
         }
     }
 

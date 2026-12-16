@@ -36,6 +36,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import io.github.mridang.codegen.generators.operation.ExampleOperations;
 import org.openapitools.codegen.CodegenOperation;
@@ -572,10 +573,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> operations = (Map<String, Object>) result.get("operations");
         boolean anyBinaryStream = false;
         boolean anyBodySource = false;
-        boolean anyPaged = false;
-        boolean anyCursorPaged = false;
-        boolean anyMorePaged = false;
-        boolean anyBodyPaged = false;
         boolean anyEventStream = false;
         boolean anyJsonLines = false;
         if (operations != null) {
@@ -598,11 +595,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     op.vendorExtensions.put("op", opDecorators);
                     reorderAuthMethodsToSpecOrder(op);
                     anyBinaryStream |= printStreamReturn(op);
-                    final boolean paged = markPagination(op);
-                    anyPaged |= paged;
-                    anyCursorPaged |= paged && paginationFlag(op, "isToken", "isId");
-                    anyMorePaged |= paged && !paginationFlag(op, "isToken") && paginationFlag(op, "hasHasMore");
-                    anyBodyPaged |= paged && paginationFlag(op, "isBody");
                     final Object marked = op.vendorExtensions.get("op");
                     anyEventStream |=
                             marked instanceof Map
@@ -633,10 +625,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             result.put("usesSerializedValue", anySerializedValue);
             result.put("hasBinaryStream", anyBinaryStream);
             result.put("hasBodySource", anyBodySource);
-            result.put("hasPagedOps", anyPaged);
-            result.put("hasCursorPagedOps", anyCursorPaged);
-            result.put("hasMorePagedOps", anyMorePaged);
-            result.put("hasBodyPagedOps", anyBodyPaged);
             result.put("hasSseStream", anyEventStream);
             result.put("hasJsonLinesStream", anyJsonLines);
             result.put("hasEventStream", anyEventStream || anyJsonLines);
@@ -1445,52 +1433,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Gives a paged operation the type its {@code _pages} method returns:
-     * {@code Paginator<Item, Cursor, Body>}, with {@code ()} for the cursor of a {@code Link} or next URL
-     * list.
-     *
-     * @return whether the operation has a paged method
+     * A paged operation's {@code _pages} method returns {@code Paginator<Item, Cursor, Body>}, with {@code ()}
+     * for the cursor of a {@code Link} or next URL list.
      */
-    @SuppressWarnings("unchecked")
-    static boolean markPagination(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "rustPaginatorType",
-                "Paginator<"
-                        + p.get("itemType")
-                        + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "()" : p.get("cursorType"))
-                        + ", "
-                        + op.returnType
-                        + ">");
-        return true;
-    }
-
-    /** Whether the operation's pagination map sets any of the named flags. */
-    @SuppressWarnings("unchecked")
-    private static boolean paginationFlag(final CodegenOperation op, final String... flags) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return false;
-        }
-        final Object pagination = ((Map<String, Object>) decorators).get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
-        }
-        for (final String flag : flags) {
-            if (Boolean.TRUE.equals(((Map<String, Object>) pagination).get(flag))) {
-                return true;
-            }
-        }
-        return false;
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "()" : paged.cursorType()) + ", " + op.returnType + ">");
     }
 
     @Override
