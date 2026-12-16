@@ -56,6 +56,8 @@ Three small helpers sit beside it. `NamingConvention` names the casing strategie
 
 Operations are moving into a shared operation generator, in the package `generators/operation`. `SharedOperationGenerator` decides one `DecidedOperation` per operation (its names, verb and path, doc text, signature, return type and the models its file imports), `OperationTypes` decides the types it prints from the same models the model files use, and `AbstractBetterCodegen` only hands the decisions to the templates.
 
+Which files an SDK gets is decided in one place, the file plan in `generators/files`. A language declares each file with its template, folder, name and the named conditions it depends on (the test and example options, the kinds of security scheme in the document), and the plan writes the files whose conditions hold. Which authenticators a security scheme gets is decided once for all languages in `generators/auth`: the kind, class name, constructor parameters and endpoints of each.
+
 ### Model generation (planned)
 
 In the Java, Kotlin and Python SDKs the imports of a file come from the types that the file prints: operations and Options files in all three, and model files in Python. A printed type that is neither a generated model, a declared library type nor a built-in name stops the generation and names it, so an import cannot go missing without a failure. The other languages still take these imports from their own lists.
