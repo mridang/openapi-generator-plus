@@ -641,6 +641,9 @@ public final class ModelDescriptor {
     private final boolean escapesReservedParameters;
     private final boolean keepsVariableNames;
     private final Map<String, String> statusClassNames;
+    @Nullable
+    private final NamingConvention clientPropertyCasing;
+    private final Set<String> clientPropertySuffixedWords;
 
     private ModelDescriptor(Builder b) {
         this.operationCasing = b.operationCasing;
@@ -653,6 +656,9 @@ public final class ModelDescriptor {
         this.escapesReservedParameters = b.escapesReservedParameters;
         this.keepsVariableNames = b.keepsVariableNames;
         this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
+        this.clientPropertyCasing = b.clientPropertyCasing;
+        this.clientPropertySuffixedWords =
+                Collections.unmodifiableSet(new HashSet<>(b.clientPropertySuffixedWords));
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -928,6 +934,17 @@ public final class ModelDescriptor {
      */
     public boolean keepsVariableNames() {
         return keepsVariableNames;
+    }
+
+    /** How the client's property for an API group is cased, or null for the language's variable casing. */
+    @Nullable
+    public NamingConvention clientPropertyCasing() {
+        return clientPropertyCasing;
+    }
+
+    /** Lower-case words that cannot name the client's property for an API group and take the {@code Api} suffix. */
+    public Set<String> clientPropertySuffixedWords() {
+        return clientPropertySuffixedWords;
     }
 
     /** The status class names the language spells differently, by status stem. */
@@ -2887,6 +2904,21 @@ public final class ModelDescriptor {
         private boolean escapesReservedParameters;
         private boolean keepsVariableNames;
         private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+        @Nullable
+        private NamingConvention clientPropertyCasing;
+        private final Set<String> clientPropertySuffixedWords = new HashSet<>();
+
+        /** Cases the client's property for an API group this way instead of in the variable casing. */
+        public Builder clientPropertyCasing(NamingConvention convention) {
+            this.clientPropertyCasing = convention;
+            return this;
+        }
+
+        /** Gives the {@code Api} suffix to a client property whose lower-case spelling is one of these words. */
+        public Builder clientPropertySuffixedWords(Set<String> words) {
+            clientPropertySuffixedWords.addAll(words);
+            return this;
+        }
 
         public Builder operationCasing(NamingConvention convention) {
             this.operationCasing = convention;

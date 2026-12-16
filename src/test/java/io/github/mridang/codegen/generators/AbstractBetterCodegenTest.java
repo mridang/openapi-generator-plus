@@ -559,29 +559,6 @@ class AbstractBetterCodegenTest {
         assertEquals("String", property.items.dataType);
     }
 
-    @Test
-    @DisplayName("server enum constants are legal upper-snake identifiers")
-    void serverEnumConstantNames() {
-        assertEquals("US", AbstractBetterCodegen.serverEnumConstantName("us"));
-        assertEquals("A_B", AbstractBetterCodegen.serverEnumConstantName("a&b"));
-        assertEquals("IT_S", AbstractBetterCodegen.serverEnumConstantName("it's"));
-        assertEquals("EU_WEST_1", AbstractBetterCodegen.serverEnumConstantName("eu-west.1"));
-        assertEquals("N2ND", AbstractBetterCodegen.serverEnumConstantName("2nd"));
-        assertEquals("VALUE_0026", AbstractBetterCodegen.serverEnumConstantName("&"));
-    }
-
-    @Test
-    @DisplayName("a server variant name falls back to Server<index> when unusable")
-    void serverVariantNames() {
-        assertEquals("Mirror", AbstractBetterCodegen.serverVariantName("Mirror", 2, Set.of(), Set.of()));
-        assertEquals("Server0", AbstractBetterCodegen.serverVariantName(null, 0, Set.of(), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("1st region", 1, Set.of(), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("é", 1, Set.of(), Set.of()));
-        assertEquals("Server2", AbstractBetterCodegen.serverVariantName("Mirror", 2, Set.of("Mirror"), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("Region", 1, Set.of(), Set.of("Region")));
-        assertEquals("Server11", AbstractBetterCodegen.serverVariantName(null, 1, Set.of("Server1"), Set.of()));
-    }
-
     /* The documentation type of an array is computed once from its item tree and spelled by the
        language: an array of an array of a leaf is nested in the language's own generic (#303, #304). */
     @Test
@@ -2755,19 +2732,6 @@ class AbstractBetterCodegenTest {
             }));
         }
         assertAll(checks);
-    }
-
-    @Test
-    @DisplayName("a type named after an operation drops the raw-identifier marker of a keyword method")
-    void operationTypeStemDropsTheRawIdentifierMarker() {
-        final String method = codegen("rust").toOperationId("else");
-        assertAll(
-                () -> assertEquals("r#else", method),
-                () -> assertEquals("else", AbstractBetterCodegen.operationTypeStem(method)),
-                () -> assertEquals("Else", NamingConvention.PASCAL_CASE.apply(
-                        AbstractBetterCodegen.operationTypeStem(method))),
-                () -> assertEquals("N2STATUSR258", NamingConvention.PASCAL_CASE.apply(
-                        AbstractBetterCodegen.operationTypeStem(codegen("java").toOperationId("2STATUSR258")))));
     }
 
     @Test

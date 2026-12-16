@@ -973,7 +973,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
            the other casings; derive them once here so all twelve agree. The
            snake form splits an acronym off the word before it: OpenAPI ->
            open_api, Zitadel -> zitadel. */
-        final String errorPrefix = errorPrefix(getPropertyOrDefault("errorPrefix", DEFAULT_ERROR_PREFIX));
+        final String errorPrefix = CodeNames.errorPrefix(
+                getPropertyOrDefault("errorPrefix", DEFAULT_ERROR_PREFIX), DEFAULT_ERROR_PREFIX);
         additionalProperties.put("safeHttpMethods", List.copyOf(new TreeSet<>(SAFE_HTTP_METHODS)));
         additionalProperties.put(
                 "idempotentHttpMethods", List.copyOf(new TreeSet<>(IDEMPOTENT_HTTP_METHODS)));
@@ -2380,47 +2381,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return raw;
     }
 
-    /**
-     * Computes the authenticator class name for a given
-     * security scheme. Appends a flow-specific suffix for
-     * OAuth2 schemes (e.g. "ClientCredentials", "Password")
-     * and a generic "Authenticator" suffix for all other
-     * scheme types.
-     */
+    /** The authenticator class of a security scheme, as the shared generator names it. */
     protected String toAuthClassName(CodegenSecurity auth) {
-        final String flow;
-        if (Boolean.TRUE.equals(auth.isBasicBasic)
+        final boolean plain = Boolean.TRUE.equals(auth.isBasicBasic)
                 || Boolean.TRUE.equals(auth.isBasicBearer)
-                || Boolean.TRUE.equals(auth.isApiKey)) {
-            flow = "";
-        } else if (auth.isCode != null && auth.isCode) {
-            flow = "AuthorizationCode";
-        } else if (auth.isPassword != null && auth.isPassword) {
-            flow = "Password";
-        } else if (auth.flow != null && "application".equals(auth.flow)) {
-            flow = "ClientCredentials";
-        } else if (auth.flow != null && "implicit".equals(auth.flow)) {
-            flow = "Implicit";
-        } else {
-            flow = "";
-        }
-        return CodeNames.authenticatorClassName(auth.name, flow);
-    }
-
-    /**
-     * The configured root-error prefix in the PascalCase form every language
-     * names a type with: surrounding whitespace dropped and the first letter
-     * capitalised, the rest kept as written so an acronym survives.
-     *
-     * @param configured the {@code errorPrefix} option as supplied
-     * @return the prefix, ready to have a language's error suffix appended
-     */
-    static String errorPrefix(String configured) {
-        final String trimmed = configured.strip();
-        if (trimmed.isEmpty()) {
-            return DEFAULT_ERROR_PREFIX;
-        }
-        return Character.toUpperCase(trimmed.charAt(0)) + trimmed.substring(1);
+                || Boolean.TRUE.equals(auth.isApiKey);
+        return CodeNames.authenticatorClassName(auth.name, CodeNames.flowSuffix(
+                plain, Boolean.TRUE.equals(auth.isCode), Boolean.TRUE.equals(auth.isPassword), auth.flow));
     }
 
     /**
@@ -6005,15 +5972,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             throw new IllegalArgumentException(
                     "Empty method/operation name (operationId) not allowed");
         }
-        return formatOperationId(sanitizeName(operationId));
-    }
-
-    /**
-     * The method name of a sanitised operation id, as the shared generator decides it
-     * ({@link CodeNames#methodName}).
-     */
-    protected final String formatOperationId(String sanitizedOperationId) {
-        return codeNames().methodName(sanitizedOperationId);
+        return codeNames().methodName(sanitizeName(operationId));
     }
 
     /**
@@ -6024,18 +5983,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final String operationTypeName(final CodegenOperation op) {
         return codeNames().operationTypeName(op.operationId == null ? "" : op.operationId, op.operationIdOriginal);
-    }
-
-    /**
-     * The name an operation's type names (its Options, Server and Api classes and their files) are built
-     * from: the operation's method name with a raw-identifier marker taken off. Rust escapes a keyword
-     * method as {@code r#else}; a type name cannot carry the marker, so {@code r#else} gives {@code Else}.
-     *
-     * @param operationId the operation's method name as {@link #toOperationId} returned it
-     * @return the name without a leading {@code r#}
-     */
-    protected static String operationTypeStem(final String operationId) {
-        return CodeNames.operationTypeStem(operationId);
     }
 
     /**
@@ -7128,7 +7075,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private Set<String> coreSdkOwnTypeNames() {
         final Set<String> names = new HashSet<>();
         final String prefix =
-                (String) additionalProperties.getOrDefault("errorPrefix", errorPrefix(DEFAULT_ERROR_PREFIX));
+                (String) additionalProperties.getOrDefault("errorPrefix", DEFAULT_ERROR_PREFIX);
         for (final String suffix : ERROR_SUFFIXES) {
             for (final String stem : ErrorResponses.allStems()) {
                 names.add(CodeNames.defaultStatusClassName(stem, suffix));
@@ -7648,7 +7595,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("streamItemType", streamOnly && itemSchema != null ? itemSchema.dataType : null);
         d.put("streamEventIsText", textEvent);
         d.put("hasStreamRequestBody", requestBody);
-        d.put("streamMethodName", streamMethodName(op));
+        d.put("streamMethodName", CodeNames.streamMethodName(op.nickname == null ? op.operationId : op.nickname));
     }
 
     /** Request parameter names of a token cursor, compared without case, {@code _} and {@code -}. */
@@ -7791,7 +7738,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private void populatePaginationDecorators(CodegenOperation op, Map<String, Object> d) {
         d.remove("pagination");
         d.put("hasPagesMethod", false);
-        d.put("pagesMethodName", pagesMethodName(op));
+        d.put("pagesMethodName", CodeNames.pagesMethodName(op.nickname == null ? op.operationId : op.nickname));
         if (!paginationEnabled) {
             return;
         }
@@ -8275,15 +8222,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return "binary".equals(deriveRequestBodyKind(op));
     }
 
-    /** The paged method name: the method name of the operation plus the language's Pages suffix. */
-    private static String pagesMethodName(CodegenOperation op) {
-        final String base = op.nickname == null ? op.operationId : op.nickname;
-        if (base == null || base.isEmpty()) {
-            return "";
-        }
-        return base.contains("_") ? base + "_pages" : base + "Pages";
-    }
-
     private static String baseMediaType(String mediaType) {
         if (mediaType == null) {
             return "";
@@ -8291,20 +8229,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final int semicolon = mediaType.indexOf(';');
         final String bare = semicolon < 0 ? mediaType : mediaType.substring(0, semicolon);
         return bare.trim().toLowerCase(Locale.ROOT);
-    }
-
-    /** The stream method name: the method name of the operation plus the language's Stream suffix. */
-    private static String streamMethodName(CodegenOperation op) {
-        final String base = op.nickname == null ? op.operationId : op.nickname;
-        if (base == null || base.isEmpty()) {
-            return "";
-        }
-        // The underscore that escapes a reserved word is not part of a derived name.
-        final String stem = base.replaceAll("_+$", "");
-        if (stem.contains("_")) {
-            return stem + "_stream";
-        }
-        return stem + "Stream";
     }
 
     /**
@@ -8628,17 +8552,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The class name of a status class in this language. A language overrides it
-     * only when a stem collides with a type its standard library already has.
-     *
-     * @param stem a status class stem such as {@code NotFound}
-     * @return the class name, such as {@code NotFoundException}
-     */
-    protected String statusClassName(String stem) {
-        return codeNames().statusClassName(stem, errorSuffix());
-    }
-
-    /**
      * The model class name of a declared error schema as it is spelled in the generated error
      * types. The default is the data type as it is; a language whose data types are qualified
      * names (php) returns the bare class name.
@@ -8818,7 +8731,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final String suffix = errorSuffix();
-        final List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, this::statusClassName);
+        final List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
         final List<Map<String, Object>> withSchema = new ArrayList<>();
         for (final Map<String, Object> row : rows) {
             if (Boolean.TRUE.equals(row.get("hasSchema"))) {
@@ -8836,7 +8749,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         declaredErrorsByOperation.put(op.httpMethod + " " + op.path, rows);
         final List<Map<String, Object>> schemas =
                 ErrorResponses.distinctSchemas(
-                        new ArrayList<>(declaredErrorsByOperation.values()), suffix, this::statusClassName);
+                        new ArrayList<>(declaredErrorsByOperation.values()), suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
         for (final Map<String, Object> schema : schemas) {
             final String className = Objects.requireNonNull((String) schema.get("className"));
             final String schemaName = Objects.requireNonNull((String) schema.get("schemaName"));
@@ -11175,16 +11088,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                final String groupName = deriveClientPropertyName(classname);
-                operations.put("clientPropertyName", clientPropertyName(groupName));
+                operations.put("clientPropertyName", codeNames().clientPropertyName(
+                        classname, getVarCasing()::apply, this::isReservedWord, this::escapeReservedWord));
                 // The accessor suffix of the client interface (getPet): the property name with
                 // its first letter upper-cased, computed here because a template cannot do it.
                 operations.put(
-                        "clientAccessorSuffix",
-                        groupName.isEmpty()
-                                ? groupName
-                                : Character.toUpperCase(groupName.charAt(0))
-                                        + groupName.substring(1));
+                        "clientAccessorSuffix", codeNames().clientAccessorSuffix(classname, getVarCasing()::apply));
             }
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =
@@ -11708,7 +11617,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final Map<String, Object> variant = new HashMap<>();
 
                 final String variantName =
-                        serverVariantName(server.description, i, variantNames, plainTypeNames);
+                        CodeNames.serverVariantName(server.description, i, variantNames, plainTypeNames);
                 variantNames.add(variantName);
                 variant.put("variantName", variantName);
                 variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
@@ -11749,7 +11658,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final List<Map<String, String>> enumVals = new ArrayList<>();
                             for (final String e : v.enumValues) {
                                 final Map<String, String> ev = new HashMap<>();
-                                ev.put("name", serverEnumConstantName(e));
+                                ev.put("name", CodeNames.serverEnumConstantName(e));
                                 ev.put("value", e);
                                 ev.put("literal", modelDescriptor().stringLiteral(e));
                                 enumVals.add(ev);
@@ -11782,82 +11691,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
-    }
-
-    /**
-     * Names a server variant: the PascalCase of its description, falling
-     * back to {@code Server<index>} when that is empty, does not start with
-     * a letter, or equals an earlier variant's name or an enum type name of
-     * the operation; the index is appended again while the fallback still
-     * collides.
-     *
-     * @param description the server description, may be {@code null}
-     * @param index the server's position in the operation's list
-     * @param earlier the names of the earlier variants
-     * @param typeNames the plain enum type names of the operation
-     * @return a legal, unique variant name
-     */
-    static String serverVariantName(
-            @Nullable String description, int index, Set<String> earlier, Set<String> typeNames) {
-        final String fromDescription =
-                description == null || description.isBlank()
-                        ? ""
-                        : NamingConvention.PASCAL_CASE.apply(
-                                description.replaceAll("[^a-zA-Z0-9]+", "_").trim());
-        if (!fromDescription.isEmpty()
-                && Character.isLetter(fromDescription.charAt(0))
-                && !earlier.contains(fromDescription)
-                && !typeNames.contains(fromDescription)) {
-            return fromDescription;
-        }
-        final StringBuilder name = new StringBuilder("Server").append(index);
-        while (earlier.contains(name.toString()) || typeNames.contains(name.toString())) {
-            name.append(index);
-        }
-        return name.toString();
-    }
-
-    /**
-     * Turns a server variable enum value into a legal upper-snake constant
-     * name: every run of characters outside {@code [A-Za-z0-9]} becomes one
-     * underscore ({@code a&b} is {@code A_B}, {@code it's} {@code IT_S}), a
-     * value with no letter or digit takes {@link NamePipeline#emptyFallback},
-     * and a name that starts with a number gets the letter {@code N}.
-     *
-     * @param value the raw enum value
-     * @return the constant name (not yet unique within its enum)
-     */
-    static String serverEnumConstantName(String value) {
-        final String cleaned =
-                value.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
-        if (cleaned.isEmpty()) {
-            return value.isEmpty() ? "EMPTY" : NamePipeline.emptyFallback(value);
-        }
-        final String name = NamingConvention.UPPER_SNAKE_CASE.apply(cleaned);
-        return Character.isDigit(name.charAt(0)) ? "N" + name : name;
-    }
-
-    /**
-     * Names the client's field for one API group. A group named by a reserved word (the "default"
-     * tag) cannot be a field name, so the field takes the language's escaped spelling; the accessor
-     * keeps the plain name.
-     *
-     * @param groupName the group's name in the language's variable casing
-     * @return the field name
-     */
-    protected String clientPropertyName(final String groupName) {
-        return isReservedWord(groupName) ? escapeReservedWord(groupName) : groupName;
-    }
-
-    /**
-     * Derives a property name for the API client instance from
-     * the API class name by stripping the "Api" suffix and
-     * applying {@link #getVarCasing()}. Used in client facades
-     * that expose each API group as a named property.
-     */
-    protected String deriveClientPropertyName(String apiClassName) {
-        final String name = apiClassName.replaceAll("Api$", "");
-        return name.isEmpty() ? getVarCasing().apply("api") : getVarCasing().apply(name);
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */

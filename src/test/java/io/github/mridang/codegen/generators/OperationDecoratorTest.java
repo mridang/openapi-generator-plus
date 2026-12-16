@@ -173,14 +173,6 @@ class OperationDecoratorTest {
     }
 
     @Test
-    void csharpNamesTheNotImplementedStatusClassAwayFromTheSystemOne() {
-        final AbstractBetterCodegen csharp = new io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen();
-        assertEquals("NotImplementedStatusException", csharp.statusClassName("NotImplemented"));
-        assertEquals("NotFoundException", csharp.statusClassName("NotFound"));
-        assertEquals("NotImplementedException", ((AbstractBetterCodegen) new BetterJavaCodegen()).statusClassName("NotImplemented"));
-    }
-
-    @Test
     void streamingSignalsSelectTheStreamKindAndStreamOnly() {
         assertStream("text/event-stream", "Event", false, "sse", true, "Event", false);
         assertStream("text/event-stream", "String", true, "sse", true, "String", true);

@@ -181,6 +181,9 @@ public final class NodeModelDescriptor {
             .operationCasing(NamingConvention.CAMEL_CASE)
             .parameterCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "requestOptions", "server")
+            // Model properties keep their spec names, but an accessor of the client is a TypeScript
+            // camelCase property (PetApi is pet).
+            .clientPropertyCasing(NamingConvention.CAMEL_CASE)
             .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FIELD, NamingConvention.IDENTITY)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)

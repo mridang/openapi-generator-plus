@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import java.util.function.Predicate;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.Locale;
@@ -213,6 +214,146 @@ public final class CodeNames {
     /** The authenticator class of a security scheme and flow: {@code <stem><flow>Authenticator}. */
     public static String authenticatorClassName(String schemeName, String flowSuffix) {
         return schemeClassName(schemeName, flowSuffix) + flowSuffix + "Authenticator";
+    }
+
+    /**
+     * The suffix an OAuth2 flow adds to the name of its authenticator class. A basic, bearer or API key
+     * scheme has no flow and no suffix, and neither has a flow that is not one of the four.
+     *
+     * @param plain whether the scheme is basic, bearer or an API key
+     * @param code whether the flow is the authorization code flow
+     * @param password whether the flow is the password flow
+     * @param flow the flow's name ({@code application}, {@code implicit}), or null
+     */
+    public static String flowSuffix(boolean plain, boolean code, boolean password, @Nullable String flow) {
+        if (plain) {
+            return "";
+        }
+        if (code) {
+            return "AuthorizationCode";
+        }
+        if (password) {
+            return "Password";
+        }
+        if ("application".equals(flow)) {
+            return "ClientCredentials";
+        }
+        return "implicit".equals(flow) ? "Implicit" : "";
+    }
+
+    /**
+     * The configured root-error prefix in the Pascal-case form every language names a type with:
+     * surrounding whitespace dropped and the first letter capitalised, the rest kept as written so an
+     * acronym survives. A blank value is the fallback.
+     */
+    public static String errorPrefix(String configured, String fallback) {
+        String trimmed = configured.strip();
+        if (trimmed.isEmpty()) {
+            return fallback;
+        }
+        return Character.toUpperCase(trimmed.charAt(0)) + trimmed.substring(1);
+    }
+
+    /**
+     * The name of the method that pages through an operation: its method name and the Pages suffix, in
+     * snake case when the method name has an underscore. Empty for an operation with no name.
+     */
+    public static String pagesMethodName(@Nullable String method) {
+        if (method == null || method.isEmpty()) {
+            return "";
+        }
+        return method.contains("_") ? method + "_pages" : method + "Pages";
+    }
+
+    /**
+     * The name of the method that streams an operation: its method name and the Stream suffix, in snake
+     * case when the method name has an underscore. A trailing underscore escapes a reserved word and is
+     * not part of the derived name. Empty for an operation with no name.
+     */
+    public static String streamMethodName(@Nullable String method) {
+        if (method == null || method.isEmpty()) {
+            return "";
+        }
+        String stem = method.replaceAll("_+$", "");
+        return stem.contains("_") ? stem + "_stream" : stem + "Stream";
+    }
+
+    /**
+     * The name of one variant of an operation's servers: the server's description in Pascal case, or
+     * {@code Server<index>} when the description gives no legal name of its own.
+     *
+     * @param description the server description, may be {@code null}
+     * @param index the server's position in the operation's list
+     * @param earlier the names of the earlier variants
+     * @param typeNames the plain enum type names of the operation
+     */
+    public static String serverVariantName(
+            @Nullable String description, int index, Set<String> earlier, Set<String> typeNames) {
+        String fromDescription = description == null || description.isBlank()
+                ? ""
+                : NamingConvention.PASCAL_CASE.apply(description.replaceAll("[^a-zA-Z0-9]+", "_").trim());
+        if (!fromDescription.isEmpty()
+                && Character.isLetter(fromDescription.charAt(0))
+                && !earlier.contains(fromDescription)
+                && !typeNames.contains(fromDescription)) {
+            return fromDescription;
+        }
+        StringBuilder name = new StringBuilder("Server").append(index);
+        while (earlier.contains(name.toString()) || typeNames.contains(name.toString())) {
+            name.append(index);
+        }
+        return name.toString();
+    }
+
+    /**
+     * The upper-snake constant name of a server variable's enum value: every run of characters outside
+     * {@code [A-Za-z0-9]} becomes one underscore ({@code a&b} is {@code A_B}), a value with no letter or
+     * digit takes {@link NamePipeline#emptyFallback}, and a name that starts with a number gets the
+     * letter {@code N}. The name is not yet unique within its enum.
+     */
+    public static String serverEnumConstantName(String value) {
+        String cleaned = value.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        if (cleaned.isEmpty()) {
+            return value.isEmpty() ? "EMPTY" : NamePipeline.emptyFallback(value);
+        }
+        String name = NamingConvention.UPPER_SNAKE_CASE.apply(cleaned);
+        return Character.isDigit(name.charAt(0)) ? "N" + name : name;
+    }
+
+    /**
+     * The client's property for an API class: the class name without its {@code Api} suffix, in the
+     * language's casing for such a property. A reserved word takes the language's escaped spelling, and a
+     * word the descriptor lists takes the {@code Api} suffix.
+     *
+     * @param apiClassName the API class, such as {@code PetApi}
+     * @param variableCasing the casing of a variable, used when the descriptor names none
+     * @param isReserved whether the language reserves a word
+     * @param escape the language's escaped spelling of a reserved word
+     */
+    public String clientPropertyName(String apiClassName, UnaryOperator<String> variableCasing,
+            Predicate<String> isReserved, UnaryOperator<String> escape) {
+        String name = clientGroupName(apiClassName, variableCasing);
+        if (isReserved.test(name)) {
+            return escape.apply(name);
+        }
+        return descriptor.clientPropertySuffixedWords().contains(name.toLowerCase(Locale.ROOT)) ? name + "Api" : name;
+    }
+
+    /** The unescaped name of an API class's group on the client, see {@link #clientPropertyName}. */
+    private String clientGroupName(String apiClassName, UnaryOperator<String> variableCasing) {
+        NamingConvention declared = descriptor.clientPropertyCasing();
+        String stem = apiClassName.replaceAll("Api$", "");
+        String raw = stem.isEmpty() ? "api" : stem;
+        return declared != null ? declared.apply(raw) : variableCasing.apply(raw);
+    }
+
+    /**
+     * The suffix of the client interface's accessor for an API class ({@code getPet}): the unescaped
+     * group name with its first letter upper-cased.
+     */
+    public String clientAccessorSuffix(String apiClassName, UnaryOperator<String> variableCasing) {
+        String name = clientGroupName(apiClassName, variableCasing);
+        return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     /** The SDK's root error type: the configured prefix and the language's error suffix. */
