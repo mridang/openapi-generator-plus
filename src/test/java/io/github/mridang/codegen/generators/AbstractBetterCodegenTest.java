@@ -4400,11 +4400,8 @@ class AbstractBetterCodegenTest {
                         dart.reservedMemberNames()),
                 () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
-                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getEnumCasing()),
                 () -> assertEquals("pet_store", dart.toModelFilename("PetStore")),
-                () -> assertEquals("class_", dart.escapeReservedWord("class")),
-                () -> assertFalse(dart.shouldEscapeReservedVarName("type")),
-                () -> assertTrue(dart.shouldEscapeReservedVarName("class")));
+                () -> assertEquals("class_", dart.escapeReservedWord("class")));
     }
 
     /** The descriptor's type clashes prefix a model and a reference to it, and its enum rules apply. */
@@ -4577,7 +4574,6 @@ class AbstractBetterCodegenTest {
         assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.formatMapDefault(
                 new io.swagger.v3.oas.models.media.MapSchema(), "integer()",
                 List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
-        assertEquals("nil", codegen.getNullLiteral());
         assertTrue(codegen.rendersInlineEnumDefaults());
     }
 
@@ -4593,7 +4589,6 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageTakesItsNamingFromItsDescriptor() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
         assertEquals(NamingConvention.SNAKE_CASE, codegen.getVarCasing());
-        assertEquals(NamingConvention.SNAKE_CASE, codegen.getEnumCasing());
         assertEquals("pet_store", codegen.toModelFilename("PetStore"));
         assertEquals("_end", codegen.escapeReservedWord("end"));
         assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
@@ -4640,7 +4635,6 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageTakesItsCasingFromTheDescriptor() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals(NamingConvention.CAMEL_CASE, codegen.getVarCasing());
-        assertEquals(NamingConvention.UPPER_SNAKE_CASE, codegen.getEnumCasing());
     }
 
     @Test
@@ -4864,8 +4858,8 @@ class AbstractBetterCodegenTest {
     @DisplayName("a language with a model descriptor prints the descriptor's null, true and false literals")
     void aDescriptorLanguagePrintsTheDescriptorKeywords() {
         final BetterPythonCodegen python = new BetterPythonCodegen();
-        assertEquals(List.of("None", "True", "False"),
-            List.of(python.getNullLiteral(), python.getTrueLiteral(), python.getFalseLiteral()));
+        assertEquals(List.of("True", "False"),
+            List.of(python.getTrueLiteral(), python.getFalseLiteral()));
     }
 
     @Test

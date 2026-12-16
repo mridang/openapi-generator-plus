@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
@@ -128,6 +130,36 @@ public final class DecidedBody {
             }
         }
         return true;
+    }
+
+    /**
+     * Retypes a body that a language prints as its file type, after the operation has been decided: the body
+     * parameter and the body argument of the signature. A body printed as anything else is left alone.
+     *
+     * @param op the operation, whose body and signature are retyped in place
+     * @param printed the type the language prints a file as
+     * @param replacement the type the language uploads a raw body from
+     */
+    public static void retypePrintedUpload(CodegenOperation op, String printed, String replacement) {
+        if (op.bodyParam == null || !printed.equals(op.bodyParam.dataType)) {
+            return;
+        }
+        op.bodyParam.dataType = replacement;
+        Object decorators = op.vendorExtensions.get("op");
+        if (!(decorators instanceof Map)) {
+            return;
+        }
+        Object arguments = ((Map<?, ?>) decorators).get("signatureArgs");
+        if (!(arguments instanceof List)) {
+            return;
+        }
+        for (Object argument : (List<?>) arguments) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> row = (Map<String, Object>) argument;
+            if (Boolean.TRUE.equals(row.get("isBody"))) {
+                row.put("dataType", replacement);
+            }
+        }
     }
 
     private static void retype(CodegenParameter param, String dataType, @Nullable String baseType) {

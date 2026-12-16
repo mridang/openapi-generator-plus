@@ -160,7 +160,6 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Subclasses declare their conventions by implementing the
  * abstract accessor methods ({@link #getVarCasing},
- * {@link #getEnumCasing},
  * {@link #getFormatterDockerImage}, {@link #getFormatterCommands})
  * and optionally overriding hook methods with defaults
  * (the descriptor's file and parameter casing,
@@ -672,16 +671,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected NamingConvention getVarCasing() {
         return modelDescriptor().casing(ModelDescriptor.CasingKind.FIELD);
-    }
-
-    /**
-     * Returns the naming convention for enum constant names
-     * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#). A language with a model descriptor
-     * takes its enum member casing.
-     */
-    protected NamingConvention getEnumCasing() {
-        return modelDescriptor().casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
     }
 
     /**
@@ -5353,10 +5342,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Converts a property name to a language-appropriate
      * variable name by sanitizing it, applying subclass
      * casing rules, and escaping if it collides with a
-     * reserved word or starts with a digit. Whether a cased
-     * name triggers reserved-word escaping is controlled by
-     * {@link #shouldEscapeReservedVarName} (default:
-     * {@link #isReservedWord}; Go and Node return {@code false}).
+     * reserved word or starts with a digit, as {@link CodeNames} decides.
      */
     @Override
     public String toVarName(String name) {
@@ -5459,11 +5445,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected static String digitLeadingFallback(String sanitized) {
         return CodeNames.digitLeadingFallback(sanitized);
-    }
-
-    /** The descriptor's field casing of a sanitised name ({@link NamePipeline#caseField}). */
-    protected final String applyVarNameCasing(String sanitizedName) {
-        return NamePipeline.caseField(sanitizedName, modelDescriptor());
     }
 
     /**
@@ -5966,7 +5947,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Converts a raw enum value to a language-appropriate
-     * constant name using {@link #getEnumCasing()}. Returns
+     * constant name using the descriptor's enum member casing. Returns
      * the descriptor's empty member for blank values, prefixes
      * numeric values with "NUMBER_", checks
      * {@link #getSymbolName} for symbol-to-word mappings (e.g.
@@ -6431,21 +6412,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
 
     /**
-     * Returns the language-specific null literal, used in
-     * {@link #toDefaultValue} for schemas with no default.
-     * Defaults to {@code "null"}; languages with a different
-     * null literal (Go/Elixir/Swift/Ruby → {@code "nil"},
-     * Python/Rust → {@code "None"}) override.
-     */
-    protected String getNullLiteral() {
-        final String declared = defaultForm(ModelDescriptor.DefaultForm.NULL);
-        if (declared != null) {
-            return declared;
-        }
-        return modelDescriptor().nullLiteral();
-    }
-
-    /**
      * Returns the language-specific true literal.
      * Defaults to {@code "true"}; Python overrides to {@code "True"}.
      */
@@ -6653,20 +6619,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
     // Gap 4 — toVarName reserved-word hook
     // =========================================================================
-
-    /**
-     * Returns {@code true} when the given (cased, sanitized)
-     * variable name should be escaped with {@link #escapeReservedWord}.
-     * The default delegates to {@link #isReservedWord}. Override
-     * in Go and Node to return {@code false} so PascalCase fields
-     * and identity-cased names are never escaped.
-     *
-     * @param name the cased, sanitized variable name
-     * @return whether to apply reserved-word escaping
-     */
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return codeNames().escapesVariable(name);
-    }
 
     /**
      * Escapes the text for the inside of a string literal written with the given quote, by the

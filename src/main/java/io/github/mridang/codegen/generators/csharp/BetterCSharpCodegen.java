@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -842,10 +843,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatCSharpScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "[\"" + String.join("\", \"", scopes.keySet()) + "\"]";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "\"" + scope + "\"");
     }
 
     /** The members System.Object declares, which an option property must not hide (CS0108). */

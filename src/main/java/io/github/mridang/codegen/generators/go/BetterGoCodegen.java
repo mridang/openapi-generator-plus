@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -1089,20 +1091,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return false;
     }
 
-    /**
-     * Renders the scopes a scheme declares as a Go {@code []string} literal, or
-     * {@code nil} when it declares none, so each per-scheme wrapper requests the
-     * spec's scopes instead of the provider's defaults.
-     */
     private static String formatGoScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "nil";
-        }
-        final List<String> quoted = new ArrayList<>();
-        for (final String scope : scopes.keySet()) {
-            quoted.add("\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
-        }
-        return "[]string{" + String.join(", ", quoted) + "}";
+        return ScopeLiterals.list(scopes, "nil", "[]string{", "}",
+                scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
     }
 
     private List<String> buildGoSuperArgs(SchemeAuthSpec spec) {
@@ -1240,7 +1231,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                             "hasMultipleConsumes", hasMultipleConsumes);
                     stampContentParams(op);
                     DecidedBody.retypeStreamedUpload(op, "*BodySource", "BodySource");
-                    markMultipartFiles(op);
+                    MultipartFileParts.replacePrintedType(op, "io.Reader", "*BodySource", "BodySource");
                 }
                 /* The API file dot-imports the models package only when one of its operations names a
                  * model type in a signature or a response; a group of primitive-only operations
@@ -1316,36 +1307,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         view.put("paginatorType", "*Paginator[" + paged.itemType() + ", " + cursorType + "]");
         if (paged.sendsCursor()) {
             view.put("goCursorField", optionsFieldName(String.valueOf(paged.requestParamName())));
-        }
-    }
-
-    /**
-     * A file part of a multipart body is a {@code *BodySource}, the type a raw binary body takes, so
-     * every file input is one type and is streamed, never read whole into memory. An array of files
-     * is a {@code []*BodySource}. Plain bytes are wrapped with {@code BodyFromBytes}. The field keeps
-     * its pointer type, so an optional file is a nil-able pointer and a required one is checked
-     * against nil.
-     *
-     * @param op the operation
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        final List<CodegenParameter> params = new ArrayList<>();
-        if (op.formParams != null) {
-            params.addAll(op.formParams);
-        }
-        if (op.allParams != null) {
-            params.addAll(op.allParams);
-        }
-        for (final CodegenParameter p : params) {
-            if (p.dataType == null || !p.dataType.contains("io.Reader")) {
-                continue;
-            }
-            p.dataType = p.dataType.replace("io.Reader", "*BodySource");
-            p.datatypeWithEnum = p.dataType;
-            p.baseType = "BodySource";
         }
     }
 

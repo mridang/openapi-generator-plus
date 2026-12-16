@@ -86,4 +86,59 @@ class MultipartFilePartsTest {
         MultipartFileParts.retype(op, Rule.FILE, "One", "Many", null);
         assertEquals("Many", param.baseType);
     }
+
+    private static CodegenOperation multipart(CodegenParameter... params) {
+        CodegenOperation op = new CodegenOperation();
+        op.isMultipart = true;
+        op.formParams = new ArrayList<>(List.of(params));
+        op.allParams = new ArrayList<>(op.formParams);
+        return op;
+    }
+
+    @Test
+    void aFileOrBinaryPartAndAListOfThemAreRetyped() {
+        CodegenParameter one = part(false, true);
+        CodegenParameter many = list(true, false);
+        many.baseType = "Kept";
+        CodegenParameter text = part(false, false);
+        MultipartFileParts.retypeFileOrBinary(multipart(one, many, text), true, "One", "Many", null);
+        assertEquals("One", one.dataType);
+        assertEquals("One", one.baseType);
+        assertEquals("Many", many.dataType);
+        assertEquals("Kept", many.baseType);
+        assertEquals("Original", text.dataType);
+    }
+
+    @Test
+    void aMapOfFilesIsNotASingleFilePart() {
+        CodegenParameter map = part(true, false);
+        map.isMap = true;
+        MultipartFileParts.retypeFileOrBinary(multipart(map), false, "One", "Many", "One");
+        assertEquals("Original", map.dataType);
+    }
+
+    @Test
+    void thePrintedTypeOfAFileIsReplacedInsideItsContainers() {
+        CodegenParameter one = part(true, false);
+        one.dataType = "io.Reader";
+        CodegenParameter many = list(true, false);
+        many.dataType = "[]io.Reader";
+        CodegenParameter text = part(false, false);
+        MultipartFileParts.replacePrintedType(multipart(one, many, text), "io.Reader", "*Source", "Source");
+        assertEquals("*Source", one.dataType);
+        assertEquals("[]*Source", many.dataType);
+        assertEquals("Source", many.baseType);
+        assertEquals("Original", text.dataType);
+    }
+
+    @Test
+    void thePrintedWordOfAFilePartIsReplaced() {
+        CodegenParameter many = list(false, true);
+        many.dataType = "List[bytes]";
+        CodegenParameter text = part(false, false);
+        text.dataType = "bytes";
+        MultipartFileParts.replacePrintedWord(multipart(many, text), "bytes", "BodySource");
+        assertEquals("List[BodySource]", many.dataType);
+        assertEquals("bytes", text.dataType);
+    }
 }

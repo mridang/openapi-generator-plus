@@ -376,26 +376,6 @@ class BetterDartCodegenTest {
     assertThat(BetterDartCodegen.constraintKinds(List.of(withPlain))[4]).isFalse();
   }
 
-  @Test
-  void multipartFileFieldsAreBodySourcesAndListsOfThem() {
-    final CodegenOperation op = new CodegenOperation();
-    op.isMultipart = true;
-    final CodegenParameter file = new CodegenParameter();
-    file.isFile = true;
-    file.dataType = "Uint8List";
-    final CodegenParameter files = new CodegenParameter();
-    files.isArray = true;
-    files.dataType = "List<Uint8List>";
-    final CodegenProperty fileItems = new CodegenProperty();
-    fileItems.isFile = true;
-    files.items = fileItems;
-    op.formParams = new java.util.ArrayList<>(java.util.List.of(file, files));
-    op.allParams = new java.util.ArrayList<>(op.formParams);
-    BetterDartCodegen.markMultipartFiles(op);
-    assertThat(file.dataType).isEqualTo("BodySource");
-    assertThat(files.dataType).isEqualTo("List<BodySource>");
-  }
-
 
   @Test
   void aReferenceToAStringAliasIsAString() {

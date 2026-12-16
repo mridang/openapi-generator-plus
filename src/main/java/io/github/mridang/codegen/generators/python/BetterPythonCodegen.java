@@ -1,10 +1,12 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -74,20 +76,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     private static final String OPTION_DOCUMENTATION_URL = "documentationUrl";
     private static final String OPTION_ISSUE_TRACKER_URL = "issueTrackerUrl";
 
-
-    /**
-     * Whether a type name can name a generated model module and class. A composite type such as
-     * {@code anyOf<range_query_specs,long>} is not a class name, so it can never be imported; an
-     * import of it is a syntax error in the options module.
-     *
-     * @param name the type name; null when the parameter has none
-     * @return true when the name is a plain Python identifier
-     */
-    static boolean isImportableTypeName(@Nullable final String name) {
-        return name != null && PLAIN_TYPE_NAME.matcher(name).matches();
-    }
-
-    private static final Pattern PLAIN_TYPE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     /** The library imports the api template writes itself, so a signature type adds no second one. */
     private static final Set<String> API_HEADER_IMPORTS = Set.of(
@@ -261,7 +249,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     if (DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource")) {
                         op.vendorExtensions.put("uploadsBodySource", true);
                     }
-                    markMultipartFileParts(op);
+                    MultipartFileParts.replacePrintedWord(op, "bytes", "BodySource");
                 }
             }
         }
@@ -315,26 +303,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return processed;
-    }
-
-    /**
-     * A multipart file part is a {@code BodySource}, the type a raw binary body takes: a source is
-     * read as the body is sent, so a large file is never held whole in memory, and bytes are wrapped
-     * with {@code BodySource.of}. The annotation becomes {@code BodySource}, or
-     * {@code List[BodySource]} for an array.
-     */
-    static void markMultipartFileParts(final CodegenOperation op) {
-        if (!op.isMultipart || op.formParams == null) {
-            return;
-        }
-        for (final CodegenParameter p : op.formParams) {
-            if ((p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile)))
-                    && p.dataType != null
-                    && !p.dataType.contains("BodySource")) {
-                p.dataType = p.dataType.replaceAll("\\bbytes\\b", "BodySource");
-                p.datatypeWithEnum = p.dataType;
-            }
-        }
     }
 
     /**
@@ -1398,10 +1366,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     private static String formatPythonScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "[\"" + String.join("\", \"", scopes.keySet()) + "\"]";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "\"" + scope + "\"");
     }
 
     /** {@inheritDoc} */

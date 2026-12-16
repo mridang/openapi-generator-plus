@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -975,10 +976,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatKotlinScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "listOf()";
-        }
-        return "listOf(\"" + String.join("\", \"", scopes.keySet()) + "\")";
+        return ScopeLiterals.list(scopes, "listOf()", "listOf(", ")",
+                scope -> "\"" + scope + "\"");
     }
 
     private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {

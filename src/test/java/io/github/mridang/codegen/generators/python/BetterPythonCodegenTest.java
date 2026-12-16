@@ -46,13 +46,6 @@ class BetterPythonCodegenTest {
     }
 
     @Test
-    void aCompositeParameterTypeIsNotImportedAsAModel() {
-        assertFalse(BetterPythonCodegen.isImportableTypeName("anyOf<range_query_specs,long>"));
-        assertFalse(BetterPythonCodegen.isImportableTypeName(null));
-        assertTrue(BetterPythonCodegen.isImportableTypeName("GetAccountsCreatedParameter"));
-    }
-
-    @Test
     void quoteAndBackslashInAnApiKeyNameAreEscaped() {
         assertEquals("X-Api\\\"Key\\\\", BetterPythonCodegen.pythonStringBody("X-Api\"Key\\"));
     }

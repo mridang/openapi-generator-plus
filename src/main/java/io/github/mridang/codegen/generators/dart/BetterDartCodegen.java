@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -875,7 +877,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (uploads != null && uploads.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) uploads.get("operation")) {
                 DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
-                markMultipartFiles(op);
+                MultipartFileParts.retypeFileOrBinary(op, true, "BodySource", "List<BodySource>", null);
                 /* A List<Decimal> or Map<String, Decimal> response decodes through the same
                  * container leaf as a model field, so its items carry the same flags. */
                 tagDecimal(op.returnProperty);
@@ -965,37 +967,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return objs;
-    }
-
-    /**
-     * A file part of a multipart body is a {@code BodySource}, the type a raw binary body takes, so
-     * every file input is one type and is streamed, never read whole into memory. An array of files
-     * is a {@code List<BodySource>}. Plain bytes are wrapped with {@code BodySource.of}.
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        final List<CodegenParameter> params = new ArrayList<>();
-        if (op.formParams != null) {
-            params.addAll(op.formParams);
-        }
-        if (op.allParams != null) {
-            params.addAll(op.allParams);
-        }
-        for (final CodegenParameter p : params) {
-            final boolean file = p.isFile || p.isBinary;
-            final boolean arrayOfFiles = p.isArray && p.items != null && (p.items.isFile || p.items.isBinary);
-            /* A list of files is checked first: the generator may mark the list itself as a file. */
-            if (arrayOfFiles) {
-                p.dataType = "List<BodySource>";
-                p.datatypeWithEnum = "List<BodySource>";
-            } else if (file && !p.isArray) {
-                p.dataType = "BodySource";
-                p.baseType = "BodySource";
-                p.datatypeWithEnum = "BodySource";
-            }
-        }
     }
 
     /** A paged operation returns a paginator of its items and cursor. */
@@ -1341,10 +1312,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static String formatDartScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "['" + String.join("', '", scopes.keySet()) + "']";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "'" + scope + "'");
     }
 
     /** {@inheritDoc} */

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1042,10 +1043,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatJavaScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "List.of()";
-        }
-        return "List.of(\"" + String.join("\", \"", scopes.keySet()) + "\")";
+        return ScopeLiterals.list(scopes, "List.of()", "List.of(", ")",
+                scope -> "\"" + scope + "\"");
     }
 
     /**
