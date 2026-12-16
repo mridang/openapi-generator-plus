@@ -318,6 +318,27 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void aSubtypeFieldThatHoldsItsUnionBaseIsBoxed() {
+        ObjectModel base = new ObjectModel(ModelId.of("Method"), null, List.of(), null, null, "kind");
+        ObjectModel email = new ObjectModel(ModelId.of("Email"), null, List.of(new Model.Field("fallback",
+                new TypeNode.Ref(ModelId.of("Method")), Presence.OPTIONAL, null, false, false, null)),
+                null, ModelId.of("Method"), null);
+        ObjectModel holder = new ObjectModel(ModelId.of("Holder"), null, List.of(new Model.Field("method",
+                new TypeNode.Ref(ModelId.of("Method")), Presence.OPTIONAL, null, false, false, null)),
+                null, null, null);
+        ModelGraph g = ModelGraph.of(List.of(base, email, holder), List.of());
+        ModelDecisions union = ModelDecisions.decide(g,
+                javaBuilder().boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                        .parentForm(ModelDescriptor.ParentForm.UNION).build());
+        assertTrue(union.boxed(ModelId.of("Email"), 0));
+        assertFalse(union.boxed(ModelId.of("Holder"), 0));
+        ModelDecisions extending = ModelDecisions.decide(g,
+                javaBuilder().boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                        .parentForm(ModelDescriptor.ParentForm.EXTENDS).build());
+        assertFalse(extending.boxed(ModelId.of("Email"), 0));
+    }
+
+    @Test
     void aGoUnionEndsARecursiveEdge() {
         UnionModel union = new UnionModel(ModelId.of("Value"), null, java.util.Arrays.asList(
                 new Model.Variant("Box", null, new TypeNode.Ref(ModelId.of("Box")))), null);
