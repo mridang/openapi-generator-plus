@@ -573,7 +573,7 @@ Test: `test_event_stream.mustache`, `TestEventStreams`.
 ### Streamed multipart file parts (D234)
 Rule: a multipart file part, and each element of a list of files, is a `BodySource` in the per-operation options, the type a raw binary body takes. The multipart body is written as pieces: the framing and the text and JSON parts in memory, each file part read from its own source as the body is sent, with `Content-Length` when every part's length is known and chunked otherwise. It is replayed for a retry, a 307 or 308 and the 401 replay only when every file part is replayable; a single-use file part is never retried and a redirect that would resend it raises `Refusing to replay a streamed request body`. A file part takes the field name as its filename.
 Why: no file part is held whole in memory, and the twelve SDKs share one file type (owner decision 2026-11-30).
-Where: `BetterPythonCodegen.markMultipartFileParts`, `body_source`, `default_api_client` (`_build_multipart_body`), `base_api` (`_is_replayable`), `readme`, `skills`.
+Where: `operation/MultipartFileParts.replacePrintedWord`, `body_source`, `default_api_client` (`_build_multipart_body`), `base_api` (`_is_replayable`), `readme`, `skills`.
 Test: `test_pet_api` (`test_bhv_operations_900_...` against a local recording server), `test_default_api_client_unit` (retries003, retries006).
 
 ### BodySource

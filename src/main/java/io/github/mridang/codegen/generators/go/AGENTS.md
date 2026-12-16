@@ -457,7 +457,7 @@ Inside the generated module: `make lint`, `make vet`, `make staticcheck`, `make 
 
 ## Batch 5 (landed)
 
-- F826: multipart file fields are `*BodySource` (streamed; see the multipart rule below), arrays are `[]*BodySource`, and the `file` type mapping stays `io.Reader` only for other uses (`markMultipartFiles` in `BetterGoCodegen` rewrites the multipart fields).
+- F826: multipart file fields are `*BodySource` (streamed; see the multipart rule below), arrays are `[]*BodySource`, and the `file` type mapping stays `io.Reader` only for other uses (`operation/MultipartFileParts` rewrites the multipart fields).
 - F831: `TooManyRequestsException` (429, a `ClientException`) selected by `FromResponse`; test rows in `test/api_error_test.mustache`.
 - F833: see Content parameters above; test `TestEncodeContentCookieValue_UsesTheUnreservedSetOnly` in `test/object_serializer_test.mustache`.
 - F839: `CheckRedirect` restores the method and body on 301/302 for every method except POST (net/http demotes all of them); 303 and 307/308 already conform. Test `TestDefaultApiClient_RedirectMethodRewriting`.
