@@ -1326,7 +1326,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
-        final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         for (int i = 0; i < optionsParams.size(); i++) {

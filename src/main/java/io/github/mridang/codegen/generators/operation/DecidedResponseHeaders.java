@@ -267,7 +267,6 @@ public final class DecidedResponseHeaders {
         }
 
         /** The name of the header in lower case. */
-        @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
         public String lowerName() {
             return wireName.toLowerCase(Locale.ROOT);
         }

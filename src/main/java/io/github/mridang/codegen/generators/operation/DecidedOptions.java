@@ -116,7 +116,6 @@ public final class DecidedOptions {
     }
 
     /** The operation the class belongs to. */
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the operation is read, not owned")
     public CodegenOperation operation() {
         return operation;
     }

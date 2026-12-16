@@ -1061,7 +1061,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
-        final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         for (int i = 0; i < optionsParams.size(); i++) {
@@ -1333,7 +1332,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 if (op.vendorExtensions == null) {
                     continue;
                 }
-                final Object deco = op.vendorExtensions.get("op");
                 markBinaryStream(op);
                 anyPaginator |= markPaginator(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
@@ -1341,9 +1339,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 anyBinaryStream |= "ByteStream".equals(op.returnType);
                 anySseStream |= "SseStream".equals(op.returnBaseType);
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
-                if (deco instanceof Map) {
-                    final Map<String, Object> opDeco = (Map<String, Object>) deco;
-                }
             }
         }
         if (result.getOperations() != null) {

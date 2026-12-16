@@ -674,7 +674,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
-        final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         final Set<String> goPrimitives =
@@ -1901,7 +1900,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* The parser of a number takes the bit size of the type. */
         return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {

@@ -1542,7 +1542,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
-        final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(

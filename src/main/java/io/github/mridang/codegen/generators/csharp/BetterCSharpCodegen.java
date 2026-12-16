@@ -877,7 +877,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
-        final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         boolean hasAnyModelImports = false;
@@ -1019,17 +1018,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType)
                         // A tuple is a value type too.
                         && !(p.dataType != null && p.dataType.startsWith("(")));
-    }
-
-    /**
-     * A style whose request carries a cursor option that the next page copies: a token or id cursor,
-     * or an offset or page number. The Options object gets {@code WithCursor} for these.
-     */
-    private static boolean cursorOptionStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
     }
 
     /**

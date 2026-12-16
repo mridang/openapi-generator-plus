@@ -1787,20 +1787,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether the paged method sends a cursor option with each request: a token, an id, an offset or a
-     * page number. A list followed by a link or a next URL in the body sends none.
-     *
-     * @param pagination the shared {@code pagination} map of the operation
-     * @return whether the options carry the page cursor
-     */
-    static boolean isCursorStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
-    }
-
-    /**
      * A binary success response is returned as a {@code ByteStream} by the one operation method
      * (D119), so the documented and the native return type become {@code ByteStream} and the
      * decorator {@code streamsBinary} tells the templates to call {@code invokeApiForStream}. A
