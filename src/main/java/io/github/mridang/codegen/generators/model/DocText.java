@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -192,6 +193,8 @@ public final class DocText {
 
     private final ModelDescriptor descriptor;
 
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "ModelDescriptor is immutable data, so sharing the reference is safe")
     public DocText(ModelDescriptor descriptor) {
         this.descriptor = descriptor;
     }
