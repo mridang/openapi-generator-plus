@@ -98,6 +98,7 @@ public final class JavaModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("java")
+                .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.JAVADOC)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .injectedArguments("Param", "options", "server", "requestContentType", "timeout",
                         "maxRetries", "headers")

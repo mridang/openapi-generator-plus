@@ -117,20 +117,20 @@ class BetterRubyCodegenTest {
     @Test
     void escapingForASingleQuotedLiteralRoundTrips() {
         final String raw = "it's a\\b";
-        assertEquals(raw, BetterRubyCodegen.unescapeSingleQuoted(BetterRubyCodegen.escapeSingleQuoted(raw)));
+        assertEquals(raw, io.github.mridang.codegen.generators.model.DocText.Unescape.SINGLE_QUOTED.apply(BetterRubyCodegen.escapeSingleQuoted(raw)));
     }
 
     @Test
     void aWordWithABraceInADocCommentIsSetInCodeFont() {
         assertEquals(
                 "id of <tt>#{petId}</tt> and <tt>{x}.</tt>",
-                BetterRubyCodegen.escapeYardLinkBraces("id of #{petId} and {x}."));
+                io.github.mridang.codegen.generators.model.DocText.Escape.YARD.apply("id of #{petId} and {x}."));
     }
 
     @Test
     void aDocCommentWithoutBracesIsUnchanged() {
         assertEquals(
-                "plain 'text' & more", BetterRubyCodegen.escapeYardLinkBraces("plain 'text' & more"));
+                "plain 'text' & more", io.github.mridang.codegen.generators.model.DocText.Escape.YARD.apply("plain 'text' & more"));
     }
 
     @Test

@@ -122,6 +122,19 @@ public final class ModelDescriptor {
         DISCRIMINATOR,
         /** A model built with no fields: {@code {0}} its type. */
         MODEL_EMPTY,
+        /**
+         * A UTC date-time default inside a container or union default, where a language spells it
+         * differently from a field's own default: {@code {0}} the date, {@code {1}} the time to the
+         * millisecond.
+         */
+        ELEMENT_DATE_TIME,
+        /**
+         * A date-time default with an offset inside a container or union default: {@code {0}} the year,
+         * {@code {1}} the month, {@code {2}} the day, {@code {3}} the hour, {@code {4}} the minute,
+         * {@code {5}} the second, {@code {6}} the microseconds at millisecond precision and {@code {7}}
+         * the offset in seconds.
+         */
+        ELEMENT_DATE_TIME_OFFSET,
         /** A decimal element of a container: {@code {0}} its exact text. */
         DECIMAL_ELEMENT,
         /** An empty {@code uniqueItems} list, printed as it is. */
@@ -514,6 +527,7 @@ public final class ModelDescriptor {
     private final Map<String, String> stringFormatDefaults;
     private final String defaultSeparator;
     private final String modelFieldSeparator;
+    private final boolean inclusiveUnionDefaultNeedsModelVariant;
     private final StringEscape stringEscape;
     @Nullable
     private final String tuplePattern;
@@ -641,6 +655,14 @@ public final class ModelDescriptor {
     private final boolean escapesReservedParameters;
     private final boolean keepsVariableNames;
     private final Map<String, String> statusClassNames;
+    private final String docCommentPrefix;
+    private final DocText.Escape docLineEscape;
+    private final DocText.Unescape docProseUnescape;
+    private final DocText.Escape docSingleLineEscape;
+    private final DocText.TagValue docTagValueSpelling;
+    @Nullable
+    private final NamingConvention clientPropertyCasing;
+    private final Set<String> clientPropertySuffixedWords;
 
     private ModelDescriptor(Builder b) {
         this.operationCasing = b.operationCasing;
@@ -653,6 +675,14 @@ public final class ModelDescriptor {
         this.escapesReservedParameters = b.escapesReservedParameters;
         this.keepsVariableNames = b.keepsVariableNames;
         this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
+        this.clientPropertyCasing = b.clientPropertyCasing;
+        this.clientPropertySuffixedWords =
+                Collections.unmodifiableSet(new HashSet<>(b.clientPropertySuffixedWords));
+        this.docCommentPrefix = b.docCommentPrefix;
+        this.docLineEscape = b.docLineEscape;
+        this.docProseUnescape = b.docProseUnescape;
+        this.docSingleLineEscape = b.docSingleLineEscape;
+        this.docTagValueSpelling = b.docTagValueSpelling;
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -778,6 +808,7 @@ public final class ModelDescriptor {
         this.stringFormatDefaults = Collections.unmodifiableMap(new java.util.HashMap<>(b.stringFormatDefaults));
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
+        this.inclusiveUnionDefaultNeedsModelVariant = b.inclusiveUnionDefaultNeedsModelVariant;
         this.stringEscape = b.stringEscape;
         this.tuplePattern = b.tuplePattern;
         this.singleTuplePattern = b.singleTuplePattern;
@@ -928,6 +959,42 @@ public final class ModelDescriptor {
      */
     public boolean keepsVariableNames() {
         return keepsVariableNames;
+    }
+
+    /** How the client's property for an API group is cased, or null for the language's variable casing. */
+    @Nullable
+    public NamingConvention clientPropertyCasing() {
+        return clientPropertyCasing;
+    }
+
+    /** Lower-case words that cannot name the client's property for an API group and take the {@code Api} suffix. */
+    public Set<String> clientPropertySuffixedWords() {
+        return clientPropertySuffixedWords;
+    }
+
+    /** The marker written before every continuation line of a doc comment, with its trailing space. */
+    public String docCommentPrefix() {
+        return docCommentPrefix;
+    }
+
+    /** How one line of prose is made safe for the language's comment syntax (a terminator, markup). */
+    public DocText.Escape docLineEscape() {
+        return docLineEscape;
+    }
+
+    /** How the string-literal escaping of a description is reversed before the description is commented. */
+    public DocText.Unescape docProseUnescape() {
+        return docProseUnescape;
+    }
+
+    /** What the language escapes in a text folded onto one line. */
+    public DocText.Escape docSingleLineEscape() {
+        return docSingleLineEscape;
+    }
+
+    /** How the value of a doc tag is spelled for the language's tag parser. */
+    public DocText.TagValue docTagValueSpelling() {
+        return docTagValueSpelling;
     }
 
     /** The status class names the language spells differently, by status stem. */
@@ -2033,6 +2100,10 @@ public final class ModelDescriptor {
     }
 
     /** The text between the {@code MODEL_FIELD}s of a model default; empty unless declared. */
+    public boolean inclusiveUnionDefaultNeedsModelVariant() {
+        return inclusiveUnionDefaultNeedsModelVariant;
+    }
+
     public String modelFieldSeparator() {
         return modelFieldSeparator;
     }
@@ -2761,6 +2832,7 @@ public final class ModelDescriptor {
         private final Map<String, String> stringFormatDefaults = new java.util.HashMap<>();
         private String defaultSeparator = ", ";
         private String modelFieldSeparator = "";
+        private boolean inclusiveUnionDefaultNeedsModelVariant;
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         @Nullable
         private String tuplePattern;
@@ -2887,6 +2959,51 @@ public final class ModelDescriptor {
         private boolean escapesReservedParameters;
         private boolean keepsVariableNames;
         private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+        private String docCommentPrefix = "// ";
+        private DocText.Escape docLineEscape = DocText.Escape.NONE;
+        private DocText.Unescape docProseUnescape = DocText.Unescape.DOUBLE_QUOTED;
+        private DocText.Escape docSingleLineEscape = DocText.Escape.NONE;
+        private DocText.TagValue docTagValueSpelling = DocText.TagValue.PLAIN;
+
+        /** The continuation marker of a doc comment and how one line of prose is escaped inside it. */
+        public Builder docComment(String prefix, DocText.Escape lineEscape) {
+            this.docCommentPrefix = prefix;
+            this.docLineEscape = lineEscape;
+            return this;
+        }
+
+        /** How the string-literal escaping of a description is reversed, where it is not the shared way. */
+        public Builder docProseUnescape(DocText.Unescape unescape) {
+            this.docProseUnescape = unescape;
+            return this;
+        }
+
+        /** What is escaped in a text folded onto one line. */
+        public Builder docSingleLineEscape(DocText.Escape escape) {
+            this.docSingleLineEscape = escape;
+            return this;
+        }
+
+        /** How the value of a doc tag is spelled for the tag parser. */
+        public Builder docTagValueSpelling(DocText.TagValue spelling) {
+            this.docTagValueSpelling = spelling;
+            return this;
+        }
+        @Nullable
+        private NamingConvention clientPropertyCasing;
+        private final Set<String> clientPropertySuffixedWords = new HashSet<>();
+
+        /** Cases the client's property for an API group this way instead of in the variable casing. */
+        public Builder clientPropertyCasing(NamingConvention convention) {
+            this.clientPropertyCasing = convention;
+            return this;
+        }
+
+        /** Gives the {@code Api} suffix to a client property whose lower-case spelling is one of these words. */
+        public Builder clientPropertySuffixedWords(Set<String> words) {
+            clientPropertySuffixedWords.addAll(words);
+            return this;
+        }
 
         public Builder operationCasing(NamingConvention convention) {
             this.operationCasing = convention;
@@ -3502,6 +3619,15 @@ public final class ModelDescriptor {
 
         public Builder defaultSeparator(String separator) {
             this.defaultSeparator = separator;
+            return this;
+        }
+
+        /**
+         * Only an {@code anyOf} with an object or composed variant takes the inclusive union default; an
+         * {@code anyOf} of scalars is built as a {@code oneOf} is.
+         */
+        public Builder inclusiveUnionDefaultNeedsModelVariant(boolean needs) {
+            this.inclusiveUnionDefaultNeedsModelVariant = needs;
             return this;
         }
 

@@ -62,6 +62,7 @@ public final class KotlinModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("kotlin")
+                .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.KDOC)
                 .operationCasing(NamingConvention.CAMEL_CASE)
                 .operationEscapeSuffix("Value")
                 .injectedArguments("Param", "options", "server", "requestContentType", "auth", "timeout",

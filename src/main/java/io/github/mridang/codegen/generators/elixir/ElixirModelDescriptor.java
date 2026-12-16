@@ -35,6 +35,7 @@ public final class ElixirModelDescriptor {
 
     private static ModelDescriptor build() {
         return ModelDescriptor.builder("elixir")
+                .docComment("  ", io.github.mridang.codegen.generators.model.DocText.Escape.HEREDOC)
                 .operationCasing(NamingConvention.SNAKE_CASE)
                 .injectedArguments("_param", "api", "opts", "options", "auth", "path", "query_params",
                         "header_params", "request_body", "cookie_parts", "declared_content_types", "server",
@@ -137,6 +138,15 @@ public final class ElixirModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL, "Decimal.new(\"{0}\")")
                 .defaultForm(DefaultForm.TIME, "~T[{0}]")
+                // Inside a container or union default a date-time is a sigil, or the struct when it has an offset.
+                .defaultForm(DefaultForm.ELEMENT_DATE_TIME, "~U[{0} {1}Z]")
+                .defaultForm(DefaultForm.ELEMENT_DATE_TIME_OFFSET, "%DateTime{year: {0}, month: {1}, day: {2},"
+                    + " hour: {3}, minute: {4}, second: {5}, microsecond: {{6}, 3}, time_zone: \"Etc/UTC\","
+                    + " zone_abbr: \"UTC\", utc_offset: {7}, std_offset: 0}")
+                // {2} is the configured root module.
+                .defaultForm(DefaultForm.MODEL, "%{2}.Models.{0}{{1}}")
+                .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
+                .modelFieldSeparator(", ")
                 // The serializer writes milliseconds, so the decoder reads every date-time at that precision.
                 .defaultForm(DefaultForm.DATE_TIME, "DateTime.from_iso8601(\"{0}\") |> elem(1)"
                     + " |> Map.put(:microsecond, {div({8}, 1_000_000) * 1000, 3})")

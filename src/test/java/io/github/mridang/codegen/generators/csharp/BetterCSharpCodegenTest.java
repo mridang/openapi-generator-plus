@@ -295,17 +295,6 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
-  @DisplayName("a client property named by a Visual Basic keyword takes the Api suffix")
-  void aClientPropertyNamedByAVisualBasicKeywordTakesTheApiSuffix() {
-    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    assertEquals("MeApi", codegen.clientPropertyName("Me"));
-    assertEquals("ErrorApi", codegen.clientPropertyName("Error"));
-    assertEquals("Pet", codegen.clientPropertyName("Pet"));
-    assertEquals(
-        codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
-  }
-
-  @Test
   @DisplayName("a property named like a System.Object member or Clone takes a suffix")
   void aPropertyNamedLikeAnObjectMemberIsRenamed() {
     final io.swagger.v3.oas.models.media.ObjectSchema schema =

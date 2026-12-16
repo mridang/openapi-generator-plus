@@ -128,26 +128,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "Spec";
     }
 
-    /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
-    private static final Set<String> CA1716_KEYWORDS =
-            loadReservedWords("/reserved-words/csharp-ca1716.txt");
-
-    /**
-     * Names the client property of an API group. {@code IClient} declares one property per group,
-     * and CA1716 rejects an interface member named by a Visual Basic keyword ({@code Me},
-     * {@code Error}, {@code Module}), which fails the build because analyzer warnings are errors.
-     * Such a group takes the {@code Api} suffix of its type ({@code IMeApi MeApi}); a C# keyword
-     * keeps the shared escape.
-     */
-    @Override
-    protected String clientPropertyName(final String groupName) {
-        if (!isReservedWord(groupName)
-                && CA1716_KEYWORDS.contains(groupName.toLowerCase(Locale.ROOT))) {
-            return groupName + "Api";
-        }
-        return super.clientPropertyName(groupName);
-    }
-
     /** Returns the generated model type names of every component schema. */
     private Set<String> componentModelNames() {
         final Set<String> names = new HashSet<>();
@@ -225,25 +205,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .put(
                         "escapeXml",
                         (fragment, writer) ->
-                                writer.write(continueDocCommentLines(wrapDocCommentXml(fragment.execute()))))
+                                writer.write(continueDocCommentLines(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute()))))
                 .put(
                         "escapeXmlText",
-                        (fragment, writer) -> writer.write(wrapDocCommentXml(fragment.execute())))
+                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute())))
                 .put(
                         "stringLiteral",
                         (fragment, writer) -> writer.write(escapeStringLiteralBody(fragment.execute())));
-    }
-
-    /** The XML doc continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "/// ";
-    }
-
-    /** Wraps one line of XML doc prose that carries a markup character (see {@link #wrapDocCommentXml}). */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return wrapDocCommentXml(line);
     }
 
     /**
@@ -266,19 +234,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return text;
         }
         return text.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\n/// ");
-    }
-
-    /**
-     * Wraps {@code ///} doc-comment prose in a CDATA section when it
-     * contains an XML metacharacter, leaving plain prose untouched. See
-     * {@link #addMustacheLambdas()} for the rationale.
-     */
-    private static String wrapDocCommentXml(String text) {
-        if (text == null
-                || (text.indexOf('<') < 0 && text.indexOf('>') < 0 && text.indexOf('&') < 0)) {
-            return text;
-        }
-        return "<![CDATA[" + text.replace("]]>", "]]]]><![CDATA[>") + "]]>";
     }
 
     /** The adapter is built on the base class library, so csharp always ships it. */

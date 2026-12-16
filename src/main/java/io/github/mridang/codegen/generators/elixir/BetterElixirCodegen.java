@@ -848,39 +848,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Writes the value the decoder builds: the wall-clock time at the wire offset, in
-     * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
-     */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        final int offset = dateTime.getOffset().getTotalSeconds();
-        final String micros = String.valueOf(dateTime.getNano() / 1000 / 1000 * 1000);
-        if (offset == 0) {
-            return "~U[" + dateTime.toLocalDate() + " "
-                    + String.format(Locale.ROOT, "%02d:%02d:%02d.%03d",
-                            dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(),
-                            dateTime.getNano() / 1_000_000)
-                    + "Z]";
-        }
-        return "%DateTime{year: " + dateTime.getYear() + ", month: " + dateTime.getMonthValue()
-                + ", day: " + dateTime.getDayOfMonth() + ", hour: " + dateTime.getHour()
-                + ", minute: " + dateTime.getMinute() + ", second: " + dateTime.getSecond()
-                + ", microsecond: {" + micros + ", 3}, time_zone: \"Etc/UTC\", zone_abbr: \"UTC\","
-                + " utc_offset: " + offset + ", std_offset: 0}";
-    }
-
-    /** A struct literal of the model; the properties it leaves out keep their defaults. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> pairs = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            pairs.add(field.varName + ": " + field.literal);
-        }
-        return "%" + moduleName + ".Models." + modelType + "{" + String.join(", ", pairs) + "}";
-    }
-
-    /**
      * Says which private helpers of the constraint validator (D189) the checks call: the pattern
      * matcher, the multipleOf test and the minimum and maximum length or size tests. The validator
      * defines each only when it is called, since {@code mix compile --warnings-as-errors} fails on
@@ -1001,8 +968,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (entry instanceof Map) {
                 final Map<?, ?> example = (Map<?, ?>) entry;
                 final Map<String, Object> doc = new HashMap<>();
-                doc.put("summary", toHeredocText(Objects.toString(example.get("summary"), "")));
-                doc.put("value", toHeredocText(Objects.toString(example.get("value"), "")));
+                doc.put("summary", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("summary"), "")));
+                doc.put("value", io.github.mridang.codegen.generators.model.DocText.heredoc(Objects.toString(example.get("value"), "")));
                 docs.add(doc);
             }
         }
@@ -1273,18 +1240,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return List.of();
     }
 
-    /** Heredoc content lines are indented to the closing delimiter (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "  ";
-    }
-
-    /** Escapes one line of prose for a heredoc: backslash, interpolation and the closing delimiter. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return toHeredocText(line).replace("\"\"\"", "\\\"\\\"\\\"");
-    }
-
     /**
      * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
      * emits a model/operation data type as a bare module ALIAS in typespec
@@ -1317,7 +1272,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
                 .put(
                         "elixirHeredoc",
-                        (fragment, writer) -> writer.write(toHeredocText(fragment.execute())))
+                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.heredoc(fragment.execute())))
                 .put(
                         "elixirRawText",
                         (fragment, writer) ->
@@ -1359,18 +1314,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .replace("\n", "\\n")
                 .replace("\r", "\\r")
                 .replace("\t", "\\t");
-    }
-
-    /**
-     * Escapes raw spec prose for the body of an interpolating heredoc: a
-     * backslash is doubled and the hash-brace opener is escaped, so the prose
-     * renders verbatim in the generated documentation.
-     */
-    static String toHeredocText(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        return text.replace("\\", "\\\\").replace("#{", "\\#{");
     }
 
     /**

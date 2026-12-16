@@ -1026,24 +1026,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return input;
     }
 
-    /** The comment marker (see {@link #docComment}); docstrings use none, see {@code pyDocstring}. */
-    @Override
-    protected String docCommentPrefix() {
-        return "# ";
-    }
-
-    /** A one-line python context sits in a docstring or a comment, so a triple quote is escaped here too. */
-    @Override
-    protected String singleLineText(String text) {
-        return super.singleLineText(text).replace("\"\"\"", "\\\"\\\"\\\"");
-    }
-
-    /** Escapes a triple quote, which would end a docstring early, in one line of prose. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return line.replace("\"\"\"", "\\\"\\\"\\\"");
-    }
-
     /**
      * Registers the {@code rstText} Mustache lambda, which escapes reStructuredText
      * inline markup in spec prose so that Sphinx, run with warnings as errors by
@@ -1058,7 +1040,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "pyDocstring",
                         (fragment, writer) ->
                                 writer.write(
-                                        docComment(fragment.execute(), "")
+                                        docText().comment(fragment.execute(), "")
                                                 .replace("*", "\\\\*")))
                 .put(
                         "pyStar",
@@ -1069,7 +1051,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "hashComment",
                         (fragment, writer) ->
                                 writer.write(
-                                        docComment(fragment.execute(), "# ")
+                                        docText().comment(fragment.execute(), "# ")
                                                 .replace("\\\"\\\"\\\"", "\"\"\"")));
     }
 

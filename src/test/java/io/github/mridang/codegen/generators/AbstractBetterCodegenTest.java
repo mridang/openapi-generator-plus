@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -557,29 +558,6 @@ class AbstractBetterCodegenTest {
         assertTrue(property.isNullable);
         assertFalse(property.isAnyType);
         assertEquals("String", property.items.dataType);
-    }
-
-    @Test
-    @DisplayName("server enum constants are legal upper-snake identifiers")
-    void serverEnumConstantNames() {
-        assertEquals("US", AbstractBetterCodegen.serverEnumConstantName("us"));
-        assertEquals("A_B", AbstractBetterCodegen.serverEnumConstantName("a&b"));
-        assertEquals("IT_S", AbstractBetterCodegen.serverEnumConstantName("it's"));
-        assertEquals("EU_WEST_1", AbstractBetterCodegen.serverEnumConstantName("eu-west.1"));
-        assertEquals("N2ND", AbstractBetterCodegen.serverEnumConstantName("2nd"));
-        assertEquals("VALUE_0026", AbstractBetterCodegen.serverEnumConstantName("&"));
-    }
-
-    @Test
-    @DisplayName("a server variant name falls back to Server<index> when unusable")
-    void serverVariantNames() {
-        assertEquals("Mirror", AbstractBetterCodegen.serverVariantName("Mirror", 2, Set.of(), Set.of()));
-        assertEquals("Server0", AbstractBetterCodegen.serverVariantName(null, 0, Set.of(), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("1st region", 1, Set.of(), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("é", 1, Set.of(), Set.of()));
-        assertEquals("Server2", AbstractBetterCodegen.serverVariantName("Mirror", 2, Set.of("Mirror"), Set.of()));
-        assertEquals("Server1", AbstractBetterCodegen.serverVariantName("Region", 1, Set.of(), Set.of("Region")));
-        assertEquals("Server11", AbstractBetterCodegen.serverVariantName(null, 1, Set.of("Server1"), Set.of()));
     }
 
     /* The documentation type of an array is computed once from its item tree and spelled by the
@@ -2758,19 +2736,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("a type named after an operation drops the raw-identifier marker of a keyword method")
-    void operationTypeStemDropsTheRawIdentifierMarker() {
-        final String method = codegen("rust").toOperationId("else");
-        assertAll(
-                () -> assertEquals("r#else", method),
-                () -> assertEquals("else", AbstractBetterCodegen.operationTypeStem(method)),
-                () -> assertEquals("Else", NamingConvention.PASCAL_CASE.apply(
-                        AbstractBetterCodegen.operationTypeStem(method))),
-                () -> assertEquals("N2STATUSR258", NamingConvention.PASCAL_CASE.apply(
-                        AbstractBetterCodegen.operationTypeStem(codegen("java").toOperationId("2STATUSR258")))));
-    }
-
-    @Test
     @DisplayName("info.version the ecosystem does not accept keeps the default version")
     void unacceptedInfoVersionKeepsTheDefault(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
@@ -3501,67 +3466,6 @@ class AbstractBetterCodegenTest {
     final CodegenProperty property = codegen.fromProperty("measure", measure, false, false);
 
     assertEquals(true, property.vendorExtensions.get("unionDefault"));
-  }
-  /**
-   * Every continuation line of a description carries the language's comment
-   * marker, so a multi-line description cannot leave the comment (the first
-   * line gets its marker from the template). Blank lines keep the bare marker.
-   */
-  @Test
-  @DisplayName("a multi-line description keeps every continuation line inside the comment")
-  void docCommentPrefixesEveryContinuationLine() {
-    assertEquals("first\n * second\n *\n * third", codegen("java").docComment("first\nsecond\n\nthird"));
-    assertEquals("first\n/// second", codegen("rust").docComment("first\nsecond"));
-    assertEquals("first\n// second", codegen("go").docComment("first\r\nsecond"));
-    assertEquals("first\n# second", codegen("ruby").docComment("first\rsecond"));
-    assertEquals("first\n/// second", codegen("swift").docComment("first\nsecond  "));
-    assertEquals("first\nsecond", codegen("python").docComment("first\nsecond", ""));
-  }
-
-  /** A single line, with no break and no markup, comes out as it went in. */
-  @Test
-  @DisplayName("a single line description is written unchanged in every language")
-  void docCommentKeepsASingleLineUnchanged() {
-    for (final String lang : CODEGENS.keySet()) {
-      assertEquals("A plain sentence, with punctuation.", codegen(lang).docComment("A plain sentence, with punctuation."), lang);
-    }
-    assertEquals("", codegen("java").docComment(null));
-  }
-
-  /** A comment terminator in spec prose must not end the comment early, in each language's own spelling. */
-  @Test
-  @DisplayName("a comment terminator in a description is escaped in each language")
-  void docCommentEscapesTheTerminatorPerLanguage() {
-    assertEquals("a *{@literal /} b", codegen("java").docComment("a */ b"));
-    assertEquals("a * / b", codegen("kotlin").docComment("a */ b"));
-    assertEquals("a *_/ b", codegen("php").docComment("a */ b"));
-    assertEquals("a *\\/ b", codegen("node").docComment("a */ b"));
-    assertEquals("a */ b", codegen("rust").docComment("a */ b"));
-    assertEquals("a *{@literal /} b", codegen("java").escapeDocCommentLine(codegen("java").singleLineText("a */\nb")));
-  }
-
-  /** A python docstring ends at a triple quote, and an elixir heredoc at its closing delimiter. */
-  @Test
-  @DisplayName("a triple quote in a description is escaped for python and elixir")
-  void docCommentEscapesTheTripleQuote() {
-    assertEquals("a\\\"\\\"\\\"b", codegen("python").docComment("a\"\"\"b", ""));
-    assertEquals("a\\\"\\\"\\\"b", codegen("elixir").docComment("a\"\"\"b", ""));
-    assertEquals("a\\\"\\\"\\\"b", codegen("python").singleLineText("a\"\"\"b"));
-  }
-
-  /** Elixir heredoc lines carry the closing delimiter's indent, and interpolation is escaped. */
-  @Test
-  @DisplayName("an elixir heredoc keeps continuation lines at the delimiter indent")
-  void docCommentKeepsElixirHeredocIndent() {
-    assertEquals("first\n  second \\\\ \\#{x}", codegen("elixir").docComment("first\nsecond \\ #{x}"));
-  }
-
-  /** Each language reads its own escapes in prose: a string-literal escape is reversed, a YARD brace is code font. */
-  @Test
-  @DisplayName("a quoted description is read back as prose in a comment")
-  void docCommentReversesTheLiteralEscapes() {
-    assertEquals("say \"hi\"", codegen("java").docComment("say \\\"hi\\\""));
-    assertEquals("a 'b' <tt>{petId}</tt>", codegen("ruby").docComment("a \\'b\\' {petId}"));
   }
 
   /**
@@ -5715,4 +5619,57 @@ class AbstractBetterCodegenTest {
     }
   }
 
+
+  @Test
+  @DisplayName("a date-time inside a default is the elixir sigil in UTC and the struct with an offset")
+  void aDateTimeElementDefaultComesFromTheDescriptor() {
+    final AbstractBetterCodegen elixir = codegen("elixir");
+    assertEquals(
+        "~U[2024-01-02 03:04:05.120Z]",
+        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999Z")));
+    assertEquals(
+        "%DateTime{year: 2024, month: 1, day: 2, hour: 3, minute: 4, second: 5, microsecond: {120000, 3},"
+            + " time_zone: \"Etc/UTC\", zone_abbr: \"UTC\", utc_offset: 7200, std_offset: 0}",
+        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999+02:00")));
+  }
+
+  @Test
+  @DisplayName("a model inside a default is an elixir struct literal under the configured module")
+  void aModelElementDefaultComesFromTheDescriptor() {
+    final AbstractBetterCodegen elixir = codegen("elixir");
+    elixir.additionalProperties().put("moduleName", "Acme");
+    assertEquals(
+        "%Acme.Models.Tag{id: 1, name: \"x\"}",
+        elixir.formatModelDefault(
+            "Tag",
+            List.of(
+                new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+                new AbstractBetterCodegen.ModelDefaultField("name", false, "\"x\""))));
+    assertEquals("%Acme.Models.Tag{}", elixir.formatModelDefault("Tag", List.of()));
+  }
+
+  @Test
+  @DisplayName("only an anyOf with a model variant takes the dart inclusive union default")
+  void theInclusiveUnionDefaultNeedsAModelVariantInDart() {
+    final BetterDartCodegen dart = new BetterDartCodegen();
+    final Schema<Object> label = new Schema<>();
+    label.type("object").addProperty("text", new Schema<>().type("string"));
+    final Schema<Object> scalars = new Schema<>();
+    scalars.setAnyOf(List.of(new Schema<>().type("string"), new Schema<>().type("integer")));
+    final Schema<Object> mixed = new Schema<>();
+    mixed.setAnyOf(List.of(new Schema<>().type("string"), new Schema<>().$ref("#/components/schemas/Label")));
+    dart.setOpenAPI(
+        new OpenAPI()
+            .components(
+                new io.swagger.v3.oas.models.Components()
+                    .addSchemas("Label", label)
+                    .addSchemas("Scalars", scalars)
+                    .addSchemas("Mixed", mixed)));
+    assertEquals(
+        dart.formatUnionDefault("Scalars", 0, "String", "'high'", false),
+        dart.formatUnionDefault("Scalars", 0, "String", "'high'", true));
+    assertNotEquals(
+        dart.formatUnionDefault("Mixed", 0, "String", "'high'", false),
+        dart.formatUnionDefault("Mixed", 0, "String", "'high'", true));
+  }
 }

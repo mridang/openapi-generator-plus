@@ -779,15 +779,6 @@ class BetterDartCodegenTest {
     assertThat(model).doesNotContain("as )");
   }
 
-    @Test
-    @DisplayName("square brackets in dartdoc prose are escaped, a Markdown link is kept")
-    void dartdocBracketsAreEscapedButLinksAreKept() {
-        final BetterDartCodegen codegen = new BetterDartCodegen();
-        assertEquals("holds ^\\[a-z\\]+$", codegen.escapeDocCommentLine("holds ^[a-z]+$"));
-        assertEquals("see [the docs](https://example.com)",
-                codegen.escapeDocCommentLine("see [the docs](https://example.com)"));
-    }
-
   @Test
   @DisplayName("a model named Page takes the model suffix, because the SDK's pagination Page is a type")
   void aModelNamedPageGetsTheSuffix() {

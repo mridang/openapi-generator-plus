@@ -1,0 +1,141 @@
+package io.github.mridang.codegen.generators.model;
+
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
+import io.github.mridang.codegen.generators.dart.DartModelDescriptor;
+import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
+import io.github.mridang.codegen.generators.go.GoModelDescriptor;
+import io.github.mridang.codegen.generators.java.JavaModelDescriptor;
+import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
+import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
+import io.github.mridang.codegen.generators.php.PhpModelDescriptor;
+import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
+import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
+import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
+import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class DocTextTest {
+
+    private static DocText of(ModelDescriptor descriptor) {
+        return new DocText(descriptor);
+    }
+
+    @Test
+    void aMultiLineDescriptionKeepsEveryContinuationLineInsideTheComment() {
+        assertAll(
+                () -> assertEquals("first\n * second\n *\n * third",
+                        of(JavaModelDescriptor.DESCRIPTOR).comment("first\nsecond\n\nthird")),
+                () -> assertEquals("first\n/// second", of(RustModelDescriptor.DESCRIPTOR).comment("first\nsecond")),
+                () -> assertEquals("first\n// second", of(GoModelDescriptor.DESCRIPTOR).comment("first\r\nsecond")),
+                () -> assertEquals("first\n# second", of(RubyModelDescriptor.DESCRIPTOR).comment("first\rsecond")),
+                () -> assertEquals("first\n/// second", of(SwiftModelDescriptor.DESCRIPTOR).comment("first\nsecond  ")),
+                () -> assertEquals("first\nsecond", of(PythonModelDescriptor.DESCRIPTOR).comment("first\nsecond", "")));
+    }
+
+    @Test
+    void aSingleLineDescriptionIsWrittenUnchangedInEveryLanguage() {
+        for (ModelDescriptor descriptor : List.of(
+                CSharpModelDescriptor.DESCRIPTOR, DartModelDescriptor.DESCRIPTOR, ElixirModelDescriptor.DESCRIPTOR,
+                GoModelDescriptor.DESCRIPTOR, JavaModelDescriptor.DESCRIPTOR, KotlinModelDescriptor.DESCRIPTOR,
+                NodeModelDescriptor.DESCRIPTOR, PhpModelDescriptor.DESCRIPTOR, PythonModelDescriptor.DESCRIPTOR,
+                RubyModelDescriptor.DESCRIPTOR, RustModelDescriptor.DESCRIPTOR, SwiftModelDescriptor.DESCRIPTOR)) {
+            assertEquals("A plain sentence, with punctuation.",
+                    of(descriptor).comment("A plain sentence, with punctuation."), descriptor.language());
+        }
+        assertEquals("", of(JavaModelDescriptor.DESCRIPTOR).comment(null));
+    }
+
+    @Test
+    void aCommentTerminatorIsEscapedInTheSpellingOfEachLanguage() {
+        assertAll(
+                () -> assertEquals("a *{@literal /} b", of(JavaModelDescriptor.DESCRIPTOR).comment("a */ b")),
+                () -> assertEquals("a * / b", of(KotlinModelDescriptor.DESCRIPTOR).comment("a */ b")),
+                () -> assertEquals("a *_/ b", of(PhpModelDescriptor.DESCRIPTOR).comment("a */ b")),
+                () -> assertEquals("a *\\/ b", of(NodeModelDescriptor.DESCRIPTOR).comment("a */ b")),
+                () -> assertEquals("a */ b", of(RustModelDescriptor.DESCRIPTOR).comment("a */ b")),
+                () -> assertEquals("a *{@literal /} b", of(JavaModelDescriptor.DESCRIPTOR).line("a */\nb")));
+    }
+
+    @Test
+    void aTripleQuoteIsEscapedForPythonAndElixir() {
+        assertAll(
+                () -> assertEquals("a\\\"\\\"\\\"b", of(PythonModelDescriptor.DESCRIPTOR).comment("a\"\"\"b", "")),
+                () -> assertEquals("a\\\"\\\"\\\"b", of(ElixirModelDescriptor.DESCRIPTOR).comment("a\"\"\"b", "")),
+                () -> assertEquals("a\\\"\\\"\\\"b", of(PythonModelDescriptor.DESCRIPTOR).singleLine("a\"\"\"b")));
+    }
+
+    @Test
+    void anElixirHeredocKeepsContinuationLinesAtTheDelimiterIndent() {
+        assertEquals("first\n  second \\\\ \\#{x}",
+                of(ElixirModelDescriptor.DESCRIPTOR).comment("first\nsecond \\ #{x}"));
+    }
+
+    @Test
+    void aQuotedDescriptionIsReadBackAsProse() {
+        assertAll(
+                () -> assertEquals("say \"hi\"", of(JavaModelDescriptor.DESCRIPTOR).comment("say \\\"hi\\\"")),
+                () -> assertEquals("a 'b' <tt>{petId}</tt>", of(RubyModelDescriptor.DESCRIPTOR).comment("a \\'b\\' {petId}")));
+    }
+
+    @Test
+    void theStringLiteralEscapingOfAQuoteAndABackslashIsReversed() {
+        assertEquals("a \"b\" \\ \\n", DocText.Unescape.DOUBLE_QUOTED.apply("a \\\"b\\\" \\\\ \\n"));
+    }
+
+    @Test
+    void aTextIsFoldedOntoOneLine() {
+        assertEquals("a b c", of(GoModelDescriptor.DESCRIPTOR).singleLine("  a  \r\n  b\nc "));
+    }
+
+    @Test
+    void aTagValueIsSpelledForTheTagParserOfTheLanguage() {
+        assertAll(
+                () -> assertEquals("\"(\\\"a\\\") b\"", of(PhpModelDescriptor.DESCRIPTOR).tagValue("(\"a\") b")),
+                () -> assertEquals("(a) b", of(JavaModelDescriptor.DESCRIPTOR).tagValue("(a)\nb")),
+                () -> assertEquals("", of(JavaModelDescriptor.DESCRIPTOR).tagValue(null)));
+    }
+
+    @Test
+    void theStringLiteralEscapingOfASingleQuotedLiteralIsReversed() {
+        assertEquals("a 'b' \\ \\\"", DocText.Unescape.SINGLE_QUOTED.apply("a \\'b\\' \\\\ \\\""));
+    }
+
+    @Test
+    void aHeredocReadsNoBackslashAndNoInterpolation() {
+        assertAll(
+                () -> assertEquals("a\\\\b \\#{c}", DocText.heredoc("a\\b #{c}")),
+                () -> assertEquals("", DocText.heredoc(null)));
+    }
+
+    @Test
+    void aBracedWordIsCodeFontInYard() {
+        assertEquals("plain 'text' & more", DocText.Escape.YARD.apply("plain 'text' & more"));
+        assertEquals("<tt>{petId}</tt>", DocText.Escape.YARD.apply("{petId}"));
+    }
+
+    @Test
+    void aCodeSpanInPhpDocProseIsWrittenWithoutItsBackticks() {
+        assertEquals("a manager is written \"the boss\" in the records",
+                DocText.Escape.PHPDOC.apply("a manager is written `\"the boss\"` in the records"));
+    }
+
+    @Test
+    void squareBracketsInDartdocProseAreEscapedButALinkIsKept() {
+        assertAll(
+                () -> assertEquals("holds ^\\[a-z\\]+$", DocText.Escape.DARTDOC.apply("holds ^[a-z]+$")),
+                () -> assertEquals("see [the docs](https://example.com)",
+                        DocText.Escape.DARTDOC.apply("see [the docs](https://example.com)")));
+    }
+
+    @Test
+    void onlyAParenthesisedPhpTagValueIsQuoted() {
+        assertAll(
+                () -> assertEquals("email", DocText.TagValue.PHPDOC.apply("email")),
+                () -> assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", DocText.TagValue.PHPDOC.apply("(^[a-zA-Z0-9._%+-]+)")),
+                () -> assertEquals("sold Sold pets", DocText.TagValue.PHPDOC.apply("sold Sold pets")));
+    }
+}

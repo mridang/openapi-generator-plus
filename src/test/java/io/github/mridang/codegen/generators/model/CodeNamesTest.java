@@ -7,9 +7,12 @@ import io.github.mridang.codegen.generators.csharp.CSharpModelDescriptor;
 import io.github.mridang.codegen.generators.elixir.ElixirModelDescriptor;
 import io.github.mridang.codegen.generators.go.GoModelDescriptor;
 import io.github.mridang.codegen.generators.kotlin.KotlinModelDescriptor;
+import io.github.mridang.codegen.generators.node.NodeModelDescriptor;
 import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
 import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
 import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
+import java.util.Set;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 
 class CodeNamesTest {
@@ -134,5 +137,125 @@ class CodeNamesTest {
         assertEquals(
                 pattern.replace("{package}", "pkg").replace("{file}", "pet_store").replace("{Name}", "PetStore"),
                 names(RubyModelDescriptor.DESCRIPTOR).modelImport("PetStore", "pkg", () -> "pet_store"));
+    }
+
+    @Test
+    void theFlowOfASecuritySchemeGivesTheSuffixOfItsAuthenticator() {
+        assertAll(
+                () -> assertEquals("", CodeNames.flowSuffix(true, true, true, "implicit")),
+                () -> assertEquals("AuthorizationCode", CodeNames.flowSuffix(false, true, false, "accessCode")),
+                () -> assertEquals("Password", CodeNames.flowSuffix(false, false, true, "password")),
+                () -> assertEquals("ClientCredentials", CodeNames.flowSuffix(false, false, false, "application")),
+                () -> assertEquals("Implicit", CodeNames.flowSuffix(false, false, false, "implicit")),
+                () -> assertEquals("", CodeNames.flowSuffix(false, false, false, null)));
+    }
+
+    @Test
+    void theErrorPrefixIsCapitalisedAndABlankOneIsTheFallback() {
+        assertAll(
+                () -> assertEquals("Acme", CodeNames.errorPrefix("  acme ", "OpenAPI")),
+                () -> assertEquals("APIx", CodeNames.errorPrefix("aPIx", "OpenAPI")),
+                () -> assertEquals("OpenAPI", CodeNames.errorPrefix("   ", "OpenAPI")));
+    }
+
+    @Test
+    void aPagesMethodTakesTheSuffixOfTheMethodNameStyle() {
+        assertAll(
+                () -> assertEquals("listItemsPages", CodeNames.pagesMethodName("listItems")),
+                () -> assertEquals("list_items_pages", CodeNames.pagesMethodName("list_items")),
+                () -> assertEquals("delete__pages", CodeNames.pagesMethodName("delete_")),
+                () -> assertEquals("", CodeNames.pagesMethodName(null)),
+                () -> assertEquals("", CodeNames.pagesMethodName("")));
+    }
+
+    @Test
+    void aStreamMethodDropsTheEscapeOfAReservedWord() {
+        assertAll(
+                () -> assertEquals("replaceBlobStream", CodeNames.streamMethodName("replaceBlob")),
+                () -> assertEquals("replace_blob_stream", CodeNames.streamMethodName("replace_blob")),
+                () -> assertEquals("deleteStream", CodeNames.streamMethodName("delete_")),
+                () -> assertEquals("", CodeNames.streamMethodName(null)),
+                () -> assertEquals("", CodeNames.streamMethodName("")));
+    }
+
+    @Test
+    void serverEnumConstantNamesAreLegalUpperSnakeIdentifiers() {
+        assertAll(
+                () -> assertEquals("US", CodeNames.serverEnumConstantName("us")),
+                () -> assertEquals("A_B", CodeNames.serverEnumConstantName("a&b")),
+                () -> assertEquals("IT_S", CodeNames.serverEnumConstantName("it's")),
+                () -> assertEquals("EU_WEST_1", CodeNames.serverEnumConstantName("eu-west.1")),
+                () -> assertEquals("N2ND", CodeNames.serverEnumConstantName("2nd")),
+                () -> assertEquals("VALUE_0026", CodeNames.serverEnumConstantName("&")),
+                () -> assertEquals("EMPTY", CodeNames.serverEnumConstantName("")));
+    }
+
+    @Test
+    void aServerVariantNameFallsBackToServerAndItsIndexWhenUnusable() {
+        assertAll(
+                () -> assertEquals("Mirror", CodeNames.serverVariantName("Mirror", 2, Set.of(), Set.of())),
+                () -> assertEquals("Server0", CodeNames.serverVariantName(null, 0, Set.of(), Set.of())),
+                () -> assertEquals("Server1", CodeNames.serverVariantName("1st region", 1, Set.of(), Set.of())),
+                () -> assertEquals("Server1", CodeNames.serverVariantName("\u00e9", 1, Set.of(), Set.of())),
+                () -> assertEquals("Server2", CodeNames.serverVariantName("Mirror", 2, Set.of("Mirror"), Set.of())),
+                () -> assertEquals("Server1", CodeNames.serverVariantName("Region", 1, Set.of(), Set.of("Region"))),
+                () -> assertEquals("Server11", CodeNames.serverVariantName(null, 1, Set.of("Server1"), Set.of())));
+    }
+
+    @Test
+    void theStatusClassIsRenamedOnlyWhereTheLanguageSaysSo() {
+        assertAll(
+                () -> assertEquals("NotImplementedStatusException",
+                        names(CSharpModelDescriptor.DESCRIPTOR).statusClassName("NotImplemented", "Exception")),
+                () -> assertEquals("NotFoundException",
+                        names(CSharpModelDescriptor.DESCRIPTOR).statusClassName("NotFound", "Exception")),
+                () -> assertEquals("NotImplementedException",
+                        names(KotlinModelDescriptor.DESCRIPTOR).statusClassName("NotImplemented", "Exception")));
+    }
+
+    @Test
+    void anOperationTypeStemDropsTheRawIdentifierMarker() {
+        assertAll(
+                () -> assertEquals("else", CodeNames.operationTypeStem("r#else")),
+                () -> assertEquals("getPet", CodeNames.operationTypeStem("getPet")));
+    }
+
+    private static String clientProperty(ModelDescriptor descriptor, String apiClass) {
+        return names(descriptor).clientPropertyName(apiClass, UnaryOperator.identity(),
+                "Default"::equals, word -> "_" + word);
+    }
+
+    @Test
+    void aClientPropertyIsTheApiClassWithoutItsSuffixInTheVariableCasing() {
+        assertAll(
+                () -> assertEquals("Pet", clientProperty(KotlinModelDescriptor.DESCRIPTOR, "PetApi")),
+                () -> assertEquals("api", clientProperty(KotlinModelDescriptor.DESCRIPTOR, "Api")),
+                () -> assertEquals("_Default", clientProperty(KotlinModelDescriptor.DESCRIPTOR, "DefaultApi")));
+    }
+
+    @Test
+    void aClientPropertyNamedByAVisualBasicKeywordTakesTheApiSuffixInCSharp() {
+        assertAll(
+                () -> assertEquals("MeApi", clientProperty(CSharpModelDescriptor.DESCRIPTOR, "MeApi")),
+                () -> assertEquals("ErrorApi", clientProperty(CSharpModelDescriptor.DESCRIPTOR, "ErrorApi")),
+                () -> assertEquals("Pet", clientProperty(CSharpModelDescriptor.DESCRIPTOR, "PetApi")),
+                () -> assertEquals("_Default", clientProperty(CSharpModelDescriptor.DESCRIPTOR, "DefaultApi")),
+                () -> assertEquals("Me", clientProperty(KotlinModelDescriptor.DESCRIPTOR, "MeApi")));
+    }
+
+    @Test
+    void theAccessorSuffixIsTheUnescapedGroupNameCapitalised() {
+        assertAll(
+                () -> assertEquals("Default", names(KotlinModelDescriptor.DESCRIPTOR)
+                        .clientAccessorSuffix("DefaultApi", UnaryOperator.identity())),
+                () -> assertEquals("PetStore", names(NodeModelDescriptor.DESCRIPTOR)
+                        .clientAccessorSuffix("PetStoreApi", UnaryOperator.identity())),
+                () -> assertEquals("Me", names(CSharpModelDescriptor.DESCRIPTOR)
+                        .clientAccessorSuffix("MeApi", UnaryOperator.identity())));
+    }
+
+    @Test
+    void aClientPropertyTakesTheCasingTheLanguageDeclares() {
+        assertEquals("petStore", clientProperty(NodeModelDescriptor.DESCRIPTOR, "PetStoreApi"));
     }
 }

@@ -89,6 +89,7 @@ public final class DartModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("dart")
+            .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.DARTDOC)
             .operationCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
                     "serverUrl", "timeout", "headers", "maxRetries", "rawQuery", "queryParams",
@@ -191,6 +192,7 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.DATE, "DateTime.parse('{0}')")
             .defaultForm(DefaultForm.DATE_TIME, "DateTime.parse('{0}')")
+            .inclusiveUnionDefaultNeedsModelVariant(true)
             .defaultForm(DefaultForm.DECIMAL, "Decimal.parse('{0}')")
             .defaultForm(DefaultForm.LIST, "<{1}>[{0}]")
             .defaultForm(DefaultForm.SET, "<{1}>{{0}}")

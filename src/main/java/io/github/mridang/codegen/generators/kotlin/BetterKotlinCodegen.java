@@ -221,30 +221,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Neutralises the comment delimiters in prose placed inside a KDoc block.
-     * Kotlin block comments nest, so an opening delimiter is as harmful as a
-     * closing one.
-     */
-    private static String escapeKdoc(@Nullable String raw) {
-        if (raw == null) {
-            return "";
-        }
-        return raw.replace("*/", "* /").replace("/*", "/ *");
-    }
-
-    /** The KDoc continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return " * ";
-    }
-
-    /** Neutralises the comment delimiters of one line of KDoc prose. */
-    @Override
-    protected String escapeDocCommentLine(String line) {
-        return escapeKdoc(line);
-    }
-
-    /**
      * Registers the Kotlin escaping lambdas: {@code kotlinString} escapes raw
      * text for a string literal body, {@code kotlinDollar} escapes only the
      * template sigil in text that is already string-escaped, and {@code kdoc}
@@ -268,7 +244,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())))
                 .put(
                         "kdoc",
-                        (fragment, writer) -> writer.write(docComment(fragment.execute())));
+                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
     }
 
     /** {@inheritDoc} */

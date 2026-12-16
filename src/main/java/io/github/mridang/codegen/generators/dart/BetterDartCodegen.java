@@ -615,43 +615,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return result;
     }
 
-    /**
-     * An {@code anyOf} of values only is written like a {@code oneOf}, with const named
-     * constructors; only an {@code anyOf} that has a model among its variants holds a list.
-     */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType,
-            final int branch,
-            final String branchType,
-            final String literal,
-            final boolean anyOf) {
-        return super.formatUnionDefault(
-                unionType, branch, branchType, literal, anyOf && namesAModelVariant(unionType));
-    }
-
-    @SuppressWarnings("rawtypes")
-    private boolean namesAModelVariant(final String unionType) {
-        final Map<String, Schema> schemas = ModelUtils.getSchemas(openAPI);
-        for (final Map.Entry<String, Schema> entry : schemas.entrySet()) {
-            final List<?> variants = entry.getValue().getAnyOf();
-            if (variants == null || !unionType.equals(toModelName(entry.getKey()))) {
-                continue;
-            }
-            for (final Object variant : variants) {
-                final String ref = ((Schema) variant).get$ref();
-                final Schema target = ref == null
-                        ? null : ModelUtils.getSchema(openAPI, ModelUtils.getSimpleRef(ref));
-                if (target != null && (ModelUtils.isObjectSchema(target)
-                        || target.getProperties() != null || ModelUtils.isComposedSchema(target))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
     @SuppressWarnings("unchecked")
     private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
@@ -1790,42 +1753,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "dartDocLines",
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
-    }
-
-    /** The dartdoc continuation marker (see {@link #docComment}). */
-    @Override
-    protected String docCommentPrefix() {
-        return "/// ";
-    }
-
-    /**
-     * Escapes square brackets in dartdoc prose: dartdoc reads {@code [name]} as a reference to a
-     * Dart symbol, so a description holding a regex such as {@code ^[a-z]+$} fails the docs build
-     * with "unresolved doc reference". A Markdown link {@code [text](url)} keeps its brackets.
-     */
-    @Override
-    protected String escapeDocCommentLine(final String line) {
-        final StringBuilder out = new StringBuilder(line.length());
-        for (int i = 0; i < line.length(); i++) {
-            final char c = line.charAt(i);
-            if (c == '[') {
-                final int close = line.indexOf(']', i + 1);
-                final boolean link = close > 0 && close + 1 < line.length() && line.charAt(close + 1) == '(';
-                if (!link) {
-                    out.append('\\');
-                }
-                out.append(c);
-            } else if (c == ']') {
-                final boolean link = i + 1 < line.length() && line.charAt(i + 1) == '(';
-                if (!link) {
-                    out.append('\\');
-                }
-                out.append(c);
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
     }
 
     /**
