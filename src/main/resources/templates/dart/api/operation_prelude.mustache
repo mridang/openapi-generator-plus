@@ -150,24 +150,24 @@
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
 {{#isAllowEmptyValue}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
-    queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
 {{/required}}
 {{^required}}
     if (options.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
     }
 {{/required}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
+{{^vendorExtensions.decided.paramOptionsRequired}}
     if (options != null && options.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
     }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
 {{/isAllowEmptyValue}}
 {{^isAllowEmptyValue}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
 {{#vendorExtensions.decided.queryDeepObject}}
     serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', parameterObject(options.{{paramName}})).forEach((k, v) {
@@ -178,7 +178,7 @@
     queryParams['{{{vendorExtensions.wireLiteral}}}'] = serialize(options.{{paramName}});
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}{{^vendorExtensions.decided.queryContent}}
-    queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+    queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
 {{/vendorExtensions.decided.queryContent}}{{/vendorExtensions.decided.queryDeepObject}}
 {{/required}}
 {{^required}}
@@ -192,12 +192,12 @@
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = serialize(options.{{paramName}});
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}{{^vendorExtensions.decided.queryContent}}
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
 {{/vendorExtensions.decided.queryContent}}{{/vendorExtensions.decided.queryDeepObject}}
     }
 {{/required}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
+{{^vendorExtensions.decided.paramOptionsRequired}}
     if (options != null && options.{{paramName}} != null) {
 {{#vendorExtensions.decided.queryDeepObject}}
       serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', parameterObject(options.{{paramName}})).forEach((k, v) {
@@ -208,10 +208,10 @@
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = serialize(options.{{paramName}});
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}{{^vendorExtensions.decided.queryContent}}
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}},'query', '{{{dataType}}}', '{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}(options.{{paramName}} == null ? null : stringifyDate(options.{{paramName}}!)){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/vendorExtensions.decided.paramDate}},'query', '{{{dataType}}}', '{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
 {{/vendorExtensions.decided.queryContent}}{{/vendorExtensions.decided.queryDeepObject}}
     }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
 {{/isAllowEmptyValue}}
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{/queryParams}}

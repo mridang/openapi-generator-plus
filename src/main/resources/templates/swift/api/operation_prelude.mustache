@@ -109,27 +109,27 @@
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
 {{#isAllowEmptyValue}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
         do {
             let val = options.{{paramName}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
         }
 {{/required}}
 {{^required}}
         if let val = options.{{paramName}} {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
         }
 {{/required}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
+{{^vendorExtensions.decided.paramOptionsRequired}}
         if let options = options, let val = options.{{paramName}} {
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
         }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
 {{/isAllowEmptyValue}}
 {{^isAllowEmptyValue}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
         do {
             let val = options.{{paramName}}
@@ -147,7 +147,7 @@
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}
 {{^vendorExtensions.decided.queryContent}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{/vendorExtensions.decided.queryContent}}
 {{/vendorExtensions.decided.queryDeepObject}}
         }
@@ -168,13 +168,13 @@
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}
 {{^vendorExtensions.decided.queryContent}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{/vendorExtensions.decided.queryContent}}
 {{/vendorExtensions.decided.queryDeepObject}}
         }
 {{/required}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
+{{^vendorExtensions.decided.paramOptionsRequired}}
         if let options = options, let val = options.{{paramName}} {
 {{#vendorExtensions.decided.queryDeepObject}}
             for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{vendorExtensions.wireLiteral}}}", value: val) {
@@ -190,11 +190,11 @@
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryDeepObject}}
 {{^vendorExtensions.decided.queryContent}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{/vendorExtensions.decided.queryContent}}
 {{/vendorExtensions.decided.queryDeepObject}}
         }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.paramOptionsRequired}}
 {{/isAllowEmptyValue}}
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{/queryParams}}
