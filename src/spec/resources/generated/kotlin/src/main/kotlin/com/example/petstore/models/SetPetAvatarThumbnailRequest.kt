@@ -80,7 +80,9 @@ class SetPetAvatarThumbnailRequest(
 
     internal object Serializer : kotlinx.serialization.KSerializer<SetPetAvatarThumbnailRequest> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("SetPetAvatarThumbnailRequest")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("SetPetAvatarThumbnailRequest") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -125,18 +127,24 @@ class SetPetAvatarThumbnailRequest(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<ByteArray>(),
-                    instance as ByteArray,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<ByteArray>(),
+                        instance as ByteArray,
+                    ),
                 )
                 return
             } catch (_: Exception) {
                 // wrapped value is not this variant; try the next
             }
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<List<ByteArray>>(),
-                    instance as List<ByteArray>,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<List<ByteArray>>(),
+                        instance as List<ByteArray>,
+                    ),
                 )
                 return
             } catch (_: Exception) {

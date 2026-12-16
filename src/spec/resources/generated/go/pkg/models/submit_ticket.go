@@ -140,6 +140,11 @@ func NewSubmitTicket(subject string) *SubmitTicket {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o SubmitTicket) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewSubmitTicket, so an unset field takes its schema default here (D225). */
+	if o.ReplyChannels == nil {
+		var defaultReplyChannels []SubmitTicketReplyChannelsEnum = []SubmitTicketReplyChannelsEnum{SubmitTicketReplyChannelsEnumAudio}
+		o.ReplyChannels = &defaultReplyChannels
+	}
 	type Alias SubmitTicket
 	return marshalJSON((Alias)(o))
 }

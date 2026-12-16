@@ -1657,7 +1657,6 @@ class ObjectSerializer
                 self::assertNoUnknownProperties($payload, $class);
                 self::assertBase64Fields($payload, $class);
                 self::assertInt32Fields($payload, $class);
-                $payload = self::readDateFields($payload, $class);
                 $payload = self::liftDecimals($payload, $class, $path, 0);
                 /* Canonical #4: pass the JSON format so Symfony widens an
                  * integral JSON value to a `float` property (e.g. {"lat":5}
@@ -1690,7 +1689,6 @@ class ObjectSerializer
                 self::assertNoUnknownProperties($data, $class);
                 self::assertBase64Fields($data, $class);
                 self::assertInt32Fields($data, $class);
-                $data = self::readDateFields($data, $class);
                 $data = self::liftDecimals($data, $class, $path, 0);
             }
             /* Pass the JSON format so Symfony widens an integral JSON value
@@ -2121,12 +2119,14 @@ class ObjectSerializer
      * Read each `format: date` model property as a calendar day: the wire text
      * must be an RFC 3339 full-date (YYYY-MM-DD) naming a real day, and it is
      * handed on as that day at midnight UTC so it decodes to a \DateTime like a
-     * date-time does.
+     * date-time does. The object normalizer calls it for every model it
+     * denormalizes, so a model nested in another one reads its days too.
      *
+     * @internal
      * @param array<array-key, mixed> $data
      * @return array<array-key, mixed>
      */
-    private static function readDateFields(array $data, string $class): array
+    public static function readDateFields(array $data, string $class): array
     {
         foreach (self::dateProperties($class) as $wireName) {
             if (!array_key_exists($wireName, $data)) {

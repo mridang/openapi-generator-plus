@@ -209,7 +209,15 @@ class DecidedModelTest {
                 pet.fields().get(0).withDefault("[Tag.A]"),
                 pet.fields().get(1).withDefault("[]"),
                 pet.fields().get(2).withDefault("[\"Label\"]")));
+        java.util.Set<String> names = java.util.Set.of("Pet", "Tag", "Label", "Choice");
+        spelled.resolveDefaultedTypes(names);
         assertEquals(java.util.Collections.singletonList("Tag"), spelled.defaultedTypes());
+        DecidedModel union = pet.withFields(java.util.Arrays.asList(
+                pet.fields().get(0).withDefault("Choice::AUTO"),
+                pet.fields().get(1).withDefault("Label.new(name: 'Tag::A')"),
+                pet.fields().get(2).withDefault("Pet::Kind::A")));
+        union.resolveDefaultedTypes(names);
+        assertEquals(java.util.List.of("Choice", "Label"), union.defaultedTypes());
     }
 
     @Test

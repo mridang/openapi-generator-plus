@@ -1287,6 +1287,49 @@ export class ObjectSerializer {
    * @returns JSON string representation, or "null" if object is null/undefined
    * @throws SerializationException if serialization fails
    */
+  /**
+   * A request body with the schema defaults of its model filled in. An object
+   * literal does not go through the model's constructor, so a property it leaves
+   * out is given its default here (D225). A property that is present, null
+   * included, a model instance and a union are returned as they are.
+   *
+   * @param body the request body as the caller gave it
+   * @param modelName the model name of the body, or of its items for a list body
+   * @returns the body to serialize
+   * @internal
+   */
+  static withSchemaDefaults(
+    body: unknown,
+    modelName: string | undefined,
+  ): unknown {
+    if (modelName === undefined) {
+      return body;
+    }
+    if (Array.isArray(body)) {
+      return body.map((item: unknown) =>
+        ObjectSerializer.withSchemaDefaults(item, modelName),
+      );
+    }
+    if (!isPlainObject(body)) {
+      return body;
+    }
+    const cls = (models as Record<string, unknown>)[modelName];
+    if (
+      typeof cls !== "function" ||
+      !((cls as { __propertyNames?: unknown }).__propertyNames instanceof Set)
+    ) {
+      return body;
+    }
+    const defaults = new (cls as unknown as new (data: object) => object)({});
+    const result: Record<string, unknown> = { ...body };
+    for (const [key, value] of Object.entries(defaults)) {
+      if (value !== undefined && result[key] === undefined) {
+        result[key] = value;
+      }
+    }
+    return result;
+  }
+
   static serialize(obj: unknown): string {
     if (obj === null || obj === undefined) {
       return "null";

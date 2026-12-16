@@ -102,7 +102,9 @@ class ReadingLevel(
 
     internal object Serializer : kotlinx.serialization.KSerializer<ReadingLevel> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReadingLevel")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReadingLevel") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -168,7 +170,8 @@ class ReadingLevel(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<String>(),
                                 instance as String,
                             )
@@ -179,7 +182,8 @@ class ReadingLevel(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Long>(),
                                 instance as Long,
                             )

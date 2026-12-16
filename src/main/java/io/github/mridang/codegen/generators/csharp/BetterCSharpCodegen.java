@@ -847,6 +847,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             printStreamReturn(op, deco, decidedOperation(op).stream());
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
+            applyPathNameExpressions(op.pathParams);
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
             decideEmptyTextGuards(op);
@@ -934,6 +935,20 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 java.util.Comparator.comparingInt(
                         am -> names.contains(am.name) ? names.indexOf(am.name) : unlisted));
         op.authMethods = sorted;
+    }
+
+    private void applyPathNameExpressions(@Nullable final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter param : params) {
+            // The wire name is a literal only where it differs from the C# name; an equal
+            // literal is rejected in favour of nameof (CA1507).
+            param.vendorExtensions.put("pathNameExpression",
+                    Objects.equals(param.baseName, param.paramName.replace("@", ""))
+                            ? "nameof(" + param.paramName + ")"
+                            : "\"" + stringLiteralBody(param.baseName, '"') + "\"");
+        }
     }
 
     /**

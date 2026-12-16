@@ -68,6 +68,17 @@ internal annotation class UnevaluatedPropertiesFalse
 internal annotation class WritesNull
 
 /**
+ * Marks the descriptor of a oneOf or anyOf wrapper. The wrapper strips the nulls of the variant
+ * it writes, against that variant's own descriptor, so the serializer of an enclosing model
+ * leaves everything below the wrapper as it was written.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+internal annotation class UnionWrapper
+
+/**
  * Serializer for [ByteArray] properties that uses Base64 encoding in JSON.
  *
  * OpenAPI `format: byte` fields are represented as base64-encoded strings
@@ -699,66 +710,6 @@ internal class ObjectSerializer(
         return result
     }
 
-    /**
-     * Recursively drop JSON object entries whose value is [JsonNull], so a model
-     * property left at null is omitted from the serialized object entirely. Array
-     * elements are recursed into but never removed (a null array element is a real
-     * value, not an absent field) and JsonNull is preserved there. A null under a
-     * key the model does not declare is an additional property's value, so it is
-     * kept too. This is applied only to model serialization, never to free-form
-     * Map/List payloads.
-     */
-    private fun stripJsonNulls(
-        element: JsonElement,
-        descriptor: SerialDescriptor? = null,
-    ): JsonElement = when (element) {
-        is JsonObject -> {
-            val model = descriptor?.takeIf { it.kind == StructureKind.CLASS }
-            JsonObject(
-                element.entries
-                    .filter {
-                        it.value !is JsonNull ||
-                            (model != null && (writesNull(model, it.key) || model.getElementIndex(it.key) < 0))
-                    }
-                    .associate { (key, value) ->
-                        val child =
-                            model?.let { m -> m.getElementIndex(key).takeIf { it >= 0 }?.let { m.getElementDescriptor(it) } }
-                        key to stripJsonNulls(value, child)
-                    },
-            )
-        }
-        is JsonArray -> {
-            val item = descriptor?.takeIf { it.kind == StructureKind.LIST }
-            JsonArray(element.map { stripJsonNulls(it, item?.getElementDescriptor(0)) })
-        }
-        // Re-encoding a parsed number literal would round it through a double
-        // (a BigDecimal field would lose digits), so a number token is kept
-        // as the raw text the model serializers wrote.
-        is JsonPrimitive ->
-            if (element !is JsonNull && !element.isString && element.content.toBigDecimalOrNull() != null) {
-                JsonUnquotedLiteral(element.content)
-            } else {
-                element
-            }
-    }
-
-    /**
-     * True when a null [key] of [model] is written as `null`: a required
-     * property whose value may be null (OAS 3.1 `required` plus a `null`
-     * type), always written because required constrains presence, or an
-     * optional nullable property with a schema default ([WritesNull], D222).
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    private fun writesNull(
-        model: SerialDescriptor,
-        key: String,
-    ): Boolean {
-        val index = model.getElementIndex(key)
-        if (index < 0 || !model.getElementDescriptor(index).isNullable) {
-            return false
-        }
-        return !model.isElementOptional(index) || model.getElementAnnotations(index).any { it is WritesNull }
-    }
 
     /**
      * Parse a raw JSON string into a [JsonElement] using the configured [Json]
@@ -1179,6 +1130,98 @@ internal class ObjectSerializer(
     }
 
     companion object {
+        /**
+         * The wire form of one variant of a oneOf or anyOf, with the unset properties of a model
+         * variant left out as they are when the model is written on its own. A map or a scalar
+         * variant is written as it is, so a null a map holds stays.
+         */
+        internal fun <T> encodeVariant(json: Json, variantSerializer: KSerializer<T>, value: T): JsonElement {
+            val element = json.parseToJsonElement(json.encodeToString(variantSerializer, value))
+            val kind = variantSerializer.descriptor.kind
+            return if (kind == StructureKind.CLASS || kind == StructureKind.LIST) {
+                stripJsonNulls(element, variantSerializer.descriptor)
+            } else {
+                element
+            }
+        }
+
+        @OptIn(ExperimentalSerializationApi::class)
+        private fun isUnionWrapper(descriptor: SerialDescriptor?): Boolean =
+            descriptor != null && descriptor.annotations.any { it is UnionWrapper }
+
+        /** A value already in wire form, with its number literals kept as the raw text they hold. */
+        private fun keepNumberLiterals(element: JsonElement): JsonElement = when (element) {
+            is JsonObject -> JsonObject(element.mapValues { keepNumberLiterals(it.value) })
+            is JsonArray -> JsonArray(element.map { keepNumberLiterals(it) })
+            is JsonPrimitive ->
+                if (element !is JsonNull && !element.isString && element.content.toBigDecimalOrNull() != null) {
+                    JsonUnquotedLiteral(element.content)
+                } else {
+                    element
+                }
+        }
+
+        /**
+         * Recursively drop JSON object entries whose value is [JsonNull], so a model
+         * property left at null is omitted from the serialized object entirely. Array
+         * elements are recursed into but never removed (a null array element is a real
+         * value, not an absent field) and JsonNull is preserved there. A null under a
+         * key the model does not declare is an additional property's value, so it is
+         * kept too. This is applied only to model serialization, never to free-form
+         * Map/List payloads.
+         */
+        private fun stripJsonNulls(
+            element: JsonElement,
+            descriptor: SerialDescriptor? = null,
+        ): JsonElement = if (isUnionWrapper(descriptor)) keepNumberLiterals(element) else when (element) {
+            is JsonObject -> {
+                val model = descriptor?.takeIf { it.kind == StructureKind.CLASS }
+                JsonObject(
+                    element.entries
+                        .filter {
+                            it.value !is JsonNull ||
+                                (model != null && (writesNull(model, it.key) || model.getElementIndex(it.key) < 0))
+                        }
+                        .associate { (key, value) ->
+                            val child =
+                                model?.let { m -> m.getElementIndex(key).takeIf { it >= 0 }?.let { m.getElementDescriptor(it) } }
+                            key to stripJsonNulls(value, child)
+                        },
+                )
+            }
+            is JsonArray -> {
+                val item = descriptor?.takeIf { it.kind == StructureKind.LIST }
+                JsonArray(element.map { stripJsonNulls(it, item?.getElementDescriptor(0)) })
+            }
+            // Re-encoding a parsed number literal would round it through a double
+            // (a BigDecimal field would lose digits), so a number token is kept
+            // as the raw text the model serializers wrote.
+            is JsonPrimitive ->
+                if (element !is JsonNull && !element.isString && element.content.toBigDecimalOrNull() != null) {
+                    JsonUnquotedLiteral(element.content)
+                } else {
+                    element
+                }
+        }
+
+        /**
+         * True when a null [key] of [model] is written as `null`: a required
+         * property whose value may be null (OAS 3.1 `required` plus a `null`
+         * type), always written because required constrains presence, or an
+         * optional nullable property with a schema default ([WritesNull], D222).
+         */
+        @OptIn(ExperimentalSerializationApi::class)
+        private fun writesNull(
+            model: SerialDescriptor,
+            key: String,
+        ): Boolean {
+            val index = model.getElementIndex(key)
+            if (index < 0 || !model.getElementDescriptor(index).isNullable) {
+                return false
+            }
+            return !model.isElementOptional(index) || model.getElementAnnotations(index).any { it is WritesNull }
+        }
+
         /**
          * Maximum allowed JSON nesting depth. A malicious 100k-deep
          * `{"a":{"a":...}}` payload would otherwise recurse through the JVM

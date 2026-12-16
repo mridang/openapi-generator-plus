@@ -102,7 +102,9 @@ class Model2faSettingsValueValue(
 
     internal object Serializer : kotlinx.serialization.KSerializer<Model2faSettingsValueValue> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Model2faSettingsValueValue")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Model2faSettingsValueValue") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -168,7 +170,8 @@ class Model2faSettingsValueValue(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Note>(),
                                 instance as Note,
                             )
@@ -179,7 +182,8 @@ class Model2faSettingsValueValue(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Tagged>(),
                                 instance as Tagged,
                             )

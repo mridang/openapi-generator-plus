@@ -92,7 +92,9 @@ class ConstUnion(
 
     internal object Serializer : kotlinx.serialization.KSerializer<ConstUnion> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ConstUnion")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ConstUnion") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -114,9 +116,15 @@ class ConstUnion(
             // needed and the variant's own (possibly contextual) serializer is used.
             when (instance) {
                 is ConstChildB ->
-                    jsonEncoder.encodeSerializableValue(ConstChildB.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, ConstChildB.serializer(), instance),
+                    )
                 is ConstChildA ->
-                    jsonEncoder.encodeSerializableValue(ConstChildA.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, ConstChildA.serializer(), instance),
+                    )
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unsupported ConstUnion variant: ${instance::class.simpleName}",
                 )

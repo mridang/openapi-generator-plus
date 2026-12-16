@@ -33,7 +33,9 @@ sealed interface Shape {
 
     object Serializer : kotlinx.serialization.KSerializer<Shape> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Shape")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Shape") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -46,9 +48,15 @@ sealed interface Shape {
                     )
             when (value) {
                 is Circle ->
-                    jsonEncoder.encodeSerializableValue(Circle.serializer(), value)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Circle.serializer(), value),
+                    )
                 is Square ->
-                    jsonEncoder.encodeSerializableValue(Square.serializer(), value)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, Square.serializer(), value),
+                    )
             }
         }
 

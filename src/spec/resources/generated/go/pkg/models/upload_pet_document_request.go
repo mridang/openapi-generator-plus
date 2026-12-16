@@ -207,6 +207,11 @@ func NewUploadPetDocumentRequest(file io.Reader) *UploadPetDocumentRequest {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o UploadPetDocumentRequest) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewUploadPetDocumentRequest, so an unset field takes its schema default here (D225). */
+	if o.Swatch == nil {
+		var defaultSwatch Swatch = SwatchGreen
+		o.Swatch = &defaultSwatch
+	}
 	type Alias UploadPetDocumentRequest
 	return marshalJSON((Alias)(o))
 }

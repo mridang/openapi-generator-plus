@@ -418,6 +418,17 @@ func New{{classname}}({{#constructorFields}}{{#lambda.ctorParam}}{{camelName}}{{
 {{#openProperties}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
+{{#presetFields}}
+{{^required}}
+{{^writesNull}}
+	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
+	if o.{{name}} == nil {
+		var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
+		o.{{name}} = &default{{name}}
+	}
+{{/writesNull}}
+{{/required}}
+{{/presetFields}}
 	type Alias {{classname}}
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
@@ -468,6 +479,17 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{^openProperties}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
+{{#presetFields}}
+{{^required}}
+{{^writesNull}}
+	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
+	if o.{{name}} == nil {
+		var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
+		o.{{name}} = &default{{name}}
+	}
+{{/writesNull}}
+{{/required}}
+{{/presetFields}}
 	type Alias {{classname}}
 {{#rewritesFields}}
 	b, err := marshalJSON((Alias)(o))

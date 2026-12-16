@@ -102,7 +102,9 @@ class JournalEntry(
 
     internal object Serializer : kotlinx.serialization.KSerializer<JournalEntry> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("JournalEntry")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("JournalEntry") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -168,7 +170,8 @@ class JournalEntry(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<TextEntry>(),
                                 instance as TextEntry,
                             )
@@ -179,7 +182,8 @@ class JournalEntry(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<LinesEntry>(),
                                 instance as LinesEntry,
                             )
