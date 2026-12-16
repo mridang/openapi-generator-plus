@@ -31,6 +31,13 @@ import org.openapitools.codegen.CodegenProperty;
 class BetterSwiftCodegenTest {
 
     /* An apiKey header name goes into a string literal of the generated client. */
+    /* swift format formats one file at a time unless it is told otherwise. */
+    @Test
+    void theFormatterRunsInParallel() {
+        assertThat(String.join("\n", new BetterSwiftCodegen().getFormatterCommands()))
+            .contains("swift format --in-place --parallel --recursive Sources/ Tests/");
+    }
+
     @Test
     void escapesQuoteAndBackslashInAnApiKeyName() {
         assertEquals("X-\\\"Key\\\"", BetterSwiftCodegen.escapeSwiftString("X-\"Key\""));
