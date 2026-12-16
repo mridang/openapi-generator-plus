@@ -170,7 +170,7 @@
 {{#vendorExtensions.op.optionsParamRequired}}
 {{#required}}
 {{#vendorExtensions.decided.queryDeepObject}}
-    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', parameterObject(options.{{paramName}})).forEach((k, v) {
+    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueList}}indexedObject{{/vendorExtensions.decided.valueList}}{{^vendorExtensions.decided.valueList}}parameterObject{{/vendorExtensions.decided.valueList}}(options.{{paramName}})).forEach((k, v) {
       queryParams[k] = v;
     });
 {{/vendorExtensions.decided.queryDeepObject}}
@@ -184,7 +184,7 @@
 {{^required}}
     if (options.{{paramName}} != null) {
 {{#vendorExtensions.decided.queryDeepObject}}
-      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', parameterObject(options.{{paramName}})).forEach((k, v) {
+      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueList}}indexedObject{{/vendorExtensions.decided.valueList}}{{^vendorExtensions.decided.valueList}}parameterObject{{/vendorExtensions.decided.valueList}}(options.{{paramName}})).forEach((k, v) {
         queryParams[k] = v;
       });
 {{/vendorExtensions.decided.queryDeepObject}}
@@ -200,7 +200,7 @@
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options != null && options.{{paramName}} != null) {
 {{#vendorExtensions.decided.queryDeepObject}}
-      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', parameterObject(options.{{paramName}})).forEach((k, v) {
+      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueList}}indexedObject{{/vendorExtensions.decided.valueList}}{{^vendorExtensions.decided.valueList}}parameterObject{{/vendorExtensions.decided.valueList}}(options.{{paramName}})).forEach((k, v) {
         queryParams[k] = v;
       });
 {{/vendorExtensions.decided.queryDeepObject}}

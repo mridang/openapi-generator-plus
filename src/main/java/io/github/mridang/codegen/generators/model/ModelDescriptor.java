@@ -652,6 +652,7 @@ public final class ModelDescriptor {
     private final Set<String> injectedArguments;
     private final String injectedArgumentSuffix;
     private final boolean escapesReservedParameters;
+    private final @Nullable String argumentSuffix;
     private final boolean keepsVariableNames;
     private final Map<String, String> statusClassNames;
     private final String docCommentPrefix;
@@ -672,6 +673,7 @@ public final class ModelDescriptor {
         this.injectedArguments = Collections.unmodifiableSet(new HashSet<>(b.injectedArguments));
         this.injectedArgumentSuffix = b.injectedArgumentSuffix;
         this.escapesReservedParameters = b.escapesReservedParameters;
+        this.argumentSuffix = b.argumentSuffix;
         this.keepsVariableNames = b.keepsVariableNames;
         this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
         this.clientPropertyCasing = b.clientPropertyCasing;
@@ -1001,6 +1003,11 @@ public final class ModelDescriptor {
     }
 
     /** Whether a parameter is escaped for every reserved word, also those a field keeps. */
+    @Nullable
+    public String argumentSuffix() {
+        return argumentSuffix;
+    }
+
     public boolean escapesReservedParameters() {
         return escapesReservedParameters;
     }
@@ -2949,6 +2956,7 @@ public final class ModelDescriptor {
         private final Set<String> injectedArguments = new HashSet<>();
         private String injectedArgumentSuffix = "Param";
         private boolean escapesReservedParameters;
+        private @Nullable String argumentSuffix;
         private boolean keepsVariableNames;
         private final Map<String, String> statusClassNames = new LinkedHashMap<>();
         private String docCommentPrefix = "// ";
@@ -3035,6 +3043,15 @@ public final class ModelDescriptor {
 
         public Builder keepsVariableNames() {
             this.keepsVariableNames = true;
+            return this;
+        }
+
+        /**
+         * The suffix a method argument takes in place of a leading underscore, for a language in
+         * which a leading underscore marks a variable as unused.
+         */
+        public Builder argumentSuffix(String suffix) {
+            this.argumentSuffix = suffix;
             return this;
         }
 

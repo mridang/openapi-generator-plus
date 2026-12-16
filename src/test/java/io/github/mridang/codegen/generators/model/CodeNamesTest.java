@@ -73,6 +73,17 @@ class CodeNamesTest {
     }
 
     @Test
+    void anElixirArgumentTakesItsReservedWordEscapeAsASuffix() {
+        CodeNames elixir = names(ElixirModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("quote_", elixir.argumentName("_quote")),
+                () -> assertEquals("id_", elixir.argumentName("_id")),
+                () -> assertEquals("name", elixir.argumentName("name")),
+                () -> assertEquals("_quote", elixir.variableName("quote")),
+                () -> assertEquals("_quote", names(RubyModelDescriptor.DESCRIPTOR).argumentName("_quote")));
+    }
+
+    @Test
     void aGoVariableIsNeverEscaped() {
         assertEquals("Type", names(GoModelDescriptor.DESCRIPTOR).variableName("type"));
     }

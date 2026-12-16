@@ -6403,6 +6403,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public CodegenParameter fromParameter(Parameter parameter, Set<String> imports) {
         final CodegenParameter cp = super.fromParameter(parameter, imports);
+        if (cp.isPathParam) {
+            cp.paramName = codeNames().argumentName(cp.paramName);
+        }
         final Parameter resolved = parameter == null
                 ? null
                 : org.openapitools.codegen.utils.ModelUtils.getReferencedParameter(openAPI, parameter);
@@ -6443,6 +6446,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             cp.vendorExtensions.put("cookieStyle", true);
             cp.vendorExtensions.remove(OpenApi32ParserExtension.PARAMETER_STYLE);
         }
+        return cp;
+    }
+
+    /** Names the body argument as a variable the language lets the method use (#366). */
+    @Override
+    public CodegenParameter fromRequestBody(
+            io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports, String bodyParameterName) {
+        final CodegenParameter cp = super.fromRequestBody(body, imports, bodyParameterName);
+        cp.paramName = codeNames().argumentName(cp.paramName);
         return cp;
     }
 

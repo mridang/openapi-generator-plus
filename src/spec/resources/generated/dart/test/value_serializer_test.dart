@@ -62,6 +62,10 @@ void main() {
           'a': '1',
         });
         expect(result.keys.toList(), equals(['filter[a]', 'filter[b]']));
+        expect(
+          serializeDeepObject('expand', indexedObject(['a', 'b'])),
+          equals({'expand[0]': 'a', 'expand[1]': 'b'}),
+        );
       },
     );
 

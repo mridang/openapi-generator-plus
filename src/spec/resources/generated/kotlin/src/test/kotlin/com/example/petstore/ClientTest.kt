@@ -113,6 +113,7 @@ class ClientTest {
                 pkceAuth = null,
                 adoptionClientAuth = null,
                 ssoAuth = null,
+                partnerAuth = null,
                 transportOptions = TransportOptions.builder().build(),
             )
 
@@ -680,6 +681,7 @@ class ClientTest {
         assertNotNull(com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.SsoAuthAuthenticator::class.java)
+        assertNotNull(com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator::class.java)
     }
 
     @Test
@@ -902,6 +904,8 @@ class ClientTest {
         assertTrue("getTimestampGroupsWithHttpInfo" in storeListed)
         assertTrue("getTree" in storeListed)
         assertTrue("getTreeWithHttpInfo" in storeListed)
+        assertTrue("getWorkspace" in storeListed)
+        assertTrue("getWorkspaceWithHttpInfo" in storeListed)
         assertTrue("headMemo" in storeListed)
         assertTrue("headMemoWithHttpInfo" in storeListed)
         assertTrue("listNativeAmounts" in storeListed)

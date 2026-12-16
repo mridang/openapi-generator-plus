@@ -448,7 +448,7 @@ impl Allowance {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Allowance {
+impl std::default::Default for Allowance {
     fn default() -> Self {
         Self {
             label: None,

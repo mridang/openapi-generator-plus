@@ -975,6 +975,9 @@ defmodule {{moduleName}}.ValueSerializerTest do
     test "an object parameter becomes name and value pairs keyed by wire name sorted" do
       assert {{moduleName}}.ValueSerializer.serialize_deep_object("filter", %{"b" => "2", "c" => nil, "a" => "1"}) ==
                %{"filter[a]" => "1", "filter[b]" => "2"}
+
+      assert {{moduleName}}.ValueSerializer.serialize_deep_object("expand", ["a", "b"]) ==
+               %{"expand[0]" => "a", "expand[1]" => "b"}
     end
   end
 

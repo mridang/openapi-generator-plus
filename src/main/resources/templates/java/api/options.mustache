@@ -64,7 +64,7 @@ public final class {{className}} {
      *
      * @param {{paramName}} {{#description}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
 {{#pluralExamples}}
-     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {@code {{{value}}}}
+     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
 {{/pluralExamples}}
      * @return this options instance for chaining
 {{#deprecated}}

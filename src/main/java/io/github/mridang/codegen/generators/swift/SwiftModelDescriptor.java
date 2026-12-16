@@ -87,6 +87,7 @@ public final class SwiftModelDescriptor {
                 // Swift concurrency Task stays reachable through its module when a model is named
                 // Task (issue #300).
                 .qualifiedBuiltin("Task", "_Concurrency.Task")
+                .qualifiedBuiltin("Thread", "Foundation.Thread")
                 // A reference to the type inside its own body resolves to a property of the same
                 // name (issue #308), so such a property takes the Value suffix.
                 .forbidsMemberNamedLikeType()

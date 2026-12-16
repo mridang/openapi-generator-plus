@@ -22,7 +22,7 @@ import {{{.}}}
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
 {{#hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-    public static let metadataUrl = "{{{oauth2MetadataUrl}}}"
+    public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
 {{/hasOAuth2MetadataUrl}}
     /// Creates the authenticator from explicit credentials and the process environment.
@@ -58,7 +58,7 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
 {{#hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-    public static let metadataUrl = "{{{oauth2MetadataUrl}}}"
+    public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
 {{/hasOAuth2MetadataUrl}}
     {{#needsOverride}}override {{/needsOverride}}public init({{{constructorSignature}}}){{#throwing}} throws{{/throwing}} {

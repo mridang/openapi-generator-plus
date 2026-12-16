@@ -164,7 +164,7 @@ class Client implements ClientInterface {
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`). An operation uses the credential
+  /// the scheme (`petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`, `partnerAuth`). An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL
@@ -202,6 +202,7 @@ class Client implements ClientInterface {
     Authenticator? pkceAuth,
     Authenticator? adoptionClientAuth,
     Authenticator? ssoAuth,
+    Authenticator? partnerAuth,
     TransportOptions? transportOptions,
     CallHook? callHook,
     Clock? clock,
@@ -226,6 +227,7 @@ class Client implements ClientInterface {
       if (pkceAuth != null) 'pkceAuth': pkceAuth,
       if (adoptionClientAuth != null) 'adoptionClientAuth': adoptionClientAuth,
       if (ssoAuth != null) 'ssoAuth': ssoAuth,
+      if (partnerAuth != null) 'partnerAuth': partnerAuth,
     };
     final host =
         authenticator ?? (schemes.isEmpty ? null : schemes.values.first);

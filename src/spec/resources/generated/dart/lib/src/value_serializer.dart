@@ -434,6 +434,12 @@ Map<String, Object?>? parameterObject(Object? value) {
   return null;
 }
 
+/// The items of a list keyed by their indexes, which is how a deepObject
+/// parameter writes a list.
+Map<String, Object?>? indexedObject(Iterable<Object?>? items) => items == null
+    ? null
+    : {for (final (index, item) in items.indexed) '$index': item};
+
 /// Flattens [properties] into `name=value` pairs, refusing a nested object or
 /// array: OAS defines no serialization for one inside a parameter.
 Map<String, String> _flatProperties(

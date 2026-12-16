@@ -176,7 +176,7 @@ impl Order {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Order {
+impl std::default::Default for Order {
     fn default() -> Self {
         Self {
             id: None,

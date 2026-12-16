@@ -1189,6 +1189,72 @@ module Petstore::Client
         )
       end
 
+      # Reads a workspace
+      # @param quote [String]
+      # @param options [GetWorkspaceOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      #
+      # Response 200 example: Example
+      # <tt>{"accept":"*/*"}</tt>
+      # @return [Workspace]
+      # @raise [ApiException] if fails to make API call
+      def get_workspace(quote, options)
+        result = get_workspace_with_http_info(quote, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for get_workspace but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def get_workspace_with_http_info(quote, options)
+        if quote.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
+        end
+
+        if quote == ''
+          raise ArgumentError,
+                "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
+        end
+
+        if options.nil? || options.window.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'window' when calling StoreApi.get_workspace"
+        end
+
+        path = '/store/workspaces/{quote}'
+        path = path.gsub('{quote}', ::Petstore::Client::ValueSerializer.serialize_styled('quote', quote, :path, 'String', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        query_params.merge!(::Petstore::Client::ValueSerializer.serialize_deep_object('window', options.window)) unless options.nil? || options.window.nil?
+        query_params.merge!(::Petstore::Client::ValueSerializer.serialize_deep_object('expand', options.expand)) unless options.nil? || options.expand.nil?
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Workspace',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.get_workspace',
+          spec_operation_id: 'getWorkspace',
+          url_template: '/store/workspaces/{quote}',
+          request_options: options
+        )
+      end
+
       # Checks that a memo exists with a HEAD request
       # Revisions of one memo, read and changed with the less common HTTP methods.
       # @param memo_id [String] The memo whose revisions are read or changed

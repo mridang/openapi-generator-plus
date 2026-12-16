@@ -39,6 +39,7 @@ import {
   SubmitTicket,
   Swatch,
   TreeNode,
+  Workspace,
   ShelfSlot,
   ShelfCounts,
   Reservation,
@@ -49,6 +50,7 @@ import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
+import type { GetWorkspaceOptions } from "./options/get-workspace-options.js";
 import type { PlanShelvesOptions } from "./options/plan-shelves-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { SubmitTicketOptions } from "./options/submit-ticket-options.js";
@@ -210,6 +212,16 @@ export interface StoreApiInterface {
   getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>>;
+  getWorkspace(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Workspace>;
+  getWorkspaceWithHttpInfo(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Workspace>>;
   headMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   headMemoWithHttpInfo(
     memoId: string,
@@ -1991,6 +2003,114 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "getTree",
       "/store/tree",
+    );
+  }
+
+  /**
+   * Reads a workspace
+   *
+   * Response 200 example: Example
+   * {"accept":"*\/*"}
+   * @param quote  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.window  (required)
+   * @param options.expand  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Workspace
+   * @throws {ApiException} if fails to make API call
+   */
+  async getWorkspace(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Workspace> {
+    const getWorkspaceResult = await this.getWorkspaceWithHttpInfo(
+      quote,
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (getWorkspaceResult.data == null) {
+      throw new ApiException(
+        getWorkspaceResult.statusCode,
+        "Expected a response body for getWorkspace but received none",
+        getWorkspaceResult.headers,
+        getWorkspaceResult.rawBody,
+        null,
+      );
+    }
+    return getWorkspaceResult.data as Workspace;
+  }
+
+  /**
+   * Reads a workspace (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async getWorkspaceWithHttpInfo(
+    quote: string,
+    options: GetWorkspaceOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Workspace>> {
+    if (quote == null || quote === "") {
+      throw new TypeError(
+        "Missing the required parameter 'quote' when calling StoreApi.getWorkspace",
+      );
+    }
+    if (options?.window == null) {
+      throw new TypeError(
+        "Missing the required parameter 'window' when calling StoreApi.getWorkspace",
+      );
+    }
+    let path = `/store/workspaces/{quote}`;
+    path = path.replace(
+      `{${"quote"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "quote",
+          quote,
+          "path",
+          "string",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    if (options?.window != null) {
+      const deepObj = ValueSerializer.serializeDeepObject(
+        "window",
+        options.window as unknown as Record<string, unknown>,
+      );
+      Object.assign(queryParams, deepObj);
+    }
+    if (options?.expand != null) {
+      const deepObj = ValueSerializer.serializeDeepObject(
+        "expand",
+        options.expand as unknown as Record<string, unknown>,
+      );
+      Object.assign(queryParams, deepObj);
+    }
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Workspace)!,
+      NO_AUTH,
+      false,
+      "model",
+      "getWorkspace",
+      requestOptions,
+      undefined,
+      "getWorkspace",
+      "/store/workspaces/{quote}",
     );
   }
 

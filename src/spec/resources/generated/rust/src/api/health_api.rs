@@ -34,7 +34,7 @@ pub struct HealthApi {
     base: BaseApi,
 }
 
-impl Default for HealthApi {
+impl std::default::Default for HealthApi {
     /// Creates a HealthApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

@@ -119,6 +119,7 @@ class Client : ClientInterface {
      * @param pkceAuth credential for the `pkceAuth` security scheme, or null for none
      * @param adoptionClientAuth credential for the `adoptionClientAuth` security scheme, or null for none
      * @param ssoAuth credential for the `ssoAuth` security scheme, or null for none
+     * @param partnerAuth credential for the `partnerAuth` security scheme, or null for none
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
@@ -144,6 +145,7 @@ class Client : ClientInterface {
         pkceAuth: com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator? = null,
         adoptionClientAuth: com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator? = null,
         ssoAuth: com.example.petstore.auth.oauth.SsoAuthAuthenticator? = null,
+        partnerAuth: com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator? = null,
         transportOptions: TransportOptions? = null,
         callHook: CallHook? = null,
     ) : this(
@@ -167,6 +169,7 @@ class Client : ClientInterface {
             "pkceAuth" to pkceAuth,
             "adoptionClientAuth" to adoptionClientAuth,
             "ssoAuth" to ssoAuth,
+            "partnerAuth" to partnerAuth,
         ),
         null,
         host,

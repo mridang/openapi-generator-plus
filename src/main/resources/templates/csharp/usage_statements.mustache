@@ -1,8 +1,8 @@
 var host =
-    Environment.GetEnvironmentVariable("{{envBaseUrlVariable}}")
+    {{{builtin.Environment}}}.GetEnvironmentVariable("{{envBaseUrlVariable}}")
     ?? throw new InvalidOperationException("{{envBaseUrlVariable}} is not set");
 var token =
-    Environment.GetEnvironmentVariable("{{envTokenVariable}}")
+    {{{builtin.Environment}}}.GetEnvironmentVariable("{{envTokenVariable}}")
     ?? throw new InvalidOperationException("{{envTokenVariable}} is not set");
 using var client = {{clientClassName}}.WithToken(host, token);
 {{#decided.clientHasExampleOperation}}

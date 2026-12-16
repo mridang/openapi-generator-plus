@@ -1065,6 +1065,13 @@ func TestValueSerializer_ADeepObjectParameterWritesEachPropertyAsNameKey(t *test
 	if result["filter[type]"] != "dog" {
 		t.Errorf("expected filter[type]='dog', got %q", result["filter[type]"])
 	}
+	list, err := serializeDeepObject("expand", []string{"a", "b"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(list) != 2 || list["expand[0]"] != "a" || list["expand[1]"] != "b" {
+		t.Errorf("expected a list under its indexes, got %v", list)
+	}
 }
 
 // bhv: serializationparam061

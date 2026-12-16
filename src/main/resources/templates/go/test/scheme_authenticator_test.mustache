@@ -601,8 +601,8 @@ func TestSchemeAuthenticator_WhenACredentialIsFoundNowhereTheErrorNamesTheVariab
 
 // bhv: authscheme700
 func TestSchemeAuthenticator_{{className}}ASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper(t *testing.T) {
-	if got := {{package}}.{{className}}MetadataURL; got != "{{{oauth2MetadataUrl}}}" {
-		t.Errorf("{{className}}MetadataURL = %q, want %q", got, "{{{oauth2MetadataUrl}}}")
+	if got := {{package}}.{{className}}MetadataURL; got != {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}} {
+		t.Errorf("{{className}}MetadataURL = %q, want %q", got, {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}})
 	}
 }
 {{/metadataUrlTest}}{{/schemeAuthTests}}

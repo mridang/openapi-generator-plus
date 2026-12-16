@@ -104,6 +104,8 @@ export interface ClientCredentials {
   readonly adoptionClientAuth?: Authenticator;
   /** Credential for the `ssoAuth` security scheme, for example a `SsoAuthAuthenticator`. */
   readonly ssoAuth?: Authenticator;
+  /** Credential for the `partnerAuth` security scheme, for example a `PartnerAuthClientCredentialsAuthenticator`. */
+  readonly partnerAuth?: Authenticator;
 }
 
 /**
@@ -132,6 +134,7 @@ const SCHEMES: ReadonlyArray<
   ["pkceAuth", "pkceAuth"],
   ["adoptionClientAuth", "adoptionClientAuth"],
   ["ssoAuth", "ssoAuth"],
+  ["partnerAuth", "partnerAuth"],
 ];
 
 /** Whether the first constructor argument is a single authenticator. */

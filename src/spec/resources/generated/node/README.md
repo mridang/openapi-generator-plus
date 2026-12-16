@@ -261,6 +261,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getSwatchGroups`        | `GET /store/swatch-groups`                  | none                                     |
 | `getTimestampGroups`     | `GET /store/timestamp-groups`               | none                                     |
 | `getTree`                | `GET /store/tree`                           | none                                     |
+| `getWorkspace`           | `GET /store/workspaces/{quote}`             | none                                     |
 | `headMemo`               | `HEAD /store/memos/{memoId}/revisions`      | none                                     |
 | `listNativeAmounts`      | `GET /store/native-values/amounts`          | none                                     |
 | `optionsMemo`            | `OPTIONS /store/memos/{memoId}/revisions`   | none                                     |
@@ -311,6 +312,7 @@ share a variable:
 - `PkceAuthAuthorizationCodeAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI`
 - `AdoptionClientAuthClientCredentialsAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`
 - `SsoAuthAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`
+- `PartnerAuthClientCredentialsAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`
 
 The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
 credential that is missing from both throws a `TypeError` when the authenticator (and so the client)
@@ -334,7 +336,7 @@ HTTP Digest schemes get a DigestAuthenticator built from a username and a passwo
 
 ### Credentials per security scheme
 
-`Client` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`. Pass them as an object in place of the authenticator:
+`Client` takes one optional credential for each security scheme of the API, named after the scheme: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`, `partnerAuth`. Pass them as an object in place of the authenticator:
 
 ```typescript file
 import { Client, type Authenticator } from "petstore-client";

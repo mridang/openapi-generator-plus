@@ -38,6 +38,7 @@ import com.example.petstore.api.options.GetSwatchGroupsOptions;
 import com.example.petstore.api.options.GetSwatchOptions;
 import com.example.petstore.api.options.GetTimestampGroupsOptions;
 import com.example.petstore.api.options.GetTreeOptions;
+import com.example.petstore.api.options.GetWorkspaceOptions;
 import com.example.petstore.api.options.HeadMemoOptions;
 import com.example.petstore.api.options.ListNativeAmountsOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
@@ -71,6 +72,7 @@ import com.example.petstore.models.StockItem;
 import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
 import com.example.petstore.models.TreeNode;
+import com.example.petstore.models.Workspace;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -1184,6 +1186,30 @@ public interface StoreApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<TreeNode> getTreeWithHttpInfo(@Nullable GetTreeOptions options);
+
+  /**
+   * Reads a workspace
+   *
+   * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
+   *
+   * @param quote (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Workspace}
+   * @throws ApiException if fails to make API call
+   */
+  Workspace getWorkspace(String quote, GetWorkspaceOptions options);
+
+  /**
+   * Reads a workspace
+   *
+   * <p>Response 200 example: Example {"accept":"*{@literal /}*"}
+   *
+   * @param quote (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Workspace}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Workspace> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options);
 
   /**
    * Checks that a memo exists with a HEAD request
