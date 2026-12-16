@@ -325,6 +325,7 @@ class TestClientSchemeCredentials:
             "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
+            "partner_auth",
         ]
 
     @pytest.mark.bhv("langpython047")
@@ -351,6 +352,7 @@ class TestClientSchemeCredentials:
             "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
+            "partner_auth",
         ]:
             assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
             assert parameters[name].default is None
@@ -452,6 +454,11 @@ class TestClientSchemeCredentials:
         client = Client(sso_auth=held)
 
         assert _schemes(client) == {"ssoAuth": held}
+        held = BearerAuthenticator("https://partner_auth.example.com", "tok")
+
+        client = Client(partner_auth=held)
+
+        assert _schemes(client) == {"partnerAuth": held}
 
     @pytest.mark.bhv("lifecycle030")
     def test_the_base_url_comes_from_the_default_authenticator_then_the_first_scheme_credential(
@@ -1081,6 +1088,8 @@ class TestMocking:
         assert "get_timestamp_groups_with_http_info" in store_listed
         assert "get_tree" in store_listed
         assert "get_tree_with_http_info" in store_listed
+        assert "get_workspace" in store_listed
+        assert "get_workspace_with_http_info" in store_listed
         assert "head_memo" in store_listed
         assert "head_memo_with_http_info" in store_listed
         assert "list_native_amounts" in store_listed

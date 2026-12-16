@@ -663,7 +663,7 @@ final class ValueSerializer
      * in a query string.
      *
      * @param string              $paramName the parameter name (e.g. 'filter')
-     * @param array<string,mixed>|object|null $value the associative array or model to serialize
+     * @param array<array-key,mixed>|object|null $value the associative array, list or model to serialize
      *
      * @return array<string,string> expanded keys to serialized values
      */

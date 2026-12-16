@@ -585,6 +585,10 @@ class TestDeepObjectSerialization:
         )
         assert result["filter[color]"] == "blue"
         assert result["filter[size]"] == "large"
+        assert ValueSerializer.serialize_deep_object("expand", ["a", "b"]) == {
+            "expand[0]": "a",
+            "expand[1]": "b",
+        }
 
     @pytest.mark.bhv("langpython207")
     def test_each_model_property_is_written_under_its_name_key(self) -> None:

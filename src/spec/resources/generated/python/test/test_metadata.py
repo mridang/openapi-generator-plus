@@ -459,6 +459,7 @@ class TestReadmeAndSkillsText:
             "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
+            "partner_auth",
         ]:
             assert f"`{name}`" in self._read("README.md")
             assert f"`{name}`" in self._read("SKILLS.md")
@@ -1311,6 +1312,13 @@ class TestEveryOperationTakesOptions:
             "get_tree",
             "GetTreeOptions",
             True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "get_workspace",
+            "GetWorkspaceOptions",
+            False,
         ),
         (
             "petstore_client.api.store_api",

@@ -59,13 +59,13 @@ public sealed class SchemeAuthenticatorTest
         Dictionary<string, string?> saved = [];
         foreach (string name in values.Keys)
         {
-            saved[name] = Environment.GetEnvironmentVariable(name);
+            saved[name] = {{{builtin.Environment}}}.GetEnvironmentVariable(name);
         }
         try
         {
             foreach (KeyValuePair<string, string?> pair in values)
             {
-                Environment.SetEnvironmentVariable(pair.Key, pair.Value);
+                {{{builtin.Environment}}}.SetEnvironmentVariable(pair.Key, pair.Value);
             }
             body();
         }
@@ -73,7 +73,7 @@ public sealed class SchemeAuthenticatorTest
         {
             foreach (KeyValuePair<string, string?> pair in saved)
             {
-                Environment.SetEnvironmentVariable(pair.Key, pair.Value);
+                {{{builtin.Environment}}}.SetEnvironmentVariable(pair.Key, pair.Value);
             }
         }
     }
@@ -173,7 +173,7 @@ public sealed class SchemeAuthenticatorTest
             var auth = new {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}(Host);
             foreach (string variable in {{className}}Variables)
             {
-                Environment.SetEnvironmentVariable(variable, "changed");
+                {{{builtin.Environment}}}.SetEnvironmentVariable(variable, "changed");
             }
             Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
         });
@@ -603,7 +603,7 @@ public sealed class SchemeAuthenticatorTest
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
             {
                 var auth = new {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}(Host);
-                Environment.SetEnvironmentVariable({{className}}Variables[0], "changed-later");
+                {{{builtin.Environment}}}.SetEnvironmentVariable({{className}}Variables[0], "changed-later");
 
                 Assert.Equal("Bearer " + EnvValue("token"), auth.GetAuthHeaders()["Authorization"]);
             });

@@ -65,12 +65,12 @@ impl Circle {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Circle {
+impl std::default::Default for Circle {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Circle".to_string(),
-            radius: Default::default(),
+            radius: std::default::Default::default(),
             label: None,
         }
     }

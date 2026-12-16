@@ -30,6 +30,7 @@ from petstore_client.models.stock_item import StockItem
 from petstore_client.models.submit_ticket import SubmitTicket
 from petstore_client.models.swatch import Swatch
 from petstore_client.models.tree_node import TreeNode
+from petstore_client.models.workspace import Workspace
 from petstore_client._types import JsonNumber
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
@@ -68,6 +69,7 @@ from .options.get_swatch_options import GetSwatchOptions
 from .options.get_swatch_groups_options import GetSwatchGroupsOptions
 from .options.get_timestamp_groups_options import GetTimestampGroupsOptions
 from .options.get_tree_options import GetTreeOptions
+from .options.get_workspace_options import GetWorkspaceOptions
 from .options.head_memo_options import HeadMemoOptions
 from .options.list_native_amounts_options import ListNativeAmountsOptions
 from .options.options_memo_options import OptionsMemoOptions
@@ -441,6 +443,22 @@ class StoreApiProtocol(Protocol):
         options: Optional[GetTreeOptions] = None,
     ) -> "ApiResult[TreeNode]":
         """The ``get_tree`` operation with its status code, headers and body."""
+        ...
+
+    async def get_workspace(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> Workspace:
+        """The ``get_workspace`` operation."""
+        ...
+
+    async def get_workspace_with_http_info(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> "ApiResult[Workspace]":
+        """The ``get_workspace`` operation with its status code, headers and body."""
         ...
 
     async def head_memo(
@@ -2263,6 +2281,95 @@ class StoreApi(BaseApi):
             operation_name="get_tree",
             operation_id="getTree",
             url_template="/store/tree",
+            request_options=options,
+        )
+
+    async def get_workspace(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> Workspace:
+        """Reads a workspace
+        :param quote:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: Workspace
+        :raises ApiException: if fails to make API call
+
+        Response 200 example: Example
+        # >>> {"accept":"*/*"}
+        """
+        result = await self.get_workspace_with_http_info(
+            quote,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for get_workspace but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def get_workspace_with_http_info(
+        self,
+        quote: StrictStr,
+        options: GetWorkspaceOptions,
+    ) -> "ApiResult[Workspace]":
+        """Reads a workspace (with HTTP info)
+        :param quote:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if quote is None or quote == "":
+            raise ValueError(
+                "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
+            )
+
+        if options is None or options.window is None:
+            raise ValueError(
+                "Missing the required parameter 'window' when calling StoreApi.get_workspace"
+            )
+
+        path = "/store/workspaces/{quote}"
+        path = path.replace(
+            "{" + "quote" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "quote", quote, "path", "StrictStr", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.window is not None:
+            query_params.update(
+                ValueSerializer.serialize_deep_object("window", options.window)
+            )
+        if options is not None and options.expand is not None:
+            query_params.update(
+                ValueSerializer.serialize_deep_object("expand", options.expand)
+            )
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "Workspace",
+            NO_AUTH,
+            operation_name="get_workspace",
+            operation_id="getWorkspace",
+            url_template="/store/workspaces/{quote}",
             request_options=options,
         )
 

@@ -222,6 +222,20 @@ SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
         False,
         False,
     ),
+    (
+        "petstore_client.auth.oauth.partner_auth_client_credentials_authenticator",
+        "PartnerAuthClientCredentialsAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID"),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+            ),
+        ],
+        False,
+        False,
+        False,
+    ),
 ]
 HOST = "https://api.example.com"
 
@@ -850,6 +864,18 @@ FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
             ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID"),
             ("client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET"),
             ("redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI"),
+        ],
+    ),
+    (
+        "client_credentials",
+        "petstore_client.auth.oauth.partner_auth_client_credentials_authenticator",
+        "PartnerAuthClientCredentialsAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID"),
+            (
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+            ),
         ],
     ),
 ]

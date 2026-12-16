@@ -9,7 +9,7 @@ import java.util.Locale;
 final class GoSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("\"", "\"")
+            .literal(url -> GoModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(name -> "\"" + BetterGoCodegen.goStringBody(name) + "\"")
             .location(in -> NamingConvention.PASCAL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterGoCodegen::formatGoScopes)

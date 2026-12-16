@@ -567,6 +567,13 @@ internal object ValueSerializer {
     ): Map<String, String> {
         val result = linkedMapOf<String, String>()
         if (value == null) return result
+        if (value is Collection<*>) {
+            // A list is written under its indexes, in the order of its items.
+            value.forEachIndexed { index, item ->
+                if (item != null) result["$paramName[$index]"] = serializer.stringify(item)
+            }
+            return result
+        }
         if (value is Map<*, *>) {
             // Keys are written in ascending order and absent values are left out, as the OAS deepObject style requires.
             for ((key, v) in value.entries.filter { it.value != null }.sortedBy { it.key.toString() }) {

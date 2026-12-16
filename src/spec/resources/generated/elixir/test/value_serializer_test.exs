@@ -1680,6 +1680,9 @@ defmodule PetstoreClient.ValueSerializerTest do
                "a" => "1"
              }) ==
                %{"filter[a]" => "1", "filter[b]" => "2"}
+
+      assert PetstoreClient.ValueSerializer.serialize_deep_object("expand", ["a", "b"]) ==
+               %{"expand[0]" => "a", "expand[1]" => "b"}
     end
   end
 

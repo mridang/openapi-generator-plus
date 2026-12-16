@@ -579,7 +579,7 @@ class ValueSerializer:
     def serialize_deep_object(
         cls,
         param_name: str,
-        value: Union[Dict[str, Any], BaseModel, None],
+        value: Union[Dict[str, Any], List[Any], BaseModel, None],
     ) -> Dict[str, str]:
         """Serialize a deepObject-style query parameter.
 
@@ -588,8 +588,9 @@ class ValueSerializer:
 
         Args:
             param_name: The parameter name (e.g. 'filter').
-            value: The dict or model value to serialize. A model contributes
-                its set fields under their wire (alias) names.
+            value: The dict, list or model value to serialize. A model contributes
+                its set fields under their wire (alias) names, and a list its
+                items under their indexes.
 
         Returns:
             A dict of expanded keys to serialized values.
@@ -597,12 +598,17 @@ class ValueSerializer:
         result: Dict[str, str] = {}
         if value is None:
             return result
-        fields = (
-            value.model_dump(by_alias=True, exclude_none=True)
-            if isinstance(value, BaseModel)
-            else value
-        )
-        for key, val in sorted(fields.items(), key=lambda kv: str(kv[0])):
+        entries: List[Tuple[Any, Any]]
+        if isinstance(value, list):
+            entries = list(enumerate(value))
+        else:
+            fields = (
+                value.model_dump(by_alias=True, exclude_none=True)
+                if isinstance(value, BaseModel)
+                else value
+            )
+            entries = sorted(fields.items(), key=lambda kv: str(kv[0]))
+        for key, val in entries:
             if val is None:
                 continue
             ValueSerializer._refuse_object_leaf(param_name, key, val)

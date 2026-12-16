@@ -139,6 +139,7 @@ public sealed class Client : IClient
     /// <param name="pkceAuth">Credential for the <c>pkceAuth</c> security scheme, or null for none.</param>
     /// <param name="adoptionClientAuth">Credential for the <c>adoptionClientAuth</c> security scheme, or null for none.</param>
     /// <param name="ssoAuth">Credential for the <c>ssoAuth</c> security scheme, or null for none.</param>
+    /// <param name="partnerAuth">Credential for the <c>partnerAuth</c> security scheme, or null for none.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
     public Client(
@@ -163,6 +164,7 @@ public sealed class Client : IClient
         PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth =
             null,
         PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null,
+        PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator? partnerAuth = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null
     )
@@ -188,7 +190,8 @@ public sealed class Client : IClient
                 ("adoptionAuth", adoptionAuth),
                 ("pkceAuth", pkceAuth),
                 ("adoptionClientAuth", adoptionClientAuth),
-                ("ssoAuth", ssoAuth)
+                ("ssoAuth", ssoAuth),
+                ("partnerAuth", partnerAuth)
             ),
             transportOptions,
             callHook

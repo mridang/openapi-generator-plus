@@ -62,6 +62,8 @@ public final class CSharpModelDescriptor {
             .qualifiedBuiltin("Uri", "global::System.Uri")
             .qualifiedBuiltin("File", "global::System.IO.File")
             .qualifiedBuiltin("Type", "global::System.Type")
+            .qualifiedBuiltin("Thread", "global::System.Threading.Thread")
+            .qualifiedBuiltin("Environment", "global::System.Environment")
             // A model named like a built-in is referenced through its namespace (CS0104).
             .qualifiedReference("global::{package}.{modelPackage}.{0}")
             .scalar(ScalarKind.STRING, "string")

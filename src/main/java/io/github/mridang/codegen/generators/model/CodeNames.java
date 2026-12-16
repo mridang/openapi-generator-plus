@@ -108,6 +108,22 @@ public final class CodeNames {
     }
 
     /**
+     * The name of a parameter that is an argument of the generated method, and so a variable its body
+     * reads (a path parameter or the request body). A language in which a leading underscore marks a
+     * variable as unused declares an argument suffix, and a name that would start with one (a
+     * reserved word escaped with a prefix) takes the suffix in its place: {@code quote_} (#366). A
+     * property or an options key of the same name is no variable and keeps its spelling.
+     */
+    public String argumentName(String parameterName) {
+        String suffix = descriptor.argumentSuffix();
+        if (suffix == null || parameterName == null || !parameterName.startsWith("_")) {
+            return parameterName;
+        }
+        String bare = parameterName.replaceFirst("^_+", "");
+        return bare.isEmpty() ? parameterName : bare + suffix;
+    }
+
+    /**
      * An identifier whose first letter was lower-cased in front of an acronym: the parent generator
      * camel-cases an operation id with a lower-case first letter before it asks for its name, which
      * turns {@code STATUSR153} into {@code sTATUSR153}.

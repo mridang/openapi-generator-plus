@@ -1245,7 +1245,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Content-Type: application/json", "Content-Length: 100")
       connection.send("partial body")
-      Thread.sleep(forTimeInterval: 0.1)
+      Foundation.Thread.sleep(forTimeInterval: 0.1)
       connection.reset()
     }
     defer { server.stop() }
@@ -1413,7 +1413,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       connection.chunk("ab")
-      Thread.sleep(forTimeInterval: 1.2)
+      Foundation.Thread.sleep(forTimeInterval: 1.2)
       connection.chunk("cd")
       connection.end()
     }
@@ -1552,7 +1552,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       connection.chunk("ab")
-      Thread.sleep(forTimeInterval: 0.1)
+      Foundation.Thread.sleep(forTimeInterval: 0.1)
       connection.reset()
     }
     defer { server.stop() }
@@ -1609,7 +1609,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       connection.chunk("part")
-      Thread.sleep(forTimeInterval: 0.1)
+      Foundation.Thread.sleep(forTimeInterval: 0.1)
       connection.reset()
     }
     defer { server.stop() }
@@ -1660,7 +1660,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       while connection.chunk(String(repeating: "x", count: 4096)) {
-        Thread.sleep(forTimeInterval: 0.005)
+        Foundation.Thread.sleep(forTimeInterval: 0.005)
       }
       connection.server.markClientGone()
     }
@@ -1805,7 +1805,7 @@ import Testing
     let reset = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       connection.chunk("ab")
-      Thread.sleep(forTimeInterval: 0.1)
+      Foundation.Thread.sleep(forTimeInterval: 0.1)
       connection.reset()
     }
     defer { reset.stop() }
@@ -1833,7 +1833,7 @@ import Testing
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Transfer-Encoding: chunked")
       while connection.chunk(String(repeating: "x", count: 4096)) {
-        Thread.sleep(forTimeInterval: 0.005)
+        Foundation.Thread.sleep(forTimeInterval: 0.005)
       }
       connection.server.markClientGone()
     }
@@ -2268,7 +2268,7 @@ import Testing
       DefaultApiClientUnitTests.eventsHead(connection)
       for _ in 0..<8 {
         connection.chunk(": heartbeat\n\n")
-        Thread.sleep(forTimeInterval: 0.1)
+        Foundation.Thread.sleep(forTimeInterval: 0.1)
       }
       connection.chunk("data: late\n\n")
       connection.end()
@@ -2533,7 +2533,7 @@ import Testing
       connection.head(200, "Content-Type: application/octet-stream", "Content-Length: 100000")
       for _ in 0..<100 {
         if connection.server.isReleased || !connection.send("x") { break }
-        Thread.sleep(forTimeInterval: 0.1)
+        Foundation.Thread.sleep(forTimeInterval: 0.1)
       }
     }
     defer { server.stop() }
@@ -2701,7 +2701,7 @@ import Testing
     var calls = 0
     let (client, origin) = try retryClient(maxRetries: 0, timeout: 10000) { _ in
       calls += 1
-      Thread.sleep(forTimeInterval: 1.5)
+      Foundation.Thread.sleep(forTimeInterval: 1.5)
       return (Data(), 200, [:])
     }
     let started = Date()
@@ -2820,7 +2820,7 @@ import Testing
     var calls = 0
     let (client, origin) = try retryClient(timeout: 500) { _ in
       calls += 1
-      Thread.sleep(forTimeInterval: 1.5)
+      Foundation.Thread.sleep(forTimeInterval: 1.5)
       return (Data(), 200, [:])
     }
     _ = await #expect(throws: NetworkTimeoutException.self) {

@@ -33,7 +33,7 @@ pub struct DocumentsApi {
     base: BaseApi,
 }
 
-impl Default for DocumentsApi {
+impl std::default::Default for DocumentsApi {
     /// Creates a DocumentsApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

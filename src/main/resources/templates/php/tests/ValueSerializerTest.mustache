@@ -415,6 +415,7 @@ test('basic map returns bracketed keys', function (): void {
     $result = ValueSerializer::serializeDeepObject('filter', ['color' => 'blue', 'size' => 'large']);
     expect($result['filter[color]'])->toBe('blue');
     expect($result['filter[size]'])->toBe('large');
+    expect(ValueSerializer::serializeDeepObject('expand', ['a', 'b']))->toBe(['expand[0]' => 'a', 'expand[1]' => 'b']);
 })->group('serializationparam017');
 
 test('an object parameter becomes name and value pairs keyed by wire name sorted', function (): void {

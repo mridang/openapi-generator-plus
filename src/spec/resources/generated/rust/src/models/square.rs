@@ -65,12 +65,12 @@ impl Square {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Square {
+impl std::default::Default for Square {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */
             shape_type: "Square".to_string(),
-            side: Default::default(),
+            side: std::default::Default::default(),
             label: None,
         }
     }

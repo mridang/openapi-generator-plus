@@ -1450,6 +1450,81 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: TreeNode.self)
   }
 
+  /// Reads a workspace
+  ///
+  /// - Parameters:
+  ///   - quote: The quote path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// {"accept":"*/*"}
+  /// ```
+  public func getWorkspace(quote: String, options: GetWorkspaceOptions) async throws -> Workspace {
+    let result = try await getWorkspaceWithHTTPInfo(quote: quote, options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for getWorkspace but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the getWorkspace operation and returns the full API result.
+  public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
+    -> ApiResult<Workspace>
+  {
+    try ValueSerializer.requirePathParam(
+      "quote", quote, style: "simple", operation: "StoreApi.getWorkspace")
+
+    var path = "/store/workspaces/{quote}"
+    path = path.replacingOccurrences(
+      of: "{" + "quote" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("quote", value: quote, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    var queryParams: OrderedParams<Any?> = [:]
+    do {
+      let val = options.window
+      for (k, v) in try ValueSerializer.serializeDeepObjectValue("window", value: val) {
+        queryParams[k] = v
+      }
+    }
+    if let val = options.expand {
+      for (k, v) in try ValueSerializer.serializeDeepObjectValue("expand", value: val) {
+        queryParams[k] = v
+      }
+    }
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Workspace",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.getWorkspace",
+      operationId: "getWorkspace",
+      urlTemplate: "/store/workspaces/{quote}",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: Workspace.self)
+  }
+
   /// Checks that a memo exists with a HEAD request
   /// Revisions of one memo, read and changed with the less common HTTP methods.
   ///

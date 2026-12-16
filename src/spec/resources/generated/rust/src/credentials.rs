@@ -43,6 +43,7 @@ pub struct Credentials {
     scheme_pkce_auth: Option<Arc<dyn Authenticator>>,
     scheme_adoption_client_auth: Option<Arc<dyn Authenticator>>,
     scheme_sso_auth: Option<Arc<dyn Authenticator>>,
+    scheme_partner_auth: Option<Arc<dyn Authenticator>>,
 }
 
 impl Credentials {
@@ -168,6 +169,12 @@ impl Credentials {
         self
     }
 
+    /// Sets the credential of the `partnerAuth` security scheme.
+    pub fn with_partner_auth(mut self, authenticator: impl Authenticator + 'static) -> Self {
+        self.scheme_partner_auth = Some(Arc::new(authenticator));
+        self
+    }
+
     /// The credentials that are set, by scheme id.
     pub(crate) fn by_scheme(&self) -> HashMap<String, Arc<dyn Authenticator>> {
         let mut credentials: HashMap<String, Arc<dyn Authenticator>> = HashMap::new();
@@ -227,6 +234,9 @@ impl Credentials {
         }
         if let Some(authenticator) = &self.scheme_sso_auth {
             credentials.insert("ssoAuth".to_string(), authenticator.clone());
+        }
+        if let Some(authenticator) = &self.scheme_partner_auth {
+            credentials.insert("partnerAuth".to_string(), authenticator.clone());
         }
         credentials
     }

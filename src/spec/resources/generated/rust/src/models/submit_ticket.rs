@@ -105,10 +105,10 @@ impl SubmitTicket {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for SubmitTicket {
+impl std::default::Default for SubmitTicket {
     fn default() -> Self {
         Self {
-            subject: Default::default(),
+            subject: std::default::Default::default(),
             /* Optional field with a schema default: seed the declared default
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */

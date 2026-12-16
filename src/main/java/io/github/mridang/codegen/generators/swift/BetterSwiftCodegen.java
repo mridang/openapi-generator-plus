@@ -828,7 +828,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "\"" + escapeSwiftString(scope) + "\"");
+                SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
     /**

@@ -79,6 +79,11 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
        {"client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID"},
        {"client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET"},
        {"redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI"}
+     ]},
+    {PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator,
+     [
+       {"client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID"},
+       {"client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET"}
      ]}
   ]
 
@@ -313,7 +318,8 @@ defmodule PetstoreClient.SchemeAuthenticatorTest do
           PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator,
           PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator,
           PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator,
-          PetstoreClient.Auth.OAuth.SsoAuthAuthenticator
+          PetstoreClient.Auth.OAuth.SsoAuthAuthenticator,
+          PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator
         ] do
       assert Code.ensure_loaded?(module)
     end

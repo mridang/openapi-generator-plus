@@ -52,3 +52,5 @@ pub mod adoption_client_auth_client_credentials_authenticator;
 pub use adoption_client_auth_client_credentials_authenticator::*;
 pub mod sso_auth_authenticator;
 pub use sso_auth_authenticator::*;
+pub mod partner_auth_client_credentials_authenticator;
+pub use partner_auth_client_credentials_authenticator::*;

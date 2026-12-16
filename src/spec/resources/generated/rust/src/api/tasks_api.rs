@@ -30,7 +30,7 @@ pub struct TasksApi {
     base: BaseApi,
 }
 
-impl Default for TasksApi {
+impl std::default::Default for TasksApi {
     /// Creates a TasksApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

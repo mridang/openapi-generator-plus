@@ -127,7 +127,9 @@ class CSharpModelDescriptorTest {
                 "Stream", "global::System.IO.Stream",
                 "Uri", "global::System.Uri",
                 "File", "global::System.IO.File",
-                "Type", "global::System.Type"), CSHARP.qualifiedBuiltins());
+                "Type", "global::System.Type",
+                "Thread", "global::System.Threading.Thread",
+                "Environment", "global::System.Environment"), CSHARP.qualifiedBuiltins());
     }
 
     @Test

@@ -303,6 +303,8 @@ public sealed class ClientTest : IDisposable
         Assert.Null(parameters["adoptionClientAuth"].DefaultValue);
         Assert.True(parameters["ssoAuth"].IsOptional);
         Assert.Null(parameters["ssoAuth"].DefaultValue);
+        Assert.True(parameters["partnerAuth"].IsOptional);
+        Assert.Null(parameters["partnerAuth"].DefaultValue);
         var expected = new List<string>
         {
             "petStoreBasic",
@@ -324,6 +326,7 @@ public sealed class ClientTest : IDisposable
             "pkceAuth",
             "adoptionClientAuth",
             "ssoAuth",
+            "partnerAuth",
             "transportOptions",
             "callHook",
         };
@@ -906,6 +909,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("GetTimestampGroupsWithHttpInfoAsync", StoreListed);
         Assert.Contains("GetTreeAsync", StoreListed);
         Assert.Contains("GetTreeWithHttpInfoAsync", StoreListed);
+        Assert.Contains("GetWorkspaceAsync", StoreListed);
+        Assert.Contains("GetWorkspaceWithHttpInfoAsync", StoreListed);
         Assert.Contains("HeadMemoAsync", StoreListed);
         Assert.Contains("HeadMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("ListNativeAmountsAsync", StoreListed);
@@ -1111,18 +1116,18 @@ public sealed class ClientTest : IDisposable
 
     private static void WithEnvironment(string? host, string? token, Action body)
     {
-        string? savedHost = Environment.GetEnvironmentVariable(HostVariable);
-        string? savedToken = Environment.GetEnvironmentVariable(TokenVariable);
+        string? savedHost = global::System.Environment.GetEnvironmentVariable(HostVariable);
+        string? savedToken = global::System.Environment.GetEnvironmentVariable(TokenVariable);
         try
         {
-            Environment.SetEnvironmentVariable(HostVariable, host);
-            Environment.SetEnvironmentVariable(TokenVariable, token);
+            global::System.Environment.SetEnvironmentVariable(HostVariable, host);
+            global::System.Environment.SetEnvironmentVariable(TokenVariable, token);
             body();
         }
         finally
         {
-            Environment.SetEnvironmentVariable(HostVariable, savedHost);
-            Environment.SetEnvironmentVariable(TokenVariable, savedToken);
+            global::System.Environment.SetEnvironmentVariable(HostVariable, savedHost);
+            global::System.Environment.SetEnvironmentVariable(TokenVariable, savedToken);
         }
     }
 
@@ -1983,6 +1988,7 @@ public sealed class ClientTest : IDisposable
             typeof(PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator)
         );
         Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.SsoAuthAuthenticator));
+        Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.PartnerAuthClientCredentialsAuthenticator));
     }
 
     [Fact(

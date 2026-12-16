@@ -38,6 +38,7 @@ import {
   AdoptionClientAuthClientCredentialsAuthenticator,
   SsoAuthAuthenticator,
   OpenIdConnectAuthenticator,
+  PartnerAuthClientCredentialsAuthenticator,
 } from "../src/index.js";
 import type { ApiClient } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -140,6 +141,11 @@ describe("SchemeAuthenticators", () => {
         SsoAuthAuthenticator,
         OpenIdConnectAuthenticator,
       ],
+      [
+        "PartnerAuthClientCredentialsAuthenticator",
+        PartnerAuthClientCredentialsAuthenticator,
+        OAuth2ClientCredentialsAuthenticator,
+      ],
     ] as const) {
       expect(typeof cls).toBe("function");
       expect(Object.getPrototypeOf(cls)).toBe(base);
@@ -175,6 +181,7 @@ describe("SchemeAuthenticators", () => {
       PkceAuthAuthorizationCodeAuthenticator,
       AdoptionClientAuthClientCredentialsAuthenticator,
       SsoAuthAuthenticator,
+      PartnerAuthClientCredentialsAuthenticator,
     ];
     for (const wrapper of wrappers) {
       expect(typeof wrapper).toBe("function");
@@ -313,6 +320,14 @@ describe("SchemeAuthenticators", () => {
         "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
         "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET",
         "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+      ],
+    ],
+    [
+      "PartnerAuthClientCredentialsAuthenticator",
+      PartnerAuthClientCredentialsAuthenticator,
+      [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
       ],
     ],
   ];
@@ -514,6 +529,11 @@ describe("SchemeAuthenticators", () => {
       OAuth2ClientCredentialsAuthenticator,
     ],
     ["SsoAuthAuthenticator", SsoAuthAuthenticator, OpenIdConnectAuthenticator],
+    [
+      "PartnerAuthClientCredentialsAuthenticator",
+      PartnerAuthClientCredentialsAuthenticator,
+      OAuth2ClientCredentialsAuthenticator,
+    ],
   ];
 
   const placeholders = (cls: { length: number }): string[] =>

@@ -3992,7 +3992,9 @@ extension TraceContextUtilTests {
   ) throws -> RawServer {
     return try RawServer { connection, hit, head in
       let reply = answer(PagedRequest(head: head), hit)
-      if reply.delayMillis > 0 { Thread.sleep(forTimeInterval: Double(reply.delayMillis) / 1000) }
+      if reply.delayMillis > 0 {
+        Foundation.Thread.sleep(forTimeInterval: Double(reply.delayMillis) / 1000)
+      }
       let bytes = Data(reply.body.utf8)
       var text = "HTTP/1.1 \(reply.status) Test\r\nContent-Type: application/json\r\n"
       for header in reply.headers { text += header + "\r\n" }

@@ -485,7 +485,7 @@ final class RawServer: @unchecked Sendable {
       $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
     }
     port = Int(UInt16(bigEndian: assigned.sin_port))
-    let thread = Thread { [self] in acceptLoop(fd) }
+    let thread = Foundation.Thread { [self] in acceptLoop(fd) }
     thread.start()
   }
 
@@ -592,7 +592,7 @@ final class RawServer: @unchecked Sendable {
         if client >= 0 { close(client) }
         return
       }
-      let thread = Thread { [self] in serve(client) }
+      let thread = Foundation.Thread { [self] in serve(client) }
       thread.start()
     }
   }
@@ -700,7 +700,7 @@ final class LoopbackServer: @unchecked Sendable {
       $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &length) }
     }
     port = Int(UInt16(bigEndian: assigned.sin_port))
-    let thread = Thread { [self] in acceptLoop(fd) }
+    let thread = Foundation.Thread { [self] in acceptLoop(fd) }
     thread.start()
   }
 
@@ -761,7 +761,7 @@ final class LoopbackServer: @unchecked Sendable {
         if client >= 0 { close(client) }
         return
       }
-      let thread = Thread { [self] in serve(client) }
+      let thread = Foundation.Thread { [self] in serve(client) }
       thread.start()
     }
   }
@@ -774,7 +774,7 @@ final class LoopbackServer: @unchecked Sendable {
     let position = requestLog.count
     lock.unlock()
     let response = handler(request, position)
-    if response.delay > 0 { Thread.sleep(forTimeInterval: response.delay) }
+    if response.delay > 0 { Foundation.Thread.sleep(forTimeInterval: response.delay) }
     if response.status == 0 { return }
     var head = "HTTP/1.1 \(response.status) Status\r\n"
     for (name, value) in response.headers { head += "\(name): \(value)\r\n" }

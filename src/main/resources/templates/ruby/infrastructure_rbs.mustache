@@ -790,6 +790,7 @@
     def self.serialize: (untyped, Symbol, String, ?collection_format: Symbol?) -> untyped
     def self.serialize_styled: (String, untyped, Symbol, String, Symbol?, String?, bool) -> untyped
     def self.serialize_deep_object: (String, untyped) -> Hash[String, String]
+    def self.deep_object_items: (String, Array[untyped]) -> Hash[String, String]
     def self.query_entries: (String, untyped, String, Symbol?, String?, bool, bool) -> Hash[String, untyped]
     def self.encode_query_allowing_reserved: (String?) -> String
     def self.maybe_allow_reserved: (untyped, bool) -> untyped
