@@ -759,7 +759,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     static String formatCSharpScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "\"" + scope + "\"");
+                CSharpModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
     /** The members System.Object declares, which an option property must not hide (CS0108). */

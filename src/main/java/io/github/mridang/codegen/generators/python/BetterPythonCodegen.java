@@ -1295,7 +1295,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     static String formatPythonScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "\"" + scope + "\"");
+                scope -> "\"" + pythonStringBody(scope) + "\"");
     }
 
     /** {@inheritDoc} */

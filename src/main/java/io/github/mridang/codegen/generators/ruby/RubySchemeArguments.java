@@ -7,7 +7,7 @@ import io.github.mridang.codegen.generators.auth.SchemeKind;
 final class RubySchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("'", "'")
+            .literal(url -> RubyModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(BetterRubyCodegen::toRubyStringLiteral)
             .scopes(BetterRubyCodegen::formatRubyScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")

@@ -7,7 +7,7 @@ import io.github.mridang.codegen.generators.auth.SchemeKind;
 final class JavaSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("\"", "\"")
+            .literal(url -> JavaModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(name -> "\"" + BetterJavaCodegen.escapeJavaLiteral(name) + "\"")
             .scopes(BetterJavaCodegen::formatJavaScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")

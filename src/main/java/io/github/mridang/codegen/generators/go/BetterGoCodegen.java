@@ -1093,7 +1093,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     static String formatGoScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "nil", "[]string{", "}",
-                scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
+                GoModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
 

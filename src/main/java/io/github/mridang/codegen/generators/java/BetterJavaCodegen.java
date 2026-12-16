@@ -1044,7 +1044,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     static String formatJavaScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "List.of()", "List.of(", ")",
-                scope -> "\"" + scope + "\"");
+                JavaModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
     /**

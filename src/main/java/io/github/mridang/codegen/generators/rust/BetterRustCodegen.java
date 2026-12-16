@@ -1013,7 +1013,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     static String formatRustScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "vec![]", "vec![", "]",
-                scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\".to_string()");
+                scope -> RustModelDescriptor.DESCRIPTOR.stringLiteral(scope) + ".to_string()");
     }
 
     private static Map<String, String> p(String name, String type) {

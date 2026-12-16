@@ -9,7 +9,7 @@ import java.util.Locale;
 final class CSharpSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("new Uri(\"", "\")")
+            .literal(url -> "new Uri(" + CSharpModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)) + ")")
             .keyLiteral(name -> "\"" + BetterCSharpCodegen.escapeStringLiteralBody(name) + "\"")
             .location(in -> NamingConvention.PASCAL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterCSharpCodegen::formatCSharpScopes)
