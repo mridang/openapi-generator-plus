@@ -1,28 +1,28 @@
 package {{package}};
 
 import {{invokerPackage}}.ApiHttpResponse;
-{{#usesParsed}}
+{{#decided.usesParser}}
 import {{invokerPackage}}.errors.SerializationException;
-{{/usesParsed}}
-{{#hasBigDecimal}}
+{{/decided.usesParser}}
+{{#decided.usesDecimal}}
 import java.math.BigDecimal;
-{{/hasBigDecimal}}
-{{#usesOffsetDateTime}}
+{{/decided.usesDecimal}}
+{{#decided.usesDateTime}}
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
-{{/usesOffsetDateTime}}
-{{#hasSplitList}}
+{{/decided.usesDateTime}}
+{{#decided.hasSplitList}}
 import java.util.ArrayList;
-{{/hasSplitList}}
-{{#hasArray}}
+{{/decided.hasSplitList}}
+{{#decided.hasArray}}
 import java.util.List;
-{{/hasArray}}
-{{#hasParser}}
+{{/decided.hasArray}}
+{{#decided.hasReaders}}
 import java.util.function.BiFunction;
-{{/hasParser}}
-{{#usesPattern}}
+{{/decided.hasReaders}}
+{{#decided.usesNumeric}}
 import java.util.regex.Pattern;
-{{/usesPattern}}
+{{/decided.usesNumeric}}
 import javax.annotation.Nullable;
 
 /**
@@ -32,24 +32,24 @@ import javax.annotation.Nullable;
  * A header the response does not carry is {@code null}.
  */
 public final class {{className}} {
-{{#usesDecimal}}
+{{#decided.usesFractional}}
     /** A decimal number: an optional sign, digits, an optional fraction and exponent. */
     private static final Pattern DECIMAL =
             Pattern.compile("[+-]?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?");
-{{/usesDecimal}}
-{{#usesIntegral}}
+{{/decided.usesFractional}}
+{{#decided.usesIntegral}}
 
     /** A base-10 integer with an optional sign. */
     private static final Pattern INTEGRAL = Pattern.compile("[+-]?\\d+");
-{{/usesIntegral}}
-{{#headers}}
+{{/decided.usesIntegral}}
+{{#decided.headers}}
 
     /** The {@code {{wireName}}} header. */
-    @Nullable private final {{{javaType}}} {{varName}};
-{{/headers}}
+    @Nullable private final {{{fieldType}}} {{varName}};
+{{/decided.headers}}
 
     private {{className}}(ApiHttpResponse.ResponseHeaders headers) {
-{{#headers}}
+{{#decided.headers}}
 {{#setCookie}}
         this.{{varName}} = readLines(headers, "{{wireName}}");
 {{/setCookie}}
@@ -61,7 +61,7 @@ public final class {{className}} {
         this.{{varName}} = read(headers, "{{wireName}}", {{#isString}}(name, value) -> value{{/isString}}{{^isString}}{{className}}::{{parser}}{{/isString}});
 {{/isArray}}
 {{/setCookie}}
-{{/headers}}
+{{/decided.headers}}
     }
 
     /**
@@ -70,21 +70,21 @@ public final class {{className}} {
      *
      * @param headers the response headers, as {@code ApiResult.headers()} returns them
      * @return the typed headers; a header the response does not carry is {@code null}
-{{#usesParsed}}
+{{#decided.usesParser}}
      * @throws SerializationException if a header value does not parse as its declared type
-{{/usesParsed}}
+{{/decided.usesParser}}
      */
     public static {{className}} from(ApiHttpResponse.ResponseHeaders headers) {
         return new {{className}}(headers);
     }
-{{#headers}}
+{{#decided.headers}}
 
     /**
      * Returns the {@code {{wireName}}} header.
-{{#javadoc}}
+{{#description}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{javadoc}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/javadoc}}
+     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+{{/description}}
 {{#hasExample}}
      *
      * <p>Example: {@code {{{example}}}}
@@ -93,7 +93,7 @@ public final class {{className}} {
      * @return the value, or {@code null} when the response does not carry the header
      */
     @Nullable
-    public {{{javaType}}} {{varName}}() {
+    public {{{fieldType}}} {{varName}}() {
 {{#isArray}}
         return {{varName}} == null ? null : List.copyOf({{varName}});
 {{/isArray}}
@@ -101,9 +101,9 @@ public final class {{className}} {
         return {{varName}};
 {{/isArray}}
     }
-{{/headers}}
+{{/decided.headers}}
 
-{{#hasScalar}}
+{{#decided.hasScalar}}
 
     @Nullable
     private static <T> T read(
@@ -111,8 +111,8 @@ public final class {{className}} {
         String value = headers.firstValue(name).orElse(null);
         return value == null ? null : parser.apply(name, value);
     }
-{{/hasScalar}}
-{{#hasSplitList}}
+{{/decided.hasScalar}}
+{{#decided.hasSplitList}}
 
     @Nullable
     private static <T> List<T> readList(
@@ -129,8 +129,8 @@ public final class {{className}} {
         }
         return List.copyOf(items);
     }
-{{/hasSplitList}}
-{{#hasSetCookie}}
+{{/decided.hasSplitList}}
+{{#decided.hasSetCookie}}
 
     /** The lines of a repeated header, one item each; {@code null} when the response does not carry it. */
     @Nullable
@@ -138,8 +138,8 @@ public final class {{className}} {
         List<String> lines = headers.allValues(name);
         return lines.isEmpty() ? null : lines;
     }
-{{/hasSetCookie}}
-{{#usesParsed}}
+{{/decided.hasSetCookie}}
+{{#decided.usesParser}}
 
     private static SerializationException invalid(String name, String kind, String value) {
         return invalid(name, kind, value, null);
@@ -151,8 +151,8 @@ public final class {{className}} {
                 "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'",
                 cause, 0, null, null, null, null);
     }
-{{/usesParsed}}
-{{#usesInteger}}
+{{/decided.usesParser}}
+{{#decided.usesInteger}}
 
     private static Integer parseInteger(String name, String value) {
         if (!INTEGRAL.matcher(value).matches()) {
@@ -164,8 +164,8 @@ public final class {{className}} {
             throw invalid(name, "integer", value, e);
         }
     }
-{{/usesInteger}}
-{{#usesLong}}
+{{/decided.usesInteger}}
+{{#decided.usesLong}}
 
     private static Long parseLong(String name, String value) {
         if (!INTEGRAL.matcher(value).matches()) {
@@ -177,8 +177,8 @@ public final class {{className}} {
             throw invalid(name, "long", value, e);
         }
     }
-{{/usesLong}}
-{{#usesBoolean}}
+{{/decided.usesLong}}
+{{#decided.usesBoolean}}
 
     private static Boolean parseBoolean(String name, String value) {
         if ("true".equals(value)) {
@@ -189,8 +189,8 @@ public final class {{className}} {
         }
         throw invalid(name, "boolean", value);
     }
-{{/usesBoolean}}
-{{#usesFloat}}
+{{/decided.usesBoolean}}
+{{#decided.usesFloat}}
 
     private static Float parseFloat(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -198,8 +198,8 @@ public final class {{className}} {
         }
         return Float.valueOf(value);
     }
-{{/usesFloat}}
-{{#usesDouble}}
+{{/decided.usesFloat}}
+{{#decided.usesDouble}}
 
     private static Double parseDouble(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -207,8 +207,8 @@ public final class {{className}} {
         }
         return Double.valueOf(value);
     }
-{{/usesDouble}}
-{{#usesBigDecimal}}
+{{/decided.usesDouble}}
+{{#decided.usesDecimal}}
 
     private static BigDecimal parseBigDecimal(String name, String value) {
         if (!DECIMAL.matcher(value).matches()) {
@@ -216,8 +216,8 @@ public final class {{className}} {
         }
         return new BigDecimal(value);
     }
-{{/usesBigDecimal}}
-{{#usesOffsetDateTime}}
+{{/decided.usesDecimal}}
+{{#decided.usesDateTime}}
 
     private static OffsetDateTime parseOffsetDateTime(String name, String value) {
         try {
@@ -226,5 +226,5 @@ public final class {{className}} {
             throw invalid(name, "date-time", value, e);
         }
     }
-{{/usesOffsetDateTime}}
+{{/decided.usesDateTime}}
 }

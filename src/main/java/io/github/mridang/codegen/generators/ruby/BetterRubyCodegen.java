@@ -9,6 +9,9 @@ import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
@@ -738,104 +741,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 }
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
-            generateResponseHeadersFile(op);
         }
         return objs;
-    }
-
-    /**
-     * D168: an operation whose success responses declare headers gets a
-     * {@code <Operation>ResponseHeaders} class beside its Options class, with
-     * one reader per header and a {@code from_headers} factory that reads them
-     * from the raw response headers in their declared types. Its RBS goes to
-     * {@code sig/} like the Options one, and its file joins the Options
-     * requires of the entry file.
-     */
-    @SuppressWarnings("unchecked")
-    private void generateResponseHeadersFile(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final List<Map<String, Object>> headers = new ArrayList<>();
-        final StringBuilder accessors = new StringBuilder();
-        final StringBuilder sig = new StringBuilder();
-        final StringBuilder rbsSig = new StringBuilder();
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> header = new HashMap<>(row);
-            final String varName = String.valueOf(row.get("varName"));
-            final String kind = String.valueOf(row.get("kind"));
-            final String itemType = String.valueOf(row.get("itemDataType"));
-            // The parser of one value: an integer is checked against the int32
-            // range, a long against int64, and a number is read as the type the
-            // schema maps to (BigDecimal or Float).
-            final String parser;
-            if ("number".equals(kind)) {
-                parser = "BigDecimal".equals(itemType) ? "decimal" : "float";
-            } else {
-                parser = kind;
-            }
-            header.put("parser", parser);
-            header.put("isSetCookie", isSetCookie(String.valueOf(row.get("wireName"))));
-            // A header of any other schema (a date, a uuid) is read as the
-            // string it is on the wire, so its reader is typed String; a
-            // date-time is a Time.
-            if ("string".equals(kind)) {
-                header.put("dataType",
-                        Boolean.TRUE.equals(row.get("isArray")) ? "Array<String>" : "String");
-            } else if ("date-time".equals(kind)) {
-                header.put("dataType",
-                        Boolean.TRUE.equals(row.get("isArray")) ? "Array<Time>" : "Time");
-            }
-            final String rbsType = toRbsType(String.valueOf(header.get("dataType")));
-            header.put("rbsType", rbsType);
-            headers.add(header);
-            if (accessors.length() > 0) {
-                accessors.append(", ");
-                sig.append(", ");
-                rbsSig.append(", ");
-            }
-            accessors.append(':').append(varName);
-            sig.append(varName).append(": nil");
-            rbsSig.append('?').append(varName).append(": ").append(rbsType).append('?');
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("headers", headers);
-        context.put("accessorList", accessors.toString());
-        context.put("initializeSignature", sig.toString());
-        context.put("rbsInitializeSignature", rbsSig.toString());
-
-        final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
-        final String fileName = NamingConvention.SNAKE_CASE.apply(className);
-        final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");
-        final String rbPath = dir.resolve(fileName + ".rb").toString();
-        writeFile(rbPath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(rbPath).toFile(), "source");
-        final String rbsPath = dir.resolve(fileName + ".rbs").toString();
-        writeFile(rbsPath, renderOptionsTemplate("api/response_headers_rbs.mustache", context));
-        postProcessFile(Path.of(rbsPath).toFile(), "source");
-
-        additionalProperties.put("hasAnyOptionsClasses", true);
-        final List<String> requires = (List<String>) additionalProperties
-                .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
-        final String require = modulePath + "/api/options/" + fileName;
-        if (!requires.contains(require)) {
-            requires.add(require);
-        }
     }
 
     /**
@@ -1466,38 +1373,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
-        boolean hasAnyRequired = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("required", p.required);
-            // Per-field YARD documentation: mirror the `# @param` lines
-            // api.mustache emits for direct operation parameters, so option
-            // fields are documented with the same type and description as the
-            // parameters they wrap. dataType is the unqualified surface type
-            // (matching api.mustache); description/isDeprecated may be absent.
-            param.put("dataType", p.dataType);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            param.put("isDeprecated", p.isDeprecated);
-            // The named examples of the parameter, documented like the ones
-            // api.mustache writes for a path or body parameter.
-            final Object examples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (examples instanceof List<?> && !((List<?>) examples).isEmpty()) {
-                param.put("pluralExamples", examples);
-            }
-            params.add(param);
-            if (p.required) {
-                hasAnyRequired = true;
-            }
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         // Collect model type imports for require_relative
         final List<String> modelRequires = new ArrayList<>();
         for (final CodegenParameter p : optionsParams) {
@@ -1563,21 +1442,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (!firstAcc) accessors.append(", ");
         accessors.append(":timeout, :headers, :max_retries, :raw_query");
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        context.put("hasAnyRequired", hasAnyRequired);
+        context.put("hasAnyRequired", context.get("hasRequiredParams"));
         context.put("initializeSignature", sig.toString());
         context.put("accessorList", accessors.toString());
         context.put("modelRequires", modelRequires);
         context.put("hasModelRequires", !modelRequires.isEmpty());
-        context.put("hasCopy", hasPagesMethod(op));
-
-        generateOptionsRbsFile(op, optionsParams, className);
-
-        return renderOptionsTemplate("api/options.mustache", context);
+        generateOptionsRbsFile(op, optionsParams, options.className());
+        return true;
     }
 
     /**
@@ -1749,14 +1621,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
      * A model named like a Ruby class the Steep signatures use takes the Model suffix: in the models
      * module the constant shadowed the built-in, so Array[String] resolved to the non-generic model
      * and the type check failed. File is not listed; it is a plain model name in the petstore.
@@ -1767,4 +1631,60 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 "Array", "Hash", "Set", "Object", "String", "Integer", "Float", "Boolean",
                 "BigDecimal", "Date", "Time", "IPAddr");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header of any other schema (a date, a uuid) is read as the string it is on the wire, so its
+         * reader is typed String; a date-time is a Time. A number is read as the type its schema maps to. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.of(
+                                    "String", ResponseHeaderDialect.Parser.NONE, kind.key());
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "Time", ResponseHeaderDialect.Parser.DATE_TIME, kind.key());
+                        case NUMBER:
+                            return "BigDecimal".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DECIMAL, "decimal")
+                                    : ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "float");
+                        default:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.NONE, kind.key());
+                    }
+                })
+                .fields((item, list) -> list ? "Array<" + item + ">" : item)
+                .docTypes((item, list) -> toRbsType(list ? "Array<" + item + ">" : item));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("moduleName", moduleName);
+        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+        final String fileName = NamingConvention.SNAKE_CASE.apply(headers.className());
+        final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");
+        final Map<String, String> files = new LinkedHashMap<>();
+        files.put("api/response_headers.mustache", dir.resolve(fileName + ".rb").toString());
+        files.put("api/response_headers_rbs.mustache", dir.resolve(fileName + ".rbs").toString());
+        return files;
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    protected void responseHeadersWritten(String className) {
+        additionalProperties.put("hasAnyOptionsClasses", true);
+        final List<String> requires = (List<String>) additionalProperties
+                .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
+        final String require = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"))
+                + "/api/options/" + NamingConvention.SNAKE_CASE.apply(className);
+        if (!requires.contains(require)) {
+            requires.add(require);
+        }
+    }
+
 }

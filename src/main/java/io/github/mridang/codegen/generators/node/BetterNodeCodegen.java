@@ -5,6 +5,9 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -72,17 +75,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String errorSchemaFilePath(String className) {
         return Path.of(outputFolder, "src", "errors", NamingConvention.KEBAB_CASE.apply(className) + ".ts")
                 .toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        schema.put(
-                "classFileName",
-                NamingConvention.KEBAB_CASE.apply(Objects.requireNonNull((String) schema.get("className"))));
-        schema.put(
-                "parentFileName",
-                NamingConvention.KEBAB_CASE.apply(Objects.requireNonNull((String) schema.get("parentClassName"))));
     }
 
     /**
@@ -698,7 +690,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         }
                     }
                     populateRequestWrapper(op);
-                    writeResponseHeadersFile(op);
                 }
                 boolean hasDeepInputBody = false;
                 for (final CodegenOperation op : ops) {
@@ -1715,43 +1706,24 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("hasAuthField", false);
     }
 
-    /**
-     * An operation with no query, header, form or cookie parameter has no Options object:
-     * its per-call timeout, headers, retries and signal travel on the trailing
-     * {@code RequestOptions} argument that every operation takes.
-     */
+    /** {@inheritDoc} */
     @Override
-    @Nullable
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         if (optionsParams.isEmpty()) {
-            return null;
+            return false;
         }
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("dataType", uploadType(p));
-            param.put("required", p.required);
             param.put("isNullable", Boolean.TRUE.equals(p.isNullable));
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
-            }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            // Thread the spec parameter's deprecated flag into the Options field so
-            // the generated property carries an `@deprecated` JSDoc tag, mirroring
-            // the model-property deprecation idiom in models/model.mustache.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description into the Options field so the
-            // generated property carries a JSDoc comment, matching the per-param
-            // documentation the other SDKs expose.
+            param.remove("description");
             if (p.description != null && !p.description.isBlank()) {
                 param.put("description", p.description.strip());
             }
-            params.add(param);
         }
 
         // Collect model type imports — only PascalCase identifiers are real model
@@ -1816,20 +1788,14 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean usesBodySource =
                 optionsParams.stream().anyMatch(p -> p.dataType != null && uploadType(p).contains("BodySource"));
 
-        final Map<String, Object> context = new HashMap<>();
         context.put("hasBodySourceImport", usesBodySource);
         context.put("brandImports", String.join(", ", brands));
         context.put("hasBrandImports", !brands.isEmpty());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty() || usesTemporal || !brands.isEmpty());
         context.put("hasTemporalImport", usesTemporal);
-        // F857: no per-call authenticator. An operation uses the credential of the
-        // scheme its spec names, so an Options object never carries an `auth` field.
         injectAuthFieldContext(op, context);
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1837,96 +1803,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.KEBAB_CASE.apply(optionsClassName);
         return Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString();
-    }
-
-    /**
-     * D168: an operation whose success response declares headers gets a
-     * {@code <Operation>ResponseHeaders} class next to its Options interface, with a static
-     * {@code from(headers)} that reads each declared header by name in its declared type.
-     */
-    private void writeResponseHeadersFile(final CodegenOperation op) {
-        final Object decorator = op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Map<?, ?> d = (Map<?, ?>) decorator;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<?> rows = (List<?>) declared;
-        final List<Map<String, Object>> headers = new ArrayList<>();
-        boolean usesInteger = false;
-        boolean usesInt64 = false;
-        boolean usesNumber = false;
-        boolean usesBoolean = false;
-        boolean usesDateTime = false;
-        for (final Object row : rows) {
-            final Map<String, Object> header = new HashMap<>();
-            for (final Map.Entry<?, ?> entry : ((Map<?, ?>) row).entrySet()) {
-                header.put(String.valueOf(entry.getKey()), entry.getValue());
-            }
-            /* The field type follows the value kind: a header is text on the wire, so a
-             * format the kind does not parse (a date, a uuid) stays a string; a date-time is a
-             * Date. */
-            final String kind = String.valueOf(header.get("kind"));
-            final String itemType;
-            final String parser;
-            if ("long".equals(kind) && "bigint".equals(String.valueOf(header.get("itemDataType")))) {
-                itemType = "bigint";
-                parser = "parseInt64Header";
-                usesInt64 = true;
-            } else if ("integer".equals(kind) || "long".equals(kind)) {
-                itemType = "number";
-                parser = "parseIntegerHeader";
-                usesInteger = true;
-            } else if ("number".equals(kind)) {
-                itemType = "number";
-                parser = "parseNumberHeader";
-                usesNumber = true;
-            } else if ("boolean".equals(kind)) {
-                itemType = "boolean";
-                parser = "parseBooleanHeader";
-                usesBoolean = true;
-            } else if ("date-time".equals(kind)) {
-                itemType = "Date";
-                parser = "parseDateTimeHeader";
-                usesDateTime = true;
-            } else {
-                itemType = "string";
-                parser = null;
-            }
-            final boolean isArray = Boolean.TRUE.equals(header.get("isArray"));
-            header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
-            header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
-            /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
-            header.put("setCookie", isSetCookie(String.valueOf(header.get("wireName"))));
-            header.put("parser", parser);
-            header.put("hasParser", parser != null);
-            headers.add(header);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("headers", headers);
-        context.put("usesInteger", usesInteger);
-        context.put("usesInt64", usesInt64);
-        context.put("usesNumber", usesNumber);
-        context.put("usesBoolean", usesBoolean);
-        context.put("usesDateTime", usesDateTime);
-        context.put("usesParser", usesInteger || usesInt64 || usesNumber || usesBoolean || usesDateTime);
-        final String content = renderOptionsTemplate("api/response_headers.mustache", context);
-        final String fileName = NamingConvention.KEBAB_CASE.apply(className);
-        final String filePath =
-                Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString();
-        writeFile(filePath, content);
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClassNames.add(className);
-        additionalProperties.put("hasAnyOptionsClasses", true);
     }
 
     /** {@inheritDoc} */
@@ -2085,14 +1961,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
     /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
@@ -2166,4 +2034,52 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         return module.startsWith("../") ? 2 : 1;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header is text on the wire, so a format the kind does not parse (a date, a uuid) stays a
+         * string; a date-time is a Date. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case LONG:
+                            return "bigint".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of(
+                                            "bigint", ResponseHeaderDialect.Parser.INT64, "parseInt64Header")
+                                    : ResponseHeaderDialect.Value.of(
+                                            "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "number", ResponseHeaderDialect.Parser.DOUBLE, "parseNumberHeader");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    "boolean", ResponseHeaderDialect.Parser.BOOLEAN, "parseBooleanHeader");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "Date", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTimeHeader");
+                        default:
+                            return ResponseHeaderDialect.Value.text("string");
+                    }
+                })
+                .fields((item, list) -> list ? "Array<" + item + ">" : item)
+                .fieldNames((wireName, varName) -> toParamName(wireName));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final String fileName = NamingConvention.KEBAB_CASE.apply(headers.className());
+        return Map.of("api/response_headers.mustache",
+                Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString());
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClassNames.add(className);
+        additionalProperties.put("hasAnyOptionsClasses", true);
+    }
+
 }

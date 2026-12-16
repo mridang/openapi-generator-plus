@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
 import io.github.mridang.codegen.generators.dart.BetterDartCodegen;
@@ -3042,23 +3043,19 @@ class AbstractBetterCodegenTest {
         codegen.populateOperationDecorators(op);
         final Map<String, Object> deco =
                 Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
-        final List<Map<String, Object>> rows =
-                Objects.requireNonNull((List<Map<String, Object>>) deco.get("responseHeaders"));
+        final List<io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header> rows =
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                        .of(op, "ReadItem", codegen.responseHeaderDialect()).headers();
         assertAll(
                 () -> assertEquals(true, deco.get("hasResponseHeaders")),
                 () -> assertEquals("ReadItemResponseHeaders", deco.get("responseHeadersClassName")),
                 () -> assertEquals(List.of("X-Count", "X-Tags", "X-Done", "X-Until", "X-Day"),
-                        rows.stream().map(r -> r.get("wireName")).collect(Collectors.toList())),
-                () -> assertEquals("date-time", rows.get(3).get("kind")),
-                () -> assertEquals(true, rows.get(3).get("isDateTime")),
-                () -> assertEquals(false, rows.get(3).get("isString")),
-                () -> assertEquals("string", rows.get(4).get("kind")),
-                () -> assertEquals(false, rows.get(4).get("isDateTime")),
-                () -> assertEquals("integer", rows.get(0).get("kind")),
-                () -> assertEquals("How many", rows.get(0).get("description")),
-                () -> assertEquals("string", rows.get(1).get("kind")),
-                () -> assertEquals(true, rows.get(1).get("isArray")),
-                () -> assertEquals("boolean", rows.get(2).get("kind")));
+                        rows.stream().map(r -> r.wireName()).collect(Collectors.toList())),
+                () -> assertEquals(List.of("integer", "string", "boolean", "date-time", "string"),
+                        rows.stream().map(r -> r.kind()).collect(Collectors.toList())),
+                () -> assertEquals("How many.", rows.get(0).description()),
+                () -> assertTrue(rows.get(1).isArray()),
+                () -> assertEquals("OffsetDateTime", rows.get(3).itemType()));
     }
 
     @Test
@@ -3135,8 +3132,9 @@ class AbstractBetterCodegenTest {
                 Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
         final List<Map<String, Object>> examples =
                 Objects.requireNonNull((List<Map<String, Object>>) deco.get("operationExamples"));
-        final List<Map<String, Object>> headers =
-                Objects.requireNonNull((List<Map<String, Object>>) deco.get("responseHeaders"));
+        final List<io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.Header> headers =
+                io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                        .of(op, "PutItem", codegen.responseHeaderDialect()).headers();
         final List<Map<String, Object>> param = Objects.requireNonNull(
                 (List<Map<String, Object>>) op.pathParams.get(0).vendorExtensions.get("pluralExamples"));
         assertAll(
@@ -3145,7 +3143,7 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("{\"a\":1}", examples.get(0).get("value")),
                 () -> assertEquals("https://example.com/i.json", examples.get(1).get("value")),
                 () -> assertEquals("done", examples.get(2).get("value")),
-                () -> assertEquals("3", headers.get(0).get("example")),
+                () -> assertEquals("3", headers.get(0).example()),
                 () -> assertEquals("i1", param.get(0).get("value")),
                 () -> assertEquals(List.of(Map.of("name", "x-audience", "value", "internal")),
                         deco.get("exposedExtensions")));

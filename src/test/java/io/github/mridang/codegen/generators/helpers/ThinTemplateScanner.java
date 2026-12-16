@@ -5,6 +5,7 @@ import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
@@ -91,7 +92,8 @@ public final class ThinTemplateScanner {
    */
   public static Set<String> decidedNames() {
     final Set<String> names = new HashSet<>();
-    final List<Class<?>> todo = new ArrayList<>(List.of(DecidedModel.class, DecidedTuple.class, DecidedParameter.class));
+    final List<Class<?>> todo = new ArrayList<>(List.of(
+            DecidedModel.class, DecidedTuple.class, DecidedParameter.class, DecidedResponseHeaders.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);

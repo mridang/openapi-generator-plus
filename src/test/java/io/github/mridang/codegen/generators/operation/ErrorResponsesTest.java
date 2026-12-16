@@ -1,4 +1,4 @@
-package io.github.mridang.codegen.generators;
+package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.generators.model.CodeNames;
 import static org.junit.jupiter.api.Assertions.assertEquals;

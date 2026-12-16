@@ -6,6 +6,8 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -920,7 +922,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     decideEmptyTextGuards(op, "String");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
-                    writeResponseHeadersFile(op, opDeco);
                     op.vendorExtensions.put("op", opDeco);
                     final Object declared = opDeco.get("errorSchemaResponses");
                     if (declared instanceof List) {
@@ -1348,32 +1349,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("name", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
-            }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the native CodegenParameter.deprecated flag so the
-            // options template can emit @Deprecated on the field, mirroring
-            // how operations and model properties already render it.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final List<Map<String, String>> optionsImports = new ArrayList<>();
         // Every model the parameters name, whatever container holds it, each imported once.
         final Set<String> named = new TreeSet<>();
@@ -1388,23 +1367,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             optionsImports.add(imp);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        // A paged operation that follows a token cursor can copy its Options with the next cursor,
-        // so every page is sent with its own cursor and everything else unchanged.
-        final DecidedPagination paged = pagedBy(op);
-        final boolean cursorCopy = paged != null && paged.sendsCursor();
-        context.put("hasCursorCopy", cursorCopy);
-        if (paged != null && cursorCopy) {
-            final Object cursorName = paged.requestParamName();
-            context.put("cursorType", paged.cursorType());
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", Objects.equals(param.get("name"), cursorName));
-            }
-        }
-        context.put("params", params);
         /* A file part of a multipart body is a BodySource, imported from the body_source library. */
         context.put(
                 "hasBodySourceImport",
@@ -1417,15 +1380,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         /* F857: an operation uses the credential of the scheme its spec names, set on the
          * client; there is no per-call authenticator. */
         context.put("hasAuthField", false);
-        // Relative import from lib/src/api/options/ up to the generic
-        // Authenticator at lib/src/auth/authenticator.dart, mirroring how
-        // model imports are formed (../../models/<file>.dart).
         context.put(
                 "authImport",
-                "../../auth/"
-                        + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName())
-                        + ".dart");
-        return renderOptionsTemplate("api/options.mustache", context);
+                "../../auth/" + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName()) + ".dart");
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1448,89 +1406,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return Path.of(
                         getOutputDir(), "lib", "src", "api", "options", fileName + ".dart")
                 .toString();
-    }
-
-    /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
-     * response declares headers, next to its Options class under {@code lib/src/api/options/},
-     * and records it for the package barrel. A field is typed by the header's value kind
-     * (String, int, double, bool, DateTime, or a List of one), the type its parser returns.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> opDeco) {
-        if (!Boolean.TRUE.equals(opDeco.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = Objects.requireNonNull((String) opDeco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> declared =
-                Objects.requireNonNull((List<Map<String, Object>>) opDeco.get("responseHeaders"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        boolean usesSplit = false;
-        boolean usesInteger = false;
-        boolean usesNumber = false;
-        boolean usesBoolean = false;
-        boolean usesDateTime = false;
-        boolean usesSetCookie = false;
-        for (final Map<String, Object> source : declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final String kind = Objects.requireNonNull((String) row.get("kind"));
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            final String itemType;
-            final String parser;
-            switch (setCookie ? "set-cookie" : kind) {
-                case "set-cookie":
-                    itemType = "String";
-                    parser = "";
-                    usesSetCookie = true;
-                    break;
-                case "integer":
-                case "long":
-                    itemType = "int";
-                    parser = "_integer";
-                    usesInteger = true;
-                    break;
-                case "number":
-                    itemType = "double";
-                    parser = "_number";
-                    usesNumber = true;
-                    break;
-                case "boolean":
-                    itemType = "bool";
-                    parser = "_boolean";
-                    usesBoolean = true;
-                    break;
-                case "date-time":
-                    itemType = "DateTime";
-                    parser = "_dateTime";
-                    usesDateTime = true;
-                    break;
-                default:
-                    itemType = "String";
-                    parser = "";
-                    break;
-            }
-            final boolean isArray = Boolean.TRUE.equals(row.get("isArray"));
-            usesSplit |= isArray && !setCookie;
-            row.put("parser", parser);
-            row.put("hasParser", !parser.isEmpty());
-            row.put("isSetCookie", setCookie);
-            row.put("dartType", setCookie || isArray ? "List<" + itemType + ">" : itemType);
-            rows.add(row);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("usesSplit", usesSplit);
-        context.put("usesSetCookie", usesSetCookie);
-        context.put("usesInteger", usesInteger);
-        context.put("usesNumber", usesNumber);
-        context.put("usesBoolean", usesBoolean);
-        context.put("usesDateTime", usesDateTime);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClasses.add(className);
     }
 
     /**
@@ -1626,14 +1501,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return sb.toString();
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
     /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
@@ -1681,4 +1548,35 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         return result;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of(
+                                    "int", ResponseHeaderDialect.Parser.INTEGER, "_integer");
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "double", ResponseHeaderDialect.Parser.DOUBLE, "_number");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    "bool", ResponseHeaderDialect.Parser.BOOLEAN, "_boolean");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "_dateTime");
+                        default:
+                            return ResponseHeaderDialect.Value.of("String", ResponseHeaderDialect.Parser.NONE, "");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item);
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClasses.add(className);
+    }
+
 }

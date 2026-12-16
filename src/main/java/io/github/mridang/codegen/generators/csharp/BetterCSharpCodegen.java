@@ -9,6 +9,8 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -854,33 +856,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        /* The shared pass that attaches the named examples runs after the
-         * options files are written, so attach them to these parameters first. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         boolean hasAnyModelImports = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("baseName", p.baseName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            final Object pluralExamples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples != null) {
-                param.put("pluralExamples", pluralExamples);
-            }
-            params.add(param);
-            /* A content-based parameter (content: application/json) carries
-             * the model type in dataType only; baseType stays null. */
+            /* A content-based parameter carries the model type in dataType only, as does a $ref to a
+             * top-level enum. */
             if (p.dataType != null && componentModelNames().contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
@@ -891,12 +876,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     && !languageSpecificPrimitives.contains(p.baseType)) {
                 hasAnyModelImports = true;
             }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null) and the generated enum lives in the Models
-            // namespace, so the Options class still needs the Models import.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
+            if (p.isEnumRef && p.dataType != null && !languageSpecificPrimitives.contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
             if ((p.isArray || p.isMap)
@@ -908,24 +888,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
         context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        /* A paged operation's Options object can copy itself with another cursor, so every page is
-         * sent with its own cursor. */
-        final DecidedPagination paged = pagedBy(op);
-        if (paged != null && paged.sendsCursor()) {
-            final Object cursor = paged.requestParam();
-            context.put("hasCopy", true);
-            context.put("cursorType", paged.cursorType() + "?");
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", java.util.Objects.equals(param.get("baseName"), cursor));
-            }
-        }
-        context.put("params", params);
         context.put("hasModelImports", hasAnyModelImports);
-        return renderOptionsTemplate("api/options.mustache", context);
+        /* A C# Options object copies itself only to carry the next request value. */
+        context.put("hasCopy", context.get("hasCursorCopy"));
+        if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
+            context.put("cursorType", context.get("cursorType") + "?");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -999,7 +969,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             flagJsonContent(op.pathParams);
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
-            writeResponseHeadersFile(op, deco);
             decideEmptyTextGuards(op);
             if (op.pathParams != null) {
                 op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
@@ -1022,59 +991,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType)
                         // A tuple is a value type too.
                         && !(p.dataType != null && p.dataType.startsWith("(")));
-    }
-
-    /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
-     * responses declare headers, next to its Options class. A header read as a string (any schema
-     * that is not a number or a boolean) is typed {@code string}, so a format the parser does not
-     * read never gives a property the value cannot be assigned to.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(final CodegenOperation op, final Map<String, Object> deco) {
-        final Object declared = deco.get("responseHeaders");
-        if (!Boolean.TRUE.equals(deco.get("hasResponseHeaders")) || !(declared instanceof List)) {
-            return;
-        }
-        final String className = String.valueOf(deco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        boolean hasParsed = false;
-        int index = 0;
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final boolean isString = Boolean.TRUE.equals(source.get("isString"));
-            final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String itemType = isString
-                    ? "string"
-                    : Boolean.TRUE.equals(source.get("isDateTime"))
-                            ? "DateTimeOffset" : String.valueOf(source.get("itemDataType"));
-            row.put("itemType", itemType);
-            row.put("isSetCookie", setCookie);
-            row.put("fieldType", setCookie ? "List<string>" : isArray ? "List<" + itemType + ">" : itemType);
-            row.put("propertyName", NamingConvention.PASCAL_CASE.apply(String.valueOf(source.get("varName"))));
-            row.put("localName", "header" + index);
-            hasParsed |= !isString && !setCookie;
-            rows.add(row);
-            index++;
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("hasParsed", hasParsed);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-    }
-
-    /**
-     * Whether a header name is {@code Set-Cookie}, in any case. It is compared without a case mapping,
-     * which SpotBugs rejects in the generator (IMPROPER_UNICODE).
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
     /**
@@ -1198,6 +1114,27 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + apiTemplateFiles().get(templateName);
         }
         return super.apiFilename(templateName, tag);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is typed string, so a format the parser does not read never gives a
+         * property the value cannot be assigned to. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.text("string");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTimeOffset", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.of(declared, ResponseHeaderDialect.Parser.NONE, null);
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }
 
 }

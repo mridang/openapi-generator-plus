@@ -23,13 +23,13 @@ module {{moduleName}}
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
 {{#params}}
-      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+      # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{#deprecated}} (deprecated){{/deprecated}}
 {{#pluralExamples}}
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/pluralExamples}}
-{{#isDeprecated}}
+{{#deprecated}}
       # @deprecated This parameter is deprecated.
-{{/isDeprecated}}
+{{/deprecated}}
 {{/params}}
       class {{className}}
         attr_reader {{accessorList}}

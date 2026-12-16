@@ -6,6 +6,8 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 
 
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -271,7 +273,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     printStreamReturn(op, decidedOperation(op).stream());
-                    writeResponseHeadersFile(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -1436,40 +1437,21 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
                 optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
         /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
         imports.add("from typing import Mapping, Optional");
-
-        /* The shared pass that attaches the examples to the parameters runs after
-         * the options files are written, so attach them here for the doc comments. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("deprecated", p.isDeprecated);
-            param.put("vendorExtensions", p.vendorExtensions);
-            if (p.required) {
-                requiredParams.add(param);
-            } else {
-                optionalParams.add(param);
-            }
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
         context.put("imports", mergeImports(imports));
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
-        return renderOptionsTemplate("api/options.mustache", context);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
+            options.rows().get(i).remove("description");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1491,22 +1473,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        final String className = Objects.requireNonNull((String) schema.get("className"));
-        final String parentClassName = Objects.requireNonNull((String) schema.get("parentClassName"));
-        final boolean parentIsApi = "ApiException".equals(parentClassName);
-        schema.put("classFileName", NamingConvention.SNAKE_CASE.apply(className));
-        schema.put("parentIsApi", parentIsApi);
-        schema.put(
-                "parentImport",
-                parentIsApi
-                        ? packageName + ".errors"
-                        : packageName + ".errors." + NamingConvention.SNAKE_CASE.apply(parentClassName));
-        schema.put("modelFileName", toModelFilename(Objects.requireNonNull((String) schema.get("schemaName"))));
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         return Path.of(
@@ -1516,37 +1482,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         "options",
                         fileName + ".py")
                 .toString();
-    }
-
-    /**
-     * Writes the typed response-header class of an operation whose success response declares
-     * headers (D168), next to its Options class, from {@code api/response_headers.mustache}.
-     *
-     * @param op the operation, after the shared pass filled its decorators
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op) {
-        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorator;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = Objects.requireNonNull((String) d.get("responseHeadersClassName"));
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("responseHeaders", d.get("responseHeaders"));
-        final Object rows = d.get("responseHeaders");
-        context.put("hasDateTime", rows instanceof List && ((List<Map<String, Object>>) rows).stream()
-                .anyMatch(row -> Boolean.TRUE.equals(row.get("isDateTime"))));
-        final String content = renderOptionsTemplate("api/response_headers.mustache", context);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, content);
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClasses.add(className);
     }
 
     /** {@inheritDoc} */
@@ -1581,4 +1516,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         .toString();
         writeFile(initPath, content);
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE,
+                (kind, declared) -> ResponseHeaderDialect.Value.of(
+                        declared,
+                        kind == ResponseHeaderDialect.Kind.DATE_TIME
+                                ? ResponseHeaderDialect.Parser.DATE_TIME
+                                : ResponseHeaderDialect.Parser.NONE,
+                        null));
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClasses.add(className);
+    }
+
 }

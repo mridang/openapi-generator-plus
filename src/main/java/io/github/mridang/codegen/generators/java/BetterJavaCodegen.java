@@ -7,6 +7,9 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -240,109 +243,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
-                    writeResponseHeadersFile(op);
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
         }
         return processed;
-    }
-
-    /**
-     * D168: writes the {@code <Operation>ResponseHeaders} class of an operation whose success
-     * responses declare headers, beside its Options class. Each row gets the Java type of its
-     * field ({@code javaType}) and the name of the parser of one value ({@code parser}); a header
-     * whose schema has no parser of its own (a date, a UUID) is read as a string; a date-time is
-     * an {@code OffsetDateTime}.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)
-                || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasResponseHeaders"))) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object className = d.get("responseHeadersClassName");
-        final Object declaredRows = d.get("responseHeaders");
-        if (!(className instanceof String) || !(declaredRows instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> parsers = new LinkedHashSet<>();
-        boolean hasArray = false;
-        boolean hasBigDecimal = false;
-        boolean hasScalar = false;
-        boolean hasSplitList = false;
-        boolean hasSetCookie = false;
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declaredRows) {
-            final Map<String, Object> row = new HashMap<>(source);
-            /* Set-Cookie is read line by line, never split on a comma: a cookie's Expires holds one. */
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String item;
-            switch (setCookie ? "set-cookie" : String.valueOf(source.get("kind"))) {
-                case "integer":
-                    item = "Integer";
-                    break;
-                case "long":
-                    item = "Long";
-                    break;
-                case "boolean":
-                    item = "Boolean";
-                    break;
-                case "date-time":
-                    item = "OffsetDateTime";
-                    break;
-                case "number":
-                    final String declared = String.valueOf(source.get("itemDataType"));
-                    item = "Float".equals(declared) || "BigDecimal".equals(declared) ? declared : "Double";
-                    break;
-                default:
-                    item = "String";
-                    break;
-            }
-            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
-            hasArray |= isArray;
-            hasSetCookie |= setCookie;
-            hasScalar |= !isArray;
-            hasSplitList |= isArray && !setCookie;
-            hasBigDecimal |= "BigDecimal".equals(item);
-            row.put("isArray", isArray);
-            row.put("setCookie", setCookie);
-            row.put("javaType", isArray ? "List<" + item + ">" : item);
-            row.put("parser", "parse" + item);
-            if (source.get("description") instanceof String && !((String) source.get("description")).isBlank()) {
-                row.put("javadoc", endWithPeriod(((String) source.get("description")).strip()));
-            }
-            parsers.add(item);
-            rows.add(row);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPackage() + ".options");
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("headers", rows);
-        context.put("hasArray", hasArray);
-        context.put("hasScalar", hasScalar);
-        context.put("hasSplitList", hasSplitList);
-        context.put("hasSetCookie", hasSetCookie);
-        context.put("hasParser", hasScalar || hasSplitList);
-        context.put("hasBigDecimal", hasBigDecimal);
-        for (final String item
-                : new String[] {"Integer", "Long", "Boolean", "Float", "Double", "BigDecimal", "OffsetDateTime"}) {
-            context.put("uses" + item, parsers.contains(item));
-        }
-        final boolean usesIntegral = parsers.contains("Integer") || parsers.contains("Long");
-        final boolean usesDecimal =
-                parsers.contains("Float") || parsers.contains("Double") || parsers.contains("BigDecimal");
-        context.put("usesIntegral", usesIntegral);
-        context.put("usesDecimal", usesDecimal);
-        context.put("usesPattern", usesIntegral || usesDecimal);
-        context.put("usesParsed", usesIntegral || usesDecimal || parsers.contains("Boolean")
-                || parsers.contains("OffsetDateTime"));
-        final String filePath = getOptionsFilePath(op.operationId, (String) className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
     }
 
     /**
@@ -1237,58 +1142,24 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        /* The shared pass captures the named examples only after the Options files are written, so
-         * capture them here first or an optional parameter's examples never reach its setter (F893). */
-        capturePluralExamplesForParameters(optionsParams);
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("getterName", accessorName(p.paramName));
-            param.put("baseName", p.baseName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the spec parameter's deprecated flag into the Options field so
-            // the generated field and accessor carry @Deprecated (and a @deprecated
-            // Javadoc tag), mirroring the model-property deprecation idiom. A param
-            // declared deprecated:true in the spec otherwise shows callers no
-            // deprecation warning on the Options object.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description into the Options field so the
-            // generated accessor Javadoc documents what the parameter means,
-            // matching the per-parameter documentation the other SDKs carry.
+            param.remove("description");
             if (p.description != null && !p.description.isBlank()) {
                 param.put("description", endWithPeriod(p.description.strip()));
             }
-            // Array/map params are stored and returned by reference, so SpotBugs
-            // flags EI_EXPOSE_REP/EI_EXPOSE_REP2 on the generated accessor and
-            // constructor. Rather than suppress (a class-level @SuppressFBWarnings
-            // for a member-level bug is itself reported as US_USELESS_SUPPRESSION
-            // under default SpotBugs), the template defensively copies the
-            // collection into an immutable view, which SpotBugs recognizes as
-            // exposure-safe — no suppression and no config relaxation needed.
+            /* A collection is copied into an immutable view, and a byte array is copied in and out,
+             * so the Options object never shares what the caller holds. */
             final String copyFactory = collectionCopyFactory(p);
             param.put("isMutableCollection", copyFactory != null);
-            // A format: byte parameter is a mutable byte[]; it is copied in and
-            // out so the options object never shares the caller's array.
             param.put("isByteArrayParam", "byte[]".equals(p.dataType));
-            // Named examples of an optional parameter belong on its setter, as the
-            // required ones belong on the operation (F893).
-            final Object pluralExamples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty()) {
-                param.put("pluralExamples", pluralExamples);
-            }
             if (copyFactory != null) {
                 param.put("copyFactory", copyFactory);
-            }
-            params.add(param);
-            if (p.required) {
-                requiredParams.add(param);
             }
         }
 
@@ -1335,25 +1206,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final Set<String> extraImports = libraryImportsOf(
                 optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
 
-        final String apiPkg = apiPackage();
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPkg + ".options");
+        context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        // A paged operation's Options object can copy itself, so every page is sent with its own cursor.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        context.put(
-                "hasCopy",
-                opDecorators instanceof Map
-                        && Boolean.TRUE.equals(((Map<?, ?>) opDecorators).get("hasPagesMethod")));
-        context.put("params", params);
-        context.put("requiredParams", requiredParams);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /**
@@ -1416,14 +1275,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
      * Each model declares a nested static class Builder, and Java rejects a nested class with the
      * name of its enclosing class, so a model named Builder takes the Model suffix.
      */
@@ -1431,4 +1282,45 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     protected Set<String> sdkOwnTypeNames() {
         return Set.of("Builder");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return headerValue("Integer", ResponseHeaderDialect.Parser.INTEGER);
+                        case LONG:
+                            return headerValue("Long", ResponseHeaderDialect.Parser.LONG);
+                        case BOOLEAN:
+                            return headerValue("Boolean", ResponseHeaderDialect.Parser.BOOLEAN);
+                        case DATE_TIME:
+                            return headerValue("OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME);
+                        case NUMBER:
+                            if ("Float".equals(declared)) {
+                                return headerValue("Float", ResponseHeaderDialect.Parser.FLOAT);
+                            }
+                            return "BigDecimal".equals(declared)
+                                    ? headerValue("BigDecimal", ResponseHeaderDialect.Parser.DECIMAL)
+                                    : headerValue("Double", ResponseHeaderDialect.Parser.DOUBLE);
+                        default:
+                            return ResponseHeaderDialect.Value.text("String");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .descriptions(text -> text.isBlank() ? null : endWithPeriod(text.strip()));
+    }
+
+    private static ResponseHeaderDialect.Value headerValue(String type, ResponseHeaderDialect.Parser parser) {
+        return ResponseHeaderDialect.Value.of(type, parser, "parse" + type);
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("package", apiPackage() + ".options");
+        return super.responseHeadersFiles(op, headers, context);
+    }
+
+
 }

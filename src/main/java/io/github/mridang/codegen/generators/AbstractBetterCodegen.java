@@ -10,6 +10,9 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedErrors;
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -122,6 +125,8 @@ import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -7443,18 +7448,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The model class name of a declared error schema as it is spelled in the generated error
-     * types. The default is the data type as it is; a language whose data types are qualified
-     * names (php) returns the bare class name.
-     *
-     * @param dataType the data type of the response model
-     * @return the model class name
-     */
-    protected String errorSchemaModelName(String dataType) {
-        return dataType;
-    }
-
-    /**
      * The template of the per-schema error type, or null when the language does
      * not generate one yet. The template renders once per entry of
      * {@code errorSchemas}.
@@ -7475,16 +7468,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String errorSchemaFilePath(String className) {
         return null;
-    }
-
-    /**
-     * Adds language-specific keys, such as a file name, to one entry of {@code errorSchemas}
-     * before the templates see it. The default adds nothing.
-     *
-     * @param schema the entry, with {@code className} among its keys
-     */
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        // no language-specific keys by default
     }
 
     /** Names of the error schema classes already written, so each is written once. */
@@ -7509,148 +7492,83 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Rows of declared error responses per operation, keyed by operation, in generation order. */
-    private final Map<String, List<Map<String, Object>>> declaredErrorsByOperation =
-            new java.util.LinkedHashMap<>();
+    /** The error types of the document, decided as its operations are generated. */
+    @Nullable
+    private DecidedErrors decidedErrors;
+
+    /** The response headers of each operation, decided once (D168). */
+    private final IdentityHashMap<CodegenOperation, DecidedResponseHeaders> decidedResponseHeaders = new IdentityHashMap<>();
 
     /**
-     * D168: the response headers the operation's 2xx responses declare, merged in status order
-     * (the first declaration of a name wins, names compared without case; Content-Type is left
-     * out). Each row gives the wire name ({@code wireName}), the language's field name
-     * ({@code varName}), the language's type ({@code dataType}, and {@code itemDataType} for an
-     * array), the value kind ({@code kind}: string, integer, long, number or boolean, the
-     * array's item kind for an array, {@code date-time} for a {@code format: date-time} string,
-     * any other schema read as string), {@code isArray} and
-     * {@code description}. {@code hasResponseHeaders} and {@code responseHeadersClassName}
-     * ({@code <OperationId>ResponseHeaders}) go with it.
+     * How the language writes the {@code <Operation>ResponseHeaders} type (D168).
+     *
+     * @return the type, parser and naming idiom of a response header
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String pascal) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> seen = new HashSet<>();
-        final Object rawDeclared =
-                op.vendorExtensions == null ? null : op.vendorExtensions.get("declaredResponseHeaders");
-        @SuppressWarnings("unchecked")
-        final Map<String, Map<String, String>> declaredHeaders = rawDeclared instanceof Map
-                ? (Map<String, Map<String, String>>) rawDeclared
-                : Collections.emptyMap();
-        if (op.responses != null) {
-            for (final CodegenResponse response : op.responses) {
-                if (response == null || !response.is2xx || response.headers == null) {
-                    continue;
-                }
-                for (final CodegenProperty header : response.headers) {
-                    if (header == null || header.baseName == null) {
-                        continue;
-                    }
-                    final String lower = header.baseName.toLowerCase(Locale.ROOT);
-                    if ("content-type".equals(lower) || !seen.add(lower)) {
-                        continue;
-                    }
-                    final CodegenProperty value = header.isArray && header.items != null
-                            ? header.items : header;
-                    final String kind;
-                    if (value.isBoolean) {
-                        kind = "boolean";
-                    } else if (value.isLong) {
-                        kind = "long";
-                    } else if (value.isInteger) {
-                        kind = "integer";
-                    } else if (value.isNumber || value.isFloat || value.isDouble) {
-                        kind = "number";
-                    } else if (value.isDateTime) {
-                        kind = "date-time";
-                    } else {
-                        kind = "string";
-                    }
-                    final Map<String, Object> row = new HashMap<>();
-                    row.put("wireName", header.baseName);
-                    row.put("varName", header.name);
-                    row.put("dataType", header.dataType);
-                    row.put("itemDataType", header.isArray && header.items != null
-                            ? header.items.dataType : header.dataType);
-                    row.put("kind", kind);
-                    row.put("isString", "string".equals(kind));
-                    row.put("isInteger", "integer".equals(kind));
-                    row.put("isLong", "long".equals(kind));
-                    row.put("isNumber", "number".equals(kind));
-                    row.put("isBoolean", "boolean".equals(kind));
-                    row.put("isDateTime", "date-time".equals(kind));
-                    row.put("isArray", header.isArray);
-                    final Map<String, String> declared = declaredHeaders.get(lower);
-                    String description = header.description == null ? "" : header.description;
-                    if (description.isEmpty() && declared != null) {
-                        description = declared.getOrDefault("description", "");
-                    }
-                    final String example = declared == null ? "" : declared.getOrDefault("example", "");
-                    row.put("description", description);
-                    row.put("hasDescription", !description.isEmpty());
-                    row.put("example", example);
-                    row.put("hasExample", !example.isEmpty());
-                    rows.add(row);
-                }
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> ResponseHeaderDialect.Value.text(declared));
+    }
+
+    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
+        final DecidedResponseHeaders headers =
+                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+        decidedResponseHeaders.put(op, headers);
+        d.put("hasResponseHeaders", headers.present());
+        d.put("responseHeadersClassName", headers.className());
+    }
+
+    private void writeResponseHeadersFiles(List<CodegenOperation> ops) {
+        for (final CodegenOperation op : ops) {
+            final DecidedResponseHeaders headers = decidedResponseHeaders.get(op);
+            if (headers == null || !headers.present()) {
+                continue;
             }
+            final Map<String, Object> context = new HashMap<>();
+            context.put("decided", headers);
+            context.put("className", headers.className());
+            context.put("operationId", op.operationId);
+            responseHeadersFiles(op, headers, context).forEach((template, path) -> {
+                writeFile(path, renderOptionsTemplate(template, context));
+                postProcessFile(Path.of(path).toFile(), "source");
+            });
+            responseHeadersWritten(headers.className());
         }
-        d.put("responseHeaders", rows);
-        d.put("hasResponseHeaders", !rows.isEmpty());
-        d.put("responseHeadersClassName", pascal + "ResponseHeaders");
     }
 
     /**
-     * Exposes the error responses an operation declares on its decorator map:
-     * {@code errorResponses} (one row per distinct status, a default response
-     * last: {@code status}, {@code statusClass}, {@code statusClassName},
-     * {@code schemaName}, {@code schemaClassName}, {@code hasSchema},
-     * {@code isDefault}, {@code isRange}, {@code isFirst}, {@code isLast}),
-     * {@code hasErrorResponses} and {@code errorSchemaResponses}, the rows that
-     * carry a schema. The spec-level {@code errorSchemas} list (one entry per
-     * distinct schema with the status class it subclasses, plus {@code classFilename},
-     * {@code schemaFilename}, {@code parentFilename} and {@code parentIsApi}) is refreshed in
-     * {@code additionalProperties} every time an operation is seen.
+     * The files of an operation's response headers type, template to path. The default is one file beside
+     * the Options class.
+     *
+     * @param op the operation
+     * @param headers the decided headers
+     * @param context the template context, to which a language adds its own names
+     * @return the template of each file and where it is written, in order
+     */
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        return Map.of("api/response_headers.mustache", getOptionsFilePath(op.operationId, headers.className()));
+    }
+
+    /**
+     * Called after a response headers type was written, for a language that lists its files.
+     *
+     * @param className the name of the type
+     */
+    protected void responseHeadersWritten(String className) {
+        // nothing to record by default
+    }
+
+    /**
+     * Exposes the error responses an operation declares on its decorator map and refreshes the
+     * spec-level {@code errorSchemas} list, which covers the operations seen so far.
      */
     private void populateErrorResponses(CodegenOperation op, Map<String, Object> d) {
-        final List<ErrorResponses.Declared> declared = new ArrayList<>();
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse response : op.responses) {
-                if (response.code == null || !ErrorResponses.isErrorStatus(response.code)) {
-                    continue;
-                }
-                final boolean model = response.isModel && response.dataType != null;
-                declared.add(
-                        new ErrorResponses.Declared(
-                                response.code, model ? errorSchemaModelName(response.dataType) : null));
-            }
+        if (decidedErrors == null) {
+            decidedErrors = new DecidedErrors(
+                    stem -> codeNames().statusClassName(stem, errorSuffix()), this::toModelFilename);
         }
-        final String suffix = errorSuffix();
-        final List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        final List<Map<String, Object>> withSchema = new ArrayList<>();
-        for (final Map<String, Object> row : rows) {
-            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
-                withSchema.add(new java.util.LinkedHashMap<>(row));
-            }
-        }
-        for (int i = 0; i < withSchema.size(); i++) {
-            withSchema.get(i).put("isFirst", i == 0);
-            withSchema.get(i).put("isLast", i == withSchema.size() - 1);
-        }
-        d.put("errorResponses", rows);
-        d.put("hasErrorResponses", !rows.isEmpty());
-        d.put("errorSchemaResponses", withSchema);
-        d.put("hasErrorSchemaResponses", !withSchema.isEmpty());
-        declaredErrorsByOperation.put(op.httpMethod + " " + op.path, rows);
-        final List<Map<String, Object>> schemas =
-                ErrorResponses.distinctSchemas(
-                        new ArrayList<>(declaredErrorsByOperation.values()), suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        for (final Map<String, Object> schema : schemas) {
-            final String className = Objects.requireNonNull((String) schema.get("className"));
-            final String schemaName = Objects.requireNonNull((String) schema.get("schemaName"));
-            final String parentClassName = Objects.requireNonNull((String) schema.get("parentClassName"));
-            schema.put("classFilename", NamingConvention.SNAKE_CASE.apply(className));
-            schema.put("schemaFilename", toModelFilename(schemaName));
-            schema.put("parentFilename", NamingConvention.SNAKE_CASE.apply(parentClassName));
-            schema.put("parentIsApi", ErrorResponses.API.equals(schema.get("parentStem")));
-            decorateErrorSchema(schema);
-        }
+        d.putAll(decidedErrors.add(op));
+        final List<Map<String, Object>> schemas = decidedErrors.schemas();
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
         writeErrorSchemaFiles(schemas);
@@ -9606,6 +9524,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                     stampOptionsNullable(op);
                 }
+                writeResponseHeadersFiles(ops);
             }
             if (ops != null) {
                 applyCentralOperationImports(objs, allModels, ops);
@@ -11003,14 +10922,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Generates an Options file for the given operation.
-     * Subclasses override to produce language-idiomatic content.
-     * Returns null if no Options file should be generated.
+     * Generates the Options file of an operation: the class is decided once for every language, then
+     * completed by {@link #completeOptions} and rendered.
+     *
+     * @return the content of the file, or null when the language writes no file for the operation
      */
     @Nullable
-    protected String generateOptionsFileContent(
+    public String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        return null;
+        /* The pass that attaches the named examples runs after the Options files are written. */
+        capturePluralExamplesForParameters(optionsParams);
+        final DecidedOptions options =
+                DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
+        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+    }
+
+    /**
+     * Adds to a decided Options class what the language prints in its own way: the type and the name
+     * of each field, the imports of the file.
+     *
+     * @param options the decided class, with its rows and context to complete
+     * @return true when the language writes a file for it
+     */
+    protected boolean completeOptions(DecidedOptions options) {
+        return false;
     }
 
     /**

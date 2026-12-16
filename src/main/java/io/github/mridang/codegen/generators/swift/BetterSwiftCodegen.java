@@ -7,6 +7,9 @@ import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -215,7 +218,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-                writeResponseHeadersFile(op);
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
             }
@@ -247,59 +249,63 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * D168: writes {@code <OperationId>ResponseHeaders.swift} next to the operation's Options
-     * file when its success responses declare headers. The shared decorator pass has filled
-     * {@code vendorExtensions.op.responseHeaders} by now; a {@code Decimal} number row reads its
-     * value with {@code Decimal(string:)}, a date-time row with {@code ObjectSerializer.parseDate},
-     * every other row with its type's string initializer.
+     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
+     * the request is sent and every file input shares one type. A list of files is a
+     * {@code [BodySource]}. Plain bytes still go in with {@code BodySource.of(data)}.
+     *
+     * @param op the operation whose multipart file parts take the streamed type
+     */
+    static void markMultipartFiles(final CodegenOperation op) {
+        if (!op.isMultipart) {
+            return;
+        }
+        markMultipartFileParams(op.formParams);
+        markMultipartFileParams(op.allParams);
+    }
+
+    private static void markMultipartFileParams(final List<CodegenParameter> params) {
+        if (params == null) {
+            return;
+        }
+        for (final CodegenParameter p : params) {
+            final boolean files = p.isArray && p.items != null && p.items.isFile;
+            if (!p.isFile && !files) {
+                continue;
+            }
+            final String type = files ? "[BodySource]" : "BodySource";
+            p.dataType = type;
+            p.baseType = type;
+            p.datatypeWithEnum = type;
+        }
+    }
+
+    /**
+     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
+     * signature, instead of {@code Data}. Multipart and every other body kind keep the type the
+     * spec maps.
      *
      * @param op the operation
      */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)
-                || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasResponseHeaders"))) {
+    static void markBinaryUpload(final CodegenOperation op) {
+        final CodegenParameter body = op.bodyParam;
+        if (body == null
+                || !body.isBinary
+                || op.isMultipart
+                || (op.formParams != null && !op.formParams.isEmpty())) {
             return;
         }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> copy = new HashMap<>(row);
-            copy.put("isDecimal", "ExactDecimal".equals(row.get("itemDataType")));
-            /* A declared Set-Cookie row is every line the response carried, so it is a list of
-             * strings read with getAll, never a comma split of one joined value. */
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            copy.put("isSetCookie", setCookie);
-            /* A header read as a string is a String whatever its format (a uuid, a date), so the
-             * value is assignable; a date-time is a Date. */
-            final String item = Boolean.TRUE.equals(row.get("isString"))
-                    ? "String"
-                    : Boolean.TRUE.equals(row.get("isDateTime")) ? "Date" : String.valueOf(row.get("itemDataType"));
-            copy.put("fieldType", setCookie || Boolean.TRUE.equals(row.get("isArray")) ? "[" + item + "]" : item);
-            /* The description arrives escaped for a string literal; a doc comment wants it as
-             * written, one `///` line per line. */
-            final Object description = row.get("description");
-            if (description instanceof String) {
-                copy.put("description", ((String) description)
-                        .replace("\\\"", "\"")
-                        .replace("\r", "")
-                        .replace("\n", "\n    /// "));
+        body.dataType = "BodySource";
+        body.baseType = "BodySource";
+        body.datatypeWithEnum = "BodySource";
+        if (op.allParams != null) {
+            for (final CodegenParameter p : op.allParams) {
+                if (p.isBodyParam) {
+                    p.dataType = "BodySource";
+                    p.baseType = "BodySource";
+                    p.datatypeWithEnum = "BodySource";
+                }
             }
-            rows.add(copy);
         }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
     }
 
     /**
@@ -989,48 +995,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("name", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Threads the native CodegenParameter deprecation flag into the
-            // Options render context so a parameter declared `deprecated: true`
-            // in the spec surfaces a Swift availability annotation on the
-            // corresponding Options field, mirroring how operations and model
-            // properties already emit `@available(*, deprecated, ...)`.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
+    protected boolean completeOptions(DecidedOptions options) {
+        final Map<String, Object> context = options.context();
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        // A paged operation that follows a cursor, an offset or a page number can copy its Options
-        // with the next request value, so every page is sent with its own value and everything else
-        // unchanged.
-        final DecidedPagination paged = pagedBy(op);
-        final boolean cursorCopy = paged != null && paged.sendsCursor();
-        context.put("hasCursorCopy", cursorCopy);
-        if (paged != null && cursorCopy) {
-            final Object cursorName = paged.requestParamName();
-            context.put("cursorType", paged.cursorType());
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", Objects.equals(param.get("name"), cursorName));
-            }
-        }
-        context.put("params", params);
-        /* F857: no per-operation authenticator. An operation uses the credential the client
-         * holds for the scheme its spec names, so the Options object has no `auth` field. */
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1059,11 +1027,30 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
+         * assignable; a date-time is a Date. The description arrives escaped for a string literal; a doc
+         * comment wants it as written, one `///` line per line. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.text("String");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of("Date", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared,
+                                    "ExactDecimal".equals(declared)
+                                            ? ResponseHeaderDialect.Parser.DECIMAL
+                                            : ResponseHeaderDialect.Parser.NONE,
+                                    null);
+                    }
+                })
+                .fields((item, list) -> list ? "[" + item + "]" : item)
+                .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
     }
+
 }

@@ -155,7 +155,7 @@ class BetterPHPCodegenTest {
         filter.required = false;
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions"));
 
         assertTrue(content.contains("public readonly mixed $filter = null"));
         assertFalse(content.contains("?mixed"));
@@ -179,7 +179,7 @@ class BetterPHPCodegenTest {
         dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions"));
 
         assertTrue(content.contains("use Acme\\Models\\DimensionsEnum;"), content);
         assertFalse(content.contains("Models\\\\Acme"), content);
@@ -316,13 +316,6 @@ class BetterPHPCodegenTest {
         assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList("A, B,"));
         assertEquals(List.of("A", "B"), BetterPHPCodegen.authorList(List.of(" A ", "B", " ")));
         assertEquals(List.of(), BetterPHPCodegen.authorList(null));
-    }
-
-    @Test
-    void anErrorSchemaIsNamedByItsBareModelClassNotItsQualifiedName() {
-        final BetterPHPCodegen codegen = new BetterPHPCodegen();
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("\\Pkg\\Models\\ProjectNotFound"));
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("ProjectNotFound"));
     }
 
     @Test

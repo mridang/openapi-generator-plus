@@ -1,14 +1,14 @@
 import '../../api_http_response.dart';
 import '../../errors/serialization_exception.dart';
-{{#usesDateTime}}
+{{#decided.usesDateTime}}
 import '../../object_serializer.dart' show parseDateTime;
-{{/usesDateTime}}
+{{/decided.usesDateTime}}
 
 /// The headers the success response of the {{operationId}} operation declares,
 /// read in their declared types from the raw response headers that a
 /// `...WithHttpInfo` call returns in `ApiResult.headers`.
 class {{className}} {
-{{#rows}}
+{{#decided.headers}}
 {{#hasDescription}}
   /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/hasDescription}}
@@ -20,14 +20,14 @@ class {{className}} {
   ///
   /// Example: `{{#lambda.dartDocLines}}{{{example}}}{{/lambda.dartDocLines}}`
 {{/hasExample}}
-  final {{{dartType}}}? {{varName}};
+  final {{{fieldType}}}? {{varName}};
 
-{{/rows}}
+{{/decided.headers}}
   /// Creates the headers from values already parsed.
   const {{className}}({
-{{#rows}}
+{{#decided.headers}}
     this.{{varName}},
-{{/rows}}
+{{/decided.headers}}
   });
 
   /// Reads each declared header from [headers] by name, in any case. An absent
@@ -35,7 +35,7 @@ class {{className}} {
   /// type raises [SerializationException]. A `Set-Cookie` field is the list of
   /// every line the response carried, never a joined string.
   factory {{className}}.from(ResponseHeaders headers) => {{className}}(
-{{#rows}}
+{{#decided.headers}}
 {{#isSetCookie}}
         {{varName}}: _lines(headers, '{{#lambda.dartString}}{{wireName}}{{/lambda.dartString}}'),
 {{/isSetCookie}}
@@ -65,7 +65,7 @@ class {{className}} {
 {{/hasParser}}
 {{/isArray}}
 {{/isSetCookie}}
-{{/rows}}
+{{/decided.headers}}
       );
 
   /// The value of the header [name] in [headers] (see [ResponseHeaders.get]),
@@ -78,7 +78,7 @@ class {{className}} {
     final value = headers.value(name);
     return value == null ? null : parse(value);
   }
-{{#usesSetCookie}}
+{{#decided.hasSetCookie}}
 
   /// Every line of the header [name], or null when the response did not carry
   /// it.
@@ -86,8 +86,8 @@ class {{className}} {
     final values = headers.values(name);
     return values.isEmpty ? null : values;
   }
-{{/usesSetCookie}}
-{{#usesSplit}}
+{{/decided.hasSetCookie}}
+{{#decided.hasSplitList}}
 
   /// The items of a list header: every value of the header split on commas, each
   /// item trimmed, or null when the response did not carry it. A value is never
@@ -106,8 +106,8 @@ class {{className}} {
         for (final item in line.split(',')) parse(item.trim()),
     ];
   }
-{{/usesSplit}}
-{{#usesInteger}}
+{{/decided.hasSplitList}}
+{{#decided.usesInteger}}
 
   /// [value] read as a base-10 integer with an optional sign; [kind] names the
   /// declared type in the error.
@@ -121,8 +121,8 @@ class {{className}} {
     }
     return parsed;
   }
-{{/usesInteger}}
-{{#usesNumber}}
+{{/decided.usesInteger}}
+{{#decided.usesDouble}}
 
   /// [value] read as a decimal number.
   static double _number(String name, String value) {
@@ -137,8 +137,8 @@ class {{className}} {
     }
     return parsed;
   }
-{{/usesNumber}}
-{{#usesBoolean}}
+{{/decided.usesDouble}}
+{{#decided.usesBoolean}}
 
   /// [value] read as a boolean: exactly `true` or `false`.
   static bool _boolean(String name, String value) {
@@ -151,8 +151,8 @@ class {{className}} {
     throw SerializationException(
         "Response header '$name' is not a valid boolean: '$value'");
   }
-{{/usesBoolean}}
-{{#usesDateTime}}
+{{/decided.usesBoolean}}
+{{#decided.usesDateTime}}
 
   /// [value] read as an RFC 3339 date-time with an offset, as a date-time
   /// property is read.
@@ -164,5 +164,5 @@ class {{className}} {
           "Response header '$name' is not a valid date-time: '$value'");
     }
   }
-{{/usesDateTime}}
+{{/decided.usesDateTime}}
 }

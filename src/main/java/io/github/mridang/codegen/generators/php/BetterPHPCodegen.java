@@ -6,6 +6,9 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -1292,13 +1295,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         boolean hasAnyDocTypes = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             final String fileType = multipartFileType(op, p);
             final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
             final String phpDocType = fileType == null
@@ -1314,48 +1318,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
              * type equals its native type, so the examples reach the options class. */
             final boolean hasDocType = !phpType.equals(phpDocType) || !exampleLines.isEmpty();
             param.put("hasDocType", hasDocType);
-            if (hasDocType) {
-                hasAnyDocTypes = true;
-            }
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the native CodegenParameter deprecated flag into the
-            // options render context so the corresponding constructor-promoted
-            // property can carry an `@deprecated` PHPDoc tag, mirroring the
-            // model-property deprecation idiom (model.mustache `@deprecated
-            // This property is deprecated.`).
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
-        // A paged operation's Options object can copy itself with another cursor, so every page is
-        // sent with its own one.
-        final DecidedPagination paged = pagedBy(op);
-        boolean hasPageCursor = false;
-        String pageCursorType = "string";
-        if (paged != null && paged.sendsCursor()) {
-            hasPageCursor = true;
-            for (final Map<String, Object> param : params) {
-                final boolean cursor =
-                        java.util.Objects.equals(param.get("paramName"), paged.requestParamName());
-                param.put("isPageCursor", cursor);
-                if (cursor) {
-                    pageCursorType = String.valueOf(param.get("phpType"));
-                }
-            }
-        }
-
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final Map<String, Object> param : params) {
-            if (Boolean.TRUE.equals(param.get("required"))) {
-                requiredParams.add(param);
-            } else {
-                optionalParams.add(param);
-            }
+            hasAnyDocTypes |= hasDocType;
         }
 
         // Collect model type imports
@@ -1394,30 +1357,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
+        context.put("hasPageCursor", context.get("hasCursorCopy"));
+        options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
+        final Map<String, Object> cursor = options.cursorRow();
+        context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("hasAnyDocTypes", hasAnyDocTypes);
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
-        context.put("hasOptionalParams", !optionalParams.isEmpty());
-        context.put("hasRequiredParams", !requiredParams.isEmpty());
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
-        context.put("hasPageCursor", hasPageCursor);
-        context.put("pageCursorType", pageCursorType);
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
-        return renderOptionsTemplate("api/options.mustache", context);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String errorSchemaModelName(String dataType) {
-        return dataType.substring(dataType.lastIndexOf('\\') + 1);
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -1735,7 +1686,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
-                        writeResponseHeadersFile(op, decoMap);
                         markUntypedMixedBodies(decoMap);
                         hasPagedOperation |= pagedBy(op) != null;
                         final Object sigArgs = decoMap.get("signatureArgs");
@@ -1763,66 +1713,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         return processed;
-    }
-
-    /**
-     * D168: writes {@code <Operation>ResponseHeaders} next to the operation's Options class when its
-     * success response declares headers. Each row gains {@code phpType} (the native property type),
-     * {@code phpDocType} (the docblock type) and {@code phpItemType} (the scalar the value parses to).
-     *
-     * @param op the operation
-     * @param decorators the operation decorators, which hold the shared {@code responseHeaders} rows
-     */
-    @SuppressWarnings("unchecked")
-    void writeResponseHeadersFile(final CodegenOperation op, final Map<String, Object> decorators) {
-        final Object declared = decorators.get("responseHeaders");
-        if (!Boolean.TRUE.equals(decorators.get("hasResponseHeaders")) || !(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = (List<Map<String, Object>>) declared;
-        final Set<String> scalars = new HashSet<>();
-        for (final Map<String, Object> row : rows) {
-            final String item = phpScalarOfHeaderKind(String.valueOf(row.get("kind")));
-            final boolean array = Boolean.TRUE.equals(row.get("isArray"));
-            scalars.add(item);
-            row.put("phpItemType", item);
-            row.put("phpType", array ? "array" : item);
-            row.put("phpDocType", array ? "list<" + item + ">" : item);
-        }
-        final String className = String.valueOf(decorators.get("responseHeadersClassName"));
-        final Map<String, Object> ctx = new HashMap<>();
-        /* Only the parsers a declared header needs are emitted, since an unused private method
-         * fails the static analysis. */
-        ctx.put("parsesInt", scalars.contains("int"));
-        ctx.put("parsesFloat", scalars.contains("float"));
-        ctx.put("parsesBool", scalars.contains("bool"));
-        ctx.put("parsesDateTime", scalars.contains("\\DateTime"));
-        ctx.put("parsesAny", scalars.size() > 1 || !scalars.contains("string"));
-        ctx.put("hasListHeader", rows.stream().anyMatch(row -> Boolean.TRUE.equals(row.get("isArray"))));
-        ctx.put("className", className);
-        ctx.put("namespace", invokerPackage + "\\Api\\Options");
-        ctx.put("invokerPackage", invokerPackage);
-        ctx.put("operationId", op.operationId);
-        ctx.put("responseHeaders", rows);
-        writePhpClassFile(Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options").toString(),
-                className, "api/response_headers.mustache", ctx);
-    }
-
-    /** The PHP scalar a response header value of the given D168 kind parses to. */
-    static String phpScalarOfHeaderKind(final String kind) {
-        switch (kind) {
-            case "integer":
-            case "long":
-                return "int";
-            case "number":
-                return "float";
-            case "boolean":
-                return "bool";
-            case "date-time":
-                return "\\DateTime";
-            default:
-                return "string";
-        }
     }
 
     /**
@@ -2044,6 +1934,43 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 into.add(p.dataType);
             }
         }
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.INTEGER, null);
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.DOUBLE, null);
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, null);
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "\\DateTime", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.text("string");
+                    }
+                })
+                .fields((item, list) -> list ? "array" : item)
+                .docTypes((item, list) -> list ? "list<" + item + ">" : item);
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("invokerPackage", invokerPackage);
+        context.putIfAbsent("apiPackage", apiPackage);
+        context.putIfAbsent("modelPackage", modelPackage);
+        final String path =
+                Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", headers.className() + ".php").toString();
+        registerExtraManifestFile(path);
+        return Map.of("api/response_headers.mustache", path);
     }
 
 }
