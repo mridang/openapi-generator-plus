@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.DecidedErrors;
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -8444,18 +8446,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The model class name of a declared error schema as it is spelled in the generated error
-     * types. The default is the data type as it is; a language whose data types are qualified
-     * names (php) returns the bare class name.
-     *
-     * @param dataType the data type of the response model
-     * @return the model class name
-     */
-    protected String errorSchemaModelName(String dataType) {
-        return dataType;
-    }
-
-    /**
      * The template of the per-schema error type, or null when the language does
      * not generate one yet. The template renders once per entry of
      * {@code errorSchemas}.
@@ -8476,16 +8466,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String errorSchemaFilePath(String className) {
         return null;
-    }
-
-    /**
-     * Adds language-specific keys, such as a file name, to one entry of {@code errorSchemas}
-     * before the templates see it. The default adds nothing.
-     *
-     * @param schema the entry, with {@code className} among its keys
-     */
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        // no language-specific keys by default
     }
 
     /** Names of the error schema classes already written, so each is written once. */
@@ -8510,9 +8490,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
-    /** Rows of declared error responses per operation, keyed by operation, in generation order. */
-    private final Map<String, List<Map<String, Object>>> declaredErrorsByOperation =
-            new java.util.LinkedHashMap<>();
+    /** The error types of the document, decided as its operations are generated. */
+    @Nullable
+    private DecidedErrors decidedErrors;
 
     /** The response headers of each operation, decided once (D168). */
     private final IdentityHashMap<CodegenOperation, DecidedResponseHeaders> decidedResponseHeaders = new IdentityHashMap<>();
@@ -8577,60 +8557,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Exposes the error responses an operation declares on its decorator map:
-     * {@code errorResponses} (one row per distinct status, a default response
-     * last: {@code status}, {@code statusClass}, {@code statusClassName},
-     * {@code schemaName}, {@code schemaClassName}, {@code hasSchema},
-     * {@code isDefault}, {@code isRange}, {@code isFirst}, {@code isLast}),
-     * {@code hasErrorResponses} and {@code errorSchemaResponses}, the rows that
-     * carry a schema. The spec-level {@code errorSchemas} list (one entry per
-     * distinct schema with the status class it subclasses, plus {@code classFilename},
-     * {@code schemaFilename}, {@code parentFilename} and {@code parentIsApi}) is refreshed in
-     * {@code additionalProperties} every time an operation is seen.
+     * Exposes the error responses an operation declares on its decorator map and refreshes the
+     * spec-level {@code errorSchemas} list, which covers the operations seen so far.
      */
     private void populateErrorResponses(CodegenOperation op, Map<String, Object> d) {
-        final List<ErrorResponses.Declared> declared = new ArrayList<>();
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse response : op.responses) {
-                if (response.code == null || !ErrorResponses.isErrorStatus(response.code)) {
-                    continue;
-                }
-                final boolean model = response.isModel && response.dataType != null;
-                declared.add(
-                        new ErrorResponses.Declared(
-                                response.code, model ? errorSchemaModelName(response.dataType) : null));
-            }
+        if (decidedErrors == null) {
+            decidedErrors = new DecidedErrors(
+                    stem -> codeNames().statusClassName(stem, errorSuffix()), this::toModelFilename);
         }
-        final String suffix = errorSuffix();
-        final List<Map<String, Object>> rows = ErrorResponses.operationRows(declared, suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        final List<Map<String, Object>> withSchema = new ArrayList<>();
-        for (final Map<String, Object> row : rows) {
-            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
-                withSchema.add(new java.util.LinkedHashMap<>(row));
-            }
-        }
-        for (int i = 0; i < withSchema.size(); i++) {
-            withSchema.get(i).put("isFirst", i == 0);
-            withSchema.get(i).put("isLast", i == withSchema.size() - 1);
-        }
-        d.put("errorResponses", rows);
-        d.put("hasErrorResponses", !rows.isEmpty());
-        d.put("errorSchemaResponses", withSchema);
-        d.put("hasErrorSchemaResponses", !withSchema.isEmpty());
-        declaredErrorsByOperation.put(op.httpMethod + " " + op.path, rows);
-        final List<Map<String, Object>> schemas =
-                ErrorResponses.distinctSchemas(
-                        new ArrayList<>(declaredErrorsByOperation.values()), suffix, stem -> codeNames().statusClassName(stem, errorSuffix()));
-        for (final Map<String, Object> schema : schemas) {
-            final String className = Objects.requireNonNull((String) schema.get("className"));
-            final String schemaName = Objects.requireNonNull((String) schema.get("schemaName"));
-            final String parentClassName = Objects.requireNonNull((String) schema.get("parentClassName"));
-            schema.put("classFilename", NamingConvention.SNAKE_CASE.apply(className));
-            schema.put("schemaFilename", toModelFilename(schemaName));
-            schema.put("parentFilename", NamingConvention.SNAKE_CASE.apply(parentClassName));
-            schema.put("parentIsApi", ErrorResponses.API.equals(schema.get("parentStem")));
-            decorateErrorSchema(schema);
-        }
+        d.putAll(decidedErrors.add(op));
+        final List<Map<String, Object>> schemas = decidedErrors.schemas();
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
         writeErrorSchemaFiles(schemas);

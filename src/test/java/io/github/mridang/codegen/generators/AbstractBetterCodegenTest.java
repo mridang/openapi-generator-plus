@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
 import io.github.mridang.codegen.generators.dart.BetterDartCodegen;

@@ -70,17 +70,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 .toString();
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected void decorateErrorSchema(Map<String, Object> schema) {
-        schema.put(
-                "classFileName",
-                NamingConvention.KEBAB_CASE.apply(Objects.requireNonNull((String) schema.get("className"))));
-        schema.put(
-                "parentFileName",
-                NamingConvention.KEBAB_CASE.apply(Objects.requireNonNull((String) schema.get("parentClassName"))));
-    }
-
     /**
      * Initializes the TypeScript language primitives and template paths, and keeps the model
      * property naming as written. The type mappings and reserved words are the data of

@@ -413,7 +413,7 @@ from {{packageName}}.errors.serialization_exception import SerializationExceptio
 from {{packageName}}.errors.oauth2_server_exception import OAuth2ServerException
 from {{packageName}}.errors.oauth2_token_exception import OAuth2TokenException
 {{#errorSchemas}}
-from {{packageName}}.errors.{{classFileName}} import {{className}}
+from {{packageName}}.errors.{{classFilename}} import {{className}}
 {{/errorSchemas}}
 
 __all__ = [

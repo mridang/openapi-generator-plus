@@ -34,5 +34,5 @@ export type { SerializationErrorResponse } from './serialization-exception{{impo
 export { OAuth2ServerException } from './oauth2-server-exception{{importFileExtension}}';
 export { OAuth2TokenException } from './oauth2-token-exception{{importFileExtension}}';
 {{#errorSchemas}}
-export { {{className}} } from './{{classFileName}}{{importFileExtension}}';
+export { {{className}} } from './{{classKebabFilename}}{{importFileExtension}}';
 {{/errorSchemas}}

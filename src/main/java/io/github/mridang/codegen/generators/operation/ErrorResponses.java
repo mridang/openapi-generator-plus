@@ -1,4 +1,4 @@
-package io.github.mridang.codegen.generators;
+package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.generators.model.CodeNames;
 import java.util.ArrayList;
@@ -71,7 +71,7 @@ public final class ErrorResponses {
      *
      * @return the stems, each once
      */
-    static Set<String> allStems() {
+    public static Set<String> allStems() {
         final Set<String> stems = new LinkedHashSet<>(STATUS_STEMS.values());
         stems.add(API);
         stems.add(CLIENT);

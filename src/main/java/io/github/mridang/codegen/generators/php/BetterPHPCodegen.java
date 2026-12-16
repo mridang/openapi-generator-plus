@@ -1457,12 +1457,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String errorSchemaModelName(String dataType) {
-        return dataType.substring(dataType.lastIndexOf('\\') + 1);
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String errorSchemaTemplate() {
         return "errors/SchemaException.mustache";
     }

@@ -351,13 +351,6 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void anErrorSchemaIsNamedByItsBareModelClassNotItsQualifiedName() {
-        final BetterPHPCodegen codegen = new BetterPHPCodegen();
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("\\Pkg\\Models\\ProjectNotFound"));
-        assertEquals("ProjectNotFound", codegen.errorSchemaModelName("ProjectNotFound"));
-    }
-
-    @Test
     void aPatternIsDelimitedWithItsSlashesEscaped() {
         assertEquals("/^\\d+\\/[a-z]+$/u", BetterPHPCodegen.phpRegex("^\\d+/[a-z]+$"));
         assertEquals("/a\\/b/u", BetterPHPCodegen.phpRegex("a\\/b"));

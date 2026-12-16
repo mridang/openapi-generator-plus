@@ -4,7 +4,7 @@ import type { ResponseHeaders } from '../response-headers{{importFileExtension}}
 import { ApiException } from './api-exception{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
 {{^parentIsApi}}
-import { {{parentClassName}} } from './{{parentFileName}}{{importFileExtension}}';
+import { {{parentClassName}} } from './{{parentKebabFilename}}{{importFileExtension}}';
 {{/parentIsApi}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
