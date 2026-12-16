@@ -1656,90 +1656,6 @@ class AbstractBetterCodegenTest {
     return api;
   }
 
-  private static final String DECODE_SUFFIX =
-      ". A payload that matches several variants decodes as the first declared one";
-
-  @Test
-  @DisplayName("a oneOf of two object variants without a discriminator is named in one warning")
-  void ambiguousOneOfNamesItsObjectVariants() {
-    final OpenAPI api = specWith(Map.of(
-        "Pet", oneOfSchema(refTo("Cat"), refTo("Dog")),
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Pet' has no discriminator: Cat and Dog both accept a JSON object"
-            + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
-  @Test
-  @DisplayName("a oneOf with a discriminator is not ambiguous")
-  void discriminatedOneOfIsNotAmbiguous() {
-    final Schema<Object> union = oneOfSchema(refTo("Cat"), refTo("Dog"));
-    union.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator()
-        .propertyName("kind"));
-    final OpenAPI api = specWith(Map.of(
-        "Pet", union,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertTrue(AbstractBetterCodegen.ambiguousOneOfMessages(api).isEmpty());
-  }
-
-  @Test
-  @DisplayName("variants that accept different JSON types are not ambiguous")
-  void distinctJsonTypesAreNotAmbiguous() {
-    final OpenAPI api = specWith(Map.of(
-        "Id", oneOfSchema(typed("string"), typed("integer")),
-        "Other", oneOfSchema(refTo("Thing"), typed("boolean")),
-        "Thing", objectSchema()));
-
-    assertTrue(AbstractBetterCodegen.ambiguousOneOfMessages(api).isEmpty());
-  }
-
-  @Test
-  @DisplayName("an inline object variant is named by its position in the oneOf")
-  void inlineVariantsAreNamedByPosition() {
-    final OpenAPI api = specWith(Map.of(
-        "Blob", oneOfSchema(objectSchema(), objectSchema(), typed("string"))));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Blob' has no discriminator: inline variant 1 and inline variant 2"
-            + " both accept a JSON object" + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
-  @Test
-  @DisplayName("the warning pass leaves the declared variant order untouched")
-  void ambiguousOneOfKeepsDeclarationOrder() {
-    final Schema<Object> union = oneOfSchema(refTo("Dog"), refTo("Cat"));
-    final OpenAPI api = specWith(Map.of(
-        "Pet", union,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(1, AbstractBetterCodegen.ambiguousOneOfMessages(api).size());
-    assertEquals("#/components/schemas/Dog", union.getOneOf().get(0).get$ref());
-    assertEquals("#/components/schemas/Cat", union.getOneOf().get(1).get$ref());
-  }
-
-  @Test
-  @DisplayName("a oneOf declared as a property of a schema is checked and named by its path")
-  void ambiguousOneOfInPropertyIsNamedByPath() {
-    final Schema<Object> owner = objectSchema();
-    owner.addProperty("pet", oneOfSchema(refTo("Cat"), refTo("Dog")));
-    final OpenAPI api = specWith(Map.of(
-        "Owner", owner,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Owner.pet' has no discriminator: Cat and Dog both accept a JSON"
-            + " object" + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
   @Test
   @DisplayName("a typed additionalProperties fills the model type and hands over a value node")
   void typedAdditionalPropertiesFillTheModelType() {
@@ -2596,10 +2512,10 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("node");
         codegen.setInputSpec(spec.toString());
         assertEquals("2.4.1", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
         codegen.additionalProperties().put("packageVersion", "9.0.0");
         assertEquals("9.0.0", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
     }
 
     @Test
@@ -2714,66 +2630,7 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("node");
         codegen.setInputSpec(spec.toString());
         assertEquals("1.0.0", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
-    }
-
-    @Test
-    @DisplayName("each ecosystem's version rule accepts the versions its registry takes")
-    void versionRulesMatchTheirEcosystems() {
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-beta.1+build.5")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("2.0.0rc1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("v2")),
-                () -> assertTrue(AbstractBetterCodegen.isMavenVersion("1.0-SNAPSHOT")),
-                () -> assertFalse(AbstractBetterCodegen.isMavenVersion("1.0 beta")),
-                () -> assertTrue(AbstractBetterCodegen.isGemVersion("1.0.0.pre")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("v1")));
-    }
-
-    @Test
-    @DisplayName("a PEP 440 version takes its pre, post and dev segments in order and only with digits")
-    void pep440SegmentsAreCheckedInOrder() {
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0a1")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.post2")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.dev3")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0rc1.post2.dev3")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.a1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0a")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.post")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.dev3.post1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1..0")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("")));
-    }
-
-    @Test
-    @DisplayName("a very long PEP 440 version is checked without overflowing the stack")
-    void aLongPep440VersionIsCheckedInOnePass() {
-        String release = "1" + ".1".repeat(100_000);
-
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isPep440(release)),
-                () -> assertFalse(AbstractBetterCodegen.isPep440(release + "x")));
-    }
-
-    @Test
-    @DisplayName("the semver and gem rules check each part and answer a long hostile version at once")
-    void semverAndGemRulesCheckEachPartWithoutBacktracking() {
-        final String hostile = "1.0.0-" + "a.".repeat(50_000) + "!";
-        assertTimeoutPreemptively(java.time.Duration.ofSeconds(1), () -> assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isSemver("0.10.2")),
-                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-x-y.7")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("01.0.0")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-a..b")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0+")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0.0")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver(hostile)),
-                () -> assertTrue(AbstractBetterCodegen.isGemVersion("2.4.1-rc.1")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1..0")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1.0-")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1." + "a.".repeat(50_000) + "!"))));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
     }
 
     @Test

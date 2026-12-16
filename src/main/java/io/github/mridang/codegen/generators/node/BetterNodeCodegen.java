@@ -321,7 +321,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put("perSchemeAuthImports", perSchemeAuthImports);
         final String packageVersion =
-                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
+                versionFromOptionOrSpec("packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final String npmName = getPropertyOrDefault("npmName", "openapi-typescript-client");
         additionalProperties.put(

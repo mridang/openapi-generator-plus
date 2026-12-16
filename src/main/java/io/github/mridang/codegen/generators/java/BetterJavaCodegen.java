@@ -735,7 +735,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         additionalProperties.put("artifactId", artifactId);
         final String artifactVersion =
                 versionFromOptionOrSpec(
-                        CodegenConstants.ARTIFACT_VERSION, "1.0.0", AbstractBetterCodegen::isMavenVersion);
+                        CodegenConstants.ARTIFACT_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
         // The homepage defaults to the repository, and the comma-separated authors become a
         // list the pom renders as one developer each (F894).

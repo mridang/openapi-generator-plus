@@ -687,7 +687,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion =
                 versionFromOptionOrSpec(
-                        CodegenConstants.PACKAGE_VERSION, packageVersion, AbstractBetterCodegen::isPep440);
+                        CodegenConstants.PACKAGE_VERSION, packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isPep440);
         /* The product token is the published PyPI distribution name (the
          * pyproject name), not the import package, so the UA names what users
          * install. */

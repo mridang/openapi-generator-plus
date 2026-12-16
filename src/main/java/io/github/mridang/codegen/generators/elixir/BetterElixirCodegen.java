@@ -464,7 +464,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         packageName = getPropertyOrDefault("packageName", packageName);
         moduleName = getPropertyOrDefault("moduleName", moduleName);
-        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("moduleName", moduleName);
         additionalProperties.put(

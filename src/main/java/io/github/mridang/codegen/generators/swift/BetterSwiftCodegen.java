@@ -524,7 +524,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         super.processOpts();
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (swift)");

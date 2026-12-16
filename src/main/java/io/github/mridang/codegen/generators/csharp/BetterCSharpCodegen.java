@@ -369,7 +369,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         additionalProperties.put("packageName", packageName);
         final String packageVersion =
                 versionFromOptionOrSpec(
-                        CodegenConstants.PACKAGE_VERSION, "1.0.0", AbstractBetterCodegen::isSemver);
+                        CodegenConstants.PACKAGE_VERSION, "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (csharp)");

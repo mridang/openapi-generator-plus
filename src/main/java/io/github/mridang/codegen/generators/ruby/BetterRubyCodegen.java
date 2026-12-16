@@ -412,7 +412,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("[^\\w]+", "")));
         additionalProperties.put(CodegenConstants.GEM_NAME, gemName);
         final String gemVersion =
-                versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, AbstractBetterCodegen::isGemVersion);
+                versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, io.github.mridang.codegen.generators.files.PackageVersions::isGemVersion);
         additionalProperties.put("gemVersion", gemVersion);
         additionalProperties.put("userAgentDefault", gemName + "/" + gemVersion + " (ruby)");
         putManifestMetadata();

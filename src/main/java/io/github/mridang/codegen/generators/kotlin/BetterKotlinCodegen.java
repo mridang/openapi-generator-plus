@@ -639,7 +639,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 getPropertyOrDefault("artifactId", defaultArtifactId);
         additionalProperties.put("artifactId", artifactId);
         final String artifactVersion =
-                versionFromOptionOrSpec("artifactVersion", "1.0.0", AbstractBetterCodegen::isMavenVersion);
+                versionFromOptionOrSpec("artifactVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
         additionalProperties.put(
                 "userAgentDefault", artifactId + "/" + artifactVersion + " (kotlin)");

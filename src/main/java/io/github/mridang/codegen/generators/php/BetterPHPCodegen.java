@@ -683,7 +683,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
         final String packageVersion =
-                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
+                versionFromOptionOrSpec("packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final Object packageNameProp = additionalProperties.get("packageName");
         final String composerName =

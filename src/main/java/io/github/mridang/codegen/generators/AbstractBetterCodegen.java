@@ -13,6 +13,8 @@ import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
+import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -772,121 +774,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
-
-    /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
-    public static boolean isSemver(final String version) {
-        final int plus = version.indexOf('+');
-        final String withoutBuild = plus < 0 ? version : version.substring(0, plus);
-        if (plus >= 0 && !dotSeparatedIdentifiers(version.substring(plus + 1), "-")) {
-            return false;
-        }
-        final int dash = withoutBuild.indexOf('-');
-        final String core = dash < 0 ? withoutBuild : withoutBuild.substring(0, dash);
-        if (dash >= 0 && !dotSeparatedIdentifiers(withoutBuild.substring(dash + 1), "-")) {
-            return false;
-        }
-        final String[] parts = core.split("\\.", -1);
-        if (parts.length != 3) {
-            return false;
-        }
-        for (final String part : parts) {
-            if (part.isEmpty() || !part.chars().allMatch(Character::isDigit)
-                    || (part.length() > 1 && part.charAt(0) == '0')) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether a version is a PEP 440 public version, as PyPI reads it. */
-    public static boolean isPep440(final String version) {
-        int pos = digitsEnd(version, 0);
-        if (pos == 0) {
-            return false;
-        }
-        while (pos + 1 < version.length() && version.charAt(pos) == '.' && isAsciiDigit(version.charAt(pos + 1))) {
-            pos = digitsEnd(version, pos + 1);
-        }
-        if (version.startsWith("rc", pos) || version.startsWith("a", pos) || version.startsWith("b", pos)) {
-            final int letters = version.startsWith("rc", pos) ? 2 : 1;
-            final int end = digitsEnd(version, pos + letters);
-            if (end == pos + letters) {
-                return false;
-            }
-            pos = end;
-        }
-        for (final String segment : new String[] {".post", ".dev"}) {
-            if (version.startsWith(segment, pos)) {
-                final int end = digitsEnd(version, pos + segment.length());
-                if (end == pos + segment.length()) {
-                    return false;
-                }
-                pos = end;
-            }
-        }
-        return pos == version.length();
-    }
-
-    /**
-     * The index just past the run of ASCII digits that starts at {@code from}; {@code from} itself when
-     * there is none. A linear scan, so PEP 440 checks a long version without recursing per segment.
-     */
-    private static int digitsEnd(final String text, final int from) {
-        int i = from;
-        while (i < text.length() && isAsciiDigit(text.charAt(i))) {
-            i++;
-        }
-        return i;
-    }
-
-    private static boolean isAsciiDigit(final char c) {
-        return c >= '0' && c <= '9';
-    }
-
-    /** Whether a version is a Maven version string, as a Maven or Gradle artifact takes it. */
-    public static boolean isMavenVersion(final String version) {
-        return MAVEN_PATTERN.matcher(version).matches();
-    }
-
-    /** Whether a version is a RubyGems version, as a gem takes it. */
-    public static boolean isGemVersion(final String version) {
-        final int dash = version.indexOf('-');
-        final String release = dash < 0 ? version : version.substring(0, dash);
-        if (dash >= 0) {
-            final String suffix = version.substring(dash + 1);
-            if (suffix.isEmpty() || !allMatch(suffix, ".-")) {
-                return false;
-            }
-        }
-        final String[] parts = release.split("\\.", -1);
-        if (parts[0].isEmpty() || !parts[0].chars().allMatch(Character::isDigit)) {
-            return false;
-        }
-        for (int i = 1; i < parts.length; i++) {
-            if (parts[i].isEmpty() || !allMatch(parts[i], "")) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether text is one or more dot-separated, non-empty identifiers of ASCII letters, digits and {@code extra}. */
-    private static boolean dotSeparatedIdentifiers(final String text, final String extra) {
-        for (final String identifier : text.split("\\.", -1)) {
-            if (identifier.isEmpty() || !allMatch(identifier, extra)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether every character of text is an ASCII letter, an ASCII digit or one of {@code extra}. */
-    private static boolean allMatch(final String text, final String extra) {
-        return text.chars().allMatch(c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')
-                || (c >= 'A' && c <= 'Z') || extra.indexOf(c) >= 0);
-    }
-
     /**
      * The version a package or artifact is published under. An option the caller set wins. When
      * the option is absent the document's {@code info.version} is used if the ecosystem accepts it
@@ -917,6 +804,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put(optionKey, resolved);
         return resolved;
+    }
+
+    /** The project-level values read from the document, written into this generator's properties. */
+    private ProjectMetadata projectMetadata() {
+        return new ProjectMetadata(additionalProperties, getInputSpec(), LOGGER);
     }
 
     /**
@@ -1240,14 +1132,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         super.processOpenAPI(openAPI);
         generating = true;
         generateModelsNamedLikeTypeKeys(openAPI);
-        resolveServerUrls(openAPI);
+        projectMetadata().resolveServers(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
         warnAmbiguousOneOfs(openAPI);
         additionalProperties.put(
                 "appNameBase",
                 appNameBase(openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle()));
-        putInfoMetadata(openAPI.getInfo());
+        projectMetadata().putInfo(openAPI.getInfo());
         responseSummaries = RawSpecReader.responseSummaries(getInputSpec());
         discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec());
         computeSchemeEnvVars(openAPI);
@@ -1260,7 +1152,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     String.join(", ", openAPI.getWebhooks().keySet()));
             openAPI.setWebhooks(null);
         }
-        applyDeclaredLicense(openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense());
+        projectMetadata().putLicense(openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense(),
+                licenseIdExplicit, licenseUrlExplicit);
         // $id references: the reader inlined a copy of each referenced component, so the named
         // component is restored at each location the document as written references it.
         RawSpecReader.restoreSchemaIdReferences(openAPI, getInputSpec());
@@ -1779,98 +1672,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the variants (declaration order is the decode order, D64).
      */
     private void warnAmbiguousOneOfs(final OpenAPI openAPI) {
-        for (final String message : ambiguousOneOfMessages(openAPI)) {
+        for (final String message : io.github.mridang.codegen.generators.model.AmbiguousUnions.messages(openAPI)) {
             LOGGER.warn("{}", message);
         }
-    }
-
-    /**
-     * The warnings for each component schema, and each of its direct property
-     * schemas, that is a oneOf without a discriminator whose variants share a
-     * JSON type: a payload of that type matches more than one variant.
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    static List<String> ambiguousOneOfMessages(final OpenAPI openAPI) {
-        final List<String> messages = new ArrayList<>();
-        if (openAPI == null || openAPI.getComponents() == null
-                || openAPI.getComponents().getSchemas() == null) {
-            return messages;
-        }
-        openAPI.getComponents().getSchemas().forEach((name, schema) -> {
-            addAmbiguousOneOfMessage(openAPI, name, schema, messages);
-            if (schema != null && schema.getProperties() != null) {
-                schema.getProperties().forEach((property, propertySchema) ->
-                        addAmbiguousOneOfMessage(openAPI, name + "." + property,
-                                (Schema<?>) propertySchema, messages));
-            }
-        });
-        return messages;
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void addAmbiguousOneOfMessage(
-            final OpenAPI openAPI, final String name, final Schema<?> schema,
-            final List<String> messages) {
-        if (schema == null || schema.get$ref() != null || schema.getDiscriminator() != null
-                || schema.getOneOf() == null || schema.getOneOf().isEmpty()) {
-            return;
-        }
-        final Map<String, List<String>> variantsByType = new LinkedHashMap<>();
-        final List<Schema> variants = schema.getOneOf();
-        for (int index = 0; index < variants.size(); index++) {
-            final Schema<?> variant = variants.get(index);
-            final String type = jsonTypeOf(openAPI, variant);
-            if (type != null) {
-                variantsByType.computeIfAbsent(type, key -> new ArrayList<>())
-                        .add(variantLabel(variant, index));
-            }
-        }
-        final List<String> clashes = new ArrayList<>();
-        for (final Map.Entry<String, List<String>> entry : variantsByType.entrySet()) {
-            if (entry.getValue().size() > 1) {
-                clashes.add(joinNames(entry.getValue()) + " both accept a JSON "
-                        + entry.getKey());
-            }
-        }
-        if (!clashes.isEmpty()) {
-            messages.add("Ambiguous oneOf '" + name + "' has no discriminator: "
-                    + String.join("; ", clashes)
-                    + ". A payload that matches several variants decodes as the first"
-                    + " declared one");
-        }
-    }
-
-    /** The JSON type a variant accepts, or null when it cannot be told from the spec. */
-    @Nullable
-    private static String jsonTypeOf(final OpenAPI openAPI, final Schema<?> schema) {
-        Schema<?> resolved = schema;
-        if (schema.get$ref() != null) {
-            resolved = ModelUtils.getSchema(openAPI, ModelUtils.getSimpleRef(schema.get$ref()));
-            if (resolved == null) {
-                return null;
-            }
-        }
-        if (resolved.getType() != null) {
-            return "integer".equals(resolved.getType()) ? "number" : resolved.getType();
-        }
-        if (resolved.getProperties() != null || resolved.getAdditionalProperties() != null) {
-            return "object";
-        }
-        return resolved.getItems() != null ? "array" : null;
-    }
-
-    private static String variantLabel(final Schema<?> variant, final int index) {
-        return variant.get$ref() != null
-                ? ModelUtils.getSimpleRef(variant.get$ref())
-                : "inline variant " + (index + 1);
-    }
-
-    private static String joinNames(final List<String> names) {
-        if (names.size() == 1) {
-            return names.get(0);
-        }
-        return String.join(", ", names.subList(0, names.size() - 1))
-                + " and " + names.get(names.size() - 1);
     }
 
     private final SecuritySchemeSpecs securitySchemeSpecs =
@@ -8664,306 +8468,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI == null) {
             return;
         }
-        if (openAPI.getInfo() != null) {
-            openAPI.getInfo().setTitle(htmlUnescape(openAPI.getInfo().getTitle()));
-            openAPI.getInfo().setDescription(htmlUnescape(openAPI.getInfo().getDescription()));
-            openAPI.getInfo().setSummary(htmlUnescape(openAPI.getInfo().getSummary()));
-        }
-        if (openAPI.getTags() != null) {
-            for (Tag tag : openAPI.getTags()) {
-                tag.setDescription(htmlUnescape(tag.getDescription()));
-            }
-        }
-        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            final Set<Schema<?>> seen =
-                    Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
-                unescapeSchemaDocText(schema, seen);
-            }
-        }
-        if (openAPI.getPaths() != null) {
-            final Set<Schema<?>> seen =
-                    Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            for (PathItem item : openAPI.getPaths().values()) {
-                if (item == null) {
-                    continue;
-                }
-                item.setSummary(htmlUnescape(item.getSummary()));
-                item.setDescription(htmlUnescape(item.getDescription()));
-                for (Operation operation : item.readOperations()) {
-                    if (operation.getSummary() == null && item.getSummary() != null) {
-                        operation.setSummary(item.getSummary());
-                    }
-                    if (operation.getDescription() == null && item.getDescription() != null) {
-                        operation.setDescription(item.getDescription());
-                    }
-                }
-                for (Operation op : item.readOperations()) {
-                    unescapeOperationDocText(op, seen);
-                }
-            }
-        }
+        SpecProse.unescape(openAPI);
     }
 
-    /**
-     * Puts the Info Object values that templates print under plain names: the summary, the
-     * contact (name, email, URL), the license name and the terms of service. A summary stands in
-     * for the description when the document has none, and {@code hasInfoBlock} says whether any
-     * of them is present, so a template prints the section only when there is something in it.
-     */
-    private void putInfoMetadata(final Info info) {
-        final String summary = info == null ? null : nonBlank(info.getSummary());
-        final Contact contact = info == null ? null : info.getContact();
-        final License license = info == null ? null : info.getLicense();
-        final String contactName = contact == null ? null : nonBlank(contact.getName());
-        final String contactEmail = contact == null ? null : nonBlank(contact.getEmail());
-        final String contactUrl = contact == null ? null : nonBlank(contact.getUrl());
-        final String licenseName = license == null ? null : nonBlank(license.getName());
-        final String termsOfService = info == null ? null : nonBlank(info.getTermsOfService());
-        putOrRemove("appSummary", summary == null ? null : htmlUnescape(summary));
-        if (summary != null
-                && nonBlank(info.getDescription()) == null
-                && additionalProperties.get("appDescription") == null) {
-            additionalProperties.put("appDescription", htmlUnescape(summary));
-        }
-        final String description = info == null ? null : nonBlank(info.getDescription());
-        final String prose = description != null ? description : summary;
-        putOrRemove("appDescriptionProse", prose == null ? null : htmlUnescape(prose));
-        putOrRemove("infoContactName", contactName == null ? null : htmlUnescape(contactName));
-        putOrRemove("infoContactEmail", contactEmail);
-        putOrRemove("infoContactUrl", contactUrl);
-        putOrRemove("licenseName", licenseName == null ? null : htmlUnescape(licenseName));
-        putOrRemove(
-                "infoTermsOfService", termsOfService == null ? null : htmlUnescape(termsOfService));
-        additionalProperties.put(
-                "hasInfoBlock",
-                summary != null
-                        || contactName != null
-                        || contactEmail != null
-                        || contactUrl != null
-                        || licenseName != null
-                        || termsOfService != null);
-    }
-
-    /**
-     * Resolves relative server URLs (#17, #21). A top-level server given as a relative reference is
-     * resolved against the URL the document was loaded from, when it was loaded from an http(s)
-     * URL; loaded from a file it is kept as written and the generation warns. A path-level or
-     * operation-level relative server is resolved against the top-level server, so the template
-     * sends it as a full URL; when the top-level server is not absolute it cannot be, and the
-     * generation warns that it is not applied. Each warning is logged as a spec warning.
-     */
-    private void resolveServerUrls(final OpenAPI openAPI) {
-        final URI loadedFrom = documentLocation(getInputSpec());
-        if (loadedFrom != null && openAPI.getServers() != null) {
-            for (final io.swagger.v3.oas.models.servers.Server server : openAPI.getServers()) {
-                if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
-                    server.setUrl(resolveServerUrl(loadedFrom.toString(), server.getUrl()));
-                }
-            }
-        }
-        final String base = openAPI.getServers() == null ? null
-                : openAPI.getServers().stream()
-                        .filter(server -> server != null && server.getUrl() != null)
-                        .map(io.swagger.v3.oas.models.servers.Server::getUrl)
-                        .findFirst()
-                        .orElse(null);
-        if (base != null && !SpecWarnings.isRelativeServerUrl(base)) {
-            if (openAPI.getPaths() != null) {
-                for (final PathItem item : openAPI.getPaths().values()) {
-                    if (item == null) {
-                        continue;
-                    }
-                    resolveAgainst(base, item.getServers());
-                    for (final Operation operation : item.readOperations()) {
-                        resolveAgainst(base, operation.getServers());
-                    }
-                }
-            }
-        }
-        for (final SpecWarnings.Warning warning
-                : SpecWarnings.relativeServerWarnings(openAPI, loadedFrom != null)) {
-            LOGGER.warn("Spec warning at {}: {}", warning.getPointer(), warning.getMessage());
-        }
-    }
-
-    private static void resolveAgainst(
-            final String base, @Nullable final List<io.swagger.v3.oas.models.servers.Server> servers) {
-        if (servers == null) {
-            return;
-        }
-        for (final io.swagger.v3.oas.models.servers.Server server : servers) {
-            if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
-                server.setUrl(resolveServerUrl(base, server.getUrl()));
-            }
-        }
-    }
-
-    /** The URI of a document loaded from an http(s) URL, or null for a file or an unparsable URL. */
-    @Nullable private static URI documentLocation(@Nullable final String location) {
-        if (location == null || !location.matches("(?i)^https?://.*")) {
-            return null;
-        }
-        try {
-            return new URI(location);
-        } catch (java.net.URISyntaxException e) {
-            return null;
-        }
-    }
-
-    /** Resolves a relative reference against a base URL, keeping the reference when it cannot be. */
-    private static String resolveServerUrl(final String base, final String reference) {
-        try {
-            return URI.create(base).resolve(URI.create(reference)).toString();
-        } catch (IllegalArgumentException e) {
-            return reference;
-        }
-    }
-
-    /**
-     * Derives {@code licenseId}, {@code licenseUrl} and {@code licenseIsSpdx} from the license the
-     * document declares, unless the caller set {@code licenseId} (which wins). An SPDX identifier
-     * is used as it is, with its declared URL. A license with a name or URL but no identifier is
-     * not an SPDX identifier: the manifests get its declared name as {@code licenseId} and its
-     * declared URL (empty when it declares none), and each manifest template writes the form its registry accepts for a
-     * non-SPDX license, so no SPDX id is invented. Only a document that declares no license at
-     * all falls back to MIT.
-     */
-    private void applyDeclaredLicense(@Nullable final License declared) {
-        if (licenseIdExplicit) {
-            additionalProperties.put("licenseIsSpdx", true);
-            return;
-        }
-        final String identifier = declaredLicenseIdentifier(declared);
-        final String declaredName = declared == null ? null : nonBlank(declared.getName());
-        final String declaredUrl = declared == null ? null : nonBlank(declared.getUrl());
-        if (identifier != null) {
-            additionalProperties.put("licenseId", identifier);
-            additionalProperties.put("licenseIsSpdx", true);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put(
-                        "licenseUrl",
-                        declaredUrl != null ? declaredUrl : "https://spdx.org/licenses/" + identifier + ".html");
-            }
-        } else if (declaredName != null || declaredUrl != null) {
-            additionalProperties.put("licenseId", declaredName != null ? declaredName : declaredUrl);
-            additionalProperties.put("licenseIsSpdx", false);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put("licenseUrl", declaredUrl != null ? declaredUrl : "");
-            }
-        } else {
-            additionalProperties.put("licenseIsSpdx", true);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put(
-                        "licenseUrl",
-                        "https://opensource.org/licenses/"
-                                + additionalProperties.get("licenseId"));
-            }
-        }
-    }
-
-    /**
-     * The SPDX identifier the document declares for its license. The parsed model drops the 3.1
-     * {@code identifier}, so when the model has none the value is read from the document as
-     * written.
-     */
-    @Nullable private String declaredLicenseIdentifier(@Nullable final License license) {
-        if (license == null) {
-            return null;
-        }
-        final String fromModel = nonBlank(license.getIdentifier());
-        return fromModel != null ? fromModel : RawSpecReader.licenseIdentifier(getInputSpec());
-    }
-
-    private void putOrRemove(final String key, @Nullable final String value) {
-        if (value == null) {
-            additionalProperties.remove(key);
-        } else {
-            additionalProperties.put(key, value);
-        }
-    }
-
-    @Nullable private static String nonBlank(@Nullable final String value) {
-        return value == null || value.isBlank() ? null : value.trim();
-    }
-
-    private static String htmlUnescape(String input) {
-        return StringEscapeUtils.unescapeHtml4(input);
-    }
-
-    private static void unescapeOperationDocText(Operation op, Set<Schema<?>> seen) {
-        if (op == null) {
-            return;
-        }
-        op.setSummary(htmlUnescape(op.getSummary()));
-        op.setDescription(htmlUnescape(op.getDescription()));
-        if (op.getParameters() != null) {
-            op.getParameters()
-                    .forEach(
-                            p -> {
-                                if (p != null) {
-                                    p.setDescription(htmlUnescape(p.getDescription()));
-                                    unescapeSchemaDocText(p.getSchema(), seen);
-                                }
-                            });
-        }
-        if (op.getRequestBody() != null) {
-            op.getRequestBody().setDescription(htmlUnescape(op.getRequestBody().getDescription()));
-            unescapeContentDocText(op.getRequestBody().getContent(), seen);
-        }
-        if (op.getResponses() != null) {
-            op.getResponses()
-                    .values()
-                    .forEach(
-                            r -> {
-                                if (r != null) {
-                                    r.setDescription(htmlUnescape(r.getDescription()));
-                                    unescapeContentDocText(r.getContent(), seen);
-                                }
-                            });
-        }
-    }
-
-    private static void unescapeContentDocText(
-            io.swagger.v3.oas.models.media.Content content, Set<Schema<?>> seen) {
-        if (content == null) {
-            return;
-        }
-        content.values()
-                .forEach(
-                        mt -> {
-                            if (mt != null) {
-                                unescapeSchemaDocText(mt.getSchema(), seen);
-                            }
-                        });
-    }
-
-    private static void unescapeSchemaDocText(Schema<?> schema, Set<Schema<?>> seen) {
-        if (schema == null || !seen.add(schema)) {
-            return;
-        }
-        schema.setTitle(htmlUnescape(schema.getTitle()));
-        schema.setDescription(htmlUnescape(schema.getDescription()));
-        if (schema.getProperties() != null) {
-            schema.getProperties().values().forEach(p -> unescapeSchemaDocText(p, seen));
-        }
-        unescapeSchemaDocText(schema.getItems(), seen);
-        if (schema.getAdditionalProperties() instanceof Schema) {
-            unescapeSchemaDocText((Schema<?>) schema.getAdditionalProperties(), seen);
-        }
-        if (schema.getAllOf() != null) {
-            schema.getAllOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        if (schema.getAnyOf() != null) {
-            schema.getAnyOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        if (schema.getOneOf() != null) {
-            schema.getOneOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        unescapeSchemaDocText(schema.getNot(), seen);
-    }
-
-    /** Puts the decided doc text of an operation where the templates read it. */
+        /** Puts the decided doc text of an operation where the templates read it. */
     private void applyDecidedDocs(CodegenOperation op) {
         if (op == null) {
             return;
@@ -9940,7 +9448,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Tag tag, final String carrier, final String key, final Map<String, Object> operations) {
         final Object value = tag.getExtensions() == null ? null : tag.getExtensions().get(carrier);
         if (value instanceof String && !((String) value).isBlank()) {
-            operations.put(key, htmlUnescape(((String) value).trim()));
+            operations.put(key, SpecProse.unescape(((String) value).trim()));
         }
     }
 
@@ -10609,7 +10117,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (scheme == null || scheme.getDescription() == null) {
                 continue;
             }
-            final String text = htmlUnescape(scheme.getDescription()).strip();
+            final String text = SpecProse.unescape(scheme.getDescription()).strip();
             if (text.isEmpty()) {
                 continue;
             }
