@@ -7,7 +7,7 @@ import io.github.mridang.codegen.generators.auth.SchemeKind;
 final class NodeSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("'", "'")
+            .literal(url -> NodeModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(name -> name)
             .scopes(BetterNodeCodegen::formatNodeScopes)
             .credential((field, names) -> BetterNodeCodegen.oauthArg(names, field))

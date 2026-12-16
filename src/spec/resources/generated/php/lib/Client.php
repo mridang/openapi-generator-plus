@@ -180,6 +180,10 @@ class Client implements \PetstoreClient\ClientInterface
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
+     * @param Authenticator|null  $partnerAuth        The credential of the `partnerAuth` security scheme. Each
+     *                                              operation uses the scheme its security requirement names;
+     *                                              once any scheme credential is given, an operation whose
+     *                                              requirement none of them meets sends no credential.
      * @param CallHook|null       $callHook         Hook called once around every operation call; it can edit the
      *                                              request headers and observe the outcome, and it fires with a
      *                                              supplied transport too. See {@see CallHook}.
@@ -208,6 +212,7 @@ class Client implements \PetstoreClient\ClientInterface
         ?Authenticator $pkceAuth = null,
         ?Authenticator $adoptionClientAuth = null,
         ?Authenticator $ssoAuth = null,
+        ?Authenticator $partnerAuth = null,
         ?CallHook $callHook = null
     ) {
         $schemeAuthenticators = [];
@@ -267,6 +272,9 @@ class Client implements \PetstoreClient\ClientInterface
         }
         if ($ssoAuth instanceof \PetstoreClient\Auth\Authenticator) {
             $schemeAuthenticators['ssoAuth'] = $ssoAuth;
+        }
+        if ($partnerAuth instanceof \PetstoreClient\Auth\Authenticator) {
+            $schemeAuthenticators['partnerAuth'] = $partnerAuth;
         }
         $hostAuthenticator = $authenticator ?? (array_values($schemeAuthenticators)[0] ?? null);
         $transportOptions ??= TransportOptions::builder()->build();
@@ -423,6 +431,7 @@ class Client implements \PetstoreClient\ClientInterface
             null,
             null,
             null,
+            null,
             $callHook
         );
     }
@@ -454,6 +463,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             $apiClient,
+            null,
             null,
             null,
             null,
@@ -522,6 +532,7 @@ class Client implements \PetstoreClient\ClientInterface
             $authenticator,
             $transportOptions,
             new Psr18ApiClient($httpClient, $requestFactory, $streamFactory, $transportOptions),
+            null,
             null,
             null,
             null,

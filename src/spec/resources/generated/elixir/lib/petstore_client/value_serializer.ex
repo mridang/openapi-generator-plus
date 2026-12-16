@@ -735,8 +735,19 @@ defmodule PetstoreClient.ValueSerializer do
     A map of expanded keys to serialized values, or an empty map if the value
     is `nil`.
   """
-  @spec serialize_deep_object(String.t(), map() | nil) :: %{optional(String.t()) => String.t()}
+  @spec serialize_deep_object(String.t(), map() | list() | nil) ::
+          %{optional(String.t()) => String.t()}
   def serialize_deep_object(_param_name, nil), do: %{}
+
+  # A list is written under its indexes.
+  def serialize_deep_object(param_name, value) when is_list(value) do
+    value
+    |> Enum.with_index()
+    |> Enum.reject(fn {item, _index} -> is_nil(item) end)
+    |> Map.new(fn {item, index} ->
+      {"#{param_name}[#{index}]", PetstoreClient.ObjectSerializer.stringify(item)}
+    end)
+  end
 
   def serialize_deep_object(param_name, value) when is_map(value) do
     Map.new(object_pairs(value), fn {key, val} -> {"#{param_name}[#{key}]", val} end)

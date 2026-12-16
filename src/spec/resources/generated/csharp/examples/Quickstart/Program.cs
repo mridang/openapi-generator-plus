@@ -11,10 +11,10 @@
 using PetstoreClient;
 
 var host =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
 var token =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
 var result = await client.Documents.SearchDocumentsAsync();

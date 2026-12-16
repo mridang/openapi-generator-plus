@@ -67,7 +67,9 @@ public abstract class BaseAuthenticator : IAuthenticator
         {
             return explicitValue;
         }
-        string? fromEnvironment = Environment.GetEnvironmentVariable(environmentVariable);
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(
+            environmentVariable
+        );
         if (string.IsNullOrEmpty(fromEnvironment))
         {
             throw new InvalidOperationException(

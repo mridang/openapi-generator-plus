@@ -70,12 +70,12 @@ impl DryFood {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for DryFood {
+impl std::default::Default for DryFood {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */
             food_type: "dry".to_string(),
-            weight_kg: Default::default(),
+            weight_kg: std::default::Default::default(),
             price_per_kg: None,
         }
     }

@@ -105,7 +105,7 @@ com/example/petstore/Client$Companion: public final fun withAuthenticator (Lcom/
 com/example/petstore/Client$Companion: public final fun withToken (Ljava/lang/String;Ljava/lang/String;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)Lcom/example/petstore/Client;
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;)V
 com/example/petstore/Client: public fun <init> (Lcom/example/petstore/auth/Authenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
-com/example/petstore/Client: public fun <init> (Ljava/lang/String;Lcom/example/petstore/auth/PetStoreBasicAuthenticator;Lcom/example/petstore/auth/AdminBasicAuthenticator;Lcom/example/petstore/auth/ArchiveDigestAuthenticator;Lcom/example/petstore/auth/PetStoreBearerAuthenticator;Lcom/example/petstore/auth/ServiceTokenAuthenticator;Lcom/example/petstore/auth/ApiKeyHeaderAuthenticator;Lcom/example/petstore/auth/InternalApiKeyAuthenticator;Lcom/example/petstore/auth/ApiKeyQueryAuthenticator;Lcom/example/petstore/auth/SessionCookieAuthenticator;Lcom/example/petstore/auth/ApiKeySchemeAuthenticator;Lcom/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticator;Lcom/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/BrowserAuthImplicitAuthenticator;Lcom/example/petstore/auth/oauth/DeviceAuthDeviceAuthorizationAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionClientAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/SsoAuthAuthenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
+com/example/petstore/Client: public fun <init> (Ljava/lang/String;Lcom/example/petstore/auth/PetStoreBasicAuthenticator;Lcom/example/petstore/auth/AdminBasicAuthenticator;Lcom/example/petstore/auth/ArchiveDigestAuthenticator;Lcom/example/petstore/auth/PetStoreBearerAuthenticator;Lcom/example/petstore/auth/ServiceTokenAuthenticator;Lcom/example/petstore/auth/ApiKeyHeaderAuthenticator;Lcom/example/petstore/auth/InternalApiKeyAuthenticator;Lcom/example/petstore/auth/ApiKeyQueryAuthenticator;Lcom/example/petstore/auth/SessionCookieAuthenticator;Lcom/example/petstore/auth/ApiKeySchemeAuthenticator;Lcom/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/LegacyAuthPasswordAuthenticator;Lcom/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/BrowserAuthImplicitAuthenticator;Lcom/example/petstore/auth/oauth/DeviceAuthDeviceAuthorizationAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator;Lcom/example/petstore/auth/oauth/AdoptionClientAuthClientCredentialsAuthenticator;Lcom/example/petstore/auth/oauth/SsoAuthAuthenticator;Lcom/example/petstore/auth/oauth/PartnerAuthClientCredentialsAuthenticator;Lcom/example/petstore/TransportOptions;Lcom/example/petstore/CallHook;)V
 com/example/petstore/Client: public fun close ()V
 com/example/petstore/Client: public fun getAdoptions ()Lcom/example/petstore/api/AdoptionsApi;
 com/example/petstore/Client: public fun getDocuments ()Lcom/example/petstore/api/DocumentsApi;
@@ -766,6 +766,8 @@ com/example/petstore/api/StoreApi: public fun getTimestampGroups (Lcom/example/p
 com/example/petstore/api/StoreApi: public fun getTimestampGroupsWithHttpInfo (Lcom/example/petstore/api/options/GetTimestampGroupsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun getTree (Lcom/example/petstore/api/options/GetTreeOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun getTreeWithHttpInfo (Lcom/example/petstore/api/options/GetTreeOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun getWorkspace (Ljava/lang/String;Lcom/example/petstore/api/options/GetWorkspaceOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun getWorkspaceWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/GetWorkspaceOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun headMemo (Ljava/lang/String;Lcom/example/petstore/api/options/HeadMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun headMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/HeadMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun listNativeAmounts (Lcom/example/petstore/api/options/ListNativeAmountsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -840,6 +842,8 @@ com/example/petstore/api/StoreApiInterface: public abstract fun getTimestampGrou
 com/example/petstore/api/StoreApiInterface: public abstract fun getTimestampGroupsWithHttpInfo (Lcom/example/petstore/api/options/GetTimestampGroupsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun getTree (Lcom/example/petstore/api/options/GetTreeOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun getTreeWithHttpInfo (Lcom/example/petstore/api/options/GetTreeOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun getWorkspace (Ljava/lang/String;Lcom/example/petstore/api/options/GetWorkspaceOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun getWorkspaceWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/GetWorkspaceOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun headMemo (Ljava/lang/String;Lcom/example/petstore/api/options/HeadMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun headMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/HeadMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun listNativeAmounts (Lcom/example/petstore/api/options/ListNativeAmountsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1250,6 +1254,13 @@ com/example/petstore/api/options/GetUpstreamOptions: public final fun getRawQuer
 com/example/petstore/api/options/GetUpstreamOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/GetUpstreamOptions: public fun <init> ()V
 com/example/petstore/api/options/GetUpstreamOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getExpand ()Ljava/util/List;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/GetWorkspaceOptions: public final fun getWindow ()Lcom/example/petstore/models/GetWorkspaceWindowParameter;
+com/example/petstore/api/options/GetWorkspaceOptions: public fun <init> (Lcom/example/petstore/models/GetWorkspaceWindowParameter;Ljava/util/List;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/HeadMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/HeadMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/HeadMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -1747,6 +1758,7 @@ com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun getQueryP
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun invalidateAccessToken ()V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun setApiClient (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun toString ()Ljava/lang/String;
+com/example/petstore/auth/oauth/PartnerAuthClientCredentialsAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/PkceAuthImplicitAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/SsoAuthAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
@@ -2439,6 +2451,16 @@ com/example/petstore/models/DecimalContainers: public fun equals (Ljava/lang/Obj
 com/example/petstore/models/DecimalContainers: public fun hashCode ()I
 com/example/petstore/models/DecimalContainers: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DecimalContainers: public static final field Companion Lcom/example/petstore/models/DecimalContainers$Companion;
+com/example/petstore/models/Default$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Default: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Default: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/Default;
+com/example/petstore/models/Default: public final fun getKind ()Ljava/lang/String;
+com/example/petstore/models/Default: public fun <init> ()V
+com/example/petstore/models/Default: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/Default: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Default: public fun hashCode ()I
+com/example/petstore/models/Default: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Default: public static final field Companion Lcom/example/petstore/models/Default$Companion;
 com/example/petstore/models/DefaultedUnionHolder$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DefaultedUnionHolder: public final fun component1 ()Lcom/example/petstore/models/IdOrCode;
 com/example/petstore/models/DefaultedUnionHolder: public final fun copy (Lcom/example/petstore/models/IdOrCode;)Lcom/example/petstore/models/DefaultedUnionHolder;
@@ -2710,6 +2732,16 @@ com/example/petstore/models/EnumFlags: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/EnumFlags: public fun hashCode ()I
 com/example/petstore/models/EnumFlags: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/EnumFlags: public static final field Companion Lcom/example/petstore/models/EnumFlags$Companion;
+com/example/petstore/models/Environment$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Environment: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Environment: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/Environment;
+com/example/petstore/models/Environment: public final fun getRegion ()Ljava/lang/String;
+com/example/petstore/models/Environment: public fun <init> ()V
+com/example/petstore/models/Environment: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/Environment: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Environment: public fun hashCode ()I
+com/example/petstore/models/Environment: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Environment: public static final field Companion Lcom/example/petstore/models/Environment$Companion;
 com/example/petstore/models/FormatDefaults$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/FormatDefaults: public final fun component1 ()Lkotlin/uuid/Uuid;
 com/example/petstore/models/FormatDefaults: public final fun component10 ()Ljava/time/LocalDate;
@@ -2775,6 +2807,15 @@ com/example/petstore/models/GeoPoint: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/GeoPoint: public fun hashCode ()I
 com/example/petstore/models/GeoPoint: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/GeoPoint: public static final field Companion Lcom/example/petstore/models/GeoPoint$Companion;
+com/example/petstore/models/GetWorkspaceWindowParameter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/GetWorkspaceWindowParameter: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/GetWorkspaceWindowParameter: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/GetWorkspaceWindowParameter;
+com/example/petstore/models/GetWorkspaceWindowParameter: public final fun getFrom ()Ljava/lang/String;
+com/example/petstore/models/GetWorkspaceWindowParameter: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/GetWorkspaceWindowParameter: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/GetWorkspaceWindowParameter: public fun hashCode ()I
+com/example/petstore/models/GetWorkspaceWindowParameter: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/GetWorkspaceWindowParameter: public static final field Companion Lcom/example/petstore/models/GetWorkspaceWindowParameter$Companion;
 com/example/petstore/models/IdOrCode$Companion: public final fun fromString (Ljava/lang/String;)Lcom/example/petstore/models/IdOrCode;
 com/example/petstore/models/IdOrCode$Companion: public final fun fromString2 (Ljava/lang/String;)Lcom/example/petstore/models/IdOrCode;
 com/example/petstore/models/IdOrCode$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -4234,6 +4275,16 @@ com/example/petstore/models/TextEntry: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TextEntry: public fun hashCode ()I
 com/example/petstore/models/TextEntry: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/TextEntry: public static final field Companion Lcom/example/petstore/models/TextEntry$Companion;
+com/example/petstore/models/Thread$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Thread: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Thread: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/Thread;
+com/example/petstore/models/Thread: public final fun getTopic ()Ljava/lang/String;
+com/example/petstore/models/Thread: public fun <init> ()V
+com/example/petstore/models/Thread: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/Thread: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Thread: public fun hashCode ()I
+com/example/petstore/models/Thread: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Thread: public static final field Companion Lcom/example/petstore/models/Thread$Companion;
 com/example/petstore/models/Tier$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Tier: public final fun getValue ()Ljava/lang/String;
@@ -4470,6 +4521,39 @@ com/example/petstore/models/WireNameShapes: public fun equals (Ljava/lang/Object
 com/example/petstore/models/WireNameShapes: public fun hashCode ()I
 com/example/petstore/models/WireNameShapes: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/WireNameShapes: public static final field Companion Lcom/example/petstore/models/WireNameShapes$Companion;
+com/example/petstore/models/Workspace$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/Workspace: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/Workspace: public final fun component2 ()Lcom/example/petstore/models/ModelFile;
+com/example/petstore/models/Workspace: public final fun component3 ()Lcom/example/petstore/models/Thread;
+com/example/petstore/models/Workspace: public final fun component4 ()Lcom/example/petstore/models/Environment;
+com/example/petstore/models/Workspace: public final fun component5 ()Lcom/example/petstore/models/Default;
+com/example/petstore/models/Workspace: public final fun component6 ()Lcom/example/petstore/models/WorkspaceChannels;
+com/example/petstore/models/Workspace: public final fun copy (Ljava/lang/String;Lcom/example/petstore/models/ModelFile;Lcom/example/petstore/models/Thread;Lcom/example/petstore/models/Environment;Lcom/example/petstore/models/Default;Lcom/example/petstore/models/WorkspaceChannels;)Lcom/example/petstore/models/Workspace;
+com/example/petstore/models/Workspace: public final fun getAccept ()Ljava/lang/String;
+com/example/petstore/models/Workspace: public final fun getAttachment ()Lcom/example/petstore/models/ModelFile;
+com/example/petstore/models/Workspace: public final fun getChannels ()Lcom/example/petstore/models/WorkspaceChannels;
+com/example/petstore/models/Workspace: public final fun getFallback ()Lcom/example/petstore/models/Default;
+com/example/petstore/models/Workspace: public final fun getStage ()Lcom/example/petstore/models/Environment;
+com/example/petstore/models/Workspace: public final fun getWorker ()Lcom/example/petstore/models/Thread;
+com/example/petstore/models/Workspace: public fun <init> ()V
+com/example/petstore/models/Workspace: public fun <init> (Ljava/lang/String;Lcom/example/petstore/models/ModelFile;Lcom/example/petstore/models/Thread;Lcom/example/petstore/models/Environment;Lcom/example/petstore/models/Default;Lcom/example/petstore/models/WorkspaceChannels;)V
+com/example/petstore/models/Workspace: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/Workspace: public fun hashCode ()I
+com/example/petstore/models/Workspace: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/Workspace: public static final field Companion Lcom/example/petstore/models/Workspace$Companion;
+com/example/petstore/models/WorkspaceChannels$Companion: public final fun fromBoolean (Z)Lcom/example/petstore/models/WorkspaceChannels;
+com/example/petstore/models/WorkspaceChannels$Companion: public final fun fromListOfString (Ljava/util/List;)Lcom/example/petstore/models/WorkspaceChannels;
+com/example/petstore/models/WorkspaceChannels$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/WorkspaceChannels: public final fun asBoolean ()Ljava/lang/Boolean;
+com/example/petstore/models/WorkspaceChannels: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/WorkspaceChannels: public final fun getMatchedInstances ()Ljava/util/List;
+com/example/petstore/models/WorkspaceChannels: public final fun isBoolean ()Z
+com/example/petstore/models/WorkspaceChannels: public fun <init> ()V
+com/example/petstore/models/WorkspaceChannels: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/WorkspaceChannels: public fun <init> (Ljava/util/List;)V
+com/example/petstore/models/WorkspaceChannels: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/WorkspaceChannels: public fun hashCode ()I
+com/example/petstore/models/WorkspaceChannels: public static final field Companion Lcom/example/petstore/models/WorkspaceChannels$Companion;
 com/example/petstore/models/Wrapper$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Wrapper: public final fun component1 ()Lcom/example/petstore/models/WrapperInner;
 com/example/petstore/models/Wrapper: public final fun copy (Lcom/example/petstore/models/WrapperInner;)Lcom/example/petstore/models/Wrapper;
@@ -4691,6 +4775,7 @@ public final class com/example/petstore/api/options/GetSwatchOptions
 public final class com/example/petstore/api/options/GetTimestampGroupsOptions
 public final class com/example/petstore/api/options/GetTreeOptions
 public final class com/example/petstore/api/options/GetUpstreamOptions
+public final class com/example/petstore/api/options/GetWorkspaceOptions
 public final class com/example/petstore/api/options/HeadMemoOptions
 public final class com/example/petstore/api/options/HeadMemoResponseHeaders
 public final class com/example/petstore/api/options/HeadMemoResponseHeaders$Companion
@@ -4769,6 +4854,7 @@ public final class com/example/petstore/auth/oauth/MachineAuthClientCredentialsA
 public final class com/example/petstore/auth/oauth/MachineAuthClientCredentialsAuthenticator$Companion
 public final class com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization
 public final class com/example/petstore/auth/oauth/OAuth2TokenManager
+public final class com/example/petstore/auth/oauth/PartnerAuthClientCredentialsAuthenticator : com/example/petstore/auth/oauth/OAuth2ClientCredentialsAuthenticator
 public final class com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator : com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator
 public final class com/example/petstore/auth/oauth/PkceAuthImplicitAuthenticator : com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator
 public final class com/example/petstore/auth/oauth/SsoAuthAuthenticator : com/example/petstore/auth/oauth/OpenIdConnectAuthenticator
@@ -4872,6 +4958,8 @@ public final class com/example/petstore/models/Coverage : java/lang/Enum
 public final class com/example/petstore/models/Coverage$Companion
 public final class com/example/petstore/models/DecimalContainers
 public final class com/example/petstore/models/DecimalContainers$Companion
+public final class com/example/petstore/models/Default
+public final class com/example/petstore/models/Default$Companion
 public final class com/example/petstore/models/DefaultedUnionHolder
 public final class com/example/petstore/models/DefaultedUnionHolder$Companion
 public final class com/example/petstore/models/Defaults
@@ -4906,6 +4994,8 @@ public final class com/example/petstore/models/EnumFlags$FlagEnum : java/lang/En
 public final class com/example/petstore/models/EnumFlags$FlagEnum$Companion
 public final class com/example/petstore/models/EnumFlags$RatioEnum : java/lang/Enum
 public final class com/example/petstore/models/EnumFlags$RatioEnum$Companion
+public final class com/example/petstore/models/Environment
+public final class com/example/petstore/models/Environment$Companion
 public final class com/example/petstore/models/FormatDefaults
 public final class com/example/petstore/models/FormatDefaults$Companion
 public final class com/example/petstore/models/Freeform
@@ -4914,6 +5004,8 @@ public final class com/example/petstore/models/FulfilmentState : java/lang/Enum
 public final class com/example/petstore/models/FulfilmentState$Companion
 public final class com/example/petstore/models/GeoPoint
 public final class com/example/petstore/models/GeoPoint$Companion
+public final class com/example/petstore/models/GetWorkspaceWindowParameter
+public final class com/example/petstore/models/GetWorkspaceWindowParameter$Companion
 public final class com/example/petstore/models/IdOrCode
 public final class com/example/petstore/models/IdOrCode$Companion
 public final class com/example/petstore/models/JournalEntry
@@ -5148,6 +5240,8 @@ public final class com/example/petstore/models/TextEntry
 public final class com/example/petstore/models/TextEntry$Companion
 public final class com/example/petstore/models/TextEntry$TypeEnum : java/lang/Enum
 public final class com/example/petstore/models/TextEntry$TypeEnum$Companion
+public final class com/example/petstore/models/Thread
+public final class com/example/petstore/models/Thread$Companion
 public final class com/example/petstore/models/Tier : java/lang/Enum
 public final class com/example/petstore/models/Tier$Companion
 public final class com/example/petstore/models/TitledDiscriminatedMembers
@@ -5186,6 +5280,10 @@ public final class com/example/petstore/models/WetFood
 public final class com/example/petstore/models/WetFood$Companion
 public final class com/example/petstore/models/WireNameShapes
 public final class com/example/petstore/models/WireNameShapes$Companion
+public final class com/example/petstore/models/Workspace
+public final class com/example/petstore/models/Workspace$Companion
+public final class com/example/petstore/models/WorkspaceChannels
+public final class com/example/petstore/models/WorkspaceChannels$Companion
 public final class com/example/petstore/models/Wrapper
 public final class com/example/petstore/models/Wrapper$Companion
 public final class com/example/petstore/models/WrapperInner

@@ -1099,6 +1099,8 @@ import Testing
     func testAnObjectParameterBecomesNameAndValuePairsKeyedByWireNameSorted() {
         let result = ValueSerializer.serializeDeepObject("filter", value: ["b": "2", "a": "1"])
         #expect(result == ["filter[a]": "1", "filter[b]": "2"])
+        let list = (try? ValueSerializer.serializeDeepObjectValue("expand", value: ["a", "b"])) ?? []
+        #expect(list.map { "\($0.key)=\($0.value)" } == ["expand[0]=a", "expand[1]=b"])
     }
 
     /* A path parameter string percent-encodes a slash in explicit simple style. */

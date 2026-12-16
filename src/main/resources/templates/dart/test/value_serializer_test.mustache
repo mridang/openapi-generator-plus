@@ -28,6 +28,7 @@ void main() {
     test('an object parameter becomes name and value pairs keyed by wire name sorted', tags: ['misc120'], () {
       final result = serializeDeepObject('filter', {'b': '2', 'c': null, 'a': '1'});
       expect(result.keys.toList(), equals(['filter[a]', 'filter[b]']));
+      expect(serializeDeepObject('expand', indexedObject(['a', 'b'])), equals({'expand[0]': 'a', 'expand[1]': 'b'}));
     });
 
     test('a set optional scalar parameter sends its value in every location and style', tags: ['misc084'], () {

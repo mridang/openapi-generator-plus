@@ -455,6 +455,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `getSwatchGroups` | `GET /store/swatch-groups` | none |
 | `getTimestampGroups` | `GET /store/timestamp-groups` | none |
 | `getTree` | `GET /store/tree` | none |
+| `getWorkspace` | `GET /store/workspaces/{quote}` | none |
 | `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
 | `listNativeAmounts` | `GET /store/native-values/amounts` | none |
 | `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
@@ -503,6 +504,7 @@ import com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticato
 import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
+import com.example.petstore.auth.oauth.PartnerAuthClientCredentialsAuthenticator;
 
 class Credentials {
     static Client build(
@@ -525,6 +527,7 @@ class Credentials {
             PkceAuthAuthorizationCodeAuthenticator pkceAuth,
             AdoptionClientAuthClientCredentialsAuthenticator adoptionClientAuth,
             SsoAuthAuthenticator ssoAuth,
+            PartnerAuthClientCredentialsAuthenticator partnerAuth,
             TransportOptions transportOptions) {
         return Client.builder("https://api.example.com")
             .petStoreBasic(petStoreBasic)
@@ -546,6 +549,7 @@ class Credentials {
             .pkceAuth(pkceAuth)
             .adoptionClientAuth(adoptionClientAuth)
             .ssoAuth(ssoAuth)
+            .partnerAuth(partnerAuth)
             .transportOptions(transportOptions)
             .build();
     }
@@ -604,6 +608,8 @@ The variables are:
 | `legacyAuth` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` |
 | `machineAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` |
 | `machineAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` |
+| `partnerAuth` | `clientId` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` |
+| `partnerAuth` | `clientSecret` | `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` |
 | `petStoreBasic` | `username` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` |
 | `petStoreBasic` | `password` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` |
 | `petStoreBearer` | `token` | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` |

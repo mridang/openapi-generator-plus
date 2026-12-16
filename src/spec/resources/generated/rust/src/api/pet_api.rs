@@ -233,7 +233,7 @@ pub struct PetApi {
     base: BaseApi,
 }
 
-impl Default for PetApi {
+impl std::default::Default for PetApi {
     /// Creates a PetApi on a default HTTP client and the default
     /// configuration, with no authenticator.
     fn default() -> Self {

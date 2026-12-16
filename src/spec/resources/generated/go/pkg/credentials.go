@@ -56,6 +56,8 @@ type Credentials struct {
 	AdoptionClientAuth Authenticator
 	/* SsoAuth authenticates the ssoAuth security scheme. */
 	SsoAuth Authenticator
+	/* PartnerAuth authenticates the partnerAuth security scheme. */
+	PartnerAuth Authenticator
 }
 
 // bySchemeId lists the credentials that are set, keyed by security scheme id.
@@ -117,6 +119,9 @@ func (c Credentials) bySchemeId() map[string]Authenticator {
 	}
 	if c.SsoAuth != nil {
 		set["ssoAuth"] = c.SsoAuth
+	}
+	if c.PartnerAuth != nil {
+		set["partnerAuth"] = c.PartnerAuth
 	}
 	return set
 }

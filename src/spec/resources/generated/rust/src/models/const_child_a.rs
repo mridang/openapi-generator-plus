@@ -75,7 +75,7 @@ impl ConstChildA {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for ConstChildA {
+impl std::default::Default for ConstChildA {
     fn default() -> Self {
         Self {
             /* Auto-set discriminator from oneOf mapping. */

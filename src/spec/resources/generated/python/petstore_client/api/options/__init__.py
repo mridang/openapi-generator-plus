@@ -132,6 +132,7 @@ from .get_timestamp_groups_options import (
     GetTimestampGroupsOptions as GetTimestampGroupsOptions,
 )
 from .get_tree_options import GetTreeOptions as GetTreeOptions
+from .get_workspace_options import GetWorkspaceOptions as GetWorkspaceOptions
 from .head_memo_options import HeadMemoOptions as HeadMemoOptions
 from .list_native_amounts_options import (
     ListNativeAmountsOptions as ListNativeAmountsOptions,

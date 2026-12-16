@@ -690,7 +690,7 @@ impl Defaults {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Defaults {
+impl std::default::Default for Defaults {
     fn default() -> Self {
         Self {
             /* Optional field with a schema default: seed the declared default

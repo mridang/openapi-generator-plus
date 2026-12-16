@@ -48,12 +48,12 @@ fn a_shared_property_keeps_the_value_of_the_later_declared_variant_emitted_once(
         surgery: Some(Surgery {
             procedure_name: "Spay".to_string(),
             notes: Some("from-surgery".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
         medication: Some(Medication {
             drug_name: "Amoxicillin".to_string(),
             notes: Some("from-medication".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
     };
 
@@ -88,11 +88,11 @@ fn an_any_of_keeps_its_variants_in_declaration_order_not_alphabetical_order() {
     let record = TreatmentRecord {
         surgery: Some(Surgery {
             procedure_name: "Spay".to_string(),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
         medication: Some(Medication {
             drug_name: "Amoxicillin".to_string(),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
     };
 
@@ -215,13 +215,13 @@ fn a_subtypes_default_discriminator_value_is_its_mapped_value() {
      * `new()` promises, so the payload still routes through the parent oneOf. */
     let dry = DryFood {
         weight_kg: 1.0,
-        ..Default::default()
+        ..std::default::Default::default()
     };
     assert_eq!(dry.food_type, "dry");
     assert_eq!(dry, DryFood::new(1.0));
     let wet = WetFood {
         volume_ml: 400,
-        ..Default::default()
+        ..std::default::Default::default()
     };
     assert_eq!(wet.food_type, "wet");
     assert_eq!(wet, WetFood::new(400));
@@ -506,12 +506,12 @@ fn any_of_shared_property_collision_keeps_the_last_variant_emitted_once() {
         medication: Some(Medication {
             drug_name: "Amoxicillin".to_string(),
             notes: Some("from-medication".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
         surgery: Some(Surgery {
             procedure_name: "Spay".to_string(),
             notes: Some("from-surgery".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
     };
 
@@ -555,12 +555,12 @@ fn treatment_record_tries_variants_in_declaration_order() {
         surgery: Some(Surgery {
             procedure_name: "Spay".to_string(),
             notes: Some("from-surgery".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
         medication: Some(Medication {
             drug_name: "Amoxicillin".to_string(),
             notes: Some("from-medication".to_string()),
-            ..Default::default()
+            ..std::default::Default::default()
         }),
     };
     let data = serde_json::to_string(&record).expect("failed to serialize TreatmentRecord");
@@ -1741,15 +1741,15 @@ fn a_payload_that_breaks_a_variants_schema_is_not_accepted_as_that_variant_and_f
 fn unions_with_equal_content_compare_and_hash_equally_and_unequal_content_compares_unequal() {
     let first = PetTreatment {
         surgery: Some(Surgery::new("Spay".to_string())),
-        ..Default::default()
+        ..std::default::Default::default()
     };
     let second = PetTreatment {
         surgery: Some(Surgery::new("Spay".to_string())),
-        ..Default::default()
+        ..std::default::Default::default()
     };
     let other = PetTreatment {
         medication: Some(Medication::new("Amoxicillin".to_string())),
-        ..Default::default()
+        ..std::default::Default::default()
     };
     assert_eq!(first, second);
     assert_ne!(first, other);

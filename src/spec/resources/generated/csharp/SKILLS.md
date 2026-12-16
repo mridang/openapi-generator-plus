@@ -12,10 +12,10 @@ dotnet add package PetstoreClient
 using PetstoreClient;
 
 var host =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
 var token =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+    global::System.Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
 var result = await client.Documents.SearchDocumentsAsync();
@@ -318,6 +318,8 @@ Each per-scheme authenticator takes optional credential arguments. A value you p
 | `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` | `legacyAuth` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` | `machineAuth` | `clientId` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` | `machineAuth` | `clientSecret` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID` | `partnerAuth` | `clientId` |
+| `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET` | `partnerAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` | `petStoreBasic` | `username` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` | `petStoreBasic` | `password` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` | `petStoreBearer` | `token` |

@@ -9,7 +9,7 @@ import java.util.Locale;
 final class SwiftSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal("\"", "\"")
+            .literal(url -> SwiftModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
             .keyLiteral(name -> "\"" + BetterSwiftCodegen.escapeSwiftString(name) + "\"")
             .location(in -> "." + NamingConvention.CAMEL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterSwiftCodegen::formatSwiftScopes)

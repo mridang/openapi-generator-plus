@@ -1125,17 +1125,16 @@ public final class ModelResolver {
     }
 
     /**
-     * True when an array alternative whose items are an inline enum takes its items' base scalar: the
-     * language does not nest that enum in the union, and no file of its own is written for it, so it
-     * would be referenced and never declared.
+     * True when an array alternative whose items are an inline enum takes its items' base scalar. No
+     * language declares an enum for it, not even one that nests the inline enums of an object in its
+     * owner (a union declares no nested type), so it would be referenced and never declared (#365).
      */
     private boolean enumItemsAreScalars(Schema<?> alt) {
         if (descriptor == null || !"array".equals(typeOf(alt)) || alt.getItems() == null) {
             return false;
         }
         Schema<?> items = alt.getItems();
-        return hasEnumValues(items) && items.getType() != null
-                && (!descriptor.nestsInlineEnums() || descriptor.inlineEnumVariantsAsScalars());
+        return hasEnumValues(items) && items.getType() != null;
     }
 
     /** An array of the base scalar of an inline enum, with no enum of its own. */

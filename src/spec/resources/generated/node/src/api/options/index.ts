@@ -30,6 +30,7 @@ export * from "./get-by-swatch-options.js";
 export * from "./get-native-values-options.js";
 export * from "./get-order-by-tracking-id-options.js";
 export * from "./get-stock-item-options.js";
+export * from "./get-workspace-options.js";
 export * from "./plan-shelves-options.js";
 export * from "./search-store-options.js";
 export * from "./submit-ticket-options.js";

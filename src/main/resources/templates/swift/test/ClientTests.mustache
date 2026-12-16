@@ -599,7 +599,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authscheme700
     @Test("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     func testASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
-        #expect({{className}}.metadataUrl == "{{{oauth2MetadataUrl}}}")
+        #expect({{className}}.metadataUrl == {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}})
     }
 
 {{/metadataUrlTest}}

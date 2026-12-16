@@ -83,6 +83,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] GetTreeAccepts = ["application/json"];
 
+    private static readonly string[] GetWorkspaceAccepts = ["application/json"];
+
     private static readonly string[] ListNativeAmountsAccepts = ["application/json"];
 
     private static readonly string[] PatchMemoAccepts = ["application/json"];
@@ -2288,6 +2290,158 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.GetTree",
                 operationId: "getTree",
                 urlTemplate: "/store/tree",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Reads a workspace
+    /// </summary>
+    /// <param name="quote"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>{"accept":"*/*"}</para>
+    /// </example>
+    /// <returns><![CDATA[Workspace]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<Workspace> GetWorkspaceAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<Workspace>> task =
+            GetWorkspaceWithHttpInfoAsync(quote, options, cancellationToken);
+        ApiResult<Workspace> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for GetWorkspace but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Reads a workspace (with HTTP info)
+    /// </summary>
+    /// <param name="quote"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>{"accept":"*/*"}</para>
+    /// </example>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Workspace>
+    > GetWorkspaceWithHttpInfoAsync(
+        string quote,
+        GetWorkspaceOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrEmpty(quote))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'quote' when calling StoreApi.GetWorkspace",
+                nameof(quote)
+            );
+        }
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Window",
+                "Missing the required parameter 'window' when calling StoreApi.GetWorkspace"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Window,
+            nameof(options) + "." + nameof(options.Window),
+            "Missing the required parameter 'window' when calling StoreApi.GetWorkspace"
+        );
+        string path = "/store/workspaces/{quote}";
+        path = path.Replace(
+            "{" + nameof(quote) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(quote),
+                    quote,
+                    "path",
+                    "string",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        if ((object?)options.Window is not null)
+        {
+            Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
+                "window",
+                ToDeepObjectFields(options.Window)
+            );
+            foreach (KeyValuePair<string, string> entry in deepObj)
+            {
+                queryParams[entry.Key] = entry.Value;
+            }
+        }
+        if (options.Expand is not null)
+        {
+            Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
+                "expand",
+                ToDeepObjectFields(options.Expand)
+            );
+            foreach (KeyValuePair<string, string> entry in deepObj)
+            {
+                queryParams[entry.Key] = entry.Value;
+            }
+        }
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<Workspace>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                GetWorkspaceAccepts,
+                "application/json",
+                typeof(Workspace),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.GetWorkspace",
+                operationId: "getWorkspace",
+                urlTemplate: "/store/workspaces/{quote}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

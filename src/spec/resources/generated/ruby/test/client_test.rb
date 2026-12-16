@@ -259,7 +259,7 @@ describe 'Client' do
     keywords = Petstore::Client::Petstore.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth pkce_auth adoption_client_auth sso_auth call_hook clock]
+    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth pkce_auth adoption_client_auth sso_auth partner_auth call_hook clock]
   end
 
   # bhv: lifecycle030
@@ -858,6 +858,10 @@ describe 'Client' do
     _(listed).must_include 'get_tree_with_http_info'
     _(group).must_respond_to :get_tree
     _(group).must_respond_to :get_tree_with_http_info
+    _(listed).must_include 'get_workspace'
+    _(listed).must_include 'get_workspace_with_http_info'
+    _(group).must_respond_to :get_workspace
+    _(group).must_respond_to :get_workspace_with_http_info
     _(listed).must_include 'head_memo'
     _(listed).must_include 'head_memo_with_http_info'
     _(group).must_respond_to :head_memo

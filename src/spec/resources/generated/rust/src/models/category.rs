@@ -99,7 +99,7 @@ impl Category {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for Category {
+impl std::default::Default for Category {
     fn default() -> Self {
         Self {
             id: None,

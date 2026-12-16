@@ -27,7 +27,11 @@ public class SwiftApiSurfaceSpec extends AbstractApiSurfaceSpec implements Swift
     /* The symbol graph directory sits under the build directory, which SWIFTPM_BUILD_DIR
      * relocates and whose name carries the target triple, so it is read from the command's own
      * report. */
+    /* dump-symbol-graph also reads the test modules and fails when nothing has built them yet,
+     * so the tests are built here and the result does not depend on which Swift spec ran first. */
     return new String[] {
+      "swift build --build-tests"
+          + " > /tmp/api-surface/build.txt 2>&1 || { cat /tmp/api-surface/build.txt; exit 1; }",
       "swift package dump-symbol-graph --skip-synthesized-members"
           + " > /tmp/api-surface/dump.txt 2>&1 || { cat /tmp/api-surface/dump.txt; exit 1; }",
       "swift /tmp/api-surface/swift-surface.swift"
