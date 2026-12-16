@@ -167,6 +167,8 @@ public final class GoModelDescriptor {
                         "mips", "mipsle", "mips64", "mips64le", "mips64p32", "mips64p32le",
                         "ppc", "ppc64", "ppc64le", "riscv", "riscv64", "s390", "s390x",
                         "sparc", "sparc64", "wasm", "wasm32")
+                // A file the generator writes into the models package itself.
+                .reservedFileNames("_", "json_marshal")
                 .reserved(RESERVED)
                 .reservedFor(CasingKind.TYPE, RESERVED_TYPE_NAMES)
                 .reservedFor(CasingKind.FIELD, FIELD_RESERVED, ModelDescriptor.EscapeRule.SUFFIX, "_")

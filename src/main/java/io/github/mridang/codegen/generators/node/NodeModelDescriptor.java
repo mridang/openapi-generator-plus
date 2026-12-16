@@ -190,6 +190,8 @@ public final class NodeModelDescriptor {
             .casing(CasingKind.FIELD, NamingConvention.IDENTITY)
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FILE, NamingConvention.KEBAB_CASE)
+            // The barrel of src/models.
+            .reservedFileNames("_", "index")
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/node.txt"))
             // A reserved type name takes the Model prefix; every other reserved name (a parameter, an
             // operation) takes the underscore prefix.

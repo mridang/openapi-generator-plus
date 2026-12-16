@@ -53,6 +53,8 @@ public final class RustModelDescriptor {
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+                // The files the generator writes into src/models itself.
+                .reservedFileNames("_", "mod", "base64_serde")
                 .reserved(RESERVED)
                 // The loader lower-cases the words, and Rust's Self keyword is capitalised, so it is listed here.
                 .reserved(Set.of("Self"))

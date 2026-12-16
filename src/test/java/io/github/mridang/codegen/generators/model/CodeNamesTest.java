@@ -140,6 +140,28 @@ class CodeNamesTest {
     }
 
     @Test
+    void aFileNameTheGeneratorWritesItselfTakesATrailingUnderscore() {
+        assertAll(
+                () -> assertEquals("mod_", names(RustModelDescriptor.DESCRIPTOR).fileName("Mod")),
+                () -> assertEquals("base64_serde_", names(RustModelDescriptor.DESCRIPTOR).fileName("Base64Serde")),
+                () -> assertEquals("index_", names(NodeModelDescriptor.DESCRIPTOR).fileName("Index")),
+                () -> assertEquals("models_module_", names(ElixirModelDescriptor.DESCRIPTOR).fileName("ModelsModule")),
+                () -> assertEquals("json_marshal_", names(GoModelDescriptor.DESCRIPTOR).fileName("JsonMarshal")));
+    }
+
+    @Test
+    void aFileNameThatOnlyContainsAReservedFileNameIsUnchanged() {
+        assertAll(
+                () -> assertEquals("mod_info", names(RustModelDescriptor.DESCRIPTOR).fileName("ModInfo")),
+                () -> assertEquals("index-entry", names(NodeModelDescriptor.DESCRIPTOR).fileName("IndexEntry")),
+                () -> assertEquals("search-index", names(NodeModelDescriptor.DESCRIPTOR).fileName("SearchIndex")),
+                () -> assertEquals("models", names(ElixirModelDescriptor.DESCRIPTOR).fileName("Models")),
+                () -> assertEquals("json", names(GoModelDescriptor.DESCRIPTOR).fileName("Json")),
+                () -> assertEquals("index", names(RubyModelDescriptor.DESCRIPTOR).fileName("Index")),
+                () -> assertEquals("mod", names(PythonModelDescriptor.DESCRIPTOR).fileName("Mod")));
+    }
+
+    @Test
     void aFileNameIsNotEscapedInALanguageThatReservesNoSuffix() {
         assertEquals("load_test", names(RubyModelDescriptor.DESCRIPTOR).fileName("LoadTest"));
     }
