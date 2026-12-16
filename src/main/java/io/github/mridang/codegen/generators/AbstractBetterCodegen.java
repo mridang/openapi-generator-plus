@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -13,6 +14,15 @@ import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
+import io.github.mridang.codegen.generators.files.LineLengthGuard;
+import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.model.EnumKinds;
+import io.github.mridang.codegen.generators.model.EnumMembers;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.model.DocExamples;
+import io.github.mridang.codegen.generators.operation.ExposedExtensions;
+import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -160,7 +170,6 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Subclasses declare their conventions by implementing the
  * abstract accessor methods ({@link #getVarCasing},
- * {@link #getEnumCasing},
  * {@link #getFormatterDockerImage}, {@link #getFormatterCommands})
  * and optionally overriding hook methods with defaults
  * (the descriptor's file and parameter casing,
@@ -675,16 +684,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Returns the naming convention for enum constant names
-     * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#). A language with a model descriptor
-     * takes its enum member casing.
-     */
-    protected NamingConvention getEnumCasing() {
-        return modelDescriptor().casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
-    }
-
-    /**
      * Returns the Docker image used to run the code formatter
      * for this language (e.g. "eclipse-temurin:17-jdk" for
      * Java, "python:3-slim" for Python).
@@ -783,121 +782,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
-
-    /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
-    public static boolean isSemver(final String version) {
-        final int plus = version.indexOf('+');
-        final String withoutBuild = plus < 0 ? version : version.substring(0, plus);
-        if (plus >= 0 && !dotSeparatedIdentifiers(version.substring(plus + 1), "-")) {
-            return false;
-        }
-        final int dash = withoutBuild.indexOf('-');
-        final String core = dash < 0 ? withoutBuild : withoutBuild.substring(0, dash);
-        if (dash >= 0 && !dotSeparatedIdentifiers(withoutBuild.substring(dash + 1), "-")) {
-            return false;
-        }
-        final String[] parts = core.split("\\.", -1);
-        if (parts.length != 3) {
-            return false;
-        }
-        for (final String part : parts) {
-            if (part.isEmpty() || !part.chars().allMatch(Character::isDigit)
-                    || (part.length() > 1 && part.charAt(0) == '0')) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether a version is a PEP 440 public version, as PyPI reads it. */
-    public static boolean isPep440(final String version) {
-        int pos = digitsEnd(version, 0);
-        if (pos == 0) {
-            return false;
-        }
-        while (pos + 1 < version.length() && version.charAt(pos) == '.' && isAsciiDigit(version.charAt(pos + 1))) {
-            pos = digitsEnd(version, pos + 1);
-        }
-        if (version.startsWith("rc", pos) || version.startsWith("a", pos) || version.startsWith("b", pos)) {
-            final int letters = version.startsWith("rc", pos) ? 2 : 1;
-            final int end = digitsEnd(version, pos + letters);
-            if (end == pos + letters) {
-                return false;
-            }
-            pos = end;
-        }
-        for (final String segment : new String[] {".post", ".dev"}) {
-            if (version.startsWith(segment, pos)) {
-                final int end = digitsEnd(version, pos + segment.length());
-                if (end == pos + segment.length()) {
-                    return false;
-                }
-                pos = end;
-            }
-        }
-        return pos == version.length();
-    }
-
-    /**
-     * The index just past the run of ASCII digits that starts at {@code from}; {@code from} itself when
-     * there is none. A linear scan, so PEP 440 checks a long version without recursing per segment.
-     */
-    private static int digitsEnd(final String text, final int from) {
-        int i = from;
-        while (i < text.length() && isAsciiDigit(text.charAt(i))) {
-            i++;
-        }
-        return i;
-    }
-
-    private static boolean isAsciiDigit(final char c) {
-        return c >= '0' && c <= '9';
-    }
-
-    /** Whether a version is a Maven version string, as a Maven or Gradle artifact takes it. */
-    public static boolean isMavenVersion(final String version) {
-        return MAVEN_PATTERN.matcher(version).matches();
-    }
-
-    /** Whether a version is a RubyGems version, as a gem takes it. */
-    public static boolean isGemVersion(final String version) {
-        final int dash = version.indexOf('-');
-        final String release = dash < 0 ? version : version.substring(0, dash);
-        if (dash >= 0) {
-            final String suffix = version.substring(dash + 1);
-            if (suffix.isEmpty() || !allMatch(suffix, ".-")) {
-                return false;
-            }
-        }
-        final String[] parts = release.split("\\.", -1);
-        if (parts[0].isEmpty() || !parts[0].chars().allMatch(Character::isDigit)) {
-            return false;
-        }
-        for (int i = 1; i < parts.length; i++) {
-            if (parts[i].isEmpty() || !allMatch(parts[i], "")) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether text is one or more dot-separated, non-empty identifiers of ASCII letters, digits and {@code extra}. */
-    private static boolean dotSeparatedIdentifiers(final String text, final String extra) {
-        for (final String identifier : text.split("\\.", -1)) {
-            if (identifier.isEmpty() || !allMatch(identifier, extra)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Whether every character of text is an ASCII letter, an ASCII digit or one of {@code extra}. */
-    private static boolean allMatch(final String text, final String extra) {
-        return text.chars().allMatch(c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')
-                || (c >= 'A' && c <= 'Z') || extra.indexOf(c) >= 0);
-    }
-
     /**
      * The version a package or artifact is published under. An option the caller set wins. When
      * the option is absent the document's {@code info.version} is used if the ecosystem accepts it
@@ -928,6 +812,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put(optionKey, resolved);
         return resolved;
+    }
+
+    /** The project-level values read from the document, written into this generator's properties. */
+    private ProjectMetadata projectMetadata() {
+        return new ProjectMetadata(additionalProperties, getInputSpec(), LOGGER);
     }
 
     /**
@@ -1251,14 +1140,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         super.processOpenAPI(openAPI);
         generating = true;
         generateModelsNamedLikeTypeKeys(openAPI);
-        resolveServerUrls(openAPI);
+        projectMetadata().resolveServers(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
         warnAmbiguousOneOfs(openAPI);
         additionalProperties.put(
                 "appNameBase",
                 appNameBase(openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle()));
-        putInfoMetadata(openAPI.getInfo());
+        projectMetadata().putInfo(openAPI.getInfo());
         responseSummaries = RawSpecReader.responseSummaries(getInputSpec());
         discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec());
         computeSchemeEnvVars(openAPI);
@@ -1271,7 +1160,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     String.join(", ", openAPI.getWebhooks().keySet()));
             openAPI.setWebhooks(null);
         }
-        applyDeclaredLicense(openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense());
+        projectMetadata().putLicense(openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense(),
+                licenseIdExplicit, licenseUrlExplicit);
         // $id references: the reader inlined a copy of each referenced component, so the named
         // component is restored at each location the document as written references it.
         RawSpecReader.restoreSchemaIdReferences(openAPI, getInputSpec());
@@ -1337,10 +1227,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // MultipleSuccessResponsesRule); single-schema operations are untouched.
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
-        final List<Map<String, Object>> sharedClientSchemes = schemeCredentials(openAPI);
+        final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
-        final List<Map<String, Object>> sharedSchemeDescriptions = schemeDescriptions(openAPI);
+        final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
         additionalProperties.put("securitySchemeDescriptions", sharedSchemeDescriptions);
         additionalProperties.put("hasSecuritySchemeDescriptions", !sharedSchemeDescriptions.isEmpty());
         additionalProperties.put("hasBasicAuth", hasBasicAuth);
@@ -1790,102 +1680,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the variants (declaration order is the decode order, D64).
      */
     private void warnAmbiguousOneOfs(final OpenAPI openAPI) {
-        for (final String message : ambiguousOneOfMessages(openAPI)) {
+        for (final String message : io.github.mridang.codegen.generators.model.AmbiguousUnions.messages(openAPI)) {
             LOGGER.warn("{}", message);
         }
     }
 
-    /**
-     * The warnings for each component schema, and each of its direct property
-     * schemas, that is a oneOf without a discriminator whose variants share a
-     * JSON type: a payload of that type matches more than one variant.
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    static List<String> ambiguousOneOfMessages(final OpenAPI openAPI) {
-        final List<String> messages = new ArrayList<>();
-        if (openAPI == null || openAPI.getComponents() == null
-                || openAPI.getComponents().getSchemas() == null) {
-            return messages;
-        }
-        openAPI.getComponents().getSchemas().forEach((name, schema) -> {
-            addAmbiguousOneOfMessage(openAPI, name, schema, messages);
-            if (schema != null && schema.getProperties() != null) {
-                schema.getProperties().forEach((property, propertySchema) ->
-                        addAmbiguousOneOfMessage(openAPI, name + "." + property,
-                                (Schema<?>) propertySchema, messages));
-            }
-        });
-        return messages;
-    }
-
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void addAmbiguousOneOfMessage(
-            final OpenAPI openAPI, final String name, final Schema<?> schema,
-            final List<String> messages) {
-        if (schema == null || schema.get$ref() != null || schema.getDiscriminator() != null
-                || schema.getOneOf() == null || schema.getOneOf().isEmpty()) {
-            return;
-        }
-        final Map<String, List<String>> variantsByType = new LinkedHashMap<>();
-        final List<Schema> variants = schema.getOneOf();
-        for (int index = 0; index < variants.size(); index++) {
-            final Schema<?> variant = variants.get(index);
-            final String type = jsonTypeOf(openAPI, variant);
-            if (type != null) {
-                variantsByType.computeIfAbsent(type, key -> new ArrayList<>())
-                        .add(variantLabel(variant, index));
-            }
-        }
-        final List<String> clashes = new ArrayList<>();
-        for (final Map.Entry<String, List<String>> entry : variantsByType.entrySet()) {
-            if (entry.getValue().size() > 1) {
-                clashes.add(joinNames(entry.getValue()) + " both accept a JSON "
-                        + entry.getKey());
-            }
-        }
-        if (!clashes.isEmpty()) {
-            messages.add("Ambiguous oneOf '" + name + "' has no discriminator: "
-                    + String.join("; ", clashes)
-                    + ". A payload that matches several variants decodes as the first"
-                    + " declared one");
-        }
-    }
-
-    /** The JSON type a variant accepts, or null when it cannot be told from the spec. */
-    @Nullable
-    private static String jsonTypeOf(final OpenAPI openAPI, final Schema<?> schema) {
-        Schema<?> resolved = schema;
-        if (schema.get$ref() != null) {
-            resolved = ModelUtils.getSchema(openAPI, ModelUtils.getSimpleRef(schema.get$ref()));
-            if (resolved == null) {
-                return null;
-            }
-        }
-        if (resolved.getType() != null) {
-            return "integer".equals(resolved.getType()) ? "number" : resolved.getType();
-        }
-        if (resolved.getProperties() != null || resolved.getAdditionalProperties() != null) {
-            return "object";
-        }
-        return resolved.getItems() != null ? "array" : null;
-    }
-
-    private static String variantLabel(final Schema<?> variant, final int index) {
-        return variant.get$ref() != null
-                ? ModelUtils.getSimpleRef(variant.get$ref())
-                : "inline variant " + (index + 1);
-    }
-
-    private static String joinNames(final List<String> names) {
-        if (names.size() == 1) {
-            return names.get(0);
-        }
-        return String.join(", ", names.subList(0, names.size() - 1))
-                + " and " + names.get(names.size() - 1);
-    }
-
     private final SecuritySchemeSpecs securitySchemeSpecs =
             new SecuritySchemeSpecs(name -> rawSecuritySchemes().get(name));
+
+    private final SecurityRequirements securityRequirements = new SecurityRequirements(securitySchemeSpecs);
 
     /** The scheme's primary authenticator, or null when no authenticator is generated for it. */
     @Nullable
@@ -5023,7 +4826,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         // Gap 16: Example value sanitization (Python)
         if (sanitizesExampleValues()) {
-            sanitizePropertyExampleValue(property);
+            DocExamples.sanitize(property);
         }
 
         markNativeFormats(property);
@@ -5353,10 +5156,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Converts a property name to a language-appropriate
      * variable name by sanitizing it, applying subclass
      * casing rules, and escaping if it collides with a
-     * reserved word or starts with a digit. Whether a cased
-     * name triggers reserved-word escaping is controlled by
-     * {@link #shouldEscapeReservedVarName} (default:
-     * {@link #isReservedWord}; Go and Node return {@code false}).
+     * reserved word or starts with a digit, as {@link CodeNames} decides.
      */
     @Override
     public String toVarName(String name) {
@@ -5461,11 +5261,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return CodeNames.digitLeadingFallback(sanitized);
     }
 
-    /** The descriptor's field casing of a sanitised name ({@link NamePipeline#caseField}). */
-    protected final String applyVarNameCasing(String sanitizedName) {
-        return NamePipeline.caseField(sanitizedName, modelDescriptor());
-    }
-
     /**
      * The name of an operation parameter, as the shared generator decides it
      * ({@link CodeNames#parameterName}).
@@ -5555,91 +5350,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The shape of an enum's or a const's wire values. {@link #resolveEnumKind} decides it once per
-     * schema from the schema's type and the values it holds; the result is recorded on the property or
-     * model as {@code vendorExtensions.enumValueKind} and {@code vendorExtensions.enumRawType}, and each
-     * member's {@code value} is rendered through {@link #formatEnumLiteral}. A template only prints those
-     * results. A language maps the kind to its own syntax in {@link #enumRawType} and
-     * {@link #formatEnumLiteral}; it never re-derives the kind from the datatype or the template flags.
-     */
-    public enum EnumValueKind {
-        /** Text values, written as quoted string literals. */
-        STRING,
-        /** Whole-number values. */
-        INTEGER,
-        /** Numeric values with a fraction, or an integer schema that holds one. */
-        NUMBER,
-        /** The values true and false. */
-        BOOLEAN
-    }
-
-    /**
-     * Decides the kind of an enum or a const from the schema's {@code type} and its values. A string
-     * schema is always a string enum. An integer, number or boolean schema keeps its kind unless a value
-     * contradicts it: a fraction under {@code integer} makes the enum a number enum. Without a type the
-     * values decide: all booleans, all whole numbers, all numbers, otherwise strings. A type with no
-     * values takes its kind from the type alone, and an enum with neither type nor values is a string.
-     *
-     * @param openApiType the schema type ({@code string}, {@code integer}, {@code number},
-     *     {@code boolean}), or {@code null} when the schema has none
-     * @param values the enum or const values in schema order; {@code null} entries are ignored
-     * @return the resolved kind
-     */
-    static EnumValueKind resolveEnumKind(@Nullable String openApiType, @Nullable List<?> values) {
-        final List<Object> present = new ArrayList<>();
-        if (values != null) {
-            for (final Object value : values) {
-                if (value != null) {
-                    present.add(value);
-                }
-            }
-        }
-        final String type = openApiType == null ? "" : openApiType;
-        if ("string".equals(type)) {
-            return EnumValueKind.STRING;
-        }
-        final boolean allBoolean = present.stream().allMatch(Boolean.class::isInstance);
-        if ("boolean".equals(type)) {
-            return allBoolean ? EnumValueKind.BOOLEAN : EnumValueKind.STRING;
-        }
-        final boolean allNumbers = present.stream().allMatch(Number.class::isInstance);
-        final boolean allWhole =
-                allNumbers && present.stream().allMatch(v -> isWholeNumber((Number) v));
-        if ("integer".equals(type)) {
-            if (!allNumbers) {
-                return EnumValueKind.STRING;
-            }
-            return allWhole ? EnumValueKind.INTEGER : EnumValueKind.NUMBER;
-        }
-        if ("number".equals(type)) {
-            return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
-        }
-        if (present.isEmpty()) {
-            return EnumValueKind.STRING;
-        }
-        if (allBoolean) {
-            return EnumValueKind.BOOLEAN;
-        }
-        if (allWhole) {
-            return EnumValueKind.INTEGER;
-        }
-        return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
-    }
-
-    /** Whether a parsed JSON number has no fraction: {@code 1}, {@code -1}, {@code 2.0}. */
-    private static boolean isWholeNumber(final Number number) {
-        if (number instanceof Integer || number instanceof Long || number instanceof Short
-                || number instanceof Byte || number instanceof BigInteger) {
-            return true;
-        }
-        try {
-            return new BigDecimal(number.toString()).stripTrailingZeros().scale() <= 0;
-        } catch (final NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /**
      * Renders one enum or const value as this language's literal for the given kind. A string is the
      * quoted, escaped text ({@link #toEnumValue}); an integer is its whole-number text; a number is a
      * decimal with a fraction ({@code 1.0}, never {@code 1}), which every language accepts where it
@@ -5653,9 +5363,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         switch (kind) {
             case INTEGER:
-                return wholeNumberLiteral(value);
+                return EnumKinds.wholeNumberLiteral(value);
             case NUMBER:
-                final String decimal = decimalLiteral(value);
+                final String decimal = EnumKinds.decimalLiteral(value);
                 final ModelDescriptor descriptor = modelDescriptor();
                 return descriptor.zeroFloat() != null && "0.0".equals(decimal)
                         ? descriptor.zeroFloat() : decimal;
@@ -5714,23 +5424,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return formatEnumLiteral(kind, member).equals(formatEnumLiteral(kind, declared));
     }
 
-    private static String wholeNumberLiteral(final String value) {
-        try {
-            return new BigDecimal(value).toBigIntegerExact().toString();
-        } catch (final NumberFormatException | ArithmeticException e) {
-            return value;
-        }
-    }
-
-    private static String decimalLiteral(final String value) {
-        try {
-            final String plain = new BigDecimal(value).stripTrailingZeros().toPlainString();
-            return plain.contains(".") ? plain : plain + ".0";
-        } catch (final NumberFormatException e) {
-            return value;
-        }
-    }
-
     /**
      * The raw type a language gives an enum of the given kind, in its own spelling: {@code String},
      * {@code int} or {@code long} for an integer (by {@code isLong}), {@code double}, {@code boolean}.
@@ -5771,7 +5464,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("rawtypes")
     private void resolveEnumOfProperty(final CodegenProperty property, @Nullable final Schema schema) {
-        final Schema direct = schema == null ? null : nullableSingleMember(schema);
+        final Schema direct = schema == null ? null : EnumKinds.nullableSingleMember(schema);
         final Schema resolved = direct == null ? null
                 : direct.get$ref() == null ? direct
                 : this.openAPI == null ? null
@@ -5780,44 +5473,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             /* A property that names an enum component is not an enum itself, but its decoder
              * reads the wire value with the enum's raw type, so that type is recorded here too. */
             if (resolved != null && resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
-                recordEnumKind(property, resolveEnumKind(openApiTypeOf(resolved), resolved.getEnum()));
+                recordEnumKind(property, EnumKinds.resolve(EnumKinds.openApiTypeOf(resolved), resolved.getEnum()));
             }
             return;
         }
         final Object declared = property.allowableValues.get("values");
         final List<?> values = declared instanceof List ? (List<?>) declared : null;
-        final String type = resolved == null ? property.openApiType : openApiTypeOf(resolved);
-        final EnumValueKind kind = resolveEnumKind(type, values);
+        final String type = resolved == null ? property.openApiType : EnumKinds.openApiTypeOf(resolved);
+        final EnumValueKind kind = EnumKinds.resolve(type, values);
         recordEnumKind(property, kind);
-    }
-
-    /**
-     * The one member of an {@code anyOf} or {@code oneOf} that is not the null type, so a nullable
-     * enum reference ({@code anyOf: [{$ref: Phase}, {type: 'null'}]}) is read as the enum it
-     * references (RC-5). Any other schema is returned as it is.
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static Schema nullableSingleMember(final Schema schema) {
-        final List<Schema> members = schema.getAnyOf() != null && !schema.getAnyOf().isEmpty()
-                ? (List<Schema>) schema.getAnyOf() : (List<Schema>) schema.getOneOf();
-        if (schema.get$ref() != null || members == null || members.isEmpty() || schema.getType() != null) {
-            return schema;
-        }
-        Schema only = null;
-        for (final Schema member : members) {
-            final Set<String> types = (Set<String>) member.getTypes();
-            final boolean isNull = member.get$ref() == null
-                    && ("null".equals(member.getType())
-                            || (types != null && types.size() == 1 && types.contains("null")));
-            if (isNull) {
-                continue;
-            }
-            if (only != null) {
-                return schema;
-            }
-            only = member;
-        }
-        return only == null ? schema : only;
     }
 
     /** Records a property's resolved kind and raw type under {@code vendorExtensions}. */
@@ -5840,7 +5504,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<?> values = schema.getEnum() != null ? schema.getEnum()
                 : model.allowableValues.get("values") instanceof List
                         ? (List<?>) model.allowableValues.get("values") : null;
-        final EnumValueKind kind = resolveEnumKind(openApiTypeOf(schema), values);
+        final EnumValueKind kind = EnumKinds.resolve(EnumKinds.openApiTypeOf(schema), values);
         model.vendorExtensions.put("enumValueKind", kind.name());
         model.vendorExtensions.put("enumRawType", enumRawType(kind, model.isLong));
         model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
@@ -5890,7 +5554,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
             if (referenced != null && referenced.getEnum() != null && !referenced.getEnum().isEmpty()) {
-                recordEnumKind(prop, resolveEnumKind(openApiTypeOf(referenced), referenced.getEnum()));
+                recordEnumKind(prop, EnumKinds.resolve(EnumKinds.openApiTypeOf(referenced), referenced.getEnum()));
             }
         }
     }
@@ -5940,33 +5604,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The schema type a schema names, read from its class or its {@code type}, so an integer, number,
-     * boolean or string schema is recognised however the parser stored it. Null when it names none.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private static String openApiTypeOf(@Nullable final Schema schema) {
-        if (schema == null) {
-            return null;
-        }
-        if (ModelUtils.isBooleanSchema(schema)) {
-            return "boolean";
-        }
-        if (ModelUtils.isIntegerSchema(schema)) {
-            return "integer";
-        }
-        if (ModelUtils.isNumberSchema(schema)) {
-            return "number";
-        }
-        if (ModelUtils.isStringSchema(schema)) {
-            return "string";
-        }
-        return schema.getType();
-    }
-
-    /**
      * Converts a raw enum value to a language-appropriate
-     * constant name using {@link #getEnumCasing()}. Returns
+     * constant name using the descriptor's enum member casing. Returns
      * the descriptor's empty member for blank values, prefixes
      * numeric values with "NUMBER_", checks
      * {@link #getSymbolName} for symbol-to-word mappings (e.g.
@@ -5990,56 +5629,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     protected void postProcessEnumVars(List<Map<String, Object>> enumVars) {
-        dedupeEnumNames(enumVars, "name");
-        renameReservedEnumMembers(enumVars);
+        EnumMembers.dedupe(enumVars, "name");
+        EnumMembers.renameReserved(enumVars, reservedEnumMembers());
         super.postProcessEnumVars(enumVars);
-    }
-
-    /**
-     * Renames, in declaration order, every entry whose {@code key} value
-     * repeats an earlier entry's, appending {@code _<n>} (or {@code <n>}
-     * when the name has no underscore) with the smallest {@code n >= 2}
-     * that is still free. The comparison ignores case: {@code ASC} and
-     * {@code Asc} are one name for the purpose of this check, because
-     * case-insensitive compilers and analysers (C# CA1708, Windows and
-     * macOS file systems) treat them as the same identifier. Wire values
-     * are untouched.
-     *
-     * @param entries the enum entries, mutated in place
-     * @param key the map key holding the constant name
-     */
-    @SuppressWarnings("unchecked")
-    protected static void dedupeEnumNames(List<? extends Map<String, ?>> entries, String key) {
-        final Set<String> taken = new HashSet<>();
-        for (final Map<String, ?> entry : entries) {
-            final Object current = entry.get(key);
-            if (current != null) {
-                taken.add(caseFolded(String.valueOf(current)));
-            }
-        }
-        final Set<String> seen = new HashSet<>();
-        for (final Map<String, ?> entry : entries) {
-            final Object current = entry.get(key);
-            if (current == null) {
-                continue;
-            }
-            final String name = String.valueOf(current);
-            if (seen.add(caseFolded(name))) {
-                continue;
-            }
-            final String separator = name.contains("_") ? "_" : "";
-            String unique = name;
-            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
-                unique = name + separator + n;
-            }
-            taken.add(caseFolded(unique));
-            seen.add(caseFolded(unique));
-            ((Map<String, Object>) entry).put(key, unique);
-        }
-    }
-
-    private static String caseFolded(String name) {
-        return name.toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -6054,30 +5646,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor.reservedEnumMembers();
     }
 
-    private void renameReservedEnumMembers(List<Map<String, Object>> enumVars) {
-        final ModelDescriptor descriptor = modelDescriptor();
+    private Set<String> reservedEnumMembers() {
         final Set<String> reserved = new HashSet<>(getReservedEnumMemberNames());
-        reserved.addAll(descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
-        if (reserved.isEmpty()) {
-            return;
-        }
-        final Set<String> taken = new HashSet<>();
-        for (final Map<String, Object> entry : enumVars) {
-            taken.add(String.valueOf(entry.get("name")));
-        }
-        for (final Map<String, Object> entry : enumVars) {
-            final String name = String.valueOf(entry.get("name"));
-            if (!reserved.contains(name)) {
-                continue;
-            }
-            final String separator = name.contains("_") ? "_" : "";
-            String unique = name + separator + 2;
-            for (int n = 3; taken.contains(unique); n++) {
-                unique = name + separator + n;
-            }
-            taken.add(unique);
-            entry.put("name", unique);
-        }
+        reserved.addAll(modelDescriptor().taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+        return reserved;
     }
 
     /** The spellings an author can use for enum member names, first one wins. */
@@ -6152,8 +5724,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 applied = true;
             }
             if (applied) {
-                renameReservedEnumMembers(enumVars);
-                dedupeEnumNames(enumVars, "name");
+                EnumMembers.renameReserved(enumVars, reservedEnumMembers());
+                EnumMembers.dedupe(enumVars, "name");
             }
         }
         if (descriptionKey != null) {
@@ -6431,21 +6003,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
 
     /**
-     * Returns the language-specific null literal, used in
-     * {@link #toDefaultValue} for schemas with no default.
-     * Defaults to {@code "null"}; languages with a different
-     * null literal (Go/Elixir/Swift/Ruby → {@code "nil"},
-     * Python/Rust → {@code "None"}) override.
-     */
-    protected String getNullLiteral() {
-        final String declared = defaultForm(ModelDescriptor.DefaultForm.NULL);
-        if (declared != null) {
-            return declared;
-        }
-        return modelDescriptor().nullLiteral();
-    }
-
-    /**
      * Returns the language-specific true literal.
      * Defaults to {@code "true"}; Python overrides to {@code "True"}.
      */
@@ -6655,20 +6212,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
 
     /**
-     * Returns {@code true} when the given (cased, sanitized)
-     * variable name should be escaped with {@link #escapeReservedWord}.
-     * The default delegates to {@link #isReservedWord}. Override
-     * in Go and Node to return {@code false} so PascalCase fields
-     * and identity-cased names are never escaped.
-     *
-     * @param name the cased, sanitized variable name
-     * @return whether to apply reserved-word escaping
-     */
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return codeNames().escapesVariable(name);
-    }
-
-    /**
      * Escapes the text for the inside of a string literal written with the given quote, by the
      * descriptor's rule ({@link ModelDescriptor#stringBody(String, char)}), without the quotes.
      */
@@ -6855,171 +6398,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    /**
-     * Sanitizes a property's example value for languages that
-     * cannot render Java-style example strings. Strips Java null
-     * literals and byte-array toString artefacts; wraps bare
-     * strings in single quotes with proper escaping.
-     */
-    private static void sanitizePropertyExampleValue(CodegenProperty property) {
-        if (property.example == null) {
-            return;
-        }
-        if ("null".equals(property.example) || property.example.startsWith("[B@")) {
-            property.example = null;
-        } else if (property.isString
-                && !property.example.startsWith("'")
-                && !property.example.startsWith("\"")) {
-            property.example = "'" + property.example.replace("'", "\\'") + "'";
-        }
-    }
-
     // =========================================================================
     // Gap BD — Plural examples surfaced into property/parameter docstrings
     // =========================================================================
-
-    /**
-     * Builds a Mustache-friendly list of {@code {summary, description, value}}
-     * maps from an OAS named-examples source. Accepts either a
-     * {@code Map<String, io.swagger.v3.oas.models.examples.Example>} (the
-     * native form used by parameters and media types) or a raw
-     * {@code Map<String, Object>} parsed from an {@code x-examples} extension.
-     */
-    @SuppressWarnings("unchecked")
-    protected static List<Map<String, Object>> buildPluralExamplesList(Object raw) {
-        if (!(raw instanceof Map)) {
-            return new ArrayList<>();
-        }
-        final Map<String, Object> rawMap = (Map<String, Object>) raw;
-        if (rawMap.isEmpty()) {
-            return new ArrayList<>();
-        }
-        final List<Map<String, Object>> result = new ArrayList<>();
-        for (final Map.Entry<String, Object> entry : rawMap.entrySet()) {
-            final Object exObj = entry.getValue();
-            String summary = entry.getKey();
-            String description = null;
-            Object value = null;
-            if (exObj instanceof io.swagger.v3.oas.models.examples.Example) {
-                final io.swagger.v3.oas.models.examples.Example ex =
-                        (io.swagger.v3.oas.models.examples.Example) exObj;
-                if (ex.getSummary() != null) {
-                    summary = ex.getSummary();
-                }
-                description = ex.getDescription();
-                value = ex.getValue();
-                // D169: an example kept in another document is shown by its URL.
-                if (value == null && ex.getExternalValue() != null) {
-                    value = ex.getExternalValue();
-                }
-            } else if (exObj instanceof Map) {
-                final Map<String, Object> ex = (Map<String, Object>) exObj;
-                if (ex.get("summary") != null) {
-                    summary = String.valueOf(ex.get("summary"));
-                }
-                if (ex.get("description") != null) {
-                    description = String.valueOf(ex.get("description"));
-                }
-                value = ex.get("value") != null ? ex.get("value") : ex.get("externalValue");
-            } else {
-                value = exObj;
-            }
-            final Map<String, Object> mustacheEntry = new HashMap<>();
-            mustacheEntry.put("summary", summary == null ? "" : summary);
-            mustacheEntry.put("description", description == null ? "" : description);
-            mustacheEntry.put("value", renderExampleValue(value));
-            result.add(mustacheEntry);
-        }
-        return result;
-    }
-
-    /**
-     * Renders an OAS example value as a single-line string. Primitives are
-     * stringified directly; complex values are serialized as compact JSON so
-     * they remain readable inside a docstring.
-     */
-    private static String renderExampleValue(@Nullable Object value) {
-        if (value == null) {
-            return "";
-        }
-        if (value instanceof CharSequence
-                || value instanceof Number
-                || value instanceof Boolean) {
-            return value.toString();
-        }
-        try {
-            return io.swagger.v3.core.util.Json.mapper().writeValueAsString(value);
-        } catch (Exception e) {
-            return value.toString();
-        }
-    }
-
-    /**
-     * Captures any OAS plural {@code examples} declared on a property's
-     * schema (OAS 3.1 schema-level {@code examples} list, or the
-     * {@code x-examples} extension that callers may use on OAS 3.0 schemas)
-     * and stores a Mustache-friendly list under
-     * {@code property.vendorExtensions["pluralExamples"]}. Templates read
-     * the list via {@code {{#vendorExtensions.pluralExamples}}}.
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    protected static void capturePropertyPluralExamples(
-            CodegenProperty property, Schema schema) {
-        if (property == null || schema == null) {
-            return;
-        }
-        List<Map<String, Object>> examples = Collections.emptyList();
-        if (schema.getExtensions() != null
-                && schema.getExtensions().containsKey("x-examples")) {
-            examples = buildPluralExamplesList(schema.getExtensions().get("x-examples"));
-        }
-        if (examples.isEmpty()
-                && schema.getExamples() != null
-                && !schema.getExamples().isEmpty()) {
-            final List<Map<String, Object>> list = new ArrayList<>();
-            int idx = 1;
-            for (final Object ex : (List<Object>) schema.getExamples()) {
-                final Map<String, Object> entry = new HashMap<>();
-                entry.put("summary", "Example " + idx++);
-                entry.put("description", "");
-                entry.put("value", renderExampleValue(ex));
-                list.add(entry);
-            }
-            examples = list;
-        }
-        if (!examples.isEmpty()) {
-            if (property.vendorExtensions == null) {
-                property.vendorExtensions = new HashMap<>();
-            }
-            property.vendorExtensions.put("pluralExamples", examples);
-        }
-    }
-
-    /**
-     * Converts the OAS named {@code examples} map carried on each
-     * {@link CodegenParameter} into a Mustache-friendly list under
-     * {@code parameter.vendorExtensions["pluralExamples"]}. Templates read
-     * the list via {@code {{#vendorExtensions.pluralExamples}}}.
-     */
-    protected static void capturePluralExamplesForParameters(
-            List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter param : params) {
-            if (param == null || param.examples == null || param.examples.isEmpty()) {
-                continue;
-            }
-            final List<Map<String, Object>> list = buildPluralExamplesList(param.examples);
-            if (list.isEmpty()) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            param.vendorExtensions.put("pluralExamples", list);
-        }
-    }
 
     // =========================================================================
     // Decorator pass — operation / parameter / property properties
@@ -7983,7 +7364,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("summary", "Example");
             entry.put("description", "");
-            entry.put("value", renderExampleValue(resolved.getExample()));
+            entry.put("value", DocExamples.render(resolved.getExample()));
             cp.vendorExtensions.put("pluralExamples", new ArrayList<>(List.of(entry)));
         }
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
@@ -8118,7 +7499,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // P6 — Plural examples (mirror of vendorExtensions.pluralExamples)
         List<Map<String, Object>> examples = Collections.emptyList();
         if (param.examples != null && !param.examples.isEmpty()) {
-            examples = buildPluralExamplesList(param.examples);
+            examples = DocExamples.named(param.examples);
         }
         // Mirror the flat-key write done by capturePluralExamplesForParameters
         // so this method is order-independent: if the flat write already ran,
@@ -8712,306 +8093,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI == null) {
             return;
         }
-        if (openAPI.getInfo() != null) {
-            openAPI.getInfo().setTitle(htmlUnescape(openAPI.getInfo().getTitle()));
-            openAPI.getInfo().setDescription(htmlUnescape(openAPI.getInfo().getDescription()));
-            openAPI.getInfo().setSummary(htmlUnescape(openAPI.getInfo().getSummary()));
-        }
-        if (openAPI.getTags() != null) {
-            for (Tag tag : openAPI.getTags()) {
-                tag.setDescription(htmlUnescape(tag.getDescription()));
-            }
-        }
-        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            final Set<Schema<?>> seen =
-                    Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            for (Schema<?> schema : openAPI.getComponents().getSchemas().values()) {
-                unescapeSchemaDocText(schema, seen);
-            }
-        }
-        if (openAPI.getPaths() != null) {
-            final Set<Schema<?>> seen =
-                    Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-            for (PathItem item : openAPI.getPaths().values()) {
-                if (item == null) {
-                    continue;
-                }
-                item.setSummary(htmlUnescape(item.getSummary()));
-                item.setDescription(htmlUnescape(item.getDescription()));
-                for (Operation operation : item.readOperations()) {
-                    if (operation.getSummary() == null && item.getSummary() != null) {
-                        operation.setSummary(item.getSummary());
-                    }
-                    if (operation.getDescription() == null && item.getDescription() != null) {
-                        operation.setDescription(item.getDescription());
-                    }
-                }
-                for (Operation op : item.readOperations()) {
-                    unescapeOperationDocText(op, seen);
-                }
-            }
-        }
+        SpecProse.unescape(openAPI);
     }
 
-    /**
-     * Puts the Info Object values that templates print under plain names: the summary, the
-     * contact (name, email, URL), the license name and the terms of service. A summary stands in
-     * for the description when the document has none, and {@code hasInfoBlock} says whether any
-     * of them is present, so a template prints the section only when there is something in it.
-     */
-    private void putInfoMetadata(final Info info) {
-        final String summary = info == null ? null : nonBlank(info.getSummary());
-        final Contact contact = info == null ? null : info.getContact();
-        final License license = info == null ? null : info.getLicense();
-        final String contactName = contact == null ? null : nonBlank(contact.getName());
-        final String contactEmail = contact == null ? null : nonBlank(contact.getEmail());
-        final String contactUrl = contact == null ? null : nonBlank(contact.getUrl());
-        final String licenseName = license == null ? null : nonBlank(license.getName());
-        final String termsOfService = info == null ? null : nonBlank(info.getTermsOfService());
-        putOrRemove("appSummary", summary == null ? null : htmlUnescape(summary));
-        if (summary != null
-                && nonBlank(info.getDescription()) == null
-                && additionalProperties.get("appDescription") == null) {
-            additionalProperties.put("appDescription", htmlUnescape(summary));
-        }
-        final String description = info == null ? null : nonBlank(info.getDescription());
-        final String prose = description != null ? description : summary;
-        putOrRemove("appDescriptionProse", prose == null ? null : htmlUnescape(prose));
-        putOrRemove("infoContactName", contactName == null ? null : htmlUnescape(contactName));
-        putOrRemove("infoContactEmail", contactEmail);
-        putOrRemove("infoContactUrl", contactUrl);
-        putOrRemove("licenseName", licenseName == null ? null : htmlUnescape(licenseName));
-        putOrRemove(
-                "infoTermsOfService", termsOfService == null ? null : htmlUnescape(termsOfService));
-        additionalProperties.put(
-                "hasInfoBlock",
-                summary != null
-                        || contactName != null
-                        || contactEmail != null
-                        || contactUrl != null
-                        || licenseName != null
-                        || termsOfService != null);
-    }
-
-    /**
-     * Resolves relative server URLs (#17, #21). A top-level server given as a relative reference is
-     * resolved against the URL the document was loaded from, when it was loaded from an http(s)
-     * URL; loaded from a file it is kept as written and the generation warns. A path-level or
-     * operation-level relative server is resolved against the top-level server, so the template
-     * sends it as a full URL; when the top-level server is not absolute it cannot be, and the
-     * generation warns that it is not applied. Each warning is logged as a spec warning.
-     */
-    private void resolveServerUrls(final OpenAPI openAPI) {
-        final URI loadedFrom = documentLocation(getInputSpec());
-        if (loadedFrom != null && openAPI.getServers() != null) {
-            for (final io.swagger.v3.oas.models.servers.Server server : openAPI.getServers()) {
-                if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
-                    server.setUrl(resolveServerUrl(loadedFrom.toString(), server.getUrl()));
-                }
-            }
-        }
-        final String base = openAPI.getServers() == null ? null
-                : openAPI.getServers().stream()
-                        .filter(server -> server != null && server.getUrl() != null)
-                        .map(io.swagger.v3.oas.models.servers.Server::getUrl)
-                        .findFirst()
-                        .orElse(null);
-        if (base != null && !SpecWarnings.isRelativeServerUrl(base)) {
-            if (openAPI.getPaths() != null) {
-                for (final PathItem item : openAPI.getPaths().values()) {
-                    if (item == null) {
-                        continue;
-                    }
-                    resolveAgainst(base, item.getServers());
-                    for (final Operation operation : item.readOperations()) {
-                        resolveAgainst(base, operation.getServers());
-                    }
-                }
-            }
-        }
-        for (final SpecWarnings.Warning warning
-                : SpecWarnings.relativeServerWarnings(openAPI, loadedFrom != null)) {
-            LOGGER.warn("Spec warning at {}: {}", warning.getPointer(), warning.getMessage());
-        }
-    }
-
-    private static void resolveAgainst(
-            final String base, @Nullable final List<io.swagger.v3.oas.models.servers.Server> servers) {
-        if (servers == null) {
-            return;
-        }
-        for (final io.swagger.v3.oas.models.servers.Server server : servers) {
-            if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
-                server.setUrl(resolveServerUrl(base, server.getUrl()));
-            }
-        }
-    }
-
-    /** The URI of a document loaded from an http(s) URL, or null for a file or an unparsable URL. */
-    @Nullable private static URI documentLocation(@Nullable final String location) {
-        if (location == null || !location.matches("(?i)^https?://.*")) {
-            return null;
-        }
-        try {
-            return new URI(location);
-        } catch (java.net.URISyntaxException e) {
-            return null;
-        }
-    }
-
-    /** Resolves a relative reference against a base URL, keeping the reference when it cannot be. */
-    private static String resolveServerUrl(final String base, final String reference) {
-        try {
-            return URI.create(base).resolve(URI.create(reference)).toString();
-        } catch (IllegalArgumentException e) {
-            return reference;
-        }
-    }
-
-    /**
-     * Derives {@code licenseId}, {@code licenseUrl} and {@code licenseIsSpdx} from the license the
-     * document declares, unless the caller set {@code licenseId} (which wins). An SPDX identifier
-     * is used as it is, with its declared URL. A license with a name or URL but no identifier is
-     * not an SPDX identifier: the manifests get its declared name as {@code licenseId} and its
-     * declared URL (empty when it declares none), and each manifest template writes the form its registry accepts for a
-     * non-SPDX license, so no SPDX id is invented. Only a document that declares no license at
-     * all falls back to MIT.
-     */
-    private void applyDeclaredLicense(@Nullable final License declared) {
-        if (licenseIdExplicit) {
-            additionalProperties.put("licenseIsSpdx", true);
-            return;
-        }
-        final String identifier = declaredLicenseIdentifier(declared);
-        final String declaredName = declared == null ? null : nonBlank(declared.getName());
-        final String declaredUrl = declared == null ? null : nonBlank(declared.getUrl());
-        if (identifier != null) {
-            additionalProperties.put("licenseId", identifier);
-            additionalProperties.put("licenseIsSpdx", true);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put(
-                        "licenseUrl",
-                        declaredUrl != null ? declaredUrl : "https://spdx.org/licenses/" + identifier + ".html");
-            }
-        } else if (declaredName != null || declaredUrl != null) {
-            additionalProperties.put("licenseId", declaredName != null ? declaredName : declaredUrl);
-            additionalProperties.put("licenseIsSpdx", false);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put("licenseUrl", declaredUrl != null ? declaredUrl : "");
-            }
-        } else {
-            additionalProperties.put("licenseIsSpdx", true);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put(
-                        "licenseUrl",
-                        "https://opensource.org/licenses/"
-                                + additionalProperties.get("licenseId"));
-            }
-        }
-    }
-
-    /**
-     * The SPDX identifier the document declares for its license. The parsed model drops the 3.1
-     * {@code identifier}, so when the model has none the value is read from the document as
-     * written.
-     */
-    @Nullable private String declaredLicenseIdentifier(@Nullable final License license) {
-        if (license == null) {
-            return null;
-        }
-        final String fromModel = nonBlank(license.getIdentifier());
-        return fromModel != null ? fromModel : RawSpecReader.licenseIdentifier(getInputSpec());
-    }
-
-    private void putOrRemove(final String key, @Nullable final String value) {
-        if (value == null) {
-            additionalProperties.remove(key);
-        } else {
-            additionalProperties.put(key, value);
-        }
-    }
-
-    @Nullable private static String nonBlank(@Nullable final String value) {
-        return value == null || value.isBlank() ? null : value.trim();
-    }
-
-    private static String htmlUnescape(String input) {
-        return StringEscapeUtils.unescapeHtml4(input);
-    }
-
-    private static void unescapeOperationDocText(Operation op, Set<Schema<?>> seen) {
-        if (op == null) {
-            return;
-        }
-        op.setSummary(htmlUnescape(op.getSummary()));
-        op.setDescription(htmlUnescape(op.getDescription()));
-        if (op.getParameters() != null) {
-            op.getParameters()
-                    .forEach(
-                            p -> {
-                                if (p != null) {
-                                    p.setDescription(htmlUnescape(p.getDescription()));
-                                    unescapeSchemaDocText(p.getSchema(), seen);
-                                }
-                            });
-        }
-        if (op.getRequestBody() != null) {
-            op.getRequestBody().setDescription(htmlUnescape(op.getRequestBody().getDescription()));
-            unescapeContentDocText(op.getRequestBody().getContent(), seen);
-        }
-        if (op.getResponses() != null) {
-            op.getResponses()
-                    .values()
-                    .forEach(
-                            r -> {
-                                if (r != null) {
-                                    r.setDescription(htmlUnescape(r.getDescription()));
-                                    unescapeContentDocText(r.getContent(), seen);
-                                }
-                            });
-        }
-    }
-
-    private static void unescapeContentDocText(
-            io.swagger.v3.oas.models.media.Content content, Set<Schema<?>> seen) {
-        if (content == null) {
-            return;
-        }
-        content.values()
-                .forEach(
-                        mt -> {
-                            if (mt != null) {
-                                unescapeSchemaDocText(mt.getSchema(), seen);
-                            }
-                        });
-    }
-
-    private static void unescapeSchemaDocText(Schema<?> schema, Set<Schema<?>> seen) {
-        if (schema == null || !seen.add(schema)) {
-            return;
-        }
-        schema.setTitle(htmlUnescape(schema.getTitle()));
-        schema.setDescription(htmlUnescape(schema.getDescription()));
-        if (schema.getProperties() != null) {
-            schema.getProperties().values().forEach(p -> unescapeSchemaDocText(p, seen));
-        }
-        unescapeSchemaDocText(schema.getItems(), seen);
-        if (schema.getAdditionalProperties() instanceof Schema) {
-            unescapeSchemaDocText((Schema<?>) schema.getAdditionalProperties(), seen);
-        }
-        if (schema.getAllOf() != null) {
-            schema.getAllOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        if (schema.getAnyOf() != null) {
-            schema.getAnyOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        if (schema.getOneOf() != null) {
-            schema.getOneOf().forEach(s -> unescapeSchemaDocText(s, seen));
-        }
-        unescapeSchemaDocText(schema.getNot(), seen);
-    }
-
-    /** Puts the decided doc text of an operation where the templates read it. */
+        /** Puts the decided doc text of an operation where the templates read it. */
     private void applyDecidedDocs(CodegenOperation op) {
         if (op == null) {
             return;
@@ -9137,7 +8222,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (outermost && !propertyNamed) {
             property = resolveCachedPropertyName(name, property);
         }
-        capturePropertyPluralExamples(property, p);
+        DocExamples.captureForProperty(property, p);
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);
         captureRefSiblingDefault(property, p);
@@ -9491,14 +8576,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 generateOptionsFilesForOps(ops, objs);
                 // Gap BD: surface plural examples on parameters for docstrings
                 for (final CodegenOperation op : ops) {
-                    capturePluralExamplesForParameters(op.allParams);
-                    capturePluralExamplesForParameters(op.pathParams);
-                    capturePluralExamplesForParameters(op.queryParams);
-                    capturePluralExamplesForParameters(op.headerParams);
-                    capturePluralExamplesForParameters(op.cookieParams);
-                    capturePluralExamplesForParameters(op.formParams);
+                    DocExamples.captureForParameters(op.allParams);
+                    DocExamples.captureForParameters(op.pathParams);
+                    DocExamples.captureForParameters(op.queryParams);
+                    DocExamples.captureForParameters(op.headerParams);
+                    DocExamples.captureForParameters(op.cookieParams);
+                    DocExamples.captureForParameters(op.formParams);
                     if (op.bodyParam != null) {
-                        capturePluralExamplesForParameters(
+                        DocExamples.captureForParameters(
                                 Collections.singletonList(op.bodyParam));
                     }
                 }
@@ -9953,7 +9038,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 ev.put("literal", modelDescriptor().stringLiteral(e));
                                 enumVals.add(ev);
                             }
-                            dedupeEnumNames(enumVals, "name");
+                            EnumMembers.dedupe(enumVals, "name");
                             // Precomputed lowercase form so templates can use
                             // {{nameLowercase}} instead of invoking
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
@@ -9988,7 +9073,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Tag tag, final String carrier, final String key, final Map<String, Object> operations) {
         final Object value = tag.getExtensions() == null ? null : tag.getExtensions().get(carrier);
         if (value instanceof String && !((String) value).isBlank()) {
-            operations.put(key, htmlUnescape(((String) value).trim()));
+            operations.put(key, SpecProse.unescape(((String) value).trim()));
         }
     }
 
@@ -10277,20 +9362,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         decoratorMap(op.vendorExtensions, OP_DECORATOR_NS)
                 .put("securityNone", isSecurityNone(operation, openAPI));
-        final List<Map<String, Object>> schemeOrder = securitySchemeOrder(operation, openAPI);
+        final List<Map<String, Object>> schemeOrder = securityRequirements.securitySchemeOrder(operation, openAPI);
         final Map<String, Object> opDecorator = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
         opDecorator.put("securitySchemeOrder", schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
-        final List<Map<String, Object>> alternatives = securityAlternatives(operation, openAPI);
+        final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
         opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
         // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
-        final String scopeSummary = scopeSummary(alternatives);
+        final String scopeSummary = SecurityRequirements.scopeSummary(alternatives);
         opDecorator.put("scopeSummary", scopeSummary);
         opDecorator.put("hasScopeSummary", !scopeSummary.isEmpty());
         opDecorator.put("scopesNote", scopeSummary.isEmpty()
                 ? "" : "Requires the OAuth scopes " + scopeSummary + ".");
-        final List<Map<String, Object>> groups = securityGroups(operation, openAPI);
+        final List<Map<String, Object>> groups = securityRequirements.securityGroups(operation, openAPI);
         opDecorator.put("securityGroups", groups);
         boolean allOf = false;
         for (final Map<String, Object> group : groups) {
@@ -10301,7 +9386,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = new OperationExamples(AbstractBetterCodegen::buildPluralExamplesList, AbstractBetterCodegen::renderExampleValue)
+        final List<Map<String, Object>> examples = new OperationExamples(io.github.mridang.codegen.generators.model.DocExamples::named, io.github.mridang.codegen.generators.model.DocExamples::render)
                 .of(openAPI, operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
@@ -10309,7 +9394,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // from the document so a header reached through $ref keeps them.
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
         // D170: the vendor extensions the exposedExtensions option names.
-        final List<Map<String, Object>> exposed = exposedExtensionsOf(operation);
+        final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
@@ -10350,321 +9435,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (example == null && header.getSchema() != null) {
                     example = header.getSchema().getExample();
                 }
-                info.put("example", example == null ? "" : renderExampleValue(example));
+                info.put("example", example == null ? "" : DocExamples.render(example));
                 out.putIfAbsent(h.getKey().toLowerCase(Locale.ROOT), info);
             }
-        }
-        return out;
-    }
-
-    /**
-     * D170: the operation's vendor extensions named by the {@code exposedExtensions} option,
-     * in the option's order, as rows of {@code name} and {@code value} (the plain value or
-     * compact JSON).
-     */
-    private List<Map<String, Object>> exposedExtensionsOf(Operation operation) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        if (operation.getExtensions() == null) {
-            return rows;
-        }
-        for (final String name : exposedExtensionNames()) {
-            if (!operation.getExtensions().containsKey(name)) {
-                continue;
-            }
-            final Map<String, Object> row = new HashMap<>();
-            row.put("name", name);
-            row.put("value", renderExampleValue(operation.getExtensions().get(name)));
-            rows.add(row);
-        }
-        return rows;
-    }
-
-    /** The names listed in the {@code exposedExtensions} option, each starting with {@code x-}. */
-    private List<String> exposedExtensionNames() {
-        final Object raw = additionalProperties.get("exposedExtensions");
-        final List<String> names = new ArrayList<>();
-        if (raw == null) {
-            return names;
-        }
-        for (final String part : java.util.regex.Pattern.compile(",").split(String.valueOf(raw), -1)) {
-            final String name = part.trim();
-            if (name.startsWith("x-") && !names.contains(name)) {
-                names.add(name);
-            }
-        }
-        return names;
-    }
-
-    /**
-     * The security alternatives an operation accepts: one entry per requirement object, in
-     * order, each listing {@code schemes} (the {@code schemeId}s the requirement names that the
-     * client holds a credential for, in the order it names them). A requirement that names two
-     * schemes is one alternative that needs both credentials at once. Requirements that name no
-     * scheme the client holds are left out.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return the alternatives, each as a map with a {@code schemes} list of {@code schemeId}
-     *     entries
-     */
-    final List<Map<String, Object>> securityAlternatives(
-            final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> alternatives = new ArrayList<>();
-        if (requirements == null) {
-            return alternatives;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null) {
-                continue;
-            }
-            final List<Map<String, Object>> schemes = new ArrayList<>();
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("schemeId", schemeId);
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    schemes.add(entry);
-                }
-            }
-            if (!schemes.isEmpty()) {
-                final Map<String, Object> alternative = new LinkedHashMap<>();
-                alternative.put("schemes", schemes);
-                alternative.put("schemeIds", schemes);
-                alternative.put("isAnd", schemes.size() > 1);
-                alternatives.add(alternative);
-            }
-        }
-        return alternatives;
-    }
-
-    /**
-     * The OAuth scopes of the accepted schemes as text, each scheme's scopes in declaration order
-     * ({@code `pets:read`, `pets:write` of `machineAuth`}), schemes joined by a semicolon. Empty
-     * when no accepted scheme names a scope (#271).
-     *
-     * @param alternatives the security alternatives of one operation
-     * @return the scopes as text, or an empty string
-     */
-    static String scopeSummary(List<Map<String, Object>> alternatives) {
-        final Map<String, List<String>> byScheme = new LinkedHashMap<>();
-        for (final Map<String, Object> alternative : alternatives) {
-            final Object schemes = alternative.get("schemes");
-            for (final Object item : schemes instanceof List ? (List<?>) schemes : List.of()) {
-                final Map<?, ?> scheme = (Map<?, ?>) item;
-                final List<String> scopes =
-                        byScheme.computeIfAbsent((String) scheme.get("schemeId"), k -> new ArrayList<>());
-                final Object declared = scheme.get("scopes");
-                for (final Object scope : declared instanceof List ? (List<?>) declared : List.of()) {
-                    if (!scopes.contains((String) scope)) {
-                        scopes.add((String) scope);
-                    }
-                }
-            }
-        }
-        final List<String> parts = new ArrayList<>();
-        for (final Map.Entry<String, List<String>> entry : byScheme.entrySet()) {
-            if (!entry.getValue().isEmpty()) {
-                parts.add(String.join(", ", entry.getValue().stream().map(v -> "`" + v + "`").collect(java.util.stream.Collectors.toList()))
-                        + " of `" + entry.getKey() + "`");
-            }
-        }
-        return String.join("; ", parts);
-    }
-
-    /**
-     * The OAuth scopes a Security Requirement Object declares for one of its schemes, in the
-     * order the document lists them (#271). A scheme that declares none (an API key, an
-     * HTTP scheme, or an OAuth scheme named with an empty list) yields an empty list, which the
-     * authenticator answers with its configured scopes.
-     *
-     * @param requirement the requirement object that names the scheme
-     * @param schemeId the scheme the requirement names
-     * @return a new list of scope names; empty when the requirement declares none
-     */
-    static List<String> requirementScopes(
-            final io.swagger.v3.oas.models.security.SecurityRequirement requirement,
-            final String schemeId) {
-        final List<String> scopes = new ArrayList<>();
-        final List<String> declared = requirement.get(schemeId);
-        if (declared != null) {
-            scopes.addAll(declared);
-        }
-        return scopes;
-    }
-
-    /**
-     * The security schemes an operation accepts, in the order its own security block lists
-     * them (F857). Core reassigns {@code authMethods} after {@code fromOperation} and lists them
-     * in the order the components declare them, so the order the spec asks for is lost there; a
-     * client that holds a credential per scheme needs it to pick the first accepted scheme it
-     * holds a credential for.
-     *
-     * <p>The operation's own {@code security} wins; an operation that declares none inherits the
-     * global one; {@code security: []} (on the operation, or inherited as an empty global
-     * requirement) yields an empty list, meaning no credential is sent. Each requirement object
-     * contributes its schemes in the order it names them, requirements are read in order, and a
-     * scheme named twice (across alternatives, or in an AND group) is listed once, at its first
-     * position. A scheme the client holds no credential for (not in the components, or of a type
-     * the generator builds no authenticator for) is left out.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return one {@code schemeId} and {@code paramName} entry per accepted scheme, in order
-     */
-    final List<Map<String, Object>> securitySchemeOrder(
-            final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> order = new ArrayList<>();
-        if (requirements == null) {
-            return order;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        final Set<String> seen = new HashSet<>();
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null) {
-                continue;
-            }
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId) && seen.add(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("schemeId", schemeId);
-                    entry.put("paramName", NamingConvention.CAMEL_CASE.apply(schemeId));
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    order.add(entry);
-                }
-            }
-        }
-        return order;
-    }
-
-    /**
-     * The alternatives of an operation's security block, each as the schemes it names together
-     * (an AND group): every entry of the list is one requirement object, in order, holding
-     * {@code schemes}, a list of {@code name} entries for the schemes the client holds a
-     * credential for. A requirement that names two schemes yields one group of two, so a client
-     * sends the credentials of both; a scheme the client holds no credential for is left out of its
-     * group, and a group left empty is dropped. The same inheritance rules as {@link #securitySchemeOrder} apply.
-     *
-     * @param operation the operation being converted
-     * @param spec the parsed document
-     * @return the groups in the order the spec lists them; empty when there is none
-     */
-    final List<Map<String, Object>> securityGroups(final Operation operation, final OpenAPI spec) {
-        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
-                operation != null && operation.getSecurity() != null
-                        ? operation.getSecurity()
-                        : (spec != null ? spec.getSecurity() : null);
-        final List<Map<String, Object>> groups = new ArrayList<>();
-        if (requirements == null) {
-            return groups;
-        }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
-        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
-                requirements) {
-            if (requirement == null || requirement.isEmpty()) {
-                continue;
-            }
-            final List<Map<String, Object>> names = new ArrayList<>();
-            for (final String schemeId : requirement.keySet()) {
-                if (held.contains(schemeId)) {
-                    final Map<String, Object> entry = new LinkedHashMap<>();
-                    entry.put("name", schemeId);
-                    entry.put("scopes", requirementScopes(requirement, schemeId));
-                    names.add(entry);
-                }
-            }
-            if (!names.isEmpty()) {
-                final Map<String, Object> group = new LinkedHashMap<>();
-                group.put("schemes", names);
-                groups.add(group);
-            }
-        }
-        return groups;
-    }
-
-    /**
-     * One entry per distinct security scheme the client takes a credential for (F857), in the
-     * order the components declare them: {@code schemeId}, the camel-case {@code paramName} the
-     * client names the credential by, and the {@code className} of the authenticator that
-     * serves it. Schemes the generator builds no authenticator for are left out.
-     *
-     * @param spec the parsed document
-     * @return the client-level schemes; empty when the document declares none
-     */
-    final List<Map<String, Object>> schemeCredentials(final OpenAPI spec) {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        if (spec == null
-                || spec.getComponents() == null
-                || spec.getComponents().getSecuritySchemes() == null) {
-            return out;
-        }
-        for (final Map.Entry<String, SecurityScheme> entry :
-                spec.getComponents().getSecuritySchemes().entrySet()) {
-            final SchemeAuthSpec authSpec =
-                    securitySchemeSpecs.primary(entry.getKey(), entry.getValue(), false);
-            if (authSpec == null) {
-                continue;
-            }
-            final Map<String, Object> scheme = new LinkedHashMap<>();
-            scheme.put("schemeId", entry.getKey());
-            scheme.put("paramName", NamingConvention.CAMEL_CASE.apply(entry.getKey()));
-            scheme.put(
-                    "className",
-                    authSpec.schemeClass() + authSpec.oauthSuffix() + "Authenticator");
-            out.add(scheme);
-        }
-        return out;
-    }
-
-    /**
-     * Lists every security scheme that declares a {@code description}, in component order, for the
-     * README and SKILLS sections that describe the credentials. The text is plain: HTML entities
-     * are decoded, as for the other documentation text of the document.
-     *
-     * @param spec the parsed document
-     * @return one {@code schemeId} and {@code description} entry per described scheme; empty when
-     *     no scheme declares a description
-     */
-    final List<Map<String, Object>> schemeDescriptions(final OpenAPI spec) {
-        final List<Map<String, Object>> out = new ArrayList<>();
-        if (spec == null
-                || spec.getComponents() == null
-                || spec.getComponents().getSecuritySchemes() == null) {
-            return out;
-        }
-        for (final Map.Entry<String, SecurityScheme> entry :
-                spec.getComponents().getSecuritySchemes().entrySet()) {
-            final SecurityScheme scheme = entry.getValue();
-            if (scheme == null || scheme.getDescription() == null) {
-                continue;
-            }
-            final String text = htmlUnescape(scheme.getDescription()).strip();
-            if (text.isEmpty()) {
-                continue;
-            }
-            final Map<String, Object> described = new LinkedHashMap<>();
-            described.put("schemeId", entry.getKey());
-            described.put("description", text);
-            out.add(described);
         }
         return out;
     }
@@ -10931,7 +9704,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
         /* The pass that attaches the named examples runs after the Options files are written. */
-        capturePluralExamplesForParameters(optionsParams);
+        DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
         return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
@@ -11066,94 +9839,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
         final LineLengthDirectives directives = lineLengthDirectives(relativePath);
-        if (directives == null) {
-            return null;
-        }
-        final List<String> marked = new ArrayList<>(lines);
-        final int[] string = enclosingMultiLineString(lines, index, directives.multiLineStringOpen());
-        if (string.length == 2) {
-            final String start = lines.get(string[0]);
-            final String indent = start.substring(0, start.length() - start.stripLeading().length());
-            final String disable = indent + directives.comment(directives.disable());
-            if (string[0] > 0 && lines.get(string[0] - 1).equals(disable)) {
-                return marked;
-            }
-            marked.add(string[1] + 1, indent + directives.comment(directives.enable()));
-            marked.add(string[0], disable);
-            return marked;
-        }
-        final String line = lines.get(index);
-        final String indent = line.substring(0, line.length() - line.stripLeading().length());
-        final String mark =
-                insideBlockComment(lines, index)
-                        ? indent + "* " + directives.ignoreNextLine()
-                        : indent + directives.comment(directives.ignoreNextLine());
-        if (index > 0 && lines.get(index - 1).equals(mark)) {
-            return marked;
-        }
-        marked.add(index, mark);
-        return marked;
-    }
-
-    /**
-     * How a language's linter is told to skip its line-length check, in the linter's own words. The
-     * default {@link #markLongLine} needs nothing else: it puts {@code ignoreNextLine} in a comment on
-     * the line above a long line (as {@code * ignoreNextLine} inside a block comment), and puts
-     * {@code disable} and {@code enable} around a multi-line string, where a comment would become part
-     * of the text.
-     *
-     * <p>{@code commentOpen} and {@code commentClose} wrap a comment, such as {@code //} and nothing,
-     * {@code #} and nothing, or {@code /*} and {@code *}{@code /}
-     * {@code ignoreNextLine} is the directive that skips the check on the next line
-     * {@code disable} is the directive that turns the check off until {@code enable}
-     * {@code enable} is the directive that turns the check back on
-     * {@code multiLineStringOpen} matches a line that opens a multi-line string; its first group is the
-     *     word that closes it, or {@code null} when the language has none the linter measures
-     */
-    public static final class LineLengthDirectives {
-        private final String commentOpen;
-        private final String commentClose;
-        private final String ignoreNextLine;
-        private final String disable;
-        private final String enable;
-        @Nullable private final Pattern multiLineStringOpen;
-
-        public LineLengthDirectives(
-                String commentOpen,
-                String commentClose,
-                String ignoreNextLine,
-                String disable,
-                String enable,
-                @Nullable Pattern multiLineStringOpen) {
-            this.commentOpen = commentOpen;
-            this.commentClose = commentClose;
-            this.ignoreNextLine = ignoreNextLine;
-            this.disable = disable;
-            this.enable = enable;
-            this.multiLineStringOpen = multiLineStringOpen;
-        }
-
-        /** The directive as a comment of its own, such as {@code // directive} or {@code /* directive *}{@code /}. */
-        public String comment(String directive) {
-            return commentOpen + " " + directive + (commentClose.isEmpty() ? "" : " " + commentClose);
-        }
-
-        public String ignoreNextLine() {
-            return ignoreNextLine;
-        }
-
-        public String disable() {
-            return disable;
-        }
-
-        public String enable() {
-            return enable;
-        }
-
-        @Nullable
-        public Pattern multiLineStringOpen() {
-            return multiLineStringOpen;
-        }
+        return directives == null ? null : LineLengthGuard.mark(directives, lines, index);
     }
 
     /**
@@ -11378,48 +10064,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private Map<String, String> modelFileByClass = Collections.emptyMap();
 
-    /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
-    private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
-        if (open == null) {
-            return new int[0];
-        }
-        int start = -1;
-        Pattern close = null;
-        for (int line = 0; line < lines.size(); line++) {
-            if (close == null) {
-                final java.util.regex.Matcher opening = open.matcher(lines.get(line));
-                if (line < index && opening.find()) {
-                    start = line;
-                    close = Pattern.compile("^\\s*" + Pattern.quote(opening.group(1)) + "\\b");
-                }
-            } else if (close.matcher(lines.get(line)).find()) {
-                if (line >= index) {
-                    return line == index ? new int[0] : new int[] {start, line};
-                }
-                close = null;
-            }
-        }
-        return new int[0];
-    }
-
-    /**
-     * Whether line {@code index} is a {@code *} line of a {@code /* … *}{@code /} block comment: it starts
-     * with {@code *}, and the lines above it that also start with {@code *} lead up to one that opens the
-     * comment.
-     */
-    private static boolean insideBlockComment(List<String> lines, int index) {
-        for (int line = index; line >= 0; line--) {
-            final String text = lines.get(line).trim();
-            if (line < index && text.startsWith("/*")) {
-                return !text.contains("*/");
-            }
-            if (!text.startsWith("*") || text.startsWith("*/")) {
-                return false;
-            }
-        }
-        return false;
-    }
-
     /**
      * Runs after the formatter, so no later pass can undo a mark. Every file under the output
      * directory is read as text, and each line still longer than {@link #maxLineLength()} is handed to
@@ -11427,55 +10071,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * rewritten; a file that is rewritten differs only by the marks.
      */
     void enforceMaxLineLength() {
-        final int limit = maxLineLength();
-        if (limit <= 0) {
-            return;
-        }
-        final Path root = Path.of(getOutputDir());
-        final List<Path> files;
-        try (Stream<Path> walk = Files.walk(root)) {
-            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
-        }
-        for (Path file : files) {
-            final String relativePath = root.relativize(file).toString().replace('\\', '/');
-            markLongLinesOf(relativePath, file, limit);
-        }
-    }
-
-    private void markLongLinesOf(String relativePath, Path file, int limit) {
-        final List<String> original;
-        try {
-            original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
-        } catch (MalformedInputException e) {
-            LOGGER.debug("Not marking long lines in {}: it is not UTF-8 text.", file);
-            return;
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read " + file, e);
-        }
-        List<String> current = original;
-        int i = 0;
-        while (i < current.size()) {
-            if (current.get(i).length() <= limit) {
-                i++;
-                continue;
-            }
-            final int before = current.size();
-            final List<String> marked = markLongLine(relativePath, current, i);
-            if (marked == null) {
-                return;
-            }
-            current = List.copyOf(marked);
-            i += current.size() - before + 1;
-        }
-        if (!current.equals(original)) {
-            try {
-                Files.writeString(file, String.join("\n", current), StandardCharsets.UTF_8);
-            } catch (IOException e) {
-                throw new UncheckedIOException("Cannot write " + file, e);
-            }
-        }
+        LineLengthGuard.enforce(Path.of(getOutputDir()), maxLineLength(), this::markLongLine);
     }
 
     /**

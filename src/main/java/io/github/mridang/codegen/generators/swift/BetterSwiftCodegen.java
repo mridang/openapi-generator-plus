@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -244,66 +245,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         if (rows instanceof List) {
             for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
                 row.put("tuple", tuples.contains((String) row.get("returnType")));
-            }
-        }
-    }
-
-    /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a
-     * {@code [BodySource]}. Plain bytes still go in with {@code BodySource.of(data)}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        markMultipartFileParams(op.formParams);
-        markMultipartFileParams(op.allParams);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String type = files ? "[BodySource]" : "BodySource";
-            p.dataType = type;
-            p.baseType = type;
-            p.datatypeWithEnum = type;
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of {@code Data}. Multipart and every other body kind keep the type the
-     * spec maps.
-     *
-     * @param op the operation
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
             }
         }
     }
@@ -583,7 +524,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         super.processOpts();
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
@@ -886,14 +827,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "[\""
-                + scopes.keySet().stream()
-                        .map(BetterSwiftCodegen::escapeSwiftString)
-                        .collect(Collectors.joining("\", \""))
-                + "\"]";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "\"" + escapeSwiftString(scope) + "\"");
     }
 
     /**

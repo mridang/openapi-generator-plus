@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
@@ -38,6 +39,92 @@ public final class MultipartFileParts {
         }
         retype(op.formParams, rule, one, many, baseType);
         retype(op.allParams, rule, one, many, baseType);
+    }
+
+    /**
+     * Retypes the parts of a multipart operation that are a file or a binary string, and the lists of either,
+     * whether or not the parameter is marked as a form parameter. A list is recognised by its items only.
+     *
+     * @param op the operation, whose parameters are retyped in place
+     * @param allParams whether all parameters are retyped too, or the form parameters alone
+     * @param one the type, and base type, of a single file part
+     * @param many the type of a list of file parts
+     * @param manyBaseType the base type of a list of file parts, or null to keep the one it has
+     */
+    public static void retypeFileOrBinary(CodegenOperation op, boolean allParams, String one, String many,
+            @Nullable String manyBaseType) {
+        if (!op.isMultipart) {
+            return;
+        }
+        for (CodegenParameter p : parameters(op, allParams)) {
+            boolean list = p.isArray && p.items != null && (p.items.isFile || p.items.isBinary);
+            if (list) {
+                p.dataType = many;
+                p.datatypeWithEnum = many;
+                if (manyBaseType != null) {
+                    p.baseType = manyBaseType;
+                }
+            } else if ((p.isFile || p.isBinary) && !p.isArray && !p.isMap) {
+                p.dataType = one;
+                p.baseType = one;
+                p.datatypeWithEnum = one;
+            }
+        }
+    }
+
+    /**
+     * Replaces the type a file is printed as wherever it appears in the printed type of a parameter of a multipart
+     * operation, so the containers around it are kept.
+     *
+     * @param op the operation, whose parameters are retyped in place
+     * @param printed the type a file is printed as before the replacement
+     * @param replacement the type a language uploads a file from
+     * @param baseType the base type of every parameter that was replaced
+     */
+    public static void replacePrintedType(CodegenOperation op, String printed, String replacement, String baseType) {
+        if (!op.isMultipart) {
+            return;
+        }
+        for (CodegenParameter p : parameters(op, true)) {
+            if (p.dataType == null || !p.dataType.contains(printed)) {
+                continue;
+            }
+            p.dataType = p.dataType.replace(printed, replacement);
+            p.datatypeWithEnum = p.dataType;
+            p.baseType = baseType;
+        }
+    }
+
+    /**
+     * Replaces a word of the printed type of every file part among the form parameters of a multipart operation. A
+     * parameter whose type already names the replacement is left alone.
+     *
+     * @param op the operation, whose form parameters are retyped in place
+     * @param word the word a file is printed as before the replacement
+     * @param replacement the type a language uploads a file from
+     */
+    public static void replacePrintedWord(CodegenOperation op, String word, String replacement) {
+        if (!op.isMultipart) {
+            return;
+        }
+        for (CodegenParameter p : parameters(op, false)) {
+            boolean file = p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile));
+            if (file && p.dataType != null && !p.dataType.contains(replacement)) {
+                p.dataType = p.dataType.replaceAll("\\b" + word + "\\b", replacement);
+                p.datatypeWithEnum = p.dataType;
+            }
+        }
+    }
+
+    private static List<CodegenParameter> parameters(CodegenOperation op, boolean allParams) {
+        List<CodegenParameter> params = new ArrayList<>();
+        if (op.formParams != null) {
+            params.addAll(op.formParams);
+        }
+        if (allParams && op.allParams != null) {
+            params.addAll(op.allParams);
+        }
+        return params;
     }
 
     private static void retype(@Nullable List<CodegenParameter> params, Rule rule, String one, String many,

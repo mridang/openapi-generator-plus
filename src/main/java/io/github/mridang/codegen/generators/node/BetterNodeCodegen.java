@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -320,7 +321,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put("perSchemeAuthImports", perSchemeAuthImports);
         final String packageVersion =
-                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
+                versionFromOptionOrSpec("packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final String npmName = getPropertyOrDefault("npmName", "openapi-typescript-client");
         additionalProperties.put(
@@ -1509,10 +1510,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static String formatNodeScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "['" + String.join("', '", scopes.keySet()) + "']";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "'" + scope + "'");
     }
 
     /**

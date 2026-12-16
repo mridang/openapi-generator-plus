@@ -136,18 +136,6 @@ public final class ObjectModel extends Model {
         return discriminatorMapping;
     }
 
-    /** This object with {@code parent} as its parent. */
-    public ObjectModel withParent(@Nullable ModelId parent) {
-        return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
-                inheritedWires, discriminatorMapping, additionalNullable, positional, closed);
-    }
-
-    /** This object with the nullability of its additional property value set. */
-    public ObjectModel withAdditionalNullable(boolean nullable) {
-        return new ObjectModel(id(), doc(), fields, additionalProperties, parent, discriminator, composedNames,
-                inheritedWires, discriminatorMapping, nullable, positional, closed);
-    }
-
     /** True when the schema rejects a property it does not declare ({@code unevaluatedProperties: false}). */
     public boolean closed() {
         return closed;

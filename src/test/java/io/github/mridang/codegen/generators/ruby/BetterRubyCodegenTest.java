@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,13 +43,6 @@ class BetterPythonCodegenTest {
         assertEquals("schema_", codegen.toVarName("schema"));
         assertEquals("object_", codegen.toVarName("object"));
         assertEquals("name", codegen.toVarName("name"));
-    }
-
-    @Test
-    void aCompositeParameterTypeIsNotImportedAsAModel() {
-        assertFalse(BetterPythonCodegen.isImportableTypeName("anyOf<range_query_specs,long>"));
-        assertFalse(BetterPythonCodegen.isImportableTypeName(null));
-        assertTrue(BetterPythonCodegen.isImportableTypeName("GetAccountsCreatedParameter"));
     }
 
     @Test

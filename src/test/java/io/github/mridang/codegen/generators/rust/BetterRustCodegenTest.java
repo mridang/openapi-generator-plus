@@ -2,7 +2,7 @@ package io.github.mridang.codegen.generators.rust;
 
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;

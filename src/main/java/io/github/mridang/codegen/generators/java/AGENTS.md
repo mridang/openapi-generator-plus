@@ -260,7 +260,7 @@ Moved to the descriptor (the Java override or registration is deleted):
 
 | Decision | Descriptor value | Was |
 |---|---|---|
-| Field, enum member and type casing | `casing` | `getVarCasing`, `getEnumCasing` |
+| Field, enum member and type casing | `casing` | `getVarCasing` |
 | Constant-style field names kept (`MAX_RETRIES`) | `uppercaseNames(PRESERVE)` | `getUppercaseIdentifierStrategy` |
 | Reserved words (keywords, `null`, `true`, `false`, `_`) | `reserved` | `reservedWords` in the constructor |
 | Reserved-word escape `defaultValue`, `TRY_VALUE`, `underscoreValue` | `escape(CASED_SUFFIX, "Value")`, spelled by `NamePipeline.escapeReserved` | `escapeReservedWord` |
@@ -527,7 +527,7 @@ Rule: the options `repositoryUrl`, `homepageUrl` (defaults to `repositoryUrl`), 
 Where: `BetterJavaCodegen` (`cliOptions`, `processOpts`), `pom.mustache`, `readme.mustache`. Test: `BetterJavaCodegenTest` (`homepageDefaultsToTheRepositoryAndAuthorsBecomeAList`), the generated pom in the golden.
 
 ### Named examples reach the Options setter
-Rule: batch 10 rendered the examples in `options.mustache` but the shared pass captures them only after the Options files are written, so the golden showed none. `completeOptions` now captures them first (`capturePluralExamplesForParameters`), so `FindPetsByStatusOptions.status` carries `Example — Available only: {@code available}`.
+Rule: batch 10 rendered the examples in `options.mustache` but the shared pass captures them only after the Options files are written, so the golden showed none. `completeOptions` now captures them first (`model/DocExamples.captureForParameters`), so `FindPetsByStatusOptions.status` carries `Example — Available only: {@code available}`.
 Where: `BetterJavaCodegen`. Test: the generated Options javadoc in the golden (`JavaFormattingSpec.pluralExamplesShouldBeAttributedToParameter` covers the required ones).
 
 D169 and D170: the operation javadoc (method, `WithHttpInfo` and stream variants, through `api/operation_doc_examples.mustache` after the response summaries, since javadoc block tags must come last) renders each request-body and success-response example as `<p>{heading} example: {summary}`, its description and `{@code value}`, then each option-listed vendor extension as `<p>Extension {name}: {value}`, and each typed response-header accessor in `api/response_headers.mustache` adds `<p>Example: {@code value}`.

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -242,7 +243,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("hasProjectUrls", hasProjectUrls);
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (rust)");
 
@@ -1084,19 +1085,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
-    /**
-     * Renders the scopes a scheme declares as a Rust {@code Vec<String>}
-     * expression, so the per-scheme wrapper requests the spec's scopes.
-     */
     private static String formatRustScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "vec![]";
-        }
-        final List<String> items = new ArrayList<>();
-        for (final String scope : scopes.keySet()) {
-            items.add("\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\".to_string()");
-        }
-        return "vec![" + String.join(", ", items) + "]";
+        return ScopeLiterals.list(scopes, "vec![]", "vec![", "]",
+                scope -> "\"" + scope.replace("\\", "\\\\").replace("\"", "\\\"") + "\".to_string()");
     }
 
     private static Map<String, String> p(String name, String type) {

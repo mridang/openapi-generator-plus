@@ -1,11 +1,14 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -681,7 +684,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
         final String packageVersion =
-                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
+                versionFromOptionOrSpec("packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final Object packageNameProp = additionalProperties.get("packageName");
         final String composerName =
@@ -1217,14 +1220,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatPhpScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        final List<String> literals = new ArrayList<>();
-        for (final String scope : scopes.keySet()) {
-            literals.add(toPhpStringLiteral(scope));
-        }
-        return "[" + String.join(", ", literals) + "]";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                BetterPHPCodegen::toPhpStringLiteral);
     }
 
     private List<String> buildPhpSuperArgs(SchemeAuthSpec spec) {
@@ -1401,7 +1398,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         if (!(pluralExamples instanceof List) && p.examples != null && !p.examples.isEmpty()) {
             /* The options class is written before the shared pass lifts the OAS examples map into
              * pluralExamples, so read the map itself. */
-            pluralExamples = buildPluralExamplesList(p.examples);
+            pluralExamples = io.github.mridang.codegen.generators.model.DocExamples.named(p.examples);
         }
         if (!(pluralExamples instanceof List)) {
             return lines;
@@ -1677,27 +1674,13 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         hasSseMethod |= sse;
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
-                    final boolean binaryBody =
-                            op.bodyParam != null && "\\SplFileObject".equals(op.bodyParam.dataType);
-                    final String binaryBodyType = "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS;
-                    if (binaryBody) {
-                        op.bodyParam.dataType = binaryBodyType;
-                    }
+                    DecidedBody.retypePrintedUpload(
+                            op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         markUntypedMixedBodies(decoMap);
                         hasPagedOperation |= pagedBy(op) != null;
-                        final Object sigArgs = decoMap.get("signatureArgs");
-                        if (sigArgs instanceof List) {
-                            if (binaryBody) {
-                                for (final Map<String, Object> arg : (List<Map<String, Object>>) sigArgs) {
-                                    if (Boolean.TRUE.equals(arg.get("isBody"))) {
-                                        arg.put("dataType", binaryBodyType);
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }

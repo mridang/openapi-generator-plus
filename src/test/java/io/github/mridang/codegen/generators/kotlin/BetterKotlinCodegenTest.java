@@ -1,6 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -74,7 +74,7 @@ class BetterKotlinCodegenTest {
     void aLongEnumMemberIsTheBareNumber() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         assertEquals("5", codegen.formatEnumLiteral(
-                io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.INTEGER, "5", true));
+                io.github.mridang.codegen.generators.model.EnumValueKind.INTEGER, "5", true));
     }
 
     /* A schema named like a standard-library type would shadow it in the models package. */

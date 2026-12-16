@@ -170,4 +170,27 @@ class DecidedBodyTest {
         assertFalse(DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource"));
         assertEquals("File", op.allParams.get(0).dataType);
     }
+
+    @org.junit.jupiter.api.Test
+    void aBodyPrintedAsAFileIsRetypedWithItsSignatureArgument() {
+        org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        op.bodyParam.dataType = "File";
+        java.util.Map<String, Object> body = new java.util.HashMap<>(java.util.Map.of("isBody", true));
+        java.util.Map<String, Object> path = new java.util.HashMap<>(java.util.Map.of("dataType", "File"));
+        op.vendorExtensions.put("op", java.util.Map.of("signatureArgs", java.util.List.of(path, body)));
+        DecidedBody.retypePrintedUpload(op, "File", "Upload");
+        org.junit.jupiter.api.Assertions.assertEquals("Upload", op.bodyParam.dataType);
+        org.junit.jupiter.api.Assertions.assertEquals("Upload", body.get("dataType"));
+        org.junit.jupiter.api.Assertions.assertEquals("File", path.get("dataType"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aBodyPrintedAsAnotherTypeIsNotRetyped() {
+        org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        op.bodyParam.dataType = "Item";
+        DecidedBody.retypePrintedUpload(op, "File", "Upload");
+        org.junit.jupiter.api.Assertions.assertEquals("Item", op.bodyParam.dataType);
+    }
 }

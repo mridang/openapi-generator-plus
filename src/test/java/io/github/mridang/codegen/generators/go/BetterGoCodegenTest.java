@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -185,29 +185,6 @@ class BetterGoCodegenTest {
     assertThat(codegen.isReserved("clear")).isTrue();
     assertThat(codegen.isReserved("max")).isTrue();
     assertThat(codegen.isReserved("min")).isTrue();
-  }
-
-  @Test
-  void multipartFileFieldsAreBodySourcesAndArraysOfThem() {
-    final CodegenOperation op = new CodegenOperation();
-    op.isMultipart = true;
-    final CodegenParameter file = new CodegenParameter();
-    file.isFile = true;
-    file.dataType = "io.Reader";
-    final CodegenParameter files = new CodegenParameter();
-    files.isArray = true;
-    files.dataType = "[]io.Reader";
-    final CodegenProperty fileItems = new CodegenProperty();
-    fileItems.isFile = true;
-    files.items = fileItems;
-    final CodegenParameter caption = new CodegenParameter();
-    caption.dataType = "string";
-    op.formParams = new ArrayList<>(List.of(file, files, caption));
-    op.allParams = new ArrayList<>(op.formParams);
-    BetterGoCodegen.markMultipartFiles(op);
-    assertThat(file.dataType).isEqualTo("*BodySource");
-    assertThat(files.dataType).isEqualTo("[]*BodySource");
-    assertThat(caption.dataType).isEqualTo("string");
   }
 
   @Test

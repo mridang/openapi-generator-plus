@@ -1,8 +1,9 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -621,7 +622,7 @@ class BetterPHPCodegenTest {
     @Test
     void aLongPhpLineIsMarkedWithABlockCommentPhpcsReads() {
         BetterPHPCodegen codegen = new BetterPHPCodegen();
-        AbstractBetterCodegen.LineLengthDirectives directives =
+        LineLengthDirectives directives =
                 java.util.Objects.requireNonNull(codegen.lineLengthDirectives("lib/Api/PetApi.php"));
 
         assertEquals(120, codegen.maxLineLength());

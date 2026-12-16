@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -463,7 +464,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         packageName = getPropertyOrDefault("packageName", packageName);
         moduleName = getPropertyOrDefault("moduleName", moduleName);
-        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("moduleName", moduleName);
         additionalProperties.put(
@@ -725,7 +726,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
            itself when that copy is not there yet. */
         Object plural = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
         if (!(plural instanceof List) && p.examples != null && !p.examples.isEmpty()) {
-            plural = buildPluralExamplesList(p.examples);
+            plural = io.github.mridang.codegen.generators.model.DocExamples.named(p.examples);
         }
         if (!(plural instanceof List)) {
             return docs;
@@ -901,20 +902,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .replace("\t", "\\t") + "\"";
     }
 
-    /**
-     * Renders the spec's declared scopes as an Elixir list of strings. A scope
-     * name is escaped for a double-quoted literal, including the interpolation
-     * opener, so an unusual scope cannot break the generated source.
-     */
     private static String formatElixirScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        final List<String> quoted = new ArrayList<>();
-        for (final String scope : scopes.keySet()) {
-            quoted.add(toElixirStringLiteral(scope));
-        }
-        return "[" + String.join(", ", quoted) + "]";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                BetterElixirCodegen::toElixirStringLiteral);
     }
 
     private List<String> buildElixirSuperArgs(SchemeAuthSpec spec) {

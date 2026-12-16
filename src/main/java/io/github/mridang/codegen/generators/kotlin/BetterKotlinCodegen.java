@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -638,7 +639,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 getPropertyOrDefault("artifactId", defaultArtifactId);
         additionalProperties.put("artifactId", artifactId);
         final String artifactVersion =
-                versionFromOptionOrSpec("artifactVersion", "1.0.0", AbstractBetterCodegen::isMavenVersion);
+                versionFromOptionOrSpec("artifactVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
         additionalProperties.put(
                 "userAgentDefault", artifactId + "/" + artifactVersion + " (kotlin)");
@@ -975,10 +976,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private static String formatKotlinScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "listOf()";
-        }
-        return "listOf(\"" + String.join("\", \"", scopes.keySet()) + "\")";
+        return ScopeLiterals.list(scopes, "listOf()", "listOf(", ")",
+                scope -> "\"" + scope + "\"");
     }
 
     private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {
@@ -1184,7 +1183,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (p.examples == null || p.examples.isEmpty()) {
             return result;
         }
-        for (final Map<String, Object> example : buildPluralExamplesList(p.examples)) {
+        for (final Map<String, Object> example : io.github.mridang.codegen.generators.model.DocExamples.named(p.examples)) {
             final Map<String, Object> entry = new HashMap<>();
             entry.put("summary", kdocLine(String.valueOf(example.get("summary"))));
             entry.put("value", kdocLine(String.valueOf(example.get("value"))));

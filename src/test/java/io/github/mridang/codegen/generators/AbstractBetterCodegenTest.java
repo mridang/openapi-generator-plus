@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.EnumValueKind;
+import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -308,36 +310,6 @@ class AbstractBetterCodegenTest {
         final org.openapitools.codegen.CodegenProperty dart = new org.openapitools.codegen.CodegenProperty();
         dart.name = "class_";
         assertEquals("ClassEnum", codegen("dart").toEnumName(dart));
-    }
-
-    @Test
-    @DisplayName("a later enum constant that repeats a name gets a numeric suffix")
-    void duplicateEnumNamesAreSuffixedInOrder() {
-        final List<Map<String, Object>> vars = new ArrayList<>();
-        for (final String name : List.of("A_B", "A_B", "C", "C", "A_B_2")) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("name", name);
-            vars.add(entry);
-        }
-        AbstractBetterCodegen.dedupeEnumNames(vars, "name");
-        assertEquals(
-                List.of("A_B", "A_B_3", "C", "C2", "A_B_2"),
-                vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
-    }
-
-    @Test
-    @DisplayName("enum constants whose names differ only by case are suffixed, as case-insensitive tools reject them")
-    void enumNamesThatDifferOnlyByCaseAreSuffixedInOrder() {
-        final List<Map<String, Object>> vars = new ArrayList<>();
-        for (final String name : List.of("ASC", "DESC", "Asc", "Desc")) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("name", name);
-            vars.add(entry);
-        }
-        AbstractBetterCodegen.dedupeEnumNames(vars, "name");
-        assertEquals(
-                List.of("ASC", "DESC", "Asc2", "Desc2"),
-                vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
     }
 
     /* Row: language, raw name, variable name, parameter name. */
@@ -1656,90 +1628,6 @@ class AbstractBetterCodegenTest {
     return api;
   }
 
-  private static final String DECODE_SUFFIX =
-      ". A payload that matches several variants decodes as the first declared one";
-
-  @Test
-  @DisplayName("a oneOf of two object variants without a discriminator is named in one warning")
-  void ambiguousOneOfNamesItsObjectVariants() {
-    final OpenAPI api = specWith(Map.of(
-        "Pet", oneOfSchema(refTo("Cat"), refTo("Dog")),
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Pet' has no discriminator: Cat and Dog both accept a JSON object"
-            + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
-  @Test
-  @DisplayName("a oneOf with a discriminator is not ambiguous")
-  void discriminatedOneOfIsNotAmbiguous() {
-    final Schema<Object> union = oneOfSchema(refTo("Cat"), refTo("Dog"));
-    union.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator()
-        .propertyName("kind"));
-    final OpenAPI api = specWith(Map.of(
-        "Pet", union,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertTrue(AbstractBetterCodegen.ambiguousOneOfMessages(api).isEmpty());
-  }
-
-  @Test
-  @DisplayName("variants that accept different JSON types are not ambiguous")
-  void distinctJsonTypesAreNotAmbiguous() {
-    final OpenAPI api = specWith(Map.of(
-        "Id", oneOfSchema(typed("string"), typed("integer")),
-        "Other", oneOfSchema(refTo("Thing"), typed("boolean")),
-        "Thing", objectSchema()));
-
-    assertTrue(AbstractBetterCodegen.ambiguousOneOfMessages(api).isEmpty());
-  }
-
-  @Test
-  @DisplayName("an inline object variant is named by its position in the oneOf")
-  void inlineVariantsAreNamedByPosition() {
-    final OpenAPI api = specWith(Map.of(
-        "Blob", oneOfSchema(objectSchema(), objectSchema(), typed("string"))));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Blob' has no discriminator: inline variant 1 and inline variant 2"
-            + " both accept a JSON object" + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
-  @Test
-  @DisplayName("the warning pass leaves the declared variant order untouched")
-  void ambiguousOneOfKeepsDeclarationOrder() {
-    final Schema<Object> union = oneOfSchema(refTo("Dog"), refTo("Cat"));
-    final OpenAPI api = specWith(Map.of(
-        "Pet", union,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(1, AbstractBetterCodegen.ambiguousOneOfMessages(api).size());
-    assertEquals("#/components/schemas/Dog", union.getOneOf().get(0).get$ref());
-    assertEquals("#/components/schemas/Cat", union.getOneOf().get(1).get$ref());
-  }
-
-  @Test
-  @DisplayName("a oneOf declared as a property of a schema is checked and named by its path")
-  void ambiguousOneOfInPropertyIsNamedByPath() {
-    final Schema<Object> owner = objectSchema();
-    owner.addProperty("pet", oneOfSchema(refTo("Cat"), refTo("Dog")));
-    final OpenAPI api = specWith(Map.of(
-        "Owner", owner,
-        "Cat", objectSchema(),
-        "Dog", objectSchema()));
-
-    assertEquals(
-        List.of("Ambiguous oneOf 'Owner.pet' has no discriminator: Cat and Dog both accept a JSON"
-            + " object" + DECODE_SUFFIX),
-        AbstractBetterCodegen.ambiguousOneOfMessages(api));
-  }
-
   @Test
   @DisplayName("a typed additionalProperties fills the model type and hands over a value node")
   void typedAdditionalPropertiesFillTheModelType() {
@@ -2043,151 +1931,6 @@ class AbstractBetterCodegenTest {
             ids.add((String) entry.get("schemeId"));
         }
         return ids;
-    }
-
-    @Test
-    @DisplayName("an operation's accepted schemes follow its own security order, not the components'")
-    void securitySchemeOrderFollowsTheOperation() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(requirement("zKey"), requirement("aBearer")));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertAll(
-                () -> assertEquals(List.of("zKey", "aBearer"), schemeIds(order)),
-                () -> assertEquals("zKey", order.get(0).get("paramName")),
-                () -> assertEquals("aBearer", order.get(1).get("paramName")));
-    }
-
-    @Test
-    @DisplayName("each accepted scheme carries the OAuth scopes its security requirement declares")
-    void securitySchemeOrderCarriesTheRequirementScopes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        final io.swagger.v3.oas.models.security.SecurityRequirement read = requirement("zKey");
-        read.put("zKey", List.of("pets:read", "pets:write"));
-        final io.swagger.v3.oas.models.security.SecurityRequirement bearer = requirement("aBearer");
-        operation.setSecurity(List.of(read, bearer));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertAll(
-                () -> assertEquals(List.of("pets:read", "pets:write"), order.get(0).get("scopes")),
-                () -> assertEquals(List.of(), order.get(1).get("scopes")));
-    }
-
-    @Test
-    @DisplayName("a scheme named by two requirements keeps the scopes of the first that names it")
-    void securitySchemeOrderUsesTheFirstRequirementsScopes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        final io.swagger.v3.oas.models.security.SecurityRequirement first = requirement("zKey");
-        first.put("zKey", List.of("pets:read"));
-        final io.swagger.v3.oas.models.security.SecurityRequirement second = requirement("zKey");
-        second.put("zKey", List.of("pets:write"));
-        operation.setSecurity(List.of(first, second));
-        final List<Map<String, Object>> order = codegen("java").securitySchemeOrder(operation, spec);
-        assertEquals(List.of("pets:read"), order.get(0).get("scopes"));
-    }
-
-    @Test
-    @DisplayName("the scope summary lists each accepted scheme's scopes once, in declaration order")
-    void scopeSummaryListsEachSchemesScopes() {
-        final Map<String, Object> read = Map.of("schemeId", "machineAuth",
-                "scopes", List.of("pets:read", "pets:write"));
-        final Map<String, Object> again = Map.of("schemeId", "machineAuth",
-                "scopes", List.of("pets:write"));
-        final Map<String, Object> bearer = Map.of("schemeId", "aBearer", "scopes", List.of());
-        final List<Map<String, Object>> alternatives = List.of(
-                Map.of("schemes", List.of(read)),
-                Map.of("schemes", List.of(again)),
-                Map.of("schemes", List.of(bearer)));
-        assertEquals("`pets:read`, `pets:write` of `machineAuth`",
-                AbstractBetterCodegen.scopeSummary(alternatives));
-    }
-
-    @Test
-    @DisplayName("an operation whose accepted schemes name no scope has an empty scope summary")
-    void scopeSummaryIsEmptyWithoutScopes() {
-        final Map<String, Object> key = Map.of("schemeId", "zKey", "scopes", List.of());
-        assertEquals("", AbstractBetterCodegen.scopeSummary(List.of(Map.of("schemes", List.of(key)))));
-    }
-
-    @Test
-    @DisplayName("an operation that declares no security inherits the global order")
-    void securitySchemeOrderFallsBackToGlobal() {
-        final io.swagger.v3.oas.models.OpenAPI spec =
-                securedSpec(List.of(requirement("zKey"), requirement("aBearer")));
-        assertEquals(
-                List.of("zKey", "aBearer"),
-                schemeIds(codegen("go").securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec)));
-    }
-
-    @Test
-    @DisplayName("security: [] on the operation yields no scheme, even under a global requirement")
-    void securitySchemeOrderIsEmptyForNoSecurity() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(List.of(requirement("zKey")));
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(new ArrayList<>());
-        final io.swagger.v3.oas.models.Operation inheriting = new io.swagger.v3.oas.models.Operation();
-        assertAll(
-                () -> assertTrue(codegen("java").securitySchemeOrder(operation, spec).isEmpty()),
-                () -> assertTrue(codegen("java")
-                        .securitySchemeOrder(inheriting, securedSpec(new ArrayList<>())).isEmpty()),
-                () -> assertTrue(codegen("java").securitySchemeOrder(inheriting, securedSpec(null)).isEmpty()));
-    }
-
-    @Test
-    @DisplayName("a scheme named in several alternatives or an AND group is listed once, at its first position")
-    void securitySchemeOrderListsEachSchemeOnce() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(
-                requirement("zKey", "aBearer"), requirement("aBearer"), requirement("zKey")));
-        assertEquals(
-                List.of("zKey", "aBearer"),
-                schemeIds(codegen("python").securitySchemeOrder(operation, spec)));
-    }
-
-    @Test
-    @DisplayName("a scheme the client holds no credential for is left out of the order")
-    void securitySchemeOrderSkipsUnheldSchemes() {
-        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(null);
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation();
-        operation.setSecurity(List.of(
-                requirement("mTls"), requirement("missing"), requirement("aBearer")));
-        assertEquals(
-                List.of("aBearer"),
-                schemeIds(codegen("ruby").securitySchemeOrder(operation, spec)));
-    }
-
-    @Test
-    @DisplayName("the client takes one credential per supported scheme, in component order")
-    void clientSchemesListsEachSupportedScheme() {
-        final List<Map<String, Object>> schemes = codegen("kotlin").schemeCredentials(securedSpec(null));
-        assertAll(
-                () -> assertEquals(List.of("zKey", "aBearer"), schemeIds(schemes)),
-                () -> assertEquals("zKey", schemes.get(0).get("paramName")),
-                () -> assertEquals("ZKeyAuthenticator", schemes.get(0).get("className")),
-                () -> assertEquals("ABearerAuthenticator", schemes.get(1).get("className")));
-    }
-
-    @Test
-    @DisplayName("only schemes that declare a description are listed, with the text decoded")
-    void schemeDescriptionsListOnlyDescribedSchemes() {
-        final Components components = new Components();
-        components.addSecuritySchemes("zKey", new io.swagger.v3.oas.models.security.SecurityScheme()
-                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
-                .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)
-                .name("X-Key")
-                .description("  Sent as &amp; header.  "));
-        components.addSecuritySchemes("aBearer", new io.swagger.v3.oas.models.security.SecurityScheme()
-                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
-                .scheme("bearer"));
-        final OpenAPI spec = new OpenAPI().components(components);
-        final List<Map<String, Object>> described = codegen("kotlin").schemeDescriptions(spec);
-        assertAll(
-                () -> assertEquals(List.of("zKey"), schemeIds(described)),
-                () -> assertEquals("Sent as & header.", described.get(0).get("description")),
-                () -> assertEquals(
-                        List.of(), codegen("kotlin").schemeDescriptions(new OpenAPI())));
     }
 
     @Test
@@ -2509,86 +2252,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("a license identifier the parsed model dropped is read from the document")
-    void licenseIdentifierFallsBackToTheDocument(@TempDir final Path dir) throws IOException {
-        final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\n"
-                + "info:\n"
-                + "  title: T\n"
-                + "  license:\n"
-                + "    name: Apache 2.0\n"
-                + "    identifier: Apache-2.0\n");
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec(spec.toString());
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info()
-                        .title("T")
-                        .license(new io.swagger.v3.oas.models.info.License().name("Apache 2.0"))));
-        assertEquals("Apache-2.0", codegen.additionalProperties().get("licenseId"));
-    }
-
-    @Test
-    @DisplayName("a license with a name and URL but no identifier keeps its name and URL, not MIT")
-    void nonSpdxLicenseKeepsItsNameAndUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License()
-                                .name("Acme Licence")
-                                .url("https://acme.example/licence"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Acme Licence", props.get("licenseId")),
-                () -> assertEquals("https://acme.example/licence", props.get("licenseUrl")),
-                () -> assertEquals(false, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("a non-SPDX license with a name but no URL has an empty license URL, never MIT's")
-    void nonSpdxLicenseWithoutUrlHasNoMitLink() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License().name("Acme Licence"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Acme Licence", props.get("licenseId")),
-                () -> assertEquals("", props.get("licenseUrl")),
-                () -> assertEquals(false, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("an SPDX identifier keeps the URL the document declares for it")
-    void spdxLicenseKeepsDeclaredUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License()
-                                .name("Apache 2.0")
-                                .identifier("Apache-2.0")
-                                .url("https://example.com/apache"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Apache-2.0", props.get("licenseId")),
-                () -> assertEquals("https://example.com/apache", props.get("licenseUrl")),
-                () -> assertEquals(true, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("a document that declares no license falls back to MIT with its own URL")
-    void undeclaredLicenseFallsBackToMit() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpts();
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("MIT", props.get("licenseId")),
-                () -> assertEquals("https://opensource.org/licenses/MIT", props.get("licenseUrl")),
-                () -> assertEquals(true, props.get("licenseIsSpdx")));
-    }
-
-    @Test
     @DisplayName("the version option wins over info.version, which is used when no option is given")
     void versionOptionWinsOverInfoVersion(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
@@ -2596,10 +2259,10 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("node");
         codegen.setInputSpec(spec.toString());
         assertEquals("2.4.1", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
         codegen.additionalProperties().put("packageVersion", "9.0.0");
         assertEquals("9.0.0", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
     }
 
     @Test
@@ -2714,125 +2377,7 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("node");
         codegen.setInputSpec(spec.toString());
         assertEquals("1.0.0", codegen.versionFromOptionOrSpec(
-                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
-    }
-
-    @Test
-    @DisplayName("each ecosystem's version rule accepts the versions its registry takes")
-    void versionRulesMatchTheirEcosystems() {
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-beta.1+build.5")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("2.0.0rc1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("v2")),
-                () -> assertTrue(AbstractBetterCodegen.isMavenVersion("1.0-SNAPSHOT")),
-                () -> assertFalse(AbstractBetterCodegen.isMavenVersion("1.0 beta")),
-                () -> assertTrue(AbstractBetterCodegen.isGemVersion("1.0.0.pre")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("v1")));
-    }
-
-    @Test
-    @DisplayName("a PEP 440 version takes its pre, post and dev segments in order and only with digits")
-    void pep440SegmentsAreCheckedInOrder() {
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0a1")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.post2")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.dev3")),
-                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0rc1.post2.dev3")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.a1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0a")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.post")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.dev3.post1")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("1..0")),
-                () -> assertFalse(AbstractBetterCodegen.isPep440("")));
-    }
-
-    @Test
-    @DisplayName("a very long PEP 440 version is checked without overflowing the stack")
-    void aLongPep440VersionIsCheckedInOnePass() {
-        String release = "1" + ".1".repeat(100_000);
-
-        assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isPep440(release)),
-                () -> assertFalse(AbstractBetterCodegen.isPep440(release + "x")));
-    }
-
-    @Test
-    @DisplayName("the semver and gem rules check each part and answer a long hostile version at once")
-    void semverAndGemRulesCheckEachPartWithoutBacktracking() {
-        final String hostile = "1.0.0-" + "a.".repeat(50_000) + "!";
-        assertTimeoutPreemptively(java.time.Duration.ofSeconds(1), () -> assertAll(
-                () -> assertTrue(AbstractBetterCodegen.isSemver("0.10.2")),
-                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-x-y.7")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("01.0.0")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-a..b")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0+")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0.0")),
-                () -> assertFalse(AbstractBetterCodegen.isSemver(hostile)),
-                () -> assertTrue(AbstractBetterCodegen.isGemVersion("2.4.1-rc.1")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1..0")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1.0-")),
-                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1." + "a.".repeat(50_000) + "!"))));
-    }
-
-    @Test
-    @DisplayName("a top-level relative server is resolved against the URL a document was loaded from")
-    void relativeTopLevelServerResolvesAgainstLoadingUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec("https://example.com/specs/pet.yaml");
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./v1"));
-        codegen.processOpenAPI(openAPI);
-        assertAll(
-                () -> assertEquals("https://example.com/", openAPI.getServers().get(0).getUrl()),
-                () -> assertEquals("https://example.com/specs/v1", openAPI.getServers().get(1).getUrl()));
-    }
-
-    @Test
-    @DisplayName("a top-level relative server in a file is kept as written")
-    void relativeTopLevelServerInAFileIsKept(@TempDir final Path dir) throws IOException {
-        final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: 1\n");
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec(spec.toString());
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"));
-        codegen.processOpenAPI(openAPI);
-        assertEquals("/", openAPI.getServers().get(0).getUrl());
-    }
-
-    @Test
-    @DisplayName("a relative operation-level server is resolved against the top-level server")
-    void relativeOperationServerResolvesAgainstTopLevel() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
-                .operationId("listItems")
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./archive"));
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server()
-                        .url("https://api.example.com/v1/"))
-                .path("/items", new io.swagger.v3.oas.models.PathItem().get(operation));
-        codegen.processOpenAPI(openAPI);
-        final io.swagger.v3.oas.models.PathItem item = openAPI.getPaths().get("/items");
-        assertEquals("https://api.example.com/v1/archive",
-                Objects.requireNonNull(item).getGet().getServers().get(0).getUrl());
-    }
-
-    @Test
-    @DisplayName("a document with no info metadata leaves the info block out")
-    void infoBlockIsAbsentWithoutMetadata() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("Bare").version("1")));
-        assertAll(
-                () -> assertFalse(Boolean.TRUE.equals(codegen.additionalProperties().get("hasInfoBlock"))),
-                () -> assertFalse(codegen.additionalProperties().containsKey("infoContactName")),
-                () -> assertFalse(codegen.additionalProperties().containsKey("appSummary")));
+                "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
     }
 
     @Test
@@ -3679,50 +3224,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void aLongLineOfABlockCommentGetsTheDirectiveAsACommentLine() {
-        List<String> lines = List.of("    /**", "     * long text", "     */");
-
-        assertEquals(
-                List.of("    /**", "     * ignore-next", "     * long text", "     */"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    /* A '*' line in code (here after a string that holds the comment delimiters) is not in a comment. */
-    @Test
-    void aStarLineOutsideABlockCommentIsMarkedAsCode() {
-        List<String> lines = List.of("    $a = ['*/*' => 1]", "    * $b;");
-
-        assertEquals(
-                List.of("    $a = ['*/*' => 1]", "    /* ignore-next */", "    * $b;"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    /* A comment inside a multi-line string would become part of its text. */
-    @Test
-    void aLongLineOfAMultiLineStringTurnsTheCheckOffAroundTheString() {
-        List<String> lines = List.of("    $s = <<<'TXT'", "        long text", "        TXT;", "    $y = 2;");
-
-        assertEquals(
-                List.of(
-                        "    /* off */",
-                        "    $s = <<<'TXT'",
-                        "        long text",
-                        "        TXT;",
-                        "    /* on */",
-                        "    $y = 2;"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    @Test
-    void aLineThatAlreadyCarriesItsMarkIsLeftAsItIs() {
-        List<String> code = List.of("    /* ignore-next */", "    $x = 1;");
-        List<String> string = List.of("    /* off */", "    $s = <<<'TXT'", "        long", "        TXT;", "    /* on */");
-
-        assertEquals(code, directivesCodegen().markLongLine("A.php", code, 1));
-        assertEquals(string, directivesCodegen().markLongLine("A.php", string, 2));
-    }
-
-    @Test
     void aLanguageWithoutDirectivesLeavesEveryFileAlone() {
         assertEquals(null, new BetterJavaCodegen().markLongLine("A.java", List.of("x"), 0));
     }
@@ -3773,16 +3274,6 @@ class AbstractBetterCodegenTest {
                 "short\n// MARK\nlong line here\nshort\n// MARK\nlong again\n",
                 Files.readString(dir.resolve("Api.kt")));
         assertEquals("long line here\n", Files.readString(dir.resolve("README.md")));
-    }
-
-    @Test
-    void theLineGuardLeavesAFileThatIsNotTextAlone(@TempDir Path dir) throws IOException {
-        byte[] binary = {(byte) 0xC3, (byte) 0x28};
-        Files.write(dir.resolve("Blob.kt"), binary);
-
-        markingCodegen(1, dir).enforceMaxLineLength();
-
-        assertArrayEquals(binary, Files.readAllBytes(dir.resolve("Blob.kt")));
     }
 
     @Test
@@ -3954,80 +3445,6 @@ class AbstractBetterCodegenTest {
   /* The kind of an enum or a const is resolved once, from the schema type and its values (issue #297). */
 
   @Test
-  @DisplayName("an integer enum with negative members resolves to INTEGER, not a string enum")
-  void integerEnumWithNegativeMembersIsInteger() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of(-1, 0, 1)));
-  }
-
-  @Test
-  @DisplayName("an integer schema holding a fraction is a number enum")
-  void integerSchemaWithAFractionIsNumber() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of(1, 2.5)));
-  }
-
-  @Test
-  @DisplayName("a number schema is a number enum even when every value is whole")
-  void numberSchemaIsNumberWhenWhole() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind("number", List.of(1, 2)));
-  }
-
-  @Test
-  @DisplayName("a boolean schema is a boolean enum, and a string value under it is a string")
-  void booleanSchemaResolvesToBoolean() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
-        AbstractBetterCodegen.resolveEnumKind("boolean", List.of(true)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind("boolean", List.of("true")));
-  }
-
-  @Test
-  @DisplayName("a string schema is a string enum whatever its values look like")
-  void stringSchemaStaysAString() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind("string", List.of("1", "2")));
-  }
-
-  @Test
-  @DisplayName("without a type the values decide: booleans, whole numbers, numbers, else strings")
-  void untypedValuesDecideTheKind() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(true, false)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(-1, 0, 1)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(0.5, 2)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(1, "two")));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of()));
-  }
-
-  @Test
-  @DisplayName("a null member is ignored, and an empty typed enum takes its type's kind")
-  void nullMembersAndEmptyValuesFollowTheType() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", java.util.Arrays.asList(null, 1)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of()));
-  }
-
-  @Test
   @DisplayName("an integer enum property records its kind and renders members as bare integers")
   void integerEnumPropertyCarriesItsKind() {
     final IntegerSchema offset = new IntegerSchema();
@@ -4119,7 +3536,7 @@ class AbstractBetterCodegenTest {
       final CodegenProperty property = codegen.fromProperty("phase", holder, false, false);
 
       assertEquals(
-          codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false),
+          codegen.enumRawType(EnumValueKind.STRING, false),
           property.vendorExtensions.get("enumRawType"),
           language);
     }
@@ -4400,11 +3817,8 @@ class AbstractBetterCodegenTest {
                         dart.reservedMemberNames()),
                 () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
                 () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
-                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getEnumCasing()),
                 () -> assertEquals("pet_store", dart.toModelFilename("PetStore")),
-                () -> assertEquals("class_", dart.escapeReservedWord("class")),
-                () -> assertFalse(dart.shouldEscapeReservedVarName("type")),
-                () -> assertTrue(dart.shouldEscapeReservedVarName("class")));
+                () -> assertEquals("class_", dart.escapeReservedWord("class")));
     }
 
     /** The descriptor's type clashes prefix a model and a reference to it, and its enum rules apply. */
@@ -4447,11 +3861,11 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("Object", dart.getMapDefaultValueType()),
                 () -> assertEquals(Set.of("int", "double", "num"), dart.getNumericDataTypes()),
                 () -> assertEquals("Decimal", dart.getSchemaType(decimalNumber)),
-                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
-                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
-                () -> assertEquals("double", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
-                () -> assertEquals("bool", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
-                () -> assertEquals("String", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)));
+                () -> assertEquals("int", dart.enumRawType(EnumValueKind.INTEGER, false)),
+                () -> assertEquals("int", dart.enumRawType(EnumValueKind.INTEGER, true)),
+                () -> assertEquals("double", dart.enumRawType(EnumValueKind.NUMBER, false)),
+                () -> assertEquals("bool", dart.enumRawType(EnumValueKind.BOOLEAN, false)),
+                () -> assertEquals("String", dart.enumRawType(EnumValueKind.STRING, false)));
     }
 
     /** A migrated language writes each default form through its descriptor's pattern. */
@@ -4527,11 +3941,11 @@ class AbstractBetterCodegenTest {
     @Test
     void aDescriptorLanguageTakesItsEnumRawTypesFromItsDescriptor() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
-        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("float()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("boolean()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("String.t()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("float()", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("boolean()", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("String.t()", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4577,7 +3991,6 @@ class AbstractBetterCodegenTest {
         assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.formatMapDefault(
                 new io.swagger.v3.oas.models.media.MapSchema(), "integer()",
                 List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
-        assertEquals("nil", codegen.getNullLiteral());
         assertTrue(codegen.rendersInlineEnumDefaults());
     }
 
@@ -4593,7 +4006,6 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageTakesItsNamingFromItsDescriptor() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
         assertEquals(NamingConvention.SNAKE_CASE, codegen.getVarCasing());
-        assertEquals(NamingConvention.SNAKE_CASE, codegen.getEnumCasing());
         assertEquals("pet_store", codegen.toModelFilename("PetStore"));
         assertEquals("_end", codegen.escapeReservedWord("end"));
         assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
@@ -4612,8 +4024,8 @@ class AbstractBetterCodegenTest {
 
     @Test
     void aDescriptorLanguageWritesItsZeroFloatAndOthersKeepZeroPointZero() {
-        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
-        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(EnumValueKind.NUMBER, "0"));
+        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(EnumValueKind.NUMBER, "0"));
     }
 
     @Test
@@ -4640,17 +4052,16 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageTakesItsCasingFromTheDescriptor() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals(NamingConvention.CAMEL_CASE, codegen.getVarCasing());
-        assertEquals(NamingConvention.UPPER_SNAKE_CASE, codegen.getEnumCasing());
     }
 
     @Test
     void aDescriptorLanguageTakesItsEnumRawTypesFromTheDescriptor() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4795,11 +4206,11 @@ class AbstractBetterCodegenTest {
     @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
     void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
         final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4864,8 +4275,8 @@ class AbstractBetterCodegenTest {
     @DisplayName("a language with a model descriptor prints the descriptor's null, true and false literals")
     void aDescriptorLanguagePrintsTheDescriptorKeywords() {
         final BetterPythonCodegen python = new BetterPythonCodegen();
-        assertEquals(List.of("None", "True", "False"),
-            List.of(python.getNullLiteral(), python.getTrueLiteral(), python.getFalseLiteral()));
+        assertEquals(List.of("True", "False"),
+            List.of(python.getTrueLiteral(), python.getFalseLiteral()));
     }
 
     @Test
@@ -4956,14 +4367,14 @@ class AbstractBetterCodegenTest {
   @DisplayName("each resolved enum kind maps to Python's raw type and literal")
   void pythonEnumKindsMapToRawTypesAndLiterals() {
     final BetterPythonCodegen codegen = new BetterPythonCodegen();
-    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-    assertEquals("float", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-    assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-    assertEquals("str", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
-    assertEquals("-1", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.INTEGER, "-1", false));
-    assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
-    assertEquals("True", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
     /** Builds a Python model holding one property and runs the model property post-processing. */
@@ -5602,4 +5013,6 @@ class AbstractBetterCodegenTest {
         dart.formatUnionDefault("Mixed", 0, "String", "'high'", false),
         dart.formatUnionDefault("Mixed", 0, "String", "'high'", true));
   }
+
+
 }

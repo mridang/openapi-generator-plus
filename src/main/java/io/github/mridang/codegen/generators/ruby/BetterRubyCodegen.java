@@ -1,10 +1,12 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -410,7 +412,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                         .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("[^\\w]+", "")));
         additionalProperties.put(CodegenConstants.GEM_NAME, gemName);
         final String gemVersion =
-                versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, AbstractBetterCodegen::isGemVersion);
+                versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, io.github.mridang.codegen.generators.files.PackageVersions::isGemVersion);
         additionalProperties.put("gemVersion", gemVersion);
         additionalProperties.put("userAgentDefault", gemName + "/" + gemVersion + " (ruby)");
         putManifestMetadata();
@@ -698,7 +700,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
                 DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
-                markMultipartFileParts(op);
+                MultipartFileParts.retypeFileOrBinary(op, false, "BodySource", "Array<BodySource>", "BodySource");
             }
         }
         objs = super.postProcessOperationsWithModels(objs, allModels);
@@ -743,27 +745,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return objs;
-    }
-
-    /**
-     * A multipart file part, and each element of a list of files, is a {@code BodySource}, the
-     * type a raw binary body takes, so a file is streamed and never read whole (D234).
-     */
-    static void markMultipartFileParts(final CodegenOperation op) {
-        if (!op.isMultipart || op.formParams == null) {
-            return;
-        }
-        for (final CodegenParameter p : op.formParams) {
-            if ((p.isFile || p.isBinary) && !p.isArray && !p.isMap) {
-                p.dataType = "BodySource";
-                p.baseType = "BodySource";
-                p.datatypeWithEnum = "BodySource";
-            } else if (p.isArray && p.items != null && (p.items.isFile || p.items.isBinary)) {
-                p.dataType = "Array<BodySource>";
-                p.baseType = "BodySource";
-                p.datatypeWithEnum = "Array<BodySource>";
-            }
-        }
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */
@@ -1185,10 +1166,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     private static String formatRubyScopes(@Nullable Map<String, String> scopes) {
-        if (scopes == null || scopes.isEmpty()) {
-            return "[]";
-        }
-        return "['" + String.join("', '", scopes.keySet()) + "']";
+        return ScopeLiterals.list(scopes, "[]", "[", "]",
+                scope -> "'" + scope + "'");
     }
 
     private List<String> buildRubySuperArgs(SchemeAuthSpec spec) {

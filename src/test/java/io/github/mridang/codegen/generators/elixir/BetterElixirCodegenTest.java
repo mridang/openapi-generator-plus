@@ -1,7 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import static org.assertj.core.api.Assertions.assertThat;
 
