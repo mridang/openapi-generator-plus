@@ -134,6 +134,16 @@ final class FileRoleNormaliser {
               names.operations.add(operationId + "0");
             }
             // inline request and response bodies become models named after the operation
+            // an inline object parameter schema becomes a model named after the operation and
+            // the parameter (getWorkspace's `window` is GetWorkspaceWindowParameter)
+            for (JsonNode parameter : operation.path("parameters")) {
+              JsonNode schema = parameter.path("schema");
+              if (schema.path("type").asText("").equals("object")
+                  && schema.path("properties").isObject()) {
+                names.schemas.add(
+                    operationId + roleName(parameter.path("name").asText()) + "parameter");
+              }
+            }
             names.schemas.add(operationId + "request");
             names.schemas.add(operationId + "response");
             // an inline composed schema of a parameter becomes a model named after the operation
