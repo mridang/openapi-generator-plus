@@ -412,7 +412,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return new String[] {
             "apt-get update -qq && apt-get install -qq -y git > /dev/null 2>&1",
             "git init -q .",
-            "swift format --in-place --recursive Sources/ Tests/"
+            "swift format --in-place --parallel --recursive Sources/ Tests/"
                 + (generateExamples ? " examples/" : ""),
             "rm -rf .git"
         };
