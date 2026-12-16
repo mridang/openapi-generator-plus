@@ -45,7 +45,7 @@ fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
         assert!(BearerAuthenticator::new("https://api.example.com", "").is_err());
     });
 }
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#hasSchemeTests}}
 
 mod {{module}} {
@@ -412,4 +412,4 @@ mod {{module}} {
 {{/isBearer}}
 }
 {{/hasSchemeTests}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}

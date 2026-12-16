@@ -1,19 +1,19 @@
 host = System.fetch_env!("{{envBaseUrlVariable}}")
 token = System.fetch_env!("{{envTokenVariable}}")
 client = {{moduleName}}.{{clientClassName}}.with_token(host, token)
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 
 try do
   {:ok, result} =
-    {{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{operationId}}(client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}})
+    {{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}})
 
   IO.inspect(result)
 after
   :ok = {{moduleName}}.{{clientClassName}}.close(client)
 end
-{{/exampleOperation}}
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
+{{^decided.clientHasExampleOperation}}
 :ok = {{moduleName}}.{{clientClassName}}.close(client)
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}

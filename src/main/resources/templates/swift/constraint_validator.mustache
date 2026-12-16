@@ -10,13 +10,13 @@ enum ConstraintValidator {
     /// the first violation as ``ConfigurationException/invalidRequestBody(_:)``. A
     /// body that is not a model with a keyword, or a list of one, passes.
     static func validateRequestBody(_ body: Any) throws {
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
         if let validated = body as? ConstraintValidated {
             try validated.validateConstraints(path: "")
         }
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
     }
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
     /// Runs the checks of one property and throws the first violation; an
     /// absent value is not checked.
@@ -33,9 +33,9 @@ enum ConstraintValidator {
     static func join(_ path: String, _ name: String) -> String {
         path.isEmpty ? name : "\(path).\(name)"
     }
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
 }
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
 /// What a check reads from a value: its text, its number or its size.
 enum ConstraintView {
@@ -209,7 +209,7 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
         }
     }
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
 extension {{classname}}: ConstraintValidated {
     /// The checks of each property with a keyword, by wire name, compiled once.
@@ -244,5 +244,5 @@ extension {{classname}}: ConstraintValidated {
 {{/vendorExtensions.constraintProps}}
     }
 }
-{{/constraintModels}}
-{{/hasConstraintModels}}
+{{/decided.clientConstraintModels}}
+{{/decided.clientHasConstraintModels}}

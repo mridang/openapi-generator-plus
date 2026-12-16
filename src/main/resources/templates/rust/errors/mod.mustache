@@ -34,9 +34,9 @@ pub mod oauth2_server_exception;
 pub mod oauth2_token_exception;
 pub mod oauth2_authorization_code_exception;
 pub mod configuration_exception;
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 pub mod {{snakeName}};
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 
 pub use {{errorPrefixSnake}}_exception::{{errorPrefix}}Exception;
 pub use {{errorPrefixSnake}}_exception::Error;
@@ -74,6 +74,6 @@ pub use oauth2_server_exception::OAuth2ServerException;
 pub use oauth2_token_exception::OAuth2TokenException;
 pub use oauth2_authorization_code_exception::OAuth2AuthorizationCodeException;
 pub use configuration_exception::ConfigurationException;
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 pub use {{snakeName}}::{{className}};
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}

@@ -21,15 +21,15 @@ defmodule {{moduleName}}.ConstraintValidator do
   end
 
   def validate!(body), do: validate_value(body, "")
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
   # The struct is matched exactly, so each model is checked by its own rules.
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
   defp validate_value(%{{moduleName}}.Models.{{classname}}{} = value, prefix), do: check_{{classFilename}}(value, prefix)
-{{/constraintModels}}
-{{/hasConstraintModels}}
+{{/decided.clientConstraintModels}}
+{{/decided.clientHasConstraintModels}}
   defp validate_value(_value, _prefix), do: :ok
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
   # Checks the properties of the model in declaration order.
   defp check_{{classFilename}}(value, prefix) do
@@ -87,13 +87,13 @@ defmodule {{moduleName}}.ConstraintValidator do
 {{/vendorExtensions.constraintProps}}
     :ok
   end
-{{/constraintModels}}
-{{#hasConstraintModels}}
+{{/decided.clientConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
   # Runs the checks of one property; a nil (absent) value is not checked.
   defp check_field(nil, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
 {{#elixirConstraintHasPattern}}
 
   # Whether a schema pattern finds no match in the text. A pattern the regular
@@ -123,9 +123,9 @@ defmodule {{moduleName}}.ConstraintValidator do
   # Whether a length or a size is above its maximum.
   defp longer?(size, maximum), do: size > maximum
 {{/elixirConstraintHasMaxSize}}
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
   @spec fail(String.t(), String.t()) :: no_return()
   defp fail(path, message), do: raise(ArgumentError, "Invalid request body: #{path} #{message}")
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
 end

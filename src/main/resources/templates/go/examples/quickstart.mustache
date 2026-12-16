@@ -4,10 +4,10 @@
 package main
 
 import (
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 	"context"
 	"fmt"
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 	"log"
 	"os"
 
@@ -22,14 +22,14 @@ func main() {
 
 func run() error {
 	{{>usage_statements}}
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 
-	{{#exampleOperation}}{{#vendorExtensions.decided.opReturns}}result, err :={{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}err ={{/vendorExtensions.decided.opReturns}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotOptions}}nil{{/decided.slotOptions}}{{#decided.slotServer}}nil{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}})
+	{{#decided.clientExampleOperation}}{{#vendorExtensions.decided.opReturns}}result, err :={{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}err ={{/vendorExtensions.decided.opReturns}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotOptions}}nil{{/decided.slotOptions}}{{#decided.slotServer}}nil{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
 	{{#vendorExtensions.decided.opReturns}}fmt.Println(result){{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}fmt.Println("done"){{/vendorExtensions.decided.opReturns}}
-	{{/exampleOperation}}
-{{/hasExampleOperation}}
+	{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 	return nil
 }

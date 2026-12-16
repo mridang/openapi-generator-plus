@@ -343,7 +343,7 @@ class _ScriptedStreamingClient implements RetryingApiClient, StreamingApiClient 
   }
 }
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 /// The headers of a scripted response: a 401 carries a Digest challenge.
 ResponseHeaders _digestHeaders(int status) => ResponseHeaders.fromMap(status == 401
     ? {'WWW-Authenticate': 'Digest realm="api", nonce="abc", qop="auth"'}
@@ -392,7 +392,7 @@ class _DigestStreamingClient implements StreamingApiClient {
   }
 }
 
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 /// A response body that remembers whether its subscription was cancelled.
 class _CloseTrackingBody {
   _CloseTrackingBody(List<int> bytes) {
@@ -4189,7 +4189,7 @@ void main() {
 
       expect(client.sentHeaders, hasLength(2));
     });
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
     DigestAuthenticator digestAuth() => DigestAuthenticator(
         host: 'https://api.example.com', username: 'alice', password: 'wonder')
@@ -4245,7 +4245,7 @@ void main() {
       expect(client.sentHeaders.last['Authorization'],
           equals(digestHeader('PUT', '/things', '00000002', 'dd932467ef056ef31a6664986bd14283')));
     });
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
   });
 
   group('BaseApi retries', () {

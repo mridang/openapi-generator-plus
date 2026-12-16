@@ -3265,7 +3265,7 @@ void main() {
    * to the first decode. The schemas come from the generator as one base64
    * JSON document. */
   group('round trip of every model', () {
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 {{#model.vendorExtensions.isTuple}}
     test('{{classname}} reads its JSON array and writes the same array back', () {
       final sample = <Object?>[{{#model.vars}}{{#isDouble}}1.5{{/isDouble}}{{#isFloat}}1.5{{/isFloat}}{{#isNumber}}1.5{{/isNumber}}{{#isInteger}}2{{/isInteger}}{{#isLong}}2{{/isLong}}{{#isString}}'sample'{{/isString}}{{#isBoolean}}true{{/isBoolean}}{{^-last}}, {{/-last}}{{/model.vars}}];
@@ -3280,7 +3280,7 @@ void main() {
       expect(() => {{model.vendorExtensions.dartTupleCodec}}FromJson(<Object?>[...sample, sample.first]), throwsA(isA<SerializationException>()));
     });
 {{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 
     test('a nullable property with a default that is null is written as null and reads back as null', tags: ['serialization851'], () {
       final decoded = Defaults.fromJson(jsonDecode('{"label":null}') as Map<String, dynamic>);
@@ -3294,11 +3294,11 @@ void main() {
     test('every model round-trips random schema-valid values through JSON', tags: ['serialization850'], () {
       final schemas = jsonDecode(utf8.decode(base64Decode(_roundTripSchemas.join()))) as Map<String, Object?>;
       final models = <String, Object? Function(Object?)>{
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 {{^model.vendorExtensions.isTuple}}
         '{{classname}}': (Object? value) => Function.apply({{classname}}.fromJson, <Object?>[value]),
 {{/model.vendorExtensions.isTuple}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
       };
       for (final entry in models.entries) {
         final faker = fake.Faker.withGenerator(fake.RandomGenerator(seed: _roundTripSeed));
@@ -3316,9 +3316,9 @@ void main() {
 const _roundTripSeed = 20261129;
 const _roundTripCases = 5;
 const _roundTripSchemas = <String>[
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
   '{{{chunk}}}',
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ];
 
 /// Draws a JSON value for a round-trip schema from the faker.

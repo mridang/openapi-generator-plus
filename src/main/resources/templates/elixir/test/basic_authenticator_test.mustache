@@ -270,7 +270,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
     refute Exception.message(error) =~ "sec"
     refute Exception.message(error) =~ "ret-9"
   end
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
   describe "DigestAuthenticator" do
     alias {{moduleName}}.Auth.DigestAuthenticator
@@ -366,7 +366,7 @@ defmodule {{moduleName}}.Auth.BasicAuthenticatorTest do
       refute shown =~ "Circle of Life"
     end
   end
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
 end
 {{/generateTests}}

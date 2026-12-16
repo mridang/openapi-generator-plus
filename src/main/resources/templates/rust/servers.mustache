@@ -31,7 +31,7 @@ use crate::server_configuration::{ServerConfiguration, ServerVariable};
 ///     .server(&server_1(), &vars).unwrap()
 ///     .build();
 /// ```
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
 /// Server {{serverIndex}}: `{{{serverUrl}}}`
 {{#serverDescription}}
 ///
@@ -58,14 +58,14 @@ pub fn server_{{serverIndex}}() -> ServerConfiguration {
     ){{#serverName}}
     .with_name("{{#lambda.rustString}}{{{serverName}}}{{/lambda.rustString}}".to_string()){{/serverName}}
 }
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
 
 /// All server configurations in declaration order.
 pub fn all_servers() -> Vec<ServerConfiguration> {
     vec![
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
         server_{{serverIndex}}(),
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     ]
 }
 

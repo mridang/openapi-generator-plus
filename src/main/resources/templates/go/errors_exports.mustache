@@ -73,22 +73,22 @@ type (
 	OAuth2TokenException = errors_pkg.OAuth2TokenException
 	// ErrorFactory builds the error of one declared error schema for a response.
 	ErrorFactory = errors_pkg.ErrorFactory
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 	// {{className}} is the error for a response whose body is a {{schemaName}}.
 	{{className}} = errors_pkg.{{className}}
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 )
 
-{{#hasErrorSchemas}}
+{{#decided.clientHasErrorSchemas}}
 // The factories of the error schemas the operations declare, one per schema.
 var (
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 	// New{{className}}FromResponse builds a {{className}} from a response, or the status error when the body does not match.
 	New{{className}}FromResponse = errors_pkg.New{{className}}FromResponse
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 )
 
-{{/hasErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 // FromResponseWith is FromResponse for an operation that declares error
 // responses: it picks the factory for the status that arrived.
 var FromResponseWith = errors_pkg.FromResponseWith

@@ -4181,15 +4181,15 @@ describe('ObjectSerializer misc decoding and duration behaviours', () => {
 const ROUND_TRIP_SEED = 20261129;
 const ROUND_TRIP_CASES = 5;
 const ROUND_TRIP_SCHEMAS = [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
   '{{{chunk}}}',
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ];
 
 type RoundTripSchema = Record<string, unknown>;
 
 const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 {{#isEnum}}
   ['{{classname}}', (value: unknown) => ObjectSerializer.deserializeEnum(value, RoundTripModels.{{classname}})],
 {{/isEnum}}
@@ -4242,7 +4242,7 @@ const roundTripModels: Array<[string, (value: unknown) => unknown]> = [
 {{/isOneOf}}
 {{/hasDiscriminator}}
 {{/isUnion}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 ];
 
 describe('round trip of every model', () => {

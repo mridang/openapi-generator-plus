@@ -2260,9 +2260,9 @@ fn a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
 const ROUND_TRIP_SEED: u64 = 20_261_129;
 const ROUND_TRIP_CASES: usize = 5;
 const ROUND_TRIP_SCHEMAS: &[&str] = &[
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
     "{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 ];
 
 type RoundTripCheck = fn(&str) -> Result<bool, serde_json::Error>;
@@ -2279,9 +2279,9 @@ fn every_model_round_trips_random_schema_valid_values_through_json() {
     let schemas: serde_json::Map<String, serde_json::Value> =
         serde_json::from_slice(&document).expect("failed to parse the round-trip schemas");
     let models: Vec<(&str, RoundTripCheck)> = vec![
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
         ("{{classname}}", round_trip_matches::<{{packageName}}::models::{{classname}}>),
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
     ];
     for (name, check) in models {
         let mut faker = RoundTripFaker {

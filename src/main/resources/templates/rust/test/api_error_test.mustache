@@ -1562,8 +1562,8 @@ fn a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certi
     }
 }
 
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
 #[test]
@@ -1609,8 +1609,8 @@ fn a_declared_error_schema_decodes_into_its_own_error_below_the_status_error() {
     assert_eq!(err.api_error_kind().map(|kind| kind.status_code()), Some({{sampleStatus}}));
 }
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 #[test]
 /* bhv: misc280 */
 fn when_a_rendered_message_truncates_a_response_body_it_states_how_many_bytes_were_left_out() {

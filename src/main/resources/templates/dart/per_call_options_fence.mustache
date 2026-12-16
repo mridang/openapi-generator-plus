@@ -1,10 +1,10 @@
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```dart file
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}WithinTwoSeconds({{clientClassName}} client) async {
-  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotOptions}}null, {{/decided.slotOptions}}{{#decided.slotOptions}}
+  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotOptions}}null, {{/decided.slotOptions}}{{#decided.slotOptions}}
     const {{{dataType}}}(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
@@ -13,5 +13,5 @@ Future<void> {{operationId}}WithinTwoSeconds({{clientClassName}} client) async {
   {{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
 }
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}

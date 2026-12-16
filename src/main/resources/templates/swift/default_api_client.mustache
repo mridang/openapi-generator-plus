@@ -2441,8 +2441,8 @@ extension DefaultApiClient {
     static let sensitiveRedirectHeaders: [String] = [
         "Authorization",
         "Cookie",
-        "Proxy-Authorization",{{#apiKeyHeaderNames}}
-        "{{#lambda.swiftString}}{{{name}}}{{/lambda.swiftString}}",{{/apiKeyHeaderNames}}
+        "Proxy-Authorization",{{#decided.clientApiKeyHeaderNames}}
+        "{{#lambda.swiftString}}{{{name}}}{{/lambda.swiftString}}",{{/decided.clientApiKeyHeaderNames}}
     ]
 
     /// Whether a header must not leave the origin on a redirect: one named in

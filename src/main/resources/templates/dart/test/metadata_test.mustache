@@ -542,12 +542,12 @@ void main() {
           contains("import 'package:{{packageName}}/{{packageName}}.dart';"));
       expect(quickstart,
           contains('{{clientClassName}}.withToken(host: host, accessToken: token)'));
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
       expect(
           quickstart,
           contains(
-              'client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}('));
-{{/hasExampleOperation}}
+              'client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}('));
+{{/decided.clientHasExampleOperation}}
       expect(quickstart, contains('client.close();'));
     });
 

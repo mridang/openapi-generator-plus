@@ -28,14 +28,14 @@ mix deps.get
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#hasSecuritySchemeDescriptions}}
+{{#decided.clientHasSecuritySchemeDescriptions}}
 ### Security schemes
 
-{{#securitySchemeDescriptions}}
+{{#decided.clientSecuritySchemeDescriptions}}
 - `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/securitySchemeDescriptions}}
+{{/decided.clientSecuritySchemeDescriptions}}
 
-{{/hasSecuritySchemeDescriptions}}
+{{/decided.clientHasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -49,7 +49,7 @@ defmodule BearerAuthentication do
 end
 ```
 
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 ### Basic Auth
 
 ```elixir file
@@ -62,8 +62,8 @@ defmodule BasicAuthentication do
 end
 ```
 
-{{/hasBasicAuth}}
-{{#hasApiKeyAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasApiKeyAuth}}
 ### API Key
 
 ```elixir file
@@ -77,8 +77,8 @@ defmodule ApiKeyAuthentication do
 end
 ```
 
-{{/hasApiKeyAuth}}
-{{#hasOAuth2ClientCredentials}}
+{{/decided.clientHasApiKeyAuth}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```elixir file
@@ -92,8 +92,8 @@ defmodule ClientCredentialsAuthentication do
 end
 ```
 
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```elixir file
@@ -109,8 +109,8 @@ defmodule AuthorizationCodeAuthentication do
 end
 ```
 
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2Password}}
 ### OAuth2 Password
 
 ```elixir file
@@ -125,8 +125,8 @@ defmodule PasswordAuthentication do
 end
 ```
 
-{{/hasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2Password}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -144,8 +144,8 @@ defmodule ImplicitAuthentication do
 end
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```elixir file
@@ -160,8 +160,8 @@ defmodule OpenIdConnectAuthentication do
 end
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -203,8 +203,8 @@ defmodule BasicClientAuthentication do
 end
 ```
 
-{{/hasAnyOAuth2}}
-{{#hasServers}}
+{{/decided.clientHasAnyOAuth2}}
+{{#decided.clientHasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `{{moduleName}}.Servers` module exposes each as a `server_N/0` function returning a `ServerConfiguration`, plus a `{{moduleName}}.Servers.all/0` list. A server the spec gives a name is also found by that name with `Servers.by_name("name")`, which fails with `ArgumentError` when no server has the name. Pass the desired server's URL to the client:
@@ -218,7 +218,7 @@ defmodule ServerClient do
 end
 ```
 
-{{/hasServers}}
+{{/decided.clientHasServers}}
 
 ## Testing
 
@@ -359,13 +359,13 @@ end
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close/1` that aborts the connection instead of draining it, so close it when you stop early (in an `after` block). `read_all/1` reads the rest into memory and leaves the stream closed.
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 
 ```elixir file
 defmodule Download do
-{{#binaryStreamOperation}}
+{{#decided.clientBinaryStreamOperation}}
   def save_to(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, path) do
-    {:ok, stream} = {{moduleName}}.Api.{{#binaryStreamGroup}}{{classname}}{{/binaryStreamGroup}}.{{operationId}}(client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
+    {:ok, stream} = {{moduleName}}.Api.{{#decided.clientBinaryStreamGroup}}{{classname}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}(client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
 
     try do
       IO.puts(stream.status_code)
@@ -374,23 +374,23 @@ defmodule Download do
       {{moduleName}}.ByteStream.close(stream)
     end
   end
-{{/binaryStreamOperation}}
+{{/decided.clientBinaryStreamOperation}}
 end
 ```
-{{/hasBinaryStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `{{clientClassName}}.close/1` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with `RuntimeError` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.of_file(path)` or `BodySource.from_factory(factory)` (a function that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is returned unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered function. It has a `<operation>_stream` function that takes the operation's parameters, its options struct and the trailing `opts` keyword list that carries the stream settings, and returns `{:ok, stream}`, a `JsonLinesStream` of the schema type or an `SseStream` of `ServerSentEvent` (`id`, `event`, `data`, `retry` and the raw `data` text; the `data` is the schema of the `data`, or a string). Enumerate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#hasJsonLinesStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 
 ```elixir file
 defmodule ExportLines do
-{{#jsonLinesStreamOperation}}
+{{#decided.clientJsonLinesStreamOperation}}
   def run(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{#jsonLinesStreamGroup}}{{classname}}{{/jsonLinesStreamGroup}}.{{operationId}}_stream(client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
+    {:ok, stream} = {{moduleName}}.Api.{{#decided.clientJsonLinesStreamGroup}}{{classname}}{{/decided.clientJsonLinesStreamGroup}}.{{operationId}}_stream(client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -398,17 +398,17 @@ defmodule ExportLines do
       {{moduleName}}.JsonLinesStream.close(stream)
     end
   end
-{{/jsonLinesStreamOperation}}
+{{/decided.clientJsonLinesStreamOperation}}
 end
 ```
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 
 ```elixir file
 defmodule FollowEvents do
-{{#sseStreamOperation}}
+{{#decided.clientSseStreamOperation}}
   def run(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{#sseStreamGroup}}{{classname}}{{/sseStreamGroup}}.{{operationId}}_stream(client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, max_reconnects: 3)
+    {:ok, stream} = {{moduleName}}.Api.{{#decided.clientSseStreamGroup}}{{classname}}{{/decided.clientSseStreamGroup}}.{{operationId}}_stream(client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, max_reconnects: 3)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -416,10 +416,10 @@ defmodule FollowEvents do
       {{moduleName}}.SseStream.close(stream)
     end
   end
-{{/sseStreamOperation}}
+{{/decided.clientSseStreamOperation}}
 end
 ```
-{{/hasSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `{{clientClassName}}.close/1`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `opts` also takes `idle_timeout` and `last_event_id`.
 
@@ -430,9 +430,9 @@ An operation that returns a list one page at a time has a `<operation>_pages` fu
 
 ```elixir file
 defmodule ListEverything do
-{{#pagedOperation}}
+{{#decided.clientPagedOperation}}
   def read(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
-    list = {{moduleName}}.Api.{{#pagedGroup}}{{classname}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
+    list = {{moduleName}}.Api.{{#decided.clientPagedGroup}}{{classname}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
 
     Enum.each(list, fn item -> IO.inspect(item) end)
 
@@ -440,7 +440,7 @@ defmodule ListEverything do
       IO.puts("#{length(page.items)} items, status #{page.result.status_code}")
     end
   end
-{{/pagedOperation}}
+{{/decided.clientPagedOperation}}
 end
 ```
 {{/hasPagedOperation}}
@@ -476,47 +476,47 @@ end
 
 Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential. The same four settings can be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```elixir file
 defmodule PerCall do
   def call(client) do
     options = %{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
-    {{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{operationId}}(client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}, options)
-    {{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{operationId}}(client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}, nil, timeout: 5_000)
+    {{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}, options)
+    {{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}, nil, timeout: 5_000)
   end
 end
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 
 ### Credentials
 
-{{#hasClientSchemes}}
-The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#clientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/clientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
+{{#decided.clientHasClientSchemes}}
+The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#decided.clientClientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
 
 ```elixir file
 defmodule SchemeCredential do
   def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#clientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/clientSchemes}})
+    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
   end
 end
 ```
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 Pass `nil` for a credential (or leave it out of a security scheme's authenticator) and the authenticator reads it once, when it is built, from an environment variable. A value you pass wins, an empty variable counts as unset, and a missing required credential raises `ArgumentError` when the client is built. A bearer token or an API key may be a zero-argument function that returns it, called for every request.
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 
 Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
 | `{{schemeId}}` | `{{#lambda.elixirSnake}}{{field}}{{/lambda.elixirSnake}}` | `{{envName}}` |
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
 
 An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 
 ```elixir file
 defmodule RotatingToken do
@@ -530,19 +530,19 @@ end
 
 Every operation takes a `:cancellation_token` option in its trailing `opts` (a `{{moduleName}}.CancellationToken`, next to the per-call options above). A client-level token goes in `TransportOptions.new(cancellation_token: token)` and is merged with the per-call token; either one cancels the call, and a streamed body for its whole life (the next read raises `CancelledException`). A cancelled call returns `{:error, %{{moduleName}}.Errors.CancelledException{}}` (the bang form raises it), never `NetworkTimeoutException`, and a call whose token is already cancelled sends nothing.
 
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```elixir file
 defmodule Cancelling do
   def call(client) do
     token = {{moduleName}}.CancellationToken.new()
     {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
-    {{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{operationId}}(client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}, nil, cancellation_token: token)
+    {{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}, nil, cancellation_token: token)
   end
 end
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 
 ### Hooks and telemetry
 

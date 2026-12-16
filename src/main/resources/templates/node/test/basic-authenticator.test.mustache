@@ -2,9 +2,9 @@
 
 import * as util from 'node:util';
 import { BasicAuthenticator } from '../src/auth/basic-authenticator{{importFileExtension}}';
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 import { DigestAuthenticator } from '../src/auth/digest-authenticator{{importFileExtension}}';
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
 describe('BasicAuthenticator', () => {
   // bhv: authbasic011
@@ -162,7 +162,7 @@ describe('BasicAuthenticator', () => {
     });
   });
 });
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
 describe('DigestAuthenticator', () => {
   const host = 'https://api.example.com';
@@ -247,4 +247,4 @@ describe('DigestAuthenticator', () => {
     expect(JSON.stringify(auth)).not.toContain(secret);
   });
 });
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}

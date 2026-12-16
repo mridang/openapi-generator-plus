@@ -580,21 +580,21 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authscheme001
     @Test("a scheme reads its own credential variables from the environment")
     func testASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
         _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-value", {{/envVars}}])
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     /* An explicit credential needs no environment at all. */
     // bhv: authscheme002
     @Test("explicit arguments need no environment")
     func testExplicitArgumentsNeedNoEnvironment() throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
         _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: "explicit-value", {{/envVars}}environment: [:])
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#metadataUrlTest}}
     // bhv: authscheme700
     @Test("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
@@ -603,17 +603,17 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     }
 
 {{/metadataUrlTest}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     /* The credential keyword is optional: the public initializer takes the host alone. */
     // bhv: lifecycle015
     @Test("takes one optional keyword credential per security scheme named after it")
     func testTakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
         do {
             let hostAlone: (String) throws -> {{className}} = { try {{className}}(host: $0) }
             _ = hostAlone
         }
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     // bhv: lifecycle004
@@ -634,7 +634,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authbasic003
     @Test("missing credentials fail at construction for every scheme")
     func testMissingCredentialsFailAtConstructionForEveryScheme() {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
         do {
 {{#envVars}}
 {{#-first}}
@@ -646,10 +646,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
                 _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [:])
             }
         }
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#hasEmptyVariableBhv}}
     // bhv: {{emptyVariableBhv}}
     @Test("{{className}} treats an empty variable as unset")
@@ -665,7 +665,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         }
     }
 {{/hasEmptyVariableBhv}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     // MARK: - One credential per security scheme (F857)
 
     /// A loopback server that answers every request with one JSON item and keeps
@@ -912,13 +912,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("the client provides a generated wrapper class for every security scheme the spec declares")
     func testTheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
         let declared: [Any.Type] = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
             {{className}}.self,
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
         ]
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
         #expect(declared.contains { ObjectIdentifier($0) == ObjectIdentifier({{className}}.self) })
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     // MARK: - Call hook

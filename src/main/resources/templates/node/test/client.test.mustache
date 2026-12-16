@@ -958,9 +958,9 @@ describe('generated documentation', () => {
   test('a generated SDK ships a quickstart example that builds a client and calls one operation', () => {
     expect(quickstart).toContain('{{npmName}}');
     expect(quickstart).toContain('{{clientClassName}}.withToken(host, token)');
-{{#hasExampleOperation}}
-    expect(quickstart).toContain('client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{nickname}}{{/exampleOperation}}(');
-{{/hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
+    expect(quickstart).toContain('client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{nickname}}{{/decided.clientExampleOperation}}(');
+{{/decided.clientHasExampleOperation}}
     expect(quickstart).toContain('await client.close();');
   });
 

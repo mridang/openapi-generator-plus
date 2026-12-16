@@ -3876,14 +3876,14 @@ defmodule {{moduleName}}.ObjectSerializerTest do
   @round_trip_seed 20_261_129
   @round_trip_cases 5
   @round_trip_schemas [
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
     "{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
   ]
   @round_trip_models ~w(
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
     {{classname}}
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
   )
 
   describe "round trip of every model" do

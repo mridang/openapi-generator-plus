@@ -34,9 +34,9 @@ use crate::errors::too_many_requests_exception::TooManyRequestsException;
 use crate::errors::unauthorized_exception::UnauthorizedException;
 use crate::errors::unprocessable_entity_exception::UnprocessableEntityException;
 use crate::errors::unsupported_media_type_exception::UnsupportedMediaTypeException;
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 use crate::errors::{{snakeName}}::{{className}};
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 
 /// Branded root of the SDK error hierarchy.
 ///
@@ -107,9 +107,9 @@ impl {{errorPrefix}}Exception for SerializationException {}
 impl {{errorPrefix}}Exception for PaginationException {}
 impl {{errorPrefix}}Exception for OAuth2ServerException {}
 impl {{errorPrefix}}Exception for OAuth2TokenException {}
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 impl {{errorPrefix}}Exception for {{className}} {}
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 
 /// Implements [`ApiErrorInfo`] for the named 4xx wrappers, which reach their
 /// [`ApiException`] through the [`ClientException`] they wrap.
@@ -277,10 +277,10 @@ pub enum Error {
     Api(Box<ApiException>),
     /// A buffered response body passed the transport's `max_response_bytes`.
     ResponseTooLarge(Box<ResponseTooLargeException>),
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
     /// A response whose body is the declared error schema of its status.
     {{className}}(Box<{{className}}>),
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
     /// No HTTP response arrived: the connection was refused, reset or failed.
     Network(Box<NetworkException>),
     /// The call ran out of its time budget before a response arrived.
@@ -334,9 +334,9 @@ impl Error {
             Self::Server(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Api(e) => Some(e.as_ref()),
             Self::ResponseTooLarge(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
             Self::{{className}}(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
             Self::Network(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::NetworkTimeout(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
             Self::Stream(e) => Some(ApiErrorInfo::api_error(e.as_ref())),
@@ -387,9 +387,9 @@ impl Error {
             Self::Server(e) => e.as_ref(),
             Self::Api(e) => e.as_ref(),
             Self::ResponseTooLarge(e) => e.as_ref(),
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
             Self::{{className}}(e) => e.as_ref(),
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
             Self::Network(e) => e.as_ref(),
             Self::NetworkTimeout(e) => e.as_ref(),
             Self::Stream(e) => e.as_ref(),
@@ -463,9 +463,9 @@ error_from!(
     Server(ServerException),
     Api(ApiException),
     ResponseTooLarge(ResponseTooLargeException),
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
     {{className}}({{className}}),
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
     Network(NetworkException),
     NetworkTimeout(NetworkTimeoutException),
     Stream(StreamException),
@@ -520,9 +520,9 @@ impl From<Box<dyn std::error::Error + Send + Sync>> for Error {
             Server(ServerException),
             Api(ApiException),
             ResponseTooLarge(ResponseTooLargeException),
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
             {{className}}({{className}}),
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
             Network(NetworkException),
             NetworkTimeout(NetworkTimeoutException),
             Stream(StreamException),
@@ -547,11 +547,11 @@ pub(crate) fn api_error_of<'a>(error: &'a (dyn std::error::Error + Send + Sync +
     if let Some(e) = error.downcast_ref::<ApiException>() {
         return Some(e);
     }
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
     if let Some(e) = error.downcast_ref::<{{className}}>() {
         return Some(ApiErrorInfo::api_error(e));
     }
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
     macro_rules! wrapped {
         ($($error:ty),+ $(,)?) => {
             $(

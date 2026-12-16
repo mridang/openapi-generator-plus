@@ -20,7 +20,7 @@ import "fmt"
 //	builder, err := {{packageName}}.NewConfigurationBuilder().
 //		Server({{packageName}}.Server1, map[string]string{"environment": "staging"})
 var (
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
 	/* Server{{serverIndex}} is the server configuration for: {{#goBlockComment}}{{{serverUrl}}}{{/goBlockComment}}{{#serverDescription}}
 	 * {{#goBlockComment}}{{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/goBlockComment}}{{/serverDescription}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
@@ -36,13 +36,13 @@ var (
 {{/serverVariables}}		}{{/hasVariables}}{{^hasVariables}}map[string]ServerVariable{}{{/hasVariables}},
 	)
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
 )
 
 // AllServers contains all server configurations in declaration order.
 var AllServers = []*ServerConfiguration{
-{{#serverConfigs}}	Server{{serverIndex}},
-{{/serverConfigs}}}
+{{#decided.clientServerConfigs}}	Server{{serverIndex}},
+{{/decided.clientServerConfigs}}}
 
 // ServerByName returns the server the specification gives the name name
 // (OpenAPI 3.2 name). When no server has that name it returns

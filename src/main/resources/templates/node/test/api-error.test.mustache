@@ -933,8 +933,8 @@ describe('ApiError typed errors', () => {
     expect(ApiException.fromResponse(502, new ResponseHeaders(), '{}', undefined, {}).constructor).toBe(BadGatewayException);
     expect(ApiException.fromResponse(404, new ResponseHeaders(), '{}', undefined, undefined).constructor).toBe(NotFoundException);
   });
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
   // bhv: errors204
@@ -948,8 +948,8 @@ describe('ApiError typed errors', () => {
     expect(error.cause).toBeDefined();
   });
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 });
 
 describe('ApiError misc behaviours', () => {
