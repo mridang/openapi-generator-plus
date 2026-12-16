@@ -295,7 +295,7 @@ What stays in code, each with its reason:
 
 - `BetterJavaCodegen.fromModel` and `endWithPeriod`: a formatting rule. The model's header Javadoc summary must end with a period under google_checks `SummaryJavadoc`; it changes the text of the author's description, not a model decision.
 - `BetterJavaCodegen.sdkOwnTypeNames`: a model named `Builder` cannot be a class nested in the class with that name, a fact of the language.
-- The legacy default text that `AbstractBetterCodegen.overlaySpelledDefaults` lays over a decided field (a container, a model or a union default). Every language that prints decided defaults shares it; the descriptor decides which of the texts a language keeps.
+- The legacy default text that `SpelledDefaults` lays over a decided field (a container, a model or a union default). Every language that prints decided defaults shares it; the descriptor decides which of the texts a language keeps.
 
 ## Differences from before the shared generator
 
