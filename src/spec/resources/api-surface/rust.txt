@@ -129,6 +129,10 @@ async fn petstore::api::ProblemsApi::get_upstream(&self, String, Option<&petstor
 async fn petstore::api::ProblemsApi::get_upstream_with_http_info(&self, String, Option<&petstore::api::options::GetUpstreamOptions>) -> Result<petstore::ApiResult<petstore::models::ModelResult>, petstore::errors::Error>
 async fn petstore::api::ProblemsApi::take_lock(&self, String, Option<&petstore::api::options::TakeLockOptions>) -> Result<petstore::models::ModelResult, petstore::errors::Error>
 async fn petstore::api::ProblemsApi::take_lock_with_http_info(&self, String, Option<&petstore::api::options::TakeLockOptions>) -> Result<petstore::ApiResult<petstore::models::ModelResult>, petstore::errors::Error>
+async fn petstore::api::StoreApi::audit_shelves(&self, Option<&petstore::api::options::AuditShelvesOptions>) -> Result<petstore::models::AuditShelvesResponse, petstore::errors::Error>
+async fn petstore::api::StoreApi::audit_shelves_with_http_info(&self, Option<&petstore::api::options::AuditShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::AuditShelvesResponse>, petstore::errors::Error>
+async fn petstore::api::StoreApi::count_shelves(&self, Option<&petstore::api::options::CountShelvesOptions>) -> Result<petstore::models::CountShelvesResponse, petstore::errors::Error>
+async fn petstore::api::StoreApi::count_shelves_with_http_info(&self, Option<&petstore::api::options::CountShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::CountShelvesResponse>, petstore::errors::Error>
 async fn petstore::api::StoreApi::create_account(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> Result<petstore::models::Account, petstore::errors::Error>
 async fn petstore::api::StoreApi::create_account_with_http_info(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>
 async fn petstore::api::StoreApi::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> Result<(), petstore::errors::Error>
@@ -180,6 +184,8 @@ async fn petstore::api::StoreApi::patch_memo(&self, String, petstore::models::Me
 async fn petstore::api::StoreApi::patch_memo_with_http_info(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> Result<petstore::ApiResult<petstore::models::Memo>, petstore::errors::Error>
 async fn petstore::api::StoreApi::place_order(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> Result<petstore::models::Order, petstore::errors::Error>
 async fn petstore::api::StoreApi::place_order_with_http_info(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::StoreApi::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::models::File2, petstore::errors::Error>
+async fn petstore::api::StoreApi::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> Result<petstore::ApiResult<petstore::models::File2>, petstore::errors::Error>
 async fn petstore::api::StoreApi::reserve_stock(&self, Option<&petstore::api::options::ReserveStockOptions>) -> Result<petstore::models::ReserveStockResponse, petstore::errors::Error>
 async fn petstore::api::StoreApi::reserve_stock_with_http_info(&self, Option<&petstore::api::options::ReserveStockOptions>) -> Result<petstore::ApiResult<petstore::models::ReserveStockResponse>, petstore::errors::Error>
 async fn petstore::api::StoreApi::search_store(&self, Option<&petstore::api::options::SearchStoreOptions>) -> Result<Vec<petstore::models::Order>, petstore::errors::Error>
@@ -231,12 +237,14 @@ enum petstore::models::AllowanceConfirmedEnum
 enum petstore::models::AllowanceGradeEnum
 enum petstore::models::AllowanceOffsetEnum
 enum petstore::models::AllowanceWeightEnum
+enum petstore::models::AuditShelvesResponse
 enum petstore::models::Availability
 enum petstore::models::Bucket
 enum petstore::models::Color
 enum petstore::models::ConstChildAObjectEnum
 enum petstore::models::ConstChildBObjectEnum
 enum petstore::models::ConstUnion
+enum petstore::models::CountShelvesResponse
 enum petstore::models::Coverage
 enum petstore::models::DefaultsModeEnum
 enum petstore::models::DefaultsModesEnum
@@ -346,6 +354,14 @@ field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, St
 field petstore::api::options::AttachPetFilesOptions::max_retries: Option<u32>
 field petstore::api::options::AttachPetFilesOptions::raw_query: Option<String>
 field petstore::api::options::AttachPetFilesOptions::timeout: Option<Duration>
+field petstore::api::options::AuditShelvesOptions::headers: HashMap<String, String>
+field petstore::api::options::AuditShelvesOptions::max_retries: Option<u32>
+field petstore::api::options::AuditShelvesOptions::raw_query: Option<String>
+field petstore::api::options::AuditShelvesOptions::timeout: Option<Duration>
+field petstore::api::options::CountShelvesOptions::headers: HashMap<String, String>
+field petstore::api::options::CountShelvesOptions::max_retries: Option<u32>
+field petstore::api::options::CountShelvesOptions::raw_query: Option<String>
+field petstore::api::options::CountShelvesOptions::timeout: Option<Duration>
 field petstore::api::options::CreateAccountOptions::headers: HashMap<String, String>
 field petstore::api::options::CreateAccountOptions::max_retries: Option<u32>
 field petstore::api::options::CreateAccountOptions::raw_query: Option<String>
@@ -644,6 +660,12 @@ field petstore::api::options::PlaceOrderOptions::headers: HashMap<String, String
 field petstore::api::options::PlaceOrderOptions::max_retries: Option<u32>
 field petstore::api::options::PlaceOrderOptions::raw_query: Option<String>
 field petstore::api::options::PlaceOrderOptions::timeout: Option<Duration>
+field petstore::api::options::PlanShelvesOptions::headers: HashMap<String, String>
+field petstore::api::options::PlanShelvesOptions::labels: Option<HashMap<String, Vec<petstore::models::ShelfLabel>>>
+field petstore::api::options::PlanShelvesOptions::max_retries: Option<u32>
+field petstore::api::options::PlanShelvesOptions::raw_query: Option<String>
+field petstore::api::options::PlanShelvesOptions::slots: HashMap<String, petstore::models::ShelfSlot>
+field petstore::api::options::PlanShelvesOptions::timeout: Option<Duration>
 field petstore::api::options::PostNoteOptions::headers: HashMap<String, String>
 field petstore::api::options::PostNoteOptions::max_retries: Option<u32>
 field petstore::api::options::PostNoteOptions::raw_query: Option<String>
@@ -958,6 +980,7 @@ field petstore::models::EnumFlags::name: Option<String>
 field petstore::models::EnumFlags::ratio: Option<petstore::models::EnumFlagsRatioEnum>
 field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
+field petstore::models::File2::checksum: Option<String>
 field petstore::models::File::size: Option<i64>
 field petstore::models::FormatDefaults::alarm: Option<chrono::NaiveTime>
 field petstore::models::FormatDefaults::created_at: Option<petstore::date_time::DateTime>
@@ -1099,6 +1122,7 @@ field petstore::models::PhotoMetadata::location: Option<petstore::models::PhotoM
 field petstore::models::PhotoMetadata::taken_at: Option<petstore::date_time::DateTime>
 field petstore::models::PhotoMetadataLocation::lat: Option<f64>
 field petstore::models::PhotoMetadataLocation::lng: Option<f64>
+field petstore::models::PlanShelvesRequest::slots: HashMap<String, petstore::models::ShelfSlot>
 field petstore::models::PostNoteRequest::text: String
 field petstore::models::PriceBounds::amount: rust_decimal::Decimal
 field petstore::models::ProjectNotFound::code: Option<i32>
@@ -1145,6 +1169,10 @@ field petstore::models::SetPetPreferencesRequest::route: Option<String>
 field petstore::models::SetPetPreferencesRequest::snooze: Option<chrono::TimeDelta>
 field petstore::models::SetPetPreferencesRequest::tags: Option<Vec<String>>
 field petstore::models::SetPetPreferencesRequest::urgent: Option<bool>
+field petstore::models::ShelfCounts::by_bin: Option<HashMap<String, i64>>
+field petstore::models::ShelfCounts::counts: Option<Vec<i64>>
+field petstore::models::ShelfLabel::text: Option<String>
+field petstore::models::ShelfSlot::aisle: Option<String>
 field petstore::models::Shipment::customs_code: Option<String>
 field petstore::models::Shipment::kind: String
 field petstore::models::Shipment::postcode: Option<String>
@@ -1577,6 +1605,10 @@ fn petstore::api::ProblemsApiTrait::get_upstream_with_http_info(&self, String, O
 fn petstore::api::ProblemsApiTrait::take_lock(&self, String, Option<&petstore::api::options::TakeLockOptions>) -> impl Future<Output = Result<petstore::models::ModelResult, petstore::errors::Error>>
 fn petstore::api::ProblemsApiTrait::take_lock_with_http_info(&self, String, Option<&petstore::api::options::TakeLockOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ModelResult>, petstore::errors::Error>>
 fn petstore::api::StoreApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
+fn petstore::api::StoreApiTrait::audit_shelves(&self, Option<&petstore::api::options::AuditShelvesOptions>) -> impl Future<Output = Result<petstore::models::AuditShelvesResponse, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::audit_shelves_with_http_info(&self, Option<&petstore::api::options::AuditShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::AuditShelvesResponse>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::count_shelves(&self, Option<&petstore::api::options::CountShelvesOptions>) -> impl Future<Output = Result<petstore::models::CountShelvesResponse, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::count_shelves_with_http_info(&self, Option<&petstore::api::options::CountShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::CountShelvesResponse>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::create_account(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> impl Future<Output = Result<petstore::models::Account, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::create_account_with_http_info(&self, petstore::models::Account, Option<&petstore::api::options::CreateAccountOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Account>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::delete_order(&self, i64, Option<&petstore::api::options::DeleteOrderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
@@ -1628,6 +1660,8 @@ fn petstore::api::StoreApiTrait::patch_memo(&self, String, petstore::models::Mem
 fn petstore::api::StoreApiTrait::patch_memo_with_http_info(&self, String, petstore::models::Memo, Option<&petstore::api::options::PatchMemoOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Memo>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::place_order(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> impl Future<Output = Result<petstore::models::Order, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::place_order_with_http_info(&self, Option<petstore::models::Order>, Option<&petstore::api::options::PlaceOrderOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::plan_shelves(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::models::File2, petstore::errors::Error>>
+fn petstore::api::StoreApiTrait::plan_shelves_with_http_info(&self, Option<&petstore::api::options::PlanShelvesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::File2>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::reserve_stock(&self, Option<&petstore::api::options::ReserveStockOptions>) -> impl Future<Output = Result<petstore::models::ReserveStockResponse, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::reserve_stock_with_http_info(&self, Option<&petstore::api::options::ReserveStockOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ReserveStockResponse>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::search_store(&self, Option<&petstore::api::options::SearchStoreOptions>) -> impl Future<Output = Result<Vec<petstore::models::Order>, petstore::errors::Error>>
@@ -1684,6 +1718,16 @@ fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AttachPetFilesOptions::new(petstore::BodySource) -> Self
 fn petstore::api::options::AttachPetFilesOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::AuditShelvesOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AuditShelvesOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AuditShelvesOptions::new() -> Self
+fn petstore::api::options::AuditShelvesOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AuditShelvesOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::CountShelvesOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::CountShelvesOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::CountShelvesOptions::new() -> Self
+fn petstore::api::options::CountShelvesOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::CountShelvesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::CreateAccountOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::CreateAccountOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::CreateAccountOptions::new() -> Self
@@ -2053,6 +2097,12 @@ fn petstore::api::options::PlaceOrderOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PlaceOrderOptions::new() -> Self
 fn petstore::api::options::PlaceOrderOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::PlaceOrderOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::PlanShelvesOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::PlanShelvesOptions::labels(self, HashMap<String, Vec<petstore::models::ShelfLabel>>) -> Self
+fn petstore::api::options::PlanShelvesOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::PlanShelvesOptions::new(HashMap<String, petstore::models::ShelfSlot>) -> Self
+fn petstore::api::options::PlanShelvesOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::PlanShelvesOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::PostNoteOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PostNoteOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PostNoteOptions::new() -> Self
@@ -2579,6 +2629,8 @@ fn petstore::models::EnumFlagsRatioEnum::all_values() -> Vec<petstore::models::E
 fn petstore::models::Error::new() -> Self
 fn petstore::models::Error::with_code(self, i32) -> Self
 fn petstore::models::Error::with_message(self, String) -> Self
+fn petstore::models::File2::new() -> Self
+fn petstore::models::File2::with_checksum(self, String) -> Self
 fn petstore::models::File::new() -> Self
 fn petstore::models::File::with_size(self, i64) -> Self
 fn petstore::models::FormatDefaults::new() -> Self
@@ -2761,6 +2813,8 @@ fn petstore::models::PhotoMetadata::with_taken_at(self, petstore::date_time::Dat
 fn petstore::models::PhotoMetadataLocation::new() -> Self
 fn petstore::models::PhotoMetadataLocation::with_lat(self, f64) -> Self
 fn petstore::models::PhotoMetadataLocation::with_lng(self, f64) -> Self
+fn petstore::models::PlanShelvesRequest::new(HashMap<String, petstore::models::ShelfSlot>) -> Self
+fn petstore::models::PlanShelvesRequest::with_slots(self, HashMap<String, petstore::models::ShelfSlot>) -> Self
 fn petstore::models::PostNoteRequest::new(String) -> Self
 fn petstore::models::PostNoteRequest::with_text(self, String) -> Self
 fn petstore::models::PriceBounds::new(rust_decimal::Decimal) -> Self
@@ -2822,6 +2876,13 @@ fn petstore::models::SetPetPreferencesRequest::with_route(self, String) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_snooze(self, chrono::TimeDelta) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_tags(self, Vec<String>) -> Self
 fn petstore::models::SetPetPreferencesRequest::with_urgent(self, bool) -> Self
+fn petstore::models::ShelfCounts::new() -> Self
+fn petstore::models::ShelfCounts::with_by_bin(self, HashMap<String, i64>) -> Self
+fn petstore::models::ShelfCounts::with_counts(self, Vec<i64>) -> Self
+fn petstore::models::ShelfLabel::new() -> Self
+fn petstore::models::ShelfLabel::with_text(self, String) -> Self
+fn petstore::models::ShelfSlot::new() -> Self
+fn petstore::models::ShelfSlot::with_aisle(self, String) -> Self
 fn petstore::models::Shipment::new(String) -> Self
 fn petstore::models::Shipment::with_customs_code(self, String) -> Self
 fn petstore::models::Shipment::with_kind(self, String) -> Self
@@ -2990,6 +3051,8 @@ impl Clone for petstore::api::options::AddPetPhotosOptions
 impl Clone for petstore::api::options::AddPetTreatmentOptions
 impl Clone for petstore::api::options::AppendPetNoteOptions
 impl Clone for petstore::api::options::AttachPetFilesOptions
+impl Clone for petstore::api::options::AuditShelvesOptions
+impl Clone for petstore::api::options::CountShelvesOptions
 impl Clone for petstore::api::options::CreateAccountOptions
 impl Clone for petstore::api::options::CreateAdoptionOptions
 impl Clone for petstore::api::options::DeleteOrderOptions
@@ -3057,6 +3120,7 @@ impl Clone for petstore::api::options::PatchMemoOptions
 impl Clone for petstore::api::options::PatchMemoResponseHeaders
 impl Clone for petstore::api::options::PingHealthOptions
 impl Clone for petstore::api::options::PlaceOrderOptions
+impl Clone for petstore::api::options::PlanShelvesOptions
 impl Clone for petstore::api::options::PostNoteOptions
 impl Clone for petstore::api::options::PostNoteXmlOptions
 impl Clone for petstore::api::options::ProbeHealthOptions
@@ -3154,6 +3218,7 @@ impl Clone for petstore::models::AppendPetNoteRequest
 impl Clone for petstore::models::ApprovedAdoption
 impl Clone for petstore::models::AttachPetFilesRequest
 impl Clone for petstore::models::Audit
+impl Clone for petstore::models::AuditShelvesResponse
 impl Clone for petstore::models::Availability
 impl Clone for petstore::models::BinaryVault
 impl Clone for petstore::models::Blobs
@@ -3169,6 +3234,7 @@ impl Clone for petstore::models::ConstChildAObjectEnum
 impl Clone for petstore::models::ConstChildB
 impl Clone for petstore::models::ConstChildBObjectEnum
 impl Clone for petstore::models::ConstUnion
+impl Clone for petstore::models::CountShelvesResponse
 impl Clone for petstore::models::Counters
 impl Clone for petstore::models::Coverage
 impl Clone for petstore::models::DecimalContainers
@@ -3191,6 +3257,7 @@ impl Clone for petstore::models::EnumFlagsFlagEnum
 impl Clone for petstore::models::EnumFlagsRatioEnum
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::File
+impl Clone for petstore::models::File2
 impl Clone for petstore::models::FormatDefaults
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
@@ -3248,6 +3315,7 @@ impl Clone for petstore::models::PhaseHolder
 impl Clone for petstore::models::Photo
 impl Clone for petstore::models::PhotoMetadata
 impl Clone for petstore::models::PhotoMetadataLocation
+impl Clone for petstore::models::PlanShelvesRequest
 impl Clone for petstore::models::PostNoteRequest
 impl Clone for petstore::models::PriceBounds
 impl Clone for petstore::models::Priority
@@ -3276,6 +3344,9 @@ impl Clone for petstore::models::SetPetAvatarRequest
 impl Clone for petstore::models::SetPetAvatarThumbnailRequest
 impl Clone for petstore::models::SetPetPreferencesRequest
 impl Clone for petstore::models::Shape
+impl Clone for petstore::models::ShelfCounts
+impl Clone for petstore::models::ShelfLabel
+impl Clone for petstore::models::ShelfSlot
 impl Clone for petstore::models::Shipment
 impl Clone for petstore::models::Slot
 impl Clone for petstore::models::SlotChoice
@@ -3369,6 +3440,8 @@ impl Debug for petstore::api::options::AddPetPhotosOptions
 impl Debug for petstore::api::options::AddPetTreatmentOptions
 impl Debug for petstore::api::options::AppendPetNoteOptions
 impl Debug for petstore::api::options::AttachPetFilesOptions
+impl Debug for petstore::api::options::AuditShelvesOptions
+impl Debug for petstore::api::options::CountShelvesOptions
 impl Debug for petstore::api::options::CreateAccountOptions
 impl Debug for petstore::api::options::CreateAdoptionOptions
 impl Debug for petstore::api::options::DeleteOrderOptions
@@ -3436,6 +3509,7 @@ impl Debug for petstore::api::options::PatchMemoOptions
 impl Debug for petstore::api::options::PatchMemoResponseHeaders
 impl Debug for petstore::api::options::PingHealthOptions
 impl Debug for petstore::api::options::PlaceOrderOptions
+impl Debug for petstore::api::options::PlanShelvesOptions
 impl Debug for petstore::api::options::PostNoteOptions
 impl Debug for petstore::api::options::PostNoteXmlOptions
 impl Debug for petstore::api::options::ProbeHealthOptions
@@ -3568,6 +3642,7 @@ impl Debug for petstore::models::AppendPetNoteRequest
 impl Debug for petstore::models::ApprovedAdoption
 impl Debug for petstore::models::AttachPetFilesRequest
 impl Debug for petstore::models::Audit
+impl Debug for petstore::models::AuditShelvesResponse
 impl Debug for petstore::models::Availability
 impl Debug for petstore::models::BinaryVault
 impl Debug for petstore::models::Blobs
@@ -3583,6 +3658,7 @@ impl Debug for petstore::models::ConstChildAObjectEnum
 impl Debug for petstore::models::ConstChildB
 impl Debug for petstore::models::ConstChildBObjectEnum
 impl Debug for petstore::models::ConstUnion
+impl Debug for petstore::models::CountShelvesResponse
 impl Debug for petstore::models::Counters
 impl Debug for petstore::models::Coverage
 impl Debug for petstore::models::DecimalContainers
@@ -3605,6 +3681,7 @@ impl Debug for petstore::models::EnumFlagsFlagEnum
 impl Debug for petstore::models::EnumFlagsRatioEnum
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::File
+impl Debug for petstore::models::File2
 impl Debug for petstore::models::FormatDefaults
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
@@ -3662,6 +3739,7 @@ impl Debug for petstore::models::PhaseHolder
 impl Debug for petstore::models::Photo
 impl Debug for petstore::models::PhotoMetadata
 impl Debug for petstore::models::PhotoMetadataLocation
+impl Debug for petstore::models::PlanShelvesRequest
 impl Debug for petstore::models::PostNoteRequest
 impl Debug for petstore::models::PriceBounds
 impl Debug for petstore::models::Priority
@@ -3690,6 +3768,9 @@ impl Debug for petstore::models::SetPetAvatarRequest
 impl Debug for petstore::models::SetPetAvatarThumbnailRequest
 impl Debug for petstore::models::SetPetPreferencesRequest
 impl Debug for petstore::models::Shape
+impl Debug for petstore::models::ShelfCounts
+impl Debug for petstore::models::ShelfLabel
+impl Debug for petstore::models::ShelfSlot
 impl Debug for petstore::models::Shipment
 impl Debug for petstore::models::Slot
 impl Debug for petstore::models::SlotChoice
@@ -3761,6 +3842,8 @@ impl Default for petstore::api::options::AddPetLabelOptions
 impl Default for petstore::api::options::AddPetOptions
 impl Default for petstore::api::options::AddPetTreatmentOptions
 impl Default for petstore::api::options::AppendPetNoteOptions
+impl Default for petstore::api::options::AuditShelvesOptions
+impl Default for petstore::api::options::CountShelvesOptions
 impl Default for petstore::api::options::CreateAccountOptions
 impl Default for petstore::api::options::CreateAdoptionOptions
 impl Default for petstore::api::options::DeleteOrderOptions
@@ -3908,6 +3991,7 @@ impl Default for petstore::models::EnumFlagsFlagEnum
 impl Default for petstore::models::EnumFlagsRatioEnum
 impl Default for petstore::models::Error
 impl Default for petstore::models::File
+impl Default for petstore::models::File2
 impl Default for petstore::models::FormatDefaults
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
@@ -3959,6 +4043,7 @@ impl Default for petstore::models::PhaseHolder
 impl Default for petstore::models::Photo
 impl Default for petstore::models::PhotoMetadata
 impl Default for petstore::models::PhotoMetadataLocation
+impl Default for petstore::models::PlanShelvesRequest
 impl Default for petstore::models::PostNoteRequest
 impl Default for petstore::models::PriceBounds
 impl Default for petstore::models::Priority
@@ -3980,6 +4065,9 @@ impl Default for petstore::models::Sensors
 impl Default for petstore::models::Separator
 impl Default for petstore::models::SetPetAvatarRequest
 impl Default for petstore::models::SetPetPreferencesRequest
+impl Default for petstore::models::ShelfCounts
+impl Default for petstore::models::ShelfLabel
+impl Default for petstore::models::ShelfSlot
 impl Default for petstore::models::Shipment
 impl Default for petstore::models::Slot
 impl Default for petstore::models::SlotChoice2
@@ -4177,6 +4265,7 @@ impl Eq for petstore::models::EnumFlagsFlagEnum
 impl Eq for petstore::models::EnumFlagsRatioEnum
 impl Eq for petstore::models::Error
 impl Eq for petstore::models::File
+impl Eq for petstore::models::File2
 impl Eq for petstore::models::FormatDefaults
 impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::IdOrCode
@@ -4235,6 +4324,8 @@ impl Eq for petstore::models::RetentionLength
 impl Eq for petstore::models::Separator
 impl Eq for petstore::models::SetPetAvatarRequest
 impl Eq for petstore::models::SetPetAvatarThumbnailRequest
+impl Eq for petstore::models::ShelfLabel
+impl Eq for petstore::models::ShelfSlot
 impl Eq for petstore::models::Shipment
 impl Eq for petstore::models::SlotChoice
 impl Eq for petstore::models::Stage
@@ -4420,6 +4511,7 @@ impl Hash for petstore::models::EnumFlagsFlagEnum
 impl Hash for petstore::models::EnumFlagsRatioEnum
 impl Hash for petstore::models::Error
 impl Hash for petstore::models::File
+impl Hash for petstore::models::File2
 impl Hash for petstore::models::FormatDefaults
 impl Hash for petstore::models::FulfilmentState
 impl Hash for petstore::models::IdOrCode
@@ -4478,6 +4570,8 @@ impl Hash for petstore::models::RetentionLength
 impl Hash for petstore::models::Separator
 impl Hash for petstore::models::SetPetAvatarRequest
 impl Hash for petstore::models::SetPetAvatarThumbnailRequest
+impl Hash for petstore::models::ShelfLabel
+impl Hash for petstore::models::ShelfSlot
 impl Hash for petstore::models::Shipment
 impl Hash for petstore::models::SlotChoice
 impl Hash for petstore::models::Stage
@@ -4562,6 +4656,7 @@ impl PartialEq for petstore::models::AppendPetNoteRequest
 impl PartialEq for petstore::models::ApprovedAdoption
 impl PartialEq for petstore::models::AttachPetFilesRequest
 impl PartialEq for petstore::models::Audit
+impl PartialEq for petstore::models::AuditShelvesResponse
 impl PartialEq for petstore::models::Availability
 impl PartialEq for petstore::models::BinaryVault
 impl PartialEq for petstore::models::Blobs
@@ -4577,6 +4672,7 @@ impl PartialEq for petstore::models::ConstChildAObjectEnum
 impl PartialEq for petstore::models::ConstChildB
 impl PartialEq for petstore::models::ConstChildBObjectEnum
 impl PartialEq for petstore::models::ConstUnion
+impl PartialEq for petstore::models::CountShelvesResponse
 impl PartialEq for petstore::models::Counters
 impl PartialEq for petstore::models::Coverage
 impl PartialEq for petstore::models::DecimalContainers
@@ -4599,6 +4695,7 @@ impl PartialEq for petstore::models::EnumFlagsFlagEnum
 impl PartialEq for petstore::models::EnumFlagsRatioEnum
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::File
+impl PartialEq for petstore::models::File2
 impl PartialEq for petstore::models::FormatDefaults
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
@@ -4656,6 +4753,7 @@ impl PartialEq for petstore::models::PhaseHolder
 impl PartialEq for petstore::models::Photo
 impl PartialEq for petstore::models::PhotoMetadata
 impl PartialEq for petstore::models::PhotoMetadataLocation
+impl PartialEq for petstore::models::PlanShelvesRequest
 impl PartialEq for petstore::models::PostNoteRequest
 impl PartialEq for petstore::models::PriceBounds
 impl PartialEq for petstore::models::Priority
@@ -4684,6 +4782,9 @@ impl PartialEq for petstore::models::SetPetAvatarRequest
 impl PartialEq for petstore::models::SetPetAvatarThumbnailRequest
 impl PartialEq for petstore::models::SetPetPreferencesRequest
 impl PartialEq for petstore::models::Shape
+impl PartialEq for petstore::models::ShelfCounts
+impl PartialEq for petstore::models::ShelfLabel
+impl PartialEq for petstore::models::ShelfSlot
 impl PartialEq for petstore::models::Shipment
 impl PartialEq for petstore::models::Slot
 impl PartialEq for petstore::models::SlotChoice
@@ -4774,6 +4875,7 @@ impl StructuralPartialEq for petstore::models::AppendPetNoteRequest
 impl StructuralPartialEq for petstore::models::ApprovedAdoption
 impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
 impl StructuralPartialEq for petstore::models::Audit
+impl StructuralPartialEq for petstore::models::AuditShelvesResponse
 impl StructuralPartialEq for petstore::models::Availability
 impl StructuralPartialEq for petstore::models::BinaryVault
 impl StructuralPartialEq for petstore::models::Blobs
@@ -4789,6 +4891,7 @@ impl StructuralPartialEq for petstore::models::ConstChildAObjectEnum
 impl StructuralPartialEq for petstore::models::ConstChildB
 impl StructuralPartialEq for petstore::models::ConstChildBObjectEnum
 impl StructuralPartialEq for petstore::models::ConstUnion
+impl StructuralPartialEq for petstore::models::CountShelvesResponse
 impl StructuralPartialEq for petstore::models::Counters
 impl StructuralPartialEq for petstore::models::Coverage
 impl StructuralPartialEq for petstore::models::DecimalContainers
@@ -4811,6 +4914,7 @@ impl StructuralPartialEq for petstore::models::EnumFlagsFlagEnum
 impl StructuralPartialEq for petstore::models::EnumFlagsRatioEnum
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::File
+impl StructuralPartialEq for petstore::models::File2
 impl StructuralPartialEq for petstore::models::FormatDefaults
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
@@ -4868,6 +4972,7 @@ impl StructuralPartialEq for petstore::models::PhaseHolder
 impl StructuralPartialEq for petstore::models::Photo
 impl StructuralPartialEq for petstore::models::PhotoMetadata
 impl StructuralPartialEq for petstore::models::PhotoMetadataLocation
+impl StructuralPartialEq for petstore::models::PlanShelvesRequest
 impl StructuralPartialEq for petstore::models::PostNoteRequest
 impl StructuralPartialEq for petstore::models::PriceBounds
 impl StructuralPartialEq for petstore::models::Priority
@@ -4896,6 +5001,9 @@ impl StructuralPartialEq for petstore::models::SetPetAvatarRequest
 impl StructuralPartialEq for petstore::models::SetPetAvatarThumbnailRequest
 impl StructuralPartialEq for petstore::models::SetPetPreferencesRequest
 impl StructuralPartialEq for petstore::models::Shape
+impl StructuralPartialEq for petstore::models::ShelfCounts
+impl StructuralPartialEq for petstore::models::ShelfLabel
+impl StructuralPartialEq for petstore::models::ShelfSlot
 impl StructuralPartialEq for petstore::models::Shipment
 impl StructuralPartialEq for petstore::models::Slot
 impl StructuralPartialEq for petstore::models::SlotChoice
@@ -5147,6 +5255,7 @@ impl serde::Serialize for petstore::models::AppendPetNoteRequest
 impl serde::Serialize for petstore::models::ApprovedAdoption
 impl serde::Serialize for petstore::models::AttachPetFilesRequest
 impl serde::Serialize for petstore::models::Audit
+impl serde::Serialize for petstore::models::AuditShelvesResponse
 impl serde::Serialize for petstore::models::Availability
 impl serde::Serialize for petstore::models::BinaryVault
 impl serde::Serialize for petstore::models::Blobs
@@ -5162,6 +5271,7 @@ impl serde::Serialize for petstore::models::ConstChildAObjectEnum
 impl serde::Serialize for petstore::models::ConstChildB
 impl serde::Serialize for petstore::models::ConstChildBObjectEnum
 impl serde::Serialize for petstore::models::ConstUnion
+impl serde::Serialize for petstore::models::CountShelvesResponse
 impl serde::Serialize for petstore::models::Counters
 impl serde::Serialize for petstore::models::Coverage
 impl serde::Serialize for petstore::models::DecimalContainers
@@ -5184,6 +5294,7 @@ impl serde::Serialize for petstore::models::EnumFlagsFlagEnum
 impl serde::Serialize for petstore::models::EnumFlagsRatioEnum
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::File
+impl serde::Serialize for petstore::models::File2
 impl serde::Serialize for petstore::models::FormatDefaults
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
@@ -5241,6 +5352,7 @@ impl serde::Serialize for petstore::models::PhaseHolder
 impl serde::Serialize for petstore::models::Photo
 impl serde::Serialize for petstore::models::PhotoMetadata
 impl serde::Serialize for petstore::models::PhotoMetadataLocation
+impl serde::Serialize for petstore::models::PlanShelvesRequest
 impl serde::Serialize for petstore::models::PostNoteRequest
 impl serde::Serialize for petstore::models::PriceBounds
 impl serde::Serialize for petstore::models::Priority
@@ -5269,6 +5381,9 @@ impl serde::Serialize for petstore::models::SetPetAvatarRequest
 impl serde::Serialize for petstore::models::SetPetAvatarThumbnailRequest
 impl serde::Serialize for petstore::models::SetPetPreferencesRequest
 impl serde::Serialize for petstore::models::Shape
+impl serde::Serialize for petstore::models::ShelfCounts
+impl serde::Serialize for petstore::models::ShelfLabel
+impl serde::Serialize for petstore::models::ShelfSlot
 impl serde::Serialize for petstore::models::Shipment
 impl serde::Serialize for petstore::models::Slot
 impl serde::Serialize for petstore::models::SlotChoice
@@ -5346,6 +5461,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AppendPetNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::ApprovedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Audit
+impl<'de> serde::Deserialize<'de> for petstore::models::AuditShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Availability
 impl<'de> serde::Deserialize<'de> for petstore::models::BinaryVault
 impl<'de> serde::Deserialize<'de> for petstore::models::Blobs
@@ -5361,6 +5477,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ConstChildAObjectEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ConstChildB
 impl<'de> serde::Deserialize<'de> for petstore::models::ConstChildBObjectEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ConstUnion
+impl<'de> serde::Deserialize<'de> for petstore::models::CountShelvesResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::Counters
 impl<'de> serde::Deserialize<'de> for petstore::models::Coverage
 impl<'de> serde::Deserialize<'de> for petstore::models::DecimalContainers
@@ -5383,6 +5500,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsFlagEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::EnumFlagsRatioEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::File
+impl<'de> serde::Deserialize<'de> for petstore::models::File2
 impl<'de> serde::Deserialize<'de> for petstore::models::FormatDefaults
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
@@ -5440,6 +5558,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PhaseHolder
 impl<'de> serde::Deserialize<'de> for petstore::models::Photo
 impl<'de> serde::Deserialize<'de> for petstore::models::PhotoMetadata
 impl<'de> serde::Deserialize<'de> for petstore::models::PhotoMetadataLocation
+impl<'de> serde::Deserialize<'de> for petstore::models::PlanShelvesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::PostNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::PriceBounds
 impl<'de> serde::Deserialize<'de> for petstore::models::Priority
@@ -5468,6 +5587,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::SetPetAvatarRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::SetPetAvatarThumbnailRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::SetPetPreferencesRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Shape
+impl<'de> serde::Deserialize<'de> for petstore::models::ShelfCounts
+impl<'de> serde::Deserialize<'de> for petstore::models::ShelfLabel
+impl<'de> serde::Deserialize<'de> for petstore::models::ShelfSlot
 impl<'de> serde::Deserialize<'de> for petstore::models::Shipment
 impl<'de> serde::Deserialize<'de> for petstore::models::Slot
 impl<'de> serde::Deserialize<'de> for petstore::models::SlotChoice
@@ -5680,6 +5802,8 @@ struct petstore::api::options::AddPetPhotosOptions
 struct petstore::api::options::AddPetTreatmentOptions
 struct petstore::api::options::AppendPetNoteOptions
 struct petstore::api::options::AttachPetFilesOptions
+struct petstore::api::options::AuditShelvesOptions
+struct petstore::api::options::CountShelvesOptions
 struct petstore::api::options::CreateAccountOptions
 struct petstore::api::options::CreateAdoptionOptions
 struct petstore::api::options::DeleteOrderOptions
@@ -5747,6 +5871,7 @@ struct petstore::api::options::PatchMemoOptions
 struct petstore::api::options::PatchMemoResponseHeaders
 struct petstore::api::options::PingHealthOptions
 struct petstore::api::options::PlaceOrderOptions
+struct petstore::api::options::PlanShelvesOptions
 struct petstore::api::options::PostNoteOptions
 struct petstore::api::options::PostNoteXmlOptions
 struct petstore::api::options::ProbeHealthOptions
@@ -5886,6 +6011,7 @@ struct petstore::models::Employee
 struct petstore::models::EnumFlags
 struct petstore::models::Error
 struct petstore::models::File
+struct petstore::models::File2
 struct petstore::models::FormatDefaults
 struct petstore::models::Freeform
 struct petstore::models::JournalEntry
@@ -5931,6 +6057,7 @@ struct petstore::models::PhaseHolder
 struct petstore::models::Photo
 struct petstore::models::PhotoMetadata
 struct petstore::models::PhotoMetadataLocation
+struct petstore::models::PlanShelvesRequest
 struct petstore::models::PostNoteRequest
 struct petstore::models::PriceBounds
 struct petstore::models::ProjectNotFound
@@ -5950,6 +6077,9 @@ struct petstore::models::Roster
 struct petstore::models::Sensors
 struct petstore::models::SetPetAvatarRequest
 struct petstore::models::SetPetPreferencesRequest
+struct petstore::models::ShelfCounts
+struct petstore::models::ShelfLabel
+struct petstore::models::ShelfSlot
 struct petstore::models::Shipment
 struct petstore::models::Slot
 struct petstore::models::SlotChoice2
@@ -6145,6 +6275,8 @@ variant petstore::models::AllowanceOffsetEnum::NumberMinus1 = -1
 variant petstore::models::AllowanceWeightEnum::Number0Dot5
 variant petstore::models::AllowanceWeightEnum::Number1Dot0
 variant petstore::models::AllowanceWeightEnum::Number2Dot5
+variant petstore::models::AuditShelvesResponse::StdCollectionsHashMapStringCrateJsonValueJsonValue(HashMap<String, petstore::JsonValue>)
+variant petstore::models::AuditShelvesResponse::VecShelfSlot(Vec<petstore::models::ShelfSlot>)
 variant petstore::models::Availability::AB
 variant petstore::models::Availability::Available
 variant petstore::models::Availability::Eq
@@ -6165,6 +6297,8 @@ variant petstore::models::ConstChildAObjectEnum::ThreadItem
 variant petstore::models::ConstChildBObjectEnum::OtherItem
 variant petstore::models::ConstUnion::ConstChildA(petstore::models::ConstChildA)
 variant petstore::models::ConstUnion::ConstChildB(petstore::models::ConstChildB)
+variant petstore::models::CountShelvesResponse::ShelfCounts(petstore::models::ShelfCounts)
+variant petstore::models::CountShelvesResponse::StdCollectionsHashMapStringShelfSlot(HashMap<String, petstore::models::ShelfSlot>)
 variant petstore::models::Coverage::Basic
 variant petstore::models::Coverage::Class
 variant petstore::models::Coverage::Gold

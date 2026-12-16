@@ -37,6 +37,10 @@ public sealed class GetMemoServerMemos : GetMemoServer
 /// </summary>
 public class StoreApi : BaseApi, IStoreApi
 {
+    private static readonly string[] AuditShelvesAccepts = ["application/json"];
+
+    private static readonly string[] CountShelvesAccepts = ["application/json"];
+
     private static readonly string[] CreateAccountAccepts = ["application/json"];
 
     private static readonly string[] ExportOrderLinesAccepts = ["application/x-ndjson"];
@@ -85,6 +89,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] PlaceOrderAccepts = ["application/json"];
 
+    private static readonly string[] PlanShelvesAccepts = ["application/json"];
+
     private static readonly string[] ReserveStockAccepts = ["application/json"];
 
     private static readonly string[] SearchStoreAccepts = ["application/json"];
@@ -119,6 +125,226 @@ public class StoreApi : BaseApi, IStoreApi
         IReadOnlyDictionary<string, IAuthenticator>? schemeAuthenticators = null
     )
         : base(apiClient, config, authenticator, schemeAuthenticators) { }
+
+    /// <summary>
+    /// Audit the shelves, answering with the slots or with a task that was accepted
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[AuditShelvesResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<AuditShelvesResponse> AuditShelvesAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<AuditShelvesResponse>> task =
+            AuditShelvesWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<AuditShelvesResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for AuditShelves but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<AuditShelvesResponse>
+    > AuditShelvesWithHttpInfoAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/shelf-audit";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<AuditShelvesResponse>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                AuditShelvesAccepts,
+                "application/json",
+                typeof(AuditShelvesResponse),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.AuditShelves",
+                operationId: "auditShelves",
+                urlTemplate: "/store/shelf-audit",
+                decodeByStatus: (status, body) =>
+                {
+                    if (status == 200)
+                    {
+                        List<ShelfSlot>? variant = Serializer.Deserialize<List<ShelfSlot>>(body);
+                        return variant is null ? null : new AuditShelvesResponse(variant);
+                    }
+                    if (status == 202)
+                    {
+                        Dictionary<string, object>? variant = Serializer.Deserialize<
+                            Dictionary<string, object>
+                        >(body);
+                        return variant is null ? null : new AuditShelvesResponse(variant);
+                    }
+                    /* An undeclared 2xx status names no schema: it decodes as the
+                       first declared success type that accepts the body, in
+                       declaration order. The last type's failure is the one raised. */
+                    try
+                    {
+                        List<ShelfSlot>? tried = Serializer.Deserialize<List<ShelfSlot>>(body);
+                        if (tried is not null)
+                        {
+                            return new AuditShelvesResponse(tried);
+                        }
+                    }
+                    catch (SerializationException) { }
+                    Dictionary<string, object>? lastVariant = Serializer.Deserialize<
+                        Dictionary<string, object>
+                    >(body);
+                    return lastVariant is null ? null : new AuditShelvesResponse(lastVariant);
+                },
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Count the shelves, answering with the counts or with a task that was accepted
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[CountShelvesResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<CountShelvesResponse> CountShelvesAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<CountShelvesResponse>> task =
+            CountShelvesWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<CountShelvesResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for CountShelves but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<CountShelvesResponse>
+    > CountShelvesWithHttpInfoAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/shelf-count";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<CountShelvesResponse>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                CountShelvesAccepts,
+                "application/json",
+                typeof(CountShelvesResponse),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.CountShelves",
+                operationId: "countShelves",
+                urlTemplate: "/store/shelf-count",
+                decodeByStatus: (status, body) =>
+                {
+                    if (status == 200)
+                    {
+                        ShelfCounts? variant = Serializer.Deserialize<ShelfCounts>(body);
+                        return variant is null ? null : new CountShelvesResponse(variant);
+                    }
+                    if (status == 203)
+                    {
+                        Dictionary<string, ShelfSlot>? variant = Serializer.Deserialize<
+                            Dictionary<string, ShelfSlot>
+                        >(body);
+                        return variant is null ? null : new CountShelvesResponse(variant);
+                    }
+                    /* An undeclared 2xx status names no schema: it decodes as the
+                       first declared success type that accepts the body, in
+                       declaration order. The last type's failure is the one raised. */
+                    try
+                    {
+                        ShelfCounts? tried = Serializer.Deserialize<ShelfCounts>(body);
+                        if (tried is not null)
+                        {
+                            return new CountShelvesResponse(tried);
+                        }
+                    }
+                    catch (SerializationException) { }
+                    Dictionary<string, ShelfSlot>? lastVariant = Serializer.Deserialize<
+                        Dictionary<string, ShelfSlot>
+                    >(body);
+                    return lastVariant is null ? null : new CountShelvesResponse(lastVariant);
+                },
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Create an account
@@ -2538,6 +2764,110 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.PlaceOrder",
                 operationId: "placeOrder",
                 urlTemplate: "/store/order",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Plan the shelves
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[File2]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
+        PlanShelvesOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<File2>> task = PlanShelvesWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
+        ApiResult<File2> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for PlanShelves but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Plan the shelves (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
+        PlanShelvesOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Slots",
+                "Missing the required parameter 'slots' when calling StoreApi.PlanShelves"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Slots,
+            nameof(options) + "." + nameof(options.Slots),
+            "Missing the required parameter 'slots' when calling StoreApi.PlanShelves"
+        );
+        string path = "/store/shelf-plan";
+
+        Dictionary<string, object?> queryParams = [];
+        if (options.Labels is not null)
+        {
+            /* A content-encoded query value is the same compact JSON a
+             * request body would carry (SDK converters, wire names, no HTML
+             * or non-ASCII escaping); a failure is a SerializationException. */
+            queryParams["labels"] = Serializer.Serialize(options.Labels);
+        }
+        Dictionary<string, string> headerParams = [];
+        Dictionary<string, object> formBody = [];
+        formBody["slots"] = options.Slots;
+        return await InvokeApiForResultAsync<File2>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                PlanShelvesAccepts,
+                "application/x-www-form-urlencoded",
+                typeof(File2),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.PlanShelves",
+                operationId: "planShelves",
+                urlTemplate: "/store/shelf-plan",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

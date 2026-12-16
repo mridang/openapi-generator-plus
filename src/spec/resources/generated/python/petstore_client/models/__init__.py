@@ -34,6 +34,9 @@ from petstore_client.models.attach_pet_files_request import (
     AttachPetFilesRequest as AttachPetFilesRequest,
 )
 from petstore_client.models.audit import Audit as Audit
+from petstore_client.models.audit_shelves_response import (
+    AuditShelvesResponse as AuditShelvesResponse,
+)
 from petstore_client.models.availability import Availability as Availability
 from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
@@ -51,6 +54,9 @@ from petstore_client.models.conflict_error_model import (
 from petstore_client.models.const_child_a import ConstChildA as ConstChildA
 from petstore_client.models.const_child_b import ConstChildB as ConstChildB
 from petstore_client.models.const_union import ConstUnion as ConstUnion
+from petstore_client.models.count_shelves_response import (
+    CountShelvesResponse as CountShelvesResponse,
+)
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.decimal_containers import (
@@ -69,6 +75,7 @@ from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.enum_flags import EnumFlags as EnumFlags
 from petstore_client.models.error import Error as Error
 from petstore_client.models.file import File as File
+from petstore_client.models.file2 import File2 as File2
 from petstore_client.models.format_defaults import FormatDefaults as FormatDefaults
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
@@ -135,6 +142,9 @@ from petstore_client.models.photo_metadata import PhotoMetadata as PhotoMetadata
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
 )
+from petstore_client.models.plan_shelves_request import (
+    PlanShelvesRequest as PlanShelvesRequest,
+)
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
@@ -188,6 +198,9 @@ from petstore_client.models.set_pet_preferences_request import (
     SetPetPreferencesRequest as SetPetPreferencesRequest,
 )
 from petstore_client.models.shape import Shape as Shape
+from petstore_client.models.shelf_counts import ShelfCounts as ShelfCounts
+from petstore_client.models.shelf_label import ShelfLabel as ShelfLabel
+from petstore_client.models.shelf_slot import ShelfSlot as ShelfSlot
 from petstore_client.models.shipment import Shipment as Shipment
 from petstore_client.models.slot import Slot as Slot
 from petstore_client.models.slot_choice import SlotChoice as SlotChoice

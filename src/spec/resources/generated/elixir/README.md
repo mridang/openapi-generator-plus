@@ -295,6 +295,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_range` | `GET /ranges/{rangeId}` | none |
 | `get_upstream` | `GET /upstreams/{upstreamId}` | none |
 | `take_lock` | `PUT /locks/{lockId}` | none |
+| `audit_shelves` | `GET /store/shelf-audit` | none |
+| `count_shelves` | `GET /store/shelf-count` | none |
 | `create_account` | `POST /store/account` | none |
 | `delete_order` | `DELETE /store/order/{orderId}` | none |
 | `export_order_lines` | `GET /store/orders/lines` | none |
@@ -322,6 +324,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
 | `patch_memo` | `PATCH /store/memos/{memoId}/revisions` | none |
 | `place_order` | `POST /store/order` | none |
+| `plan_shelves` | `POST /store/shelf-plan` | none |
 | `reserve_stock` | `POST /store/reservation` | none |
 | `search_store` | `GET /store/search` | none |
 | `submit_allowance` | `POST /store/allowance` | none |

@@ -1,0 +1,10 @@
+module Petstore::Client::Models
+  module CountShelvesResponse
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_shelf_counts: (untyped) -> ShelfCounts?
+    def self.shelf_counts_variant?: (untyped) -> bool
+    def self.from_shelf_counts: (ShelfCounts) -> ShelfCounts
+    def self.build: (untyped) -> untyped
+  end
+end

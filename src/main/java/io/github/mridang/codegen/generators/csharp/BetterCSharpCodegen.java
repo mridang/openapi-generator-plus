@@ -140,19 +140,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "Spec";
     }
 
-    /** Returns the generated model type names of every component schema. */
-    private Set<String> componentModelNames() {
-        final Set<String> names = new HashSet<>();
-        if (openAPI != null
-                && openAPI.getComponents() != null
-                && openAPI.getComponents().getSchemas() != null) {
-            for (final String key : openAPI.getComponents().getSchemas().keySet()) {
-                names.add(toModelName(key));
-            }
-        }
-        return names;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
@@ -778,28 +765,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
-            /* A content-based parameter carries the model type in dataType only, as does a $ref to a
-             * top-level enum. */
-            if (p.dataType != null && componentModelNames().contains(p.dataType)) {
-                hasAnyModelImports = true;
-            }
-            if (!p.isPrimitiveType
-                    && !p.isArray
-                    && !p.isMap
-                    && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)) {
-                hasAnyModelImports = true;
-            }
-            if (p.isEnumRef && p.dataType != null && !languageSpecificPrimitives.contains(p.dataType)) {
-                hasAnyModelImports = true;
-            }
-            if ((p.isArray || p.isMap)
-                    && p.items != null
-                    && p.items.baseType != null
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)) {
-                hasAnyModelImports = true;
-            }
+            hasAnyModelImports |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", packageName);

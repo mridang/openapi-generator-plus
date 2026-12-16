@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -586,9 +588,82 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Object rows = opDeco.get("successResponses");
         if (rows instanceof List) {
             for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
-                row.put("decode", responseDecoder(models, (String) row.get("returnType"), "body"));
+                final SuccessResponses.Member member = (SuccessResponses.Member) Objects.requireNonNull(row.get("member"));
+                row.put("decode", member.isModel()
+                        ? responseDecoder(models, (String) row.get("returnType"), "body")
+                        : memberDecoder(member.node(), generated, member.text()));
             }
         }
+    }
+
+    /**
+     * The expression that decodes the response text {@code body} as a member of a success union that is no
+     * model itself: a list, a map, a scalar or a free-form value, read element by element from its decided type.
+     */
+    static String memberDecoder(
+            @Nullable final TypeNode node,
+            @Nullable final SharedModelGenerator.Result generated,
+            final String type) {
+        if (node instanceof TypeNode.ListOf && generated != null) {
+            return "deserializeArrayFromJson(body, " + elementDecoder(((TypeNode.ListOf) node).item(), generated)
+                    + ") as " + type;
+        }
+        if (node instanceof TypeNode.MapOf && generated != null) {
+            return "deserializeMapFromJson(body, " + elementDecoder(((TypeNode.MapOf) node).value(), generated)
+                    + ") as " + type;
+        }
+        return "deserializeRaw(body) as " + type;
+    }
+
+    private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
+        if (node instanceof TypeNode.ListOf) {
+            return "(Object? e) => deserializeArray(e, " + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+        }
+        if (node instanceof TypeNode.MapOf) {
+            return "(Object? e) => deserializeMap(e, " + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+        }
+        if (node instanceof TypeNode.Ref) {
+            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+            if (model != null) {
+                final String name = model.typeName();
+                if (model.positional()) {
+                    return "(Object? e) => " + Character.toLowerCase(name.charAt(0)) + name.substring(1) + "FromJson(e)";
+                }
+                if (model.kind() == DecidedModel.Kind.ENUM) {
+                    return "(Object? e) => " + name + ".fromJson(e as " + model.rawType() + ")";
+                }
+                return model.object()
+                        ? "(Object? e) => " + name + ".fromJson(e as Map<String, dynamic>)"
+                        : "(Object? e) => " + name + ".fromJson(e)";
+            }
+        }
+        final String text = generated.printOperationType(node, false).text();
+        if (node instanceof TypeNode.Scalar) {
+            switch (((TypeNode.Scalar) node).kind()) {
+                case INT32:
+                    return "(Object? e) => readInt32(e)";
+                case INT64:
+                    return "(Object? e) => readInt64(e)";
+                case FLOAT32:
+                case FLOAT64:
+                case NUMBER:
+                    return "(Object? e) => readDouble(e)";
+                case DATE_TIME:
+                    return "(Object? e) => parseDateTime(e as String)";
+                case DATE:
+                    return "(Object? e) => DateTime.parse(e as String)";
+                case UUID:
+                    return "(Object? e) => UuidValue.fromString(e as String)";
+                case DECIMAL:
+                    return "(Object? e) => readDecimalValue(e)";
+                case BYTES:
+                case BINARY:
+                    return "(Object? e) => decodeBase64(e as String)";
+                default:
+                    break;
+            }
+        }
+        return "(Object? e) => e as " + text;
     }
 
     /**
@@ -1053,7 +1128,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
             for (final Object variant : (List<Object>) variants) {
                 final Object type = ((Map<String, Object>) variant).get("returnType");
-                if (type == null) {
+                /* The models a container member names are imported with the operation's models. */
+                if (type == null || !Boolean.TRUE.equals(((Map<String, Object>) variant).get("isModel"))) {
                     continue;
                 }
                 final String className = type.toString();
@@ -1199,7 +1275,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         // Every model the parameters name, whatever container holds it, each imported once.
         final Set<String> named = new TreeSet<>();
         for (final CodegenParameter p : optionsParams) {
-            named.addAll(SharedOperationGenerator.parameterModelCandidates(p));
+            named.addAll(decidedModels(p));
         }
         named.retainAll(generatedModelNames());
         for (final String model : named) {

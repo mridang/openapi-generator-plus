@@ -16,9 +16,12 @@ from pydantic import AwareDatetime, StrictInt, StrictStr
 from petstore_client.models.account import Account
 from petstore_client.models.allowance import Allowance
 from petstore_client.models.api_response import ApiResponse
+from petstore_client.models.audit_shelves_response import AuditShelvesResponse
 from petstore_client.models.category import Category
+from petstore_client.models.count_shelves_response import CountShelvesResponse
 from petstore_client.models.defaults import Defaults
 from petstore_client.models.department import Department
+from petstore_client.models.file2 import File2
 from petstore_client.models.memo import Memo
 from petstore_client.models.native_values import NativeValues
 from petstore_client.models.order import Order
@@ -41,6 +44,8 @@ from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
+from .options.audit_shelves_options import AuditShelvesOptions
+from .options.count_shelves_options import CountShelvesOptions
 from .options.create_account_options import CreateAccountOptions
 from .options.delete_order_options import DeleteOrderOptions
 from .options.export_order_lines_options import ExportOrderLinesOptions
@@ -68,6 +73,7 @@ from .options.list_native_amounts_options import ListNativeAmountsOptions
 from .options.options_memo_options import OptionsMemoOptions
 from .options.patch_memo_options import PatchMemoOptions
 from .options.place_order_options import PlaceOrderOptions
+from .options.plan_shelves_options import PlanShelvesOptions
 from .options.reserve_stock_options import ReserveStockOptions
 from .options.search_store_options import SearchStoreOptions
 from .options.submit_allowance_options import SubmitAllowanceOptions
@@ -104,6 +110,34 @@ class StoreApiProtocol(Protocol):
     ``_with_http_info`` variant. Depend on it instead of the class to substitute a hand-written fake
     in your own tests; the class satisfies it structurally.
     """
+
+    async def audit_shelves(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> AuditShelvesResponse:
+        """The ``audit_shelves`` operation."""
+        ...
+
+    async def audit_shelves_with_http_info(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> "ApiResult[AuditShelvesResponse]":
+        """The ``audit_shelves`` operation with its status code, headers and body."""
+        ...
+
+    async def count_shelves(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> CountShelvesResponse:
+        """The ``count_shelves`` operation."""
+        ...
+
+    async def count_shelves_with_http_info(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> "ApiResult[CountShelvesResponse]":
+        """The ``count_shelves`` operation with its status code, headers and body."""
+        ...
 
     async def create_account(
         self,
@@ -489,6 +523,20 @@ class StoreApiProtocol(Protocol):
         """The ``place_order`` operation with its status code, headers and body."""
         ...
 
+    async def plan_shelves(
+        self,
+        options: PlanShelvesOptions,
+    ) -> File2:
+        """The ``plan_shelves`` operation."""
+        ...
+
+    async def plan_shelves_with_http_info(
+        self,
+        options: PlanShelvesOptions,
+    ) -> "ApiResult[File2]":
+        """The ``plan_shelves`` operation with its status code, headers and body."""
+        ...
+
     async def reserve_stock(
         self,
         options: Optional[ReserveStockOptions] = None,
@@ -617,6 +665,144 @@ class StoreApi(BaseApi):
         scheme_authenticators: Optional[Mapping[str, Authenticator]] = None,
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
+
+    async def audit_shelves(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> AuditShelvesResponse:
+        """Audit the shelves, answering with the slots or with a task that was accepted
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: AuditShelvesResponse
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.audit_shelves_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for audit_shelves but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def audit_shelves_with_http_info(
+        self,
+        options: Optional[AuditShelvesOptions] = None,
+    ) -> "ApiResult[AuditShelvesResponse]":
+        """Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/shelf-audit"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+
+        def decode_success(status_code: int, body: str) -> Any:
+            """Decode the body by the status code the server answered with."""
+            if status_code == 200:
+                return AuditShelvesResponse(
+                    self._object_serializer.deserialize(body, "List[ShelfSlot]")
+                )
+            if status_code == 202:
+                return AuditShelvesResponse(
+                    self._object_serializer.deserialize(body, "Dict[str, object]")
+                )
+            return self._object_serializer.deserialize(body, "AuditShelvesResponse")
+
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "AuditShelvesResponse",
+            NO_AUTH,
+            operation_name="audit_shelves",
+            operation_id="auditShelves",
+            url_template="/store/shelf-audit",
+            request_options=options,
+            decode_success=decode_success,
+        )
+
+    async def count_shelves(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> CountShelvesResponse:
+        """Count the shelves, answering with the counts or with a task that was accepted
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: CountShelvesResponse
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.count_shelves_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for count_shelves but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def count_shelves_with_http_info(
+        self,
+        options: Optional[CountShelvesOptions] = None,
+    ) -> "ApiResult[CountShelvesResponse]":
+        """Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        path = "/store/shelf-count"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+
+        def decode_success(status_code: int, body: str) -> Any:
+            """Decode the body by the status code the server answered with."""
+            if status_code == 200:
+                return CountShelvesResponse(
+                    self._object_serializer.deserialize(body, "ShelfCounts")
+                )
+            if status_code == 203:
+                return CountShelvesResponse(
+                    self._object_serializer.deserialize(body, "Dict[str, ShelfSlot]")
+                )
+            return self._object_serializer.deserialize(body, "CountShelvesResponse")
+
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "CountShelvesResponse",
+            NO_AUTH,
+            operation_name="count_shelves",
+            operation_id="countShelves",
+            url_template="/store/shelf-count",
+            request_options=options,
+            decode_success=decode_success,
+        )
 
     async def create_account(
         self,
@@ -2421,6 +2607,72 @@ class StoreApi(BaseApi):
             operation_name="place_order",
             operation_id="placeOrder",
             url_template="/store/order",
+            request_options=options,
+        )
+
+    async def plan_shelves(
+        self,
+        options: PlanShelvesOptions,
+    ) -> File2:
+        """Plan the shelves
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: File2
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.plan_shelves_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for plan_shelves but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def plan_shelves_with_http_info(
+        self,
+        options: PlanShelvesOptions,
+    ) -> "ApiResult[File2]":
+        """Plan the shelves (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if options is None or options.slots is None:
+            raise ValueError(
+                "Missing the required parameter 'slots' when calling StoreApi.plan_shelves"
+            )
+
+        path = "/store/shelf-plan"
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.labels is not None:
+            query_params["labels"] = ValueSerializer.encode_content(
+                "labels", self._object_serializer.serialize(options.labels), "query"
+            )
+        header_params: Dict[str, str] = {}
+        body: Dict[str, Any] = {}
+        if options is not None:
+            body["slots"] = options.slots
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/x-www-form-urlencoded",
+            "File2",
+            NO_AUTH,
+            operation_name="plan_shelves",
+            operation_id="planShelves",
+            url_template="/store/shelf-plan",
             request_options=options,
         )
 

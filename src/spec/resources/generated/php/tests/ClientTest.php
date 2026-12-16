@@ -662,6 +662,8 @@ test('every API group has an interface listing its operations and the with http 
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect((new \ReflectionClass(\PetstoreClient\Api\StoreApi::class))->implementsInterface(\PetstoreClient\Api\StoreApiInterface::class))->toBeTrue();
     $storeListed = get_class_methods(\PetstoreClient\Api\StoreApiInterface::class);
+    expect($storeListed)->toContain('auditShelves')->toContain('auditShelvesWithHttpInfo');
+    expect($storeListed)->toContain('countShelves')->toContain('countShelvesWithHttpInfo');
     expect($storeListed)->toContain('createAccount')->toContain('createAccountWithHttpInfo');
     expect($storeListed)->toContain('deleteOrder')->toContain('deleteOrderWithHttpInfo');
     expect($storeListed)->toContain('exportOrderLinesStream');
@@ -689,6 +691,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('optionsMemo')->toContain('optionsMemoWithHttpInfo');
     expect($storeListed)->toContain('patchMemo')->toContain('patchMemoWithHttpInfo');
     expect($storeListed)->toContain('placeOrder')->toContain('placeOrderWithHttpInfo');
+    expect($storeListed)->toContain('planShelves')->toContain('planShelvesWithHttpInfo');
     expect($storeListed)->toContain('reserveStock')->toContain('reserveStockWithHttpInfo');
     expect($storeListed)->toContain('searchStore')->toContain('searchStoreWithHttpInfo');
     expect($storeListed)->toContain('submitAllowance')->toContain('submitAllowanceWithHttpInfo');

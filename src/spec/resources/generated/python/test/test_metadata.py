@@ -1147,6 +1147,20 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "audit_shelves",
+            "AuditShelvesOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "count_shelves",
+            "CountShelvesOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "create_account",
             "CreateAccountOptions",
             True,
@@ -1332,6 +1346,13 @@ class TestEveryOperationTakesOptions:
             "place_order",
             "PlaceOrderOptions",
             True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "plan_shelves",
+            "PlanShelvesOptions",
+            False,
         ),
         (
             "petstore_client.api.store_api",

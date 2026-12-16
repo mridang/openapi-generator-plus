@@ -178,6 +178,7 @@ class BetterPHPCodegenTest {
         dimensions.items = new CodegenProperty();
         dimensions.items.baseType = "\\Acme\\Models\\DimensionsEnum";
         dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
+        dimensions.vendorExtensions.put("decidedModels", java.util.Set.of("DimensionsEnum"));
 
         final String content =
                 java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions"));

@@ -196,7 +196,7 @@ class SharedOperationGeneratorTest {
         op.returnBaseType = "Order";
         op.responses = new ArrayList<>(List.of(ok, failed));
         assertEquals(Set.of("Filter", "Pet", "Order", "Error"),
-                generator.withModels(generator.decide(op, false), op, Set.of("Filter", "Pet", "Order", "Error")).models());
+                generator.withModels(generator.decide(op, false), op, Set.of("Filter", "Pet", "Order", "Error"), Set.of()).models());
     }
 
     @Test
@@ -211,7 +211,7 @@ class SharedOperationGeneratorTest {
         op.returnProperty = new CodegenProperty();
         op.returnProperty.items = item;
         assertEquals(Set.of("Row", "Tag"),
-                generator.withModels(generator.decide(op, false), op, Set.of("Row", "Tag", "Other")).models());
+                generator.withModels(generator.decide(op, false), op, Set.of("Row", "Tag", "Other"), Set.of()).models());
     }
 
     @Test
@@ -220,22 +220,20 @@ class SharedOperationGeneratorTest {
         CodegenOperation op = operation();
         op.allParams = List.of(item);
         assertEquals(Set.of("Row1278PATHPARAMETERItemParameter"), generator
-                .withModels(generator.decide(op, false), op, Set.of("Row1278PATHPARAMETERItemParameter", "Other")).models());
+                .withModels(generator.decide(op, false), op, Set.of("Row1278PATHPARAMETERItemParameter", "Other"), Set.of()).models());
     }
 
     @Test
-    void theCandidatesOfAParameterAreItsBaseTypeItsPrintedNamesAndItsItems() {
-        CodegenParameter p = parameter("pets", "List<Pet>", true);
-        p.baseType = "array";
-        p.items = new CodegenProperty();
-        p.items.complexType = "Animal";
-        assertEquals(Set.of("array", "List", "Pet", "Animal"), SharedOperationGenerator.parameterModelCandidates(p));
+    void aModelThatOnlyADecidedTypeNamesIsAModelOfTheOperation() {
+        CodegenOperation op = operation();
+        assertEquals(Set.of("Item"), generator
+                .withModels(generator.decide(op, false), op, Set.of("Item", "Other"), Set.of("Item", "Unknown")).models());
     }
 
     private DecidedOperation using(String model) {
         CodegenOperation op = operation();
         op.returnBaseType = model;
-        return generator.withModels(generator.decide(op, false), op, Set.of(model));
+        return generator.withModels(generator.decide(op, false), op, Set.of(model), Set.of());
     }
 
     @Test

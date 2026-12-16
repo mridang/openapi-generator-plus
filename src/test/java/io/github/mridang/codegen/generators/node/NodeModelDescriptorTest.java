@@ -316,6 +316,14 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void anArrayOrAMapOfInt64NeedsTheSerializerThatDecodesItsElements() {
+        for (Schema<?> schema : List.<Schema<?>>of(array(primitive("integer", "int64")), map(primitive("integer", "int64")))) {
+            assertTrue(usesOf(Map.of("Stats", ModelFixtures.object(Map.of("counts", schema))), "Stats")
+                    .contains("Transform decodeWithSource ObjectSerializer"), schema.toString());
+        }
+    }
+
+    @Test
     void aBytesFieldNeedsTheBase64Codecs() {
         assertTrue(usesOf(Map.of("Pet", ModelFixtures.object(Map.of("photo", ModelFixtures.string("byte")))), "Pet")
                 .contains("Transform decodeBase64 encodeBase64"));
