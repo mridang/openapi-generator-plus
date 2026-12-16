@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 
@@ -16,15 +17,15 @@ import org.openapitools.codegen.CodegenOperation;
 public final class DecidedOperationView {
 
     private final CodegenOperation operation;
-    private final Map<String, Object> decided;
+    private final Function<String, Object> decided;
 
     /**
      * Creates the view.
      *
      * @param operation the operation
-     * @param decided the decisions of the operation, by name, which may still grow
+     * @param decided reads a decision of the operation by name, at the time it is asked
      */
-    public DecidedOperationView(CodegenOperation operation, Map<String, Object> decided) {
+    public DecidedOperationView(CodegenOperation operation, Function<String, Object> decided) {
         this.operation = operation;
         this.decided = decided;
     }
@@ -65,247 +66,247 @@ public final class DecidedOperationView {
     /** How the operation pages, or null when it has no paged method. */
     @Nullable
     public Object pagingOf() {
-        return decided.get("pagination");
+        return decided.apply("pagination");
     }
 
     @Nullable
     private Object paging(String name) {
-        Object pagination = decided.get("pagination");
+        Object pagination = decided.apply("pagination");
         return pagination instanceof Map ? ((Map<?, ?>) pagination).get(name) : null;
     }
 
     /** The decided {@code hasMultipleConsumes} of the operation. */
     @Nullable
     public Object opHasMultipleConsumes() {
-        return decided.get("hasMultipleConsumes");
+        return decided.apply("hasMultipleConsumes");
     }
 
     /** The decided {@code optionsParamRequired} of the operation. */
     @Nullable
     public Object opOptionsParamRequired() {
-        return decided.get("optionsParamRequired");
+        return decided.apply("optionsParamRequired");
     }
 
     /** The decided {@code optionsArgOptional} of the operation. */
     @Nullable
     public Object opOptionsArgOptional() {
-        return decided.get("optionsArgOptional");
+        return decided.apply("optionsArgOptional");
     }
 
     /** The decided {@code hasOptionsParam} of the operation. */
     @Nullable
     public Object opHasOptionsParam() {
-        return decided.get("hasOptionsParam");
+        return decided.apply("hasOptionsParam");
     }
 
     /** The decided {@code requiredMultipartBody} of the operation. */
     @Nullable
     public Object opRequiredMultipartBody() {
-        return decided.get("requiredMultipartBody");
+        return decided.apply("requiredMultipartBody");
     }
 
     /** The decided {@code uploadsBodySource} of the operation. */
     @Nullable
     public Object opUploadsBodySource() {
-        return decided.get("uploadsBodySource");
+        return decided.apply("uploadsBodySource");
     }
 
     /** The decided {@code streamOnly} of the operation. */
     @Nullable
     public Object opStreamOnly() {
-        return decided.get("streamOnly");
+        return decided.apply("streamOnly");
     }
 
     /** The decided {@code streamTyped} of the operation. */
     @Nullable
     public Object opStreamTyped() {
-        return decided.get("streamTyped");
+        return decided.apply("streamTyped");
     }
 
     /** The decided {@code streamsSse} of the operation. */
     @Nullable
     public Object opStreamsSse() {
-        return decided.get("streamsSse");
+        return decided.apply("streamsSse");
     }
 
     /** The decided {@code streamsBinary} of the operation. */
     @Nullable
     public Object opStreamsBinary() {
-        return decided.get("streamsBinary");
+        return decided.apply("streamsBinary");
     }
 
     /** The decided {@code streamsJsonLines} of the operation. */
     @Nullable
     public Object opStreamsJsonLines() {
-        return decided.get("streamsJsonLines");
+        return decided.apply("streamsJsonLines");
     }
 
     /** The decided {@code streamRecordSeparated} of the operation. */
     @Nullable
     public Object opStreamRecordSeparated() {
-        return decided.get("streamRecordSeparated");
+        return decided.apply("streamRecordSeparated");
     }
 
     /** The decided {@code streamIsModel} of the operation. */
     @Nullable
     public Object opStreamIsModel() {
-        return decided.get("streamIsModel");
+        return decided.apply("streamIsModel");
     }
 
     /** The decided {@code hasPagesMethod} of the operation. */
     @Nullable
     public Object opHasPagesMethod() {
-        return decided.get("hasPagesMethod");
+        return decided.apply("hasPagesMethod");
     }
 
     /** The decided {@code hasScopeSummary} of the operation. */
     @Nullable
     public Object opHasScopeSummary() {
-        return decided.get("hasScopeSummary");
+        return decided.apply("hasScopeSummary");
     }
 
     /** The decided {@code securityNone} of the operation. */
     @Nullable
     public Object opSecurityNone() {
-        return decided.get("securityNone");
+        return decided.apply("securityNone");
     }
 
     /** The decided {@code hasSecuritySchemes} of the operation. */
     @Nullable
     public Object opHasSecuritySchemes() {
-        return decided.get("hasSecuritySchemes");
+        return decided.apply("hasSecuritySchemes");
     }
 
     /** The decided {@code hasMultiple2xx} of the operation. */
     @Nullable
     public Object opHasMultiple2xx() {
-        return decided.get("hasMultiple2xx");
+        return decided.apply("hasMultiple2xx");
     }
 
     /** The decided {@code hasAllOfGroup} of the operation. */
     @Nullable
     public Object opHasAllOfGroup() {
-        return decided.get("hasAllOfGroup");
+        return decided.apply("hasAllOfGroup");
     }
 
     /** The decided {@code hasContentTypeSelector} of the operation. */
     @Nullable
     public Object opHasContentTypeSelector() {
-        return decided.get("hasContentTypeSelector");
+        return decided.apply("hasContentTypeSelector");
     }
 
     /** The decided {@code hasErrorSchemaResponses} of the operation. */
     @Nullable
     public Object opHasErrorSchemaResponses() {
-        return decided.get("hasErrorSchemaResponses");
+        return decided.apply("hasErrorSchemaResponses");
     }
 
     /** The decided {@code hasErrorResponses} of the operation. */
     @Nullable
     public Object opHasErrorResponses() {
-        return decided.get("hasErrorResponses");
+        return decided.apply("hasErrorResponses");
     }
 
     /** The decided {@code hasMediaRangeConsumes} of the operation. */
     @Nullable
     public Object opHasMediaRangeConsumes() {
-        return decided.get("hasMediaRangeConsumes");
+        return decided.apply("hasMediaRangeConsumes");
     }
 
     /** The decided {@code hasOperationExamples} of the operation. */
     @Nullable
     public Object opHasOperationExamples() {
-        return decided.get("hasOperationExamples");
+        return decided.apply("hasOperationExamples");
     }
 
     /** The decided {@code hasExposedExtensions} of the operation. */
     @Nullable
     public Object opHasExposedExtensions() {
-        return decided.get("hasExposedExtensions");
+        return decided.apply("hasExposedExtensions");
     }
 
     /** The decided {@code signatureArgs} of the operation. */
     @Nullable
     public Object opSignatureArgs() {
-        return decided.get("signatureArgs");
+        return decided.apply("signatureArgs");
     }
 
     /** The decided {@code signatureArgsNoServer} of the operation. */
     @Nullable
     public Object opSignatureArgsNoServer() {
-        return decided.get("signatureArgsNoServer");
+        return decided.apply("signatureArgsNoServer");
     }
 
     /** The decided {@code signatureArgsRequired} of the operation. */
     @Nullable
     public Object opSignatureArgsRequired() {
-        return decided.get("signatureArgsRequired");
+        return decided.apply("signatureArgsRequired");
     }
 
     /** The decided {@code responseSummaries} of the operation. */
     @Nullable
     public Object opResponseSummaries() {
-        return decided.get("responseSummaries");
+        return decided.apply("responseSummaries");
     }
 
     /** The decided {@code operationExamples} of the operation. */
     @Nullable
     public Object opOperationExamples() {
-        return decided.get("operationExamples");
+        return decided.apply("operationExamples");
     }
 
     /** The decided {@code exposedExtensions} of the operation. */
     @Nullable
     public Object opExposedExtensions() {
-        return decided.get("exposedExtensions");
+        return decided.apply("exposedExtensions");
     }
 
     /** The decided {@code errorResponses} of the operation. */
     @Nullable
     public Object opErrorResponses() {
-        return decided.get("errorResponses");
+        return decided.apply("errorResponses");
     }
 
     /** The decided {@code errorSchemaResponses} of the operation. */
     @Nullable
     public Object opErrorSchemaResponses() {
-        return decided.get("errorSchemaResponses");
+        return decided.apply("errorSchemaResponses");
     }
 
     /** The decided {@code successResponses} of the operation. */
     @Nullable
     public Object opSuccessResponses() {
-        return decided.get("successResponses");
+        return decided.apply("successResponses");
     }
 
     /** The decided {@code mediaRangePrefixes} of the operation. */
     @Nullable
     public Object opMediaRangePrefixes() {
-        return decided.get("mediaRangePrefixes");
+        return decided.apply("mediaRangePrefixes");
     }
 
     /** The decided {@code securityAlternatives} of the operation. */
     @Nullable
     public Object opSecurityAlternatives() {
-        return decided.get("securityAlternatives");
+        return decided.apply("securityAlternatives");
     }
 
     /** The decided {@code securitySchemeOrder} of the operation. */
     @Nullable
     public Object opSecuritySchemeOrder() {
-        return decided.get("securitySchemeOrder");
+        return decided.apply("securitySchemeOrder");
     }
 
     /** The decided {@code requestWrapperFields} of the operation. */
     @Nullable
     public Object opRequestWrapperFields() {
-        return decided.get("requestWrapperFields");
+        return decided.apply("requestWrapperFields");
     }
 
     /** The decided {@code contentTypeOptions} of the operation. */
     @Nullable
     public Object opContentTypeOptions() {
-        return decided.get("contentTypeOptions");
+        return decided.apply("contentTypeOptions");
     }
 
     /** The {@code hasHasMore} answer of how the operation pages. */

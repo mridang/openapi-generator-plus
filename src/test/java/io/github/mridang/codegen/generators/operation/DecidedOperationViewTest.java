@@ -17,7 +17,7 @@ class DecidedOperationViewTest {
 
     private final CodegenOperation operation = new CodegenOperation();
     private final Map<String, Object> decided = new HashMap<>();
-    private final DecidedOperationView view = new DecidedOperationView(operation, decided);
+    private final DecidedOperationView view = new DecidedOperationView(operation, decided::get);
 
     @Test
     void anAccessorReadsItsDecisionWhenItIsAsked() throws ReflectiveOperationException {

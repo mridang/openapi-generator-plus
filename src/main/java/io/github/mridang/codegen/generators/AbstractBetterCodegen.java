@@ -6191,7 +6191,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
-        op.vendorExtensions.put("decided", new DecidedOperationView(op, d));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
     }
 
     /**
