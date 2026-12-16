@@ -2024,6 +2024,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return schema != null && ModelUtils.isNumberSchema(schema) && "decimal".equals(schema.getFormat());
     }
 
+    /**
+     * True for a reference to a component that is a model of its own and whose key happens to be a
+     * key of the type mapping (a schema {@code file}, #300). The reference names the model: read
+     * as the mapped type, it is a stream to everything that collects the models a file imports.
+     */
+    @SuppressWarnings("rawtypes")
+    private boolean namesMappedModel(@Nullable final Schema schema, @Nullable final String type) {
+        if (schema == null || schema.get$ref() == null || openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null
+                || type == null || !type.equals(ModelUtils.getSimpleRef(schema.get$ref()))) {
+            return false;
+        }
+        final Schema target = openAPI.getComponents().getSchemas().get(type);
+        return target != null && target.getProperties() != null && !target.getProperties().isEmpty();
+    }
+
     /** The type of a schema before the descriptor rules of {@link #getSchemaType}. */
     @SuppressWarnings("rawtypes")
     private String mappedSchemaType(Schema schema) {
@@ -2068,6 +2084,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         if (typeMapping.containsKey(type)) {
+            if (namesMappedModel(schema, type)) {
+                return toModelName(type);
+            }
             return typeMapping.get(type);
         }
         if (schema != null && schema.get$ref() != null && type != null) {
@@ -6315,6 +6334,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public CodegenParameter fromParameter(Parameter parameter, Set<String> imports) {
         final CodegenParameter cp = super.fromParameter(parameter, imports);
+        if (cp.isPathParam) {
+            cp.paramName = codeNames().argumentName(cp.paramName);
+        }
         final Parameter resolved = parameter == null
                 ? null
                 : org.openapitools.codegen.utils.ModelUtils.getReferencedParameter(openAPI, parameter);
@@ -6348,6 +6370,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             cp.vendorExtensions.put("cookieStyle", true);
             cp.vendorExtensions.remove(OpenApi32ParserExtension.PARAMETER_STYLE);
         }
+        return cp;
+    }
+
+    /** Names the body argument as a variable the language lets the method use (#366). */
+    @Override
+    public CodegenParameter fromRequestBody(
+            io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports, String bodyParameterName) {
+        final CodegenParameter cp = super.fromRequestBody(body, imports, bodyParameterName);
+        cp.paramName = codeNames().argumentName(cp.paramName);
         return cp;
     }
 

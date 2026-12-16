@@ -69,6 +69,9 @@ public final class RustModelDescriptor {
                 .shadowedBuiltin("Ok", "ModelOk")
                 .shadowedBuiltin("Err", "ModelErr")
                 .shadowedBuiltin("String", "ModelString")
+                // The Default trait is implemented and called by name where models are imported, so a
+                // model named Default keeps its name and the trait is qualified (#367).
+                .qualifiedBuiltin("Default", "std::default::Default")
                 .digitPrefix("_")
                 .emptyEnumMember("Empty")
                 // An integer member takes the casing of every other variant: Number1, NumberMinus1.

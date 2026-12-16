@@ -645,18 +645,18 @@ public sealed class ClientTest : IDisposable
 
     private static void WithEnvironment(string? host, string? token, Action body)
     {
-        string? savedHost = Environment.GetEnvironmentVariable(HostVariable);
-        string? savedToken = Environment.GetEnvironmentVariable(TokenVariable);
+        string? savedHost = {{{builtin.Environment}}}.GetEnvironmentVariable(HostVariable);
+        string? savedToken = {{{builtin.Environment}}}.GetEnvironmentVariable(TokenVariable);
         try
         {
-            Environment.SetEnvironmentVariable(HostVariable, host);
-            Environment.SetEnvironmentVariable(TokenVariable, token);
+            {{{builtin.Environment}}}.SetEnvironmentVariable(HostVariable, host);
+            {{{builtin.Environment}}}.SetEnvironmentVariable(TokenVariable, token);
             body();
         }
         finally
         {
-            Environment.SetEnvironmentVariable(HostVariable, savedHost);
-            Environment.SetEnvironmentVariable(TokenVariable, savedToken);
+            {{{builtin.Environment}}}.SetEnvironmentVariable(HostVariable, savedHost);
+            {{{builtin.Environment}}}.SetEnvironmentVariable(TokenVariable, savedToken);
         }
     }
 

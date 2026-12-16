@@ -273,7 +273,7 @@ impl {{classname}} {
  * other SDKs emit on the wire). Required fields fall back to their own
  * `Default` (matching what the derive would have produced); optional fields
  * with a schema `default` are seeded with that declared default. */
-impl Default for {{classname}} {
+impl {{builtin.Default}} for {{classname}} {
     fn default() -> Self {
         Self {
 {{#vars}}
@@ -284,7 +284,7 @@ impl Default for {{classname}} {
             {{name}}: {{{defaultText}}}.to_string(),
 {{/holdsDiscriminator}}
 {{^holdsDiscriminator}}
-            {{name}}: Default::default(),
+            {{name}}: {{builtin.Default}}::default(),
 {{/holdsDiscriminator}}
 {{/required}}
 {{/vendorExtensions.decided}}
