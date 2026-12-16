@@ -17,6 +17,9 @@ import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.files.LineLengthGuard;
 import io.github.mridang.codegen.generators.files.ProjectMetadata;
+import io.github.mridang.codegen.generators.model.EnumKinds;
+import io.github.mridang.codegen.generators.model.EnumMembers;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -5345,91 +5348,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The shape of an enum's or a const's wire values. {@link #resolveEnumKind} decides it once per
-     * schema from the schema's type and the values it holds; the result is recorded on the property or
-     * model as {@code vendorExtensions.enumValueKind} and {@code vendorExtensions.enumRawType}, and each
-     * member's {@code value} is rendered through {@link #formatEnumLiteral}. A template only prints those
-     * results. A language maps the kind to its own syntax in {@link #enumRawType} and
-     * {@link #formatEnumLiteral}; it never re-derives the kind from the datatype or the template flags.
-     */
-    public enum EnumValueKind {
-        /** Text values, written as quoted string literals. */
-        STRING,
-        /** Whole-number values. */
-        INTEGER,
-        /** Numeric values with a fraction, or an integer schema that holds one. */
-        NUMBER,
-        /** The values true and false. */
-        BOOLEAN
-    }
-
-    /**
-     * Decides the kind of an enum or a const from the schema's {@code type} and its values. A string
-     * schema is always a string enum. An integer, number or boolean schema keeps its kind unless a value
-     * contradicts it: a fraction under {@code integer} makes the enum a number enum. Without a type the
-     * values decide: all booleans, all whole numbers, all numbers, otherwise strings. A type with no
-     * values takes its kind from the type alone, and an enum with neither type nor values is a string.
-     *
-     * @param openApiType the schema type ({@code string}, {@code integer}, {@code number},
-     *     {@code boolean}), or {@code null} when the schema has none
-     * @param values the enum or const values in schema order; {@code null} entries are ignored
-     * @return the resolved kind
-     */
-    static EnumValueKind resolveEnumKind(@Nullable String openApiType, @Nullable List<?> values) {
-        final List<Object> present = new ArrayList<>();
-        if (values != null) {
-            for (final Object value : values) {
-                if (value != null) {
-                    present.add(value);
-                }
-            }
-        }
-        final String type = openApiType == null ? "" : openApiType;
-        if ("string".equals(type)) {
-            return EnumValueKind.STRING;
-        }
-        final boolean allBoolean = present.stream().allMatch(Boolean.class::isInstance);
-        if ("boolean".equals(type)) {
-            return allBoolean ? EnumValueKind.BOOLEAN : EnumValueKind.STRING;
-        }
-        final boolean allNumbers = present.stream().allMatch(Number.class::isInstance);
-        final boolean allWhole =
-                allNumbers && present.stream().allMatch(v -> isWholeNumber((Number) v));
-        if ("integer".equals(type)) {
-            if (!allNumbers) {
-                return EnumValueKind.STRING;
-            }
-            return allWhole ? EnumValueKind.INTEGER : EnumValueKind.NUMBER;
-        }
-        if ("number".equals(type)) {
-            return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
-        }
-        if (present.isEmpty()) {
-            return EnumValueKind.STRING;
-        }
-        if (allBoolean) {
-            return EnumValueKind.BOOLEAN;
-        }
-        if (allWhole) {
-            return EnumValueKind.INTEGER;
-        }
-        return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
-    }
-
-    /** Whether a parsed JSON number has no fraction: {@code 1}, {@code -1}, {@code 2.0}. */
-    private static boolean isWholeNumber(final Number number) {
-        if (number instanceof Integer || number instanceof Long || number instanceof Short
-                || number instanceof Byte || number instanceof BigInteger) {
-            return true;
-        }
-        try {
-            return new BigDecimal(number.toString()).stripTrailingZeros().scale() <= 0;
-        } catch (final NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /**
      * Renders one enum or const value as this language's literal for the given kind. A string is the
      * quoted, escaped text ({@link #toEnumValue}); an integer is its whole-number text; a number is a
      * decimal with a fraction ({@code 1.0}, never {@code 1}), which every language accepts where it
@@ -5443,9 +5361,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         switch (kind) {
             case INTEGER:
-                return wholeNumberLiteral(value);
+                return EnumKinds.wholeNumberLiteral(value);
             case NUMBER:
-                final String decimal = decimalLiteral(value);
+                final String decimal = EnumKinds.decimalLiteral(value);
                 final ModelDescriptor descriptor = modelDescriptor();
                 return descriptor.zeroFloat() != null && "0.0".equals(decimal)
                         ? descriptor.zeroFloat() : decimal;
@@ -5504,23 +5422,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return formatEnumLiteral(kind, member).equals(formatEnumLiteral(kind, declared));
     }
 
-    private static String wholeNumberLiteral(final String value) {
-        try {
-            return new BigDecimal(value).toBigIntegerExact().toString();
-        } catch (final NumberFormatException | ArithmeticException e) {
-            return value;
-        }
-    }
-
-    private static String decimalLiteral(final String value) {
-        try {
-            final String plain = new BigDecimal(value).stripTrailingZeros().toPlainString();
-            return plain.contains(".") ? plain : plain + ".0";
-        } catch (final NumberFormatException e) {
-            return value;
-        }
-    }
-
     /**
      * The raw type a language gives an enum of the given kind, in its own spelling: {@code String},
      * {@code int} or {@code long} for an integer (by {@code isLong}), {@code double}, {@code boolean}.
@@ -5561,7 +5462,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("rawtypes")
     private void resolveEnumOfProperty(final CodegenProperty property, @Nullable final Schema schema) {
-        final Schema direct = schema == null ? null : nullableSingleMember(schema);
+        final Schema direct = schema == null ? null : EnumKinds.nullableSingleMember(schema);
         final Schema resolved = direct == null ? null
                 : direct.get$ref() == null ? direct
                 : this.openAPI == null ? null
@@ -5570,44 +5471,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             /* A property that names an enum component is not an enum itself, but its decoder
              * reads the wire value with the enum's raw type, so that type is recorded here too. */
             if (resolved != null && resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
-                recordEnumKind(property, resolveEnumKind(openApiTypeOf(resolved), resolved.getEnum()));
+                recordEnumKind(property, EnumKinds.resolve(EnumKinds.openApiTypeOf(resolved), resolved.getEnum()));
             }
             return;
         }
         final Object declared = property.allowableValues.get("values");
         final List<?> values = declared instanceof List ? (List<?>) declared : null;
-        final String type = resolved == null ? property.openApiType : openApiTypeOf(resolved);
-        final EnumValueKind kind = resolveEnumKind(type, values);
+        final String type = resolved == null ? property.openApiType : EnumKinds.openApiTypeOf(resolved);
+        final EnumValueKind kind = EnumKinds.resolve(type, values);
         recordEnumKind(property, kind);
-    }
-
-    /**
-     * The one member of an {@code anyOf} or {@code oneOf} that is not the null type, so a nullable
-     * enum reference ({@code anyOf: [{$ref: Phase}, {type: 'null'}]}) is read as the enum it
-     * references (RC-5). Any other schema is returned as it is.
-     */
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static Schema nullableSingleMember(final Schema schema) {
-        final List<Schema> members = schema.getAnyOf() != null && !schema.getAnyOf().isEmpty()
-                ? (List<Schema>) schema.getAnyOf() : (List<Schema>) schema.getOneOf();
-        if (schema.get$ref() != null || members == null || members.isEmpty() || schema.getType() != null) {
-            return schema;
-        }
-        Schema only = null;
-        for (final Schema member : members) {
-            final Set<String> types = (Set<String>) member.getTypes();
-            final boolean isNull = member.get$ref() == null
-                    && ("null".equals(member.getType())
-                            || (types != null && types.size() == 1 && types.contains("null")));
-            if (isNull) {
-                continue;
-            }
-            if (only != null) {
-                return schema;
-            }
-            only = member;
-        }
-        return only == null ? schema : only;
     }
 
     /** Records a property's resolved kind and raw type under {@code vendorExtensions}. */
@@ -5630,7 +5502,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<?> values = schema.getEnum() != null ? schema.getEnum()
                 : model.allowableValues.get("values") instanceof List
                         ? (List<?>) model.allowableValues.get("values") : null;
-        final EnumValueKind kind = resolveEnumKind(openApiTypeOf(schema), values);
+        final EnumValueKind kind = EnumKinds.resolve(EnumKinds.openApiTypeOf(schema), values);
         model.vendorExtensions.put("enumValueKind", kind.name());
         model.vendorExtensions.put("enumRawType", enumRawType(kind, model.isLong));
         model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
@@ -5680,7 +5552,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
             if (referenced != null && referenced.getEnum() != null && !referenced.getEnum().isEmpty()) {
-                recordEnumKind(prop, resolveEnumKind(openApiTypeOf(referenced), referenced.getEnum()));
+                recordEnumKind(prop, EnumKinds.resolve(EnumKinds.openApiTypeOf(referenced), referenced.getEnum()));
             }
         }
     }
@@ -5730,31 +5602,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The schema type a schema names, read from its class or its {@code type}, so an integer, number,
-     * boolean or string schema is recognised however the parser stored it. Null when it names none.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private static String openApiTypeOf(@Nullable final Schema schema) {
-        if (schema == null) {
-            return null;
-        }
-        if (ModelUtils.isBooleanSchema(schema)) {
-            return "boolean";
-        }
-        if (ModelUtils.isIntegerSchema(schema)) {
-            return "integer";
-        }
-        if (ModelUtils.isNumberSchema(schema)) {
-            return "number";
-        }
-        if (ModelUtils.isStringSchema(schema)) {
-            return "string";
-        }
-        return schema.getType();
-    }
-
-    /**
      * Converts a raw enum value to a language-appropriate
      * constant name using the descriptor's enum member casing. Returns
      * the descriptor's empty member for blank values, prefixes
@@ -5780,56 +5627,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     protected void postProcessEnumVars(List<Map<String, Object>> enumVars) {
-        dedupeEnumNames(enumVars, "name");
-        renameReservedEnumMembers(enumVars);
+        EnumMembers.dedupe(enumVars, "name");
+        EnumMembers.renameReserved(enumVars, reservedEnumMembers());
         super.postProcessEnumVars(enumVars);
-    }
-
-    /**
-     * Renames, in declaration order, every entry whose {@code key} value
-     * repeats an earlier entry's, appending {@code _<n>} (or {@code <n>}
-     * when the name has no underscore) with the smallest {@code n >= 2}
-     * that is still free. The comparison ignores case: {@code ASC} and
-     * {@code Asc} are one name for the purpose of this check, because
-     * case-insensitive compilers and analysers (C# CA1708, Windows and
-     * macOS file systems) treat them as the same identifier. Wire values
-     * are untouched.
-     *
-     * @param entries the enum entries, mutated in place
-     * @param key the map key holding the constant name
-     */
-    @SuppressWarnings("unchecked")
-    protected static void dedupeEnumNames(List<? extends Map<String, ?>> entries, String key) {
-        final Set<String> taken = new HashSet<>();
-        for (final Map<String, ?> entry : entries) {
-            final Object current = entry.get(key);
-            if (current != null) {
-                taken.add(caseFolded(String.valueOf(current)));
-            }
-        }
-        final Set<String> seen = new HashSet<>();
-        for (final Map<String, ?> entry : entries) {
-            final Object current = entry.get(key);
-            if (current == null) {
-                continue;
-            }
-            final String name = String.valueOf(current);
-            if (seen.add(caseFolded(name))) {
-                continue;
-            }
-            final String separator = name.contains("_") ? "_" : "";
-            String unique = name;
-            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
-                unique = name + separator + n;
-            }
-            taken.add(caseFolded(unique));
-            seen.add(caseFolded(unique));
-            ((Map<String, Object>) entry).put(key, unique);
-        }
-    }
-
-    private static String caseFolded(String name) {
-        return name.toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -5844,30 +5644,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor.reservedEnumMembers();
     }
 
-    private void renameReservedEnumMembers(List<Map<String, Object>> enumVars) {
-        final ModelDescriptor descriptor = modelDescriptor();
+    private Set<String> reservedEnumMembers() {
         final Set<String> reserved = new HashSet<>(getReservedEnumMemberNames());
-        reserved.addAll(descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
-        if (reserved.isEmpty()) {
-            return;
-        }
-        final Set<String> taken = new HashSet<>();
-        for (final Map<String, Object> entry : enumVars) {
-            taken.add(String.valueOf(entry.get("name")));
-        }
-        for (final Map<String, Object> entry : enumVars) {
-            final String name = String.valueOf(entry.get("name"));
-            if (!reserved.contains(name)) {
-                continue;
-            }
-            final String separator = name.contains("_") ? "_" : "";
-            String unique = name + separator + 2;
-            for (int n = 3; taken.contains(unique); n++) {
-                unique = name + separator + n;
-            }
-            taken.add(unique);
-            entry.put("name", unique);
-        }
+        reserved.addAll(modelDescriptor().taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+        return reserved;
     }
 
     /** The spellings an author can use for enum member names, first one wins. */
@@ -5942,8 +5722,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 applied = true;
             }
             if (applied) {
-                renameReservedEnumMembers(enumVars);
-                dedupeEnumNames(enumVars, "name");
+                EnumMembers.renameReserved(enumVars, reservedEnumMembers());
+                EnumMembers.dedupe(enumVars, "name");
             }
         }
         if (descriptionKey != null) {
@@ -9418,7 +9198,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 ev.put("literal", modelDescriptor().stringLiteral(e));
                                 enumVals.add(ev);
                             }
-                            dedupeEnumNames(enumVals, "name");
+                            EnumMembers.dedupe(enumVals, "name");
                             // Precomputed lowercase form so templates can use
                             // {{nameLowercase}} instead of invoking
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.

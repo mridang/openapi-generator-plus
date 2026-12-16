@@ -3,7 +3,7 @@ package io.github.mridang.codegen.generators.dart;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
@@ -309,36 +310,6 @@ class AbstractBetterCodegenTest {
         final org.openapitools.codegen.CodegenProperty dart = new org.openapitools.codegen.CodegenProperty();
         dart.name = "class_";
         assertEquals("ClassEnum", codegen("dart").toEnumName(dart));
-    }
-
-    @Test
-    @DisplayName("a later enum constant that repeats a name gets a numeric suffix")
-    void duplicateEnumNamesAreSuffixedInOrder() {
-        final List<Map<String, Object>> vars = new ArrayList<>();
-        for (final String name : List.of("A_B", "A_B", "C", "C", "A_B_2")) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("name", name);
-            vars.add(entry);
-        }
-        AbstractBetterCodegen.dedupeEnumNames(vars, "name");
-        assertEquals(
-                List.of("A_B", "A_B_3", "C", "C2", "A_B_2"),
-                vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
-    }
-
-    @Test
-    @DisplayName("enum constants whose names differ only by case are suffixed, as case-insensitive tools reject them")
-    void enumNamesThatDifferOnlyByCaseAreSuffixedInOrder() {
-        final List<Map<String, Object>> vars = new ArrayList<>();
-        for (final String name : List.of("ASC", "DESC", "Asc", "Desc")) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("name", name);
-            vars.add(entry);
-        }
-        AbstractBetterCodegen.dedupeEnumNames(vars, "name");
-        assertEquals(
-                List.of("ASC", "DESC", "Asc2", "Desc2"),
-                vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
     }
 
     /* Row: language, raw name, variable name, parameter name. */
@@ -3667,80 +3638,6 @@ class AbstractBetterCodegenTest {
   /* The kind of an enum or a const is resolved once, from the schema type and its values (issue #297). */
 
   @Test
-  @DisplayName("an integer enum with negative members resolves to INTEGER, not a string enum")
-  void integerEnumWithNegativeMembersIsInteger() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of(-1, 0, 1)));
-  }
-
-  @Test
-  @DisplayName("an integer schema holding a fraction is a number enum")
-  void integerSchemaWithAFractionIsNumber() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of(1, 2.5)));
-  }
-
-  @Test
-  @DisplayName("a number schema is a number enum even when every value is whole")
-  void numberSchemaIsNumberWhenWhole() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind("number", List.of(1, 2)));
-  }
-
-  @Test
-  @DisplayName("a boolean schema is a boolean enum, and a string value under it is a string")
-  void booleanSchemaResolvesToBoolean() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
-        AbstractBetterCodegen.resolveEnumKind("boolean", List.of(true)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind("boolean", List.of("true")));
-  }
-
-  @Test
-  @DisplayName("a string schema is a string enum whatever its values look like")
-  void stringSchemaStaysAString() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind("string", List.of("1", "2")));
-  }
-
-  @Test
-  @DisplayName("without a type the values decide: booleans, whole numbers, numbers, else strings")
-  void untypedValuesDecideTheKind() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(true, false)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(-1, 0, 1)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.NUMBER,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(0.5, 2)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of(1, "two")));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.STRING,
-        AbstractBetterCodegen.resolveEnumKind(null, List.of()));
-  }
-
-  @Test
-  @DisplayName("a null member is ignored, and an empty typed enum takes its type's kind")
-  void nullMembersAndEmptyValuesFollowTheType() {
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", java.util.Arrays.asList(null, 1)));
-    assertEquals(
-        AbstractBetterCodegen.EnumValueKind.INTEGER,
-        AbstractBetterCodegen.resolveEnumKind("integer", List.of()));
-  }
-
-  @Test
   @DisplayName("an integer enum property records its kind and renders members as bare integers")
   void integerEnumPropertyCarriesItsKind() {
     final IntegerSchema offset = new IntegerSchema();
@@ -3832,7 +3729,7 @@ class AbstractBetterCodegenTest {
       final CodegenProperty property = codegen.fromProperty("phase", holder, false, false);
 
       assertEquals(
-          codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false),
+          codegen.enumRawType(EnumValueKind.STRING, false),
           property.vendorExtensions.get("enumRawType"),
           language);
     }
@@ -4157,11 +4054,11 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("Object", dart.getMapDefaultValueType()),
                 () -> assertEquals(Set.of("int", "double", "num"), dart.getNumericDataTypes()),
                 () -> assertEquals("Decimal", dart.getSchemaType(decimalNumber)),
-                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
-                () -> assertEquals("int", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
-                () -> assertEquals("double", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
-                () -> assertEquals("bool", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
-                () -> assertEquals("String", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)));
+                () -> assertEquals("int", dart.enumRawType(EnumValueKind.INTEGER, false)),
+                () -> assertEquals("int", dart.enumRawType(EnumValueKind.INTEGER, true)),
+                () -> assertEquals("double", dart.enumRawType(EnumValueKind.NUMBER, false)),
+                () -> assertEquals("bool", dart.enumRawType(EnumValueKind.BOOLEAN, false)),
+                () -> assertEquals("String", dart.enumRawType(EnumValueKind.STRING, false)));
     }
 
     /** A migrated language writes each default form through its descriptor's pattern. */
@@ -4237,11 +4134,11 @@ class AbstractBetterCodegenTest {
     @Test
     void aDescriptorLanguageTakesItsEnumRawTypesFromItsDescriptor() {
         final BetterElixirCodegen codegen = new BetterElixirCodegen();
-        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("float()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("boolean()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("String.t()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("float()", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("boolean()", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("String.t()", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4320,8 +4217,8 @@ class AbstractBetterCodegenTest {
 
     @Test
     void aDescriptorLanguageWritesItsZeroFloatAndOthersKeepZeroPointZero() {
-        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
-        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(EnumValueKind.NUMBER, "0"));
+        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(EnumValueKind.NUMBER, "0"));
     }
 
     @Test
@@ -4353,11 +4250,11 @@ class AbstractBetterCodegenTest {
     @Test
     void aDescriptorLanguageTakesItsEnumRawTypesFromTheDescriptor() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
-        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4502,11 +4399,11 @@ class AbstractBetterCodegenTest {
     @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
     void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
         final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+        assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
     }
 
     @Test
@@ -4663,14 +4560,14 @@ class AbstractBetterCodegenTest {
   @DisplayName("each resolved enum kind maps to Python's raw type and literal")
   void pythonEnumKindsMapToRawTypesAndLiterals() {
     final BetterPythonCodegen codegen = new BetterPythonCodegen();
-    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-    assertEquals("float", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-    assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
-    assertEquals("str", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
-    assertEquals("-1", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.INTEGER, "-1", false));
-    assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
-    assertEquals("True", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 
     /** Builds a Python model holding one property and runs the model property post-processing. */

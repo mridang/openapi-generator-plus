@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
@@ -300,7 +301,7 @@ class CSharpModelDescriptorTest {
         BetterCSharpCodegen codegen = new BetterCSharpCodegen();
         assertEquals("a\\\"b\\n", codegen.toEnumValue("a\"b\n", "String"));
         assertEquals("\"a\\\"b\\n\"",
-                codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.STRING, "a\"b\n"));
+                codegen.formatEnumLiteral(EnumValueKind.STRING, "a\"b\n"));
     }
 
     @Test
