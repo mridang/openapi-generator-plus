@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.php;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -1330,13 +1331,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         boolean hasAnyDocTypes = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             final String fileType = multipartFileType(op, p);
             final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
             final String phpDocType = fileType == null
@@ -1352,51 +1354,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
              * type equals its native type, so the examples reach the options class. */
             final boolean hasDocType = !phpType.equals(phpDocType) || !exampleLines.isEmpty();
             param.put("hasDocType", hasDocType);
-            if (hasDocType) {
-                hasAnyDocTypes = true;
-            }
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the native CodegenParameter deprecated flag into the
-            // options render context so the corresponding constructor-promoted
-            // property can carry an `@deprecated` PHPDoc tag, mirroring the
-            // model-property deprecation idiom (model.mustache `@deprecated
-            // This property is deprecated.`).
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
-        // A paged operation's Options object can copy itself with another cursor, so every page is
-        // sent with its own one.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        boolean hasPageCursor = false;
-        String pageCursorType = "string";
-        if (pagination instanceof Map && isCursorStyle((Map<?, ?>) pagination)) {
-            final Map<?, ?> token = (Map<?, ?>) pagination;
-            hasPageCursor = true;
-            for (final Map<String, Object> param : params) {
-                final boolean cursor =
-                        java.util.Objects.equals(param.get("paramName"), token.get("requestParamName"));
-                param.put("isPageCursor", cursor);
-                if (cursor) {
-                    pageCursorType = String.valueOf(param.get("phpType"));
-                }
-            }
-        }
-
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final Map<String, Object> param : params) {
-            if (Boolean.TRUE.equals(param.get("required"))) {
-                requiredParams.add(param);
-            } else {
-                optionalParams.add(param);
-            }
+            hasAnyDocTypes |= hasDocType;
         }
 
         // Collect model type imports
@@ -1435,24 +1393,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
+        context.put("hasPageCursor", context.get("hasCursorCopy"));
+        options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
+        final Map<String, Object> cursor = options.cursorRow();
+        context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
         context.put("namespace", invokerPackage + "\\Api\\Options");
         context.put("invokerPackage", invokerPackage);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("hasAnyDocTypes", hasAnyDocTypes);
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
-        context.put("hasOptionalParams", !optionalParams.isEmpty());
-        context.put("hasRequiredParams", !requiredParams.isEmpty());
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
-        context.put("hasPageCursor", hasPageCursor);
-        context.put("pageCursorType", pageCursorType);
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */

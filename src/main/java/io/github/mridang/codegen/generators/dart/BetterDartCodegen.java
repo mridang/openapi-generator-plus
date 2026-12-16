@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
@@ -1503,32 +1504,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("name", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
-            }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the native CodegenParameter.deprecated flag so the
-            // options template can emit @Deprecated on the field, mirroring
-            // how operations and model properties already render it.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final List<Map<String, String>> optionsImports = new ArrayList<>();
         // Every model the parameters name, whatever container holds it, each imported once.
         final Set<String> named = new TreeSet<>();
@@ -1543,31 +1522,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             optionsImports.add(imp);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        // A paged operation that follows a token cursor can copy its Options with the next cursor,
-        // so every page is sent with its own cursor and everything else unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                        || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
-        context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", Objects.equals(param.get("name"), cursorName));
-            }
-        }
-        context.put("params", params);
         /* A file part of a multipart body is a BodySource, imported from the body_source library. */
         context.put(
                 "hasBodySourceImport",
@@ -1580,15 +1535,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         /* F857: an operation uses the credential of the scheme its spec names, set on the
          * client; there is no per-call authenticator. */
         context.put("hasAuthField", false);
-        // Relative import from lib/src/api/options/ up to the generic
-        // Authenticator at lib/src/auth/authenticator.dart, mirroring how
-        // model imports are formed (../../models/<file>.dart).
         context.put(
                 "authImport",
-                "../../auth/"
-                        + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName())
-                        + ".dart");
-        return renderOptionsTemplate("api/options.mustache", context);
+                "../../auth/" + NamingConvention.SNAKE_CASE.apply(getAuthenticatorTypeName()) + ".dart");
+        return true;
     }
 
     /** {@inheritDoc} */

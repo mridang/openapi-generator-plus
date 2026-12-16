@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
 import io.github.mridang.codegen.generators.model.CodeNames;
@@ -12365,14 +12366,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Generates an Options file for the given operation.
-     * Subclasses override to produce language-idiomatic content.
-     * Returns null if no Options file should be generated.
+     * Generates the Options file of an operation: the class is decided once for every language, then
+     * completed by {@link #completeOptions} and rendered.
+     *
+     * @return the content of the file, or null when the language writes no file for the operation
      */
     @Nullable
-    protected String generateOptionsFileContent(
+    public String generateOptionsFileContent(
             CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        return null;
+        /* The pass that attaches the named examples runs after the Options files are written. */
+        capturePluralExamplesForParameters(optionsParams);
+        final DecidedOptions options =
+                DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
+        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+    }
+
+    /**
+     * Adds to a decided Options class what the language prints in its own way: the type and the name
+     * of each field, the imports of the file.
+     *
+     * @param options the decided class, with its rows and context to complete
+     * @return true when the language writes a file for it
+     */
+    protected boolean completeOptions(DecidedOptions options) {
+        return false;
     }
 
     /**

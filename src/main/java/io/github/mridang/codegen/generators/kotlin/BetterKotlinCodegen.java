@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -1059,49 +1060,24 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            // An Options class is never serialized, so a free-form parameter keeps its plain type here
-            // (the @Contextual marker is only for model properties and would need an import it lacks).
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
+            /* An Options class is never serialized, so a free-form parameter keeps its plain type. */
             param.put("dataType", p.dataType == null ? null : p.dataType.replace("@Contextual ", ""));
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the spec parameter's `deprecated` flag onto the Options
-            // field so the Kotlin template can emit a `@Deprecated` annotation
-            // and KDoc `@deprecated` tag, mirroring how model properties already
-            // surface deprecation (see models/model.mustache `{{#deprecated}}`).
-            // A query/header/form/cookie param marked `deprecated: true` in the
-            // spec otherwise reaches the caller via the Options object with no
-            // deprecation warning; the type is left unchanged (e.g. the
-            // allowEmptyValue `status` string stays a String?), only the marker
-            // is added.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description onto the Options field so
-            // the Kotlin template can emit a per-property KDoc, matching the
-            // other SDKs (Java, Node, C#, Go, Swift, Dart, Rust, ...). Only set
-            // when non-blank so the template's {{#description}} gate stays false
-            // for parameters without a description.
-            if (p.description != null && !p.description.isBlank()) {
-                param.put("description", p.description);
+            if (p.description != null && p.description.isBlank()) {
+                param.remove("description");
             }
-            // The named examples of the parameter go into the same KDoc, as they
-            // do for a required parameter on the operation (F893).
             final List<Map<String, Object>> examples = kdocExamples(p);
-            if (!examples.isEmpty()) {
-                param.put("pluralExamples", examples);
-                param.put("hasPluralExamples", true);
-            }
-            params.add(param);
-            if (p.required) {
-                requiredParams.add(param);
+            param.put("hasPluralExamples", !examples.isEmpty());
+            if (examples.isEmpty()) {
+                param.remove("pluralExamples");
             } else {
-                optionalParams.add(param);
+                param.put("pluralExamples", examples);
             }
         }
 
@@ -1153,27 +1129,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         final boolean usesUuid = extraImports.stream().anyMatch(path -> path.startsWith("kotlin.uuid."));
 
-        final String apiPkg = apiPackage();
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPkg + ".options");
+        context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        // A paged operation's Options object can copy itself, so every page is sent with its own cursor.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        context.put(
-                "hasCopy",
-                opDecorators instanceof Map
-                        && Boolean.TRUE.equals(((Map<?, ?>) opDecorators).get("hasPagesMethod")));
-        context.put("params", params);
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
         context.put("usesUuid", usesUuid);
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */

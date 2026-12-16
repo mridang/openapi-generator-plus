@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -1324,58 +1325,25 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        /* The shared pass captures the named examples only after the Options files are written, so
-         * capture them here first or an optional parameter's examples never reach its setter (F893). */
-        capturePluralExamplesForParameters(optionsParams);
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("getterName", accessorName(p.paramName));
-            param.put("baseName", p.baseName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Thread the spec parameter's deprecated flag into the Options field so
-            // the generated field and accessor carry @Deprecated (and a @deprecated
-            // Javadoc tag), mirroring the model-property deprecation idiom. A param
-            // declared deprecated:true in the spec otherwise shows callers no
-            // deprecation warning on the Options object.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description into the Options field so the
-            // generated accessor Javadoc documents what the parameter means,
-            // matching the per-parameter documentation the other SDKs carry.
+            param.remove("description");
             if (p.description != null && !p.description.isBlank()) {
                 param.put("description", endWithPeriod(p.description.strip()));
             }
-            // Array/map params are stored and returned by reference, so SpotBugs
-            // flags EI_EXPOSE_REP/EI_EXPOSE_REP2 on the generated accessor and
-            // constructor. Rather than suppress (a class-level @SuppressFBWarnings
-            // for a member-level bug is itself reported as US_USELESS_SUPPRESSION
-            // under default SpotBugs), the template defensively copies the
-            // collection into an immutable view, which SpotBugs recognizes as
-            // exposure-safe — no suppression and no config relaxation needed.
+            /* A collection is copied into an immutable view, and a byte array is copied in and out,
+             * so the Options object never shares what the caller holds. */
             final String copyFactory = collectionCopyFactory(p);
             param.put("isMutableCollection", copyFactory != null);
-            // A format: byte parameter is a mutable byte[]; it is copied in and
-            // out so the options object never shares the caller's array.
             param.put("isByteArrayParam", "byte[]".equals(p.dataType));
-            // Named examples of an optional parameter belong on its setter, as the
-            // required ones belong on the operation (F893).
-            final Object pluralExamples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty()) {
-                param.put("pluralExamples", pluralExamples);
-            }
             if (copyFactory != null) {
                 param.put("copyFactory", copyFactory);
-            }
-            params.add(param);
-            if (p.required) {
-                requiredParams.add(param);
             }
         }
 
@@ -1422,25 +1390,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final Set<String> extraImports = libraryImportsOf(
                 optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
 
-        final String apiPkg = apiPackage();
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPkg + ".options");
+        context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        // A paged operation's Options object can copy itself, so every page is sent with its own cursor.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        context.put(
-                "hasCopy",
-                opDecorators instanceof Map
-                        && Boolean.TRUE.equals(((Map<?, ?>) opDecorators).get("hasPagesMethod")));
-        context.put("params", params);
-        context.put("requiredParams", requiredParams);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /**

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -1149,56 +1150,10 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("name", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Threads the native CodegenParameter deprecation flag into the
-            // Options render context so a parameter declared `deprecated: true`
-            // in the spec surfaces a Swift availability annotation on the
-            // corresponding Options field, mirroring how operations and model
-            // properties already emit `@available(*, deprecated, ...)`.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
+    protected boolean completeOptions(DecidedOptions options) {
+        final Map<String, Object> context = options.context();
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        // A paged operation that follows a cursor, an offset or a page number can copy its Options
-        // with the next request value, so every page is sent with its own value and everything else
-        // unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
-        context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", Objects.equals(param.get("name"), cursorName));
-            }
-        }
-        context.put("params", params);
-        /* F857: no per-operation authenticator. An operation uses the credential the client
-         * holds for the scheme its spec names, so the Options object has no `auth` field. */
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */

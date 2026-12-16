@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.go;
 import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -672,8 +673,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final Set<String> goPrimitives =
                 Set.of(
                         "string", "bool", "int32", "int64", "float32", "float64",
@@ -687,23 +690,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         boolean hasTimeImport = false;
         boolean hasDecimalImport = false;
         boolean hasIntEnum = false;
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("name", optionsFieldName(p.paramName));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
             param.put("isReader", "io.Reader".equals(p.dataType) || "*BodySource".equals(p.dataType));
-            // A parameter declared `deprecated: true` in the spec must carry that
-            // signal onto its Options field. The native CodegenParameter.deprecated
-            // flag is threaded here so the template can emit the Go deprecation doc
-            // comment, mirroring the operation (api.mustache) and model-property
-            // (model.mustache) deprecation idioms.
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
+            final String className = options.className();
             /* An inline enum parameter is a named type with a constant per allowed
              * value, like an inline enum on a model (F876). */
             final boolean inlineEnum =
@@ -750,7 +742,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     hasIntEnum = true;
                 }
             }
-            params.add(param);
             // A date-time options param emits the generated
             // models.DateTime wrapper, which is reported as a
             // primitive (or sits inside a map) and would otherwise skip the model
@@ -793,11 +784,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", "options");
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("hasIntEnum", hasIntEnum);
         context.put("moduleName", packageName);
         if (hasModelImport) {
@@ -824,7 +811,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (hasDecimalImport) {
             context.put("hasDecimalImport", true);
         }
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */

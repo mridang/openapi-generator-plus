@@ -4,6 +4,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -1204,65 +1205,27 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
+            /* The template renders the prose through docComment, which escapes it once. */
+            if (param.containsKey("description") && p.unescapedDescription != null) {
+                param.put("description", p.unescapedDescription);
             }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            // Propagate the spec-level deprecation flag so the options template
-            // can emit `#[deprecated]` on the corresponding field/accessor,
-            // mirroring how model properties and operations already mark
-            // deprecated members. Only the marker is added; the parameter type
-            // is left untouched (e.g. an allowEmptyValue string stays a string).
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                // The options template renders the prose through docComment, which
-                // applies the rustdoc escape once, so the raw spec prose is passed on.
-                final String prose =
-                        p.unescapedDescription != null ? p.unescapedDescription : p.description;
-                param.put("description", prose);
-            }
-            params.add(param);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        // When the options struct carries any required (non-Option) field, the
-        // template drops the `Default` derive and the no-arg `new()` in favour
-        // of a `new(<required fields>)` constructor, so a required parameter
-        // cannot be silently defaulted to an empty/zero value.
-        context.put(
-                "hasRequiredParams", optionsParams.stream().anyMatch(p -> p.required));
-        // Whether the struct carries any optional (Option-typed) field. Drives
-        // the new() doc comment: the "optional fields ... chained setters
-        // below" sentence is only true when at least one optional param emits a
-        // setter.
-        context.put(
-                "hasOptionalParams", optionsParams.stream().anyMatch(p -> !p.required));
-        // `use crate::models::*;` is only emitted when a parameter is actually
-        // model-typed; an options struct made of primitives would otherwise
-        // carry a glob import that nothing resolves through.
-        context.put(
-                "hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
-        // A multipart file part is a BodySource, so the struct imports it only when one is carried.
+        /* The glob import of the models is written only when a field resolves through it. */
+        context.put("hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
         context.put(
                 "hasBodySourceParams",
                 optionsParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /**

@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.csharp;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -875,33 +876,17 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        /* The shared pass that attaches the named examples runs after the
-         * options files are written, so attach them to these parameters first. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         boolean hasAnyModelImports = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("baseName", p.baseName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
-            param.put("dataType", p.dataType);
-            param.put("required", p.required);
-            param.put("requiredNullable", isRequiredNullableQuery(p));
-            param.put("deprecated", p.isDeprecated);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            final Object pluralExamples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples != null) {
-                param.put("pluralExamples", pluralExamples);
-            }
-            params.add(param);
-            /* A content-based parameter (content: application/json) carries
-             * the model type in dataType only; baseType stays null. */
+            /* A content-based parameter carries the model type in dataType only, as does a $ref to a
+             * top-level enum. */
             if (p.dataType != null && componentModelNames().contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
@@ -912,12 +897,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     && !languageSpecificPrimitives.contains(p.baseType)) {
                 hasAnyModelImports = true;
             }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null) and the generated enum lives in the Models
-            // namespace, so the Options class still needs the Models import.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
+            if (p.isEnumRef && p.dataType != null && !languageSpecificPrimitives.contains(p.dataType)) {
                 hasAnyModelImports = true;
             }
             if ((p.isArray || p.isMap)
@@ -929,26 +909,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             }
         }
 
-        final Map<String, Object> context = new HashMap<>();
         context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        /* A paged operation's Options object can copy itself with another cursor, so every page is
-         * sent with its own cursor. */
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        if (pagination instanceof Map && cursorOptionStyle((Map<?, ?>) pagination)) {
-            final Object cursor = ((Map<?, ?>) pagination).get("requestParam");
-            context.put("hasCopy", true);
-            context.put("cursorType", ((Map<?, ?>) pagination).get("cursorType") + "?");
-            for (final Map<String, Object> param : params) {
-                param.put("isCursor", java.util.Objects.equals(param.get("baseName"), cursor));
-            }
-        }
-        context.put("params", params);
         context.put("hasModelImports", hasAnyModelImports);
-        return renderOptionsTemplate("api/options.mustache", context);
+        /* A C# Options object copies itself only to carry the next request value. */
+        context.put("hasCopy", context.get("hasCursorCopy"));
+        if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
+            context.put("cursorType", context.get("cursorType") + "?");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */

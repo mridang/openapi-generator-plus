@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -1540,40 +1541,22 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
                 optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
         /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
         imports.add("from typing import Mapping, Optional");
-
-        /* The shared pass that attaches the examples to the parameters runs after
-         * the options files are written, so attach them here for the doc comments. */
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> requiredParams = new ArrayList<>();
-        final List<Map<String, Object>> optionalParams = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("dataType", p.dataType);
-            param.put("deprecated", p.isDeprecated);
-            param.put("vendorExtensions", p.vendorExtensions);
-            if (p.required) {
-                requiredParams.add(param);
-            } else {
-                optionalParams.add(param);
-            }
-        }
-
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
         context.put("imports", mergeImports(imports));
-        context.put("requiredParams", requiredParams);
-        context.put("optionalParams", optionalParams);
-        return renderOptionsTemplate("api/options.mustache", context);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
+            options.rows().get(i).remove("description");
+        }
+        return true;
     }
 
     /** {@inheritDoc} */

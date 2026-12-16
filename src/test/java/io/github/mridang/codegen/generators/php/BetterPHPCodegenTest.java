@@ -187,7 +187,7 @@ class BetterPHPCodegenTest {
         filter.required = false;
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions"));
 
         assertTrue(content.contains("public readonly mixed $filter = null"));
         assertFalse(content.contains("?mixed"));
@@ -211,7 +211,7 @@ class BetterPHPCodegenTest {
         dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
 
         final String content =
-                codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions");
+                java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions"));
 
         assertTrue(content.contains("use Acme\\Models\\DimensionsEnum;"), content);
         assertFalse(content.contains("Models\\\\Acme"), content);

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
@@ -1851,43 +1852,24 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("hasAuthField", false);
     }
 
-    /**
-     * An operation with no query, header, form or cookie parameter has no Options object:
-     * its per-call timeout, headers, retries and signal travel on the trailing
-     * {@code RequestOptions} argument that every operation takes.
-     */
+    /** {@inheritDoc} */
     @Override
-    @Nullable
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         if (optionsParams.isEmpty()) {
-            return null;
+            return false;
         }
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("dataType", uploadType(p));
-            param.put("required", p.required);
             param.put("isNullable", Boolean.TRUE.equals(p.isNullable));
-            // D169: the parameter's examples, documented on the Options field.
-            Object pluralExamples = p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (pluralExamples == null && p.examples != null && !p.examples.isEmpty()) {
-                pluralExamples = buildPluralExamplesList(p.examples);
-            }
-            param.put("pluralExamples", pluralExamples);
-            param.put("hasPluralExamples", pluralExamples instanceof List && !((List<?>) pluralExamples).isEmpty());
-            // Thread the spec parameter's deprecated flag into the Options field so
-            // the generated property carries an `@deprecated` JSDoc tag, mirroring
-            // the model-property deprecation idiom in models/model.mustache.
-            param.put("deprecated", p.isDeprecated);
-            // Thread the spec parameter description into the Options field so the
-            // generated property carries a JSDoc comment, matching the per-param
-            // documentation the other SDKs expose.
+            param.remove("description");
             if (p.description != null && !p.description.isBlank()) {
                 param.put("description", p.description.strip());
             }
-            params.add(param);
         }
 
         // Collect model type imports — only PascalCase identifiers are real model
@@ -1952,20 +1934,14 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean usesBodySource =
                 optionsParams.stream().anyMatch(p -> p.dataType != null && uploadType(p).contains("BodySource"));
 
-        final Map<String, Object> context = new HashMap<>();
         context.put("hasBodySourceImport", usesBodySource);
         context.put("brandImports", String.join(", ", brands));
         context.put("hasBrandImports", !brands.isEmpty());
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty() || usesTemporal || !brands.isEmpty());
         context.put("hasTemporalImport", usesTemporal);
-        // F857: no per-call authenticator. An operation uses the credential of the
-        // scheme its spec names, so an Options object never carries an `auth` field.
         injectAuthFieldContext(op, context);
-        return renderOptionsTemplate("api/options.mustache", context);
+        return true;
     }
 
     /** {@inheritDoc} */

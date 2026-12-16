@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.elixir;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -834,36 +835,21 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        final List<Map<String, Object>> params = new ArrayList<>();
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
+    protected boolean completeOptions(DecidedOptions options) {
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
+        for (int i = 0; i < optionsParams.size(); i++) {
+            final CodegenParameter p = optionsParams.get(i);
+            final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
-            param.put("dataType", p.dataType);
             param.put("typespec", toElixirTypespec(p, moduleName));
-            param.put("required", p.required);
-            // Propagate the parameter's deprecation flag so the Options field
-            // can carry an @deprecated marker, mirroring how operations and
-            // model properties already surface deprecation.
-            param.put("deprecated", p.isDeprecated);
             param.put("examples", toExampleDocs(p));
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            params.add(param);
         }
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("moduleName", moduleName);
         context.put("packageName", packageName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        context.put("callSettingsOnly", params.isEmpty());
-        /* F857: an operation uses the credential of the scheme its spec names, which the
-         * client holds per scheme; there is no per-call authenticator, so no `auth` field. */
-        return renderOptionsTemplate("api/options.mustache", context);
+        context.put("callSettingsOnly", optionsParams.isEmpty());
+        return true;
     }
 
     /**

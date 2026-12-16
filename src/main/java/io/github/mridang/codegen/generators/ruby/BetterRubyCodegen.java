@@ -4,6 +4,7 @@ package io.github.mridang.codegen.generators.ruby;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
+import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -1495,38 +1496,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String generateOptionsFileContent(
-            CodegenOperation op, List<CodegenParameter> optionsParams, String className) {
-        capturePluralExamplesForParameters(optionsParams);
-        final List<Map<String, Object>> params = new ArrayList<>();
-        boolean hasAnyRequired = false;
-        for (final CodegenParameter p : optionsParams) {
-            final Map<String, Object> param = new HashMap<>();
-            param.put("paramName", p.paramName);
-            param.put("required", p.required);
-            // Per-field YARD documentation: mirror the `# @param` lines
-            // api.mustache emits for direct operation parameters, so option
-            // fields are documented with the same type and description as the
-            // parameters they wrap. dataType is the unqualified surface type
-            // (matching api.mustache); description/isDeprecated may be absent.
-            param.put("dataType", p.dataType);
-            if (p.description != null && !p.description.isEmpty()) {
-                param.put("description", p.description);
-            }
-            param.put("isDeprecated", p.isDeprecated);
-            // The named examples of the parameter, documented like the ones
-            // api.mustache writes for a path or body parameter.
-            final Object examples =
-                    p.vendorExtensions == null ? null : p.vendorExtensions.get("pluralExamples");
-            if (examples instanceof List<?> && !((List<?>) examples).isEmpty()) {
-                param.put("pluralExamples", examples);
-            }
-            params.add(param);
-            if (p.required) {
-                hasAnyRequired = true;
-            }
-        }
-
+    protected boolean completeOptions(DecidedOptions options) {
+        final CodegenOperation op = options.operation();
+        final List<CodegenParameter> optionsParams = options.parameters();
+        final Map<String, Object> context = options.context();
         // Collect model type imports for require_relative
         final List<String> modelRequires = new ArrayList<>();
         for (final CodegenParameter p : optionsParams) {
@@ -1592,21 +1565,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (!firstAcc) accessors.append(", ");
         accessors.append(":timeout, :headers, :max_retries, :raw_query");
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
         context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("params", params);
-        context.put("hasAnyRequired", hasAnyRequired);
+        context.put("hasAnyRequired", context.get("hasRequiredParams"));
         context.put("initializeSignature", sig.toString());
         context.put("accessorList", accessors.toString());
         context.put("modelRequires", modelRequires);
         context.put("hasModelRequires", !modelRequires.isEmpty());
-        context.put("hasCopy", hasPagesMethod(op));
-
-        generateOptionsRbsFile(op, optionsParams, className);
-
-        return renderOptionsTemplate("api/options.mustache", context);
+        generateOptionsRbsFile(op, optionsParams, options.className());
+        return true;
     }
 
     /**

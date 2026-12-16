@@ -392,7 +392,7 @@ class BetterRubyCodegenTest {
         codegen.setOutputDir(outputDir.toString());
         codegen.processOpts();
 
-        final String source = codegen.generateOptionsFileContent(op, List.of(), "AddThingOptions");
+        final String source = java.util.Objects.requireNonNull(codegen.generateOptionsFileContent(op, List.of(), "AddThingOptions"));
 
         assertFalse(source.contains("auth"), source);
         assertTrue(source.contains("attr_reader :timeout, :headers, :max_retries, :raw_query"), source);
