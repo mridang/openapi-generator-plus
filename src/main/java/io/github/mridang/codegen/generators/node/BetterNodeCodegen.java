@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -185,97 +187,96 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * is enabled.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("clock.mustache", "src", "clock.ts"),
-            new SupportingFileSpec("api_client.mustache", "src", "api-client.ts"),
-            new SupportingFileSpec("abstract_api_client.mustache", "src", "abstract-api-client.ts"),
-            new SupportingFileSpec("response_headers.mustache", "src", "response-headers.ts"),
-            new SupportingFileSpec("default_api_client.mustache", "src", "default-api-client.ts"),
-            new SupportingFileSpec("web_api_client.mustache", "src", "default-api-client.web.ts"),
-            new SupportingFileSpec("api_response.mustache", "src", "api-http-response.ts"),
-            new SupportingFileSpec("api_stream_response.mustache", "src", "api-stream-response.ts"),
-            new SupportingFileSpec("body_source.mustache", "src", "body-source.ts"),
-            new SupportingFileSpec("bytes.mustache", "src", "bytes.ts"),
-            new SupportingFileSpec("byte_stream.mustache", "src", "byte-stream.ts"),
-            new SupportingFileSpec("paginator.mustache", "src", "paginator.ts"),
-            new SupportingFileSpec("link_header.mustache", "src", "link-header.ts"),
-            new SupportingFileSpec("errors/pagination-error.mustache", "src/errors", "pagination-exception.ts"),
-            new SupportingFileSpec("event_stream.mustache", "src", "event-stream.ts"),
-            new SupportingFileSpec("server_sent_event.mustache", "src", "server-sent-event.ts"),
-            new SupportingFileSpec("stream_options.mustache", "src", "stream-options.ts"),
-            new SupportingFileSpec("json_lines_stream.mustache", "src", "json-lines-stream.ts"),
-            new SupportingFileSpec("sse_stream.mustache", "src", "sse-stream.ts"),
-            new SupportingFileSpec("api_result.mustache", "src", "api-result.ts"),
-            new SupportingFileSpec("configuration.mustache", "src", "configuration.ts"),
-            new SupportingFileSpec("transport_options.mustache", "src", "transport-options.ts"),
-            new SupportingFileSpec("server_configuration.mustache", "src", "server-configuration.ts"),
-            new SupportingFileSpec("servers.mustache", "src", "servers.ts"),
-            new SupportingFileSpec("errors/api-error.mustache", "src/errors", "api-exception.ts"),
-            new SupportingFileSpec("base_api.mustache", "src/api", "base-api.ts"),
-            new SupportingFileSpec("errors/index.mustache", "src/errors", "index.ts"),
-            new SupportingFileSpec("errors/root-error.mustache", "src/errors", errorPrefixKebab() + "-exception.ts"),
-            new SupportingFileSpec("errors/client-error.mustache", "src/errors", "client-exception.ts"),
-            new SupportingFileSpec("errors/server-error.mustache", "src/errors", "server-exception.ts"),
-            new SupportingFileSpec("errors/bad-request-error.mustache", "src/errors", "bad-request-exception.ts"),
-            new SupportingFileSpec("errors/unauthorized-error.mustache", "src/errors", "unauthorized-exception.ts"),
-            new SupportingFileSpec("errors/forbidden-error.mustache", "src/errors", "forbidden-exception.ts"),
-            new SupportingFileSpec("errors/not-found-error.mustache", "src/errors", "not-found-exception.ts"),
-            new SupportingFileSpec("errors/conflict-error.mustache", "src/errors", "conflict-exception.ts"),
-            new SupportingFileSpec("errors/payment-required-error.mustache", "src/errors", "payment-required-exception.ts"),
-            new SupportingFileSpec("errors/method-not-allowed-error.mustache", "src/errors", "method-not-allowed-exception.ts"),
-            new SupportingFileSpec("errors/request-timeout-error.mustache", "src/errors", "request-timeout-exception.ts"),
-            new SupportingFileSpec("errors/gone-error.mustache", "src/errors", "gone-exception.ts"),
-            new SupportingFileSpec("errors/payload-too-large-error.mustache", "src/errors", "payload-too-large-exception.ts"),
-            new SupportingFileSpec("errors/unsupported-media-type-error.mustache", "src/errors", "unsupported-media-type-exception.ts"),
-            new SupportingFileSpec("errors/locked-error.mustache", "src/errors", "locked-exception.ts"),
-            new SupportingFileSpec("errors/not-implemented-error.mustache", "src/errors", "not-implemented-exception.ts"),
-            new SupportingFileSpec("errors/bad-gateway-error.mustache", "src/errors", "bad-gateway-exception.ts"),
-            new SupportingFileSpec("errors/service-unavailable-error.mustache", "src/errors", "service-unavailable-exception.ts"),
-            new SupportingFileSpec("errors/gateway-timeout-error.mustache", "src/errors", "gateway-timeout-exception.ts"),
-            new SupportingFileSpec("errors/unprocessable-entity-error.mustache", "src/errors", "unprocessable-entity-exception.ts"),
-            new SupportingFileSpec("errors/too-many-requests-error.mustache", "src/errors", "too-many-requests-exception.ts"),
-            new SupportingFileSpec("errors/internal-server-error.mustache", "src/errors", "internal-server-error-exception.ts"),
-            new SupportingFileSpec("errors/network-error.mustache", "src/errors", "network-exception.ts"),
-            new SupportingFileSpec("errors/network-timeout-error.mustache", "src/errors", "network-timeout-exception.ts"),
-            new SupportingFileSpec("errors/stream-error.mustache", "src/errors", "stream-exception.ts"),
-            new SupportingFileSpec("errors/response-too-large-error.mustache", "src/errors", "response-too-large-exception.ts"),
-            new SupportingFileSpec("errors/serialization-error.mustache", "src/errors", "serialization-exception.ts"),
-            new SupportingFileSpec("errors/oauth2-server-error.mustache", "src/errors", "oauth2-server-exception.ts"),
-            new SupportingFileSpec("errors/oauth2-token-error.mustache", "src/errors", "oauth2-token-exception.ts"),
-            new SupportingFileSpec("brand.mustache", "src", "brand.ts"),
-            new SupportingFileSpec("deep_input.mustache", "src", "deep-input.ts"),
-            new SupportingFileSpec("object_serializer.mustache", "src", "object-serializer.ts"),
-            new SupportingFileSpec("value_serializer.mustache", "src", "value-serializer.ts"),
-            new SupportingFileSpec("header_selector.mustache", "src", "header-selector.ts"),
-            new SupportingFileSpec("trace_context_util.mustache", "src", "trace-context-util.ts"),
-            new SupportingFileSpec("call_hook.mustache", "src", "call-hook.ts"),
-            new SupportingFileSpec("constraint_validator.mustache", "src", "constraint-validator.ts"),
-            new SupportingFileSpec("opentelemetry_call_hook.mustache", "src", "opentelemetry-call-hook.ts"),
-            new SupportingFileSpec("tsconfig.mustache", "", "tsconfig.json"),
-            new SupportingFileSpec("typedoc.mustache", "", "typedoc.json"),
-            new SupportingFileSpec("models/index.mustache", "src/models", "index.ts"),
-            new SupportingFileSpec("api/index.mustache", "src/api", "index.ts"),
-            new SupportingFileSpec("index.mustache", "src", "index.ts"),
-            new SupportingFileSpec("package.mustache", "", "package.json"),
-            new SupportingFileSpec("prettierrc.mustache", "", ".prettierrc.json"),
-            new SupportingFileSpec("prettierignore.mustache", "", ".prettierignore"),
-            new SupportingFileSpec("eslint_config.mustache", "", "eslint.config.js"),
-            new SupportingFileSpec("authenticator.mustache", "src/auth", "authenticator.ts"),
-            new SupportingFileSpec("credentials.mustache", "src/auth", "credentials.ts"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
+    protected void planFiles() {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("clock.mustache", "src", "clock.ts");
+            filePlan.add("api_client.mustache", "src", "api-client.ts");
+            filePlan.add("abstract_api_client.mustache", "src", "abstract-api-client.ts");
+            filePlan.add("response_headers.mustache", "src", "response-headers.ts");
+            filePlan.add("default_api_client.mustache", "src", "default-api-client.ts");
+            filePlan.add("web_api_client.mustache", "src", "default-api-client.web.ts");
+            filePlan.add("api_response.mustache", "src", "api-http-response.ts");
+            filePlan.add("api_stream_response.mustache", "src", "api-stream-response.ts");
+            filePlan.add("body_source.mustache", "src", "body-source.ts");
+            filePlan.add("bytes.mustache", "src", "bytes.ts");
+            filePlan.add("byte_stream.mustache", "src", "byte-stream.ts");
+            filePlan.add("paginator.mustache", "src", "paginator.ts");
+            filePlan.add("link_header.mustache", "src", "link-header.ts");
+            filePlan.add("errors/pagination-error.mustache", "src/errors", "pagination-exception.ts");
+            filePlan.add("event_stream.mustache", "src", "event-stream.ts");
+            filePlan.add("server_sent_event.mustache", "src", "server-sent-event.ts");
+            filePlan.add("stream_options.mustache", "src", "stream-options.ts");
+            filePlan.add("json_lines_stream.mustache", "src", "json-lines-stream.ts");
+            filePlan.add("sse_stream.mustache", "src", "sse-stream.ts");
+            filePlan.add("api_result.mustache", "src", "api-result.ts");
+            filePlan.add("configuration.mustache", "src", "configuration.ts");
+            filePlan.add("transport_options.mustache", "src", "transport-options.ts");
+            filePlan.add("server_configuration.mustache", "src", "server-configuration.ts");
+            filePlan.add("servers.mustache", "src", "servers.ts");
+            filePlan.add("errors/api-error.mustache", "src/errors", "api-exception.ts");
+            filePlan.add("base_api.mustache", "src/api", "base-api.ts");
+            filePlan.add("errors/index.mustache", "src/errors", "index.ts");
+            filePlan.add("errors/root-error.mustache", "src/errors", errorPrefixKebab() + "-exception.ts");
+            filePlan.add("errors/client-error.mustache", "src/errors", "client-exception.ts");
+            filePlan.add("errors/server-error.mustache", "src/errors", "server-exception.ts");
+            filePlan.add("errors/bad-request-error.mustache", "src/errors", "bad-request-exception.ts");
+            filePlan.add("errors/unauthorized-error.mustache", "src/errors", "unauthorized-exception.ts");
+            filePlan.add("errors/forbidden-error.mustache", "src/errors", "forbidden-exception.ts");
+            filePlan.add("errors/not-found-error.mustache", "src/errors", "not-found-exception.ts");
+            filePlan.add("errors/conflict-error.mustache", "src/errors", "conflict-exception.ts");
+            filePlan.add("errors/payment-required-error.mustache", "src/errors", "payment-required-exception.ts");
+            filePlan.add("errors/method-not-allowed-error.mustache", "src/errors", "method-not-allowed-exception.ts");
+            filePlan.add("errors/request-timeout-error.mustache", "src/errors", "request-timeout-exception.ts");
+            filePlan.add("errors/gone-error.mustache", "src/errors", "gone-exception.ts");
+            filePlan.add("errors/payload-too-large-error.mustache", "src/errors", "payload-too-large-exception.ts");
+            filePlan.add("errors/unsupported-media-type-error.mustache", "src/errors", "unsupported-media-type-exception.ts");
+            filePlan.add("errors/locked-error.mustache", "src/errors", "locked-exception.ts");
+            filePlan.add("errors/not-implemented-error.mustache", "src/errors", "not-implemented-exception.ts");
+            filePlan.add("errors/bad-gateway-error.mustache", "src/errors", "bad-gateway-exception.ts");
+            filePlan.add("errors/service-unavailable-error.mustache", "src/errors", "service-unavailable-exception.ts");
+            filePlan.add("errors/gateway-timeout-error.mustache", "src/errors", "gateway-timeout-exception.ts");
+            filePlan.add("errors/unprocessable-entity-error.mustache", "src/errors", "unprocessable-entity-exception.ts");
+            filePlan.add("errors/too-many-requests-error.mustache", "src/errors", "too-many-requests-exception.ts");
+            filePlan.add("errors/internal-server-error.mustache", "src/errors", "internal-server-error-exception.ts");
+            filePlan.add("errors/network-error.mustache", "src/errors", "network-exception.ts");
+            filePlan.add("errors/network-timeout-error.mustache", "src/errors", "network-timeout-exception.ts");
+            filePlan.add("errors/stream-error.mustache", "src/errors", "stream-exception.ts");
+            filePlan.add("errors/response-too-large-error.mustache", "src/errors", "response-too-large-exception.ts");
+            filePlan.add("errors/serialization-error.mustache", "src/errors", "serialization-exception.ts");
+            filePlan.add("errors/oauth2-server-error.mustache", "src/errors", "oauth2-server-exception.ts");
+            filePlan.add("errors/oauth2-token-error.mustache", "src/errors", "oauth2-token-exception.ts");
+            filePlan.add("brand.mustache", "src", "brand.ts");
+            filePlan.add("deep_input.mustache", "src", "deep-input.ts");
+            filePlan.add("object_serializer.mustache", "src", "object-serializer.ts");
+            filePlan.add("value_serializer.mustache", "src", "value-serializer.ts");
+            filePlan.add("header_selector.mustache", "src", "header-selector.ts");
+            filePlan.add("trace_context_util.mustache", "src", "trace-context-util.ts");
+            filePlan.add("call_hook.mustache", "src", "call-hook.ts");
+            filePlan.add("constraint_validator.mustache", "src", "constraint-validator.ts");
+            filePlan.add("opentelemetry_call_hook.mustache", "src", "opentelemetry-call-hook.ts");
+            filePlan.add("tsconfig.mustache", "", "tsconfig.json");
+            filePlan.add("typedoc.mustache", "", "typedoc.json");
+            filePlan.add("models/index.mustache", "src/models", "index.ts");
+            filePlan.add("api/index.mustache", "src/api", "index.ts");
+            filePlan.add("index.mustache", "src", "index.ts");
+            filePlan.add("package.mustache", "", "package.json");
+            filePlan.add("prettierrc.mustache", "", ".prettierrc.json");
+            filePlan.add("prettierignore.mustache", "", ".prettierignore");
+            filePlan.add("eslint_config.mustache", "", "eslint.config.js");
+            filePlan.add("authenticator.mustache", "src/auth", "authenticator.ts");
+            filePlan.add("credentials.mustache", "src/auth", "credentials.ts");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Outside src/: tsconfig.examples.json compiles it against the built package,
              * which it imports by its own name, so it never ships in dist. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.ts"));
-            specs.add(new SupportingFileSpec("tsconfig_examples.mustache", "", "tsconfig.examples.json"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.ts");
+            filePlan.add("tsconfig_examples.mustache", "", "tsconfig.examples.json");
+        });
     }
 
     /** Base classes the barrel already exports, so a per-scheme class of the same name is skipped. */
@@ -339,23 +340,21 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         (String) additionalProperties.get("clientClassName"));
         final String clientClassFile = codeNames().fileName(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", "src", clientClassFile + ".ts"));
+        filePlan.add("client.mustache", "src", clientClassFile + ".ts");
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
+                            "DEV-DEPENDENCIES");
             // Type-checks the tests together with the sources, as the SDK's own
             // client does before it runs them.
-            supportingFiles.add(new SupportingFile("tsconfig_jest.mustache", "", "tsconfig.jest.json"));
-        }
-        if (emitUnitTests()) {
+            filePlan.add("tsconfig_jest.mustache", "", "tsconfig.jest.json");
+        });
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // Spec-independent pure-unit tests. These import only supporting
             // modules (ValueSerializer, HeaderSelector, Configuration,
             // TransportOptions, trace-context util, DefaultApiClient) and no
@@ -364,146 +363,121 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             // client's own jest config and need no container harness — the
             // generator's jest.config / global-setup / global-teardown / setup
             // (which spin up the chasm/squid containers) stay golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/value-serializer.test.mustache",
                             "test",
-                            "value-serializer.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value-serializer.test.ts");
+            filePlan.add(
                             "test/header-selector.test.mustache",
                             "test",
-                            "header-selector.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header-selector.test.ts");
+            filePlan.add(
                             "test/configuration.test.mustache",
                             "test",
-                            "configuration.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration.test.ts");
+            filePlan.add(
                             "test/transport-options.test.mustache",
                             "test",
-                            "transport-options.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport-options.test.ts");
+            filePlan.add(
                             "test/trace-context-util.test.mustache",
                             "test",
-                            "trace-context-util.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace-context-util.test.ts");
+            filePlan.add(
                             "test/call-hook.test.mustache",
                             "test",
-                            "call-hook.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call-hook.test.ts");
+            filePlan.add(
                             "test/opentelemetry-call-hook.test.mustache",
                             "test",
-                            "opentelemetry-call-hook.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "opentelemetry-call-hook.test.ts");
+            filePlan.add(
                             "test/default-api-client-unit.test.mustache",
                             "test",
-                            "default-api-client-unit.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default-api-client-unit.test.ts");
+            filePlan.add(
                             "test/web-api-client.test.mustache",
                             "test",
-                            "web-api-client.test.ts"));
+                            "web-api-client.test.ts");
             // U1: ServerConfiguration / ServerVariable are spec-independent
             // supporting modules emitted into every client, so their tests ship
             // alongside the other pure-unit tests above.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/server-configuration.test.mustache",
                             "test",
-                            "server-configuration.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server-configuration.test.ts");
+            filePlan.add(
                             "test/server-variable.test.mustache",
                             "test",
-                            "server-variable.test.ts"));
+                            "server-variable.test.ts");
             // U2: ApiResult is a spec-independent supporting type emitted into
             // every client.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/api-result.test.mustache",
                             "test",
-                            "api-result.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api-result.test.ts");
+            filePlan.add(
                             "test/credentials.test.mustache",
                             "test",
-                            "credentials.test.ts"));
+                            "credentials.test.ts");
             // The parser, the line splitter and the two stream types over
             // canned bytes: the mirror test of event-stream.ts.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/event-stream.test.mustache",
                             "test",
-                            "event-stream.test.ts"));
-        }
+                            "event-stream.test.ts");
+        });
 
         // Spec-coupled tests: they import spec-derived models/APIs, the
         // container transport harness, or scheme-gated authenticators that
         // exist only in the petstore golden, so they are emitted only for the
         // generator's own golden validation, never shipped into real clients.
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             // Jest harness + chasm/squid container bootstrap — only the golden's
             // container transport tests use these; real clients ship their own
             // keep-listed jest config, so keep them golden-only.
-            supportingFiles.add(new SupportingFile("test/jest.config.mjs", "", "jest.config.mjs"));
-            supportingFiles.add(
-                    new SupportingFile("test/global-setup.ts", "test", "global-setup.ts"));
-            supportingFiles.add(
-                    new SupportingFile("test/global-teardown.ts", "test", "global-teardown.ts"));
-            supportingFiles.add(new SupportingFile("test/setup.ts", "test", "setup.ts"));
-            supportingFiles.add(new SupportingFile("test/fake-clock.mustache", "test", "fake-clock.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("test/jest.config.mjs", "", "jest.config.mjs");
+            filePlan.add("test/global-setup.ts", "test", "global-setup.ts");
+            filePlan.add("test/global-teardown.ts", "test", "global-teardown.ts");
+            filePlan.add("test/setup.ts", "test", "setup.ts");
+            filePlan.add("test/fake-clock.mustache", "test", "fake-clock.ts");
+            filePlan.add(
                             "test/api/pet-api.test.mustache",
                             Path.of("test", "api").toString(),
-                            "pet-api.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "pet-api.test.ts");
+            filePlan.add(
                             "test/api/store-api.test.mustache",
                             Path.of("test", "api").toString(),
-                            "store-api.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store-api.test.ts");
+            filePlan.add(
                             "test/default-api-client.test.mustache",
                             "test",
-                            "default-api-client.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default-api-client.test.ts");
+            filePlan.add(
                             "test/object-serializer.test.mustache",
                             "test",
-                            "object-serializer.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object-serializer.test.ts");
+            filePlan.add(
                             "test/base-api.test.mustache",
                             "test",
-                            "base-api.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base-api.test.ts");
+            filePlan.add(
                             "test/metadata.test.mustache",
                             "test",
-                            "metadata.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "metadata.test.ts");
+            filePlan.add(
                             "test/composed-schema.test.mustache",
                             "test",
-                            "composed-schema.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed-schema.test.ts");
+            filePlan.add(
                             "test/client.test.mustache",
                             "test",
-                            "client.test.ts"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client.test.ts");
+            filePlan.add(
                             "test/api-error.test.mustache",
                             "test",
-                            "api-error.test.ts"));
-        }
+                            "api-error.test.ts");
+        });
     }
 
     /**
@@ -1437,43 +1411,40 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * in processOpts: the scheme flags are only set once the spec is parsed.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (generateTests && hasBearerAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
                             "test/bearer-authenticator.test.mustache",
                             "test",
-                            "bearer-authenticator.test.ts"));
-        }
-        if (generateTests && hasApiKeyAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "bearer-authenticator.test.ts");
+        });});
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                             "test/api-key-authenticator.test.mustache",
                             "test",
-                            "api-key-authenticator.test.ts"));
-        }
-        if (generateTests
-                && (hasBasicAuth || hasBearerAuth || hasApiKeyAuth || hasAnyOAuth2 || hasOpenIdConnect)) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api-key-authenticator.test.ts");
+        });});
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.ANY_SCHEME, () -> {
+            filePlan.add(
                             "test/scheme-authenticators.test.mustache",
                             "test",
-                            "scheme-authenticators.test.ts"));
-        }
+                            "scheme-authenticators.test.ts");
+        });});
     }
 
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("test/basic-authenticator.test.mustache", "test", "basic-authenticator.test.ts", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("test/oauth2-token-manager.test.mustache", "test", "oauth2-token-manager.test.ts", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("test/oauth2-auth-code-authenticator.test.mustache", "test", "oauth2-authorization-code-authenticator.test.ts", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("test/oauth2-implicit-authenticator.test.mustache", "test", "oauth2-implicit-authenticator.test.ts", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("test/oauth2-client-credentials-authenticator.test.mustache", "test", "oauth2-client-credentials-authenticator.test.ts", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("test/oauth2-password-authenticator.test.mustache", "test", "oauth2-password-authenticator.test.ts", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("test/openid-connect-authenticator.test.mustache", "test", "openid-connect-authenticator.test.ts", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "test/basic-authenticator.test.mustache", "test", "basic-authenticator.test.ts");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2-token-manager.test.mustache", "test", "oauth2-token-manager.test.ts");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2-auth-code-authenticator.test.mustache", "test", "oauth2-authorization-code-authenticator.test.ts");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2-implicit-authenticator.test.mustache", "test", "oauth2-implicit-authenticator.test.ts");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2-client-credentials-authenticator.test.mustache", "test", "oauth2-client-credentials-authenticator.test.ts");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2-password-authenticator.test.mustache", "test", "oauth2-password-authenticator.test.ts");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid-connect-authenticator.test.mustache", "test", "openid-connect-authenticator.test.ts");
+        });
     }
 
     private static Map<String, String> imp(String className, String path) {

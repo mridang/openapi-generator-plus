@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -240,114 +242,92 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", "src", clientClassFile + ".rs"));
+        filePlan.add("client.mustache", "src", clientClassFile + ".rs");
 
-        if (generateExamples) {
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Cargo builds every examples/*.rs as an example target with no manifest
              * entry, and clippy --all-targets lints it with the crate's own [lints]. */
-            supportingFiles.add(
-                    new SupportingFile("examples/quickstart.mustache", "examples", "quickstart.rs"));
-        }
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.rs");
+        });
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             /* The nextest profile only configures the test runner, so it ships with the tests. */
-            supportingFiles.add(new SupportingFile(
-                    "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                    "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "tests",
-                            "default_api_client_unit_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.rs");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "tests",
-                            "transport_options_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.rs");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "tests",
-                            "header_selector_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.rs");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "tests",
-                            "value_serializer_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.rs");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "tests",
-                            "configuration_test.rs"));
-        }
+                            "configuration_test.rs");
+        });
 
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper.mustache",
                             "tests",
-                            "testcontainers_helper.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/raw_server.mustache", "tests", "raw_server.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper.rs");
+            filePlan.add(
+                            "test/raw_server.mustache", "tests", "raw_server.rs");
+            filePlan.add(
                             "test/testcontainers_helper_test.mustache",
                             "tests",
-                            "testcontainers_helper_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "tests", "pet_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/store_api_test.mustache", "tests", "store_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper_test.rs");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "tests", "pet_api_test.rs");
+            filePlan.add(
+                            "test/api/store_api_test.mustache", "tests", "store_api_test.rs");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "tests",
-                            "default_api_client_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.rs");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "tests",
-                            "object_serializer_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/base_api_test.mustache", "tests", "base_api_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/metadata_test.mustache", "tests", "metadata_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.rs");
+            filePlan.add(
+                            "test/base_api_test.mustache", "tests", "base_api_test.rs");
+            filePlan.add(
+                            "test/metadata_test.mustache", "tests", "metadata_test.rs");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "tests",
-                            "composed_schema_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.rs");
+            filePlan.add(
                             "test/client_test.mustache",
                             "tests",
-                            "client_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.rs");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "tests",
-                            "api_error_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.rs");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "tests",
-                            "server_configuration_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.rs");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "tests",
-                            "server_variable_test.rs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.rs");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "tests",
-                            "api_result_test.rs"));
-        }
+                            "api_result_test.rs");
+        });
     }
 
     /**
@@ -361,166 +341,166 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String authDir = Path.of("src", "auth").toString();
-        return List.of(
-                new SupportingFileSpec("readme.mustache", "", "README.md"),
-                new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-                new SupportingFileSpec("configuration.mustache", "src", "configuration.rs"),
-                new SupportingFileSpec(
+        
+                filePlan.add("readme.mustache", "", "README.md");
+                filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("configuration.mustache", "src", "configuration.rs");
+                filePlan.add(
                         "errors/configuration_error.mustache",
                         "src/errors",
-                        "configuration_exception.rs"),
-                new SupportingFileSpec(
-                        "transport_options.mustache", "src", "transport_options.rs"),
-                new SupportingFileSpec(
-                        "server_configuration.mustache", "src", "server_configuration.rs"),
-                new SupportingFileSpec("servers.mustache", "src", "servers.rs"),
-                new SupportingFileSpec("errors/api_error.mustache", "src/errors", "api_exception.rs"),
-                new SupportingFileSpec(
+                        "configuration_exception.rs");
+                filePlan.add(
+                        "transport_options.mustache", "src", "transport_options.rs");
+                filePlan.add(
+                        "server_configuration.mustache", "src", "server_configuration.rs");
+                filePlan.add("servers.mustache", "src", "servers.rs");
+                filePlan.add("errors/api_error.mustache", "src/errors", "api_exception.rs");
+                filePlan.add(
                         "errors/serialization_error.mustache",
                         "src/errors",
-                        "serialization_exception.rs"),
-                new SupportingFileSpec(
+                        "serialization_exception.rs");
+                filePlan.add(
                         "errors/oauth2_server_error.mustache",
                         "src/errors",
-                        "oauth2_server_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_server_exception.rs");
+                filePlan.add(
                         "errors/oauth2_token_error.mustache",
                         "src/errors",
-                        "oauth2_token_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_token_exception.rs");
+                filePlan.add(
                         "errors/oauth2_authorization_code_error.mustache",
                         "src/errors",
-                        "oauth2_authorization_code_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/client_error.mustache", "src/errors", "client_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/server_error.mustache", "src/errors", "server_exception.rs"),
-                new SupportingFileSpec(
+                        "oauth2_authorization_code_exception.rs");
+                filePlan.add(
+                        "errors/root_error.mustache", "src/errors", errorPrefixSnake() + "_exception.rs");
+                filePlan.add(
+                        "errors/client_error.mustache", "src/errors", "client_exception.rs");
+                filePlan.add(
+                        "errors/server_error.mustache", "src/errors", "server_exception.rs");
+                filePlan.add(
                         "errors/bad_request_error.mustache",
                         "src/errors",
-                        "bad_request_exception.rs"),
-                new SupportingFileSpec(
+                        "bad_request_exception.rs");
+                filePlan.add(
                         "errors/unauthorized_error.mustache",
                         "src/errors",
-                        "unauthorized_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "src/errors", "forbidden_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "src/errors", "not_found_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "src/errors", "conflict_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "src/errors", "payment_required_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/gone_error.mustache", "src/errors", "gone_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/locked_error.mustache", "src/errors", "locked_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_exception.rs"),
-                new SupportingFileSpec(
+                        "unauthorized_exception.rs");
+                filePlan.add(
+                        "errors/forbidden_error.mustache", "src/errors", "forbidden_exception.rs");
+                filePlan.add(
+                        "errors/not_found_error.mustache", "src/errors", "not_found_exception.rs");
+                filePlan.add(
+                        "errors/conflict_error.mustache", "src/errors", "conflict_exception.rs");
+                filePlan.add(
+                        "errors/payment_required_error.mustache", "src/errors", "payment_required_exception.rs");
+                filePlan.add(
+                        "errors/method_not_allowed_error.mustache", "src/errors", "method_not_allowed_exception.rs");
+                filePlan.add(
+                        "errors/request_timeout_error.mustache", "src/errors", "request_timeout_exception.rs");
+                filePlan.add(
+                        "errors/gone_error.mustache", "src/errors", "gone_exception.rs");
+                filePlan.add(
+                        "errors/payload_too_large_error.mustache", "src/errors", "payload_too_large_exception.rs");
+                filePlan.add(
+                        "errors/unsupported_media_type_error.mustache", "src/errors", "unsupported_media_type_exception.rs");
+                filePlan.add(
+                        "errors/locked_error.mustache", "src/errors", "locked_exception.rs");
+                filePlan.add(
+                        "errors/not_implemented_error.mustache", "src/errors", "not_implemented_exception.rs");
+                filePlan.add(
+                        "errors/bad_gateway_error.mustache", "src/errors", "bad_gateway_exception.rs");
+                filePlan.add(
+                        "errors/service_unavailable_error.mustache", "src/errors", "service_unavailable_exception.rs");
+                filePlan.add(
+                        "errors/gateway_timeout_error.mustache", "src/errors", "gateway_timeout_exception.rs");
+                filePlan.add(
                         "errors/unprocessable_entity_error.mustache",
                         "src/errors",
-                        "unprocessable_entity_exception.rs"),
-                new SupportingFileSpec(
+                        "unprocessable_entity_exception.rs");
+                filePlan.add(
                         "errors/too_many_requests_error.mustache",
                         "src/errors",
-                        "too_many_requests_exception.rs"),
-                new SupportingFileSpec(
+                        "too_many_requests_exception.rs");
+                filePlan.add(
                         "errors/internal_server_error.mustache",
                         "src/errors",
-                        "internal_server_error_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/network_error.mustache", "src/errors", "network_exception.rs"),
-                new SupportingFileSpec(
+                        "internal_server_error_exception.rs");
+                filePlan.add(
+                        "errors/network_error.mustache", "src/errors", "network_exception.rs");
+                filePlan.add(
                         "errors/network_timeout_error.mustache",
                         "src/errors",
-                        "network_timeout_exception.rs"),
-                new SupportingFileSpec("errors/mod.mustache", "src/errors", "mod.rs"),
-                new SupportingFileSpec(
-                        "models/base64_serde.mustache", "src/models", "base64_serde.rs"),
-                new SupportingFileSpec(
-                        "proto_duration.mustache", "src", "proto_duration.rs"),
-                new SupportingFileSpec("date_time.mustache", "src", "date_time.rs"),
-                new SupportingFileSpec("clock.mustache", "src", "clock.rs"),
-                new SupportingFileSpec("json_value.mustache", "src", "json_value.rs"),
-                new SupportingFileSpec("header_selector.mustache", "src", "header_selector.rs"),
-                new SupportingFileSpec(
-                        "constraint_validator.mustache", "src", "constraint_validator.rs"),
-                new SupportingFileSpec(
-                        "object_serializer.mustache", "src", "object_serializer.rs"),
-                new SupportingFileSpec("value_serializer.mustache", "src", "value_serializer.rs"),
-                new SupportingFileSpec("utils/mod.mustache", "src/utils", "mod.rs"),
-                new SupportingFileSpec(
+                        "network_timeout_exception.rs");
+                filePlan.add("errors/mod.mustache", "src/errors", "mod.rs");
+                filePlan.add(
+                        "models/base64_serde.mustache", "src/models", "base64_serde.rs");
+                filePlan.add(
+                        "proto_duration.mustache", "src", "proto_duration.rs");
+                filePlan.add("date_time.mustache", "src", "date_time.rs");
+                filePlan.add("clock.mustache", "src", "clock.rs");
+                filePlan.add("json_value.mustache", "src", "json_value.rs");
+                filePlan.add("header_selector.mustache", "src", "header_selector.rs");
+                filePlan.add(
+                        "constraint_validator.mustache", "src", "constraint_validator.rs");
+                filePlan.add(
+                        "object_serializer.mustache", "src", "object_serializer.rs");
+                filePlan.add("value_serializer.mustache", "src", "value_serializer.rs");
+                filePlan.add("utils/mod.mustache", "src/utils", "mod.rs");
+                filePlan.add(
                         "utils/form_url_encode.mustache",
                         "src/utils",
-                        "form_url_encode.rs"),
-                new SupportingFileSpec(
-                        "trace_context_util.mustache", "src", "trace_context_util.rs"),
-                new SupportingFileSpec("call_hook.mustache", "src", "call_hook.rs"),
-                new SupportingFileSpec(
+                        "form_url_encode.rs");
+                filePlan.add(
+                        "trace_context_util.mustache", "src", "trace_context_util.rs");
+                filePlan.add("call_hook.mustache", "src", "call_hook.rs");
+                filePlan.add(
                         "open_telemetry_call_hook.mustache",
                         "src",
-                        "open_telemetry_call_hook.rs"),
-                new SupportingFileSpec("api_response.mustache", "src", "api_http_response.rs"),
-                new SupportingFileSpec("api_result.mustache", "src", "api_result.rs"),
-                new SupportingFileSpec(
-                        "api_stream_response.mustache", "src", "api_stream_response.rs"),
-                new SupportingFileSpec("body_source.mustache", "src", "body_source.rs"),
-                new SupportingFileSpec("byte_stream.mustache", "src", "byte_stream.rs"),
-                new SupportingFileSpec("event_stream.mustache", "src", "event_stream.rs"),
-                new SupportingFileSpec(
-                        "server_sent_event.mustache", "src", "server_sent_event.rs"),
-                new SupportingFileSpec("stream_options.mustache", "src", "stream_options.rs"),
-                new SupportingFileSpec(
-                        "json_lines_stream.mustache", "src", "json_lines_stream.rs"),
-                new SupportingFileSpec("sse_stream.mustache", "src", "sse_stream.rs"),
-                new SupportingFileSpec(
-                        "errors/stream_error.mustache", "src/errors", "stream_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/cancelled_error.mustache", "src/errors", "cancelled_exception.rs"),
-                new SupportingFileSpec(
+                        "open_telemetry_call_hook.rs");
+                filePlan.add("api_response.mustache", "src", "api_http_response.rs");
+                filePlan.add("api_result.mustache", "src", "api_result.rs");
+                filePlan.add(
+                        "api_stream_response.mustache", "src", "api_stream_response.rs");
+                filePlan.add("body_source.mustache", "src", "body_source.rs");
+                filePlan.add("byte_stream.mustache", "src", "byte_stream.rs");
+                filePlan.add("event_stream.mustache", "src", "event_stream.rs");
+                filePlan.add(
+                        "server_sent_event.mustache", "src", "server_sent_event.rs");
+                filePlan.add("stream_options.mustache", "src", "stream_options.rs");
+                filePlan.add(
+                        "json_lines_stream.mustache", "src", "json_lines_stream.rs");
+                filePlan.add("sse_stream.mustache", "src", "sse_stream.rs");
+                filePlan.add(
+                        "errors/stream_error.mustache", "src/errors", "stream_exception.rs");
+                filePlan.add(
+                        "errors/cancelled_error.mustache", "src/errors", "cancelled_exception.rs");
+                filePlan.add(
                         "errors/response_too_large_error.mustache",
                         "src/errors",
-                        "response_too_large_exception.rs"),
-                new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "src/errors", "pagination_exception.rs"),
-                new SupportingFileSpec("paginator.mustache", "src", "paginator.rs"),
-                new SupportingFileSpec("link_header.mustache", "src", "link_header.rs"),
-                new SupportingFileSpec("api_client.mustache", "src", "api_client.rs"),
-                new SupportingFileSpec(
-                        "default_api_client.mustache", "src", "default_api_client.rs"),
-                new SupportingFileSpec("base_api.mustache", "src/api", "base_api.rs"),
-                new SupportingFileSpec("authenticator.mustache", authDir, "authenticator.rs"),
-                new SupportingFileSpec("lib.mustache", "src", "lib.rs"),
-                new SupportingFileSpec("cargo_toml.mustache", "", "Cargo.toml"),
-                new SupportingFileSpec("rustfmt_toml.mustache", "", "rustfmt.toml"),
-                new SupportingFileSpec("clippy_toml.mustache", "", "clippy.toml"),
-                new SupportingFileSpec("deny_toml.mustache", "", "deny.toml"),
-                new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-                new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-                new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-                new SupportingFileSpec(
+                        "response_too_large_exception.rs");
+                filePlan.add(
+                        "errors/pagination_error.mustache", "src/errors", "pagination_exception.rs");
+                filePlan.add("paginator.mustache", "src", "paginator.rs");
+                filePlan.add("link_header.mustache", "src", "link_header.rs");
+                filePlan.add("api_client.mustache", "src", "api_client.rs");
+                filePlan.add(
+                        "default_api_client.mustache", "src", "default_api_client.rs");
+                filePlan.add("base_api.mustache", "src/api", "base_api.rs");
+                filePlan.add("authenticator.mustache", authDir, "authenticator.rs");
+                filePlan.add("lib.mustache", "src", "lib.rs");
+                filePlan.add("cargo_toml.mustache", "", "Cargo.toml");
+                filePlan.add("rustfmt_toml.mustache", "", "rustfmt.toml");
+                filePlan.add("clippy_toml.mustache", "", "clippy.toml");
+                filePlan.add("deny_toml.mustache", "", "deny.toml");
+                filePlan.add("makefile.mustache", "", "Makefile");
+                filePlan.add("editorconfig.mustache", "", ".editorconfig");
+                filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
-                        "DEV-DEPENDENCIES"));
+                        "DEV-DEPENDENCIES");
     }
 
 
@@ -861,51 +841,46 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
+    protected void planAuthFiles() {
+        super.planAuthFiles();
         // Rust needs explicit mod.rs files for each auth directory.
-        supportingFiles.add(new SupportingFile("auth/mod.mustache", getAuthDir(), "mod.rs"));
-        if (hasSecuritySchemeEnvVars()) {
-            supportingFiles.add(new SupportingFile("credentials.mustache", "src", "credentials.rs"));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(
-                    new SupportingFile("auth/oauth/mod.mustache", getOAuthDir(), "mod.rs"));
-        }
+        filePlan.add("auth/mod.mustache", getAuthDir(), "mod.rs");
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add("credentials.mustache", "src", "credentials.rs");
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add("auth/oauth/mod.mustache", getOAuthDir(), "mod.rs");
+        });
         // The Basic, Bearer and API-key authenticator tests are registered
         // here, not in processOpts: the security-scheme flags are only set once
         // the spec has been read, so a check in processOpts always saw them
         // false and the tests were never generated.
-        if (generateTests) {
-            if (hasSecuritySchemeEnvVars()) {
-                supportingFiles.add(
-                        new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+                filePlan.add(
                                 "test/scheme_authenticator_test.mustache",
                                 "tests",
-                                "scheme_authenticator_test.rs"));
-            }
-            if (hasBasicAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "scheme_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.BASIC, () -> {
+                filePlan.add(
                                 "test/basic_authenticator_test.mustache",
                                 "tests",
-                                "basic_authenticator_test.rs"));
-            }
-            if (hasBearerAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "basic_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.BEARER, () -> {
+                filePlan.add(
                                 "test/bearer_authenticator_test.mustache",
                                 "tests",
-                                "bearer_authenticator_test.rs"));
-            }
-            if (hasApiKeyAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "bearer_authenticator_test.rs");
+            });
+            filePlan.when(FileCondition.API_KEY, () -> {
+                filePlan.add(
                                 "test/api_key_authenticator_test.mustache",
                                 "tests",
-                                "api_key_authenticator_test.rs"));
-            }
-        }
+                                "api_key_authenticator_test.rs");
+            });
+        });
     }
 
     /**
@@ -914,38 +889,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/oauth2_token_manager_test.mustache",
-                        "tests",
-                        "oauth2_token_manager_test.rs",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/oauth2_auth_code_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_authorization_code_authenticator_test.rs",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_implicit_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_implicit_authenticator_test.rs",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/oauth2_client_credentials_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_client_credentials_authenticator_test.rs",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/oauth2_password_authenticator_test.mustache",
-                        "tests",
-                        "oauth2_password_authenticator_test.rs",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/openid_connect_authenticator_test.mustache",
-                        "tests",
-                        "openid_connect_authenticator_test.rs",
-                        OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2_token_manager_test.mustache", "tests", "oauth2_token_manager_test.rs");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_auth_code_authenticator_test.mustache", "tests", "oauth2_authorization_code_authenticator_test.rs");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2_implicit_authenticator_test.mustache", "tests", "oauth2_implicit_authenticator_test.rs");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2_client_credentials_authenticator_test.mustache", "tests", "oauth2_client_credentials_authenticator_test.rs");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2_password_authenticator_test.mustache", "tests", "oauth2_password_authenticator_test.rs");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid_connect_authenticator_test.mustache", "tests", "openid_connect_authenticator_test.rs");
+        });
     }
 
     /**

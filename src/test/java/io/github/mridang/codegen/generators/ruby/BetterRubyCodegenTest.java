@@ -414,8 +414,8 @@ class BetterRubyCodegenTest {
     codegen.processOpts();
 
     org.junit.jupiter.api.Assertions.assertTrue(
-        codegen.supportingFiles().stream()
-            .anyMatch(f -> "faraday_rbs.mustache".equals(f.getTemplateFile())),
+        codegen.filePlan().files(java.util.Set.of()).stream()
+            .anyMatch(f -> "faraday_rbs.mustache".equals(f.template())),
         "a client without generated tests still ships sig/faraday.rbs");
   }
 

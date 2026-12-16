@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -557,98 +559,97 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * infrastructure in the lib/ directory.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
         final String libDir = Path.of("lib", pkg).toString();
         final String apiDir = Path.of(libDir, "api").toString();
         final String modelsDir = Path.of(libDir, "models").toString();
         final String errorsDir = Path.of(libDir, "errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("api_module.mustache", apiDir, "api_module.ex"),
-            new SupportingFileSpec("models_module.mustache", modelsDir, "models_module.ex"),
-            new SupportingFileSpec("configuration.mustache", libDir, "configuration.ex"),
-            new SupportingFileSpec("transport_options.mustache", libDir, "transport_options.ex"),
-            new SupportingFileSpec("server_configuration.mustache", libDir, "server_configuration.ex"),
-            new SupportingFileSpec("servers.mustache", libDir, "servers.ex"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsDir, "api_exception.ex"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsDir, "serialization_exception.ex"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsDir, "oauth2_server_exception.ex"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsDir, "oauth2_token_exception.ex"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsDir, "client_exception.ex"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsDir, "server_exception.ex"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsDir, "bad_request_exception.ex"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsDir, "unauthorized_exception.ex"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsDir, "forbidden_exception.ex"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsDir, "not_found_exception.ex"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsDir, "conflict_exception.ex"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsDir, "payment_required_exception.ex"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsDir, "method_not_allowed_exception.ex"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsDir, "request_timeout_exception.ex"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsDir, "gone_exception.ex"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsDir, "payload_too_large_exception.ex"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsDir, "unsupported_media_type_exception.ex"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsDir, "locked_exception.ex"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsDir, "not_implemented_exception.ex"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsDir, "bad_gateway_exception.ex"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsDir, "service_unavailable_exception.ex"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsDir, "gateway_timeout_exception.ex"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsDir, "unprocessable_entity_exception.ex"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsDir, "too_many_requests_exception.ex"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsDir, "internal_server_error_exception.ex"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsDir, "network_exception.ex"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsDir, "network_timeout_exception.ex"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsDir, "stream_exception.ex"),
-            new SupportingFileSpec("errors/cancelled_error.mustache", errorsDir, "cancelled_exception.ex"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsDir, "response_too_large_exception.ex"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsDir, "pagination_exception.ex"),
-            new SupportingFileSpec("errors/root_error.mustache", errorsDir, errorPrefixSnake() + "_exception.ex"),
-            new SupportingFileSpec("header_selector.mustache", libDir, "header_selector.ex"),
-            new SupportingFileSpec("object_serializer.mustache", libDir, "object_serializer.ex"),
-            new SupportingFileSpec("value_serializer.mustache", libDir, "value_serializer.ex"),
-            new SupportingFileSpec("constraint_validator.mustache", libDir, "constraint_validator.ex"),
-            new SupportingFileSpec("trace_context_util.mustache", libDir, "trace_context_util.ex"),
-            new SupportingFileSpec("cancellation_token.mustache", libDir, "cancellation_token.ex"),
-            new SupportingFileSpec("clock.mustache", libDir, "clock.ex"),
-            new SupportingFileSpec("call_info.mustache", libDir, "call_info.ex"),
-            new SupportingFileSpec("call_outcome.mustache", libDir, "call_outcome.ex"),
-            new SupportingFileSpec("call_hook.mustache", libDir, "call_hook.ex"),
-            new SupportingFileSpec("api_response.mustache", libDir, "api_http_response.ex"),
-            new SupportingFileSpec("api_result.mustache", libDir, "api_result.ex"),
-            new SupportingFileSpec("api_stream_response.mustache", libDir, "api_stream_response.ex"),
-            new SupportingFileSpec("body_source.mustache", libDir, "body_source.ex"),
-            new SupportingFileSpec("byte_stream.mustache", libDir, "byte_stream.ex"),
-            new SupportingFileSpec("stream_body.mustache", libDir, "stream_body.ex"),
-            new SupportingFileSpec("event_stream.mustache", libDir, "event_stream.ex"),
-            new SupportingFileSpec("server_sent_event.mustache", libDir, "server_sent_event.ex"),
-            new SupportingFileSpec("sse_stream.mustache", libDir, "sse_stream.ex"),
-            new SupportingFileSpec("json_lines_stream.mustache", libDir, "json_lines_stream.ex"),
-            new SupportingFileSpec("paginator.mustache", libDir, "paginator.ex"),
-            new SupportingFileSpec("page.mustache", libDir, "page.ex"),
-            new SupportingFileSpec("api_client.mustache", libDir, "api_client.ex"),
-            new SupportingFileSpec("default_api_client.mustache", libDir, "default_api_client.ex"),
-            new SupportingFileSpec("response_headers.mustache", libDir, "response_headers.ex"),
-            new SupportingFileSpec("base_api.mustache", Path.of(libDir, "api").toString(), "base_api.ex"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(libDir, "auth").toString(), "authenticator.ex"),
-            new SupportingFileSpec("main_module.mustache", "lib", pkg + ".ex"),
-            new SupportingFileSpec("mix_exs.mustache", "", "mix.exs"),
-            new SupportingFileSpec("coveralls_json.mustache", "", "coveralls.json"),
-            new SupportingFileSpec("formatter_exs.mustache", "", ".formatter.exs"),
-            new SupportingFileSpec("credo_exs.mustache", "", ".credo.exs"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("api_module.mustache", apiDir, "api_module.ex");
+            filePlan.add("models_module.mustache", modelsDir, "models_module.ex");
+            filePlan.add("configuration.mustache", libDir, "configuration.ex");
+            filePlan.add("transport_options.mustache", libDir, "transport_options.ex");
+            filePlan.add("server_configuration.mustache", libDir, "server_configuration.ex");
+            filePlan.add("servers.mustache", libDir, "servers.ex");
+            filePlan.add("errors/api_error.mustache", errorsDir, "api_exception.ex");
+            filePlan.add("errors/serialization_error.mustache", errorsDir, "serialization_exception.ex");
+            filePlan.add("errors/oauth2_server_error.mustache", errorsDir, "oauth2_server_exception.ex");
+            filePlan.add("errors/oauth2_token_error.mustache", errorsDir, "oauth2_token_exception.ex");
+            filePlan.add("errors/client_error.mustache", errorsDir, "client_exception.ex");
+            filePlan.add("errors/server_error.mustache", errorsDir, "server_exception.ex");
+            filePlan.add("errors/bad_request_error.mustache", errorsDir, "bad_request_exception.ex");
+            filePlan.add("errors/unauthorized_error.mustache", errorsDir, "unauthorized_exception.ex");
+            filePlan.add("errors/forbidden_error.mustache", errorsDir, "forbidden_exception.ex");
+            filePlan.add("errors/not_found_error.mustache", errorsDir, "not_found_exception.ex");
+            filePlan.add("errors/conflict_error.mustache", errorsDir, "conflict_exception.ex");
+            filePlan.add("errors/payment_required_error.mustache", errorsDir, "payment_required_exception.ex");
+            filePlan.add("errors/method_not_allowed_error.mustache", errorsDir, "method_not_allowed_exception.ex");
+            filePlan.add("errors/request_timeout_error.mustache", errorsDir, "request_timeout_exception.ex");
+            filePlan.add("errors/gone_error.mustache", errorsDir, "gone_exception.ex");
+            filePlan.add("errors/payload_too_large_error.mustache", errorsDir, "payload_too_large_exception.ex");
+            filePlan.add("errors/unsupported_media_type_error.mustache", errorsDir, "unsupported_media_type_exception.ex");
+            filePlan.add("errors/locked_error.mustache", errorsDir, "locked_exception.ex");
+            filePlan.add("errors/not_implemented_error.mustache", errorsDir, "not_implemented_exception.ex");
+            filePlan.add("errors/bad_gateway_error.mustache", errorsDir, "bad_gateway_exception.ex");
+            filePlan.add("errors/service_unavailable_error.mustache", errorsDir, "service_unavailable_exception.ex");
+            filePlan.add("errors/gateway_timeout_error.mustache", errorsDir, "gateway_timeout_exception.ex");
+            filePlan.add("errors/unprocessable_entity_error.mustache", errorsDir, "unprocessable_entity_exception.ex");
+            filePlan.add("errors/too_many_requests_error.mustache", errorsDir, "too_many_requests_exception.ex");
+            filePlan.add("errors/internal_server_error.mustache", errorsDir, "internal_server_error_exception.ex");
+            filePlan.add("errors/network_error.mustache", errorsDir, "network_exception.ex");
+            filePlan.add("errors/network_timeout_error.mustache", errorsDir, "network_timeout_exception.ex");
+            filePlan.add("errors/stream_error.mustache", errorsDir, "stream_exception.ex");
+            filePlan.add("errors/cancelled_error.mustache", errorsDir, "cancelled_exception.ex");
+            filePlan.add("errors/response_too_large_error.mustache", errorsDir, "response_too_large_exception.ex");
+            filePlan.add("errors/pagination_error.mustache", errorsDir, "pagination_exception.ex");
+            filePlan.add("errors/root_error.mustache", errorsDir, errorPrefixSnake() + "_exception.ex");
+            filePlan.add("header_selector.mustache", libDir, "header_selector.ex");
+            filePlan.add("object_serializer.mustache", libDir, "object_serializer.ex");
+            filePlan.add("value_serializer.mustache", libDir, "value_serializer.ex");
+            filePlan.add("constraint_validator.mustache", libDir, "constraint_validator.ex");
+            filePlan.add("trace_context_util.mustache", libDir, "trace_context_util.ex");
+            filePlan.add("cancellation_token.mustache", libDir, "cancellation_token.ex");
+            filePlan.add("clock.mustache", libDir, "clock.ex");
+            filePlan.add("call_info.mustache", libDir, "call_info.ex");
+            filePlan.add("call_outcome.mustache", libDir, "call_outcome.ex");
+            filePlan.add("call_hook.mustache", libDir, "call_hook.ex");
+            filePlan.add("api_response.mustache", libDir, "api_http_response.ex");
+            filePlan.add("api_result.mustache", libDir, "api_result.ex");
+            filePlan.add("api_stream_response.mustache", libDir, "api_stream_response.ex");
+            filePlan.add("body_source.mustache", libDir, "body_source.ex");
+            filePlan.add("byte_stream.mustache", libDir, "byte_stream.ex");
+            filePlan.add("stream_body.mustache", libDir, "stream_body.ex");
+            filePlan.add("event_stream.mustache", libDir, "event_stream.ex");
+            filePlan.add("server_sent_event.mustache", libDir, "server_sent_event.ex");
+            filePlan.add("sse_stream.mustache", libDir, "sse_stream.ex");
+            filePlan.add("json_lines_stream.mustache", libDir, "json_lines_stream.ex");
+            filePlan.add("paginator.mustache", libDir, "paginator.ex");
+            filePlan.add("page.mustache", libDir, "page.ex");
+            filePlan.add("api_client.mustache", libDir, "api_client.ex");
+            filePlan.add("default_api_client.mustache", libDir, "default_api_client.ex");
+            filePlan.add("response_headers.mustache", libDir, "response_headers.ex");
+            filePlan.add("base_api.mustache", Path.of(libDir, "api").toString(), "base_api.ex");
+            filePlan.add("authenticator.mustache", Path.of(libDir, "auth").toString(), "authenticator.ex");
+            filePlan.add("main_module.mustache", "lib", pkg + ".ex");
+            filePlan.add("mix_exs.mustache", "", "mix.exs");
+            filePlan.add("coveralls_json.mustache", "", "coveralls.json");
+            filePlan.add("formatter_exs.mustache", "", ".formatter.exs");
+            filePlan.add("credo_exs.mustache", "", ".credo.exs");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* examples/ sits outside elixirc_paths, so the package never compiles or ships it;
              * `make examples` compiles it with elixirc against the built package. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.ex"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.ex");
+        });
     }
 
     @Override
@@ -671,8 +672,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", libDir, clientClassFile + ".ex"));
+        filePlan.add("client.mustache", libDir, clientClassFile + ".ex");
 
         // Spec-independent unit tests exercise infrastructure modules
         // (value serializer, header selector, configuration, transport
@@ -681,109 +681,86 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         // OpenAPI spec. These ship to real clients when unit tests are
         // requested. Everything else below stays golden-only because it
         // is petstore-coupled or depends on the container test harness.
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
-                            "value_serializer_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/event_stream_test.mustache", "test", "event_stream_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.exs");
+            filePlan.add(
+                            "test/event_stream_test.mustache", "test", "event_stream_test.exs");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",
-                            "header_selector_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.exs");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.exs");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.exs");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "test",
-                            "trace_context_util_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.exs");
+            filePlan.add(
                             "test/call_hook_test.mustache",
                             "test",
-                            "call_hook_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_test.exs");
+            filePlan.add(
                             "test/call_hook_recipe_test.mustache",
                             "test",
-                            "call_hook_recipe_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_recipe_test.exs");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "test",
-                            "default_api_client_unit_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.exs");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.exs");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api_result_test.mustache", "test", "api_result_test.exs"));
-        }
+                            "server_variable_test.exs");
+            filePlan.add(
+                            "test/api_result_test.mustache", "test", "api_result_test.exs");
+        });
 
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/test_helper.mustache", "test", "test_helper.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "test", "pet_api_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
+                            "test/test_helper.mustache", "test", "test_helper.exs");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "test", "pet_api_test.exs");
+            filePlan.add(
                             "test/api/store_api_test.mustache",
                             "test",
-                            "store_api_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store_api_test.exs");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.exs");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
-                            "object_serializer_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/base_api_test.mustache", "test", "base_api_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.exs");
+            filePlan.add(
+                            "test/base_api_test.mustache", "test", "base_api_test.exs");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api_error_test.mustache", "test", "api_error_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/metadata_test.mustache", "test", "metadata_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile("test/readme_test.mustache", "test", "readme_test.exs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.exs");
+            filePlan.add(
+                            "test/api_error_test.mustache", "test", "api_error_test.exs");
+            filePlan.add(
+                            "test/metadata_test.mustache", "test", "metadata_test.exs");
+            filePlan.add("test/readme_test.mustache", "test", "readme_test.exs");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.exs"));
-        }
+                            "composed_schema_test.exs");
+        });
     }
 
     /**
@@ -1010,36 +987,32 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * them false and the tests were never generated.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (generateTests && Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            supportingFiles.add(
-                    new SupportingFile(
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add(
                             "test/scheme_authenticator_test.mustache",
                             "test",
-                            "scheme_authenticator_test.exs"));
-        }
-        if (generateTests && hasBasicAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "scheme_authenticator_test.exs");
+        });});
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                             "test/basic_authenticator_test.mustache",
                             "test",
-                            "basic_authenticator_test.exs"));
-        }
-        if (generateTests && hasBearerAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "basic_authenticator_test.exs");
+        });});
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
                             "test/bearer_authenticator_test.mustache",
                             "test",
-                            "bearer_authenticator_test.exs"));
-        }
-        if (generateTests && hasApiKeyAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "bearer_authenticator_test.exs");
+        });});
+        filePlan.when(FileCondition.TESTS, () -> {filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                             "test/api_key_authenticator_test.mustache",
                             "test",
-                            "api_key_authenticator_test.exs"));
-        }
+                            "api_key_authenticator_test.exs");
+        });});
     }
 
     /**
@@ -1048,38 +1021,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/oauth2_token_manager_test.mustache",
-                        "test",
-                        "oauth2_token_manager_test.exs",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/oauth2_auth_code_authenticator_test.mustache",
-                        "test",
-                        "oauth2_authorization_code_authenticator_test.exs",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_implicit_authenticator_test.mustache",
-                        "test",
-                        "oauth2_implicit_authenticator_test.exs",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/oauth2_client_credentials_authenticator_test.mustache",
-                        "test",
-                        "oauth2_client_credentials_authenticator_test.exs",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/oauth2_password_authenticator_test.mustache",
-                        "test",
-                        "oauth2_password_authenticator_test.exs",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/openid_connect_authenticator_test.mustache",
-                        "test",
-                        "openid_connect_authenticator_test.exs",
-                        OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2_token_manager_test.mustache", "test", "oauth2_token_manager_test.exs");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_auth_code_authenticator_test.mustache", "test", "oauth2_authorization_code_authenticator_test.exs");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2_implicit_authenticator_test.mustache", "test", "oauth2_implicit_authenticator_test.exs");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2_client_credentials_authenticator_test.mustache", "test", "oauth2_client_credentials_authenticator_test.exs");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2_password_authenticator_test.mustache", "test", "oauth2_password_authenticator_test.exs");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid_connect_authenticator_test.mustache", "test", "openid_connect_authenticator_test.exs");
+        });
     }
 
     /** {@inheritDoc} */

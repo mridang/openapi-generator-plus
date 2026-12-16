@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -694,7 +696,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * classes, exceptions, auth, and configuration modules.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
         final String packagePath = pkg.replace('.', File.separatorChar);
@@ -702,87 +704,86 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final String modelPath = Path.of(packagePath, "models").toString();
         final String errorsPath = Path.of(packagePath, "errors").toString();
         final String authPath = Path.of(packagePath, "auth").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("models/__init__.mustache", modelPath, "__init__.py"),
-            new SupportingFileSpec("api/__init__.mustache", apiPath, "__init__.py"),
-            new SupportingFileSpec("__init__.mustache", packagePath, "__init__.py"),
-            new SupportingFileSpec("py_typed.mustache", packagePath, "py.typed"),
-            new SupportingFileSpec("api_client.mustache", packagePath, "api_client.py"),
-            new SupportingFileSpec("default_api_client.mustache", packagePath, "default_api_client.py"),
-            new SupportingFileSpec("api_response.mustache", packagePath, "api_http_response.py"),
-            new SupportingFileSpec("api_result.mustache", packagePath, "api_result.py"),
-            new SupportingFileSpec("api_stream_response.mustache", packagePath, "api_stream_response.py"),
-            new SupportingFileSpec("body_source.mustache", packagePath, "body_source.py"),
-            new SupportingFileSpec(
-                    "cancellation_token.mustache", packagePath, "cancellation_token.py"),
-            new SupportingFileSpec("paginator.mustache", packagePath, "paginator.py"),
-            new SupportingFileSpec("page.mustache", packagePath, "page.py"),
-            new SupportingFileSpec("link_header.mustache", packagePath, "link_header.py"),
-            new SupportingFileSpec("byte_stream.mustache", packagePath, "byte_stream.py"),
-            new SupportingFileSpec("event_stream.mustache", packagePath, "event_stream.py"),
-            new SupportingFileSpec("server_sent_event.mustache", packagePath, "server_sent_event.py"),
-            new SupportingFileSpec("stream_options.mustache", packagePath, "stream_options.py"),
-            new SupportingFileSpec("json_lines_stream.mustache", packagePath, "json_lines_stream.py"),
-            new SupportingFileSpec("sse_stream.mustache", packagePath, "sse_stream.py"),
-            new SupportingFileSpec("base_api.mustache", apiPath, "base_api.py"),
-            new SupportingFileSpec("configuration.mustache", packagePath, "configuration.py"),
-            new SupportingFileSpec("errors.mustache", errorsPath, "__init__.py"),
-            new SupportingFileSpec("errors/client_exception.mustache", errorsPath, "client_exception.py"),
-            new SupportingFileSpec("errors/server_exception.mustache", errorsPath, "server_exception.py"),
-            new SupportingFileSpec("errors/bad_request_exception.mustache", errorsPath, "bad_request_exception.py"),
-            new SupportingFileSpec("errors/unauthorized_exception.mustache", errorsPath, "unauthorized_exception.py"),
-            new SupportingFileSpec("errors/forbidden_exception.mustache", errorsPath, "forbidden_exception.py"),
-            new SupportingFileSpec("errors/not_found_exception.mustache", errorsPath, "not_found_exception.py"),
-            new SupportingFileSpec("errors/conflict_exception.mustache", errorsPath, "conflict_exception.py"),
-            new SupportingFileSpec("errors/payment_required_exception.mustache", errorsPath, "payment_required_exception.py"),
-            new SupportingFileSpec("errors/method_not_allowed_exception.mustache", errorsPath, "method_not_allowed_exception.py"),
-            new SupportingFileSpec("errors/request_timeout_exception.mustache", errorsPath, "request_timeout_exception.py"),
-            new SupportingFileSpec("errors/gone_exception.mustache", errorsPath, "gone_exception.py"),
-            new SupportingFileSpec("errors/payload_too_large_exception.mustache", errorsPath, "payload_too_large_exception.py"),
-            new SupportingFileSpec("errors/unsupported_media_type_exception.mustache", errorsPath, "unsupported_media_type_exception.py"),
-            new SupportingFileSpec("errors/locked_exception.mustache", errorsPath, "locked_exception.py"),
-            new SupportingFileSpec("errors/not_implemented_exception.mustache", errorsPath, "not_implemented_exception.py"),
-            new SupportingFileSpec("errors/bad_gateway_exception.mustache", errorsPath, "bad_gateway_exception.py"),
-            new SupportingFileSpec("errors/service_unavailable_exception.mustache", errorsPath, "service_unavailable_exception.py"),
-            new SupportingFileSpec("errors/gateway_timeout_exception.mustache", errorsPath, "gateway_timeout_exception.py"),
-            new SupportingFileSpec("errors/unprocessable_entity_exception.mustache", errorsPath, "unprocessable_entity_exception.py"),
-            new SupportingFileSpec("errors/too_many_requests_exception.mustache", errorsPath, "too_many_requests_exception.py"),
-            new SupportingFileSpec("errors/internal_server_error_exception.mustache", errorsPath, "internal_server_error_exception.py"),
-            new SupportingFileSpec("errors/network_exception.mustache", errorsPath, "network_exception.py"),
-            new SupportingFileSpec("errors/network_timeout_exception.mustache", errorsPath, "network_timeout_exception.py"),
-            new SupportingFileSpec("errors/stream_exception.mustache", errorsPath, "stream_exception.py"),
-            new SupportingFileSpec("errors/response_too_large_exception.mustache", errorsPath, "response_too_large_exception.py"),
-            new SupportingFileSpec("errors/pagination_exception.mustache", errorsPath, "pagination_exception.py"),
-            new SupportingFileSpec("errors/serialization_exception.mustache", errorsPath, "serialization_exception.py"),
-            new SupportingFileSpec("errors/oauth2_server_exception.mustache", errorsPath, "oauth2_server_exception.py"),
-            new SupportingFileSpec("errors/oauth2_token_exception.mustache", errorsPath, "oauth2_token_exception.py"),
-            new SupportingFileSpec("clock.mustache", packagePath, "clock.py"),
-            new SupportingFileSpec("_duration.mustache", packagePath, "_duration.py"),
-            new SupportingFileSpec("_types.mustache", packagePath, "_types.py"),
-            new SupportingFileSpec("_constraint_validator.mustache", packagePath, "_constraint_validator.py"),
-            new SupportingFileSpec("object_serializer.mustache", packagePath, "object_serializer.py"),
-            new SupportingFileSpec("value_serializer.mustache", packagePath, "value_serializer.py"),
-            new SupportingFileSpec("header_selector.mustache", packagePath, "header_selector.py"),
-            new SupportingFileSpec("trace_context_util.mustache", packagePath, "trace_context_util.py"),
-            new SupportingFileSpec("call_hook.mustache", packagePath, "call_hook.py"),
-            new SupportingFileSpec("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py"),
-            new SupportingFileSpec("transport_options.mustache", packagePath, "transport_options.py"),
-            new SupportingFileSpec("server_configuration.mustache", packagePath, "server_configuration.py"),
-            new SupportingFileSpec("servers.mustache", packagePath, "servers.py"),
-            new SupportingFileSpec("auth/__init__.mustache", authPath, "__init__.py"),
-            new SupportingFileSpec("authenticator.mustache", authPath, "authenticator.py"),
-            new SupportingFileSpec("auth/base_authenticator.mustache", authPath, "base_authenticator.py"),
-            new SupportingFileSpec("pyproject_toml.mustache", "", "pyproject.toml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.py"));
-        }
-        return specs;
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("models/__init__.mustache", modelPath, "__init__.py");
+            filePlan.add("api/__init__.mustache", apiPath, "__init__.py");
+            filePlan.add("__init__.mustache", packagePath, "__init__.py");
+            filePlan.add("py_typed.mustache", packagePath, "py.typed");
+            filePlan.add("api_client.mustache", packagePath, "api_client.py");
+            filePlan.add("default_api_client.mustache", packagePath, "default_api_client.py");
+            filePlan.add("api_response.mustache", packagePath, "api_http_response.py");
+            filePlan.add("api_result.mustache", packagePath, "api_result.py");
+            filePlan.add("api_stream_response.mustache", packagePath, "api_stream_response.py");
+            filePlan.add("body_source.mustache", packagePath, "body_source.py");
+            filePlan.add(
+                    "cancellation_token.mustache", packagePath, "cancellation_token.py");
+            filePlan.add("paginator.mustache", packagePath, "paginator.py");
+            filePlan.add("page.mustache", packagePath, "page.py");
+            filePlan.add("link_header.mustache", packagePath, "link_header.py");
+            filePlan.add("byte_stream.mustache", packagePath, "byte_stream.py");
+            filePlan.add("event_stream.mustache", packagePath, "event_stream.py");
+            filePlan.add("server_sent_event.mustache", packagePath, "server_sent_event.py");
+            filePlan.add("stream_options.mustache", packagePath, "stream_options.py");
+            filePlan.add("json_lines_stream.mustache", packagePath, "json_lines_stream.py");
+            filePlan.add("sse_stream.mustache", packagePath, "sse_stream.py");
+            filePlan.add("base_api.mustache", apiPath, "base_api.py");
+            filePlan.add("configuration.mustache", packagePath, "configuration.py");
+            filePlan.add("errors.mustache", errorsPath, "__init__.py");
+            filePlan.add("errors/client_exception.mustache", errorsPath, "client_exception.py");
+            filePlan.add("errors/server_exception.mustache", errorsPath, "server_exception.py");
+            filePlan.add("errors/bad_request_exception.mustache", errorsPath, "bad_request_exception.py");
+            filePlan.add("errors/unauthorized_exception.mustache", errorsPath, "unauthorized_exception.py");
+            filePlan.add("errors/forbidden_exception.mustache", errorsPath, "forbidden_exception.py");
+            filePlan.add("errors/not_found_exception.mustache", errorsPath, "not_found_exception.py");
+            filePlan.add("errors/conflict_exception.mustache", errorsPath, "conflict_exception.py");
+            filePlan.add("errors/payment_required_exception.mustache", errorsPath, "payment_required_exception.py");
+            filePlan.add("errors/method_not_allowed_exception.mustache", errorsPath, "method_not_allowed_exception.py");
+            filePlan.add("errors/request_timeout_exception.mustache", errorsPath, "request_timeout_exception.py");
+            filePlan.add("errors/gone_exception.mustache", errorsPath, "gone_exception.py");
+            filePlan.add("errors/payload_too_large_exception.mustache", errorsPath, "payload_too_large_exception.py");
+            filePlan.add("errors/unsupported_media_type_exception.mustache", errorsPath, "unsupported_media_type_exception.py");
+            filePlan.add("errors/locked_exception.mustache", errorsPath, "locked_exception.py");
+            filePlan.add("errors/not_implemented_exception.mustache", errorsPath, "not_implemented_exception.py");
+            filePlan.add("errors/bad_gateway_exception.mustache", errorsPath, "bad_gateway_exception.py");
+            filePlan.add("errors/service_unavailable_exception.mustache", errorsPath, "service_unavailable_exception.py");
+            filePlan.add("errors/gateway_timeout_exception.mustache", errorsPath, "gateway_timeout_exception.py");
+            filePlan.add("errors/unprocessable_entity_exception.mustache", errorsPath, "unprocessable_entity_exception.py");
+            filePlan.add("errors/too_many_requests_exception.mustache", errorsPath, "too_many_requests_exception.py");
+            filePlan.add("errors/internal_server_error_exception.mustache", errorsPath, "internal_server_error_exception.py");
+            filePlan.add("errors/network_exception.mustache", errorsPath, "network_exception.py");
+            filePlan.add("errors/network_timeout_exception.mustache", errorsPath, "network_timeout_exception.py");
+            filePlan.add("errors/stream_exception.mustache", errorsPath, "stream_exception.py");
+            filePlan.add("errors/response_too_large_exception.mustache", errorsPath, "response_too_large_exception.py");
+            filePlan.add("errors/pagination_exception.mustache", errorsPath, "pagination_exception.py");
+            filePlan.add("errors/serialization_exception.mustache", errorsPath, "serialization_exception.py");
+            filePlan.add("errors/oauth2_server_exception.mustache", errorsPath, "oauth2_server_exception.py");
+            filePlan.add("errors/oauth2_token_exception.mustache", errorsPath, "oauth2_token_exception.py");
+            filePlan.add("clock.mustache", packagePath, "clock.py");
+            filePlan.add("_duration.mustache", packagePath, "_duration.py");
+            filePlan.add("_types.mustache", packagePath, "_types.py");
+            filePlan.add("_constraint_validator.mustache", packagePath, "_constraint_validator.py");
+            filePlan.add("object_serializer.mustache", packagePath, "object_serializer.py");
+            filePlan.add("value_serializer.mustache", packagePath, "value_serializer.py");
+            filePlan.add("header_selector.mustache", packagePath, "header_selector.py");
+            filePlan.add("trace_context_util.mustache", packagePath, "trace_context_util.py");
+            filePlan.add("call_hook.mustache", packagePath, "call_hook.py");
+            filePlan.add("opentelemetry_call_hook.mustache", packagePath, "opentelemetry_call_hook.py");
+            filePlan.add("transport_options.mustache", packagePath, "transport_options.py");
+            filePlan.add("server_configuration.mustache", packagePath, "server_configuration.py");
+            filePlan.add("servers.mustache", packagePath, "servers.py");
+            filePlan.add("auth/__init__.mustache", authPath, "__init__.py");
+            filePlan.add("authenticator.mustache", authPath, "authenticator.py");
+            filePlan.add("auth/base_authenticator.mustache", authPath, "base_authenticator.py");
+            filePlan.add("pyproject_toml.mustache", "", "pyproject.toml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.py");
+        });
     }
 
     @Override
@@ -842,149 +843,124 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", packagePath, clientClassFile + ".py"));
+        filePlan.add("client.mustache", packagePath, clientClassFile + ".py");
 
         // Spec-independent unit tests: they reference only runtime plumbing
         // (serializer, transport, header-selector, configuration, client), never
         // spec-derived models or APIs, so they compile against any generated SDK.
         // Emitted for the full golden suite and for real clients that opt in via
         // generateUnitTests.
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
-            supportingFiles.add(new SupportingFile("test/conftest.py", "", "conftest.py"));
-            supportingFiles.add(
-                    new SupportingFile("test/tests_init.py", "test", "__init__.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DEV-DEPENDENCIES");
+            filePlan.add("test/conftest.py", "", "conftest.py");
+            filePlan.add("test/tests_init.py", "test", "__init__.py");
+            filePlan.add(
                             "test/test_default_api_client_unit.mustache",
                             "test",
-                            "test_default_api_client_unit.py"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/test_event_stream.mustache", "test", "test_event_stream.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_default_api_client_unit.py");
+            filePlan.add(
+                            "test/test_event_stream.mustache", "test", "test_event_stream.py");
+            filePlan.add(
                             "test/test_transport_options.mustache",
                             "test",
-                            "test_transport_options.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_transport_options.py");
+            filePlan.add(
                             "test/test_header_selector.mustache",
                             "test",
-                            "test_header_selector.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_header_selector.py");
+            filePlan.add(
                             "test/test_value_serializer.mustache",
                             "test",
-                            "test_value_serializer.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_value_serializer.py");
+            filePlan.add(
                             "test/test_trace_context_util.mustache",
                             "test",
-                            "test_trace_context_util.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_trace_context_util.py");
+            filePlan.add(
                             "test/test_call_hook.mustache",
                             "test",
-                            "test_call_hook.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_call_hook.py");
+            filePlan.add(
                             "test/test_opentelemetry_call_hook.mustache",
                             "test",
-                            "test_opentelemetry_call_hook.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_opentelemetry_call_hook.py");
+            filePlan.add(
                             "test/test_configuration.mustache",
                             "test",
-                            "test_configuration.py"));
+                            "test_configuration.py");
             // ServerConfiguration/ServerVariable/ApiResult are spec-independent
             // runtime plumbing (server_configuration.py, api_result.py), so their
             // tests compile against any generated SDK and ship alongside the other
             // unit tests.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_server_configuration.mustache",
                             "test",
-                            "test_server_configuration.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_server_configuration.py");
+            filePlan.add(
                             "test/test_server_variable.mustache",
                             "test",
-                            "test_server_variable.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_server_variable.py");
+            filePlan.add(
                             "test/test_api_result.mustache",
                             "test",
-                            "test_api_result.py"));
-        }
+                            "test_api_result.py");
+        });
 
         // Petstore-coupled tests: they import spec-derived models/APIs
         // (Category, OrderStatusEnum, EdgeCases, PetApi, …) that exist only in
         // the petstore golden, so they are emitted only for the generator's own
         // golden validation, never shipped into real clients.
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiPath = Path.of("test", "api").toString();
-            supportingFiles.add(
-                    new SupportingFile("test/api_init.py", testApiPath, "__init__.py"));
+            filePlan.add("test/api_init.py", testApiPath, "__init__.py");
             // Chasm/squid container transport integration test — needs the
             // generator's fixture harness (openapi.yaml, certs, squid.conf)
             // written by writeTestFixtures(), so it is golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_default_api_client.mustache",
                             "test",
-                            "test_default_api_client.py"));
+                            "test_default_api_client.py");
             // Exercises every generated authenticator (ApiKey/Bearer/OAuth2…)
             // whose set varies by the spec's security schemes — golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/test_client.mustache",
                             "test",
-                            "test_client.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_client.py");
+            filePlan.add(
                             "test/api/test_pet_api.mustache",
                             testApiPath,
-                            "test_pet_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_pet_api.py");
+            filePlan.add(
                             "test/api/test_store_api.mustache",
                             testApiPath,
-                            "test_store_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_store_api.py");
+            filePlan.add(
                             "test/test_object_serializer.mustache",
                             "test",
-                            "test_object_serializer.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_object_serializer.py");
+            filePlan.add(
                             "test/test_base_api.mustache",
                             "test",
-                            "test_base_api.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_base_api.py");
+            filePlan.add(
                             "test/test_metadata.mustache",
                             "test",
-                            "test_metadata.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_metadata.py");
+            filePlan.add(
                             "test/test_composed_schema.mustache",
                             "test",
-                            "test_composed_schema.py"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "test_composed_schema.py");
+            filePlan.add(
                             "test/test_api_error.mustache",
                             "test",
-                            "test_api_error.py"));
-        }
+                            "test_api_error.py");
+        });
     }
 
     /** {@inheritDoc} */
@@ -1152,61 +1128,56 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
+    protected void planAuthFiles() {
+        super.planAuthFiles();
         // Standalone authenticator tests, emitted only when the spec's security
         // schemes produce the corresponding authenticator. Registered here, not
         // in processOpts: the scheme flags are only set once the spec is parsed.
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            supportingFiles.add(
-                    new SupportingFile("auth/_credentials.mustache", getAuthDir(), "_credentials.py"));
-            if (generateTests) {
-                supportingFiles.add(
-                        new SupportingFile(
-                                "test/test_credentials.mustache", "test", "test_credentials.py"));
-                supportingFiles.add(
-                        new SupportingFile(
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add("auth/_credentials.mustache", getAuthDir(), "_credentials.py");
+            filePlan.when(FileCondition.TESTS, () -> {
+                filePlan.add(
+                                "test/test_credentials.mustache", "test", "test_credentials.py");
+                filePlan.add(
                                 "test/test_scheme_authenticators.mustache",
                                 "test",
-                                "test_scheme_authenticators.py"));
-            }
-        }
-        if (generateTests) {
-            if (hasBearerAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "test_scheme_authenticators.py");
+            });
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.when(FileCondition.BEARER, () -> {
+                filePlan.add(
                                 "test/test_bearer_authenticator.mustache",
                                 "test",
-                                "test_bearer_authenticator.py"));
-            }
-            if (hasApiKeyAuth) {
-                supportingFiles.add(
-                        new SupportingFile(
+                                "test_bearer_authenticator.py");
+            });
+            filePlan.when(FileCondition.API_KEY, () -> {
+                filePlan.add(
                                 "test/test_api_key_authenticator.mustache",
                                 "test",
-                                "test_api_key_authenticator.py"));
-            }
-        }
+                                "test_api_key_authenticator.py");
+            });
+        });
 
         // Python needs an explicit __init__.py for the oauth sub-package.
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "auth/oauth/__init__.mustache", getOAuthDir(), "__init__.py"));
-        }
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
+                            "auth/oauth/__init__.mustache", getOAuthDir(), "__init__.py");
+        });
     }
 
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("test/test_basic_authenticator.mustache", "test", "test_basic_authenticator.py", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("test/test_oauth2_token_manager.mustache", "test", "test_oauth2_token_manager.py", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("test/test_oauth2_auth_code_authenticator.mustache", "test", "test_oauth2_authorization_code_authenticator.py", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("test/test_oauth2_implicit_authenticator.mustache", "test", "test_oauth2_implicit_authenticator.py", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("test/test_oauth2_client_credentials_authenticator.mustache", "test", "test_oauth2_client_credentials_authenticator.py", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("test/test_oauth2_password_authenticator.mustache", "test", "test_oauth2_password_authenticator.py", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("test/test_openid_connect_authenticator.mustache", "test", "test_openid_connect_authenticator.py", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "test/test_basic_authenticator.mustache", "test", "test_basic_authenticator.py");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/test_oauth2_token_manager.mustache", "test", "test_oauth2_token_manager.py");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/test_oauth2_auth_code_authenticator.mustache", "test", "test_oauth2_authorization_code_authenticator.py");
+            filePlan.add(FileCondition.IMPLICIT, "test/test_oauth2_implicit_authenticator.mustache", "test", "test_oauth2_implicit_authenticator.py");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/test_oauth2_client_credentials_authenticator.mustache", "test", "test_oauth2_client_credentials_authenticator.py");
+            filePlan.add(FileCondition.PASSWORD, "test/test_oauth2_password_authenticator.mustache", "test", "test_oauth2_password_authenticator.py");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/test_openid_connect_authenticator.mustache", "test", "test_openid_connect_authenticator.py");
+        });
     }
 
     /** {@inheritDoc} */

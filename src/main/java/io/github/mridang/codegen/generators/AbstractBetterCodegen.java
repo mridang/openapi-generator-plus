@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators;
 
+import java.util.EnumMap;
+import io.github.mridang.codegen.generators.files.FileCondition;
+import io.github.mridang.codegen.generators.files.FilePlan;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -936,6 +939,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         openapiNormalizer().putIfAbsent("NORMALIZER_CLASS", io.github.mridang.codegen.PreNormalizer.class.getName());
         setEnablePostProcessFile(true);
         supportingFiles.clear();
+        filePlan.clear();
 
         if (additionalProperties.containsKey("generateTests")) {
             generateTests =
@@ -997,36 +1001,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             getPropertyOrDefault("licenseUrl", "https://opensource.org/licenses/" + licenseId);
         }
 
-        for (SupportingFileSpec spec : getSupportingFileSpecs()) {
-            supportingFiles.add(
-                    new SupportingFile(spec.template(), spec.folder(), spec.outputName()));
-        }
+        planFiles();
     }
 
     /**
-     * Declarative list of supporting files to register during
-     * {@link #processOpts()}. Subclasses override this hook to
-     * eliminate boilerplate {@code supportingFiles.add(new
-     * SupportingFile(...))} calls. The default is an empty list.
-     *
-     * <p>This hook is invoked at the end of the base
-     * {@code processOpts()} after subclass-specific property
-     * resolution has completed in {@code super.processOpts()};
-     * however, because the subclass override of
-     * {@code processOpts} calls {@code super.processOpts()}
-     * first, any fields the subclass computes in its own
-     * {@code processOpts} body must be resolved <em>before</em>
-     * the {@code super} call if they are referenced from this
-     * method. Conditional or imperative supporting files (e.g.
-     * those gated by {@code generateTests} or computed from
-     * resolved options) should remain in the subclass
-     * {@code processOpts} body.
-     *
-     * @return list of supporting file specifications to
-     *     register; empty by default
+     * The supporting files of this SDK. Rows are declared here and in {@link #processOpts()}, and
+     * the plan decides which of them are written once the document has been read.
      */
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
-        return List.of();
+    protected final FilePlan filePlan = new FilePlan();
+
+    /** The supporting files declared so far, for tests of a language's layout. */
+    public FilePlan filePlan() {
+        return filePlan;
+    }
+
+    /**
+     * Declares the files every client of this language gets. Called at the end of the base
+     * {@code processOpts()}, so a row can only use what is resolved by then; a file that depends
+     * on an option or on the security schemes carries a {@link FileCondition}.
+     */
+    protected void planFiles() {
+        // No files by default.
+    }
+
+    /** Registers the planned files, now that the options and the security schemes are known. */
+    private void registerPlannedFiles() {
+        planAuthFiles();
+        final EnumSet<FileCondition> facts = EnumSet.noneOf(FileCondition.class);
+        final Map<FileCondition, Boolean> known = new EnumMap<>(FileCondition.class);
+        known.put(FileCondition.TESTS, generateTests);
+        known.put(FileCondition.UNIT_TESTS, emitUnitTests());
+        known.put(FileCondition.EXAMPLES, generateExamples);
+        known.put(FileCondition.BASIC, hasBasicAuth);
+        known.put(FileCondition.BEARER, hasBearerAuth);
+        known.put(FileCondition.API_KEY, hasApiKeyAuth);
+        known.put(FileCondition.DIGEST, hasDigestAuth);
+        known.put(FileCondition.CLIENT_CREDENTIALS, hasOAuth2ClientCredentials);
+        known.put(FileCondition.PASSWORD, hasOAuth2Password);
+        known.put(FileCondition.AUTHORIZATION_CODE, hasOAuth2AuthorizationCode);
+        known.put(FileCondition.IMPLICIT, hasOAuth2Implicit);
+        known.put(FileCondition.DEVICE_AUTHORIZATION, hasOAuth2DeviceAuthorization);
+        known.put(FileCondition.OPENID_CONNECT, hasOpenIdConnect);
+        known.put(
+                FileCondition.SCHEME_ENV_VARS,
+                Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars")));
+        known.forEach((fact, holds) -> {
+            if (holds) {
+                facts.add(fact);
+            }
+        });
+        for (final FilePlan.PlannedFile file : filePlan.files(facts)) {
+            supportingFiles.add(new SupportingFile(file.template(), file.folder(), file.name()));
+        }
     }
 
     /**
@@ -1154,48 +1180,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean emitUnitTests() {
         return generateTests || generateUnitTests;
-    }
-
-    /**
-     * Specification for a supporting file to register. Used by
-     * {@link #getSupportingFileSpecs()} as a lightweight
-     * data-carrier alternative to constructing
-     * {@link SupportingFile} instances directly. Implemented as
-     * a plain final class (rather than a record) because the
-     * project targets Java 11.
-     */
-    protected static final class SupportingFileSpec {
-        private final String template;
-        private final String folder;
-        private final String outputName;
-
-        /**
-         * Creates a new specification for a supporting file.
-         *
-         * @param template   the Mustache template name
-         * @param folder     the destination sub-folder relative to the output dir
-         * @param outputName the generated file name
-         */
-        public SupportingFileSpec(String template, String folder, String outputName) {
-            this.template = template;
-            this.folder = folder;
-            this.outputName = outputName;
-        }
-
-        /** Returns the Mustache template name. */
-        public String template() {
-            return template;
-        }
-
-        /** Returns the destination sub-folder relative to the output dir. */
-        public String folder() {
-            return folder;
-        }
-
-        /** Returns the generated file name. */
-        public String outputName() {
-            return outputName;
-        }
     }
 
     /**
@@ -1352,7 +1336,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // below and the template sees the filled list at render time.
         additionalProperties.put("perSchemeAuthModules", perSchemeAuthModules);
         additionalProperties.put("perSchemeOAuthModules", perSchemeOAuthModules);
-        registerAuthSupportingFiles();
+        registerPlannedFiles();
         generatePerSchemeAuthenticators(openAPI);
         processServers(openAPI);
         putShadowableBuiltinTypes(openAPI);
@@ -1648,7 +1632,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     // =========================================================================
-    // registerAuthSupportingFiles — base implementation (non-abstract)
+    // planAuthFiles — base implementation (non-abstract)
     // =========================================================================
 
     /*
@@ -1657,188 +1641,108 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * the security-scheme flags set in #detectSecuritySchemes).
      *
      * Subclasses that need additional files (e.g. test OAuth helpers, Rust
-     * mod.rs) should call super.registerAuthSupportingFiles() and then
+     * mod.rs) should call super.planAuthFiles() and then
      * add their extras. Subclasses that have no additional files (Ruby, Go,
      * Kotlin, Swift, Dart, Elixir) can skip the override entirely.
      */
     /**
-     * Condition controlling when an OAuth test file is added.
-     * Used by {@link #getOAuthTestFileSpecs()} + the base-class loop
-     * in {@link #registerAuthSupportingFiles()}.
+     * Declares the authenticator test files of the golden suite. Called from
+     * {@link #planAuthFiles()}; a language without such files declares none.
      */
-    protected enum OAuthTestCondition {
-        /** Token manager + any authenticator test (hasAnyOAuth2 || hasOpenIdConnect). */
-        ANY_OAUTH2_OR_OIDC,
-        /** Auth-code authenticator test. */
-        AUTH_CODE,
-        /** Implicit authenticator test. */
-        IMPLICIT,
-        /** Client-credentials authenticator test. */
-        CLIENT_CREDENTIALS,
-        /** Password authenticator test. */
-        PASSWORD,
-        /** OpenID Connect authenticator test. */
-        OIDC,
-        /** HTTP Basic authenticator test. */
-        BASIC
+    protected void planOAuthTestFiles() {
+        // No authenticator tests by default.
     }
 
-    /** Descriptor for a single OAuth test supporting file. */
-    public static final class OAuthTestFileSpec {
-        private final String templatePath;
-        private final String outputDir;
-        private final String outputFile;
-        private final OAuthTestCondition condition;
-
-        public OAuthTestFileSpec(
-                String templatePath,
-                String outputDir,
-                String outputFile,
-                OAuthTestCondition condition) {
-            this.templatePath = templatePath;
-            this.outputDir = outputDir;
-            this.outputFile = outputFile;
-            this.condition = condition;
-        }
-
-        /** Returns the template path relative to the language template root. */
-        public String templatePath() { return templatePath; }
-
-        /** Returns the output directory for the generated file. */
-        public String outputDir() { return outputDir; }
-
-        /** Returns the output filename for the generated file. */
-        public String outputFile() { return outputFile; }
-
-        /** Returns the condition controlling when this file is emitted. */
-        public OAuthTestCondition condition() { return condition; }
-    }
-
-    /**
-     * Returns the list of OAuth test files to register. Override in each
-     * language subclass; the base class loops over these and applies the
-     * {@link OAuthTestCondition} filter inside
-     * {@link #registerAuthSupportingFiles()}. Default: empty (no test files).
-     */
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of();
-    }
-
-    protected void registerAuthSupportingFiles() {
+    /** Declares the files that depend on the security schemes: the runtime classes and their tests. */
+    protected void planAuthFiles() {
         if (emitsBaseAuthenticator()) {
-            supportingFiles.add(new SupportingFile(
+            filePlan.add(
                     "auth/base_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("base_authenticator")));
+                    toAuthFilename("base_authenticator"));
         }
-        supportingFiles.add(new SupportingFile(
+        filePlan.add(
                 "auth/http_aware_authenticator.mustache",
                 getAuthDir(),
-                toAuthFilename(httpAwareAuthenticatorStem())));
-        if (hasBasicAuth) {
-            supportingFiles.add(new SupportingFile(
+                toAuthFilename(httpAwareAuthenticatorStem()));
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                     "auth/basic_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("basic_authenticator")));
-        }
+                    toAuthFilename("basic_authenticator"));
+        });
         // The client facade's withToken factory builds a BearerAuthenticator whatever
         // schemes the spec declares, so the class is always generated.
-        supportingFiles.add(new SupportingFile(
+        filePlan.add(
                 "auth/bearer_authenticator.mustache",
                 getAuthDir(),
-                toAuthFilename("bearer_authenticator")));
-        if (hasDigestAuth) {
-            supportingFiles.add(new SupportingFile(
+                toAuthFilename("bearer_authenticator"));
+        filePlan.when(FileCondition.DIGEST, () -> {
+            filePlan.add(
                     "auth/digest_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("digest_authenticator")));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("digest_authenticator"));
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                     "auth/api_key_location.mustache",
                     getAuthDir(),
-                    toAuthFilename("api_key_location")));
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("api_key_location"));
+            filePlan.add(
                     "auth/api_key_authenticator.mustache",
                     getAuthDir(),
-                    toAuthFilename("api_key_authenticator")));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("api_key_authenticator"));
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_token_manager.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_token_manager")));
-        }
-        if (hasOAuth2ClientCredentials || hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_token_manager"));
+        });
+        filePlan.when(FileCondition.CLIENT_AUTHENTICATED_FLOW, () -> {
+            filePlan.add(
                     "auth/oauth/client_auth_method.mustache",
                     getOAuthDir(),
-                    toAuthFilename("client_auth_method")));
-        }
-        if (hasOAuth2ClientCredentials) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("client_auth_method"));
+        });
+        filePlan.when(FileCondition.CLIENT_CREDENTIALS, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_client_credentials_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_client_credentials_authenticator")));
-        }
-        if (hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_client_credentials_authenticator"));
+        });
+        filePlan.when(FileCondition.PASSWORD, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_password_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_password_authenticator")));
-        }
-        if (hasOAuth2AuthorizationCode) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_password_authenticator"));
+        });
+        filePlan.when(FileCondition.AUTHORIZATION_CODE, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_auth_code_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_authorization_code_authenticator")));
-        }
-        if (hasOAuth2Implicit) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_authorization_code_authenticator"));
+        });
+        filePlan.when(FileCondition.IMPLICIT, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_implicit_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_implicit_authenticator")));
-        }
-        if (hasOAuth2DeviceAuthorization) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_implicit_authenticator"));
+        });
+        filePlan.when(FileCondition.DEVICE_AUTHORIZATION, () -> {
+            filePlan.add(
                     "auth/oauth/oauth2_device_authorization_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("oauth2_device_authorization_authenticator")));
-        }
-        if (hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    toAuthFilename("oauth2_device_authorization_authenticator"));
+        });
+        filePlan.when(FileCondition.OPENID_CONNECT, () -> {
+            filePlan.add(
                     "auth/oauth/openid_connect_authenticator.mustache",
                     getOAuthDir(),
-                    toAuthFilename("openid_connect_authenticator")));
-        }
+                    toAuthFilename("openid_connect_authenticator"));
+        });
 
-        // B3: Process per-language OAuth test file declarations
-        if (generateTests) {
-            for (final OAuthTestFileSpec spec : getOAuthTestFileSpecs()) {
-                final boolean shouldAdd;
-                if (spec.condition() == OAuthTestCondition.ANY_OAUTH2_OR_OIDC) {
-                    shouldAdd = hasAnyOAuth2 || hasOpenIdConnect;
-                } else if (spec.condition() == OAuthTestCondition.AUTH_CODE) {
-                    shouldAdd = hasOAuth2AuthorizationCode;
-                } else if (spec.condition() == OAuthTestCondition.IMPLICIT) {
-                    shouldAdd = hasOAuth2Implicit;
-                } else if (spec.condition() == OAuthTestCondition.CLIENT_CREDENTIALS) {
-                    shouldAdd = hasOAuth2ClientCredentials;
-                } else if (spec.condition() == OAuthTestCondition.PASSWORD) {
-                    shouldAdd = hasOAuth2Password;
-                } else if (spec.condition() == OAuthTestCondition.OIDC) {
-                    shouldAdd = hasOpenIdConnect;
-                } else if (spec.condition() == OAuthTestCondition.BASIC) {
-                    shouldAdd = hasBasicAuth;
-                } else {
-                    shouldAdd = false;
-                }
-                if (shouldAdd) {
-                    supportingFiles.add(
-                            new SupportingFile(spec.templatePath(), spec.outputDir(), spec.outputFile()));
-                }
-            }
-        }
+        planOAuthTestFiles();
     }
 
     // =========================================================================

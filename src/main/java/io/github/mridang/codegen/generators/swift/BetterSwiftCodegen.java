@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -637,99 +639,98 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
      * infrastructure in the Sources/ directory.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
         final String srcDir = Path.of("Sources", pkg).toString();
         final String errorsDir = Path.of(srcDir, "Errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("configuration.mustache", srcDir, "Configuration.swift"),
-            new SupportingFileSpec("transport_options.mustache", srcDir, "TransportOptions.swift"),
-            new SupportingFileSpec("server_configuration.mustache", srcDir, "ServerConfiguration.swift"),
-            new SupportingFileSpec("servers.mustache", srcDir, "Servers.swift"),
-            new SupportingFileSpec("indirect.mustache", srcDir, "Indirect.swift"),
-            new SupportingFileSpec("errors/root_error.mustache", errorsDir, rootErrorName(errorSuffix()) + ".swift"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsDir, "ApiException.swift"),
-            new SupportingFileSpec("errors/error_factory.mustache", errorsDir, "ErrorFactory.swift"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsDir, "ClientException.swift"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsDir, "ServerException.swift"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsDir, "BadRequestException.swift"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsDir, "UnauthorizedException.swift"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsDir, "ForbiddenException.swift"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsDir, "NotFoundException.swift"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsDir, "ConflictException.swift"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsDir, "PaymentRequiredException.swift"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsDir, "MethodNotAllowedException.swift"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsDir, "RequestTimeoutException.swift"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsDir, "GoneException.swift"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsDir, "PayloadTooLargeException.swift"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsDir, "UnsupportedMediaTypeException.swift"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsDir, "LockedException.swift"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsDir, "NotImplementedException.swift"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsDir, "BadGatewayException.swift"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsDir, "ServiceUnavailableException.swift"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsDir, "GatewayTimeoutException.swift"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsDir, "UnprocessableEntityException.swift"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsDir, "TooManyRequestsException.swift"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsDir, "InternalServerErrorException.swift"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsDir, "NetworkException.swift"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsDir, "NetworkTimeoutException.swift"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsDir, "StreamException.swift"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsDir, "ResponseTooLargeException.swift"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsDir, "SerializationException.swift"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsDir, "OAuth2ServerException.swift"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsDir, "OAuth2TokenException.swift"),
-            new SupportingFileSpec("errors/oauth2_authorization_code_error.mustache", errorsDir, "OAuth2AuthorizationCodeException.swift"),
-            new SupportingFileSpec("errors/configuration_error.mustache", errorsDir, "ConfigurationException.swift"),
-            new SupportingFileSpec("header_selector.mustache", srcDir, "HeaderSelector.swift"),
-            new SupportingFileSpec("iso8601_duration.mustache", srcDir, "ISO8601Duration.swift"),
-            new SupportingFileSpec("object_serializer.mustache", srcDir, "ObjectSerializer.swift"),
-            new SupportingFileSpec("value_serializer.mustache", srcDir, "ValueSerializer.swift"),
-            new SupportingFileSpec("trace_context_util.mustache", srcDir, "TraceContextUtil.swift"),
-            new SupportingFileSpec("call_hook.mustache", srcDir, "CallHook.swift"),
-            new SupportingFileSpec("call_info.mustache", srcDir, "CallInfo.swift"),
-            new SupportingFileSpec("call_outcome.mustache", srcDir, "CallOutcome.swift"),
-            new SupportingFileSpec("api_response.mustache", srcDir, "ApiHttpResponse.swift"),
-            new SupportingFileSpec("api_result.mustache", srcDir, "ApiResult.swift"),
-            new SupportingFileSpec("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift"),
-            new SupportingFileSpec("body_source.mustache", srcDir, "BodySource.swift"),
-            new SupportingFileSpec("cancellation_token.mustache", srcDir, "CancellationToken.swift"),
-            new SupportingFileSpec("paginator.mustache", srcDir, "Paginator.swift"),
-            new SupportingFileSpec("page.mustache", srcDir, "Page.swift"),
-            new SupportingFileSpec("link_header.mustache", srcDir, "LinkHeader.swift"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsDir, "PaginationException.swift"),
-            new SupportingFileSpec("byte_stream.mustache", srcDir, "ByteStream.swift"),
-            new SupportingFileSpec("stream_transfer.mustache", srcDir, "StreamTransfer.swift"),
-            new SupportingFileSpec("event_stream.mustache", srcDir, "EventStream.swift"),
-            new SupportingFileSpec("server_sent_event.mustache", srcDir, "ServerSentEvent.swift"),
-            new SupportingFileSpec("stream_options.mustache", srcDir, "StreamOptions.swift"),
-            new SupportingFileSpec("json_lines_stream.mustache", srcDir, "JsonLinesStream.swift"),
-            new SupportingFileSpec("sse_stream.mustache", srcDir, "SseStream.swift"),
-            new SupportingFileSpec("api_client.mustache", srcDir, "ApiClient.swift"),
-            new SupportingFileSpec("default_api_client.mustache", srcDir, "DefaultApiClient.swift"),
-            new SupportingFileSpec("base_api.mustache", Path.of(srcDir, "Api").toString(), "BaseApi.swift"),
-            new SupportingFileSpec(
-                    "constraint_validator.mustache", Path.of(srcDir, "Api").toString(), "ConstraintValidator.swift"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(srcDir, "Auth").toString(), "Authenticator.swift"),
-            new SupportingFileSpec("any_codable.mustache", srcDir, "AnyCodable.swift"),
-            new SupportingFileSpec("exact_decimal.mustache", srcDir, "ExactDecimal.swift"),
-            new SupportingFileSpec("clock.mustache", srcDir, "SDKClock.swift"),
-            new SupportingFileSpec("package_swift.mustache", "", "Package.swift"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES"),
-            new SupportingFileSpec("swiftlint_yml.mustache", "", ".swiftlint.yml"),
-            new SupportingFileSpec("swift_format_json.mustache", "", ".swift-format")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("configuration.mustache", srcDir, "Configuration.swift");
+            filePlan.add("transport_options.mustache", srcDir, "TransportOptions.swift");
+            filePlan.add("server_configuration.mustache", srcDir, "ServerConfiguration.swift");
+            filePlan.add("servers.mustache", srcDir, "Servers.swift");
+            filePlan.add("indirect.mustache", srcDir, "Indirect.swift");
+            filePlan.add("errors/root_error.mustache", errorsDir, rootErrorName(errorSuffix()) + ".swift");
+            filePlan.add("errors/api_error.mustache", errorsDir, "ApiException.swift");
+            filePlan.add("errors/error_factory.mustache", errorsDir, "ErrorFactory.swift");
+            filePlan.add("errors/client_error.mustache", errorsDir, "ClientException.swift");
+            filePlan.add("errors/server_error.mustache", errorsDir, "ServerException.swift");
+            filePlan.add("errors/bad_request_error.mustache", errorsDir, "BadRequestException.swift");
+            filePlan.add("errors/unauthorized_error.mustache", errorsDir, "UnauthorizedException.swift");
+            filePlan.add("errors/forbidden_error.mustache", errorsDir, "ForbiddenException.swift");
+            filePlan.add("errors/not_found_error.mustache", errorsDir, "NotFoundException.swift");
+            filePlan.add("errors/conflict_error.mustache", errorsDir, "ConflictException.swift");
+            filePlan.add("errors/payment_required_error.mustache", errorsDir, "PaymentRequiredException.swift");
+            filePlan.add("errors/method_not_allowed_error.mustache", errorsDir, "MethodNotAllowedException.swift");
+            filePlan.add("errors/request_timeout_error.mustache", errorsDir, "RequestTimeoutException.swift");
+            filePlan.add("errors/gone_error.mustache", errorsDir, "GoneException.swift");
+            filePlan.add("errors/payload_too_large_error.mustache", errorsDir, "PayloadTooLargeException.swift");
+            filePlan.add("errors/unsupported_media_type_error.mustache", errorsDir, "UnsupportedMediaTypeException.swift");
+            filePlan.add("errors/locked_error.mustache", errorsDir, "LockedException.swift");
+            filePlan.add("errors/not_implemented_error.mustache", errorsDir, "NotImplementedException.swift");
+            filePlan.add("errors/bad_gateway_error.mustache", errorsDir, "BadGatewayException.swift");
+            filePlan.add("errors/service_unavailable_error.mustache", errorsDir, "ServiceUnavailableException.swift");
+            filePlan.add("errors/gateway_timeout_error.mustache", errorsDir, "GatewayTimeoutException.swift");
+            filePlan.add("errors/unprocessable_entity_error.mustache", errorsDir, "UnprocessableEntityException.swift");
+            filePlan.add("errors/too_many_requests_error.mustache", errorsDir, "TooManyRequestsException.swift");
+            filePlan.add("errors/internal_server_error.mustache", errorsDir, "InternalServerErrorException.swift");
+            filePlan.add("errors/network_error.mustache", errorsDir, "NetworkException.swift");
+            filePlan.add("errors/network_timeout_error.mustache", errorsDir, "NetworkTimeoutException.swift");
+            filePlan.add("errors/stream_error.mustache", errorsDir, "StreamException.swift");
+            filePlan.add("errors/response_too_large_error.mustache", errorsDir, "ResponseTooLargeException.swift");
+            filePlan.add("errors/serialization_error.mustache", errorsDir, "SerializationException.swift");
+            filePlan.add("errors/oauth2_server_error.mustache", errorsDir, "OAuth2ServerException.swift");
+            filePlan.add("errors/oauth2_token_error.mustache", errorsDir, "OAuth2TokenException.swift");
+            filePlan.add("errors/oauth2_authorization_code_error.mustache", errorsDir, "OAuth2AuthorizationCodeException.swift");
+            filePlan.add("errors/configuration_error.mustache", errorsDir, "ConfigurationException.swift");
+            filePlan.add("header_selector.mustache", srcDir, "HeaderSelector.swift");
+            filePlan.add("iso8601_duration.mustache", srcDir, "ISO8601Duration.swift");
+            filePlan.add("object_serializer.mustache", srcDir, "ObjectSerializer.swift");
+            filePlan.add("value_serializer.mustache", srcDir, "ValueSerializer.swift");
+            filePlan.add("trace_context_util.mustache", srcDir, "TraceContextUtil.swift");
+            filePlan.add("call_hook.mustache", srcDir, "CallHook.swift");
+            filePlan.add("call_info.mustache", srcDir, "CallInfo.swift");
+            filePlan.add("call_outcome.mustache", srcDir, "CallOutcome.swift");
+            filePlan.add("api_response.mustache", srcDir, "ApiHttpResponse.swift");
+            filePlan.add("api_result.mustache", srcDir, "ApiResult.swift");
+            filePlan.add("api_stream_response.mustache", srcDir, "ApiStreamResponse.swift");
+            filePlan.add("body_source.mustache", srcDir, "BodySource.swift");
+            filePlan.add("cancellation_token.mustache", srcDir, "CancellationToken.swift");
+            filePlan.add("paginator.mustache", srcDir, "Paginator.swift");
+            filePlan.add("page.mustache", srcDir, "Page.swift");
+            filePlan.add("link_header.mustache", srcDir, "LinkHeader.swift");
+            filePlan.add("errors/pagination_error.mustache", errorsDir, "PaginationException.swift");
+            filePlan.add("byte_stream.mustache", srcDir, "ByteStream.swift");
+            filePlan.add("stream_transfer.mustache", srcDir, "StreamTransfer.swift");
+            filePlan.add("event_stream.mustache", srcDir, "EventStream.swift");
+            filePlan.add("server_sent_event.mustache", srcDir, "ServerSentEvent.swift");
+            filePlan.add("stream_options.mustache", srcDir, "StreamOptions.swift");
+            filePlan.add("json_lines_stream.mustache", srcDir, "JsonLinesStream.swift");
+            filePlan.add("sse_stream.mustache", srcDir, "SseStream.swift");
+            filePlan.add("api_client.mustache", srcDir, "ApiClient.swift");
+            filePlan.add("default_api_client.mustache", srcDir, "DefaultApiClient.swift");
+            filePlan.add("base_api.mustache", Path.of(srcDir, "Api").toString(), "BaseApi.swift");
+            filePlan.add(
+                    "constraint_validator.mustache", Path.of(srcDir, "Api").toString(), "ConstraintValidator.swift");
+            filePlan.add("authenticator.mustache", Path.of(srcDir, "Auth").toString(), "Authenticator.swift");
+            filePlan.add("any_codable.mustache", srcDir, "AnyCodable.swift");
+            filePlan.add("exact_decimal.mustache", srcDir, "ExactDecimal.swift");
+            filePlan.add("clock.mustache", srcDir, "SDKClock.swift");
+            filePlan.add("package_swift.mustache", "", "Package.swift");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+            filePlan.add("swiftlint_yml.mustache", "", ".swiftlint.yml");
+            filePlan.add("swift_format_json.mustache", "", ".swift-format");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* The package declares examples/ as the executable target Quickstart. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.swift"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.swift");
+        });
     }
 
     @Override
@@ -746,115 +747,91 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
         final String clientClassName =
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
-        supportingFiles.add(
-                new SupportingFile("client.mustache", srcDir, clientClassName + ".swift"));
-        supportingFiles.add(
-                new SupportingFile(
-                        "client_protocol.mustache", srcDir, clientClassName + "Protocol.swift"));
+        filePlan.add("client.mustache", srcDir, clientClassName + ".swift");
+        filePlan.add(
+                        "client_protocol.mustache", srcDir, clientClassName + "Protocol.swift");
 
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/DefaultApiClientUnitTests.mustache",
                             testDir,
-                            "DefaultApiClientUnitTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/EventStreamTests.mustache", testDir, "EventStreamTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTests.swift");
+            filePlan.add(
+                            "test/EventStreamTests.mustache", testDir, "EventStreamTests.swift");
+            filePlan.add(
                             "test/TransportOptionsTests.mustache",
                             testDir,
-                            "TransportOptionsTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTests.swift");
+            filePlan.add(
                             "test/HeaderSelectorTests.mustache",
                             testDir,
-                            "HeaderSelectorTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTests.swift");
+            filePlan.add(
                             "test/ValueSerializerTests.mustache",
                             testDir,
-                            "ValueSerializerTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTests.swift");
+            filePlan.add(
                             "test/TraceContextUtilTests.mustache",
                             testDir,
-                            "TraceContextUtilTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/CallHookTests.mustache", testDir, "CallHookTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTests.swift");
+            filePlan.add(
+                            "test/CallHookTests.mustache", testDir, "CallHookTests.swift");
+            filePlan.add(
                             "test/CallHookRecipeTests.mustache",
                             testDir,
-                            "CallHookRecipeTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CallHookRecipeTests.swift");
+            filePlan.add(
                             "test/ConfigurationTests.mustache",
                             testDir,
-                            "ConfigurationTests.swift"));
-        }
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTests.swift");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/TestContainersHelper.mustache",
                             testDir,
-                            "TestContainersHelper.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/PetApiTests.mustache", testDir, "PetApiTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/StoreApiTests.mustache", testDir, "StoreApiTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TestContainersHelper.swift");
+            filePlan.add(
+                            "test/api/PetApiTests.mustache", testDir, "PetApiTests.swift");
+            filePlan.add(
+                            "test/api/StoreApiTests.mustache", testDir, "StoreApiTests.swift");
+            filePlan.add(
                             "test/DefaultApiClientTests.mustache",
                             testDir,
-                            "DefaultApiClientTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTests.swift");
+            filePlan.add(
                             "test/ObjectSerializerTests.mustache",
                             testDir,
-                            "ObjectSerializerTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTests.swift");
+            filePlan.add(
+                            "test/BaseApiTests.mustache", testDir, "BaseApiTests.swift");
+            filePlan.add(
                             "test/ClientTests.mustache",
                             testDir,
-                            "ClientTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTests.swift");
+            filePlan.add(
                             "test/ApiErrorTests.mustache",
                             testDir,
-                            "ApiErrorTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/MetadataTests.mustache", testDir, "MetadataTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ApiErrorTests.swift");
+            filePlan.add(
+                            "test/MetadataTests.mustache", testDir, "MetadataTests.swift");
+            filePlan.add(
                             "test/ComposedSchemaTests.mustache",
                             testDir,
-                            "ComposedSchemaTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ComposedSchemaTests.swift");
+            filePlan.add(
                             "test/ServerConfigurationTests.mustache",
                             testDir,
-                            "ServerConfigurationTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTests.swift");
+            filePlan.add(
                             "test/ServerVariableTests.mustache",
                             testDir,
-                            "ServerVariableTests.swift"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTests.swift");
+            filePlan.add(
                             "test/ApiResultTests.mustache",
                             testDir,
-                            "ApiResultTests.swift"));
-        }
+                            "ApiResultTests.swift");
+        });
     }
 
     /** {@inheritDoc} */
@@ -888,33 +865,29 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
      * was never generated.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
-        if (hasBasicAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                             "test/BasicAuthenticatorTests.mustache",
                             testDir,
-                            "BasicAuthenticatorTests.swift"));
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "BasicAuthenticatorTests.swift");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
                             "test/BearerAuthenticatorTests.mustache",
                             testDir,
-                            "BearerAuthenticatorTests.swift"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "BearerAuthenticatorTests.swift");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                             "test/ApiKeyAuthenticatorTests.mustache",
                             testDir,
-                            "ApiKeyAuthenticatorTests.swift"));
-        }
+                            "ApiKeyAuthenticatorTests.swift");
+        });
+        });
     }
 
     /**
@@ -923,39 +896,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
+    protected void planOAuthTestFiles() {
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/OAuth2TokenManagerTests.mustache",
-                        testDir,
-                        "OAuth2TokenManagerTests.swift",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/OAuth2AuthCodeAuthenticatorTests.mustache",
-                        testDir,
-                        "OAuth2AuthorizationCodeAuthenticatorTests.swift",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/OAuth2ImplicitAuthenticatorTests.mustache",
-                        testDir,
-                        "OAuth2ImplicitAuthenticatorTests.swift",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/OAuth2ClientCredentialsAuthenticatorTests.mustache",
-                        testDir,
-                        "OAuth2ClientCredentialsAuthenticatorTests.swift",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/OAuth2PasswordAuthenticatorTests.mustache",
-                        testDir,
-                        "OAuth2PasswordAuthenticatorTests.swift",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/OpenIdConnectAuthenticatorTests.mustache",
-                        testDir,
-                        "OpenIdConnectAuthenticatorTests.swift",
-                        OAuthTestCondition.OIDC));
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTests.mustache", testDir, "OAuth2TokenManagerTests.swift");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTests.mustache", testDir, "OAuth2AuthorizationCodeAuthenticatorTests.swift");
+            filePlan.add(FileCondition.IMPLICIT, "test/OAuth2ImplicitAuthenticatorTests.mustache", testDir, "OAuth2ImplicitAuthenticatorTests.swift");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/OAuth2ClientCredentialsAuthenticatorTests.mustache", testDir, "OAuth2ClientCredentialsAuthenticatorTests.swift");
+            filePlan.add(FileCondition.PASSWORD, "test/OAuth2PasswordAuthenticatorTests.mustache", testDir, "OAuth2PasswordAuthenticatorTests.swift");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/OpenIdConnectAuthenticatorTests.mustache", testDir, "OpenIdConnectAuthenticatorTests.swift");
+        });
     }
 
     /**
