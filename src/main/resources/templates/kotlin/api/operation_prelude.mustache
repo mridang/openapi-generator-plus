@@ -1,15 +1,15 @@
-{{#vendorExtensions.decided.callHasOptions}}
-        val callTimeout: Long? = options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}.timeout
-        val callHeaders: Map<String, String>? = options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}.headers
-        val callMaxRetries: Int? = options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}.maxRetries
-        val callRawQuery: String? = options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}.rawQuery
-{{/vendorExtensions.decided.callHasOptions}}
-{{^vendorExtensions.decided.callHasOptions}}
+{{#vendorExtensions.decidedCall.callHasOptions}}
+        val callTimeout: Long? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.timeout
+        val callHeaders: Map<String, String>? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.headers
+        val callMaxRetries: Int? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.maxRetries
+        val callRawQuery: String? = options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}.rawQuery
+{{/vendorExtensions.decidedCall.callHasOptions}}
+{{^vendorExtensions.decidedCall.callHasOptions}}
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
-{{/vendorExtensions.decided.callHasOptions}}
+{{/vendorExtensions.decidedCall.callHasOptions}}
 {{#pathParams}}
 {{#required}}
         requireNotNull({{paramName}}) {
@@ -22,13 +22,13 @@
 {{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/pathParams}}
-{{#vendorExtensions.decided.callBody}}
+{{#vendorExtensions.decidedCall.callBody}}
 {{#required}}
         requireNotNull({{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
 {{/required}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{! required-nested-param-validation: query/header/form/cookie params live in
     options. A REQUIRED one must fail loud when absent rather than be silently
     dropped by the `!= null` guards below — mirrors the path/body checks. }}
@@ -129,12 +129,12 @@
         if ({{paramName}}Value == null) {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
         } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{paramName}}Value, "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{paramName}}Value, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
         }
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if (options != null) {
-            val {{paramName}}Styled = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}})
+            val {{paramName}}Styled = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}})
             ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", {{paramName}}Styled, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
         }
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -142,7 +142,7 @@
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{^required}}
         }
 {{/required}}
@@ -214,66 +214,66 @@
         val formBody = mutableMapOf<String, Any?>()
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.decided.paramFormStyled}}
-        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}})
-{{/vendorExtensions.decided.paramFormStyled}}
-{{^vendorExtensions.decided.paramFormStyled}}
-{{#vendorExtensions.decided.paramPartEncoded}}
+{{#vendorExtensions.decided.valueFormStyled}}
+        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})
+{{/vendorExtensions.decided.valueFormStyled}}
+{{^vendorExtensions.decided.valueFormStyled}}
+{{#vendorExtensions.decided.valuePartEncoded}}
         formBody["{{{vendorExtensions.wireLiteral}}}"] =
             ValueSerializer.encodedPart(
                 options.{{paramName}},
-                {{#vendorExtensions.decided.paramPartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}null{{/vendorExtensions.decided.paramPartContentType}},
-                linkedMapOf({{#vendorExtensions.decided.paramPartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}}),
+                {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
+                linkedMapOf({{#vendorExtensions.decided.valuePartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}),
             )
-{{/vendorExtensions.decided.paramPartEncoded}}
-{{^vendorExtensions.decided.paramPartEncoded}}
-        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{paramName}}, true){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.paramFormAllowReserved}}
-{{/vendorExtensions.decided.paramPartEncoded}}
-{{/vendorExtensions.decided.paramFormStyled}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{^vendorExtensions.decided.valuePartEncoded}}
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valueFormAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{paramName}}, true){{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.valueFormAllowReserved}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
 {{/required}}
 {{^required}}
-        if (options{{#vendorExtensions.decided.paramOptionsNullable}}?{{/vendorExtensions.decided.paramOptionsNullable}}.{{paramName}} != null) {
-{{#vendorExtensions.decided.paramFormStyled}}
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{#vendorExtensions.decided.paramOptionsNullable}}!!{{/vendorExtensions.decided.paramOptionsNullable}}.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}})
-{{/vendorExtensions.decided.paramFormStyled}}
-{{^vendorExtensions.decided.paramFormStyled}}
-{{#vendorExtensions.decided.paramPartEncoded}}
+        if (options{{#vendorExtensions.decided.valueOptionsNullable}}?{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}} != null) {
+{{#vendorExtensions.decided.valueFormStyled}}
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})
+{{/vendorExtensions.decided.valueFormStyled}}
+{{^vendorExtensions.decided.valueFormStyled}}
+{{#vendorExtensions.decided.valuePartEncoded}}
             formBody["{{{vendorExtensions.wireLiteral}}}"] =
                 ValueSerializer.encodedPart(
-                    options{{#vendorExtensions.decided.paramOptionsNullable}}!!{{/vendorExtensions.decided.paramOptionsNullable}}.{{paramName}},
-                    {{#vendorExtensions.decided.paramPartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}null{{/vendorExtensions.decided.paramPartContentType}},
-                    linkedMapOf({{#vendorExtensions.decided.paramPartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}}),
+                    options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}},
+                    {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
+                    linkedMapOf({{#vendorExtensions.decided.valuePartHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}),
                 )
-{{/vendorExtensions.decided.paramPartEncoded}}
-{{^vendorExtensions.decided.paramPartEncoded}}
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybeAllowReserved(options{{#vendorExtensions.decided.paramOptionsNullable}}!!{{/vendorExtensions.decided.paramOptionsNullable}}.{{paramName}}, true){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options{{#vendorExtensions.decided.paramOptionsNullable}}!!{{/vendorExtensions.decided.paramOptionsNullable}}.{{paramName}}{{/vendorExtensions.decided.paramFormAllowReserved}}
-{{/vendorExtensions.decided.paramPartEncoded}}
-{{/vendorExtensions.decided.paramFormStyled}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{^vendorExtensions.decided.valuePartEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valueFormAllowReserved}}ValueSerializer.maybeAllowReserved(options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}, true){{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}options{{#vendorExtensions.decided.valueOptionsNullable}}!!{{/vendorExtensions.decided.valueOptionsNullable}}.{{paramName}}{{/vendorExtensions.decided.valueFormAllowReserved}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
         }
 {{/required}}
 {{/formParams}}
 
 {{/hasFormParams}}
-{{#vendorExtensions.decided.callSelectsContentType}}
+{{#vendorExtensions.decidedCall.callSelectsContentType}}
         // Reject an unrecognised requestContentType client-side so a typo never
         // rides the wire as an undeclared Content-Type (matching java/elixir and
         // the other SDKs); null defaults to the first declared type.
         val declaredConsumes = listOf({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}})
         val effectiveRequestContentType = when {
             requestContentType == null -> "{{vendorExtensions.op.effectiveConsumes}}"
-{{^vendorExtensions.decided.callMediaRanges}}
+{{^vendorExtensions.decidedCall.callMediaRanges}}
             requestContentType in declaredConsumes -> requestContentType
-{{/vendorExtensions.decided.callMediaRanges}}
-{{#vendorExtensions.decided.callMediaRanges}}
+{{/vendorExtensions.decidedCall.callMediaRanges}}
+{{#vendorExtensions.decidedCall.callMediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             '*' !in requestContentType && (requestContentType in declaredConsumes ||
                 requestContentType.substringBefore(';').trim().lowercase().let { essence ->
                     essence.count { it == '/' } == 1 && !essence.startsWith('/') && !essence.endsWith('/') &&
-                        ' ' !in essence && listOf({{#vendorExtensions.decided.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callMediaRangePrefixes}}).any { essence.startsWith(it) }
+                        ' ' !in essence && listOf({{#vendorExtensions.decidedCall.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callMediaRangePrefixes}}).any { essence.startsWith(it) }
                 }) -> requestContentType
-{{/vendorExtensions.decided.callMediaRanges}}
+{{/vendorExtensions.decidedCall.callMediaRanges}}
             else -> throw IllegalArgumentException(
                 "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes")
         }
-{{/vendorExtensions.decided.callSelectsContentType}}
+{{/vendorExtensions.decidedCall.callSelectsContentType}}

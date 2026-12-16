@@ -135,64 +135,64 @@ public final class DecidedParameter {
     }
 
     /** Whether the value is binary data, sent as base64. */
-    public boolean paramBase64() {
+    public boolean valueBase64() {
         return parameter.isByteArray;
     }
 
     /** Whether the items of the value are binary data, each sent as base64. */
-    public boolean paramBase64Items() {
+    public boolean valueBase64Items() {
         return parameter.items != null && parameter.items.isByteArray;
     }
 
     /** Whether the value is a full date, written without a time. */
-    public boolean paramDate() {
+    public boolean valueDate() {
         return parameter.isDate;
     }
 
     /** Whether the items of the value are full dates. */
-    public boolean paramDateItems() {
+    public boolean valueDateItems() {
         return parameter.items != null && parameter.items.isDate;
     }
 
     /** How the items of a list value are joined, absent when the value is not a list. */
     @Nullable
-    public String paramCollectionFormat() {
+    public String valueCollectionFormat() {
         return parameter.collectionFormat;
     }
 
     /** Whether reserved characters of a form field stay literal (D164). */
     @Nullable
-    public Object paramFormAllowReserved() {
+    public Object valueFormAllowReserved() {
         return decorator("formAllowReserved");
     }
 
     /** Whether a form field is written with the query rules of its Encoding Object (D165). */
     @Nullable
-    public Object paramFormStyled() {
+    public Object valueFormStyled() {
         return decorator("formStyled");
     }
 
     /** Whether a multipart part declares its Content-Type or part headers (D166). */
     @Nullable
-    public Object paramPartEncoded() {
+    public Object valuePartEncoded() {
         return decorator("partEncoded");
     }
 
     /** The Content-Type declared for a multipart part. */
     @Nullable
-    public Object paramPartContentType() {
+    public Object valuePartContentType() {
         return decorator("partContentType");
     }
 
     /** The fixed headers declared for a multipart part. */
     @Nullable
-    public Object paramPartHeaders() {
+    public Object valuePartHeaders() {
         return decorator("partHeaders");
     }
 
     /** Whether the field of the options object for this parameter may be left out. */
     @Nullable
-    public Object paramOptionsNullable() {
+    public Object valueOptionsNullable() {
         return decorator("optionsNullable");
     }
 

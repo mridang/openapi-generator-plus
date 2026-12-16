@@ -1,24 +1,24 @@
-{{#vendorExtensions.decided.callHasOptions}}
-            timeout: $options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}->timeout,
-            headers: $options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}->headers,
-            maxRetries: $options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}->maxRetries,
-            rawQuery: {{#vendorExtensions.decided.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decided.callPagination.isUrlPaged}}$options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}->rawQuery,
-            cancellationToken: $options{{^vendorExtensions.decided.callOptionsRequired}}?{{/vendorExtensions.decided.callOptionsRequired}}->cancellationToken,
-{{/vendorExtensions.decided.callHasOptions}}
-{{^vendorExtensions.decided.callHasOptions}}
+{{#vendorExtensions.decidedCall.callHasOptions}}
+            timeout: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->timeout,
+            headers: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->headers,
+            maxRetries: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->maxRetries,
+            rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}$options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->rawQuery,
+            cancellationToken: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->cancellationToken,
+{{/vendorExtensions.decidedCall.callHasOptions}}
+{{^vendorExtensions.decidedCall.callHasOptions}}
             timeout: $options?->timeout,
             headers: $options?->headers,
             maxRetries: $options?->maxRetries,
-            rawQuery: {{#vendorExtensions.decided.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decided.callPagination.isUrlPaged}}$options?->rawQuery,
+            rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}$options?->rawQuery,
             cancellationToken: $options?->cancellationToken,
-{{/vendorExtensions.decided.callHasOptions}}
-            operationId: '{{#lambda.phpSingleQuoted}}{{{vendorExtensions.decided.callSpecOperationId}}}{{/lambda.phpSingleQuoted}}',
+{{/vendorExtensions.decidedCall.callHasOptions}}
+            operationId: '{{#lambda.phpSingleQuoted}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.phpSingleQuoted}}',
             urlTemplate: '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}',
             securityRequirements: {{{vendorExtensions.phpSecurityRequirements}}},
-{{#vendorExtensions.decided.callTypedErrors}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
             errorSchemas: [
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 '{{{status}}}' => \{{{invokerPackage}}}\Errors\{{{schemaClassName}}}::fromErrorResponse(...),
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
             ],
-{{/vendorExtensions.decided.callTypedErrors}}
+{{/vendorExtensions.decidedCall.callTypedErrors}}

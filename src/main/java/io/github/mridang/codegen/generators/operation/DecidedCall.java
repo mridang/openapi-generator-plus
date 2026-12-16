@@ -9,7 +9,7 @@ import org.openapitools.codegen.CodegenOperation;
 
 /**
  * The decided view of how one operation is declared and called, read by templates as {@code
- * vendorExtensions.decided} on the operation. Every member is prefixed with {@code call}, so a name
+ * vendorExtensions.decidedCall} on the operation. Every member is prefixed with {@code call}, so a name
  * here never makes a section on an upstream field of the same name look decided.
  *
  * <p>The view reads the operation and its decorator map when a template asks, so what a language

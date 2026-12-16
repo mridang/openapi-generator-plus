@@ -75,11 +75,11 @@ class {{classname}}Protocol(Protocol):
     in your own tests; the class satisfies it structurally.
     """
 {{#operation}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
 
     async def {{operationId}}(
         self,
-{{#vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argPath}}
         {{paramName}}: {{{dataType}}},
 {{/argPath}}
@@ -97,17 +97,17 @@ class {{classname}}Protocol(Protocol):
 {{#argServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/argServer}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.decided.callContentTypeChoice}}
-    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+    ) -> {{{vendorExtensions.decidedCall.callReturnOrNone}}}:
         """The ``{{operationId}}`` operation."""
         ...
 
     async def {{operationId}}_with_http_info(
         self,
-{{#vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argPath}}
         {{paramName}}: {{{dataType}}},
 {{/argPath}}
@@ -125,26 +125,26 @@ class {{classname}}Protocol(Protocol):
 {{#argServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/argServer}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.decided.callContentTypeChoice}}
-    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
         """The ``{{operationId}}`` operation with its status code, headers and body."""
         ...
-{{/vendorExtensions.decided.callStreamOnly}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
 
     async def {{operationId}}_stream(
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.decided.callStreamsSse}}server-sent events{{/vendorExtensions.decided.callStreamsSse}}{{#vendorExtensions.decided.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.decided.callStreamsJsonLines}} as a stream."""
+        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.decidedCall.callStreamsSse}}server-sent events{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.decidedCall.callStreamsJsonLines}} as a stream."""
         ...
-{{/vendorExtensions.decided.callStreamOnly}}
-{{#vendorExtensions.decided.callPaged}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callPaged}}
 {{>api/operation_pages_protocol}}
-{{/vendorExtensions.decided.callPaged}}
+{{/vendorExtensions.decidedCall.callPaged}}
 {{/operation}}
 
 
@@ -175,7 +175,7 @@ class {{classname}}(BaseApi):
     ):
         super().__init__(api_client, config, authenticator, scheme_authenticators)
 {{#operation}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
 
     async def {{operationId}}_stream(
         self,
@@ -185,77 +185,77 @@ class {{classname}}(BaseApi):
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
-{{#vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.callScopeSummary}}
-{{#vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
-{{#vendorExtensions.decided.callBody}}
+{{#vendorExtensions.decidedCall.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: {{{returnType}}}
         :raises ApiException: if the first request fails
-{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.decided.callDeprecated}}
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.decidedCall.callDeprecated}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
         """
 {{>api/operation_prelude}}
-{{#vendorExtensions.decided.callTypedErrors}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
         from .. import errors as _errors
 
-{{/vendorExtensions.decided.callTypedErrors}}
-        return await self._invoke_api_for_{{#vendorExtensions.decided.callStreamsSse}}sse{{/vendorExtensions.decided.callStreamsSse}}{{#vendorExtensions.decided.callStreamsJsonLines}}json_lines{{/vendorExtensions.decided.callStreamsJsonLines}}(
+{{/vendorExtensions.decidedCall.callTypedErrors}}
+        return await self._invoke_api_for_{{#vendorExtensions.decidedCall.callStreamsSse}}sse{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}json_lines{{/vendorExtensions.decidedCall.callStreamsJsonLines}}(
             '{{httpMethod}}',
             path,
             query_params,
             header_params,
             body,
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{#vendorExtensions.decided.callContentTypeChoice}}content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{^vendorExtensions.decided.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callContentTypeChoice}},
-            {{#vendorExtensions.decided.callAnonymous}}NO_AUTH{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}{{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decided.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}None{{/vendorExtensions.decided.callNamesSchemes}}{{/vendorExtensions.decided.callAnonymous}},
-{{#vendorExtensions.decided.callBody}}
+            {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
+{{#vendorExtensions.decidedCall.callBody}}
 {{#isBinary}}
             raw_body=True,
 {{/isBinary}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
             request_options=options,
-{{#vendorExtensions.decided.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callStreamTyped}}
             item_type='{{{vendorExtensions.op.streamItem}}}',
-{{/vendorExtensions.decided.callStreamTyped}}
-{{#vendorExtensions.decided.callStreamRecordSeparated}}
+{{/vendorExtensions.decidedCall.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callStreamRecordSeparated}}
             record_separated=True,
-{{/vendorExtensions.decided.callStreamRecordSeparated}}
-{{#vendorExtensions.decided.callStreamsSse}}
+{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}
+{{#vendorExtensions.decidedCall.callStreamsSse}}
 {{#hasSseTerminator}}
             terminator='{{{sseTerminator}}}',
 {{/hasSseTerminator}}
-{{/vendorExtensions.decided.callStreamsSse}}
+{{/vendorExtensions.decidedCall.callStreamsSse}}
             stream_options=stream_options,
-{{#vendorExtensions.decided.callTypedErrors}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
             error_schemas={
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
             },
-{{/vendorExtensions.decided.callTypedErrors}}
+{{/vendorExtensions.decidedCall.callTypedErrors}}
         )
-{{/vendorExtensions.decided.callStreamOnly}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
 
     async def {{operationId}}(
         self,
-{{#vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argPath}}
         {{paramName}}: {{{dataType}}},
 {{/argPath}}
@@ -273,21 +273,21 @@ class {{classname}}(BaseApi):
 {{#argServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/argServer}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.decided.callContentTypeChoice}}
-    ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+    ) -> {{{vendorExtensions.decidedCall.callReturnOrNone}}}:
         """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}}
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
-{{#vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.callScopeSummary}}
-{{#vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
@@ -296,27 +296,27 @@ class {{classname}}(BaseApi):
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#vendorExtensions.decided.callBody}}
+{{#vendorExtensions.decidedCall.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#consumes}}``{{{mediaType}}}``{{^-last}}, {{/-last}}{{/consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.decided.callContentTypeChoice}}
-{{#vendorExtensions.decided.callReturns}}
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+{{#vendorExtensions.decidedCall.callReturns}}
         :return: {{{returnType}}}
-{{/vendorExtensions.decided.callReturns}}
+{{/vendorExtensions.decidedCall.callReturns}}
         :raises ApiException: if fails to make API call
-{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.decided.callDeprecated}}
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.decidedCall.callDeprecated}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
 
         .. seealso::
@@ -324,7 +324,7 @@ class {{classname}}(BaseApi):
 {{/externalDocs}}
         """
         result = await self.{{operationId}}_with_http_info(
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argPath}}
             {{paramName}},
 {{/argPath}}
@@ -334,18 +334,18 @@ class {{classname}}(BaseApi):
 {{#argOptions}}
             options=options,
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#servers}}
 {{#-first}}
             server=server,
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
             request_content_type=request_content_type,
-{{/vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
         )
 
-{{#vendorExtensions.decided.callReturns}}
+{{#vendorExtensions.decidedCall.callReturns}}
         if result.data is None:
             # This operation declares a non-void return type, so an empty /
             # undecodable response body is a contract violation. Raise the
@@ -357,12 +357,12 @@ class {{classname}}(BaseApi):
                 response_body=result.raw_body,
                 response_headers=result.headers,
             )
-{{/vendorExtensions.decided.callReturns}}
+{{/vendorExtensions.decidedCall.callReturns}}
         return result.data
 
     async def {{operationId}}_with_http_info(
         self,
-{{#vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argPath}}
         {{paramName}}: {{{dataType}}},
 {{/argPath}}
@@ -380,42 +380,42 @@ class {{classname}}(BaseApi):
 {{#argServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/argServer}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.decided.callContentTypeChoice}}
-    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
+    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
         """{{#lambda.pyStar}}{{{summary}}}{{/lambda.pyStar}} (with HTTP info)
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
-{{#vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
         {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.callScopeSummary}}
-{{#vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
-{{/vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
-{{#vendorExtensions.decided.callBody}}
+{{#vendorExtensions.decidedCall.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#consumes}}``{{{mediaType}}}``{{^-last}}, {{/-last}}{{/consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
-{{>api/operation_doc_raises}}{{#vendorExtensions.decided.callDeprecated}}
+{{>api/operation_doc_raises}}{{#vendorExtensions.decidedCall.callDeprecated}}
 
         .. deprecated::
             This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
         """
-{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
         return await self._{{operationId}}_page(
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argPath}}
             {{paramName}},
 {{/argPath}}
@@ -425,80 +425,80 @@ class {{classname}}(BaseApi):
 {{#argOptions}}
             options=options,
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
             request_content_type=request_content_type,
-{{/vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}
         )
 
     async def _{{operationId}}_page(
         self,
 {{>api/operation_args}}        page_url: Optional[str] = None,
-    ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
+    ) -> 'ApiResult[{{{vendorExtensions.decidedCall.callReturnOrNone}}}]':
         """One page of the list: the first when ``page_url`` is ``None``, else the URL the previous page named."""
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
         if page_url is not None:
             path = page_url
             query_params.clear()
             if options is not None and options.raw_query:
                 # The next URL is used as given, so the raw query is not appended again.
                 options = _replace_options(options, raw_query=None)
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
-{{^vendorExtensions.decided.callStreamsBinary}}
-{{#vendorExtensions.decided.callMultipleSuccesses}}
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{^vendorExtensions.decidedCall.callStreamsBinary}}
+{{#vendorExtensions.decidedCall.callMultipleSuccesses}}
         def decode_success(status_code: int, body: str) -> Any:
             """Decode the body by the status code the server answered with."""
-{{#vendorExtensions.decided.callSuccessResponses}}
+{{#vendorExtensions.decidedCall.callSuccessResponses}}
             if {{#isRange}}200 <= status_code < 300{{/isRange}}{{^isRange}}status_code == {{statusCode}}{{/isRange}}:
                 return {{{vendorExtensions.op.successUnionType}}}(self._object_serializer.deserialize(body, '{{{returnType}}}'))
-{{/vendorExtensions.decided.callSuccessResponses}}
+{{/vendorExtensions.decidedCall.callSuccessResponses}}
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
 
-{{/vendorExtensions.decided.callMultipleSuccesses}}
-{{/vendorExtensions.decided.callStreamsBinary}}
-{{#vendorExtensions.decided.callTypedErrors}}
+{{/vendorExtensions.decidedCall.callMultipleSuccesses}}
+{{/vendorExtensions.decidedCall.callStreamsBinary}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
         from .. import errors as _errors
 
-{{/vendorExtensions.decided.callTypedErrors}}
-        return await self._invoke_api_for_{{#vendorExtensions.decided.callStreamsBinary}}stream{{/vendorExtensions.decided.callStreamsBinary}}{{^vendorExtensions.decided.callStreamsBinary}}result{{/vendorExtensions.decided.callStreamsBinary}}(
+{{/vendorExtensions.decidedCall.callTypedErrors}}
+        return await self._invoke_api_for_{{#vendorExtensions.decidedCall.callStreamsBinary}}stream{{/vendorExtensions.decidedCall.callStreamsBinary}}{{^vendorExtensions.decidedCall.callStreamsBinary}}result{{/vendorExtensions.decidedCall.callStreamsBinary}}(
             '{{httpMethod}}',
             path,
             query_params,
             header_params,
             body,
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{#vendorExtensions.decided.callContentTypeChoice}}content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{^vendorExtensions.decided.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callContentTypeChoice}},
-{{^vendorExtensions.decided.callStreamsBinary}}
-            {{#vendorExtensions.decided.callReturns}}'{{{returnType}}}'{{/vendorExtensions.decided.callReturns}}{{^vendorExtensions.decided.callReturns}}None{{/vendorExtensions.decided.callReturns}},
-{{/vendorExtensions.decided.callStreamsBinary}}
-            {{#vendorExtensions.decided.callAnonymous}}NO_AUTH{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}{{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decided.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}None{{/vendorExtensions.decided.callNamesSchemes}}{{/vendorExtensions.decided.callAnonymous}},
-{{#vendorExtensions.decided.callBody}}
+            {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
+{{^vendorExtensions.decidedCall.callStreamsBinary}}
+            {{#vendorExtensions.decidedCall.callReturns}}'{{{returnType}}}'{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}None{{/vendorExtensions.decidedCall.callReturns}},
+{{/vendorExtensions.decidedCall.callStreamsBinary}}
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
+{{#vendorExtensions.decidedCall.callBody}}
 {{#isBinary}}
             raw_body=True,
 {{/isBinary}}
-{{/vendorExtensions.decided.callBody}}
+{{/vendorExtensions.decidedCall.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
             request_options=options,
-{{^vendorExtensions.decided.callStreamsBinary}}
-{{#vendorExtensions.decided.callMultipleSuccesses}}
+{{^vendorExtensions.decidedCall.callStreamsBinary}}
+{{#vendorExtensions.decidedCall.callMultipleSuccesses}}
             decode_success=decode_success,
-{{/vendorExtensions.decided.callMultipleSuccesses}}
-{{/vendorExtensions.decided.callStreamsBinary}}
-{{#vendorExtensions.decided.callTypedErrors}}
+{{/vendorExtensions.decidedCall.callMultipleSuccesses}}
+{{/vendorExtensions.decidedCall.callStreamsBinary}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
             error_schemas={
-{{#vendorExtensions.decided.callErrorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
-{{/vendorExtensions.decided.callErrorSchemaResponses}}
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
             },
-{{/vendorExtensions.decided.callTypedErrors}}
+{{/vendorExtensions.decidedCall.callTypedErrors}}
         )
-{{/vendorExtensions.decided.callStreamOnly}}
-{{#vendorExtensions.decided.callPaged}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callPaged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decided.callPaged}}
+{{/vendorExtensions.decidedCall.callPaged}}
 {{/operation}}
 {{/operations}}

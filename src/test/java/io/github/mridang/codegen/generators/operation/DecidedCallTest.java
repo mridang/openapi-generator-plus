@@ -131,14 +131,14 @@ class DecidedCallTest {
     body.put("isBody", true);
     body.put("untypedMixed", true);
     decorators.put("signatureArgs", List.of(path, body));
-    operation.vendorExtensions.put("decided", call);
+    operation.vendorExtensions.put("decidedCall", call);
 
     final String printed =
         Mustache.compiler()
             .compile(
-                "{{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}"
+                "{{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}"
                     + "{{paramName}}{{#argPath}}!{{/argPath}}{{#argUntypedMixed}}?{{/argUntypedMixed}}"
-                    + "{{/vendorExtensions.decided.callSignature}}")
+                    + "{{/vendorExtensions.decidedCall.callSignature}}")
             .execute(operation);
     assertEquals("id!, payload?", printed);
   }

@@ -60,7 +60,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.callScopeSummary}}{{^vendorExtensions.decided.callScopeSummary}}none{{/vendorExtensions.decided.callScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decidedCall.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decidedCall.callScopeSummary}}{{^vendorExtensions.decidedCall.callScopeSummary}}none{{/vendorExtensions.decidedCall.callScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}
@@ -127,8 +127,8 @@ An operation whose success response is binary (an octet stream, an image, `type:
 require '{{gemName}}'
 {{#decided.clientBinaryStreamOperation}}
 
-def save_to(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}, path)
-  stream = client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+def save_to(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, path)
+  stream = client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
   puts stream.status_code
   File.open(path, 'wb') { |file| stream.each { |chunk| file.write(chunk) } }
 ensure
@@ -149,8 +149,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 require '{{gemName}}'
 {{#decided.clientJsonLinesStreamOperation}}
 
-def read_feed(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
-  feed = client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+def read_feed(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+  feed = client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
   feed.each { |item| puts item }
 ensure
   feed&.close
@@ -164,8 +164,8 @@ end
 require '{{gemName}}'
 {{#decided.clientSseStreamOperation}}
 
-def read_events(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
-  events = client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+def read_events(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+  events = client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
   events.each { |event| puts event.data }
 ensure
   events&.close
@@ -185,8 +185,8 @@ An operation that returns a list one page at a time has a `<operation>_pages` me
 require '{{gemName}}'
 {{#decided.clientPagedOperation}}
 
-def read_everything(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
-  list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+def read_everything(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+  list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
   list.each { |item| puts item }
   list.pages.each { |page| puts "#{page.items.size} items, status #{page.result.status_code}" }
 end

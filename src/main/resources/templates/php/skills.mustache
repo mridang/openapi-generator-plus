@@ -270,10 +270,10 @@ use {{invokerPackage}}\Errors\ClientException;
 use {{invokerPackage}}\Errors\ServerException;
 use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
 
-function {{operationId}}OrReport({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
+function {{operationId}}OrReport({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
 {
     try {
-        $client->{{clientPropertyName}}->{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+        $client->{{clientPropertyName}}->{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     } catch (NotFoundException $e) {
         echo "Not found: " . $e->getMessage();
     } catch (ClientException $e) {
@@ -332,15 +332,15 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-function saveTo({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}, string $target): void
+function saveTo({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, string $target): void
 {
-    $stream = $client->{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}->{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $stream = $client->{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}->{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     try {
         $file = new \SplFileObject($target, 'wb');
         echo $stream->statusCode . "\n";
@@ -365,15 +365,15 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 {{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-function readFeed({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
+function readFeed({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
 {
-    foreach ($client->{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) as $item) {
+    foreach ($client->{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) as $item) {
         print_r($item);
     }
 }
@@ -385,15 +385,15 @@ function readFeed({{clientClassName}} $client{{#vendorExtensions.decided.callSig
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 {{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-function followEvents({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
+function followEvents({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
 {
-    $feed = $client->{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $feed = $client->{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     try {
         foreach ($feed as $event) {
             echo $event->raw . "\n";
@@ -416,15 +416,15 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 {{#decided.clientPagedOperation}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-function listEverything({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
+function listEverything({{clientClassName}} $client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}): void
 {
-    $list = $client->{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $list = $client->{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     foreach ($list as $item) {
         print_r($item);
     }

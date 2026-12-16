@@ -620,12 +620,12 @@ test('every API group has an interface listing its operations and the with http 
     expect((new \ReflectionClass(\{{apiPackage}}\{{classname}}::class))->implementsInterface(\{{apiPackage}}\{{classname}}Interface::class))->toBeTrue();
     ${{clientPropertyName}}Listed = get_class_methods(\{{apiPackage}}\{{classname}}Interface::class);
 {{#operation}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
     expect(${{clientPropertyName}}Listed)->toContain('{{vendorExtensions.op.streamMethodName}}');
-{{/vendorExtensions.decided.callStreamOnly}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
     expect(${{clientPropertyName}}Listed)->toContain('{{operationId}}')->toContain('{{operationId}}WithHttpInfo');
-{{/vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}

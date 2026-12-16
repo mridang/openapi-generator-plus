@@ -177,7 +177,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.callScopeSummary}}{{^vendorExtensions.decided.callScopeSummary}}none{{/vendorExtensions.decided.callScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decidedCall.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decidedCall.callScopeSummary}}{{^vendorExtensions.decidedCall.callScopeSummary}}none{{/vendorExtensions.decidedCall.callScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}
@@ -314,17 +314,17 @@ using {{packageName}};
 using {{packageName}}.Models;
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
 public static class Download
 {
-    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}, string target)
+    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, string target)
     {
-        await using ByteStream stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}Async({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+        await using ByteStream stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}Async({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         Console.WriteLine(stream.StatusCode);
         await using FileStream file = {{builtin.File}}.Create(target);
         await stream.CopyToAsync(file);
@@ -344,27 +344,27 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```csharp file
 using {{packageName}};
 {{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decided.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callStreamTyped}}
 using {{packageName}}.Models;
-{{/vendorExtensions.decided.callStreamTyped}}
-{{^vendorExtensions.decided.callStreamTyped}}
+{{/vendorExtensions.decidedCall.callStreamTyped}}
+{{^vendorExtensions.decidedCall.callStreamTyped}}
 {{#bodyParam}}
 {{#isModel}}
 using {{packageName}}.Models;
 {{/isModel}}
 {{/bodyParam}}
-{{/vendorExtensions.decided.callStreamTyped}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
 public static class JsonLinesFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     {
-        await using JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+        await using JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach ({{{vendorExtensions.op.streamItem}}} item in feed)
         {
             Console.WriteLine(item);
@@ -379,27 +379,27 @@ public static class JsonLinesFeed
 ```csharp file
 using {{packageName}};
 {{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decided.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callStreamTyped}}
 using {{packageName}}.Models;
-{{/vendorExtensions.decided.callStreamTyped}}
-{{^vendorExtensions.decided.callStreamTyped}}
+{{/vendorExtensions.decidedCall.callStreamTyped}}
+{{^vendorExtensions.decidedCall.callStreamTyped}}
 {{#bodyParam}}
 {{#isModel}}
 using {{packageName}}.Models;
 {{/isModel}}
 {{/bodyParam}}
-{{/vendorExtensions.decided.callStreamTyped}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callStreamTyped}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
 public static class SseFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     {
-        await using SseStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+        await using SseStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItem}}}> item in feed)
         {
             Console.WriteLine(item.Data);
@@ -420,20 +420,20 @@ An operation that returns a list one page at a time has a `<Operation>PagesAsync
 ```csharp file
 using {{packageName}};
 {{#decided.clientPagedOperation}}
-{{#vendorExtensions.decided.callPagination.itemModel}}
+{{#vendorExtensions.decidedCall.callPagination.itemModel}}
 using {{packageName}}.Models;
-{{/vendorExtensions.decided.callPagination.itemModel}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callPagination.itemModel}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 using {{packageName}}.Api.Options;
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
 public static class ListEverything
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     {
-        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)
         {
             Console.WriteLine(item);

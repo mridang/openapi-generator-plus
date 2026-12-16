@@ -635,13 +635,13 @@ class ClientTest {
         assertTrue({{apiPackage}}.{{classname}}Interface::class.java.isAssignableFrom({{apiPackage}}.{{classname}}::class.java))
         val {{clientPropertyName}}Listed = {{apiPackage}}.{{classname}}Interface::class.java.methods.map { it.name }.toSet()
 {{#operation}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue("{{vendorExtensions.op.streamMethodName}}" in {{clientPropertyName}}Listed)
-{{/vendorExtensions.decided.callStreamOnly}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue("{{operationId}}" in {{clientPropertyName}}Listed)
         assertTrue("{{operationId}}WithHttpInfo" in {{clientPropertyName}}Listed)
-{{/vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}

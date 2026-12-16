@@ -1,4 +1,4 @@
     /**
 {{>api/operation_pages_doc}}
      */
-    public function {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}): Paginator;
+    public function {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}): Paginator;

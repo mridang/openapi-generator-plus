@@ -92,66 +92,66 @@ module {{moduleName}}
         super
       end
     {{#operation}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
 
       # {{#lambda.rubyDocComment}}{{{summary}}}{{/lambda.rubyDocComment}}
 {{#notes}}
       # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
 {{/notes}}
-{{#vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
       # {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.callScopeSummary}}
-{{#vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
-{{/vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [{{{returnType}}}] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decided.callDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
       # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
 {{/externalDocs}}
-      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}, stream_options = nil{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decided.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
+      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, stream_options = nil{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
 {{>api/operation_prelude}}
-        {{#vendorExtensions.decided.callStreamsSse}}invoke_api_for_sse{{/vendorExtensions.decided.callStreamsSse}}{{^vendorExtensions.decided.callStreamsSse}}invoke_api_for_json_lines{{/vendorExtensions.decided.callStreamsSse}}(
+        {{#vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_sse{{/vendorExtensions.decidedCall.callStreamsSse}}{{^vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_json_lines{{/vendorExtensions.decidedCall.callStreamsSse}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-          {{#vendorExtensions.decided.callContentTypeChoice}}resolved_content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{^vendorExtensions.decided.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callContentTypeChoice}},
+          {{#vendorExtensions.decidedCall.callContentTypeChoice}}resolved_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
 {{>api/operation_call_tail}}
         )
       end
-{{/vendorExtensions.decided.callStreamOnly}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
 
       # {{#lambda.rubyDocComment}}{{{summary}}}{{/lambda.rubyDocComment}}
 {{#notes}}
       # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
 {{/notes}}
-{{#vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
       # {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.callScopeSummary}}
-{{#vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
-{{/vendorExtensions.decided.callResponseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{#isResponseFile}}StringIO{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{^vendorExtensions.decided.callReturns}}nil{{/vendorExtensions.decided.callReturns}}{{/isResponseFile}}]
+      # @return [{{#isResponseFile}}StringIO{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/isResponseFile}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decided.callDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
       # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
 {{/externalDocs}}
-      def {{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decided.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
-{{#vendorExtensions.decided.callReturns}}
-        result = {{operationId}}_with_http_info({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{#servers}}{{#-first}}, server: server{{/-first}}{{/servers}})
+      def {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
+{{#vendorExtensions.decidedCall.callReturns}}
+        result = {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: server{{/-first}}{{/servers}})
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
@@ -166,59 +166,59 @@ module {{moduleName}}
           )
         end
         result.data
-{{/vendorExtensions.decided.callReturns}}
-{{^vendorExtensions.decided.callReturns}}
-        {{operationId}}_with_http_info({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{#servers}}{{#-first}}, server: server{{/-first}}{{/servers}}).data
-{{/vendorExtensions.decided.callReturns}}
+{{/vendorExtensions.decidedCall.callReturns}}
+{{^vendorExtensions.decidedCall.callReturns}}
+        {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: server{{/-first}}{{/servers}}).data
+{{/vendorExtensions.decidedCall.callReturns}}
       end
 
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decided.callDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.callDeprecated}}
-{{#vendorExtensions.decided.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decided.callContentTypeChoice}})
-        {{operationId}}_page({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decided.callContentTypeChoice}})
+{{/vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}})
+        {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}})
       end
 
       # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
       #
       # @api private
-      def {{operationId}}_page({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decided.callContentTypeChoice}}, page_url: nil)
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
-{{^vendorExtensions.decided.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}{{#vendorExtensions.decided.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decided.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
+      def {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}, page_url: nil)
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
         if page_url
           path = page_url
           query_params.clear
           # The next URL is used as given, so the raw query is not appended again.
           options = options.copy_with(raw_query: nil) if options&.raw_query
         end
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
-        {{#vendorExtensions.decided.callStreamsBinary}}invoke_api_for_stream{{/vendorExtensions.decided.callStreamsBinary}}{{^vendorExtensions.decided.callStreamsBinary}}invoke_api_for_result{{/vendorExtensions.decided.callStreamsBinary}}(
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+        {{#vendorExtensions.decidedCall.callStreamsBinary}}invoke_api_for_stream{{/vendorExtensions.decidedCall.callStreamsBinary}}{{^vendorExtensions.decidedCall.callStreamsBinary}}invoke_api_for_result{{/vendorExtensions.decidedCall.callStreamsBinary}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
           [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-          {{#vendorExtensions.decided.callContentTypeChoice}}resolved_content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{^vendorExtensions.decided.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callContentTypeChoice}},
-{{^vendorExtensions.decided.callStreamsBinary}}
-          {{#vendorExtensions.decided.callMultipleSuccesses}}{ {{#vendorExtensions.decided.callSuccessResponses}}{{#isRange}}'{{statusCode}}'{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => '{{{returnType}}}'{{^isLast}}, {{/isLast}}{{/vendorExtensions.decided.callSuccessResponses}} },
-{{/vendorExtensions.decided.callMultipleSuccesses}}{{^vendorExtensions.decided.callMultipleSuccesses}}{{#vendorExtensions.deserializeReturnType}}'{{{.}}}'{{/vendorExtensions.deserializeReturnType}}{{^vendorExtensions.deserializeReturnType}}{{#returnType}}'{{{.}}}'{{/returnType}}{{^vendorExtensions.decided.callReturns}}nil{{/vendorExtensions.decided.callReturns}}{{/vendorExtensions.deserializeReturnType}},
-{{/vendorExtensions.decided.callMultipleSuccesses}}
-{{/vendorExtensions.decided.callStreamsBinary}}
+          {{#vendorExtensions.decidedCall.callContentTypeChoice}}resolved_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
+{{^vendorExtensions.decidedCall.callStreamsBinary}}
+          {{#vendorExtensions.decidedCall.callMultipleSuccesses}}{ {{#vendorExtensions.decidedCall.callSuccessResponses}}{{#isRange}}'{{statusCode}}'{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => '{{{returnType}}}'{{^isLast}}, {{/isLast}}{{/vendorExtensions.decidedCall.callSuccessResponses}} },
+{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{^vendorExtensions.decidedCall.callMultipleSuccesses}}{{#vendorExtensions.deserializeReturnType}}'{{{.}}}'{{/vendorExtensions.deserializeReturnType}}{{^vendorExtensions.deserializeReturnType}}{{#returnType}}'{{{.}}}'{{/returnType}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/vendorExtensions.deserializeReturnType}},
+{{/vendorExtensions.decidedCall.callMultipleSuccesses}}
+{{/vendorExtensions.decidedCall.callStreamsBinary}}
 {{>api/operation_call_tail}}
         )
       end
-{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
       private :{{operationId}}_page
-{{/vendorExtensions.decided.callPagination.isUrlPaged}}
-{{#vendorExtensions.decided.callPaged}}
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPaged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decided.callPaged}}
-{{/vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
     {{/operation}}
     end
 {{/operations}}

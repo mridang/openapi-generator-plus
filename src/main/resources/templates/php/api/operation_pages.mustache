@@ -1,103 +1,103 @@
     /**
 {{>api/operation_pages_doc}}
      */
-    public function {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}): Paginator
+    public function {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}): Paginator
     {
-{{#vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argOptions}}
         $pageOptions = {{#nullable}}$options ?? new {{{dataType}}}(){{/nullable}}{{^nullable}}$options{{/nullable}};
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callPagination.isToken}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callPagination.isToken}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofCursor(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageCursor){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageCursor){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isToken}}
-{{#vendorExtensions.decided.callPagination.isId}}
+{{/vendorExtensions.decidedCall.callPagination.isToken}}
+{{#vendorExtensions.decidedCall.callPagination.isId}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofCursor(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageCursor){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageCursor){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}} === false ? null : $page->{{vendorExtensions.op.pagination.responsePropertyName}},
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isId}}
-{{#vendorExtensions.decided.callPagination.isOffset}}
+{{/vendorExtensions.decidedCall.callPagination.isId}}
+{{#vendorExtensions.decidedCall.callPagination.isOffset}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofOffset(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageOffset){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageOffset){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.decided.callPagination.hasHasMore}}
+{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decided.callPagination.hasHasMore}}
-{{^vendorExtensions.decided.callPagination.hasHasMore}}
+{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
             null,
-{{/vendorExtensions.decided.callPagination.hasHasMore}}
+{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isOffset}}
-{{#vendorExtensions.decided.callPagination.isPage}}
+{{/vendorExtensions.decidedCall.callPagination.isOffset}}
+{{#vendorExtensions.decidedCall.callPagination.isPage}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofPage(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageNumber){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}$pageOptions->withPageCursor($pageNumber){{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.decided.callPagination.hasHasMore}}
+{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decided.callPagination.hasHasMore}}
-{{^vendorExtensions.decided.callPagination.hasHasMore}}
+{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
             null,
-{{/vendorExtensions.decided.callPagination.hasHasMore}}
+{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isPage}}
-{{#vendorExtensions.decided.callPagination.isLink}}
+{{/vendorExtensions.decidedCall.callPagination.isPage}}
+{{#vendorExtensions.decidedCall.callPagination.isLink}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofLink(
             $this->config->baseUrl,
-            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{#vendorExtensions.decided.callSignature}}{{#argOptions}}$pageOptions{{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}, {{/vendorExtensions.decided.callSignature}}$pageUrl),
-{{#vendorExtensions.decided.callPagination.itemsFromBody}}
+            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}$pageOptions{{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}, {{/vendorExtensions.decidedCall.callSignature}}$pageUrl),
+{{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page,
-{{/vendorExtensions.decided.callPagination.itemsFromBody}}
-{{^vendorExtensions.decided.callPagination.itemsFromBody}}
+{{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
+{{^vendorExtensions.decidedCall.callPagination.itemsFromBody}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{/vendorExtensions.decided.callPagination.itemsFromBody}}
+{{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isLink}}
-{{#vendorExtensions.decided.callPagination.isBody}}
+{{/vendorExtensions.decidedCall.callPagination.isLink}}
+{{#vendorExtensions.decidedCall.callPagination.isBody}}
 
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofNextUrl(
             $this->config->baseUrl,
-            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{#vendorExtensions.decided.callSignature}}{{#argOptions}}$pageOptions{{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}, {{/vendorExtensions.decided.callSignature}}$pageUrl),
+            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}$pageOptions{{/argOptions}}{{^argOptions}}${{paramName}}{{/argOptions}}, {{/vendorExtensions.decidedCall.callSignature}}$pageUrl),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?string => $page->{{vendorExtensions.op.pagination.nextUrlPropertyName}},
             '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}'
         );
 
         return $pages;
-{{/vendorExtensions.decided.callPagination.isBody}}
+{{/vendorExtensions.decidedCall.callPagination.isBody}}
     }

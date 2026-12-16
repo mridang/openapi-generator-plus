@@ -4,17 +4,17 @@
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#vendorExtensions.decided.callBody}}
+{{#vendorExtensions.decidedCall.callBody}}
       # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decided.callBody}}
-{{#vendorExtensions.decided.callSignature}}
+{{/vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decidedCall.callSignature}}
 {{#argOptions}}
-      # @param options [{{{dataType}}}] per-call options: the optional timeout, headers and max_retries{{#vendorExtensions.decided.callHasOptions}}, plus the query, header, form and cookie parameters{{/vendorExtensions.decided.callHasOptions}}
+      # @param options [{{{dataType}}}] per-call options: the optional timeout, headers and max_retries{{#vendorExtensions.decidedCall.callHasOptions}}, plus the query, header, form and cookie parameters{{/vendorExtensions.decidedCall.callHasOptions}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callSignature}}
+{{#vendorExtensions.decidedCall.callContentTypeChoice}}
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}); defaults to '{{vendorExtensions.op.effectiveConsumes}}' when nil
-{{/vendorExtensions.decided.callContentTypeChoice}}
+{{/vendorExtensions.decidedCall.callContentTypeChoice}}

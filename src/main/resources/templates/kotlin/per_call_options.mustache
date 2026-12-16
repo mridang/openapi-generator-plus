@@ -2,18 +2,18 @@
 {{#decided.clientExampleOperation}}
 ```kotlin file
 import {{invokerPackage}}.{{clientClassName}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
 suspend fun {{operationId}}WithOptions(client: {{clientClassName}}) {
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
     client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(options = {{{dataType}}}(timeout = 2_000, maxRetries = 0))
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 }
 ```
 {{/decided.clientExampleOperation}}

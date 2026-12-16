@@ -186,6 +186,8 @@ public final class ThinTemplateScanner {
     String path = name;
     if (path.startsWith("vendorExtensions.decided.")) {
       path = path.substring("vendorExtensions.decided.".length());
+    } else if (path.startsWith("vendorExtensions.decidedCall.")) {
+      path = path.substring("vendorExtensions.decidedCall.".length());
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
     }

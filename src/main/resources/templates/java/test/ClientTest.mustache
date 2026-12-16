@@ -463,13 +463,13 @@ class ClientTest {
             {{clientPropertyName}}Listed.add(method.getName());
         }
 {{#operation}}
-{{#vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"));
-{{/vendorExtensions.decided.callStreamOnly}}
-{{^vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}"));
         assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}WithHttpInfo"));
-{{/vendorExtensions.decided.callStreamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}

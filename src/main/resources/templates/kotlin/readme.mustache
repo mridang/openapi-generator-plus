@@ -144,16 +144,16 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 import java.io.FileOutputStream
 import java.nio.file.Path
 
-suspend fun saveTo(client: {{clientClassName}}{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decided.callSignatureNoServer}}, target: Path) {
-    client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}).use { stream ->
+suspend fun saveTo(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, target: Path) {
+    client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { stream ->
         println(stream.statusCode)
         FileOutputStream(target.toFile()).use { out ->
             stream.chunks().collect { chunk -> out.write(chunk) }
@@ -179,14 +179,14 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-suspend fun readJsonLines(client: {{clientClassName}}{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
-    client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}).use { feed ->
+suspend fun readJsonLines(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { feed ->
         feed.items().collect { println(it) }
     }
 }
@@ -203,14 +203,14 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-suspend fun readEvents(client: {{clientClassName}}{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
-    client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}).use { feed ->
+suspend fun readEvents(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { feed ->
         feed.events().collect { println(it.data) }
     }
 }
@@ -230,19 +230,19 @@ import {{invokerPackage}}.Page
 import {{invokerPackage}}.Paginator
 import {{invokerPackage}}.{{clientClassName}}
 {{#decided.clientPagedOperation}}
-{{#vendorExtensions.decided.callPagination.itemModel}}
+{{#vendorExtensions.decidedCall.callPagination.itemModel}}
 import {{modelPackage}}.{{{.}}}
-{{/vendorExtensions.decided.callPagination.itemModel}}
-{{#vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callPagination.itemModel}}
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}}
 {{/argOptions}}
-{{/vendorExtensions.decided.callSignatureNoServer}}
+{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 
-suspend fun listEverything(client: {{clientClassName}}{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
-    val list: {{{vendorExtensions.op.pagination.paginatorType}}} = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+suspend fun listEverything(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+    val list: {{{vendorExtensions.op.pagination.paginatorType}}} = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     list.items().collect { item: {{{vendorExtensions.op.pagination.itemType}}} -> println(item) }
-    list.pages().collect { page: Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decided.callPagination.isUrlPaged}}Unit{{/vendorExtensions.decided.callPagination.isUrlPaged}}{{^vendorExtensions.decided.callPagination.isUrlPaged}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decided.callPagination.isUrlPaged}}> ->
+    list.pages().collect { page: Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}Unit{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}> ->
         println("${page.items.size} items, status ${page.result.statusCode}")
     }
 }
@@ -360,7 +360,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.callScopeSummary}}{{^vendorExtensions.decided.callScopeSummary}}none{{/vendorExtensions.decided.callScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decidedCall.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decidedCall.callScopeSummary}}{{^vendorExtensions.decidedCall.callScopeSummary}}none{{/vendorExtensions.decidedCall.callScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}
