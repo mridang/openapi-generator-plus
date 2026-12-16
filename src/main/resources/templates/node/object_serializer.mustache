@@ -23,28 +23,7 @@ const NESTED_MODELS: Readonly<Record<string, ReadonlyArray<readonly [string, str
 {{#models}}
 {{#model}}
   '{{classname}}': [
-{{#vars}}
-{{#vendorExtensions.decided.shape}}
-{{#object}}
-    ['{{name}}', '{{refName}}', false],
-{{/object}}
-{{#list}}
-{{#element}}
-{{#object}}
-    ['{{name}}', '{{refName}}', false],
-{{/object}}
-{{/element}}
-{{/list}}
-{{#map}}
-{{#item}}
-{{#object}}
-    ['{{name}}', '{{refName}}', true],
-{{/object}}
-{{/item}}
-{{/map}}
-{{/vendorExtensions.decided.shape}}
-{{/vars}}
-  ],
+{{{vendorExtensions.nestedModelRows}}}  ],
 {{/model}}
 {{/models}}
 };

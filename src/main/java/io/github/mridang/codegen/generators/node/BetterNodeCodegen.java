@@ -1998,12 +1998,49 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * <p>Writes the planned imports of each model file as TypeScript statements: the models first, then the
      * packages, then the support files of the parent directory. The names of one module share a statement.
      */
+    /**
+     * The rows of {@code NESTED_MODELS} for one model: each property that holds another model, directly,
+     * as list items or as map values, with the name of that model and whether the property is a map.
+     */
+    static String nestedModelRows(final CodegenModel model) {
+        final StringBuilder rows = new StringBuilder();
+        for (final CodegenProperty prop : model.vars) {
+            final Object view = prop.vendorExtensions.get("decided");
+            if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
+                continue;
+            }
+            final io.github.mridang.codegen.generators.model.Shape shape =
+                    ((io.github.mridang.codegen.generators.model.DecidedModel.Field) view).shape();
+            if (shape == null) {
+                continue;
+            }
+            io.github.mridang.codegen.generators.model.Shape held = shape;
+            if (shape.list()) {
+                held = shape.element();
+            } else if (shape.map()) {
+                held = shape.item();
+            }
+            if (held == null || !held.object()) {
+                continue;
+            }
+            rows.append("    ['")
+                    .append(prop.name)
+                    .append("', '")
+                    .append(held.refName())
+                    .append("', ")
+                    .append(shape.map())
+                    .append("],\n");
+        }
+        return rows.toString();
+    }
+
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
+                extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
                 final Object libraries = extensions.get("libraryImportLines");
                 final Object models = extensions.get("modelImportLines");
                 if (libraries == null || models == null) {
