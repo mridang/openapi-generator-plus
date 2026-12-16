@@ -8,8 +8,6 @@ import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -31,9 +29,6 @@ import javax.annotation.Nullable;
  * </ul>
  */
 public final class SchemeArguments {
-
-    private static final Pattern PLACEHOLDER =
-            Pattern.compile("\\{([a-zA-Z]+)(?::([a-zA-Z]+))?(?:\\|([^}]*))?}");
 
     private final Map<SchemeKind, List<String>> patterns;
     private final Function<String, String> literal;
@@ -110,51 +105,63 @@ public final class SchemeArguments {
     /** One pattern filled in, or null when it names a refresh URL the scheme does not have. */
     @Nullable
     private String fill(String pattern, SchemeAuthSpec spec, Map<String, String> envNames) {
-        final Matcher matcher = PLACEHOLDER.matcher(pattern);
         final StringBuilder out = new StringBuilder();
-        while (matcher.find()) {
-            final String value;
-            switch (matcher.group(1)) {
-                case "tokenUrl":
-                    value = literal.apply(spec.tokenUrl());
-                    break;
-                case "authorizationUrl":
-                    value = literal.apply(spec.authorizationUrl());
-                    break;
-                case "openIdConnectUrl":
-                    value = literal.apply(spec.openIdConnectUrl());
-                    break;
-                case "refreshUrl":
-                    if (spec.refreshUrl() != null) {
-                        value = literal.apply(spec.refreshUrl());
-                    } else if (matcher.group(3) != null) {
-                        value = matcher.group(3);
-                    } else {
-                        return null;
-                    }
-                    break;
-                case "keyParamName":
-                    value = keyLiteral.apply(spec.keyParamName());
-                    break;
-                case "location":
-                    value = location.apply(spec.keyIn());
-                    break;
-                case "scopes":
-                    value = scopes.apply(spec.scopes());
-                    break;
-                case "credential":
-                    value = credential.apply(matcher.group(2), envNames);
-                    break;
-                case "env":
-                    value = env.apply(matcher.group(2), envNames);
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unknown placeholder " + matcher.group());
+        int copied = 0;
+        int open = pattern.indexOf('{');
+        while (open >= 0) {
+            final int close = pattern.indexOf('}', open);
+            if (close < 0) {
+                break;
             }
-            matcher.appendReplacement(out, Matcher.quoteReplacement(value));
+            final String inner = pattern.substring(open + 1, close);
+            // A brace that opens no name is text of the language, such as a Kotlin lambda.
+            if (inner.isEmpty() || !Character.isLetter(inner.charAt(0))) {
+                open = pattern.indexOf('{', open + 1);
+                continue;
+            }
+            final String value = valueOf(inner, spec, envNames);
+            if (value == null) {
+                return null;
+            }
+            out.append(pattern, copied, open).append(value);
+            copied = close + 1;
+            open = pattern.indexOf('{', copied);
         }
-        matcher.appendTail(out);
-        return out.toString();
+        return out.append(pattern, copied, pattern.length()).toString();
+    }
+
+    /** The text of one placeholder, or null when it is a refresh URL the scheme does not have. */
+    @Nullable
+    private String valueOf(String placeholder, SchemeAuthSpec spec, Map<String, String> envNames) {
+        final int bar = placeholder.indexOf('|');
+        final String reference = bar < 0 ? placeholder : placeholder.substring(0, bar);
+        final int colon = reference.indexOf(':');
+        final String field = colon < 0 ? "" : reference.substring(colon + 1);
+        switch (colon < 0 ? reference : reference.substring(0, colon)) {
+            case "tokenUrl":
+                return literal.apply(spec.tokenUrl());
+            case "authorizationUrl":
+                return literal.apply(spec.authorizationUrl());
+            case "openIdConnectUrl":
+                return literal.apply(spec.openIdConnectUrl());
+            case "refreshUrl":
+                if (spec.refreshUrl() != null) {
+                    return literal.apply(spec.refreshUrl());
+                }
+                return bar < 0 ? null : placeholder.substring(bar + 1);
+            case "keyParamName":
+                return keyLiteral.apply(spec.keyParamName());
+            case "location":
+                return location.apply(spec.keyIn());
+            case "scopes":
+                return scopes.apply(spec.scopes());
+            case "credential":
+                return credential.apply(field, envNames);
+            case "env":
+                return env.apply(field, envNames);
+            default:
+                throw new IllegalArgumentException("Unknown placeholder {" + placeholder + "}");
+        }
     }
 
     /** Builds a {@link SchemeArguments}. A function that a table never uses may be left unset. */

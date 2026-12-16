@@ -10,7 +10,6 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
@@ -876,9 +875,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final List<Map<String, String>> constructorParams = new ArrayList<>();
         for (final String param : RustSchemeArguments.PARAMETERS.of(spec)) {

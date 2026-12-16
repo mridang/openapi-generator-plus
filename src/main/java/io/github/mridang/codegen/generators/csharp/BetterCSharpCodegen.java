@@ -585,9 +585,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
         final Map<String, String> envNames = new HashMap<>();
