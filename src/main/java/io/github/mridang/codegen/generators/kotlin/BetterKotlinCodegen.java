@@ -2,10 +2,13 @@ package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.nio.file.Files;
@@ -500,7 +503,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * and optional test scaffolding.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String sf = Optional.ofNullable((String) additionalProperties.get("sourceFolder"))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get("invokerPackage"))
@@ -509,93 +512,92 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String errorsFolder = Path.of(invokerFolder, "errors").toString();
         final String jvmInvokerFolder =
                 Path.of("src", "jvmMain", "kotlin", pkg.replace(".", "/")).toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".kt"),
-            new SupportingFileSpec("api_error.mustache", errorsFolder, "ApiException.kt"),
-            new SupportingFileSpec("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.kt"),
-            new SupportingFileSpec("errors/SerializationException.mustache", errorsFolder, "SerializationException.kt"),
-            new SupportingFileSpec("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.kt"),
-            new SupportingFileSpec("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.kt"),
-            new SupportingFileSpec("errors/ClientException.mustache", errorsFolder, "ClientException.kt"),
-            new SupportingFileSpec("errors/ServerException.mustache", errorsFolder, "ServerException.kt"),
-            new SupportingFileSpec("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.kt"),
-            new SupportingFileSpec("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.kt"),
-            new SupportingFileSpec("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.kt"),
-            new SupportingFileSpec("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.kt"),
-            new SupportingFileSpec("errors/ConflictException.mustache", errorsFolder, "ConflictException.kt"),
-            new SupportingFileSpec("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.kt"),
-            new SupportingFileSpec("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.kt"),
-            new SupportingFileSpec("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.kt"),
-            new SupportingFileSpec("errors/GoneException.mustache", errorsFolder, "GoneException.kt"),
-            new SupportingFileSpec("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.kt"),
-            new SupportingFileSpec("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.kt"),
-            new SupportingFileSpec("errors/LockedException.mustache", errorsFolder, "LockedException.kt"),
-            new SupportingFileSpec("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.kt"),
-            new SupportingFileSpec("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.kt"),
-            new SupportingFileSpec("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.kt"),
-            new SupportingFileSpec("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.kt"),
-            new SupportingFileSpec("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.kt"),
-            new SupportingFileSpec("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.kt"),
-            new SupportingFileSpec("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.kt"),
-            new SupportingFileSpec("errors/NetworkException.mustache", errorsFolder, "NetworkException.kt"),
-            new SupportingFileSpec("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.kt"),
-            new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.kt"),
-            new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt"),
-            new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt"),
-            new SupportingFileSpec("clock.mustache", invokerFolder, "Clock.kt"),
-            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.kt"),
-            new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.kt"),
-            new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt"),
-            new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.kt"),
-            new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.kt"),
-            new SupportingFileSpec("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt"),
-            new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.kt"),
-            new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.kt"),
-            new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.kt"),
-            new SupportingFileSpec("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt"),
-            new SupportingFileSpec("stream_options.mustache", invokerFolder, "StreamOptions.kt"),
-            new SupportingFileSpec("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.kt"),
-            new SupportingFileSpec("sse_stream.mustache", invokerFolder, "SseStream.kt"),
-            new SupportingFileSpec("paginator.mustache", invokerFolder, "Paginator.kt"),
-            new SupportingFileSpec("page.mustache", invokerFolder, "Page.kt"),
-            new SupportingFileSpec("link_header.mustache", invokerFolder, "LinkHeader.kt"),
-            new SupportingFileSpec("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt"),
-            new SupportingFileSpec("configuration.mustache", invokerFolder, "Configuration.kt"),
-            new SupportingFileSpec("transport_options.mustache", invokerFolder, "TransportOptions.kt"),
-            new SupportingFileSpec("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt"),
-            new SupportingFileSpec("servers.mustache", invokerFolder, "Servers.kt"),
-            new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.kt"),
-            new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.kt"),
-            new SupportingFileSpec("header_selector.mustache", invokerFolder, "HeaderSelector.kt"),
-            new SupportingFileSpec("constraint_validator.mustache", invokerFolder, "ConstraintValidator.kt"),
-            new SupportingFileSpec("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt"),
-            new SupportingFileSpec("call_hook.mustache", invokerFolder, "CallHook.kt"),
-            new SupportingFileSpec("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt"),
-            new SupportingFileSpec("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt"),
-            new SupportingFileSpec("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt"),
-            new SupportingFileSpec("build_gradle.mustache", "", "build.gradle.kts"),
-            new SupportingFileSpec("settings_gradle.mustache", "", "settings.gradle.kts"),
-            new SupportingFileSpec("gradle_properties.mustache", "", "gradle.properties"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("detekt_yml.mustache", "", "detekt.yml"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".kt");
+            filePlan.add("api_error.mustache", errorsFolder, "ApiException.kt");
+            filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.kt");
+            filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.kt");
+            filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.kt");
+            filePlan.add("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.kt");
+            filePlan.add("errors/ClientException.mustache", errorsFolder, "ClientException.kt");
+            filePlan.add("errors/ServerException.mustache", errorsFolder, "ServerException.kt");
+            filePlan.add("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.kt");
+            filePlan.add("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.kt");
+            filePlan.add("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.kt");
+            filePlan.add("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.kt");
+            filePlan.add("errors/ConflictException.mustache", errorsFolder, "ConflictException.kt");
+            filePlan.add("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.kt");
+            filePlan.add("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.kt");
+            filePlan.add("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.kt");
+            filePlan.add("errors/GoneException.mustache", errorsFolder, "GoneException.kt");
+            filePlan.add("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.kt");
+            filePlan.add("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.kt");
+            filePlan.add("errors/LockedException.mustache", errorsFolder, "LockedException.kt");
+            filePlan.add("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.kt");
+            filePlan.add("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.kt");
+            filePlan.add("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.kt");
+            filePlan.add("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.kt");
+            filePlan.add("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.kt");
+            filePlan.add("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.kt");
+            filePlan.add("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.kt");
+            filePlan.add("errors/NetworkException.mustache", errorsFolder, "NetworkException.kt");
+            filePlan.add("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.kt");
+            filePlan.add("errors/StreamException.mustache", errorsFolder, "StreamException.kt");
+            filePlan.add("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.kt");
+            filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.kt");
+            filePlan.add("clock.mustache", invokerFolder, "Clock.kt");
+            filePlan.add("system_clock.mustache", invokerFolder, "SystemClock.kt");
+            filePlan.add("api_client.mustache", invokerFolder, "ApiClient.kt");
+            filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.kt");
+            filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.kt");
+            filePlan.add("api_result.mustache", invokerFolder, "ApiResult.kt");
+            filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.kt");
+            filePlan.add("body_source.mustache", invokerFolder, "BodySource.kt");
+            filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.kt");
+            filePlan.add("event_stream.mustache", invokerFolder, "EventStream.kt");
+            filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.kt");
+            filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.kt");
+            filePlan.add("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.kt");
+            filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.kt");
+            filePlan.add("paginator.mustache", invokerFolder, "Paginator.kt");
+            filePlan.add("page.mustache", invokerFolder, "Page.kt");
+            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.kt");
+            filePlan.add("base_api.mustache", Path.of(invokerFolder, "api").toString(), "BaseApi.kt");
+            filePlan.add("configuration.mustache", invokerFolder, "Configuration.kt");
+            filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.kt");
+            filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.kt");
+            filePlan.add("servers.mustache", invokerFolder, "Servers.kt");
+            filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.kt");
+            filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.kt");
+            filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.kt");
+            filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.kt");
+            filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.kt");
+            filePlan.add("call_hook.mustache", invokerFolder, "CallHook.kt");
+            filePlan.add("open_telemetry_call_hook.mustache", jvmInvokerFolder, "OpenTelemetryCallHook.kt");
+            filePlan.add("http_client_factory_jvm.mustache", jvmInvokerFolder, "HttpClientFactory.kt");
+            filePlan.add("trace_context_util_jvm.mustache", jvmInvokerFolder, "TraceContextUtil.kt");
+            filePlan.add("build_gradle.mustache", "", "build.gradle.kts");
+            filePlan.add("settings_gradle.mustache", "", "settings.gradle.kts");
+            filePlan.add("gradle_properties.mustache", "", "gradle.properties");
+            filePlan.add("authenticator.mustache", Path.of(invokerFolder, "auth").toString(), "Authenticator.kt");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("detekt_yml.mustache", "", "detekt.yml");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* The examples are a source root of the jvmTest compilation (build.gradle.kts adds
              * it next to src/spec/kotlin), so they compile and are linted with the tests and
              * never ship in the jar. */
-            specs.add(new SupportingFileSpec(
+            filePlan.add(
                 "examples/Quickstart.mustache",
                 Path.of("src", "examples", "kotlin", pkg.replace(".", "/"), "examples").toString(),
-                "Quickstart.kt"));
-        }
-        return specs;
+                "Quickstart.kt");
+        });
     }
 
     @Override
@@ -642,135 +644,108 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
         final String clientClassName = (String) additionalProperties.get("clientClassName");
-        supportingFiles.add(
-                new SupportingFile(
-                        "client.mustache", invokerFolder, clientClassName + ".kt"));
-        supportingFiles.add(
-                new SupportingFile(
+        filePlan.add(
+                        "client.mustache", invokerFolder, clientClassName + ".kt");
+        filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.kt"));
+                        clientClassName + "Interface.kt");
 
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             testFolder,
-                            "DefaultApiClientUnitTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTest.kt");
+            filePlan.add(
                             "test/TransportOptionsTest.mustache",
                             testFolder,
-                            "TransportOptionsTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTest.kt");
+            filePlan.add(
                             "test/HeaderSelectorTest.mustache",
                             testFolder,
-                            "HeaderSelectorTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTest.kt");
+            filePlan.add(
                             "test/ValueSerializerTest.mustache",
                             testFolder,
-                            "ValueSerializerTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTest.kt");
+            filePlan.add(
                             "test/TraceContextUtilTest.mustache",
                             testFolder,
-                            "TraceContextUtilTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTest.kt");
+            filePlan.add(
                             "test/CallHookTest.mustache",
                             testFolder,
-                            "CallHookTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CallHookTest.kt");
+            filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             testFolder,
-                            "OpenTelemetryCallHookTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "OpenTelemetryCallHookTest.kt");
+            filePlan.add(
                             "test/ConfigurationTest.mustache",
                             testFolder,
-                            "ConfigurationTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTest.kt");
+            filePlan.add(
                             "test/ServerConfigurationTest.mustache",
                             testFolder,
-                            "ServerConfigurationTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTest.kt");
+            filePlan.add(
                             "test/ServerVariableTest.mustache",
                             testFolder,
-                            "ServerVariableTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTest.kt");
+            filePlan.add(
                             "test/ApiResultTest.mustache",
                             testFolder,
-                            "ApiResultTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ApiResultTest.kt");
+            filePlan.add(
                             "test/EventStreamTest.mustache",
                             testFolder,
-                            "EventStreamTest.kt"));
-        }
+                            "EventStreamTest.kt");
+        });
 
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of(testFolder, "api").toString();
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt"));
-            supportingFiles.add(
-                    new SupportingFile("test/FakeClock.mustache", testFolder, "FakeClock.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/SquidContainer.mustache", testFolder, "SquidContainer.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                            "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt");
+            filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");
+            filePlan.add(
+                            "test/SquidContainer.mustache", testFolder, "SquidContainer.kt");
+            filePlan.add(
+                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt");
+            filePlan.add(
+                            "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt");
+            filePlan.add(
+                            "test/api/StoreApiTest.mustache", testApiFolder, "StoreApiTest.kt");
+            filePlan.add(
                             "test/DefaultApiClientTest.mustache",
                             testFolder,
-                            "DefaultApiClientTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTest.kt");
+            filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             testFolder,
-                            "ObjectSerializerTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTest.kt");
+            filePlan.add(
+                            "test/BaseApiTest.mustache", testFolder, "BaseApiTest.kt");
+            filePlan.add(
                             "test/ClientTest.mustache",
                             testFolder,
-                            "ClientTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTest.kt");
+            filePlan.add(
                             "test/ApiExceptionTest.mustache",
                             testFolder,
-                            "ApiExceptionTest.kt"));
+                            "ApiExceptionTest.kt");
             final String testModelsFolder = Path.of(testFolder, "models").toString();
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/MetadataTest.mustache",
                             testModelsFolder,
-                            "MetadataTest.kt"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MetadataTest.kt");
+            filePlan.add(
                             "test/ComposedSchemaTest.mustache",
                             testModelsFolder,
-                            "ComposedSchemaTest.kt"));
-        }
+                            "ComposedSchemaTest.kt");
+        });
     }
 
     /**
@@ -781,61 +756,60 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * Basic, Bearer and API-key tests.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
         final String testBasicAuthFolder = Path.of(testFolder, "auth").toString();
         final String testAuthFolder = Path.of(testFolder, "auth", "oauth").toString();
-        if (hasBasicAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BasicAuthenticatorTest.mustache", testBasicAuthFolder, "BasicAuthenticatorTest.kt"));
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BearerAuthenticatorTest.mustache", testBasicAuthFolder, "BearerAuthenticatorTest.kt"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/ApiKeyAuthenticatorTest.mustache", testBasicAuthFolder, "ApiKeyAuthenticatorTest.kt"));
-        }
-        if (hasAnyOAuth2 || hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
-                    "test/OAuth2TokenManagerTest.mustache", testAuthFolder, "OAuth2TokenManagerTest.kt"));
-        }
-        if (hasOAuth2AuthorizationCode) {
-            supportingFiles.add(new SupportingFile(
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
+                    "test/BasicAuthenticatorTest.mustache", testBasicAuthFolder, "BasicAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                    "test/BearerAuthenticatorTest.mustache", testBasicAuthFolder, "BearerAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                    "test/ApiKeyAuthenticatorTest.mustache", testBasicAuthFolder, "ApiKeyAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.ANY_OAUTH_OR_OPENID, () -> {
+            filePlan.add(
+                    "test/OAuth2TokenManagerTest.mustache", testAuthFolder, "OAuth2TokenManagerTest.kt");
+        });
+        filePlan.when(FileCondition.AUTHORIZATION_CODE, () -> {
+            filePlan.add(
                     "test/OAuth2AuthCodeAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2AuthorizationCodeAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2Implicit) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2AuthorizationCodeAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.IMPLICIT, () -> {
+            filePlan.add(
                     "test/OAuth2ImplicitAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2ImplicitAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2ClientCredentials) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2ImplicitAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.CLIENT_CREDENTIALS, () -> {
+            filePlan.add(
                     "test/OAuth2ClientCredentialsAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2ClientCredentialsAuthenticatorTest.kt"));
-        }
-        if (hasOAuth2Password) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2ClientCredentialsAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.PASSWORD, () -> {
+            filePlan.add(
                     "test/OAuth2PasswordAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OAuth2PasswordAuthenticatorTest.kt"));
-        }
-        if (hasOpenIdConnect) {
-            supportingFiles.add(new SupportingFile(
+                    "OAuth2PasswordAuthenticatorTest.kt");
+        });
+        filePlan.when(FileCondition.OPENID_CONNECT, () -> {
+            filePlan.add(
                     "test/OpenIdConnectAuthenticatorTest.mustache",
                     testAuthFolder,
-                    "OpenIdConnectAuthenticatorTest.kt"));
-        }
+                    "OpenIdConnectAuthenticatorTest.kt");
+        });
+        });
     }
 
     /** {@inheritDoc} */
@@ -926,9 +900,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             + envNames.get(name) + "` (an empty value counts as unset)");
             constructorParams.add(param);
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             constructorParams.add(providerParam("tokenProvider"));
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             constructorParams.add(providerParam("apiKeyProvider"));
         }
         ctx.put("constructorParams", constructorParams);
@@ -1005,25 +979,25 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password",
                     "\"" + env.get("username") + "\"", "\"" + env.get("password") + "\"");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token?.takeIf { it.isNotEmpty() }", "tokenProvider", "\"" + env.get("token") + "\"");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + escapeKotlinString(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation." + spec.keyIn(), "apiKeyProvider",
                     "\"" + env.get("apiKey") + "\"");
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", resolvedCredential("clientId", env),
                     resolvedCredential("clientSecret", env),
                     "\"" + spec.tokenUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1032,7 +1006,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("username", env), resolvedCredential("password", env),
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1041,18 +1015,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("redirectUri", env), formatKotlinScopes(spec.scopes()),
                     refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     resolvedCredential("clientId", env), resolvedCredential("clientSecret", env),
                     resolvedCredential("redirectUri", env), "listOf()");

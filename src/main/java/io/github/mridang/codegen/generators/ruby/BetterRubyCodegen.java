@@ -1,12 +1,15 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -211,7 +214,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * the Zeitwerk-compatible snake_case layout under lib/.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String resolvedModuleName = Optional.ofNullable(
                 (String) additionalProperties.get(CodegenConstants.MODULE_NAME))
                 .orElse(moduleName);
@@ -223,104 +226,103 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 resolvedModuleName.replaceAll("::", "/"));
         final String libPath = Path.of(LIB_FOLDER, modulePath).toString();
         final String errorsPath = Path.of(libPath, "errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb"),
-            new SupportingFileSpec("configuration.mustache", libPath, "configuration.rb"),
-            new SupportingFileSpec("system_clock.mustache", libPath, "system_clock.rb"),
-            new SupportingFileSpec("transport_options.mustache", libPath, "transport_options.rb"),
-            new SupportingFileSpec("server_configuration.mustache", libPath, "server_configuration.rb"),
-            new SupportingFileSpec("server_variable.mustache", libPath, "server_variable.rb"),
-            new SupportingFileSpec("servers.mustache", libPath, "servers.rb"),
-            new SupportingFileSpec("errors/api_error.mustache", errorsPath, "api_exception.rb"),
-            new SupportingFileSpec("errors/client_error.mustache", errorsPath, "client_exception.rb"),
-            new SupportingFileSpec("errors/server_error.mustache", errorsPath, "server_exception.rb"),
-            new SupportingFileSpec("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb"),
-            new SupportingFileSpec("errors/unauthorized_error.mustache", errorsPath, "unauthorized_exception.rb"),
-            new SupportingFileSpec("errors/forbidden_error.mustache", errorsPath, "forbidden_exception.rb"),
-            new SupportingFileSpec("errors/not_found_error.mustache", errorsPath, "not_found_exception.rb"),
-            new SupportingFileSpec("errors/conflict_error.mustache", errorsPath, "conflict_exception.rb"),
-            new SupportingFileSpec("errors/payment_required_error.mustache", errorsPath, "payment_required_exception.rb"),
-            new SupportingFileSpec("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_exception.rb"),
-            new SupportingFileSpec("errors/request_timeout_error.mustache", errorsPath, "request_timeout_exception.rb"),
-            new SupportingFileSpec("errors/gone_error.mustache", errorsPath, "gone_exception.rb"),
-            new SupportingFileSpec("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_exception.rb"),
-            new SupportingFileSpec("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_exception.rb"),
-            new SupportingFileSpec("errors/locked_error.mustache", errorsPath, "locked_exception.rb"),
-            new SupportingFileSpec("errors/not_implemented_error.mustache", errorsPath, "not_implemented_exception.rb"),
-            new SupportingFileSpec("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_exception.rb"),
-            new SupportingFileSpec("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_exception.rb"),
-            new SupportingFileSpec("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_exception.rb"),
-            new SupportingFileSpec("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_exception.rb"),
-            new SupportingFileSpec("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_exception.rb"),
-            new SupportingFileSpec("errors/internal_server_error.mustache", errorsPath, "internal_server_error_exception.rb"),
-            new SupportingFileSpec("errors/network_error.mustache", errorsPath, "network_exception.rb"),
-            new SupportingFileSpec("errors/network_timeout_error.mustache", errorsPath, "network_timeout_exception.rb"),
-            new SupportingFileSpec("errors/stream_error.mustache", errorsPath, "stream_exception.rb"),
-            new SupportingFileSpec(
-                    "errors/cancelled_error.mustache", errorsPath, "cancelled_exception.rb"),
-            new SupportingFileSpec("errors/response_too_large_error.mustache", errorsPath, "response_too_large_exception.rb"),
-            new SupportingFileSpec("errors/pagination_error.mustache", errorsPath, "pagination_exception.rb"),
-            new SupportingFileSpec("errors/serialization_error.mustache", errorsPath, "serialization_exception.rb"),
-            new SupportingFileSpec("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_exception.rb"),
-            new SupportingFileSpec("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_exception.rb"),
-            new SupportingFileSpec("version.mustache", libPath, "version.rb"),
-            new SupportingFileSpec("types.mustache", libPath, "types.rb"),
-            new SupportingFileSpec("header_selector.mustache", libPath, "header_selector.rb"),
-            new SupportingFileSpec("object_serializer.mustache", libPath, "object_serializer.rb"),
-            new SupportingFileSpec("value_serializer.mustache", libPath, "value_serializer.rb"),
-            new SupportingFileSpec("constraint_validator.mustache", libPath, "constraint_validator.rb"),
-            new SupportingFileSpec("trace_context_util.mustache", libPath, "trace_context_util.rb"),
-            new SupportingFileSpec("call_info.mustache", libPath, "call_info.rb"),
-            new SupportingFileSpec("call_outcome.mustache", libPath, "call_outcome.rb"),
-            new SupportingFileSpec("call_hook.mustache", libPath, "call_hook.rb"),
-            new SupportingFileSpec("api_response.mustache", libPath, "api_http_response.rb"),
-            new SupportingFileSpec("api_result.mustache", libPath, "api_result.rb"),
-            new SupportingFileSpec("response_headers.mustache", libPath, "response_headers.rb"),
-            new SupportingFileSpec("api_stream_response.mustache", libPath, "api_stream_response.rb"),
-            new SupportingFileSpec("body_source.mustache", libPath, "body_source.rb"),
-            new SupportingFileSpec("cancellation_token.mustache", libPath, "cancellation_token.rb"),
-            new SupportingFileSpec("byte_stream.mustache", libPath, "byte_stream.rb"),
-            new SupportingFileSpec("stream_body.mustache", libPath, "stream_body.rb"),
-            new SupportingFileSpec("event_stream.mustache", libPath, "event_stream.rb"),
-            new SupportingFileSpec("server_sent_event.mustache", libPath, "server_sent_event.rb"),
-            new SupportingFileSpec("stream_options.mustache", libPath, "stream_options.rb"),
-            new SupportingFileSpec("json_lines_stream.mustache", libPath, "json_lines_stream.rb"),
-            new SupportingFileSpec("sse_stream.mustache", libPath, "sse_stream.rb"),
-            new SupportingFileSpec("page.mustache", libPath, "page.rb"),
-            new SupportingFileSpec("link_header.mustache", libPath, "link_header.rb"),
-            new SupportingFileSpec("paginator.mustache", libPath, "paginator.rb"),
-            new SupportingFileSpec("api_client.mustache", libPath, "api_client.rb"),
-            new SupportingFileSpec("default_api_client.mustache", libPath, "default_api_client.rb"),
-            new SupportingFileSpec("base_api.mustache", Path.of(libPath, "api").toString(), "base_api.rb"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(libPath, "auth").toString(), "authenticator.rb"),
-            new SupportingFileSpec(
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("gem.mustache", LIB_FOLDER, resolvedGemName + ".rb");
+            filePlan.add("configuration.mustache", libPath, "configuration.rb");
+            filePlan.add("system_clock.mustache", libPath, "system_clock.rb");
+            filePlan.add("transport_options.mustache", libPath, "transport_options.rb");
+            filePlan.add("server_configuration.mustache", libPath, "server_configuration.rb");
+            filePlan.add("server_variable.mustache", libPath, "server_variable.rb");
+            filePlan.add("servers.mustache", libPath, "servers.rb");
+            filePlan.add("errors/api_error.mustache", errorsPath, "api_exception.rb");
+            filePlan.add("errors/client_error.mustache", errorsPath, "client_exception.rb");
+            filePlan.add("errors/server_error.mustache", errorsPath, "server_exception.rb");
+            filePlan.add("errors/bad_request_error.mustache", errorsPath, "bad_request_exception.rb");
+            filePlan.add("errors/unauthorized_error.mustache", errorsPath, "unauthorized_exception.rb");
+            filePlan.add("errors/forbidden_error.mustache", errorsPath, "forbidden_exception.rb");
+            filePlan.add("errors/not_found_error.mustache", errorsPath, "not_found_exception.rb");
+            filePlan.add("errors/conflict_error.mustache", errorsPath, "conflict_exception.rb");
+            filePlan.add("errors/payment_required_error.mustache", errorsPath, "payment_required_exception.rb");
+            filePlan.add("errors/method_not_allowed_error.mustache", errorsPath, "method_not_allowed_exception.rb");
+            filePlan.add("errors/request_timeout_error.mustache", errorsPath, "request_timeout_exception.rb");
+            filePlan.add("errors/gone_error.mustache", errorsPath, "gone_exception.rb");
+            filePlan.add("errors/payload_too_large_error.mustache", errorsPath, "payload_too_large_exception.rb");
+            filePlan.add("errors/unsupported_media_type_error.mustache", errorsPath, "unsupported_media_type_exception.rb");
+            filePlan.add("errors/locked_error.mustache", errorsPath, "locked_exception.rb");
+            filePlan.add("errors/not_implemented_error.mustache", errorsPath, "not_implemented_exception.rb");
+            filePlan.add("errors/bad_gateway_error.mustache", errorsPath, "bad_gateway_exception.rb");
+            filePlan.add("errors/service_unavailable_error.mustache", errorsPath, "service_unavailable_exception.rb");
+            filePlan.add("errors/gateway_timeout_error.mustache", errorsPath, "gateway_timeout_exception.rb");
+            filePlan.add("errors/unprocessable_entity_error.mustache", errorsPath, "unprocessable_entity_exception.rb");
+            filePlan.add("errors/too_many_requests_error.mustache", errorsPath, "too_many_requests_exception.rb");
+            filePlan.add("errors/internal_server_error.mustache", errorsPath, "internal_server_error_exception.rb");
+            filePlan.add("errors/network_error.mustache", errorsPath, "network_exception.rb");
+            filePlan.add("errors/network_timeout_error.mustache", errorsPath, "network_timeout_exception.rb");
+            filePlan.add("errors/stream_error.mustache", errorsPath, "stream_exception.rb");
+            filePlan.add(
+                    "errors/cancelled_error.mustache", errorsPath, "cancelled_exception.rb");
+            filePlan.add("errors/response_too_large_error.mustache", errorsPath, "response_too_large_exception.rb");
+            filePlan.add("errors/pagination_error.mustache", errorsPath, "pagination_exception.rb");
+            filePlan.add("errors/serialization_error.mustache", errorsPath, "serialization_exception.rb");
+            filePlan.add("errors/oauth2_server_error.mustache", errorsPath, "oauth2_server_exception.rb");
+            filePlan.add("errors/oauth2_token_error.mustache", errorsPath, "oauth2_token_exception.rb");
+            filePlan.add("version.mustache", libPath, "version.rb");
+            filePlan.add("types.mustache", libPath, "types.rb");
+            filePlan.add("header_selector.mustache", libPath, "header_selector.rb");
+            filePlan.add("object_serializer.mustache", libPath, "object_serializer.rb");
+            filePlan.add("value_serializer.mustache", libPath, "value_serializer.rb");
+            filePlan.add("constraint_validator.mustache", libPath, "constraint_validator.rb");
+            filePlan.add("trace_context_util.mustache", libPath, "trace_context_util.rb");
+            filePlan.add("call_info.mustache", libPath, "call_info.rb");
+            filePlan.add("call_outcome.mustache", libPath, "call_outcome.rb");
+            filePlan.add("call_hook.mustache", libPath, "call_hook.rb");
+            filePlan.add("api_response.mustache", libPath, "api_http_response.rb");
+            filePlan.add("api_result.mustache", libPath, "api_result.rb");
+            filePlan.add("response_headers.mustache", libPath, "response_headers.rb");
+            filePlan.add("api_stream_response.mustache", libPath, "api_stream_response.rb");
+            filePlan.add("body_source.mustache", libPath, "body_source.rb");
+            filePlan.add("cancellation_token.mustache", libPath, "cancellation_token.rb");
+            filePlan.add("byte_stream.mustache", libPath, "byte_stream.rb");
+            filePlan.add("stream_body.mustache", libPath, "stream_body.rb");
+            filePlan.add("event_stream.mustache", libPath, "event_stream.rb");
+            filePlan.add("server_sent_event.mustache", libPath, "server_sent_event.rb");
+            filePlan.add("stream_options.mustache", libPath, "stream_options.rb");
+            filePlan.add("json_lines_stream.mustache", libPath, "json_lines_stream.rb");
+            filePlan.add("sse_stream.mustache", libPath, "sse_stream.rb");
+            filePlan.add("page.mustache", libPath, "page.rb");
+            filePlan.add("link_header.mustache", libPath, "link_header.rb");
+            filePlan.add("paginator.mustache", libPath, "paginator.rb");
+            filePlan.add("api_client.mustache", libPath, "api_client.rb");
+            filePlan.add("default_api_client.mustache", libPath, "default_api_client.rb");
+            filePlan.add("base_api.mustache", Path.of(libPath, "api").toString(), "base_api.rb");
+            filePlan.add("authenticator.mustache", Path.of(libPath, "auth").toString(), "authenticator.rb");
+            filePlan.add(
                     "auth/all_of_authenticator.mustache",
                     Path.of(libPath, "auth").toString(),
-                    "all_of_authenticator.rb"),
-            new SupportingFileSpec(
+                    "all_of_authenticator.rb");
+            filePlan.add(
                     "auth/all_of_http_aware_authenticator.mustache",
                     Path.of(libPath, "auth").toString(),
-                    "all_of_http_aware_authenticator.rb"),
-            new SupportingFileSpec("gemfile.mustache", "", "Gemfile"),
-            new SupportingFileSpec("gemspec.mustache", "", resolvedGemName + ".gemspec"),
-            new SupportingFileSpec("rubocop.mustache", "", ".rubocop.yml"),
-            new SupportingFileSpec("steepfile.mustache", "", "Steepfile"),
-            new SupportingFileSpec("vendor_rbs.mustache", "sig", "vendor.rbs"),
-            new SupportingFileSpec("infrastructure_rbs.mustache", "sig", "infrastructure.rbs"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("rakefile.mustache", "", "Rakefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("yardopts.mustache", "", ".yardopts"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
+                    "all_of_http_aware_authenticator.rb");
+            filePlan.add("gemfile.mustache", "", "Gemfile");
+            filePlan.add("gemspec.mustache", "", resolvedGemName + ".gemspec");
+            filePlan.add("rubocop.mustache", "", ".rubocop.yml");
+            filePlan.add("steepfile.mustache", "", "Steepfile");
+            filePlan.add("vendor_rbs.mustache", "sig", "vendor.rbs");
+            filePlan.add("infrastructure_rbs.mustache", "sig", "infrastructure.rbs");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("rakefile.mustache", "", "Rakefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("yardopts.mustache", "", ".yardopts");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* A script outside lib/: the Makefile runs it with -Ilib and the Steepfile's
              * examples target type-checks it against sig/. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.rb"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.rb");
+        });
     }
 
     /**
@@ -511,8 +513,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", libPath, clientClassFile + ".rb"));
+        filePlan.add("client.mustache", libPath, clientClassFile + ".rb");
 
         // The generator owns the SDK-wide error base file in both cases: the
         // branded default `<moduleName>::<errorPrefix>Exception` and a custom
@@ -520,153 +521,125 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // branded root the whole error tree (ApiException, SerializationException,
         // SchemaMismatchError, OAuth) parents under, so one `rescue` catches
         // every SDK error.
-        supportingFiles.add(
-                new SupportingFile(
+        filePlan.add(
                         "errors/error_parent.mustache",
                         Path.of(libPath, "errors").toString(),
-                        apiErrorParentFile + ".rb"));
+                        apiErrorParentFile + ".rb");
 
         // The Steepfile type-checks the tests whenever any are emitted.
         additionalProperties.put("emitUnitTests", emitUnitTests());
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
-            supportingFiles.add(
-                    new SupportingFile("test/test_helper.mustache", "test", "test_helper.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DEV-DEPENDENCIES");
+            filePlan.add("test/test_helper.mustache", "test", "test_helper.rb");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "test",
-                            "default_api_client_unit_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.rb");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.rb");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",
-                            "header_selector_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.rb");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
-                            "value_serializer_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.rb");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "test",
-                            "trace_context_util_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.rb");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.rb");
+            filePlan.add(
                             "test/call_hook_test.mustache",
                             "test",
-                            "call_hook_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_test.rb");
+            filePlan.add(
                             "test/call_hook_recipe_test.mustache",
                             "test",
-                            "call_hook_recipe_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_recipe_test.rb");
+            filePlan.add(
                             "test/scheme_authenticator_test.mustache",
                             "test",
-                            "scheme_authenticator_test.rb"));
-        }
+                            "scheme_authenticator_test.rb");
+        });
         // The generated client has no gem_rbs_collection, so steep cannot see Faraday's
         // types from a vendored gem signature the way the real SDKs do. Emit a stub
         // mirroring the gem's surface (and class hierarchy) for every client, so the
         // shipped SDK type-checks on its own whether or not its tests are generated;
         // sig/vendor.rbs still adds the Connection#proxy= reopen the gem omits.
-        supportingFiles.add(new SupportingFile("faraday_rbs.mustache", "sig", "faraday.rbs"));
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.add("faraday_rbs.mustache", "sig", "faraday.rbs");
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/api/pet_api_test.mustache",
                             Path.of("test", "api").toString(),
-                            "pet_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "pet_api_test.rb");
+            filePlan.add(
                             "test/api/store_api_test.mustache",
                             Path.of("test", "api").toString(),
-                            "store_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store_api_test.rb");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.rb");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
-                            "object_serializer_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.rb");
+            filePlan.add(
                             "test/base_api_test.mustache",
                             "test",
-                            "base_api_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.rb");
+            filePlan.add(
                             "test/metadata_test.mustache",
                             "test",
-                            "metadata_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "metadata_test.rb");
+            filePlan.add(
                             "test/model_doc_test.mustache",
                             "test",
-                            "model_doc_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "model_doc_test.rb");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.rb");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.rb");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.rb");
+            filePlan.add(
                             "test/event_stream_test.mustache",
                             "test",
-                            "event_stream_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "event_stream_test.rb");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_result_test.rb");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.rb");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile("test/readme_test.mustache", "test", "readme_test.rb"));
-            supportingFiles.add(
-                    new SupportingFile("test/skills_test.mustache", "test", "skills_test.rb"));
-        }
+                            "server_variable_test.rb");
+            filePlan.add("test/readme_test.mustache", "test", "readme_test.rb");
+            filePlan.add("test/skills_test.mustache", "test", "skills_test.rb");
+        });
     }
 
     /**
@@ -910,37 +883,35 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * processOpts: the scheme flags are only set once the spec is parsed.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (hasOAuth2DeviceAuthorization) {
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.DEVICE_AUTHORIZATION, () -> {
             /* D191: one constant per file, so the device authorization value has a file of its own. */
-            supportingFiles.add(new SupportingFile(
-                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "device_authorization.rb"));
-        }
-        if (!generateTests) {
-            return;
-        }
-        addTestIf(hasBearerAuth, "bearer_authenticator_test");
-        addTestIf(hasApiKeyAuth, "api_key_authenticator_test");
-        addTestIf(hasBasicAuth, "basic_authenticator_test");
-        addTestIf(hasAnyOAuth2 || hasOpenIdConnect, "oauth2_token_manager_test");
-        addTestIf(hasOAuth2AuthorizationCode, "oauth2_auth_code_authenticator_test",
+            filePlan.add(
+                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "device_authorization.rb");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+        addTestIf(FileCondition.BEARER, "bearer_authenticator_test");
+        addTestIf(FileCondition.API_KEY, "api_key_authenticator_test");
+        addTestIf(FileCondition.BASIC, "basic_authenticator_test");
+        addTestIf(FileCondition.ANY_OAUTH_OR_OPENID, "oauth2_token_manager_test");
+        addTestIf(FileCondition.AUTHORIZATION_CODE, "oauth2_auth_code_authenticator_test",
                 "oauth2_authorization_code_authenticator_test");
-        addTestIf(hasOAuth2Implicit, "oauth2_implicit_authenticator_test");
-        addTestIf(hasOAuth2ClientCredentials, "oauth2_client_credentials_authenticator_test");
-        addTestIf(hasOAuth2Password, "oauth2_password_authenticator_test");
-        addTestIf(hasOpenIdConnect, "openid_connect_authenticator_test");
+        addTestIf(FileCondition.IMPLICIT, "oauth2_implicit_authenticator_test");
+        addTestIf(FileCondition.CLIENT_CREDENTIALS, "oauth2_client_credentials_authenticator_test");
+        addTestIf(FileCondition.PASSWORD, "oauth2_password_authenticator_test");
+        addTestIf(FileCondition.OPENID_CONNECT, "openid_connect_authenticator_test");
+        });
     }
 
-    private void addTestIf(boolean condition, String template) {
+    private void addTestIf(FileCondition condition, String template) {
         addTestIf(condition, template, template);
     }
 
-    private void addTestIf(boolean condition, String template, String file) {
-        if (condition) {
-            supportingFiles.add(
-                    new SupportingFile("test/" + template + ".mustache", "test", file + ".rb"));
-        }
+    private void addTestIf(FileCondition condition, String template, String file) {
+        filePlan.when(condition, () -> {
+            filePlan.add("test/" + template + ".mustache", "test", file + ".rb");
+        });
     }
 
     /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
@@ -1172,7 +1143,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         entry.put(
                 "metadataUrlTest",
                 metadataUrl != null
-                        && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         entry.put("className", ctx.get("className"));
         entry.put("namespace", spec.isOAuth() ? "Auth::OAuth" : "Auth");
@@ -1184,10 +1155,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
         entry.put("credentials", credentials);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-        final boolean device = "OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass());
+        final boolean device = spec.kind() == SchemeKind.DEVICE_AUTHORIZATION;
         entry.put(
                 "deviceTest",
-                device && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("deviceTest"))));
+                device && claimFirstScheme("device", spec));
         if (device) {
             entry.put("deviceFile", NamingConvention.SNAKE_CASE.apply(String.valueOf(ctx.get("className"))));
             entry.put("deviceAuthorizationUrl", spec.authorizationUrl());
@@ -1314,22 +1285,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     private List<String> buildRubySuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass()) || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", toRubyStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key",
                     "ApiKeyLocation::" + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id", "client_secret",
                     "'" + spec.tokenUrl() + "'", scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1338,7 +1309,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "username", "password", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1347,12 +1318,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "redirect_uri", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id",
                     "'" + spec.authorizationUrl() + "'", scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             return List.of("host", "client_id",
@@ -1360,7 +1331,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     formatRubyScopes(spec.scopes()),
                     "refresh_url: " + refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "'" + spec.openIdConnectUrl() + "'",
                     "client_id", "client_secret", "redirect_uri", "[]");
         }

@@ -2,6 +2,10 @@ package io.github.mridang.codegen.generators.dart;
 
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -12,7 +16,6 @@ import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -246,100 +249,99 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * infrastructure in the lib/src/ directory.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String srcDir = Path.of("lib", "src").toString();
         final String errorsDir = Path.of(srcDir, "errors").toString();
         final String pkg = Optional.ofNullable((String) additionalProperties.get("packageName"))
                 .orElse(packageName);
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("configuration.mustache", srcDir, "configuration.dart"),
-            new SupportingFileSpec("transport_options.mustache", srcDir, "transport_options.dart"),
-            new SupportingFileSpec("server_configuration.mustache", srcDir, "server_configuration.dart"),
-            new SupportingFileSpec("servers.mustache", srcDir, "servers.dart"),
-            new SupportingFileSpec("errors/root_exception.mustache", errorsDir, errorPrefixSnake() + "_exception.dart"),
-            new SupportingFileSpec("errors/api_exception.mustache", errorsDir, "api_exception.dart"),
-            new SupportingFileSpec("errors/client_exception.mustache", errorsDir, "client_exception.dart"),
-            new SupportingFileSpec("errors/server_exception.mustache", errorsDir, "server_exception.dart"),
-            new SupportingFileSpec("errors/bad_request_exception.mustache", errorsDir, "bad_request_exception.dart"),
-            new SupportingFileSpec("errors/unauthorized_exception.mustache", errorsDir, "unauthorized_exception.dart"),
-            new SupportingFileSpec("errors/forbidden_exception.mustache", errorsDir, "forbidden_exception.dart"),
-            new SupportingFileSpec("errors/not_found_exception.mustache", errorsDir, "not_found_exception.dart"),
-            new SupportingFileSpec("errors/conflict_exception.mustache", errorsDir, "conflict_exception.dart"),
-            new SupportingFileSpec("errors/payment_required_exception.mustache", errorsDir, "payment_required_exception.dart"),
-            new SupportingFileSpec("errors/method_not_allowed_exception.mustache", errorsDir, "method_not_allowed_exception.dart"),
-            new SupportingFileSpec("errors/request_timeout_exception.mustache", errorsDir, "request_timeout_exception.dart"),
-            new SupportingFileSpec("errors/gone_exception.mustache", errorsDir, "gone_exception.dart"),
-            new SupportingFileSpec("errors/payload_too_large_exception.mustache", errorsDir, "payload_too_large_exception.dart"),
-            new SupportingFileSpec("errors/unsupported_media_type_exception.mustache", errorsDir, "unsupported_media_type_exception.dart"),
-            new SupportingFileSpec("errors/locked_exception.mustache", errorsDir, "locked_exception.dart"),
-            new SupportingFileSpec("errors/not_implemented_exception.mustache", errorsDir, "not_implemented_exception.dart"),
-            new SupportingFileSpec("errors/bad_gateway_exception.mustache", errorsDir, "bad_gateway_exception.dart"),
-            new SupportingFileSpec("errors/service_unavailable_exception.mustache", errorsDir, "service_unavailable_exception.dart"),
-            new SupportingFileSpec("errors/gateway_timeout_exception.mustache", errorsDir, "gateway_timeout_exception.dart"),
-            new SupportingFileSpec("errors/unprocessable_entity_exception.mustache", errorsDir, "unprocessable_entity_exception.dart"),
-            new SupportingFileSpec("errors/too_many_requests_exception.mustache", errorsDir, "too_many_requests_exception.dart"),
-            new SupportingFileSpec("errors/internal_server_error_exception.mustache", errorsDir, "internal_server_error_exception.dart"),
-            new SupportingFileSpec("errors/network_exception.mustache", errorsDir, "network_exception.dart"),
-            new SupportingFileSpec("errors/network_timeout_exception.mustache", errorsDir, "network_timeout_exception.dart"),
-            new SupportingFileSpec("errors/stream_exception.mustache", errorsDir, "stream_exception.dart"),
-            new SupportingFileSpec("errors/response_too_large_exception.mustache", errorsDir, "response_too_large_exception.dart"),
-            new SupportingFileSpec("errors/serialization_exception.mustache", errorsDir, "serialization_exception.dart"),
-            new SupportingFileSpec("errors/oauth2_server_exception.mustache", errorsDir, "oauth2_server_exception.dart"),
-            new SupportingFileSpec("errors/oauth2_token_exception.mustache", errorsDir, "oauth2_token_exception.dart"),
-            new SupportingFileSpec("header_selector.mustache", srcDir, "header_selector.dart"),
-            new SupportingFileSpec("object_serializer.mustache", srcDir, "object_serializer.dart"),
-            new SupportingFileSpec("iso8601_duration.mustache", srcDir, "iso8601_duration.dart"),
-            new SupportingFileSpec("value_serializer.mustache", srcDir, "value_serializer.dart"),
-            new SupportingFileSpec("constraint_validator.mustache", srcDir, "constraint_validator.dart"),
-            new SupportingFileSpec("trace_context_util.mustache", srcDir, "trace_context_util.dart"),
-            new SupportingFileSpec("call_hook.mustache", srcDir, "call_hook.dart"),
-            new SupportingFileSpec("call_info.mustache", srcDir, "call_info.dart"),
-            new SupportingFileSpec("call_outcome.mustache", srcDir, "call_outcome.dart"),
-            new SupportingFileSpec("api_response.mustache", srcDir, "api_http_response.dart"),
-            new SupportingFileSpec("api_result.mustache", srcDir, "api_result.dart"),
-            new SupportingFileSpec("api_stream_response.mustache", srcDir, "api_stream_response.dart"),
-            new SupportingFileSpec("body_source.mustache", srcDir, "body_source.dart"),
-            new SupportingFileSpec("body_source_files_io.mustache", srcDir, "body_source_files_io.dart"),
-            new SupportingFileSpec("body_source_files_web.mustache", srcDir, "body_source_files_web.dart"),
-            new SupportingFileSpec("byte_stream.mustache", srcDir, "byte_stream.dart"),
-            new SupportingFileSpec("paginator.mustache", srcDir, "paginator.dart"),
-            new SupportingFileSpec("page.mustache", srcDir, "page.dart"),
-            new SupportingFileSpec("link_header.mustache", srcDir, "link_header.dart"),
-            new SupportingFileSpec("errors/pagination_exception.mustache", errorsDir, "pagination_exception.dart"),
-            new SupportingFileSpec("errors/cancelled_exception.mustache", errorsDir, "cancelled_exception.dart"),
-            new SupportingFileSpec("event_stream.mustache", srcDir, "event_stream.dart"),
-            new SupportingFileSpec("server_sent_event.mustache", srcDir, "server_sent_event.dart"),
-            new SupportingFileSpec("stream_options.mustache", srcDir, "stream_options.dart"),
-            new SupportingFileSpec("cancellation_token.mustache", srcDir, "cancellation_token.dart"),
-            new SupportingFileSpec("clock.mustache", srcDir, "clock.dart"),
-            new SupportingFileSpec("json_lines_stream.mustache", srcDir, "json_lines_stream.dart"),
-            new SupportingFileSpec("sse_stream.mustache", srcDir, "sse_stream.dart"),
-            new SupportingFileSpec("retry_after.mustache", srcDir, "retry_after.dart"),
-            new SupportingFileSpec("api_client.mustache", srcDir, "api_client.dart"),
-            new SupportingFileSpec("abstract_api_client.mustache", srcDir, "abstract_api_client.dart"),
-            new SupportingFileSpec("default_api_client.mustache", srcDir, "default_api_client.dart"),
-            new SupportingFileSpec("default_api_client_io.mustache", srcDir, "default_api_client_io.dart"),
-            new SupportingFileSpec("default_api_client_web.mustache", srcDir, "default_api_client_web.dart"),
-            new SupportingFileSpec("environment.mustache", srcDir, "environment.dart"),
-            new SupportingFileSpec("environment_io.mustache", srcDir, "environment_io.dart"),
-            new SupportingFileSpec("environment_web.mustache", srcDir, "environment_web.dart"),
-            new SupportingFileSpec("base_api.mustache", Path.of(srcDir, "api").toString(), "base_api.dart"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(srcDir, "auth").toString(), "authenticator.dart"),
-            new SupportingFileSpec("barrel.mustache", "lib", pkg + ".dart"),
-            new SupportingFileSpec("pubspec.mustache", "", "pubspec.yaml"),
-            new SupportingFileSpec("analysis_options.mustache", "", "analysis_options.yaml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("configuration.mustache", srcDir, "configuration.dart");
+            filePlan.add("transport_options.mustache", srcDir, "transport_options.dart");
+            filePlan.add("server_configuration.mustache", srcDir, "server_configuration.dart");
+            filePlan.add("servers.mustache", srcDir, "servers.dart");
+            filePlan.add("errors/root_exception.mustache", errorsDir, errorPrefixSnake() + "_exception.dart");
+            filePlan.add("errors/api_exception.mustache", errorsDir, "api_exception.dart");
+            filePlan.add("errors/client_exception.mustache", errorsDir, "client_exception.dart");
+            filePlan.add("errors/server_exception.mustache", errorsDir, "server_exception.dart");
+            filePlan.add("errors/bad_request_exception.mustache", errorsDir, "bad_request_exception.dart");
+            filePlan.add("errors/unauthorized_exception.mustache", errorsDir, "unauthorized_exception.dart");
+            filePlan.add("errors/forbidden_exception.mustache", errorsDir, "forbidden_exception.dart");
+            filePlan.add("errors/not_found_exception.mustache", errorsDir, "not_found_exception.dart");
+            filePlan.add("errors/conflict_exception.mustache", errorsDir, "conflict_exception.dart");
+            filePlan.add("errors/payment_required_exception.mustache", errorsDir, "payment_required_exception.dart");
+            filePlan.add("errors/method_not_allowed_exception.mustache", errorsDir, "method_not_allowed_exception.dart");
+            filePlan.add("errors/request_timeout_exception.mustache", errorsDir, "request_timeout_exception.dart");
+            filePlan.add("errors/gone_exception.mustache", errorsDir, "gone_exception.dart");
+            filePlan.add("errors/payload_too_large_exception.mustache", errorsDir, "payload_too_large_exception.dart");
+            filePlan.add("errors/unsupported_media_type_exception.mustache", errorsDir, "unsupported_media_type_exception.dart");
+            filePlan.add("errors/locked_exception.mustache", errorsDir, "locked_exception.dart");
+            filePlan.add("errors/not_implemented_exception.mustache", errorsDir, "not_implemented_exception.dart");
+            filePlan.add("errors/bad_gateway_exception.mustache", errorsDir, "bad_gateway_exception.dart");
+            filePlan.add("errors/service_unavailable_exception.mustache", errorsDir, "service_unavailable_exception.dart");
+            filePlan.add("errors/gateway_timeout_exception.mustache", errorsDir, "gateway_timeout_exception.dart");
+            filePlan.add("errors/unprocessable_entity_exception.mustache", errorsDir, "unprocessable_entity_exception.dart");
+            filePlan.add("errors/too_many_requests_exception.mustache", errorsDir, "too_many_requests_exception.dart");
+            filePlan.add("errors/internal_server_error_exception.mustache", errorsDir, "internal_server_error_exception.dart");
+            filePlan.add("errors/network_exception.mustache", errorsDir, "network_exception.dart");
+            filePlan.add("errors/network_timeout_exception.mustache", errorsDir, "network_timeout_exception.dart");
+            filePlan.add("errors/stream_exception.mustache", errorsDir, "stream_exception.dart");
+            filePlan.add("errors/response_too_large_exception.mustache", errorsDir, "response_too_large_exception.dart");
+            filePlan.add("errors/serialization_exception.mustache", errorsDir, "serialization_exception.dart");
+            filePlan.add("errors/oauth2_server_exception.mustache", errorsDir, "oauth2_server_exception.dart");
+            filePlan.add("errors/oauth2_token_exception.mustache", errorsDir, "oauth2_token_exception.dart");
+            filePlan.add("header_selector.mustache", srcDir, "header_selector.dart");
+            filePlan.add("object_serializer.mustache", srcDir, "object_serializer.dart");
+            filePlan.add("iso8601_duration.mustache", srcDir, "iso8601_duration.dart");
+            filePlan.add("value_serializer.mustache", srcDir, "value_serializer.dart");
+            filePlan.add("constraint_validator.mustache", srcDir, "constraint_validator.dart");
+            filePlan.add("trace_context_util.mustache", srcDir, "trace_context_util.dart");
+            filePlan.add("call_hook.mustache", srcDir, "call_hook.dart");
+            filePlan.add("call_info.mustache", srcDir, "call_info.dart");
+            filePlan.add("call_outcome.mustache", srcDir, "call_outcome.dart");
+            filePlan.add("api_response.mustache", srcDir, "api_http_response.dart");
+            filePlan.add("api_result.mustache", srcDir, "api_result.dart");
+            filePlan.add("api_stream_response.mustache", srcDir, "api_stream_response.dart");
+            filePlan.add("body_source.mustache", srcDir, "body_source.dart");
+            filePlan.add("body_source_files_io.mustache", srcDir, "body_source_files_io.dart");
+            filePlan.add("body_source_files_web.mustache", srcDir, "body_source_files_web.dart");
+            filePlan.add("byte_stream.mustache", srcDir, "byte_stream.dart");
+            filePlan.add("paginator.mustache", srcDir, "paginator.dart");
+            filePlan.add("page.mustache", srcDir, "page.dart");
+            filePlan.add("link_header.mustache", srcDir, "link_header.dart");
+            filePlan.add("errors/pagination_exception.mustache", errorsDir, "pagination_exception.dart");
+            filePlan.add("errors/cancelled_exception.mustache", errorsDir, "cancelled_exception.dart");
+            filePlan.add("event_stream.mustache", srcDir, "event_stream.dart");
+            filePlan.add("server_sent_event.mustache", srcDir, "server_sent_event.dart");
+            filePlan.add("stream_options.mustache", srcDir, "stream_options.dart");
+            filePlan.add("cancellation_token.mustache", srcDir, "cancellation_token.dart");
+            filePlan.add("clock.mustache", srcDir, "clock.dart");
+            filePlan.add("json_lines_stream.mustache", srcDir, "json_lines_stream.dart");
+            filePlan.add("sse_stream.mustache", srcDir, "sse_stream.dart");
+            filePlan.add("retry_after.mustache", srcDir, "retry_after.dart");
+            filePlan.add("api_client.mustache", srcDir, "api_client.dart");
+            filePlan.add("abstract_api_client.mustache", srcDir, "abstract_api_client.dart");
+            filePlan.add("default_api_client.mustache", srcDir, "default_api_client.dart");
+            filePlan.add("default_api_client_io.mustache", srcDir, "default_api_client_io.dart");
+            filePlan.add("default_api_client_web.mustache", srcDir, "default_api_client_web.dart");
+            filePlan.add("environment.mustache", srcDir, "environment.dart");
+            filePlan.add("environment_io.mustache", srcDir, "environment_io.dart");
+            filePlan.add("environment_web.mustache", srcDir, "environment_web.dart");
+            filePlan.add("base_api.mustache", Path.of(srcDir, "api").toString(), "base_api.dart");
+            filePlan.add("authenticator.mustache", Path.of(srcDir, "auth").toString(), "authenticator.dart");
+            filePlan.add("barrel.mustache", "lib", pkg + ".dart");
+            filePlan.add("pubspec.mustache", "", "pubspec.yaml");
+            filePlan.add("analysis_options.mustache", "", "analysis_options.yaml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* Outside lib/, so it never ships as package API; it imports the package by
              * its own name, and dart analyze covers the directory with the package rules. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.dart"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.dart");
+        });
     }
 
     @Override
@@ -358,141 +360,114 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", srcDir, clientClassFile + ".dart"));
+        filePlan.add("client.mustache", srcDir, clientClassFile + ".dart");
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // The dev-dependency manifest: one line per dependency an emitted test
             // imports. Every client keep-lists its own package manifest, so this
             // generator-owned file is the only thing keeping the two in step.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "dev_dependencies.mustache",
                             ".openapi-generator",
-                            "DEV-DEPENDENCIES"));
+                            "DEV-DEPENDENCIES");
             // Declares every behaviour id the tests carry as a tag, so the runner does not
             // warn about undeclared tags.
-            supportingFiles.add(new SupportingFile("dart_test.mustache", "", "dart_test.yaml"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("dart_test.mustache", "", "dart_test.yaml");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "test",
-                            "default_api_client_unit_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.dart");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.dart");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "test",
-                            "header_selector_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.dart");
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
-                            "value_serializer_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.dart");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "test",
-                            "trace_context_util_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/call_hook_test.mustache", "test", "call_hook_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.dart");
+            filePlan.add(
+                            "test/call_hook_test.mustache", "test", "call_hook_test.dart");
+            filePlan.add(
                             "test/call_hook_recipe_test.mustache",
                             "test",
-                            "call_hook_recipe_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "call_hook_recipe_test.dart");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.dart"));
-        }
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.dart");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper.mustache",
                             "test",
-                            "testcontainers_helper.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "testcontainers_helper.dart");
+            filePlan.add(
                             "test/fake_clock.mustache",
                             "test",
-                            "fake_clock.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "test", "pet_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "fake_clock.dart");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "test", "pet_api_test.dart");
+            filePlan.add(
                             "test/api/store_api_test.mustache",
                             "test",
-                            "store_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "store_api_test.dart");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.dart");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "test",
-                            "object_serializer_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/base_api_test.mustache", "test", "base_api_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.dart");
+            filePlan.add(
+                            "test/base_api_test.mustache", "test", "base_api_test.dart");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.dart");
+            filePlan.add(
                             "test/readme_test.mustache",
                             "test",
-                            "readme_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "readme_test.dart");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/metadata_test.mustache", "test", "metadata_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.dart");
+            filePlan.add(
+                            "test/metadata_test.mustache", "test", "metadata_test.dart");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.dart");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.dart");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.dart");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_result_test.dart");
+            filePlan.add(
                             "test/event_stream_test.mustache",
                             "test",
-                            "event_stream_test.dart"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "event_stream_test.dart");
+            filePlan.add(
                             "test/default_api_client_web_test.mustache",
                             "test",
-                            "default_api_client_web_test.dart"));
-        }
+                            "default_api_client_web_test.dart");
+        });
     }
 
     /**
@@ -501,34 +476,31 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * processOpts: the scheme flags are only set once the spec is parsed.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
-        addTestIf(hasBasicAuth, "basic_authenticator_test");
-        addTestIf(hasBearerAuth, "bearer_authenticator_test");
-        addTestIf(hasApiKeyAuth, "api_key_authenticator_test");
-        addTestIf(hasAnyOAuth2 || hasOpenIdConnect, "oauth2_token_manager_test");
-        addTestIf(
-                hasOAuth2AuthorizationCode,
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
+        addTestIf(FileCondition.BASIC, "basic_authenticator_test");
+        addTestIf(FileCondition.BEARER, "bearer_authenticator_test");
+        addTestIf(FileCondition.API_KEY, "api_key_authenticator_test");
+        addTestIf(FileCondition.ANY_OAUTH_OR_OPENID, "oauth2_token_manager_test");
+        addTestIf(FileCondition.AUTHORIZATION_CODE,
                 "oauth2_auth_code_authenticator_test",
                 "oauth2_authorization_code_authenticator_test");
-        addTestIf(hasOAuth2Implicit, "oauth2_implicit_authenticator_test");
-        addTestIf(hasOAuth2ClientCredentials, "oauth2_client_credentials_authenticator_test");
-        addTestIf(hasOAuth2Password, "oauth2_password_authenticator_test");
-        addTestIf(hasOpenIdConnect, "openid_connect_authenticator_test");
+        addTestIf(FileCondition.IMPLICIT, "oauth2_implicit_authenticator_test");
+        addTestIf(FileCondition.CLIENT_CREDENTIALS, "oauth2_client_credentials_authenticator_test");
+        addTestIf(FileCondition.PASSWORD, "oauth2_password_authenticator_test");
+        addTestIf(FileCondition.OPENID_CONNECT, "openid_connect_authenticator_test");
+        });
     }
 
-    private void addTestIf(boolean condition, String template) {
+    private void addTestIf(FileCondition condition, String template) {
         addTestIf(condition, template, template);
     }
 
-    private void addTestIf(boolean condition, String template, String file) {
-        if (condition) {
-            supportingFiles.add(
-                    new SupportingFile("test/" + template + ".mustache", "test", file + ".dart"));
-        }
+    private void addTestIf(FileCondition condition, String template, String file) {
+        filePlan.when(condition, () -> {
+            filePlan.add("test/" + template + ".mustache", "test", file + ".dart");
+        });
     }
 
     /**
@@ -1140,16 +1112,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final String scopes = formatDartScopes(spec.scopes());
         final List<String> imports;
         final String constructorSig;
         final String superCall;
 
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             imports = List.of("basic_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
@@ -1158,13 +1127,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, username: username, password: password, "
                             + "credentialsProvider: credentialsProvider, environment: environment";
-        } else if ("DigestAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DIGEST) {
             imports = List.of("digest_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
                             + "Map<String, String>? environment";
             superCall = "host: host, username: username, password: password, environment: environment";
-        } else if ("BearerAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.BEARER) {
             imports = List.of("dart:async", "bearer_authenticator.dart");
             constructorSig =
                     "required String host, String? token, "
@@ -1173,7 +1142,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, token: token, tokenProvider: tokenProvider, "
                             + "environment: environment";
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             final String loc = NamingConvention.CAMEL_CASE.apply(
                     spec.keyIn() != null
                             ? spec.keyIn().toLowerCase(Locale.ROOT)
@@ -1188,7 +1157,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', apiKey: apiKey, apiKeyProvider: apiKeyProvider, location: ApiKeyLocation."
                             + loc
                             + ", environment: environment";
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             imports = List.of("oauth2_client_credentials_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1199,7 +1168,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.PASSWORD) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1216,7 +1185,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + ", username: username, password: password, scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1234,7 +1203,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + refreshArg
                             + ", environment: environment";
-        } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.IMPLICIT) {
             imports = List.of("oauth2_implicit_authenticator.dart");
             constructorSig = "required String host, String? clientId, "
                     + "Map<String, String>? environment";
@@ -1244,7 +1213,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
             imports = List.of("oauth2_device_authorization_authenticator.dart");
@@ -1261,17 +1230,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + refreshArg
                             + ", environment: environment";
             /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-            if (deviceSchemes.isEmpty()) {
+            if (claimFirstScheme("device", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", baseSchemeContext(spec).get("className"));
                 entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
                 entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
                 entry.put("scopesLiteral", scopes);
-                if (spec.isPrimary()) {
-                    deviceSchemes.add(entry);
-                }
+                deviceSchemes.add(entry);
             }
-        } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             imports = List.of("openid_connect_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1292,13 +1259,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             final String literal = "'" + escapeDartString(String.valueOf(metadataUrl)) + "'";
             ctx.put("metadataUrlLiteral", literal);
             /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-            if (metadataUrlSchemes.isEmpty()) {
+            if (claimFirstScheme("metadata_url", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", ctx.get("className"));
                 entry.put("metadataUrlLiteral", literal);
-                if (spec.isPrimary()) {
-                    metadataUrlSchemes.add(entry);
-                }
+                metadataUrlSchemes.add(entry);
             }
         }
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));

@@ -1,6 +1,10 @@
 package io.github.mridang.codegen.generators.go;
 
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -10,7 +14,6 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -320,312 +323,280 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);
         additionalProperties.put("clientClassFile", clientClassFile);
-        supportingFiles.add(
-                new SupportingFile("client.mustache", "pkg", clientClassFile + ".go"));
+        filePlan.add("client.mustache", "pkg", clientClassFile + ".go");
         additionalProperties.put("credentialSchemes", credentialSchemes);
-        supportingFiles.add(new SupportingFile("credentials.mustache", "pkg", "credentials.go"));
+        filePlan.add("credentials.mustache", "pkg", "credentials.go");
 
-        if (generateExamples) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "examples/quickstart.mustache", "examples/quickstart", "main.go"));
-        }
+        filePlan.when(FileCondition.EXAMPLES, () -> {
+            filePlan.add(
+                            "examples/quickstart.mustache", "examples/quickstart", "main.go");
+        });
 
-        if (generateTests) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(
                             "test/testcontainers_helper_test.mustache",
                             "test",
-                            "testcontainers_helper_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/pet_api_test.mustache", "test", "pet_api_test.go"));
+                            "testcontainers_helper_test.go");
+            filePlan.add(
+                            "test/api/pet_api_test.mustache", "test", "pet_api_test.go");
             /* Golden only: it is written against the fixture's own operations. */
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/paginator_test.mustache", "pkg", "paginator_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/tuple_test.mustache", "pkg/tuple", "tuple_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/model_test.mustache", "test", "model_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/readme_test.mustache", "test", "readme_test.go"));
-            supportingFiles.add(
-                    new SupportingFile("test/skills_test.mustache", "test", "skills_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/api/store_api_test.mustache", "test", "store_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
+                            "test/paginator_test.mustache", "pkg", "paginator_test.go");
+            filePlan.add(
+                            "test/tuple_test.mustache", "pkg/tuple", "tuple_test.go");
+            filePlan.add("test/model_test.mustache", "test", "model_test.go");
+            filePlan.add("test/readme_test.mustache", "test", "readme_test.go");
+            filePlan.add("test/skills_test.mustache", "test", "skills_test.go");
+            filePlan.add(
+                            "test/api/store_api_test.mustache", "test", "store_api_test.go");
+            filePlan.add(
                             "test/default_api_client_test.mustache",
                             "test",
-                            "default_api_client_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_test.go");
+            filePlan.add(
                             "test/object_serializer_test.mustache",
                             "pkg",
-                            "object_serializer_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "object_serializer_test.go");
+            filePlan.add(
                             "test/iso8601_test.mustache",
                             "test",
-                            "iso8601_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "iso8601_test.go");
+            filePlan.add(
                             "test/base_api_test.mustache",
                             "test",
-                            "base_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.go");
+            filePlan.add(
                             "test/metadata_test.mustache",
                             "test",
-                            "metadata_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "metadata_test.go");
+            filePlan.add(
                             "test/composed_schema_test.mustache",
                             "test",
-                            "composed_schema_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "composed_schema_test.go");
+            filePlan.add(
                             "test/client_test.mustache",
                             "test",
-                            "client_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "client_test.go");
+            filePlan.add(
                             "test/api_error_test.mustache",
                             "test",
-                            "api_error_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_error_test.go");
+            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
-                            "server_configuration_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_configuration_test.go");
+            filePlan.add(
                             "test/server_variable_test.mustache",
                             "test",
-                            "server_variable_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/otelhook_test.mustache", "test", "otelhook_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "server_variable_test.go");
+            filePlan.add(
+                            "test/otelhook_test.mustache", "test", "otelhook_test.go");
+            filePlan.add(
                             "test/api_result_test.mustache",
                             "test",
-                            "api_result_test.go"));
-        }
+                            "api_result_test.go");
+        });
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
                             "test/value_serializer_test.mustache",
                             "pkg",
-                            "value_serializer_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "value_serializer_test.go");
+            filePlan.add(
                             "test/header_selector_test.mustache",
                             "pkg",
-                            "header_selector_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "header_selector_test.go");
+            filePlan.add(
                             "test/configuration_test.mustache",
                             "test",
-                            "configuration_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "configuration_test.go");
+            filePlan.add(
                             "test/transport_options_test.mustache",
                             "test",
-                            "transport_options_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "transport_options_test.go");
+            filePlan.add(
                             "test/trace_context_util_test.mustache",
                             "pkg",
-                            "trace_context_util_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/call_hook_test.mustache", "pkg", "call_hook_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/event_stream_test.mustache", "pkg", "event_stream_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "trace_context_util_test.go");
+            filePlan.add(
+                            "test/call_hook_test.mustache", "pkg", "call_hook_test.go");
+            filePlan.add(
+                            "test/event_stream_test.mustache", "pkg", "event_stream_test.go");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "pkg",
-                            "default_api_client_unit_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "default_api_client_unit_test.go");
+            filePlan.add(
                             "test/base_api_unit_test.mustache",
                             "pkg",
-                            "base_api_test.go"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "base_api_test.go");
+            filePlan.add(
                             "test/request_option_test.mustache",
                             "pkg",
-                            "request_option_test.go"));
-        }
+                            "request_option_test.go");
+        });
     }
 
     /** {@inheritDoc} */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
-        return List.of(
-                new SupportingFileSpec("readme.mustache", "", "README.md"),
-                new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-                new SupportingFileSpec("doc.mustache", "pkg", "doc.go"),
-                new SupportingFileSpec("configuration.mustache", "pkg", "configuration.go"),
-                new SupportingFileSpec(
-                        "transport_options.mustache", "pkg", "transport_options.go"),
-                new SupportingFileSpec(
-                        "server_configuration.mustache", "pkg", "server_configuration.go"),
-                new SupportingFileSpec("servers.mustache", "pkg", "servers.go"),
-                new SupportingFileSpec(
-                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go"),
-                new SupportingFileSpec("api_error.mustache", "pkg/errors", "api_exception.go"),
-                new SupportingFileSpec(
-                        "errors/client_error.mustache", "pkg/errors", "client_exception.go"),
-                new SupportingFileSpec(
-                        "errors/server_error.mustache", "pkg/errors", "server_exception.go"),
-                new SupportingFileSpec(
+    protected void planFiles() {
+        
+                filePlan.add("readme.mustache", "", "README.md");
+                filePlan.add("skills.mustache", "", "SKILLS.md");
+                filePlan.add("doc.mustache", "pkg", "doc.go");
+                filePlan.add("configuration.mustache", "pkg", "configuration.go");
+                filePlan.add(
+                        "transport_options.mustache", "pkg", "transport_options.go");
+                filePlan.add(
+                        "server_configuration.mustache", "pkg", "server_configuration.go");
+                filePlan.add("servers.mustache", "pkg", "servers.go");
+                filePlan.add(
+                        "errors/root_error.mustache", "pkg/errors", errorPrefixSnake() + "_exception.go");
+                filePlan.add("api_error.mustache", "pkg/errors", "api_exception.go");
+                filePlan.add(
+                        "errors/client_error.mustache", "pkg/errors", "client_exception.go");
+                filePlan.add(
+                        "errors/server_error.mustache", "pkg/errors", "server_exception.go");
+                filePlan.add(
                         "errors/bad_request_error.mustache",
                         "pkg/errors",
-                        "bad_request_exception.go"),
-                new SupportingFileSpec(
+                        "bad_request_exception.go");
+                filePlan.add(
                         "errors/unauthorized_error.mustache",
                         "pkg/errors",
-                        "unauthorized_exception.go"),
-                new SupportingFileSpec(
-                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_exception.go"),
-                new SupportingFileSpec(
-                        "errors/not_found_error.mustache", "pkg/errors", "not_found_exception.go"),
-                new SupportingFileSpec(
-                        "errors/conflict_error.mustache", "pkg/errors", "conflict_exception.go"),
-                new SupportingFileSpec(
-                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_exception.go"),
-                new SupportingFileSpec(
-                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_exception.go"),
-                new SupportingFileSpec(
-                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_exception.go"),
-                new SupportingFileSpec(
-                        "errors/gone_error.mustache", "pkg/errors", "gone_exception.go"),
-                new SupportingFileSpec(
-                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_exception.go"),
-                new SupportingFileSpec(
-                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_exception.go"),
-                new SupportingFileSpec(
-                        "errors/locked_error.mustache", "pkg/errors", "locked_exception.go"),
-                new SupportingFileSpec(
-                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_exception.go"),
-                new SupportingFileSpec(
-                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_exception.go"),
-                new SupportingFileSpec(
-                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_exception.go"),
-                new SupportingFileSpec(
-                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_exception.go"),
-                new SupportingFileSpec(
+                        "unauthorized_exception.go");
+                filePlan.add(
+                        "errors/forbidden_error.mustache", "pkg/errors", "forbidden_exception.go");
+                filePlan.add(
+                        "errors/not_found_error.mustache", "pkg/errors", "not_found_exception.go");
+                filePlan.add(
+                        "errors/conflict_error.mustache", "pkg/errors", "conflict_exception.go");
+                filePlan.add(
+                        "errors/payment_required_error.mustache", "pkg/errors", "payment_required_exception.go");
+                filePlan.add(
+                        "errors/method_not_allowed_error.mustache", "pkg/errors", "method_not_allowed_exception.go");
+                filePlan.add(
+                        "errors/request_timeout_error.mustache", "pkg/errors", "request_timeout_exception.go");
+                filePlan.add(
+                        "errors/gone_error.mustache", "pkg/errors", "gone_exception.go");
+                filePlan.add(
+                        "errors/payload_too_large_error.mustache", "pkg/errors", "payload_too_large_exception.go");
+                filePlan.add(
+                        "errors/unsupported_media_type_error.mustache", "pkg/errors", "unsupported_media_type_exception.go");
+                filePlan.add(
+                        "errors/locked_error.mustache", "pkg/errors", "locked_exception.go");
+                filePlan.add(
+                        "errors/not_implemented_error.mustache", "pkg/errors", "not_implemented_exception.go");
+                filePlan.add(
+                        "errors/bad_gateway_error.mustache", "pkg/errors", "bad_gateway_exception.go");
+                filePlan.add(
+                        "errors/service_unavailable_error.mustache", "pkg/errors", "service_unavailable_exception.go");
+                filePlan.add(
+                        "errors/gateway_timeout_error.mustache", "pkg/errors", "gateway_timeout_exception.go");
+                filePlan.add(
                         "errors/unprocessable_entity_error.mustache",
                         "pkg/errors",
-                        "unprocessable_entity_exception.go"),
-                new SupportingFileSpec(
+                        "unprocessable_entity_exception.go");
+                filePlan.add(
                         "errors/too_many_requests_error.mustache",
                         "pkg/errors",
-                        "too_many_requests_exception.go"),
-                new SupportingFileSpec(
+                        "too_many_requests_exception.go");
+                filePlan.add(
                         "errors/internal_server_error.mustache",
                         "pkg/errors",
-                        "internal_server_error_exception.go"),
-                new SupportingFileSpec(
-                        "errors/network_error.mustache", "pkg/errors", "network_exception.go"),
-                new SupportingFileSpec(
+                        "internal_server_error_exception.go");
+                filePlan.add(
+                        "errors/network_error.mustache", "pkg/errors", "network_exception.go");
+                filePlan.add(
                         "errors/network_timeout_error.mustache",
                         "pkg/errors",
-                        "network_timeout_exception.go"),
-                new SupportingFileSpec(
-                        "errors/stream_error.mustache", "pkg/errors", "stream_exception.go"),
-                new SupportingFileSpec(
+                        "network_timeout_exception.go");
+                filePlan.add(
+                        "errors/stream_error.mustache", "pkg/errors", "stream_exception.go");
+                filePlan.add(
                         "errors/response_too_large_error.mustache",
                         "pkg/errors",
-                        "response_too_large_exception.go"),
-                new SupportingFileSpec(
-                        "errors/pagination_error.mustache", "pkg/errors", "pagination_exception.go"),
-                new SupportingFileSpec(
+                        "response_too_large_exception.go");
+                filePlan.add(
+                        "errors/pagination_error.mustache", "pkg/errors", "pagination_exception.go");
+                filePlan.add(
                         "errors/serialization_error.mustache",
                         "pkg/errors",
-                        "serialization_exception.go"),
-                new SupportingFileSpec(
+                        "serialization_exception.go");
+                filePlan.add(
                         "errors/oauth2_server_error.mustache",
                         "pkg/errors",
-                        "oauth2_server_exception.go"),
-                new SupportingFileSpec(
+                        "oauth2_server_exception.go");
+                filePlan.add(
                         "errors/oauth2_token_error.mustache",
                         "pkg/errors",
-                        "oauth2_token_exception.go"),
-                new SupportingFileSpec("errors_exports.mustache", "pkg", "errors.go"),
-                new SupportingFileSpec("header_selector.mustache", "pkg", "header_selector.go"),
-                new SupportingFileSpec(
-                        "object_serializer.mustache", "pkg", "object_serializer.go"),
-                new SupportingFileSpec("iso8601.mustache", "pkg", "iso8601.go"),
-                new SupportingFileSpec("value_serializer.mustache", "pkg", "value_serializer.go"),
-                new SupportingFileSpec(
-                        "trace_context_util.mustache", "pkg", "trace_context_util.go"),
-                new SupportingFileSpec("call_hook.mustache", "pkg", "call_hook.go"),
-                new SupportingFileSpec("otelhook.mustache", "pkg/otelhook", "otelhook.go"),
-                new SupportingFileSpec("api_response.mustache", "pkg", "api_http_response.go"),
-                new SupportingFileSpec("api_result.mustache", "pkg", "api_result.go"),
-                new SupportingFileSpec(
-                        "api_stream_response.mustache", "pkg", "api_stream_response.go"),
-                new SupportingFileSpec("body_source_alias.mustache", "pkg", "body_source.go"),
-                new SupportingFileSpec(
-                        "body_source.mustache", "pkg/internal/bodysource", "body_source.go"),
-                new SupportingFileSpec("page.mustache", "pkg", "page.go"),
-                new SupportingFileSpec("paginator.mustache", "pkg", "paginator.go"),
-                new SupportingFileSpec("link_header.mustache", "pkg", "link_header.go"),
-                new SupportingFileSpec("byte_stream.mustache", "pkg", "byte_stream.go"),
-                new SupportingFileSpec("event_stream.mustache", "pkg", "event_stream.go"),
-                new SupportingFileSpec(
-                        "server_sent_event.mustache", "pkg", "server_sent_event.go"),
-                new SupportingFileSpec(
-                        "json_lines_stream.mustache", "pkg", "json_lines_stream.go"),
-                new SupportingFileSpec("sse_stream.mustache", "pkg", "sse_stream.go"),
-                new SupportingFileSpec("api_client.mustache", "pkg", "api_client.go"),
-                new SupportingFileSpec(
-                        "default_api_client.mustache", "pkg", "default_api_client.go"),
-                new SupportingFileSpec("base_api.mustache", "pkg", "base_api.go"),
-                new SupportingFileSpec(
-                        "constraint_validator.mustache", "pkg", "constraint_validator.go"),
-                new SupportingFileSpec("request_option.mustache", "pkg", "request_option.go"),
-                new SupportingFileSpec("path_utils.mustache", "pkg", "path_utils.go"),
-                new SupportingFileSpec("authenticator.mustache", "pkg", "authenticator.go"),
-                new SupportingFileSpec("go_mod.mustache", "", "go.mod"),
-                new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-                new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-                new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-                new SupportingFileSpec(
+                        "oauth2_token_exception.go");
+                filePlan.add("errors_exports.mustache", "pkg", "errors.go");
+                filePlan.add("header_selector.mustache", "pkg", "header_selector.go");
+                filePlan.add(
+                        "object_serializer.mustache", "pkg", "object_serializer.go");
+                filePlan.add("iso8601.mustache", "pkg", "iso8601.go");
+                filePlan.add("value_serializer.mustache", "pkg", "value_serializer.go");
+                filePlan.add(
+                        "trace_context_util.mustache", "pkg", "trace_context_util.go");
+                filePlan.add("call_hook.mustache", "pkg", "call_hook.go");
+                filePlan.add("otelhook.mustache", "pkg/otelhook", "otelhook.go");
+                filePlan.add("api_response.mustache", "pkg", "api_http_response.go");
+                filePlan.add("api_result.mustache", "pkg", "api_result.go");
+                filePlan.add(
+                        "api_stream_response.mustache", "pkg", "api_stream_response.go");
+                filePlan.add("body_source_alias.mustache", "pkg", "body_source.go");
+                filePlan.add(
+                        "body_source.mustache", "pkg/internal/bodysource", "body_source.go");
+                filePlan.add("page.mustache", "pkg", "page.go");
+                filePlan.add("paginator.mustache", "pkg", "paginator.go");
+                filePlan.add("link_header.mustache", "pkg", "link_header.go");
+                filePlan.add("byte_stream.mustache", "pkg", "byte_stream.go");
+                filePlan.add("event_stream.mustache", "pkg", "event_stream.go");
+                filePlan.add(
+                        "server_sent_event.mustache", "pkg", "server_sent_event.go");
+                filePlan.add(
+                        "json_lines_stream.mustache", "pkg", "json_lines_stream.go");
+                filePlan.add("sse_stream.mustache", "pkg", "sse_stream.go");
+                filePlan.add("api_client.mustache", "pkg", "api_client.go");
+                filePlan.add(
+                        "default_api_client.mustache", "pkg", "default_api_client.go");
+                filePlan.add("base_api.mustache", "pkg", "base_api.go");
+                filePlan.add(
+                        "constraint_validator.mustache", "pkg", "constraint_validator.go");
+                filePlan.add("request_option.mustache", "pkg", "request_option.go");
+                filePlan.add("path_utils.mustache", "pkg", "path_utils.go");
+                filePlan.add("authenticator.mustache", "pkg", "authenticator.go");
+                filePlan.add("go_mod.mustache", "", "go.mod");
+                filePlan.add("makefile.mustache", "", "Makefile");
+                filePlan.add("editorconfig.mustache", "", ".editorconfig");
+                filePlan.add("gitignore.mustache", "", ".gitignore");
+                filePlan.add(
                         "dev_dependencies.mustache",
                         ".openapi-generator",
-                        "DEV-DEPENDENCIES"),
-                new SupportingFileSpec("golangci.mustache", "", ".golangci.yml"),
-                new SupportingFileSpec("models/set.mustache", "pkg/models", "set.go"),
-                new SupportingFileSpec(
-                        "models/json_marshal.mustache", "pkg/models", "json_marshal.go"),
-                new SupportingFileSpec(
+                        "DEV-DEPENDENCIES");
+                filePlan.add("golangci.mustache", "", ".golangci.yml");
+                filePlan.add("models/set.mustache", "pkg/models", "set.go");
+                filePlan.add(
+                        "models/json_marshal.mustache", "pkg/models", "json_marshal.go");
+                filePlan.add(
                         "internal/protoduration.mustache",
                         "pkg/internal/protoduration",
-                        "protoduration.go"),
-                new SupportingFileSpec(
+                        "protoduration.go");
+                filePlan.add(
                         "internal/exactdecimal.mustache",
                         "pkg/internal/exactdecimal",
-                        "exactdecimal.go"),
-                new SupportingFileSpec(
+                        "exactdecimal.go");
+                filePlan.add(
                         "internal/clock.mustache",
                         "pkg/internal/clock",
-                        "clock.go"),
-                new SupportingFileSpec(
+                        "clock.go");
+                filePlan.add(
                         "internal/tuple.mustache",
                         "pkg/tuple",
-                        "tuple.go"),
-                new SupportingFileSpec(
-                        "models/date_time.mustache", "pkg/models", "date_time.go"));
+                        "tuple.go");
+                filePlan.add(
+                        "models/date_time.mustache", "pkg/models", "date_time.go");
     }
 
     /**
@@ -868,48 +839,42 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * them false and the tests were never generated.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (hasDigestAuth) {
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        additionalProperties.put("hasSchemeBasic", hasBasicAuth);
+        additionalProperties.put("hasSchemeBearer", hasBearerAuth);
+        additionalProperties.put("hasSchemeApiKey", hasApiKeyAuth);
+        additionalProperties.put("hasSchemeOAuth", hasAnyOAuth2 || hasOpenIdConnect);
+        filePlan.when(FileCondition.DIGEST, () -> {
             /* D192: the module-internal seam the tests use to fix a digest answer's client nonce. */
-            supportingFiles.add(
-                    new SupportingFile("internal/digestseam.mustache", "internal/digestseam", "digestseam.go"));
-        }
-        if (!generateTests) {
-            return;
-        }
-        if (hasBasicAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("internal/digestseam.mustache", "internal/digestseam", "digestseam.go");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+        filePlan.when(FileCondition.BASIC, () -> {
+            filePlan.add(
                             "test/basic_authenticator_test.mustache",
                             "test",
-                            "basic_authenticator_test.go"));
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "basic_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
                             "test/bearer_authenticator_test.mustache",
                             "test",
-                            "bearer_authenticator_test.go"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(
-                    new SupportingFile(
+                            "bearer_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
                             "test/api_key_authenticator_test.mustache",
                             "test",
-                            "api_key_authenticator_test.go"));
-        }
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            additionalProperties.put("hasSchemeBasic", hasBasicAuth);
-            additionalProperties.put("hasSchemeBearer", hasBearerAuth);
-            additionalProperties.put("hasSchemeApiKey", hasApiKeyAuth);
-            additionalProperties.put("hasSchemeOAuth", hasAnyOAuth2 || hasOpenIdConnect);
-            supportingFiles.add(
-                    new SupportingFile(
+                            "api_key_authenticator_test.go");
+        });
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add(
                             "test/scheme_authenticator_test.mustache",
                             "test",
-                            "scheme_authenticator_test.go"));
-        }
+                            "scheme_authenticator_test.go");
+        });
+        });
     }
 
     /**
@@ -918,43 +883,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * once the spec has been read, never from processOpts.
      */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec(
-                        "test/oauth2_token_manager_test.mustache",
-                        "test",
-                        "oauth2_token_manager_test.go",
-                        OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec(
-                        "test/oauth2_auth_code_authenticator_test.mustache",
-                        "test",
-                        "oauth2_authorization_code_authenticator_test.go",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_pkce_unit_test.mustache",
-                        "pkg/auth/oauth",
-                        "oauth2_pkce_test.go",
-                        OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec(
-                        "test/oauth2_implicit_authenticator_test.mustache",
-                        "test",
-                        "oauth2_implicit_authenticator_test.go",
-                        OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec(
-                        "test/oauth2_client_credentials_authenticator_test.mustache",
-                        "test",
-                        "oauth2_client_credentials_authenticator_test.go",
-                        OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec(
-                        "test/oauth2_password_authenticator_test.mustache",
-                        "test",
-                        "oauth2_password_authenticator_test.go",
-                        OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec(
-                        "test/openid_connect_authenticator_test.mustache",
-                        "test",
-                        "openid_connect_authenticator_test.go",
-                        OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/oauth2_token_manager_test.mustache", "test", "oauth2_token_manager_test.go");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_auth_code_authenticator_test.mustache", "test", "oauth2_authorization_code_authenticator_test.go");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/oauth2_pkce_unit_test.mustache", "pkg/auth/oauth", "oauth2_pkce_test.go");
+            filePlan.add(FileCondition.IMPLICIT, "test/oauth2_implicit_authenticator_test.mustache", "test", "oauth2_implicit_authenticator_test.go");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/oauth2_client_credentials_authenticator_test.mustache", "test", "oauth2_client_credentials_authenticator_test.go");
+            filePlan.add(FileCondition.PASSWORD, "test/oauth2_password_authenticator_test.mustache", "test", "oauth2_password_authenticator_test.go");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/openid_connect_authenticator_test.mustache", "test", "openid_connect_authenticator_test.go");
+        });
     }
 
     /**
@@ -976,7 +914,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> envVar : envVars) {
             envNames.put(String.valueOf(envVar.get("field")), String.valueOf(envVar.get("envName")));
         }
-        final boolean isBearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean isBearer = spec.kind() == SchemeKind.BEARER;
         final String resolver = spec.isOAuth() ? "auth.ResolveCredential" : "ResolveCredential";
         ctx.put("package", spec.isOAuth() ? "oauth" : "auth");
         final List<String> imports = new ArrayList<>();
@@ -1000,8 +938,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", buildGoSuperArgs(spec));
         // Basic, Bearer, API-key and Digest base constructors validate their credentials and
         // return (T, error); the scheme wrapper forwards that error.
-        ctx.put("fallible", Set.of("BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass()));
+        ctx.put("fallible", spec.kind().validatesCredentials());
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, isBearer, ctx);
         }
@@ -1024,16 +961,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             final boolean isBearer,
             final Map<String, Object> ctx) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         /* D190: authscheme700 reads the metadata URL constant of the first scheme that declares one. */
         entry.put(
                 "metadataUrlTest",
                 Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
-                        && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
         entry.put("failsNamingId", nullIfEmpty(FAILS_NAMING_IDS.getOrDefault((String) entry.get("className"), "")));
         entry.put("package", spec.isOAuth() ? "oauth" : "auth");
-        final boolean isBasic = "BasicAuthenticator".equals(spec.baseClass());
+        final boolean isBasic = spec.kind() == SchemeKind.BASIC;
         entry.put("isBasic", isBasic);
         /* The basic-credential behaviours carry one behaviour id each, so only the
          * first Basic scheme names its tests with them (one test per id). */
@@ -1042,7 +979,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         /* The api-key behaviour ids name the first API-key scheme only, so one test name carries one id. */
         entry.put(
                 "firstApiKey",
-                "ApiKeyAuthenticator".equals(spec.baseClass())
+                spec.kind() == SchemeKind.API_KEY
                         && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey"))));
         /* authscheme001 names the first scheme that does not carry the basic id, so one
          * test name never carries two behaviour ids. */
@@ -1053,7 +990,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
          * first Bearer and the first API-key scheme name their tests with those ids. */
         final boolean firstBearer = isBearer && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstBearer")));
         entry.put("firstBearer", firstBearer);
-        final boolean isApiKey = "ApiKeyAuthenticator".equals(spec.baseClass());
+        final boolean isApiKey = spec.kind() == SchemeKind.API_KEY;
         final boolean firstApiKey = isApiKey && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey")));
         entry.put("firstApiKey", firstApiKey);
         entry.put("isBearer", isBearer);
@@ -1180,53 +1117,50 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return "[]string{" + String.join(", ", quoted) + "}";
     }
 
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)"
-                    + " — toLowerCase(Locale.ROOT) is intentional and safe here")
     private List<String> buildGoSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + goStringBody(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation" + NamingConvention.PASCAL_CASE.apply(spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"",
                     "username", "password", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     "redirectUri", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     "clientId", "clientSecret", "redirectUri", "nil");
         }

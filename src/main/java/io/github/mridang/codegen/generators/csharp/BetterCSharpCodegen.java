@@ -2,6 +2,10 @@ package io.github.mridang.codegen.generators.csharp;
 
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -255,103 +259,102 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * scaffolding.
      */
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String sf = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.SOURCE_FOLDER))
                 .orElse(sourceFolder);
         final String pkg = Optional.ofNullable((String) additionalProperties.get(CodegenConstants.PACKAGE_NAME))
                 .orElse(packageName);
         final String invokerFolder = Path.of(sf, pkg.replace(".", "/")).toString();
         final String errorsFolder = Path.of(invokerFolder, "Errors").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.cs"),
-            new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs"),
-            new SupportingFileSpec("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs"),
-            new SupportingFileSpec("api_error.mustache", errorsFolder, "ApiException.cs"),
-            new SupportingFileSpec("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs"),
-            new SupportingFileSpec("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs"),
-            new SupportingFileSpec("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs"),
-            new SupportingFileSpec("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.cs"),
-            new SupportingFileSpec("errors/ClientException.mustache", errorsFolder, "ClientException.cs"),
-            new SupportingFileSpec("errors/ServerException.mustache", errorsFolder, "ServerException.cs"),
-            new SupportingFileSpec("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.cs"),
-            new SupportingFileSpec("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.cs"),
-            new SupportingFileSpec("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.cs"),
-            new SupportingFileSpec("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.cs"),
-            new SupportingFileSpec("errors/ConflictException.mustache", errorsFolder, "ConflictException.cs"),
-            new SupportingFileSpec("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.cs"),
-            new SupportingFileSpec("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.cs"),
-            new SupportingFileSpec("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.cs"),
-            new SupportingFileSpec("errors/GoneException.mustache", errorsFolder, "GoneException.cs"),
-            new SupportingFileSpec("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.cs"),
-            new SupportingFileSpec("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.cs"),
-            new SupportingFileSpec("errors/LockedException.mustache", errorsFolder, "LockedException.cs"),
-            new SupportingFileSpec("errors/NotImplementedStatusException.mustache", errorsFolder, "NotImplementedStatusException.cs"),
-            new SupportingFileSpec("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.cs"),
-            new SupportingFileSpec("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.cs"),
-            new SupportingFileSpec("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.cs"),
-            new SupportingFileSpec("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.cs"),
-            new SupportingFileSpec("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.cs"),
-            new SupportingFileSpec("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.cs"),
-            new SupportingFileSpec("errors/NetworkException.mustache", errorsFolder, "NetworkException.cs"),
-            new SupportingFileSpec("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.cs"),
-            new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.cs"),
-            new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.cs"),
-            new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.cs"),
-            new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.cs"),
-            new SupportingFileSpec("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs"),
-            new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.cs"),
-            new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.cs"),
-            new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.cs"),
-            new SupportingFileSpec("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs"),
-            new SupportingFileSpec("stream_options.mustache", invokerFolder, "StreamOptions.cs"),
-            new SupportingFileSpec("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.cs"),
-            new SupportingFileSpec("sse_stream.mustache", invokerFolder, "SseStream.cs"),
-            new SupportingFileSpec("paginator.mustache", invokerFolder, "Paginator.cs"),
-            new SupportingFileSpec("page.mustache", invokerFolder, "Page.cs"),
-            new SupportingFileSpec("link_header.mustache", invokerFolder, "LinkHeader.cs"),
-            new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.cs"),
-            new SupportingFileSpec("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs"),
-            new SupportingFileSpec("configuration.mustache", invokerFolder, "Configuration.cs"),
-            new SupportingFileSpec("transport_options.mustache", invokerFolder, "TransportOptions.cs"),
-            new SupportingFileSpec("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs"),
-            new SupportingFileSpec("servers.mustache", invokerFolder, "Servers.cs"),
-            new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs"),
-            new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.cs"),
-            new SupportingFileSpec("header_selector.mustache", invokerFolder, "HeaderSelector.cs"),
-            new SupportingFileSpec("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs"),
-            new SupportingFileSpec("trace_context_util.mustache", invokerFolder, "TraceContextUtil.cs"),
-            new SupportingFileSpec("call_hook.mustache", invokerFolder, "ICallHook.cs"),
-            new SupportingFileSpec("call_observer.mustache", invokerFolder, "ICallObserver.cs"),
-            new SupportingFileSpec("call_info.mustache", invokerFolder, "CallInfo.cs"),
-            new SupportingFileSpec("call_outcome.mustache", invokerFolder, "CallOutcome.cs"),
-            new SupportingFileSpec("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs"),
-            new SupportingFileSpec(
-                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs"),
-            new SupportingFileSpec("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml"),
-            new SupportingFileSpec("csproj.mustache", invokerFolder, pkg + ".csproj"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec("dotnet_tools.mustache", ".config", "dotnet-tools.json"),
-            new SupportingFileSpec("docfx.mustache", "", "docfx.json"),
-            new SupportingFileSpec("docfx_index.mustache", "", "index.md"),
-            new SupportingFileSpec("docfx_toc.mustache", "", "toc.yml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("api_client.mustache", invokerFolder, "ApiClient.cs");
+            filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.cs");
+            filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".cs");
+            filePlan.add("api_error.mustache", errorsFolder, "ApiException.cs");
+            filePlan.add("errors/ErrorFactory.mustache", errorsFolder, "ErrorFactory.cs");
+            filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.cs");
+            filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.cs");
+            filePlan.add("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.cs");
+            filePlan.add("errors/ClientException.mustache", errorsFolder, "ClientException.cs");
+            filePlan.add("errors/ServerException.mustache", errorsFolder, "ServerException.cs");
+            filePlan.add("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.cs");
+            filePlan.add("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.cs");
+            filePlan.add("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.cs");
+            filePlan.add("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.cs");
+            filePlan.add("errors/ConflictException.mustache", errorsFolder, "ConflictException.cs");
+            filePlan.add("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.cs");
+            filePlan.add("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.cs");
+            filePlan.add("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.cs");
+            filePlan.add("errors/GoneException.mustache", errorsFolder, "GoneException.cs");
+            filePlan.add("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.cs");
+            filePlan.add("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.cs");
+            filePlan.add("errors/LockedException.mustache", errorsFolder, "LockedException.cs");
+            filePlan.add("errors/NotImplementedStatusException.mustache", errorsFolder, "NotImplementedStatusException.cs");
+            filePlan.add("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.cs");
+            filePlan.add("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.cs");
+            filePlan.add("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.cs");
+            filePlan.add("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.cs");
+            filePlan.add("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.cs");
+            filePlan.add("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.cs");
+            filePlan.add("errors/NetworkException.mustache", errorsFolder, "NetworkException.cs");
+            filePlan.add("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.cs");
+            filePlan.add("errors/StreamException.mustache", errorsFolder, "StreamException.cs");
+            filePlan.add("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.cs");
+            filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.cs");
+            filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.cs");
+            filePlan.add("api_stream_response.mustache", invokerFolder, "ApiStreamResponse.cs");
+            filePlan.add("body_source.mustache", invokerFolder, "BodySource.cs");
+            filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.cs");
+            filePlan.add("event_stream.mustache", invokerFolder, "EventStream.cs");
+            filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.cs");
+            filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.cs");
+            filePlan.add("json_lines_stream.mustache", invokerFolder, "JsonLinesStream.cs");
+            filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.cs");
+            filePlan.add("paginator.mustache", invokerFolder, "Paginator.cs");
+            filePlan.add("page.mustache", invokerFolder, "Page.cs");
+            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.cs");
+            filePlan.add("api_result.mustache", invokerFolder, "ApiResult.cs");
+            filePlan.add("base_api.mustache", Path.of(invokerFolder, "Api").toString(), "BaseApi.cs");
+            filePlan.add("configuration.mustache", invokerFolder, "Configuration.cs");
+            filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.cs");
+            filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.cs");
+            filePlan.add("servers.mustache", invokerFolder, "Servers.cs");
+            filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.cs");
+            filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.cs");
+            filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.cs");
+            filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.cs");
+            filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.cs");
+            filePlan.add("call_hook.mustache", invokerFolder, "ICallHook.cs");
+            filePlan.add("call_observer.mustache", invokerFolder, "ICallObserver.cs");
+            filePlan.add("call_info.mustache", invokerFolder, "CallInfo.cs");
+            filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.cs");
+            filePlan.add("chained_call_hook.mustache", invokerFolder, "ChainedCallHook.cs");
+            filePlan.add(
+                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.cs");
+            filePlan.add("authenticator.mustache", Path.of(invokerFolder, "Auth").toString(), "IAuthenticator.cs");
+            filePlan.add("illink_descriptors.mustache", invokerFolder, "ILLink.Descriptors.xml");
+            filePlan.add("csproj.mustache", invokerFolder, pkg + ".csproj");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add("dotnet_tools.mustache", ".config", "dotnet-tools.json");
+            filePlan.add("docfx.mustache", "", "docfx.json");
+            filePlan.add("docfx_index.mustache", "", "index.md");
+            filePlan.add("docfx_toc.mustache", "", "toc.yml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* The quickstart is a project of its own next to the test project, which leaves
              * examples/** out of its compile items so the two entry points never meet. */
             final String quickstartFolder = Path.of("examples", "Quickstart").toString();
-            specs.add(new SupportingFileSpec(
-                "examples/Quickstart.csproj.mustache", quickstartFolder, "Quickstart.csproj"));
-            specs.add(new SupportingFileSpec(
-                "examples/Program.cs.mustache", quickstartFolder, "Program.cs"));
-        }
-        return specs;
+            filePlan.add(
+                "examples/Quickstart.csproj.mustache", quickstartFolder, "Quickstart.csproj");
+            filePlan.add(
+                "examples/Program.cs.mustache", quickstartFolder, "Program.cs");
+        });
     }
 
     @Override
@@ -383,138 +386,110 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         additionalProperties.put("schemeAuthTests", schemeAuthTests);
 
         final String clientClassName = (String) additionalProperties.get("clientClassName");
-        supportingFiles.add(
-                new SupportingFile(
-                        "client.mustache", invokerFolder, clientClassName + ".cs"));
-        supportingFiles.add(
-                new SupportingFile(
-                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs"));
+        filePlan.add(
+                        "client.mustache", invokerFolder, clientClassName + ".cs");
+        filePlan.add(
+                        "client_interface.mustache", invokerFolder, "I" + clientClassName + ".cs");
 
-        if (emitUnitTests()) {
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/tests_csproj.mustache", "", packageName + ".Test.csproj"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/xunit.runner.mustache", "", "xunit.runner.json"));
-            supportingFiles.add(
-                    new SupportingFile(
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
+                            "test/tests_csproj.mustache", "", packageName + ".Test.csproj");
+            filePlan.add(
+                            "test/xunit.runner.mustache", "", "xunit.runner.json");
+            filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             "Test",
-                            "DefaultApiClientUnitTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTest.cs");
+            filePlan.add(
                             "test/EventStreamTest.mustache",
                             "Test",
-                            "EventStreamTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "EventStreamTest.cs");
+            filePlan.add(
                             "test/TransportOptionsTest.mustache",
                             "Test",
-                            "TransportOptionsTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTest.cs");
+            filePlan.add(
                             "test/HeaderSelectorTest.mustache",
                             "Test",
-                            "HeaderSelectorTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTest.cs");
+            filePlan.add(
                             "test/ValueSerializerTest.mustache",
                             "Test",
-                            "ValueSerializerTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTest.cs");
+            filePlan.add(
                             "test/SerializerProbeModel.mustache",
                             "Test",
-                            "SerializerProbeModel.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "SerializerProbeModel.cs");
+            filePlan.add(
                             "test/TraceContextUtilTest.mustache",
                             "Test",
-                            "TraceContextUtilTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/CallHookTest.mustache", "Test", "CallHookTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTest.cs");
+            filePlan.add(
+                            "test/CallHookTest.mustache", "Test", "CallHookTest.cs");
+            filePlan.add(
                             "test/OpenTelemetryCallHookTest.mustache",
                             "Test",
-                            "OpenTelemetryCallHookTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "OpenTelemetryCallHookTest.cs");
+            filePlan.add(
                             "test/ConfigurationTest.mustache",
                             "Test",
-                            "ConfigurationTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTest.cs");
+            filePlan.add(
                             "test/ServerConfigurationTest.mustache",
                             "Test",
-                            "ServerConfigurationTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTest.cs");
+            filePlan.add(
                             "test/ServerVariableTest.mustache",
                             "Test",
-                            "ServerVariableTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTest.cs");
+            filePlan.add(
                             "test/ApiResultTest.mustache",
                             "Test",
-                            "ApiResultTest.cs"));
-        }
-        if (generateTests) {
+                            "ApiResultTest.cs");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
             final String testApiFolder = Path.of("Test", "Api").toString();
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "test/Api/PetApiTest.mustache",
                             testApiFolder,
-                            "PetApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "PetApiTest.cs");
+            filePlan.add(
                             "test/Api/StoreApiTest.mustache",
                             testApiFolder,
-                            "StoreApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StoreApiTest.cs");
+            filePlan.add(
                             "test/DefaultApiClientTest.mustache",
                             "Test",
-                            "DefaultApiClientTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTest.cs");
+            filePlan.add(
                             "test/ObjectSerializerTest.mustache",
                             "Test",
-                            "ObjectSerializerTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
-                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTest.cs");
+            filePlan.add(
+                            "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs");
+            filePlan.add(
+                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs");
+            filePlan.add(
                             "test/BaseApiTest.mustache",
                             "Test",
-                            "BaseApiTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "BaseApiTest.cs");
+            filePlan.add(
                             "test/MetadataTest.mustache",
                             "Test",
-                            "MetadataTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MetadataTest.cs");
+            filePlan.add(
                             "test/ComposedSchemaTest.mustache",
                             "Test",
-                            "ComposedSchemaTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ComposedSchemaTest.cs");
+            filePlan.add(
                             "test/ClientTest.mustache",
                             "Test",
-                            "ClientTest.cs"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTest.cs");
+            filePlan.add(
                             "test/ApiExceptionTest.mustache",
                             "Test",
-                            "ApiExceptionTest.cs"));
-        }
+                            "ApiExceptionTest.cs");
+        });
     }
 
     /**
@@ -524,23 +499,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      * {@code processOpts}, so they cannot be read there.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (!generateTests) {
-            return;
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/BearerAuthenticatorTest.mustache", "Test", "BearerAuthenticatorTest.cs"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "test/ApiKeyAuthenticatorTest.mustache", "Test", "ApiKeyAuthenticatorTest.cs"));
-        }
-        if (Boolean.TRUE.equals(additionalProperties.get("hasSecuritySchemeEnvVars"))) {
-            supportingFiles.add(new SupportingFile(
-                    "test/SchemeAuthenticatorTest.mustache", "Test", "SchemeAuthenticatorTest.cs"));
-        }
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.TESTS, () -> {
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                    "test/BearerAuthenticatorTest.mustache", "Test", "BearerAuthenticatorTest.cs");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                    "test/ApiKeyAuthenticatorTest.mustache", "Test", "ApiKeyAuthenticatorTest.cs");
+        });
+        filePlan.when(FileCondition.SCHEME_ENV_VARS, () -> {
+            filePlan.add(
+                    "test/SchemeAuthenticatorTest.mustache", "Test", "SchemeAuthenticatorTest.cs");
+        });
+        });
     }
 
     /** {@inheritDoc} */
@@ -587,15 +561,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     /* {@inheritDoc} */
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("test/OAuth2ImplicitAuthenticatorTest.mustache", "Test", "OAuth2ImplicitAuthenticatorTest.cs", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("test/OAuth2ClientCredentialsAuthenticatorTest.mustache", "Test", "OAuth2ClientCredentialsAuthenticatorTest.cs", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("test/OAuth2PasswordAuthenticatorTest.mustache", "Test", "OAuth2PasswordAuthenticatorTest.cs", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("test/OpenIdConnectAuthenticatorTest.mustache", "Test", "OpenIdConnectAuthenticatorTest.cs", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "test/BasicAuthenticatorTest.mustache", "Test", "BasicAuthenticatorTest.cs");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "test/OAuth2TokenManagerTest.mustache", "Test", "OAuth2TokenManagerTest.cs");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "test/OAuth2AuthCodeAuthenticatorTest.mustache", "Test", "OAuth2AuthorizationCodeAuthenticatorTest.cs");
+            filePlan.add(FileCondition.IMPLICIT, "test/OAuth2ImplicitAuthenticatorTest.mustache", "Test", "OAuth2ImplicitAuthenticatorTest.cs");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "test/OAuth2ClientCredentialsAuthenticatorTest.mustache", "Test", "OAuth2ClientCredentialsAuthenticatorTest.cs");
+            filePlan.add(FileCondition.PASSWORD, "test/OAuth2PasswordAuthenticatorTest.mustache", "Test", "OAuth2PasswordAuthenticatorTest.cs");
+            filePlan.add(FileCondition.OPENID_CONNECT, "test/OpenIdConnectAuthenticatorTest.mustache", "Test", "OpenIdConnectAuthenticatorTest.cs");
+        });
     }
 
     /**
@@ -762,7 +737,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final List<Map<String, Object>> envVars,
             @Nullable final String metadataUrlLiteral) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         entry.put("hasOAuth2MetadataUrl", metadataUrlLiteral != null);
         if (metadataUrlLiteral != null) {
             entry.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
@@ -773,10 +748,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (namespaceSuffix != null) {
             entry.put("namespaceSuffix", namespaceSuffix);
         }
-        entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-        entry.put("isBearer", "BearerAuthenticator".equals(spec.baseClass()));
-        entry.put("isDigest", "DigestAuthenticator".equals(spec.baseClass()));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+        entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
+        entry.put("isDigest", spec.kind() == SchemeKind.DIGEST);
+        entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("isOAuth", spec.isOAuth());
         final String baseClass = spec.baseClass();
         entry.put("isPasswordFlow", "OAuth2PasswordAuthenticator".equals(baseClass));
@@ -836,7 +811,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 scheme.put("schemeName", entry.getKey());
                 scheme.put("paramName", arg);
                 scheme.put("argName", CSHARP_KEYWORDS.contains(arg) ? "@" + arg : arg);
-                scheme.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+                scheme.put("className", spec.className());
                 if (spec.isOAuth()) {
                     scheme.put("namespaceSuffix", "OAuth");
                 }

@@ -1,5 +1,9 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.FileCondition;
+
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -326,121 +330,120 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     @Override
-    protected List<SupportingFileSpec> getSupportingFileSpecs() {
+    protected void planFiles() {
         final String invokerFolder = SRC_BASE_PATH;
         final String apiFolder = Path.of(SRC_BASE_PATH, API_DIR_NAME).toString();
         final String errorsFolder = Path.of(SRC_BASE_PATH, "Errors").toString();
         final String serializerFolder = Path.of(SRC_BASE_PATH, "Serializer").toString();
-        final List<SupportingFileSpec> specs = new ArrayList<>(List.of(
-            new SupportingFileSpec("readme.mustache", "", "README.md"),
-            new SupportingFileSpec("skills.mustache", "", "SKILLS.md"),
-            new SupportingFileSpec("configuration.mustache", invokerFolder, "Configuration.php"),
-            new SupportingFileSpec("configuration_builder.mustache", invokerFolder, "ConfigurationBuilder.php"),
-            new SupportingFileSpec("object_serializer.mustache", invokerFolder, "ObjectSerializer.php"),
-            new SupportingFileSpec("value_serializer.mustache", invokerFolder, "ValueSerializer.php"),
-            new SupportingFileSpec("precise_duration.mustache", invokerFolder, "PreciseDuration.php"),
-            new SupportingFileSpec("system_clock.mustache", invokerFolder, "SystemClock.php"),
-            new SupportingFileSpec("sleeper.mustache", invokerFolder, "Sleeper.php"),
-            new SupportingFileSpec("system_sleeper.mustache", invokerFolder, "SystemSleeper.php"),
-            new SupportingFileSpec("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php"),
-            new SupportingFileSpec("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php"),
-            new SupportingFileSpec("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php"),
-            new SupportingFileSpec("serializer/ds_set_normalizer.mustache", serializerFolder, "DsSetNormalizer.php"),
-            new SupportingFileSpec("serializer/ds_map_normalizer.mustache", serializerFolder, "DsMapNormalizer.php"),
-            new SupportingFileSpec("serializer/ds_aware_object_normalizer.mustache", serializerFolder, "DsAwareObjectNormalizer.php"),
-            new SupportingFileSpec("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".php"),
-            new SupportingFileSpec("api_error.mustache", errorsFolder, "ApiException.php"),
-            new SupportingFileSpec("errors/SerializationException.mustache", errorsFolder, "SerializationException.php"),
-            new SupportingFileSpec("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.php"),
-            new SupportingFileSpec("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.php"),
-            new SupportingFileSpec("errors/ClientException.mustache", errorsFolder, "ClientException.php"),
-            new SupportingFileSpec("errors/ServerException.mustache", errorsFolder, "ServerException.php"),
-            new SupportingFileSpec("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.php"),
-            new SupportingFileSpec("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.php"),
-            new SupportingFileSpec("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.php"),
-            new SupportingFileSpec("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.php"),
-            new SupportingFileSpec("errors/ConflictException.mustache", errorsFolder, "ConflictException.php"),
-            new SupportingFileSpec("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.php"),
-            new SupportingFileSpec("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.php"),
-            new SupportingFileSpec("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.php"),
-            new SupportingFileSpec("errors/GoneException.mustache", errorsFolder, "GoneException.php"),
-            new SupportingFileSpec("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.php"),
-            new SupportingFileSpec("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.php"),
-            new SupportingFileSpec("errors/LockedException.mustache", errorsFolder, "LockedException.php"),
-            new SupportingFileSpec("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.php"),
-            new SupportingFileSpec("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.php"),
-            new SupportingFileSpec("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.php"),
-            new SupportingFileSpec("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.php"),
-            new SupportingFileSpec("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.php"),
-            new SupportingFileSpec("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.php"),
-            new SupportingFileSpec("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.php"),
-            new SupportingFileSpec("errors/NetworkException.mustache", errorsFolder, "NetworkException.php"),
-            new SupportingFileSpec("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.php"),
-            new SupportingFileSpec("errors/StreamException.mustache", errorsFolder, "StreamException.php"),
-            new SupportingFileSpec("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.php"),
-            new SupportingFileSpec("header_selector.mustache", invokerFolder, "HeaderSelector.php"),
-            new SupportingFileSpec("trace_context_util.mustache", invokerFolder, "TraceContextUtil.php"),
-            new SupportingFileSpec("constraint_validator.mustache", invokerFolder, "ConstraintValidator.php"),
-            new SupportingFileSpec("call_hook.mustache", invokerFolder, "CallHook.php"),
-            new SupportingFileSpec("call_observer.mustache", invokerFolder, "CallObserver.php"),
-            new SupportingFileSpec("call_info.mustache", invokerFolder, "CallInfo.php"),
-            new SupportingFileSpec("call_outcome.mustache", invokerFolder, "CallOutcome.php"),
-            new SupportingFileSpec("wire_format.mustache", invokerFolder, "WireFormat.php"),
-            new SupportingFileSpec("call_hook_chain.mustache", invokerFolder, "CallHookChain.php"),
-            new SupportingFileSpec(
-                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php"),
-            new SupportingFileSpec("api_response.mustache", invokerFolder, "ApiHttpResponse.php"),
-            new SupportingFileSpec("api_result.mustache", invokerFolder, "ApiResult.php"),
-            new SupportingFileSpec("response_headers.mustache", invokerFolder, "ResponseHeaders.php"),
-            new SupportingFileSpec("api_client.mustache", invokerFolder, "ApiClient.php"),
-            new SupportingFileSpec("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php"),
-            new SupportingFileSpec("cancellation_token.mustache", invokerFolder, "CancellationToken.php"),
-            new SupportingFileSpec("cancellation_scope.mustache", invokerFolder, "CancellationScope.php"),
-            new SupportingFileSpec("cancelled_exception.mustache", invokerFolder, "CancelledException.php"),
-            new SupportingFileSpec("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php"),
-            new SupportingFileSpec("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php"),
-            new SupportingFileSpec("body_source.mustache", invokerFolder, "BodySource.php"),
-            new SupportingFileSpec("encoded_part.mustache", invokerFolder, "EncodedPart.php"),
-            new SupportingFileSpec("paginator.mustache", invokerFolder, "Paginator.php"),
-            new SupportingFileSpec("page.mustache", invokerFolder, "Page.php"),
-            new SupportingFileSpec("link_header.mustache", invokerFolder, "LinkHeader.php"),
-            new SupportingFileSpec("errors/PaginationException.mustache", errorsFolder, "PaginationException.php"),
-            new SupportingFileSpec("byte_stream.mustache", invokerFolder, "ByteStream.php"),
-            new SupportingFileSpec("event_stream.mustache", invokerFolder, "EventStream.php"),
-            new SupportingFileSpec("server_sent_event.mustache", invokerFolder, "ServerSentEvent.php"),
-            new SupportingFileSpec("sse_stream.mustache", invokerFolder, "SseStream.php"),
-            new SupportingFileSpec("stream_options.mustache", invokerFolder, "StreamOptions.php"),
-            new SupportingFileSpec("streaming_api_client.mustache", invokerFolder, "StreamingApiClient.php"),
-            new SupportingFileSpec("abstract_api_client.mustache", invokerFolder, "AbstractApiClient.php"),
-            new SupportingFileSpec("default_api_client.mustache", invokerFolder, "DefaultApiClient.php"),
-            new SupportingFileSpec("psr18_api_client.mustache", invokerFolder, "Psr18ApiClient.php"),
-            new SupportingFileSpec("transport_options.mustache", invokerFolder, "TransportOptions.php"),
-            new SupportingFileSpec("transport_options_builder.mustache", invokerFolder, "TransportOptionsBuilder.php"),
-            new SupportingFileSpec("server_variable.mustache", invokerFolder, "ServerVariable.php"),
-            new SupportingFileSpec("server_configuration.mustache", invokerFolder, "ServerConfiguration.php"),
-            new SupportingFileSpec("servers.mustache", invokerFolder, "Servers.php"),
-            new SupportingFileSpec("base_api.mustache", apiFolder, "BaseApi.php"),
-            new SupportingFileSpec("authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "Authenticator.php"),
-            new SupportingFileSpec("auth/no_auth.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "NoAuth.php"),
-            new SupportingFileSpec("auth/composite_authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "CompositeAuthenticator.php"),
-            new SupportingFileSpec("composer.mustache", "", "composer.json"),
-            new SupportingFileSpec("phpstan_neon.mustache", "", "phpstan.neon"),
-            new SupportingFileSpec("rector.mustache", "", "rector.php"),
-            new SupportingFileSpec("phpcs_xml.mustache", "", "phpcs.xml"),
-            new SupportingFileSpec("php_cs_fixer.mustache", "", ".php-cs-fixer.dist.php"),
-            new SupportingFileSpec("phpdoc_dist_xml.mustache", "", "phpdoc.dist.xml"),
-            new SupportingFileSpec("makefile.mustache", "", "Makefile"),
-            new SupportingFileSpec("editorconfig.mustache", "", ".editorconfig"),
-            new SupportingFileSpec("gitignore.mustache", "", ".gitignore"),
-            new SupportingFileSpec(
-                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES")
-        ));
-        if (generateExamples) {
+        
+            filePlan.add("readme.mustache", "", "README.md");
+            filePlan.add("skills.mustache", "", "SKILLS.md");
+            filePlan.add("configuration.mustache", invokerFolder, "Configuration.php");
+            filePlan.add("configuration_builder.mustache", invokerFolder, "ConfigurationBuilder.php");
+            filePlan.add("object_serializer.mustache", invokerFolder, "ObjectSerializer.php");
+            filePlan.add("value_serializer.mustache", invokerFolder, "ValueSerializer.php");
+            filePlan.add("precise_duration.mustache", invokerFolder, "PreciseDuration.php");
+            filePlan.add("system_clock.mustache", invokerFolder, "SystemClock.php");
+            filePlan.add("sleeper.mustache", invokerFolder, "Sleeper.php");
+            filePlan.add("system_sleeper.mustache", invokerFolder, "SystemSleeper.php");
+            filePlan.add("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php");
+            filePlan.add("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php");
+            filePlan.add("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php");
+            filePlan.add("serializer/ds_set_normalizer.mustache", serializerFolder, "DsSetNormalizer.php");
+            filePlan.add("serializer/ds_map_normalizer.mustache", serializerFolder, "DsMapNormalizer.php");
+            filePlan.add("serializer/ds_aware_object_normalizer.mustache", serializerFolder, "DsAwareObjectNormalizer.php");
+            filePlan.add("root_exception.mustache", errorsFolder, rootErrorName("Exception") + ".php");
+            filePlan.add("api_error.mustache", errorsFolder, "ApiException.php");
+            filePlan.add("errors/SerializationException.mustache", errorsFolder, "SerializationException.php");
+            filePlan.add("errors/OAuth2ServerException.mustache", errorsFolder, "OAuth2ServerException.php");
+            filePlan.add("errors/OAuth2TokenException.mustache", errorsFolder, "OAuth2TokenException.php");
+            filePlan.add("errors/ClientException.mustache", errorsFolder, "ClientException.php");
+            filePlan.add("errors/ServerException.mustache", errorsFolder, "ServerException.php");
+            filePlan.add("errors/BadRequestException.mustache", errorsFolder, "BadRequestException.php");
+            filePlan.add("errors/UnauthorizedException.mustache", errorsFolder, "UnauthorizedException.php");
+            filePlan.add("errors/ForbiddenException.mustache", errorsFolder, "ForbiddenException.php");
+            filePlan.add("errors/NotFoundException.mustache", errorsFolder, "NotFoundException.php");
+            filePlan.add("errors/ConflictException.mustache", errorsFolder, "ConflictException.php");
+            filePlan.add("errors/PaymentRequiredException.mustache", errorsFolder, "PaymentRequiredException.php");
+            filePlan.add("errors/MethodNotAllowedException.mustache", errorsFolder, "MethodNotAllowedException.php");
+            filePlan.add("errors/RequestTimeoutException.mustache", errorsFolder, "RequestTimeoutException.php");
+            filePlan.add("errors/GoneException.mustache", errorsFolder, "GoneException.php");
+            filePlan.add("errors/PayloadTooLargeException.mustache", errorsFolder, "PayloadTooLargeException.php");
+            filePlan.add("errors/UnsupportedMediaTypeException.mustache", errorsFolder, "UnsupportedMediaTypeException.php");
+            filePlan.add("errors/LockedException.mustache", errorsFolder, "LockedException.php");
+            filePlan.add("errors/NotImplementedException.mustache", errorsFolder, "NotImplementedException.php");
+            filePlan.add("errors/BadGatewayException.mustache", errorsFolder, "BadGatewayException.php");
+            filePlan.add("errors/ServiceUnavailableException.mustache", errorsFolder, "ServiceUnavailableException.php");
+            filePlan.add("errors/GatewayTimeoutException.mustache", errorsFolder, "GatewayTimeoutException.php");
+            filePlan.add("errors/UnprocessableEntityException.mustache", errorsFolder, "UnprocessableEntityException.php");
+            filePlan.add("errors/TooManyRequestsException.mustache", errorsFolder, "TooManyRequestsException.php");
+            filePlan.add("errors/InternalServerErrorException.mustache", errorsFolder, "InternalServerErrorException.php");
+            filePlan.add("errors/NetworkException.mustache", errorsFolder, "NetworkException.php");
+            filePlan.add("errors/NetworkTimeoutException.mustache", errorsFolder, "NetworkTimeoutException.php");
+            filePlan.add("errors/StreamException.mustache", errorsFolder, "StreamException.php");
+            filePlan.add("errors/ResponseTooLargeException.mustache", errorsFolder, "ResponseTooLargeException.php");
+            filePlan.add("header_selector.mustache", invokerFolder, "HeaderSelector.php");
+            filePlan.add("trace_context_util.mustache", invokerFolder, "TraceContextUtil.php");
+            filePlan.add("constraint_validator.mustache", invokerFolder, "ConstraintValidator.php");
+            filePlan.add("call_hook.mustache", invokerFolder, "CallHook.php");
+            filePlan.add("call_observer.mustache", invokerFolder, "CallObserver.php");
+            filePlan.add("call_info.mustache", invokerFolder, "CallInfo.php");
+            filePlan.add("call_outcome.mustache", invokerFolder, "CallOutcome.php");
+            filePlan.add("wire_format.mustache", invokerFolder, "WireFormat.php");
+            filePlan.add("call_hook_chain.mustache", invokerFolder, "CallHookChain.php");
+            filePlan.add(
+                "open_telemetry_call_hook.mustache", invokerFolder, "OpenTelemetryCallHook.php");
+            filePlan.add("api_response.mustache", invokerFolder, "ApiHttpResponse.php");
+            filePlan.add("api_result.mustache", invokerFolder, "ApiResult.php");
+            filePlan.add("response_headers.mustache", invokerFolder, "ResponseHeaders.php");
+            filePlan.add("api_client.mustache", invokerFolder, "ApiClient.php");
+            filePlan.add("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php");
+            filePlan.add("cancellation_token.mustache", invokerFolder, "CancellationToken.php");
+            filePlan.add("cancellation_scope.mustache", invokerFolder, "CancellationScope.php");
+            filePlan.add("cancelled_exception.mustache", invokerFolder, "CancelledException.php");
+            filePlan.add("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php");
+            filePlan.add("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php");
+            filePlan.add("body_source.mustache", invokerFolder, "BodySource.php");
+            filePlan.add("encoded_part.mustache", invokerFolder, "EncodedPart.php");
+            filePlan.add("paginator.mustache", invokerFolder, "Paginator.php");
+            filePlan.add("page.mustache", invokerFolder, "Page.php");
+            filePlan.add("link_header.mustache", invokerFolder, "LinkHeader.php");
+            filePlan.add("errors/PaginationException.mustache", errorsFolder, "PaginationException.php");
+            filePlan.add("byte_stream.mustache", invokerFolder, "ByteStream.php");
+            filePlan.add("event_stream.mustache", invokerFolder, "EventStream.php");
+            filePlan.add("server_sent_event.mustache", invokerFolder, "ServerSentEvent.php");
+            filePlan.add("sse_stream.mustache", invokerFolder, "SseStream.php");
+            filePlan.add("stream_options.mustache", invokerFolder, "StreamOptions.php");
+            filePlan.add("streaming_api_client.mustache", invokerFolder, "StreamingApiClient.php");
+            filePlan.add("abstract_api_client.mustache", invokerFolder, "AbstractApiClient.php");
+            filePlan.add("default_api_client.mustache", invokerFolder, "DefaultApiClient.php");
+            filePlan.add("psr18_api_client.mustache", invokerFolder, "Psr18ApiClient.php");
+            filePlan.add("transport_options.mustache", invokerFolder, "TransportOptions.php");
+            filePlan.add("transport_options_builder.mustache", invokerFolder, "TransportOptionsBuilder.php");
+            filePlan.add("server_variable.mustache", invokerFolder, "ServerVariable.php");
+            filePlan.add("server_configuration.mustache", invokerFolder, "ServerConfiguration.php");
+            filePlan.add("servers.mustache", invokerFolder, "Servers.php");
+            filePlan.add("base_api.mustache", apiFolder, "BaseApi.php");
+            filePlan.add("authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "Authenticator.php");
+            filePlan.add("auth/no_auth.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "NoAuth.php");
+            filePlan.add("auth/composite_authenticator.mustache", Path.of(SRC_BASE_PATH, "Auth").toString(), "CompositeAuthenticator.php");
+            filePlan.add("composer.mustache", "", "composer.json");
+            filePlan.add("phpstan_neon.mustache", "", "phpstan.neon");
+            filePlan.add("rector.mustache", "", "rector.php");
+            filePlan.add("phpcs_xml.mustache", "", "phpcs.xml");
+            filePlan.add("php_cs_fixer.mustache", "", ".php-cs-fixer.dist.php");
+            filePlan.add("phpdoc_dist_xml.mustache", "", "phpdoc.dist.xml");
+            filePlan.add("makefile.mustache", "", "Makefile");
+            filePlan.add("editorconfig.mustache", "", ".editorconfig");
+            filePlan.add("gitignore.mustache", "", ".gitignore");
+            filePlan.add(
+                "dev_dependencies.mustache", ".openapi-generator", "DEV-DEPENDENCIES");
+        
+        filePlan.when(FileCondition.EXAMPLES, () -> {
             /* A script outside the PSR-4 root: it needs only vendor/autoload.php, and the
              * shipped phpstan.neon and phpcs.xml already cover every directory but vendor. */
-            specs.add(new SupportingFileSpec("examples/quickstart.mustache", "examples", "quickstart.php"));
-        }
-        return specs;
+            filePlan.add("examples/quickstart.mustache", "examples", "quickstart.php");
+        });
     }
 
     /**
@@ -718,16 +721,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
         final String invokerFolder = toSrcPath(invokerPackage);
         final String clientClassName = (String) additionalProperties.get("clientClassName");
-        supportingFiles.add(
-                new SupportingFile(
-                        "client.mustache", invokerFolder, clientClassName + ".php"));
-        supportingFiles.add(
-                new SupportingFile(
+        filePlan.add(
+                        "client.mustache", invokerFolder, clientClassName + ".php");
+        filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        clientClassName + "Interface.php"));
+                        clientClassName + "Interface.php");
 
-        if (emitUnitTests()) {
+        filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // Spec-independent pure-unit tests. These reference only supporting
             // classes (ValueSerializer, HeaderSelector, Configuration,
             // TransportOptions, TraceContextUtil, DefaultApiClient) and no
@@ -736,216 +737,176 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             // client's own phpunit.xml and need no container bootstrap — the
             // generator's bootstrap.php / phpunit.xml (Docker chasm/squid) stay
             // golden-only.
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add(
                             "tests/ValueSerializerTest.mustache",
                             "tests",
-                            "ValueSerializerTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ValueSerializerTest.php");
+            filePlan.add(
                             "tests/SerializerProbe.mustache",
                             "tests",
-                            "SerializerProbe.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "SerializerProbe.php");
+            filePlan.add(
                             "tests/WireValueProbeEnum.mustache",
                             "tests",
-                            "WireValueProbeEnum.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "WireValueProbeEnum.php");
+            filePlan.add(
                             "tests/HeaderSelectorTest.mustache",
                             "tests",
-                            "HeaderSelectorTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HeaderSelectorTest.php");
+            filePlan.add(
                             "tests/ConfigurationTest.mustache",
                             "tests",
-                            "ConfigurationTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ConfigurationTest.php");
+            filePlan.add(
                             "tests/TransportOptionsTest.mustache",
                             "tests",
-                            "TransportOptionsTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TransportOptionsTest.php");
+            filePlan.add(
                             "tests/CompositeAuthenticatorTest.mustache",
                             "tests",
-                            "CompositeAuthenticatorTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CompositeAuthenticatorTest.php");
+            filePlan.add(
                             "tests/TraceContextUtilTest.mustache",
                             "tests",
-                            "TraceContextUtilTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TraceContextUtilTest.php");
+            filePlan.add(
                             "tests/RecordingCallHook.mustache",
                             "tests",
-                            "RecordingCallHook.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "RecordingCallHook.php");
+            filePlan.add(
                             "tests/ScriptedApiClient.mustache",
                             "tests",
-                            "ScriptedApiClient.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ScriptedApiClient.php");
+            filePlan.add(
                             "tests/HookTelemetry.mustache",
                             "tests",
-                            "HookTelemetry.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "HookTelemetry.php");
+            filePlan.add(
                             "tests/CallHookChainTest.mustache",
                             "tests",
-                            "CallHookChainTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CallHookChainTest.php");
+            filePlan.add(
                             "tests/OpenTelemetryCallHookTest.mustache",
                             "tests",
-                            "OpenTelemetryCallHookTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "OpenTelemetryCallHookTest.php");
+            filePlan.add(
                             "tests/DefaultApiClientUnitTest.mustache",
                             "tests",
-                            "DefaultApiClientUnitTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientUnitTest.php");
+            filePlan.add(
                             "tests/StubbedDefaultApiClient.mustache",
                             "tests",
-                            "StubbedDefaultApiClient.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StubbedDefaultApiClient.php");
+            filePlan.add(
                             "tests/FakeClock.mustache",
                             "tests",
-                            "FakeClock.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "FakeClock.php");
+            filePlan.add(
                             "tests/FakeSleeper.mustache",
                             "tests",
-                            "FakeSleeper.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "FakeSleeper.php");
+            filePlan.add(
                             "tests/EventStreamTest.mustache",
                             "tests",
-                            "EventStreamTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "EventStreamTest.php");
+            filePlan.add(
                             "tests/RawServer.mustache",
                             "tests",
-                            "RawServer.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "RawServer.php");
+            filePlan.add(
                             "tests/Psr18ApiClientUnitTest.mustache",
                             "tests",
-                            "Psr18ApiClientUnitTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "Psr18ApiClientUnitTest.php");
+            filePlan.add(
                             "tests/StubPsr18Client.mustache",
                             "tests",
-                            "StubPsr18Client.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StubPsr18Client.php");
+            filePlan.add(
                             "tests/MultipartModelPart.mustache",
                             "tests",
-                            "MultipartModelPart.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MultipartModelPart.php");
+            filePlan.add(
                             "tests/ServerConfigurationTest.mustache",
                             "tests",
-                            "ServerConfigurationTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerConfigurationTest.php");
+            filePlan.add(
                             "tests/ServerVariableTest.mustache",
                             "tests",
-                            "ServerVariableTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ServerVariableTest.php");
+            filePlan.add(
                             "tests/ApiResultTest.mustache",
                             "tests",
-                            "ApiResultTest.php"));
-        }
+                            "ApiResultTest.php");
+        });
 
-        if (generateTests) {
+        filePlan.when(FileCondition.TESTS, () -> {
             // PHPUnit bootstrap + config wiring the Docker chasm/squid container
             // harness — only the golden's container tests use these; real
             // clients ship their own keep-listed phpunit.xml, so keep them
             // golden-only.
-            supportingFiles.add(new SupportingFile("tests/bootstrap.php", "tests", "bootstrap.php"));
-            supportingFiles.add(new SupportingFile("tests/phpunit.xml", "", "phpunit.xml"));
-            supportingFiles.add(
-                    new SupportingFile(
+            filePlan.add("tests/bootstrap.php", "tests", "bootstrap.php");
+            filePlan.add("tests/phpunit.xml", "", "phpunit.xml");
+            filePlan.add(
                             "tests/Api/PetMockApiClient.mustache",
                             Path.of("tests", "Api").toString(),
-                            "PetMockApiClient.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "PetMockApiClient.php");
+            filePlan.add(
                             "tests/Api/StoreMockApiClient.mustache",
                             Path.of("tests", "Api").toString(),
-                            "StoreMockApiClient.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StoreMockApiClient.php");
+            filePlan.add(
                             "tests/Api/PetApiTest.mustache",
                             Path.of("tests", "Api").toString(),
-                            "PetApiTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "PetApiTest.php");
+            filePlan.add(
                             "tests/Api/StoreApiTest.mustache",
                             Path.of("tests", "Api").toString(),
-                            "StoreApiTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "StoreApiTest.php");
+            filePlan.add(
                             "tests/DefaultApiClientTest.mustache",
                             "tests",
-                            "DefaultApiClientTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "DefaultApiClientTest.php");
+            filePlan.add(
                             "tests/ObjectSerializerTest.mustache",
                             "tests",
-                            "ObjectSerializerTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ObjectSerializerTest.php");
+            filePlan.add(
                             "tests/BaseApiTest.mustache",
                             "tests",
-                            "BaseApiTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "BaseApiTest.php");
+            filePlan.add(
                             "tests/PaginatorTest.mustache",
                             "tests",
-                            "PaginatorTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "PaginatorTest.php");
+            filePlan.add(
                             "tests/CapturingApiClient.mustache",
                             "tests",
-                            "CapturingApiClient.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "CapturingApiClient.php");
+            filePlan.add(
                             "tests/TestableApi.mustache",
                             "tests",
-                            "TestableApi.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TestableApi.php");
+            filePlan.add(
                             "tests/TestAuthenticator.mustache",
                             "tests",
-                            "TestAuthenticator.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "TestAuthenticator.php");
+            filePlan.add(
                             "tests/MetadataTest.mustache",
                             "tests",
-                            "MetadataTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "MetadataTest.php");
+            filePlan.add(
                             "tests/ComposedSchemaTest.mustache",
                             "tests",
-                            "ComposedSchemaTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ComposedSchemaTest.php");
+            filePlan.add(
                             "tests/ClientTest.mustache",
                             "tests",
-                            "ClientTest.php"));
-            supportingFiles.add(
-                    new SupportingFile(
+                            "ClientTest.php");
+            filePlan.add(
                             "tests/ApiExceptionTest.mustache",
                             "tests",
-                            "ApiExceptionTest.php"));
-        }
+                            "ApiExceptionTest.php");
+        });
     }
 
     @Override
@@ -990,16 +951,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {
-        return List.of(
-                new OAuthTestFileSpec("tests/BasicAuthenticatorTest.mustache", "tests", "BasicAuthenticatorTest.php", OAuthTestCondition.BASIC),
-                new OAuthTestFileSpec("tests/MockTokenApiClient.mustache", "tests", "MockTokenApiClient.php", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("tests/OAuth2TokenManagerTest.mustache", "tests", "OAuth2TokenManagerTest.php", OAuthTestCondition.ANY_OAUTH2_OR_OIDC),
-                new OAuthTestFileSpec("tests/OAuth2AuthCodeAuthenticatorTest.mustache", "tests", "OAuth2AuthorizationCodeAuthenticatorTest.php", OAuthTestCondition.AUTH_CODE),
-                new OAuthTestFileSpec("tests/OAuth2ImplicitAuthenticatorTest.mustache", "tests", "OAuth2ImplicitAuthenticatorTest.php", OAuthTestCondition.IMPLICIT),
-                new OAuthTestFileSpec("tests/OAuth2ClientCredentialsAuthenticatorTest.mustache", "tests", "OAuth2ClientCredentialsAuthenticatorTest.php", OAuthTestCondition.CLIENT_CREDENTIALS),
-                new OAuthTestFileSpec("tests/OAuth2PasswordAuthenticatorTest.mustache", "tests", "OAuth2PasswordAuthenticatorTest.php", OAuthTestCondition.PASSWORD),
-                new OAuthTestFileSpec("tests/OpenIdConnectAuthenticatorTest.mustache", "tests", "OpenIdConnectAuthenticatorTest.php", OAuthTestCondition.OIDC));
+    protected void planOAuthTestFiles() {
+        filePlan.when(FileCondition.TESTS, () -> {
+            filePlan.add(FileCondition.BASIC, "tests/BasicAuthenticatorTest.mustache", "tests", "BasicAuthenticatorTest.php");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "tests/MockTokenApiClient.mustache", "tests", "MockTokenApiClient.php");
+            filePlan.add(FileCondition.ANY_OAUTH_OR_OPENID, "tests/OAuth2TokenManagerTest.mustache", "tests", "OAuth2TokenManagerTest.php");
+            filePlan.add(FileCondition.AUTHORIZATION_CODE, "tests/OAuth2AuthCodeAuthenticatorTest.mustache", "tests", "OAuth2AuthorizationCodeAuthenticatorTest.php");
+            filePlan.add(FileCondition.IMPLICIT, "tests/OAuth2ImplicitAuthenticatorTest.mustache", "tests", "OAuth2ImplicitAuthenticatorTest.php");
+            filePlan.add(FileCondition.CLIENT_CREDENTIALS, "tests/OAuth2ClientCredentialsAuthenticatorTest.mustache", "tests", "OAuth2ClientCredentialsAuthenticatorTest.php");
+            filePlan.add(FileCondition.PASSWORD, "tests/OAuth2PasswordAuthenticatorTest.mustache", "tests", "OAuth2PasswordAuthenticatorTest.php");
+            filePlan.add(FileCondition.OPENID_CONNECT, "tests/OpenIdConnectAuthenticatorTest.mustache", "tests", "OpenIdConnectAuthenticatorTest.php");
+        });
     }
 
     /**
@@ -1009,24 +971,23 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * {@code processOpts}, so they cannot be read there.
      */
     @Override
-    protected void registerAuthSupportingFiles() {
-        super.registerAuthSupportingFiles();
-        if (hasOAuth2DeviceAuthorization) {
+    protected void planAuthFiles() {
+        super.planAuthFiles();
+        filePlan.when(FileCondition.DEVICE_AUTHORIZATION, () -> {
             /* PSR-4 maps one class to one file: the device authorization value (D191). */
-            supportingFiles.add(new SupportingFile(
-                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "DeviceAuthorization.php"));
-        }
-        if (!generateTests) {
-            return;
-        }
-        if (hasBearerAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "tests/BearerAuthenticatorTest.mustache", "tests", "BearerAuthenticatorTest.php"));
-        }
-        if (hasApiKeyAuth) {
-            supportingFiles.add(new SupportingFile(
-                    "tests/ApiKeyAuthenticatorTest.mustache", "tests", "ApiKeyAuthenticatorTest.php"));
-        }
+            filePlan.add(
+                    "auth/oauth/device_authorization.mustache", getOAuthDir(), "DeviceAuthorization.php");
+        });
+        filePlan.when(FileCondition.TESTS, () -> {
+        filePlan.when(FileCondition.BEARER, () -> {
+            filePlan.add(
+                    "tests/BearerAuthenticatorTest.mustache", "tests", "BearerAuthenticatorTest.php");
+        });
+        filePlan.when(FileCondition.API_KEY, () -> {
+            filePlan.add(
+                    "tests/ApiKeyAuthenticatorTest.mustache", "tests", "ApiKeyAuthenticatorTest.php");
+        });
+        });
     }
 
     /** {@inheritDoc} */
@@ -1078,7 +1039,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("hasCredentialEnvVars", !credentialEnvVars.isEmpty());
         if (spec.isPrimary()) {
             recordCredentialScheme(
-                spec, spec.schemeClass() + spec.oauthSuffix() + "Authenticator", credentialEnvVars);
+                spec, spec.className(), credentialEnvVars);
         }
         if (spec.isPrimary()) {
             recordOAuthScheme(spec);
@@ -1239,7 +1200,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 return;
         }
         final Map<String, Object> scheme = new HashMap<>();
-        scheme.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        scheme.put("className", spec.className());
         scheme.put("tokenUrlLiteral", toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")));
         scheme.put("refreshUrlLiteral", toPhpStringLiteral(java.util.Objects.toString(
                 spec.refreshUrl() != null ? spec.refreshUrl() : spec.tokenUrl(), "")));
@@ -1264,23 +1225,23 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildPhpSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("$host", "$username", "$password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("$host", "$token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "$apiKey",
                     "ApiKeyLocation::" + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             final String scopes = formatPhpScopes(spec.scopes());
             return List.of("$host", "$clientId", "$clientSecret",
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1288,7 +1249,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                     "$username", "$password", scopes, refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1296,12 +1257,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                     "$redirectUri", scopes, refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             final String scopes = formatPhpScopes(spec.scopes());
             return List.of("$host", "$clientId",
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1309,7 +1270,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes, refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.openIdConnectUrl(), "")),
                     "$clientId", "$clientSecret", "$redirectUri", "[]");
         }

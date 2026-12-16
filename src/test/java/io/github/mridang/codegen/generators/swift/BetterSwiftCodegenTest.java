@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -54,15 +55,15 @@ class BetterSwiftCodegenTest {
         assertTrue(new BetterSwiftCodegen().mintsOptionsForEveryOperation());
     }
 
-    private static AbstractBetterCodegen.SchemeAuthSpec scheme(String baseClass, List<String> params) {
-        return new AbstractBetterCodegen.SchemeAuthSpec(
+    private static SchemeAuthSpec scheme(String baseClass, List<String> params) {
+        return new SchemeAuthSpec(
                 "scheme", "Scheme", "", baseClass, false, params, null, null, null, null, null, null, null);
     }
 
     /* A credential that an environment variable can supply is optional; the host never is (F862). */
     @Test
     void credentialsThatTheEnvironmentCanSupplyAreOptional() {
-        final AbstractBetterCodegen.SchemeAuthSpec basic =
+        final SchemeAuthSpec basic =
                 scheme("BasicAuthenticator", List.of("host", "username", "password"));
         assertEquals(
                 "host: String, username: String? = nil, password: String? = nil",
