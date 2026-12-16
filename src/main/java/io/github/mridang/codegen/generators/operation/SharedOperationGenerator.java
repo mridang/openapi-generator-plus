@@ -67,13 +67,14 @@ public final class SharedOperationGenerator {
      * Decides the names, the verb, the path and the doc text of an operation.
      *
      * @param op the operation, with the doc text as the base class left it
+     * @param declaredMethod whether the operation carries its method itself, see {@link #http}
      * @return the decided operation, without a signature or models yet
      */
-    public DecidedOperation decide(CodegenOperation op) {
+    public DecidedOperation decide(CodegenOperation op, boolean declaredMethod) {
         return new DecidedOperation(
                 op.operationId == null ? "" : op.operationId,
                 names.operationTypeName(op.operationId == null ? "" : op.operationId, op.operationIdOriginal),
-                new DecidedOperation.Http(op.httpMethod, op.path, false),
+                new DecidedOperation.Http(op.httpMethod, op.path, declaredMethod),
                 new DecidedOperation.Docs(docText(op.summary), docText(op.notes), docText(op.unescapedNotes)));
     }
 

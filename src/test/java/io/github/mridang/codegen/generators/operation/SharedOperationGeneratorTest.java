@@ -48,7 +48,7 @@ class SharedOperationGeneratorTest {
     }
 
     private List<Argument> arguments(CodegenOperation op, boolean optionsRequired, boolean everyOperation) {
-        return generator.withSignature(generator.decide(op), op, optionsRequired, everyOperation, Set.of())
+        return generator.withSignature(generator.decide(op, false), op, optionsRequired, everyOperation, Set.of())
                 .arguments();
     }
 
@@ -72,11 +72,19 @@ class SharedOperationGeneratorTest {
 
     @Test
     void theNamesTheVerbAndThePathAreThoseOfTheOperation() {
-        DecidedOperation decided = generator.decide(operation());
+        DecidedOperation decided = generator.decide(operation(), false);
         assertEquals("getPetById", decided.methodName());
         assertEquals("GetPetById", decided.typeStem());
         assertEquals("GET", decided.http().method());
         assertEquals("/pet/{petId}", decided.http().path());
+    }
+
+    @Test
+    void anOperationThatDeclaresItsMethodIsDecidedAsDeclaringIt() {
+        CodegenOperation op = operation();
+        op.httpMethod = "QUERY";
+        assertTrue(generator.decide(op, true).http().declared());
+        assertFalse(generator.decide(op, false).http().declared());
     }
 
     @Test
@@ -85,7 +93,7 @@ class SharedOperationGeneratorTest {
         op.summary = "Pets &amp; owners";
         op.notes = "a &lt; b";
         op.unescapedNotes = "say &quot;hi&quot;";
-        DecidedOperation.Docs docs = generator.decide(op).docs();
+        DecidedOperation.Docs docs = generator.decide(op, false).docs();
         assertEquals("Pets & owners", docs.summary());
         assertEquals("a < b", docs.notes());
         assertEquals("say \"hi\"", docs.unescapedNotes());
@@ -96,7 +104,7 @@ class SharedOperationGeneratorTest {
     void decidingLeavesTheOperationItReadsUntouched() {
         CodegenOperation op = operation();
         op.summary = "a &amp; b";
-        generator.decide(op);
+        generator.decide(op, false);
         assertEquals("a &amp; b", op.summary);
     }
 
@@ -160,10 +168,10 @@ class SharedOperationGeneratorTest {
     void theReturnTypeIsTheOneTheLanguagePrints() {
         CodegenOperation op = operation();
         op.returnType = "List<Pet>";
-        DecidedOperation decided = generator.withSignature(generator.decide(op), op, false, false, Set.of("Pet"));
+        DecidedOperation decided = generator.withSignature(generator.decide(op, false), op, false, false, Set.of("Pet"));
         assertEquals("List<Pet>", Objects.requireNonNull(decided.returnType()).text());
         op.returnType = null;
-        assertNull(generator.withSignature(generator.decide(op), op, false, false, Set.of()).returnType());
+        assertNull(generator.withSignature(generator.decide(op, false), op, false, false, Set.of()).returnType());
     }
 
     @Test
@@ -188,7 +196,7 @@ class SharedOperationGeneratorTest {
         op.returnBaseType = "Order";
         op.responses = new ArrayList<>(List.of(ok, failed));
         assertEquals(Set.of("Filter", "Pet", "Order", "Error"),
-                generator.withModels(generator.decide(op), op, Set.of("Filter", "Pet", "Order", "Error")).models());
+                generator.withModels(generator.decide(op, false), op, Set.of("Filter", "Pet", "Order", "Error")).models());
     }
 
     @Test
@@ -203,7 +211,7 @@ class SharedOperationGeneratorTest {
         op.returnProperty = new CodegenProperty();
         op.returnProperty.items = item;
         assertEquals(Set.of("Row", "Tag"),
-                generator.withModels(generator.decide(op), op, Set.of("Row", "Tag", "Other")).models());
+                generator.withModels(generator.decide(op, false), op, Set.of("Row", "Tag", "Other")).models());
     }
 
     @Test
@@ -212,7 +220,7 @@ class SharedOperationGeneratorTest {
         CodegenOperation op = operation();
         op.allParams = List.of(item);
         assertEquals(Set.of("Row1278PATHPARAMETERItemParameter"), generator
-                .withModels(generator.decide(op), op, Set.of("Row1278PATHPARAMETERItemParameter", "Other")).models());
+                .withModels(generator.decide(op, false), op, Set.of("Row1278PATHPARAMETERItemParameter", "Other")).models());
     }
 
     @Test
@@ -227,7 +235,7 @@ class SharedOperationGeneratorTest {
     private DecidedOperation using(String model) {
         CodegenOperation op = operation();
         op.returnBaseType = model;
-        return generator.withModels(generator.decide(op), op, Set.of(model));
+        return generator.withModels(generator.decide(op, false), op, Set.of(model));
     }
 
     @Test

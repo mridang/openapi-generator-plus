@@ -5868,8 +5868,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the decided operation
      */
     protected final DecidedOperation decidedOperation(final CodegenOperation op) {
-        return decidedOperations.computeIfAbsent(op, key -> new SharedOperationGenerator(codeNames()).decide(key));
+        return decidedOperations.computeIfAbsent(op, key -> new SharedOperationGenerator(codeNames())
+                .decide(key, declaredMethodOperations.contains(key)));
     }
+
+    /** The operations that carry their method themselves, noted when the base class built them. */
+    private final Set<CodegenOperation> declaredMethodOperations = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /**
      * Converts a raw enum value to its language representation.
@@ -9706,7 +9710,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** A decided argument under the keys the templates read it by. */
     private static Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
-        final String kind = argument.role().name().toLowerCase(Locale.ROOT);
+        final String kind = argument.role().key();
         final TypeRef type = argument.type();
         final Map<String, Object> m = new HashMap<>();
         m.put("kind", kind);
@@ -11686,6 +11690,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final CodegenOperation op = super.fromOperation(resourcePath, method, operation, servers);
         if (http.declared()) {
             op.httpMethod = method;
+            declaredMethodOperations.add(op);
             if (op.vendorExtensions != null) {
                 op.vendorExtensions.remove(OpenApi32ParserExtension.OPERATION_METHOD);
             }

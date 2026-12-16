@@ -212,7 +212,18 @@ public final class DecidedOperation {
 
         /** What an argument carries. */
         public enum Role {
-            PATH, BODY, SERVER, OPTIONS
+            PATH("path"), BODY("body"), SERVER("server"), OPTIONS("options");
+
+            private final String key;
+
+            Role(String key) {
+                this.key = key;
+            }
+
+            /** The word the templates know the role by. */
+            public String key() {
+                return key;
+            }
         }
 
         private final Role role;
