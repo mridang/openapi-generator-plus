@@ -72,7 +72,7 @@ A few rules keep templates from breaking: a Mustache comment must never contain 
 
 ### Formatting
 
-After generation each language's own formatter runs in a Docker container through `DockerFormatter`, a few containers at a time. It fails loudly on any error; a swallowed formatter failure once left a language unformatted from run to run. Formatters install their tooling from the network, so regenerating on a laptop can show spurious differences, mostly in PHP and Swift. The rule is to commit all twelve goldens current, never a subset, and to treat a run that changes more than a hundred files as a missing formatter container, not as a real change.
+After generation each language's own formatter runs in a Docker container through `DockerFormatter`, a few containers at a time, and in parallel over the files where the tool allows it, because on a large spec formatting takes longer than generating. It fails loudly on any error; a swallowed formatter failure once left a language unformatted from run to run. Formatters install their tooling from the network, so regenerating on a laptop can show spurious differences, mostly in PHP and Swift. The rule is to commit all twelve goldens current, never a subset, and to treat a run that changes more than a hundred files as a missing formatter container, not as a real change.
 
 ## Goldens
 

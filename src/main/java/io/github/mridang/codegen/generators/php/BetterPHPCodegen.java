@@ -310,15 +310,42 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             "ln -s /opt/vendor vendor",
             "export COMPOSER_VENDOR_DIR=/opt/vendor",
             "COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist",
+            // The three tools are CPU-bound, and on a large spec they take longer than
+            // generation itself. The JIT applies to each of them and to the worker
+            // processes they start, which inherit the variable.
+            "mkdir -p /tmp/php-ini",
+            "printf '%s\\n' opcache.enable_cli=1 opcache.jit=tracing opcache.jit_buffer_size=128M"
+                + " > /tmp/php-ini/jit.ini",
+            "export PHP_INI_SCAN_DIR=:/tmp/php-ini",
             // Rector first, as a client's own `make format` does after
             // generating: it rewrites to the configured PHP level and
-            // quality sets, and php-cs-fixer then settles the layout.
-            "vendor/bin/rector process --no-progress-bar",
-            "vendor/bin/php-cs-fixer fix --quiet",
+            // quality sets, and php-cs-fixer then settles the layout. It runs in
+            // parallel from rector.php. Without --no-diffs a worker sends the diff of
+            // every file back in one message, and a large spec overflows that buffer.
+            "vendor/bin/rector process --no-progress-bar --no-diffs",
+            // php-cs-fixer takes its parallel mode from the config only, and the shipped
+            // config is the client's, so it is switched on by a config that wraps it.
+            "printf '%s\\n' \"<?php return (require '/app/.php-cs-fixer.dist.php')"
+                + "->setParallelConfig(new PhpCsFixer\\\\Runner\\\\Parallel\\\\ParallelConfig($(nproc), 4, 1800));\""
+                + " > /tmp/php-cs-fixer.php",
+            "vendor/bin/php-cs-fixer fix --quiet --config=/tmp/php-cs-fixer.php",
+            // phpcbf's own --parallel needs ext-pcntl, which the image does not have, so
+            // the files phpcs would visit are dealt out, largest first, to shards that run
+            // side by side.
+            "shards=$(mktemp -d)",
+            "find . \\( -path ./vendor -o -name '.?*' \\) -prune -o -type f"
+                + " \\( -name '*.php' -o -name '*.inc' -o -name '*.js' -o -name '*.css' \\)"
+                + " -exec stat -c '%s %n' {} + | sort -rn | cut -d' ' -f2-"
+                + " | awk -v dir=\"$shards\" -v n=\"$(($(nproc) * 4))\""
+                + " '{ print > (dir \"/shard.\" (NR - 1) % n) }'",
             // phpcbf exits 1 when it successfully fixes violations and 2/3 on a
             // real error; tolerate only the success-with-fixes case so genuine
-            // failures still fail loud (subshell isolates $? from the && chain).
-            "( vendor/bin/phpcbf || [ $? -eq 1 ] )",
+            // failures still fail loud (a failing shard makes xargs exit non-zero).
+            "find \"$shards\" -name 'shard.*' -print0 | xargs -0 -n1 -P \"$(nproc)\" sh -c"
+                + " 'tr \"\\n\" \"\\0\" < \"$0\" | xargs -0 sh -c"
+                + " '\\''out=$(vendor/bin/phpcbf \"$@\") || [ $? -eq 1 ]"
+                + " || { printf \"%s\\n\" \"$out\"; exit 1; }'\\'' phpcbf'",
+            "rm -r \"$shards\"",
             "rm -rf vendor"
         };
     }
