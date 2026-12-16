@@ -1,6 +1,12 @@
 package io.github.mridang.codegen.generators.operation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.TypeNode;
+import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.HashMap;
@@ -43,18 +49,31 @@ class SuccessResponsesTest {
 
         assertEquals(
                 List.of(
-                        Map.of("returnType", "Pet", "statusCodes", List.of("200", "2XX"), "variantName", "PetVariant"),
-                        Map.of("returnType", "Job", "statusCodes", List.of("201"), "variantName", "JobVariant")),
+                        Map.of("returnType", "Pet", "isModel", true, "statusCodes", List.of("200", "2XX"), "variantName", "PetVariant"),
+                        Map.of("returnType", "Job", "isModel", true, "statusCodes", List.of("201"), "variantName", "JobVariant")),
                 written.get("successVariants"));
+    }
+
+    @Test
+    void onlyAReferenceToAModelIsAModelMember() {
+        TypeNode model = new TypeNode.Ref(ModelId.of("Pet"));
+        assertTrue(new SuccessResponses.Member("Pet", model, Set.of("Pet")).isModel());
+        assertFalse(new SuccessResponses.Member("List<Pet>", new TypeNode.ListOf(model, false), Set.of("Pet")).isModel());
+        assertFalse(new SuccessResponses.Member("Map<String, Pet>", new TypeNode.MapOf(model), Set.of("Pet")).isModel());
+        assertFalse(new SuccessResponses.Member("String",
+                TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Set.of()).isModel());
     }
 
     private static Map<String, Object> write(Object recorded) {
         Map<String, Object> decorators = new HashMap<>();
         SuccessResponses.of(
                         recorded,
-                        ref -> ref,
+                        SuccessResponses.Member::printed,
                         types -> types.stream().map(type -> type + "Variant").collect(Collectors.toList()))
                 .writeTo(decorators, "Union");
+        for (Object row : (List<?>) java.util.Objects.requireNonNull(decorators.get("successResponses"))) {
+            ((Map<?, ?>) row).remove("member");
+        }
         return decorators;
     }
 

@@ -1050,7 +1050,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
         context.put("packageName", packageName);
         /* The glob import of the models is written only when a field resolves through it. */
-        context.put("hasModelParams", optionsParams.stream().anyMatch(BetterRustCodegen::referencesModel));
+        context.put("hasModelParams", optionsParams.stream().anyMatch(p -> !decidedModels(p).isEmpty()));
         context.put(
                 "hasBodySourceParams",
                 optionsParams.stream().anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));

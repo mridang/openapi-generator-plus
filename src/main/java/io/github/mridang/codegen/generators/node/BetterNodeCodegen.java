@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -660,6 +663,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 markWrappedSuccessResponses(ops, allModels);
+                printSuccessMemberDecoders(ops, sharedModels());
                 boolean hasEnums = false;
                 boolean hasBinaryStream = false;
                 boolean hasBinaryUpload = false;
@@ -823,6 +827,95 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * Gives each row of a success union whose member is no model itself the expression that decodes it: a
+     * list, a map, a scalar or a free-form value has no class to decode into, so it is read element by
+     * element from its decided type.
+     */
+    static void printSuccessMemberDecoders(
+            final List<CodegenOperation> ops, @Nullable final SharedModelGenerator.Result generated) {
+        for (final CodegenOperation op : ops) {
+            final Object marked = op.vendorExtensions.get("op");
+            final Object rows = marked instanceof Map ? ((Map<?, ?>) marked).get("successResponses") : null;
+            if (!(rows instanceof List) || generated == null) {
+                continue;
+            }
+            for (final Object row : (List<?>) rows) {
+                @SuppressWarnings("unchecked")
+                final Map<String, Object> successRow = (Map<String, Object>) row;
+                final SuccessResponses.Member member = (SuccessResponses.Member) Objects.requireNonNull(successRow.get("member"));
+                if (member.isModel()) {
+                    continue;
+                }
+                final TypeNode node = member.node();
+                successRow.put("decodeJson", memberDecoder(node, generated, member.text(), "json"));
+                successRow.put("decodeValue", memberDecoder(node, generated, member.text(), "value"));
+            }
+        }
+    }
+
+    private static String memberDecoder(
+            @Nullable final TypeNode node,
+            final SharedModelGenerator.Result generated,
+            final String type,
+            final String source) {
+        if (node instanceof TypeNode.ListOf) {
+            final TypeNode.ListOf list = (TypeNode.ListOf) node;
+            final String array = "ObjectSerializer.deserializeArray(" + source + ", "
+                    + elementDecoder(list.item(), generated) + ")";
+            return type.startsWith("Set<") ? "new Set(" + array + ")" : array;
+        }
+        if (node instanceof TypeNode.MapOf && !((TypeNode.MapOf) node).freeForm()) {
+            return "ObjectSerializer.deserializeMap(" + source + ", "
+                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+        }
+        return source + " as " + type;
+    }
+
+    private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
+        if (node instanceof TypeNode.ListOf) {
+            return "(x: unknown) => ObjectSerializer.deserializeArray(x, "
+                    + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+        }
+        if (node instanceof TypeNode.MapOf) {
+            return "(x: unknown) => ObjectSerializer.deserializeMap(x, "
+                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+        }
+        final String text = generated.printOperationType(node, false).text();
+        if (node instanceof TypeNode.Ref) {
+            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+            return model != null && model.object() && !model.positional()
+                    ? text
+                    : "(x: unknown) => ObjectSerializer.deserialize(x, " + text + ")";
+        }
+        if (node instanceof TypeNode.Scalar) {
+            final TypeNode.Scalar scalar = (TypeNode.Scalar) node;
+            switch (scalar.kind()) {
+                case STRING:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<string>(x, 'string')";
+                case BOOL:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<boolean>(x, 'boolean')";
+                case INT32:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32')";
+                case INT64:
+                    return scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER
+                            ? "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int64')"
+                            : "(x: unknown) => ObjectSerializer.deserializeLeaf<bigint>(x, 'bigint')";
+                case FLOAT32:
+                case FLOAT64:
+                case NUMBER:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'double')";
+                case DATE_TIME:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<Date | null>(x, 'date')";
+                case BYTES:
+                    return "(x: unknown) => ObjectSerializer.deserializeLeaf<Uint8Array>(x, 'byte')";
+                default:
+                    break;
+            }
+        }
+        return "(x: unknown) => x as " + text;
+    }
+
+    /**
      * A multipart operation with a file part takes that file as a {@code BodySource}, the type a
      * raw binary body takes, so the API file names {@code BodySource} in its request body union.
      *
@@ -910,7 +1003,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
             for (final Object variant : (List<Object>) variants) {
                 final String type = String.valueOf(((Map<String, Object>) variant).get("returnType"));
-                if (present.add(type)) {
+                /* The models a container member names are imported with the operation's models. */
+                if (Boolean.TRUE.equals(((Map<String, Object>) variant).get("isModel")) && present.add(type)) {
                     final Map<String, String> imp = new java.util.LinkedHashMap<>();
                     imp.put("className", type);
                     imp.put("classname", type);
@@ -1673,49 +1767,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
-        // Collect model type imports — only PascalCase identifiers are real model
-        // types; inline TypeScript types like "{ [key: string]: unknown }" must be
-        // excluded.
         final Set<String> modelTypes = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
-            // For an array, baseType is the element type, the model the Options field names
-            // (`Array<CreditNoteLineItemParams>`), so it is imported too.
-            if (!p.isPrimitiveType
-                    && !p.isMap
-                    && !"Date".equals(p.baseType)
-                    && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)
-                    && p.baseType.matches("^[A-Z]\\w*$")) {
-                modelTypes.add(p.baseType);
-            }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null); its generated type must be imported.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && p.dataType.matches("^[A-Z]\\w*$")) {
-                modelTypes.add(p.dataType);
-            }
-            // An array of `format: date` items has the global `Date` as its
-            // item type, which is not a generated model and must not be imported.
-            if ((p.isArray || p.isMap)
-                    && p.items != null
-                    && p.items.baseType != null
-                    && !"Date".equals(p.items.baseType)
-                    && !languageSpecificPrimitives.contains(p.items.baseType)
-                    && p.items.baseType.matches("^[A-Z]\\w*$")) {
-                modelTypes.add(p.items.baseType);
-            }
-            // A `content`-encoded parameter has no baseType; its schema's
-            // model type is only in dataType.
-            if (p.baseType == null
-                    && p.dataType != null
-                    && !"Date".equals(p.dataType)
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && p.dataType.matches("^[A-Z]\\w*$")) {
-                modelTypes.add(p.dataType);
-            }
+            modelTypes.addAll(decidedModels(p));
         }
+
         final boolean usesTemporal =
                 optionsParams.stream()
                         .anyMatch(

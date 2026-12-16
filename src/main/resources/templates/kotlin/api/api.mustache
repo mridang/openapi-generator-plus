@@ -39,7 +39,9 @@ import {{package}}.options.{{optionsClassName}}
 {{#operations}}
 {{#operation}}
 {{#vendorExtensions.op.successVariants}}
+{{#isModel}}
 import {{modelPackage}}.{{{returnType}}}
+{{/isModel}}
 {{/vendorExtensions.op.successVariants}}
 {{/operation}}
 {{/operations}}

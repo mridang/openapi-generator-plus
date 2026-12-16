@@ -1005,42 +1005,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
         final Set<String> modelTypes = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
-            if (!p.isPrimitiveType
-                    && !p.isArray
-                    && !p.isMap
-                    && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)
-                    && !typeMapping.containsValue(p.baseType)) {
-                modelTypes.add(p.baseType);
-            }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null); its generated type must be imported.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !typeMapping.containsValue(p.dataType)) {
-                modelTypes.add(p.dataType);
-            }
-            if ((p.isArray || p.isMap)
-                    && p.items != null
-                    && p.items.baseType != null
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)
-                    && !typeMapping.containsValue(p.items.baseType)) {
-                modelTypes.add(p.items.baseType);
-            }
-            // An object-valued query/header parameter (style form/deepObject, or
-            // OAS `content`) may carry its model type only in dataType.
-            if (p.dataType != null
-                    && p.dataType.matches("[A-Z][A-Za-z0-9_]*")
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !typeMapping.containsValue(p.dataType)
-                    && !importMapping.containsKey(p.dataType)
-                    && (p.isModel || p.isEnumRef || p.getContent() != null || p.isFreeFormObject
-                            || "deepObject".equals(p.style) || "form".equals(p.style)
-                            || "simple".equals(p.style))) {
-                modelTypes.add(p.dataType);
-            }
+            modelTypes.addAll(decidedModels(p));
         }
 
         // Kotlin's collection types are imported by default, so only the other library types are written.
