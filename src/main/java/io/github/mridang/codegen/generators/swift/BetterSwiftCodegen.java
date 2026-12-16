@@ -1097,7 +1097,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         // A paged operation that follows a cursor, an offset or a page number can copy its Options
         // with the next request value, so every page is sent with its own value and everything else
         // unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         final DecidedPagination paged = pagedBy(op);
         final boolean cursorCopy = paged != null && paged.sendsCursor();
         context.put("hasCursorCopy", cursorCopy);

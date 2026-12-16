@@ -15,10 +15,12 @@
   <!-- Media types are ASCII tokens (RFC 9110): lower-casing one with Locale.ROOT
        to match the stream types or a media range prefix is safe. -->
   <Match>
-    <Class name="io.github.mridang.codegen.generators.AbstractBetterCodegen"/>
     <Or>
-      <Method name="baseMediaType"/>
-      <Method name="mediaRangePrefixes"/>
+      <Class name="io.github.mridang.codegen.generators.operation.DecidedStream"/>
+      <And>
+        <Class name="io.github.mridang.codegen.generators.AbstractBetterCodegen"/>
+        <Method name="mediaRangePrefixes"/>
+      </And>
     </Or>
     <Bug pattern="IMPROPER_UNICODE"/>
   </Match>
@@ -37,13 +39,9 @@
   <!-- Pagination option values, style names, the HTTP method and the Link header name are ASCII tokens:
        comparing them without case is safe. -->
   <Match>
-    <Class name="io.github.mridang.codegen.generators.AbstractBetterCodegen"/>
     <Or>
-      <Method name="processPaginationOptions"/>
-      <Method name="populatePaginationDecorators"/>
-      <Method name="planPagination"/>
-      <Method name="resolvePagination"/>
-      <Method name="declaresLink"/>
+      <Class name="io.github.mridang.codegen.generators.operation.PaginationDetector"/>
+      <Class name="io.github.mridang.codegen.generators.operation.DecidedPagination"/>
     </Or>
     <Bug pattern="IMPROPER_UNICODE"/>
   </Match>

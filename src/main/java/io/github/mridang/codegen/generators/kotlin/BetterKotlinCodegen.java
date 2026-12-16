@@ -1476,13 +1476,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         imports.add(entry);
     }
 
-    /** Whether a form parameter is a file: a binary field or an array of them. */
-    private static boolean isFileParam(final CodegenParameter p) {
-        return p.isFile
-                || p.isBinary
-                || (p.isArray && p.items != null && (p.items.isFile || p.items.isBinary));
-    }
-
     /** Whether an operation takes a {@code BodySource} as its raw body or as a multipart file part. */
     private static boolean usesMultipartFile(final CodegenOperation op) {
         if (!op.isMultipart || op.formParams == null) {
