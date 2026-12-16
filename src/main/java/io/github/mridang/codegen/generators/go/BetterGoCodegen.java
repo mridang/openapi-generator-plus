@@ -660,6 +660,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
+        final Set<String> goPrimitives =
+                Set.of(
+                        "string", "bool", "int32", "int64", "float32", "float64",
+                        "any", "byte", "[]byte");
         boolean hasModelImport = false;
         boolean hasIoImport = false;
         boolean hasBodySourceImport = false;
@@ -730,6 +734,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             if (dataType != null && dataType.contains("BodySource")) {
                 hasBodySourceImport = true;
             }
+            final String baseType =
+                    dataType == null ? "" : dataType.replace("[]", "").replace("*", "");
             if (dataType != null && WRAPPER_TYPE.matcher(dataType).find()) {
                 hasModelImport = true;
             } else if ((p.isFile && dataType != null && !dataType.contains("BodySource"))
@@ -745,8 +751,19 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 hasTimeImport = true;
             } else if (dataType != null && dataType.contains("decimal.Decimal")) {
                 hasDecimalImport = true;
+            } else if ((!p.isPrimitiveType || p.isEnumRef)
+                    && dataType != null
+                    && !goPrimitives.contains(baseType)
+                    && !baseType.startsWith("map[")
+                    && !baseType.equals("uuid.UUID")
+                    && !baseType.equals("civil.Date")
+                    && !baseType.equals("time.Duration")
+                    && !baseType.equals("decimal.Decimal")
+                    && !baseType.equals("BodySource")) {
+                /* The models package also holds helper types a parameter can print, such as Set. */
+                hasModelImport = true;
             }
-            /* The models package is dot-imported when the decided type names a model, at any depth. */
+            /* A model the decided type names inside a map needs the dot-import too. */
             hasModelImport |= !decidedModels(p).isEmpty();
         }
 
