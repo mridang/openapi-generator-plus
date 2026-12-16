@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -922,7 +923,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> uploads = (Map<String, Object>) objs.get("operations");
         if (uploads != null && uploads.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) uploads.get("operation")) {
-                markBinaryUpload(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
                 markMultipartFiles(op);
                 /* A List<Decimal> or Map<String, Decimal> response decodes through the same
                  * container leaf as a model field, so its items carry the same flags. */
@@ -1020,34 +1021,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return objs;
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code Uint8List}. It runs before the shared pass, which copies the
-     * body type into the signature arguments. Multipart and every other body kind keep the type
-     * the spec maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
     }
 
     /**

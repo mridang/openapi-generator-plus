@@ -122,4 +122,52 @@ class DecidedBodyTest {
         form.formParams.add(parameter("a", false));
         assertFalse(DecidedBody.isStreamedUpload(form));
     }
+
+    private static CodegenOperation uploading(boolean binary) {
+        CodegenOperation op = new CodegenOperation();
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.isBinary = binary;
+        op.bodyParam.dataType = "File";
+        op.bodyParam.baseType = "File";
+        CodegenParameter body = new CodegenParameter();
+        body.isBodyParam = true;
+        body.dataType = "File";
+        CodegenParameter query = new CodegenParameter();
+        query.dataType = "String";
+        op.allParams = new java.util.ArrayList<>(java.util.List.of(body, query));
+        return op;
+    }
+
+    @Test
+    void aStreamedUploadGetsTheUploadTypeOnItsBodyParametersOnly() {
+        CodegenOperation op = uploading(true);
+        assertTrue(DecidedBody.retypeStreamedUpload(op, "*BodySource", "BodySource"));
+        assertEquals("*BodySource", op.bodyParam.dataType);
+        assertEquals("*BodySource", op.bodyParam.datatypeWithEnum);
+        assertEquals("BodySource", op.bodyParam.baseType);
+        assertEquals("*BodySource", op.allParams.get(0).dataType);
+        assertEquals("String", op.allParams.get(1).dataType);
+    }
+
+    @Test
+    void aNullBaseTypeKeepsTheBaseType() {
+        CodegenOperation op = uploading(true);
+        assertTrue(DecidedBody.retypeStreamedUpload(op, "BodySource", null));
+        assertEquals("File", op.bodyParam.baseType);
+    }
+
+    @Test
+    void aBodyThatIsNotBinaryIsLeftAlone() {
+        CodegenOperation op = uploading(false);
+        assertFalse(DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource"));
+        assertEquals("File", op.bodyParam.dataType);
+    }
+
+    @Test
+    void aMultipartOperationIsLeftAlone() {
+        CodegenOperation op = uploading(true);
+        op.isMultipart = true;
+        assertFalse(DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource"));
+        assertEquals("File", op.allParams.get(0).dataType);
+    }
 }

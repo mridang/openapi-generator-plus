@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -211,7 +212,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     ensureSummary(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
-                    markBinaryUpload(op);
+                    DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
                     markMultipartFiles(op);
                 }
                 objs.put("hasBodyReturn", anyBodyReturn(ops));
@@ -427,34 +428,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             p.dataType = type;
             p.baseType = "BodySource";
             p.datatypeWithEnum = type;
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of an {@code InputStream}. It runs before the shared pass, which copies
-     * the body type into the signature arguments. Multipart and every other body kind keep the
-     * type the spec maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
         }
     }
 

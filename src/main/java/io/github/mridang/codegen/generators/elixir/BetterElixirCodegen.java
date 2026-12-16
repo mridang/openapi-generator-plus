@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -65,7 +66,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final Map<String, Object> early = (Map<String, Object>) objs.get("operations");
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
-                markBinaryUpload(op, moduleName);
+                DecidedBody.retypeStreamedUpload(
+                        op, moduleName + ".BodySource.t()", moduleName + ".BodySource.t()");
                 markMultipartFiles(op, moduleName);
             }
         }
@@ -162,35 +164,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 return "DateTime.t()";
             default:
                 return "String.t()";
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of the bytes. It runs before the shared pass, which copies the body type
-     * into the signature arguments. Multipart and every other body kind keep the type the spec
-     * maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op, final String moduleName) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        final String type = moduleName + ".BodySource.t()";
-        body.dataType = type;
-        body.baseType = type;
-        body.datatypeWithEnum = type;
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = type;
-                    p.baseType = type;
-                    p.datatypeWithEnum = type;
-                }
-            }
         }
     }
 

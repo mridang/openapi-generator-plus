@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
@@ -720,7 +721,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final Map<String, Object> early = (Map<String, Object>) objs.get("operations");
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
-                markBinaryUpload(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
                 markMultipartFileParts(op);
             }
         }
@@ -881,28 +882,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 p.dataType = "Array<BodySource>";
                 p.baseType = "BodySource";
                 p.datatypeWithEnum = "Array<BodySource>";
-            }
-        }
-    }
-
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
             }
         }
     }

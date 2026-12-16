@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import java.util.Locale;
+import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -103,6 +104,38 @@ public final class DecidedBody {
     public static boolean isStreamedUpload(CodegenOperation op) {
         return op.bodyParam != null && op.bodyParam.isBinary && !op.isMultipart
                 && (op.formParams == null || op.formParams.isEmpty());
+    }
+
+    /**
+     * Gives the body parameter of a streamed upload the type a language uploads from. An operation that is not
+     * a streamed upload is left alone.
+     *
+     * @param op the operation, whose body parameters are retyped in place
+     * @param dataType the printed type of the body
+     * @param baseType the base type of the body, or null to keep the one it has
+     * @return whether the operation is a streamed upload
+     */
+    public static boolean retypeStreamedUpload(CodegenOperation op, String dataType, @Nullable String baseType) {
+        if (!isStreamedUpload(op)) {
+            return false;
+        }
+        retype(op.bodyParam, dataType, baseType);
+        if (op.allParams != null) {
+            for (CodegenParameter p : op.allParams) {
+                if (p.isBodyParam) {
+                    retype(p, dataType, baseType);
+                }
+            }
+        }
+        return true;
+    }
+
+    private static void retype(CodegenParameter param, String dataType, @Nullable String baseType) {
+        param.dataType = dataType;
+        param.datatypeWithEnum = dataType;
+        if (baseType != null) {
+            param.baseType = baseType;
+        }
     }
 
     /** What the operation sends. */

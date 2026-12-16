@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -699,7 +700,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 boolean hasJsonLinesStream = false;
                 for (final CodegenOperation op : ops) {
                     hasBinaryStream |= printStreamReturn(op);
-                    hasBinaryUpload |= markBinaryUpload(op);
+                    hasBinaryUpload |= DecidedBody.retypeStreamedUpload(op, "BodySource", null);
                     // A multipart file part is named in the request body union of a multi-type operation.
                     hasBinaryUpload |=
                             hasMultipartFileUpload(op) && offersRequestContentTypeSelector(op);
@@ -850,35 +851,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
         }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of a {@code Uint8Array}, so a large upload never has to fit in memory. It
-     * runs before the request wrapper is built from the body type. Multipart and every other body
-     * kind keep the type the spec maps.
-     *
-     * @return whether the operation takes a {@code BodySource}
-     */
-    static boolean markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return false;
-        }
-        body.dataType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-        return true;
     }
 
     /**
