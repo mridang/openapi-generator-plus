@@ -192,6 +192,7 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.DATE, "DateTime.parse('{0}')")
             .defaultForm(DefaultForm.DATE_TIME, "DateTime.parse('{0}')")
+            .inclusiveUnionDefaultNeedsModelVariant(true)
             .defaultForm(DefaultForm.DECIMAL, "Decimal.parse('{0}')")
             .defaultForm(DefaultForm.LIST, "<{1}>[{0}]")
             .defaultForm(DefaultForm.SET, "<{1}>{{0}}")

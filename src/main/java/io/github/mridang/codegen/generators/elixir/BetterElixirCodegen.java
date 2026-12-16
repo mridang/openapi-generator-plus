@@ -848,39 +848,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Writes the value the decoder builds: the wall-clock time at the wire offset, in
-     * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
-     */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        final int offset = dateTime.getOffset().getTotalSeconds();
-        final String micros = String.valueOf(dateTime.getNano() / 1000 / 1000 * 1000);
-        if (offset == 0) {
-            return "~U[" + dateTime.toLocalDate() + " "
-                    + String.format(Locale.ROOT, "%02d:%02d:%02d.%03d",
-                            dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(),
-                            dateTime.getNano() / 1_000_000)
-                    + "Z]";
-        }
-        return "%DateTime{year: " + dateTime.getYear() + ", month: " + dateTime.getMonthValue()
-                + ", day: " + dateTime.getDayOfMonth() + ", hour: " + dateTime.getHour()
-                + ", minute: " + dateTime.getMinute() + ", second: " + dateTime.getSecond()
-                + ", microsecond: {" + micros + ", 3}, time_zone: \"Etc/UTC\", zone_abbr: \"UTC\","
-                + " utc_offset: " + offset + ", std_offset: 0}";
-    }
-
-    /** A struct literal of the model; the properties it leaves out keep their defaults. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> pairs = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            pairs.add(field.varName + ": " + field.literal);
-        }
-        return "%" + moduleName + ".Models." + modelType + "{" + String.join(", ", pairs) + "}";
-    }
-
-    /**
      * Says which private helpers of the constraint validator (D189) the checks call: the pattern
      * matcher, the multipleOf test and the minimum and maximum length or size tests. The validator
      * defines each only when it is called, since {@code mix compile --warnings-as-errors} fails on

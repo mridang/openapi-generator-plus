@@ -122,6 +122,19 @@ public final class ModelDescriptor {
         DISCRIMINATOR,
         /** A model built with no fields: {@code {0}} its type. */
         MODEL_EMPTY,
+        /**
+         * A UTC date-time default inside a container or union default, where a language spells it
+         * differently from a field's own default: {@code {0}} the date, {@code {1}} the time to the
+         * millisecond.
+         */
+        ELEMENT_DATE_TIME,
+        /**
+         * A date-time default with an offset inside a container or union default: {@code {0}} the year,
+         * {@code {1}} the month, {@code {2}} the day, {@code {3}} the hour, {@code {4}} the minute,
+         * {@code {5}} the second, {@code {6}} the microseconds at millisecond precision and {@code {7}}
+         * the offset in seconds.
+         */
+        ELEMENT_DATE_TIME_OFFSET,
         /** A decimal element of a container: {@code {0}} its exact text. */
         DECIMAL_ELEMENT,
         /** An empty {@code uniqueItems} list, printed as it is. */
@@ -514,6 +527,7 @@ public final class ModelDescriptor {
     private final Map<String, String> stringFormatDefaults;
     private final String defaultSeparator;
     private final String modelFieldSeparator;
+    private final boolean inclusiveUnionDefaultNeedsModelVariant;
     private final StringEscape stringEscape;
     @Nullable
     private final String tuplePattern;
@@ -794,6 +808,7 @@ public final class ModelDescriptor {
         this.stringFormatDefaults = Collections.unmodifiableMap(new java.util.HashMap<>(b.stringFormatDefaults));
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
+        this.inclusiveUnionDefaultNeedsModelVariant = b.inclusiveUnionDefaultNeedsModelVariant;
         this.stringEscape = b.stringEscape;
         this.tuplePattern = b.tuplePattern;
         this.singleTuplePattern = b.singleTuplePattern;
@@ -2085,6 +2100,10 @@ public final class ModelDescriptor {
     }
 
     /** The text between the {@code MODEL_FIELD}s of a model default; empty unless declared. */
+    public boolean inclusiveUnionDefaultNeedsModelVariant() {
+        return inclusiveUnionDefaultNeedsModelVariant;
+    }
+
     public String modelFieldSeparator() {
         return modelFieldSeparator;
     }
@@ -2813,6 +2832,7 @@ public final class ModelDescriptor {
         private final Map<String, String> stringFormatDefaults = new java.util.HashMap<>();
         private String defaultSeparator = ", ";
         private String modelFieldSeparator = "";
+        private boolean inclusiveUnionDefaultNeedsModelVariant;
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         @Nullable
         private String tuplePattern;
@@ -3599,6 +3619,15 @@ public final class ModelDescriptor {
 
         public Builder defaultSeparator(String separator) {
             this.defaultSeparator = separator;
+            return this;
+        }
+
+        /**
+         * Only an {@code anyOf} with an object or composed variant takes the inclusive union default; an
+         * {@code anyOf} of scalars is built as a {@code oneOf} is.
+         */
+        public Builder inclusiveUnionDefaultNeedsModelVariant(boolean needs) {
+            this.inclusiveUnionDefaultNeedsModelVariant = needs;
             return this;
         }
 

@@ -3488,10 +3488,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String literal,
             final boolean anyOf) {
         final ModelDescriptor descriptor = modelDescriptor();
-        if (anyOf && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null) {
+        if (anyOf && descriptor.defaultForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION) != null
+                && (!descriptor.inclusiveUnionDefaultNeedsModelVariant() || namesAModelVariant(unionType))) {
             return unionForm(ModelDescriptor.DefaultForm.INCLUSIVE_UNION, unionType, branchType, literal);
         }
         return formatUnionDefault(unionType, branch, branchType, literal);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private boolean namesAModelVariant(final String unionType) {
+        for (final Map.Entry<String, Schema> entry : ModelUtils.getSchemas(this.openAPI).entrySet()) {
+            final List<?> variants = entry.getValue().getAnyOf();
+            if (variants == null || !unionType.equals(toModelName(entry.getKey()))) {
+                continue;
+            }
+            for (final Object variant : variants) {
+                final String ref = ((Schema) variant).get$ref();
+                final Schema target = ref == null
+                        ? null : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(ref));
+                if (target != null && (ModelUtils.isObjectSchema(target)
+                        || target.getProperties() != null || ModelUtils.isComposedSchema(target))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -3729,6 +3750,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        final String element = elementDateTimeDefault(dateTime);
+        if (element != null) {
+            return element;
+        }
         final String literal = descriptorLiteral(Literal.Kind.DATE_TIME,
                 dateTime.format(java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")));
         if (literal != null) {
@@ -3745,6 +3770,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String offset = dateTime.getOffset().getTotalSeconds() == 0
                 ? null : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME_OFFSET, args);
         return offset != null ? offset : defaultForm(ModelDescriptor.DefaultForm.DATE_TIME, args);
+    }
+
+    @Nullable
+    private String elementDateTimeDefault(final java.time.OffsetDateTime dateTime) {
+        final int offset = dateTime.getOffset().getTotalSeconds();
+        if (offset == 0) {
+            return defaultForm(ModelDescriptor.DefaultForm.ELEMENT_DATE_TIME, dateTime.toLocalDate().toString(),
+                    String.format(Locale.ROOT, "%02d:%02d:%02d.%03d", dateTime.getHour(), dateTime.getMinute(),
+                            dateTime.getSecond(), dateTime.getNano() / 1_000_000));
+        }
+        final int micros = dateTime.getNano() / 1_000_000 * 1000;
+        final Object[] parts = {dateTime.getYear(), dateTime.getMonthValue(), dateTime.getDayOfMonth(),
+            dateTime.getHour(), dateTime.getMinute(), dateTime.getSecond(), micros, offset};
+        return defaultForm(ModelDescriptor.DefaultForm.ELEMENT_DATE_TIME_OFFSET,
+                Arrays.stream(parts).map(String::valueOf).toArray(String[]::new));
     }
 
     /**
@@ -3785,7 +3825,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             setters.add(setter);
         }
         final String model = defaultForm(ModelDescriptor.DefaultForm.MODEL, defaultTypeReference(modelType),
-                String.join(descriptor.modelFieldSeparator(), setters));
+                String.join(descriptor.modelFieldSeparator(), setters),
+                String.valueOf(additionalProperties.get("moduleName")));
         return model == null ? null : model + chained;
     }
 

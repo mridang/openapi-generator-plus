@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -5618,4 +5619,57 @@ class AbstractBetterCodegenTest {
     }
   }
 
+
+  @Test
+  @DisplayName("a date-time inside a default is the elixir sigil in UTC and the struct with an offset")
+  void aDateTimeElementDefaultComesFromTheDescriptor() {
+    final AbstractBetterCodegen elixir = codegen("elixir");
+    assertEquals(
+        "~U[2024-01-02 03:04:05.120Z]",
+        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999Z")));
+    assertEquals(
+        "%DateTime{year: 2024, month: 1, day: 2, hour: 3, minute: 4, second: 5, microsecond: {120000, 3},"
+            + " time_zone: \"Etc/UTC\", zone_abbr: \"UTC\", utc_offset: 7200, std_offset: 0}",
+        elixir.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05.120999+02:00")));
+  }
+
+  @Test
+  @DisplayName("a model inside a default is an elixir struct literal under the configured module")
+  void aModelElementDefaultComesFromTheDescriptor() {
+    final AbstractBetterCodegen elixir = codegen("elixir");
+    elixir.additionalProperties().put("moduleName", "Acme");
+    assertEquals(
+        "%Acme.Models.Tag{id: 1, name: \"x\"}",
+        elixir.formatModelDefault(
+            "Tag",
+            List.of(
+                new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+                new AbstractBetterCodegen.ModelDefaultField("name", false, "\"x\""))));
+    assertEquals("%Acme.Models.Tag{}", elixir.formatModelDefault("Tag", List.of()));
+  }
+
+  @Test
+  @DisplayName("only an anyOf with a model variant takes the dart inclusive union default")
+  void theInclusiveUnionDefaultNeedsAModelVariantInDart() {
+    final BetterDartCodegen dart = new BetterDartCodegen();
+    final Schema<Object> label = new Schema<>();
+    label.type("object").addProperty("text", new Schema<>().type("string"));
+    final Schema<Object> scalars = new Schema<>();
+    scalars.setAnyOf(List.of(new Schema<>().type("string"), new Schema<>().type("integer")));
+    final Schema<Object> mixed = new Schema<>();
+    mixed.setAnyOf(List.of(new Schema<>().type("string"), new Schema<>().$ref("#/components/schemas/Label")));
+    dart.setOpenAPI(
+        new OpenAPI()
+            .components(
+                new io.swagger.v3.oas.models.Components()
+                    .addSchemas("Label", label)
+                    .addSchemas("Scalars", scalars)
+                    .addSchemas("Mixed", mixed)));
+    assertEquals(
+        dart.formatUnionDefault("Scalars", 0, "String", "'high'", false),
+        dart.formatUnionDefault("Scalars", 0, "String", "'high'", true));
+    assertNotEquals(
+        dart.formatUnionDefault("Mixed", 0, "String", "'high'", false),
+        dart.formatUnionDefault("Mixed", 0, "String", "'high'", true));
+  }
 }

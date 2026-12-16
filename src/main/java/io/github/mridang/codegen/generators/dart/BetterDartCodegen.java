@@ -615,43 +615,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return result;
     }
 
-    /**
-     * An {@code anyOf} of values only is written like a {@code oneOf}, with const named
-     * constructors; only an {@code anyOf} that has a model among its variants holds a list.
-     */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType,
-            final int branch,
-            final String branchType,
-            final String literal,
-            final boolean anyOf) {
-        return super.formatUnionDefault(
-                unionType, branch, branchType, literal, anyOf && namesAModelVariant(unionType));
-    }
-
-    @SuppressWarnings("rawtypes")
-    private boolean namesAModelVariant(final String unionType) {
-        final Map<String, Schema> schemas = ModelUtils.getSchemas(openAPI);
-        for (final Map.Entry<String, Schema> entry : schemas.entrySet()) {
-            final List<?> variants = entry.getValue().getAnyOf();
-            if (variants == null || !unionType.equals(toModelName(entry.getKey()))) {
-                continue;
-            }
-            for (final Object variant : variants) {
-                final String ref = ((Schema) variant).get$ref();
-                final Schema target = ref == null
-                        ? null : ModelUtils.getSchema(openAPI, ModelUtils.getSimpleRef(ref));
-                if (target != null && (ModelUtils.isObjectSchema(target)
-                        || target.getProperties() != null || ModelUtils.isComposedSchema(target))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     /** Records how to decode each response type that has no {@code fromJson(Map)} of its own. */
     @SuppressWarnings("unchecked")
     private void markResponseDecoders(final CodegenOperation op, final Map<String, Object> opDeco) {
