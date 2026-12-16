@@ -1132,42 +1132,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
         final Set<String> modelTypes = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
-            if (!p.isPrimitiveType
-                    && !p.isArray
-                    && !p.isMap
-                    && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)
-                    && !typeMapping.containsValue(p.baseType)) {
-                modelTypes.add(p.baseType);
-            }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null); the generated enum lives in the models package
-            // and must be imported by the Options class.
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !typeMapping.containsValue(p.dataType)) {
-                modelTypes.add(p.dataType);
-            }
-            // An object-typed (style form/deepObject) or content-encoded
-            // parameter may carry the model name only in dataType.
-            if (!p.isArray
-                    && !p.isMap
-                    && p.dataType != null
-                    && p.dataType.matches("[A-Z][A-Za-z0-9_]*")
-                    && !languageSpecificPrimitives.contains(p.dataType)
-                    && !typeMapping.containsValue(p.dataType)
-                    && !importMapping.containsKey(p.dataType)) {
-                modelTypes.add(p.dataType);
-            }
-            if ((p.isArray || p.isMap)
-                    && p.items != null
-                    && p.items.baseType != null
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)
-                    && !typeMapping.containsValue(p.items.baseType)) {
-                modelTypes.add(p.items.baseType);
-            }
+            modelTypes.addAll(decidedModels(p));
         }
 
         final Set<String> extraImports = libraryImportsOf(
@@ -1290,4 +1255,20 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
 
+
+    /** {@inheritDoc} */
+    @Override
+    protected void completeSuccessResponses(final Map<String, Object> decorators) {
+        final Object rows = decorators.get("successResponses");
+        if (!(rows instanceof List)) {
+            return;
+        }
+        for (final Object value : (List<?>) rows) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> row = (Map<String, Object>) value;
+            /* A model is written fully qualified, as it may share its name with a type of the API class. */
+            final String qualifier = isModelMember(row) ? modelPackage() + "." : "";
+            row.put("decodeType", qualifier + row.get("returnType"));
+        }
+    }
 }

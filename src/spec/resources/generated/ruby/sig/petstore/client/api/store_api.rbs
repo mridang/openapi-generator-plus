@@ -8,6 +8,10 @@ module Petstore::Client
       def url: () -> String
     end
     interface _StoreApiInterface
+      def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
+      def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
+      def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
@@ -61,6 +65,8 @@ module Petstore::Client
       def patch_memo_with_http_info: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ApiResult[Models::Memo]
       def place_order: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> Models::Order
       def place_order_with_http_info: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def plan_shelves: (Options::PlanShelvesOptions options) -> Models::File2
+      def plan_shelves_with_http_info: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ApiResult[Models::File2]
       def reserve_stock: (?Options::ReserveStockOptions? options) -> Models::ReserveStockResponse
       def reserve_stock_with_http_info: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ApiResult[Models::ReserveStockResponse]
       def search_store: (?Options::SearchStoreOptions? options) -> Array[Models::Order]
@@ -79,6 +85,10 @@ module Petstore::Client
     end
     class StoreApi < BaseApi
       def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      def audit_shelves: (?Options::AuditShelvesOptions? options) -> Models::AuditShelvesResponse
+      def audit_shelves_with_http_info: (?Options::AuditShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::AuditShelvesResponse]
+      def count_shelves: (?Options::CountShelvesOptions? options) -> Models::CountShelvesResponse
+      def count_shelves_with_http_info: (?Options::CountShelvesOptions? options) -> ::Petstore::Client::ApiResult[Models::CountShelvesResponse]
       def create_account: (Models::Account account, ?Options::CreateAccountOptions? options) -> Models::Account
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
@@ -132,6 +142,8 @@ module Petstore::Client
       def patch_memo_with_http_info: (String memo_id, Models::Memo memo, ?Options::PatchMemoOptions? options) -> ::Petstore::Client::ApiResult[Models::Memo]
       def place_order: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> Models::Order
       def place_order_with_http_info: (Models::Order? order, ?Options::PlaceOrderOptions? options) -> ::Petstore::Client::ApiResult[Models::Order]
+      def plan_shelves: (Options::PlanShelvesOptions options) -> Models::File2
+      def plan_shelves_with_http_info: (Options::PlanShelvesOptions options) -> ::Petstore::Client::ApiResult[Models::File2]
       def reserve_stock: (?Options::ReserveStockOptions? options) -> Models::ReserveStockResponse
       def reserve_stock_with_http_info: (?Options::ReserveStockOptions? options) -> ::Petstore::Client::ApiResult[Models::ReserveStockResponse]
       def search_store: (?Options::SearchStoreOptions? options) -> Array[Models::Order]

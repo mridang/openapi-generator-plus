@@ -2594,6 +2594,52 @@ impl FakeStoreApi {
 
 #[allow(unused_variables)]
 impl StoreApiTrait for FakeStoreApi {
+    fn audit_shelves(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<AuditShelvesResponse, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("audit_shelves( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn audit_shelves_with_http_info(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "audit_shelves_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn count_shelves(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<CountShelvesResponse, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("count_shelves( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn count_shelves_with_http_info(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "count_shelves_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn create_account(
         &self,
         account: Account,
@@ -3272,6 +3318,29 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn plan_shelves(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<File2, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("plan_shelves( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn plan_shelves_with_http_info(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<File2>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "plan_shelves_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -3701,6 +3770,10 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     fn is_store_group<T: StoreApiTrait>(_: &T) {}
     is_store_group(&client.store);
     let (store_listed, _) = read_group("src/api/store_api.rs", "StoreApiTrait");
+    assert!(store_listed.contains(&"audit_shelves".to_string()));
+    assert!(store_listed.contains(&"audit_shelves_with_http_info".to_string()));
+    assert!(store_listed.contains(&"count_shelves".to_string()));
+    assert!(store_listed.contains(&"count_shelves_with_http_info".to_string()));
     assert!(store_listed.contains(&"create_account".to_string()));
     assert!(store_listed.contains(&"create_account_with_http_info".to_string()));
     assert!(store_listed.contains(&"delete_order".to_string()));
@@ -3754,6 +3827,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"patch_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"place_order".to_string()));
     assert!(store_listed.contains(&"place_order_with_http_info".to_string()));
+    assert!(store_listed.contains(&"plan_shelves".to_string()));
+    assert!(store_listed.contains(&"plan_shelves_with_http_info".to_string()));
     assert!(store_listed.contains(&"reserve_stock".to_string()));
     assert!(store_listed.contains(&"reserve_stock_with_http_info".to_string()));
     assert!(store_listed.contains(&"search_store".to_string()));

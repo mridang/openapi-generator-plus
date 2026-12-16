@@ -16,6 +16,8 @@ import com.example.petstore.Configuration;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
+import com.example.petstore.api.options.AuditShelvesOptions;
+import com.example.petstore.api.options.CountShelvesOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrderLinesOptions;
@@ -44,6 +46,7 @@ import com.example.petstore.api.options.ListNativeAmountsOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
 import com.example.petstore.api.options.PatchMemoOptions;
 import com.example.petstore.api.options.PlaceOrderOptions;
+import com.example.petstore.api.options.PlanShelvesOptions;
 import com.example.petstore.api.options.ReserveStockOptions;
 import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
@@ -58,13 +61,17 @@ import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Account;
 import com.example.petstore.models.Allowance;
 import com.example.petstore.models.ApiResponse;
+import com.example.petstore.models.AuditShelvesResponse;
 import com.example.petstore.models.Category;
+import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
+import com.example.petstore.models.File2;
 import com.example.petstore.models.Memo;
 import com.example.petstore.models.NativeValues;
 import com.example.petstore.models.Order;
 import com.example.petstore.models.ReserveStockResponse;
+import com.example.petstore.models.ShelfSlot;
 import com.example.petstore.models.StockItem;
 import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
@@ -82,6 +89,12 @@ import javax.annotation.Nullable;
 
 /** StoreApi provides methods for the Store API group. Access to Petstore orders */
 public class StoreApi extends BaseApi implements StoreApiInterface {
+
+  private static final java.lang.reflect.Type auditShelvesTypeRef =
+      new TypeReference<AuditShelvesResponse>() {}.getType();
+
+  private static final java.lang.reflect.Type countShelvesTypeRef =
+      new TypeReference<CountShelvesResponse>() {}.getType();
 
   private static final java.lang.reflect.Type createAccountTypeRef =
       new TypeReference<Account>() {}.getType();
@@ -157,6 +170,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type placeOrderTypeRef =
       new TypeReference<Order>() {}.getType();
+
+  private static final java.lang.reflect.Type planShelvesTypeRef =
+      new TypeReference<File2>() {}.getType();
 
   private static final java.lang.reflect.Type reserveStockTypeRef =
       new TypeReference<ReserveStockResponse>() {}.getType();
@@ -236,6 +252,200 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       @Nullable Authenticator authenticator,
       Map<String, Authenticator> schemeAuthenticators) {
     super(apiClient, config, authenticator, schemeAuthenticators);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public AuditShelvesResponse auditShelves() {
+    return auditShelves(null);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo() {
+    return auditShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public AuditShelvesResponse auditShelves(@Nullable AuditShelvesOptions options) {
+    return requireBody(auditShelvesWithHttpInfo(options), "auditShelves");
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(
+      @Nullable AuditShelvesOptions options) {
+    String path = "/store/shelf-audit";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    /* More than one 2xx response is declared with its own schema, so the body is
+     * decoded as the schema of the status that arrived and wrapped in the union. */
+    java.util.function.BiFunction<Integer, String, AuditShelvesResponse> successDecoder =
+        (successStatus, successBody) -> {
+          if (successStatus == 200) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<List<ShelfSlot>>() {}.getType(),
+                AuditShelvesResponse::new);
+          }
+          return decodeVariant(
+              successBody,
+              new TypeReference<Map<String, Object>>() {}.getType(),
+              AuditShelvesResponse::new);
+        };
+    return invokeApiForResult(
+        "auditShelves",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        auditShelvesTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        successDecoder,
+        null,
+        "auditShelves",
+        "/store/shelf-audit",
+        callRawQuery);
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public CountShelvesResponse countShelves() {
+    return countShelves(null);
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<CountShelvesResponse> countShelvesWithHttpInfo() {
+    return countShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public CountShelvesResponse countShelves(@Nullable CountShelvesOptions options) {
+    return requireBody(countShelvesWithHttpInfo(options), "countShelves");
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<CountShelvesResponse> countShelvesWithHttpInfo(
+      @Nullable CountShelvesOptions options) {
+    String path = "/store/shelf-count";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    /* More than one 2xx response is declared with its own schema, so the body is
+     * decoded as the schema of the status that arrived and wrapped in the union. */
+    java.util.function.BiFunction<Integer, String, CountShelvesResponse> successDecoder =
+        (successStatus, successBody) -> {
+          if (successStatus == 200) {
+            return decodeVariant(
+                successBody,
+                new TypeReference<com.example.petstore.models.ShelfCounts>() {}.getType(),
+                CountShelvesResponse::new);
+          }
+          return decodeVariant(
+              successBody,
+              new TypeReference<Map<String, ShelfSlot>>() {}.getType(),
+              CountShelvesResponse::new);
+        };
+    return invokeApiForResult(
+        "countShelves",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        countShelvesTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        successDecoder,
+        null,
+        "countShelves",
+        "/store/shelf-count",
+        callRawQuery);
   }
 
   /**
@@ -2722,6 +2932,67 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "placeOrder",
         "/store/order",
+        callRawQuery);
+  }
+
+  /**
+   * Plan the shelves
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code File2}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public File2 planShelves(PlanShelvesOptions options) {
+    return requireBody(planShelvesWithHttpInfo(options), "planShelves");
+  }
+
+  /**
+   * Plan the shelves
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code File2}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<File2> planShelvesWithHttpInfo(PlanShelvesOptions options) {
+    if (java.util.Objects.isNull(options) || options.slots() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'slots' when calling StoreApi.planShelves");
+    }
+    String path = "/store/shelf-plan";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.labels() != null) {
+      queryParams.put("labels", objectSerializer.serialize(options.labels()));
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Map<String, Object> formBody = new LinkedHashMap<>();
+    formBody.put("slots", options.slots());
+
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "planShelves",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        formBody,
+        new String[] {"application/json"},
+        "application/x-www-form-urlencoded",
+        planShelvesTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "planShelves",
+        "/store/shelf-plan",
         callRawQuery);
   }
 

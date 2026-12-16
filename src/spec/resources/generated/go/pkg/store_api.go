@@ -63,6 +63,10 @@ func NewStoreApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // StoreApiInterface is the set of operations StoreApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type StoreApiInterface interface {
+	AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error)
+	AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[AuditShelvesResponse], error)
+	CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error)
+	CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[CountShelvesResponse], error)
 	CreateAccount(ctx context.Context, account Account, callOptions ...RequestOption) (*Account, error)
 	CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (*ApiResult[Account], error)
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
@@ -116,6 +120,8 @@ type StoreApiInterface interface {
 	PatchMemoWithHTTPInfo(ctx context.Context, memoId string, memo Memo, callOptions ...RequestOption) (*ApiResult[Memo], error)
 	PlaceOrder(ctx context.Context, order *Order, callOptions ...RequestOption) (*Order, error)
 	PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, callOptions ...RequestOption) (*ApiResult[Order], error)
+	PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error)
+	PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*ApiResult[File2], error)
 	ReserveStock(ctx context.Context, callOptions ...RequestOption) (*ReserveStockResponse, error)
 	ReserveStockWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[ReserveStockResponse], error)
 	SearchStore(ctx context.Context, options *opts.SearchStoreOptions, callOptions ...RequestOption) ([]Order, error)
@@ -134,6 +140,310 @@ type StoreApiInterface interface {
 }
 
 var _ StoreApiInterface = (*StoreApi)(nil)
+
+// AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// GET /store/shelf-audit
+func (a *StoreApi) AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error) {
+	result, err := a.AuditShelvesWithHTTPInfo(ctx, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("AuditShelves", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// AuditShelvesWithHTTPInfo performs the AuditShelves operation and returns the full API result.
+func (a *StoreApi) AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[AuditShelvesResponse], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/shelf-audit"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "auditShelves",
+		urlTemplate:  "/store/shelf-audit",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "AuditShelvesResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data AuditShelvesResponse
+	/* The operation declares several success responses with different schemas:
+	 * the body is decoded as the schema of the status the server answered with,
+	 * never guessed from its shape, and wrapped in the union. A success status
+	 * the spec does not declare falls back to the union's own decode. */
+	decodeSuccess := func(status int, body []byte, target *AuditShelvesResponse) error {
+		switch status {
+		case 200:
+			var variant []ShelfSlot
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewAuditShelvesResponseFromShelfSlotSlice(variant)
+			return nil
+		case 202:
+			var variant map[string]any
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewAuditShelvesResponseFromAnyMap(variant)
+			return nil
+		}
+		return deserialize(body, target)
+	}
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *AuditShelvesResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiException like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[AuditShelvesResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.AuditShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[AuditShelvesResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// CountShelves Count the shelves, answering with the counts or with a task that was accepted
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// GET /store/shelf-count
+func (a *StoreApi) CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error) {
+	result, err := a.CountShelvesWithHTTPInfo(ctx, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("CountShelves", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// CountShelvesWithHTTPInfo performs the CountShelves operation and returns the full API result.
+func (a *StoreApi) CountShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[CountShelvesResponse], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/shelf-count"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "countShelves",
+		urlTemplate:  "/store/shelf-count",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "CountShelvesResponse",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data CountShelvesResponse
+	/* The operation declares several success responses with different schemas:
+	 * the body is decoded as the schema of the status the server answered with,
+	 * never guessed from its shape, and wrapped in the union. A success status
+	 * the spec does not declare falls back to the union's own decode. */
+	decodeSuccess := func(status int, body []byte, target *CountShelvesResponse) error {
+		switch status {
+		case 200:
+			var variant ShelfCounts
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewCountShelvesResponseFromShelfCounts(variant)
+			return nil
+		case 203:
+			var variant map[string]ShelfSlot
+			if err := deserialize(body, &variant); err != nil {
+				return err
+			}
+			*target = NewCountShelvesResponseFromShelfSlotMap(variant)
+			return nil
+		}
+		return deserialize(body, target)
+	}
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *CountShelvesResponse
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiException like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[CountShelvesResponse]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := decodeSuccess(response.StatusCode, []byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.CountShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[CountShelvesResponse]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
 
 // CreateAccount Create an account
 //
@@ -3613,6 +3923,153 @@ func (a *StoreApi) PlaceOrderWithHTTPInfo(ctx context.Context, order *Order, cal
 	}
 
 	return &ApiResult[Order]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// PlanShelves Plan the shelves
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// POST /store/shelf-plan
+func (a *StoreApi) PlanShelves(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (*File2, error) {
+	result, err := a.PlanShelvesWithHTTPInfo(ctx, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("PlanShelves", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// PlanShelvesWithHTTPInfo performs the PlanShelves operation and returns the full API result.
+func (a *StoreApi) PlanShelvesWithHTTPInfo(ctx context.Context, options *opts.PlanShelvesOptions, callOptions ...RequestOption) (_ *ApiResult[File2], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling StoreApi.PlanShelves", ErrMissingRequiredParameter)
+	}
+
+	path := "/store/shelf-plan"
+
+	queryParams := make(map[string]any)
+	if options != nil && options.Labels != nil {
+		/* The same serializer as request bodies (no HTML escaping, canonical
+		 * date-times, wire names); a failure is returned as a
+		 * *SerializationException before any request is sent. */
+		jsonBytes, err := serialize(options.Labels)
+		if err != nil {
+			return nil, err
+		}
+		queryParams["labels"] = string(jsonBytes)
+	}
+
+	headerParams := make(map[string]string)
+
+	formBody := make(map[string]any)
+	if options != nil {
+		formBody["slots"] = options.Slots
+	}
+	var requestBody any = formBody
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "planShelves",
+		urlTemplate:  "/store/shelf-plan",
+		call:         call,
+		order:        []string{"labels", "slots"},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/x-www-form-urlencoded",
+		returnType:   "File2",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data File2
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *File2
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiException like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[File2]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "POST", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "POST", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.PlanShelves: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "POST", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[File2]{
 		StatusCode: response.StatusCode,
 		Data:       dataPtr,
 		RawBody:    response.Body,

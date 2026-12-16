@@ -93,6 +93,208 @@ impl StoreApi {
         self
     }
 
+    /// Audit the shelves, answering with the slots or with a task that was accepted
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn audit_shelves(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> Result<AuditShelvesResponse, crate::Error> {
+        let result = self.audit_shelves_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for audit_shelves but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the audit_shelves operation and returns the full API result.
+    pub async fn audit_shelves_with_http_info(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> Result<ApiResult<AuditShelvesResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.audit_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the audit_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn audit_shelves_invoke(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<AuditShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/shelf-audit".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.audit_shelves",
+            method: "GET",
+            path: &path,
+            operation_id: "auditShelves",
+            url_template: "/store/shelf-audit",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "AuditShelvesResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* Several 2xx responses with different schemas: the body is decoded as
+         * the variant the ACTUAL status code declares. A 2xx status the
+         * operation does not declare falls back to the union's own decoding. */
+        self.base
+            .invoke_api_for_status_union::<AuditShelvesResponse, _>(params, |status, body| {
+                match status {
+                    200 => Ok(object_serializer::deserialize::<Vec<ShelfSlot>>(body)?
+                        .map(AuditShelvesResponse::VecShelfSlot)),
+                    202 => Ok(object_serializer::deserialize::<
+                        std::collections::HashMap<String, crate::json_value::JsonValue>,
+                    >(body)?
+                    .map(AuditShelvesResponse::StdCollectionsHashMapStringCrateJsonValueJsonValue)),
+                    _ => object_serializer::deserialize::<AuditShelvesResponse>(body),
+                }
+            })
+            .await
+    }
+
+    /// Count the shelves, answering with the counts or with a task that was accepted
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn count_shelves(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> Result<CountShelvesResponse, crate::Error> {
+        let result = self.count_shelves_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for count_shelves but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the count_shelves operation and returns the full API result.
+    pub async fn count_shelves_with_http_info(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> Result<ApiResult<CountShelvesResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.count_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the count_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn count_shelves_invoke(
+        &self,
+        options: Option<&CountShelvesOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<CountShelvesResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/shelf-count".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.count_shelves",
+            method: "GET",
+            path: &path,
+            operation_id: "countShelves",
+            url_template: "/store/shelf-count",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "CountShelvesResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* Several 2xx responses with different schemas: the body is decoded as
+         * the variant the ACTUAL status code declares. A 2xx status the
+         * operation does not declare falls back to the union's own decoding. */
+        self.base
+            .invoke_api_for_status_union::<CountShelvesResponse, _>(params, |status, body| {
+                match status {
+                    200 => Ok(object_serializer::deserialize::<ShelfCounts>(body)?
+                        .map(CountShelvesResponse::ShelfCounts)),
+                    203 => Ok(object_serializer::deserialize::<
+                        std::collections::HashMap<String, ShelfSlot>,
+                    >(body)?
+                    .map(CountShelvesResponse::StdCollectionsHashMapStringShelfSlot)),
+                    _ => object_serializer::deserialize::<CountShelvesResponse>(body),
+                }
+            })
+            .await
+    }
+
     /// Create an account
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn create_account(
@@ -3186,6 +3388,116 @@ impl StoreApi {
         self.base.invoke_api_for_result::<Order>(params).await
     }
 
+    /// Plan the shelves
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn plan_shelves(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> Result<File2, crate::Error> {
+        let result = self.plan_shelves_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for plan_shelves but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the plan_shelves operation and returns the full API result.
+    pub async fn plan_shelves_with_http_info(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> Result<ApiResult<File2>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/x-www-form-urlencoded, is the default
+         * and this operation declares no alternative to select. */
+        self.plan_shelves_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the plan_shelves operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn plan_shelves_invoke(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<File2>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type =
+            request_content_type.unwrap_or("application/x-www-form-urlencoded");
+
+        let mut path = "/store/shelf-plan".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.labels {
+                query_params.push((
+                    "labels".to_string(),
+                    value_serializer::serialize_query_content(val)?,
+                    false,
+                ));
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* application/x-www-form-urlencoded. The body is an ordered list of
+         * [key, value] pairs (spec-declaration order). Array values are emitted
+         * as repeated keys by serialize_body; null/absent optional fields are
+         * omitted entirely; spaces are encoded as `+`. The third element marks
+         * a field whose Encoding Object sets allowReserved: its value keeps the
+         * reserved characters literal. */
+        let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
+        if let Some(opts) = options {
+            form_pairs.push((
+                "slots".to_string(),
+                serde_json::to_value(&opts.slots)?,
+                false,
+            ));
+        }
+        let request_body = Some(serde_json::to_vec(&form_pairs)?);
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.plan_shelves",
+            method: "POST",
+            path: &path,
+            operation_id: "planShelves",
+            url_template: "/store/shelf-plan",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "File2",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_result::<File2>(params).await
+    }
+
     /// Reserve stock, answering with the existing or a new reservation
     /// Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -4094,6 +4406,22 @@ impl StoreApi {
 /// hand-written fake in your own tests. The futures are not required to be `Send`, because the
 /// per-operation server traits are not.
 pub trait StoreApiTrait {
+    fn audit_shelves(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<AuditShelvesResponse, crate::Error>>;
+    fn audit_shelves_with_http_info(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>>;
+    fn count_shelves(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<CountShelvesResponse, crate::Error>>;
+    fn count_shelves_with_http_info(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>>;
     fn create_account(
         &self,
         account: Account,
@@ -4352,6 +4680,14 @@ pub trait StoreApiTrait {
         order: Option<Order>,
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    fn plan_shelves(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<File2, crate::Error>>;
+    fn plan_shelves_with_http_info(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>>;
     fn reserve_stock(
         &self,
         options: Option<&ReserveStockOptions>,
@@ -4427,6 +4763,32 @@ pub trait StoreApiTrait {
 }
 
 impl StoreApiTrait for StoreApi {
+    fn audit_shelves(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<AuditShelvesResponse, crate::Error>> {
+        StoreApi::audit_shelves(self, options)
+    }
+
+    fn audit_shelves_with_http_info(
+        &self,
+        options: Option<&AuditShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>> {
+        StoreApi::audit_shelves_with_http_info(self, options)
+    }
+    fn count_shelves(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<CountShelvesResponse, crate::Error>> {
+        StoreApi::count_shelves(self, options)
+    }
+
+    fn count_shelves_with_http_info(
+        &self,
+        options: Option<&CountShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<CountShelvesResponse>, crate::Error>> {
+        StoreApi::count_shelves_with_http_info(self, options)
+    }
     fn create_account(
         &self,
         account: Account,
@@ -4818,6 +5180,19 @@ impl StoreApiTrait for StoreApi {
         options: Option<&PlaceOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
         StoreApi::place_order_with_http_info(self, order, options)
+    }
+    fn plan_shelves(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<File2, crate::Error>> {
+        StoreApi::plan_shelves(self, options)
+    }
+
+    fn plan_shelves_with_http_info(
+        &self,
+        options: Option<&PlanShelvesOptions>,
+    ) -> impl Future<Output = Result<ApiResult<File2>, crate::Error>> {
+        StoreApi::plan_shelves_with_http_info(self, options)
     }
     fn reserve_stock(
         &self,

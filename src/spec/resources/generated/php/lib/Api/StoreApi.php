@@ -25,6 +25,8 @@ use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
 use PetstoreClient\Auth\NoAuth;
+use PetstoreClient\Api\Options\AuditShelvesOptions;
+use PetstoreClient\Api\Options\CountShelvesOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrderLinesOptions;
@@ -53,6 +55,7 @@ use PetstoreClient\Api\Options\ListNativeAmountsOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
 use PetstoreClient\Api\Options\PatchMemoOptions;
 use PetstoreClient\Api\Options\PlaceOrderOptions;
+use PetstoreClient\Api\Options\PlanShelvesOptions;
 use PetstoreClient\Api\Options\ReserveStockOptions;
 use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
@@ -70,6 +73,170 @@ use PetstoreClient\Models\Swatch;
  */
 class StoreApi extends BaseApi implements StoreApiInterface
 {
+    /**
+     * Audit the shelves, answering with the slots or with a task that was accepted
+     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditShelves(?AuditShelvesOptions $options = null): \PetstoreClient\Models\AuditShelvesResponse
+    {
+        $apiResult = $this->auditShelvesWithHttpInfo($options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for auditShelves but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\AuditShelvesResponse $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\AuditShelvesResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditShelvesWithHttpInfo(?AuditShelvesOptions $options = null): ApiResult
+    {
+        $path = '/store/shelf-audit';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<\PetstoreClient\Models\AuditShelvesResponse> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\AuditShelvesResponse::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            successTypes: [
+                '200' => \Ds\Vector::class,
+                '202' => \Ds\Map::class,
+            ],
+            securityRequirements: [],
+            operationId: 'auditShelves',
+            urlTemplate: '/store/shelf-audit',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Count the shelves, answering with the counts or with a task that was accepted
+     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function countShelves(?CountShelvesOptions $options = null): \PetstoreClient\Models\CountShelvesResponse
+    {
+        $apiResult = $this->countShelvesWithHttpInfo($options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for countShelves but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\CountShelvesResponse $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\CountShelvesResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function countShelvesWithHttpInfo(?CountShelvesOptions $options = null): ApiResult
+    {
+        $path = '/store/shelf-count';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = null;
+
+        /** @var ApiResult<\PetstoreClient\Models\CountShelvesResponse> $result */
+        $result = $this->invokeApiForResult(
+            'GET',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/json',
+            \PetstoreClient\Models\CountShelvesResponse::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            successTypes: [
+                '200' => \PetstoreClient\Models\ShelfCounts::class,
+                '203' => \Ds\Map::class,
+            ],
+            securityRequirements: [],
+            operationId: 'countShelves',
+            urlTemplate: '/store/shelf-count',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
     /**
      * Create an account
      * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
@@ -2506,6 +2673,89 @@ class StoreApi extends BaseApi implements StoreApiInterface
             operationId: 'placeOrder',
             urlTemplate: '/store/order',
             cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Plan the shelves
+     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\File2
+    {
+        $apiResult = $this->planShelvesWithHttpInfo($options);
+        if ($apiResult->data === null) {
+            /* This operation declares a non-void return type, so an empty /
+             * undecodable response body is a contract violation. Surface it
+             * as the SDK's typed ApiException (with the status, body and
+             * headers) instead of returning a silent null, matching the
+             * throwing SDKs. */
+            throw new \PetstoreClient\Errors\ApiException(
+                $apiResult->statusCode,
+                'Expected a response body for planShelves but received none',
+                $apiResult->headers,
+                $apiResult->rawBody
+            );
+        }
+        /** @var \PetstoreClient\Models\File2 $result */
+        $result = $apiResult->data;
+        return $result;
+    }
+
+    /**
+     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\File2>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function planShelvesWithHttpInfo(PlanShelvesOptions $options): ApiResult
+    {
+
+        $path = '/store/shelf-plan';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        if ($options->labels !== null) {
+            $queryParams['labels'] = \PetstoreClient\ObjectSerializer::serialize($options->labels);
+        }
+        $headerParams = [];
+        $requestBody = [];
+        $requestBody['slots'] = $options->slots;
+
+        /** @var ApiResult<\PetstoreClient\Models\File2> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            ['application/json'],
+            'application/x-www-form-urlencoded',
+            \PetstoreClient\Models\File2::class,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [],
+            operationId: 'planShelves',
+            urlTemplate: '/store/shelf-plan',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

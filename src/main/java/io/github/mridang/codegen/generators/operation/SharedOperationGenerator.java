@@ -15,7 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -172,10 +171,13 @@ public final class SharedOperationGenerator {
      * @param decided the operation as decided so far
      * @param op the operation, with the types as the language prints them
      * @param knownModels the class names of every model in the document
+     * @param decidedModels the class names of the models that decided types of the operation name, such as
+     *     the members of a success union
      * @return the operation with its models
      */
-    public DecidedOperation withModels(DecidedOperation decided, CodegenOperation op, Set<String> knownModels) {
-        Set<String> found = new TreeSet<>();
+    public DecidedOperation withModels(DecidedOperation decided, CodegenOperation op, Set<String> knownModels,
+            Collection<String> decidedModels) {
+        Set<String> found = new TreeSet<>(decidedModels);
         Set<CodegenProperty> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         if (op.allParams != null) {
             for (CodegenParameter param : op.allParams) {
@@ -195,20 +197,6 @@ public final class SharedOperationGenerator {
         }
         found.retainAll(knownModels);
         return decided.withModels(found);
-    }
-
-    /**
-     * The names that may be models a parameter refers to: its base type, the identifiers of its printed type
-     * and its items. A parameter whose schema is an inline composition has no base type, only the printed
-     * type. The caller keeps the names that are models.
-     *
-     * @param parameter the parameter
-     * @return the candidate names, sorted
-     */
-    public static SortedSet<String> parameterModelCandidates(CodegenParameter parameter) {
-        SortedSet<String> found = new TreeSet<>();
-        collectParameter(parameter, found, Collections.newSetFromMap(new IdentityHashMap<>()));
-        return found;
     }
 
     private static void collectParameter(

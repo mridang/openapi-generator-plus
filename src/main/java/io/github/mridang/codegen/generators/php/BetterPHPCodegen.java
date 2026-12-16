@@ -1266,40 +1266,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             hasAnyDocTypes |= hasDocType;
         }
 
-        // Collect model type imports
         final Set<String> modelTypes = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
-            if (!p.isArray && !p.isMap && !p.isPrimitiveType && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)) {
-                modelTypes.add(p.baseType);
-            }
-            // A $ref to a top-level enum carries its enum type name in dataType
-            // (baseType is null); the generated enum lives in the models
-            // namespace and must be imported with a `use` statement.
-            /* A model-typed query or header parameter (style or content
-             * serialised) can arrive without a baseType; its dataType is the
-             * model class and still needs the import. */
-            if (p.isModel
-                    && !p.isArray
-                    && !p.isMap
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
-                modelTypes.add(p.dataType.substring(p.dataType.lastIndexOf('\\') + 1));
-            }
-            if (p.isEnumRef
-                    && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
-                /* A component enum's dataType may already be the fully
-                 * qualified name; the import takes the short class name. */
-                modelTypes.add(p.dataType.substring(p.dataType.lastIndexOf('\\') + 1));
-            }
-            if ((p.isArray || p.isMap) && p.items != null && p.items.baseType != null
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)) {
-                /* An item type may already be fully qualified (an enum in an array), and the
-                 * use statement takes the short class name, as for the scalar cases above. */
-                modelTypes.add(p.items.baseType.substring(p.items.baseType.lastIndexOf('\\') + 1));
-            }
+            modelTypes.addAll(decidedModels(p));
         }
 
         context.put("hasPageCursor", context.get("hasCursorCopy"));

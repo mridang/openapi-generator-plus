@@ -3368,6 +3368,42 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     lock.unlock()
   }
 
+  public func auditShelves(options: AuditShelvesOptions?) async throws -> AuditShelvesResponse {
+    let parts: [String] = []
+    var call = "auditShelves(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<
+    AuditShelvesResponse
+  > {
+    let parts: [String] = []
+    var call = "auditShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse {
+    let parts: [String] = []
+    var call = "countShelves(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<
+    CountShelvesResponse
+  > {
+    let parts: [String] = []
+    var call = "countShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func createAccount(account: Account, options: CreateAccountOptions?) async throws
     -> Account
   {
@@ -3890,6 +3926,23 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
+    let parts: [String] = []
+    var call = "planShelves(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
+  {
+    let parts: [String] = []
+    var call = "planShelvesWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse {
     let parts: [String] = []
     var call = "reserveStock(" + parts.joined(separator: ",") + ")"
@@ -4319,6 +4372,10 @@ private func environmentClient(
     let storeListed = try operationNames(
       file: "StoreApiProtocol.swift", from: "public protocol StoreApiProtocol",
       to: "extension StoreApiProtocol", prefix: "func ")
+    #expect(storeListed.contains("auditShelves"))
+    #expect(storeListed.contains("auditShelvesWithHTTPInfo"))
+    #expect(storeListed.contains("countShelves"))
+    #expect(storeListed.contains("countShelvesWithHTTPInfo"))
     #expect(storeListed.contains("createAccount"))
     #expect(storeListed.contains("createAccountWithHTTPInfo"))
     #expect(storeListed.contains("deleteOrder"))
@@ -4372,6 +4429,8 @@ private func environmentClient(
     #expect(storeListed.contains("patchMemoWithHTTPInfo"))
     #expect(storeListed.contains("placeOrder"))
     #expect(storeListed.contains("placeOrderWithHTTPInfo"))
+    #expect(storeListed.contains("planShelves"))
+    #expect(storeListed.contains("planShelvesWithHTTPInfo"))
     #expect(storeListed.contains("reserveStock"))
     #expect(storeListed.contains("reserveStockWithHTTPInfo"))
     #expect(storeListed.contains("searchStore"))

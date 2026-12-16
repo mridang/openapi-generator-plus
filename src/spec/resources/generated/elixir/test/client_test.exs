@@ -1142,6 +1142,12 @@ defmodule PetstoreClient.ClientTest do
     store_listed =
       PetstoreClient.Api.StoreApiBehaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
 
+    assert :audit_shelves in store_listed
+    assert :audit_shelves! in store_listed
+    assert :audit_shelves_with_http_info in store_listed
+    assert :count_shelves in store_listed
+    assert :count_shelves! in store_listed
+    assert :count_shelves_with_http_info in store_listed
     assert :create_account in store_listed
     assert :create_account! in store_listed
     assert :create_account_with_http_info in store_listed
@@ -1223,6 +1229,9 @@ defmodule PetstoreClient.ClientTest do
     assert :place_order in store_listed
     assert :place_order! in store_listed
     assert :place_order_with_http_info in store_listed
+    assert :plan_shelves in store_listed
+    assert :plan_shelves! in store_listed
+    assert :plan_shelves_with_http_info in store_listed
     assert :reserve_stock in store_listed
     assert :reserve_stock! in store_listed
     assert :reserve_stock_with_http_info in store_listed

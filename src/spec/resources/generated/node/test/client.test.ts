@@ -1615,6 +1615,10 @@ describe("mockable client", () => {
     }
     const storeGroup: StoreApiInterface = client.store;
     const storeListed = [
+      "auditShelves",
+      "auditShelvesWithHttpInfo",
+      "countShelves",
+      "countShelvesWithHttpInfo",
       "createAccount",
       "createAccountWithHttpInfo",
       "deleteOrder",
@@ -1668,6 +1672,8 @@ describe("mockable client", () => {
       "patchMemoWithHttpInfo",
       "placeOrder",
       "placeOrderWithHttpInfo",
+      "planShelves",
+      "planShelvesWithHttpInfo",
       "reserveStock",
       "reserveStockWithHttpInfo",
       "searchStore",
@@ -1874,6 +1880,10 @@ describe("mockable client", () => {
       .sort();
     expect(storeClass).toEqual(
       [
+        "auditShelves",
+        "auditShelvesWithHttpInfo",
+        "countShelves",
+        "countShelvesWithHttpInfo",
         "createAccount",
         "createAccountWithHttpInfo",
         "deleteOrder",
@@ -1927,6 +1937,8 @@ describe("mockable client", () => {
         "patchMemoWithHttpInfo",
         "placeOrder",
         "placeOrderWithHttpInfo",
+        "planShelves",
+        "planShelvesWithHttpInfo",
         "reserveStock",
         "reserveStockWithHttpInfo",
         "searchStore",

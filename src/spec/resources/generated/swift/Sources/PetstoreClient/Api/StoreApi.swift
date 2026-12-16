@@ -39,6 +39,178 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       schemeAuthenticators: schemeAuthenticators)
   }
 
+  /// Audit the shelves, answering with the slots or with a task that was accepted
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
+  {
+    let result = try await auditShelvesWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for auditShelves but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the auditShelves operation and returns the full API result.
+  public func auditShelvesWithHTTPInfo(options: AuditShelvesOptions? = nil) async throws
+    -> ApiResult<AuditShelvesResponse>
+  {
+
+    let path = "/store/shelf-audit"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "AuditShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.auditShelves",
+      operationId: "auditShelves",
+      urlTemplate: "/store/shelf-audit",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    /* Several 2xx responses with different schemas: the body is read as the
+     * schema of the status that arrived. */
+    return try await invokeAPIForResult(params) {
+      (response: ApiHttpResponse) -> AuditShelvesResponse? in
+      switch response.statusCode {
+      case 200:
+        return try ObjectSerializer.deserialize(response.body, as: [ShelfSlot].self)
+          .map { AuditShelvesResponse($0) }
+      case 202:
+        return try ObjectSerializer.deserialize(response.body, as: [String: AnyCodable].self)
+          .map { AuditShelvesResponse($0) }
+      default:
+        /* An undeclared success status takes the first success schema that
+         * decodes the body, in declaration order. */
+        var lastError: Error?
+        do {
+          if let value = try ObjectSerializer.deserialize(response.body, as: [ShelfSlot].self) {
+            return AuditShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        do {
+          if let value = try ObjectSerializer.deserialize(
+            response.body, as: [String: AnyCodable].self)
+          {
+            return AuditShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        if let lastError { throw lastError }
+        return nil
+      }
+    }
+  }
+
+  /// Count the shelves, answering with the counts or with a task that was accepted
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
+  {
+    let result = try await countShelvesWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for countShelves but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the countShelves operation and returns the full API result.
+  public func countShelvesWithHTTPInfo(options: CountShelvesOptions? = nil) async throws
+    -> ApiResult<CountShelvesResponse>
+  {
+
+    let path = "/store/shelf-count"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "CountShelvesResponse",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.countShelves",
+      operationId: "countShelves",
+      urlTemplate: "/store/shelf-count",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    /* Several 2xx responses with different schemas: the body is read as the
+     * schema of the status that arrived. */
+    return try await invokeAPIForResult(params) {
+      (response: ApiHttpResponse) -> CountShelvesResponse? in
+      switch response.statusCode {
+      case 200:
+        return try ObjectSerializer.deserialize(response.body, as: ShelfCounts.self)
+          .map { CountShelvesResponse($0) }
+      case 203:
+        return try ObjectSerializer.deserialize(response.body, as: [String: ShelfSlot].self)
+          .map { CountShelvesResponse($0) }
+      default:
+        /* An undeclared success status takes the first success schema that
+         * decodes the body, in declaration order. */
+        var lastError: Error?
+        do {
+          if let value = try ObjectSerializer.deserialize(response.body, as: ShelfCounts.self) {
+            return CountShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        do {
+          if let value = try ObjectSerializer.deserialize(
+            response.body, as: [String: ShelfSlot].self)
+          {
+            return CountShelvesResponse(value)
+          }
+        } catch {
+          lastError = error
+        }
+        if let lastError { throw lastError }
+        return nil
+      }
+    }
+  }
+
   /// Create an account
   ///
   /// - Parameters:
@@ -1662,6 +1834,71 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     )
 
     return try await invokeAPIForResult(params, as: Order.self)
+  }
+
+  /// Plan the shelves
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
+    let result = try await planShelvesWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: "Expected a response body for planShelves but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the planShelves operation and returns the full API result.
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
+  {
+
+    let path = "/store/shelf-plan"
+
+    var queryParams: OrderedParams<Any?> = [:]
+    if let val = options.labels {
+      /* Serialize through ObjectSerializer so a Date-bearing content param
+       * emits RFC 3339 via the shared date-strategy encoder, matching every
+       * other serialization path (a bare JSONEncoder would default to
+       * .deferredToDate and emit epoch-seconds doubles instead). */
+      queryParams["labels"] = try ObjectSerializer.serialize(val)
+    }
+
+    let headerParams: [String: String] = [:]
+
+    /* Form fields are stored as `Any` so array values survive as arrays
+     * (rather than being stringified to a Swift "[a, b]" description) and
+     * can be emitted as repeated keys by the form/multipart encoder.
+     * Optional nil fields are omitted entirely — never sent as an empty
+     * `name=` pair. */
+    var formBody: OrderedParams<Any> = [:]
+    formBody["slots"] = options.slots
+
+    let requestBody: Any? = formBody
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/x-www-form-urlencoded",
+      returnType: "File2",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.planShelves",
+      operationId: "planShelves",
+      urlTemplate: "/store/shelf-plan",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: File2.self)
   }
 
   /// Reserve stock, answering with the existing or a new reservation

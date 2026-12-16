@@ -72,6 +72,39 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
     }
 
     @Test
+    @DisplayName("Should give each operation its own union when operations share a response component")
+    void aSharedResponseComponentIsNotRewrittenInPlace() {
+        final Schema<?> freeForm = new ObjectSchema();
+        final ApiResponse shared = json(freeForm);
+        final Operation first = new Operation().operationId("first").responses(new ApiResponses()
+                .addApiResponse("200", json(ref("Reservation")))
+                .addApiResponse("202", shared));
+        final Operation second = new Operation().operationId("second").responses(new ApiResponses()
+                .addApiResponse("200", json(ref("Receipt")))
+                .addApiResponse("202", shared));
+        final Operation third = new Operation().operationId("third").responses(new ApiResponses()
+                .addApiResponse("202", shared));
+        final Components components = new Components();
+        components.addSchemas("Reservation", new ObjectSchema());
+        components.addSchemas("Receipt", new ObjectSchema());
+        final OpenAPI api = new OpenAPI()
+                .path("/1", new PathItem().get(first))
+                .path("/2", new PathItem().get(second))
+                .path("/3", new PathItem().get(third))
+                .components(components);
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals(List.of("#/components/schemas/Reservation", "#/components/schemas/FirstResponse2"),
+                unionRefs(schema(api, "FirstResponse")));
+        assertEquals(List.of("#/components/schemas/Receipt", "#/components/schemas/SecondResponse2"),
+                unionRefs(schema(api, "SecondResponse")));
+        assertEquals(freeForm, schema(api, "SecondResponse2"));
+        assertEquals(freeForm, Objects.requireNonNull(shared.getContent().get("application/json")).getSchema());
+        assertEquals(shared, third.getResponses().get("202"));
+        assertNull(third.getExtensions());
+    }
+
+    @Test
     @DisplayName("Should leave a single 2xx schema untouched")
     void singleSuccessSchemaIsUnchanged() {
         final OpenAPI api = spec(new ApiResponses()

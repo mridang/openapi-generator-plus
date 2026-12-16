@@ -11,6 +11,8 @@ class petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
 class petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions
 class petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 class petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
+class petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
+class petstore_client.api.options.count_shelves_options.CountShelvesOptions
 class petstore_client.api.options.create_account_options.CreateAccountOptions
 class petstore_client.api.options.create_adoption_options.CreateAdoptionOptions
 class petstore_client.api.options.delete_order_options.DeleteOrderOptions
@@ -79,6 +81,7 @@ class petstore_client.api.options.patch_memo_options.PatchMemoOptions
 class petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
 class petstore_client.api.options.ping_health_options.PingHealthOptions
 class petstore_client.api.options.place_order_options.PlaceOrderOptions
+class petstore_client.api.options.plan_shelves_options.PlanShelvesOptions
 class petstore_client.api.options.post_note_options.PostNoteOptions
 class petstore_client.api.options.post_note_xml_options.PostNoteXmlOptions
 class petstore_client.api.options.probe_health_options.ProbeHealthOptions
@@ -191,6 +194,7 @@ class petstore_client.models.append_pet_note_request.AppendPetNoteRequest(petsto
 class petstore_client.models.approved_adoption.ApprovedAdoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.attach_pet_files_request.AttachPetFilesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.audit_shelves_response.AuditShelvesResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.availability.Availability(str, enum.Enum)
 class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -204,6 +208,7 @@ class petstore_client.models.conflict_error_model.ConflictErrorModel(petstore_cl
 class petstore_client.models.const_child_a.ConstChildA(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.const_child_b.ConstChildB(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.const_union.ConstUnion(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.count_shelves_response.CountShelvesResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.counters.Counters(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.coverage.Coverage(str, enum.Enum)
 class petstore_client.models.decimal_containers.DecimalContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -220,6 +225,7 @@ class petstore_client.models.enum_flags.EnumFlags(petstore_client._types.ApiMode
 class petstore_client.models.environment.Environment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.file.File(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.file2.File2(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.format_defaults.FormatDefaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
@@ -273,6 +279,7 @@ class petstore_client.models.phase_holder.PhaseHolder(petstore_client._types.Api
 class petstore_client.models.photo.Photo(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.photo_metadata.PhotoMetadata(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.photo_metadata_location.PhotoMetadataLocation(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.plan_shelves_request.PlanShelvesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.post_note_request.PostNoteRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.price_bounds.PriceBounds(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.priority.Priority(int, enum.Enum)
@@ -302,6 +309,9 @@ class petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest(petstore
 class petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shape.Shape(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.shelf_counts.ShelfCounts(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.shelf_label.ShelfLabel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.shelf_slot.ShelfSlot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.shipment.Shipment(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.slot.Slot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.slot_choice.SlotChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -377,6 +387,7 @@ export petstore_client.AppendPetNoteRequest = petstore_client.models.append_pet_
 export petstore_client.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
 export petstore_client.Audit = petstore_client.models.audit.Audit
+export petstore_client.AuditShelvesResponse = petstore_client.models.audit_shelves_response.AuditShelvesResponse
 export petstore_client.Authenticator = petstore_client.auth.authenticator.Authenticator
 export petstore_client.Availability = petstore_client.models.availability.Availability
 export petstore_client.BadGatewayException = petstore_client.errors.bad_gateway_exception.BadGatewayException
@@ -404,6 +415,7 @@ export petstore_client.ConflictException = petstore_client.errors.conflict_excep
 export petstore_client.ConstChildA = petstore_client.models.const_child_a.ConstChildA
 export petstore_client.ConstChildB = petstore_client.models.const_child_b.ConstChildB
 export petstore_client.ConstUnion = petstore_client.models.const_union.ConstUnion
+export petstore_client.CountShelvesResponse = petstore_client.models.count_shelves_response.CountShelvesResponse
 export petstore_client.Counters = petstore_client.models.counters.Counters
 export petstore_client.Coverage = petstore_client.models.coverage.Coverage
 export petstore_client.DecimalContainers = petstore_client.models.decimal_containers.DecimalContainers
@@ -422,6 +434,7 @@ export petstore_client.EnumFlags = petstore_client.models.enum_flags.EnumFlags
 export petstore_client.Environment = petstore_client.models.environment.Environment
 export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.File = petstore_client.models.file.File
+export petstore_client.File2 = petstore_client.models.file2.File2
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
 export petstore_client.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.Freeform = petstore_client.models.freeform.Freeform
@@ -500,6 +513,7 @@ export petstore_client.PhaseHolder = petstore_client.models.phase_holder.PhaseHo
 export petstore_client.Photo = petstore_client.models.photo.Photo
 export petstore_client.PhotoMetadata = petstore_client.models.photo_metadata.PhotoMetadata
 export petstore_client.PhotoMetadataLocation = petstore_client.models.photo_metadata_location.PhotoMetadataLocation
+export petstore_client.PlanShelvesRequest = petstore_client.models.plan_shelves_request.PlanShelvesRequest
 export petstore_client.PostNoteRequest = petstore_client.models.post_note_request.PostNoteRequest
 export petstore_client.PriceBounds = petstore_client.models.price_bounds.PriceBounds
 export petstore_client.Priority = petstore_client.models.priority.Priority
@@ -539,6 +553,9 @@ export petstore_client.SetPetAvatarRequest = petstore_client.models.set_pet_avat
 export petstore_client.SetPetAvatarThumbnailRequest = petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest
 export petstore_client.SetPetPreferencesRequest = petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest
 export petstore_client.Shape = petstore_client.models.shape.Shape
+export petstore_client.ShelfCounts = petstore_client.models.shelf_counts.ShelfCounts
+export petstore_client.ShelfLabel = petstore_client.models.shelf_label.ShelfLabel
+export petstore_client.ShelfSlot = petstore_client.models.shelf_slot.ShelfSlot
 export petstore_client.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.Slot = petstore_client.models.slot.Slot
 export petstore_client.SlotChoice = petstore_client.models.slot_choice.SlotChoice
@@ -610,6 +627,8 @@ export petstore_client.api.options.AddPetPhotosOptions = petstore_client.api.opt
 export petstore_client.api.options.AddPetTreatmentOptions = petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions
 export petstore_client.api.options.AppendPetNoteOptions = petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 export petstore_client.api.options.AttachPetFilesOptions = petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
+export petstore_client.api.options.AuditShelvesOptions = petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
+export petstore_client.api.options.CountShelvesOptions = petstore_client.api.options.count_shelves_options.CountShelvesOptions
 export petstore_client.api.options.CreateAccountOptions = petstore_client.api.options.create_account_options.CreateAccountOptions
 export petstore_client.api.options.CreateAdoptionOptions = petstore_client.api.options.create_adoption_options.CreateAdoptionOptions
 export petstore_client.api.options.DeleteOrderOptions = petstore_client.api.options.delete_order_options.DeleteOrderOptions
@@ -678,6 +697,7 @@ export petstore_client.api.options.PatchMemoOptions = petstore_client.api.option
 export petstore_client.api.options.PatchMemoResponseHeaders = petstore_client.api.options.patch_memo_response_headers.PatchMemoResponseHeaders
 export petstore_client.api.options.PingHealthOptions = petstore_client.api.options.ping_health_options.PingHealthOptions
 export petstore_client.api.options.PlaceOrderOptions = petstore_client.api.options.place_order_options.PlaceOrderOptions
+export petstore_client.api.options.PlanShelvesOptions = petstore_client.api.options.plan_shelves_options.PlanShelvesOptions
 export petstore_client.api.options.PostNoteOptions = petstore_client.api.options.post_note_options.PostNoteOptions
 export petstore_client.api.options.PostNoteXmlOptions = petstore_client.api.options.post_note_xml_options.PostNoteXmlOptions
 export petstore_client.api.options.ProbeHealthOptions = petstore_client.api.options.probe_health_options.ProbeHealthOptions
@@ -781,6 +801,7 @@ export petstore_client.models.AppendPetNoteRequest = petstore_client.models.appe
 export petstore_client.models.ApprovedAdoption = petstore_client.models.approved_adoption.ApprovedAdoption
 export petstore_client.models.AttachPetFilesRequest = petstore_client.models.attach_pet_files_request.AttachPetFilesRequest
 export petstore_client.models.Audit = petstore_client.models.audit.Audit
+export petstore_client.models.AuditShelvesResponse = petstore_client.models.audit_shelves_response.AuditShelvesResponse
 export petstore_client.models.Availability = petstore_client.models.availability.Availability
 export petstore_client.models.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.models.Blobs = petstore_client.models.blobs.Blobs
@@ -794,6 +815,7 @@ export petstore_client.models.ConflictErrorModel = petstore_client.models.confli
 export petstore_client.models.ConstChildA = petstore_client.models.const_child_a.ConstChildA
 export petstore_client.models.ConstChildB = petstore_client.models.const_child_b.ConstChildB
 export petstore_client.models.ConstUnion = petstore_client.models.const_union.ConstUnion
+export petstore_client.models.CountShelvesResponse = petstore_client.models.count_shelves_response.CountShelvesResponse
 export petstore_client.models.Counters = petstore_client.models.counters.Counters
 export petstore_client.models.Coverage = petstore_client.models.coverage.Coverage
 export petstore_client.models.DecimalContainers = petstore_client.models.decimal_containers.DecimalContainers
@@ -810,6 +832,7 @@ export petstore_client.models.EnumFlags = petstore_client.models.enum_flags.Enum
 export petstore_client.models.Environment = petstore_client.models.environment.Environment
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.File = petstore_client.models.file.File
+export petstore_client.models.File2 = petstore_client.models.file2.File2
 export petstore_client.models.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
@@ -863,6 +886,7 @@ export petstore_client.models.PhaseHolder = petstore_client.models.phase_holder.
 export petstore_client.models.Photo = petstore_client.models.photo.Photo
 export petstore_client.models.PhotoMetadata = petstore_client.models.photo_metadata.PhotoMetadata
 export petstore_client.models.PhotoMetadataLocation = petstore_client.models.photo_metadata_location.PhotoMetadataLocation
+export petstore_client.models.PlanShelvesRequest = petstore_client.models.plan_shelves_request.PlanShelvesRequest
 export petstore_client.models.PostNoteRequest = petstore_client.models.post_note_request.PostNoteRequest
 export petstore_client.models.PriceBounds = petstore_client.models.price_bounds.PriceBounds
 export petstore_client.models.Priority = petstore_client.models.priority.Priority
@@ -892,6 +916,9 @@ export petstore_client.models.SetPetAvatarRequest = petstore_client.models.set_p
 export petstore_client.models.SetPetAvatarThumbnailRequest = petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest
 export petstore_client.models.SetPetPreferencesRequest = petstore_client.models.set_pet_preferences_request.SetPetPreferencesRequest
 export petstore_client.models.Shape = petstore_client.models.shape.Shape
+export petstore_client.models.ShelfCounts = petstore_client.models.shelf_counts.ShelfCounts
+export petstore_client.models.ShelfLabel = petstore_client.models.shelf_label.ShelfLabel
+export petstore_client.models.ShelfSlot = petstore_client.models.shelf_slot.ShelfSlot
 export petstore_client.models.Shipment = petstore_client.models.shipment.Shipment
 export petstore_client.models.Slot = petstore_client.models.slot.Slot
 export petstore_client.models.SlotChoice = petstore_client.models.slot_choice.SlotChoice
@@ -1045,6 +1072,26 @@ petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.heade
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.max_retries: int | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.raw_query: str | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.timeout: int | None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__delattr__(self, name)
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__eq__(self, other)
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__post_init__(self) -> None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__repr__(self)
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.__setattr__(self, name, value)
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.max_retries: int | None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.raw_query: str | None
+petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.timeout: int | None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__delattr__(self, name)
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__eq__(self, other)
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__post_init__(self) -> None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__repr__(self)
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.__setattr__(self, name, value)
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.max_retries: int | None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.raw_query: str | None
+petstore_client.api.options.count_shelves_options.CountShelvesOptions.timeout: int | None
 petstore_client.api.options.create_account_options.CreateAccountOptions.__delattr__(self, name)
 petstore_client.api.options.create_account_options.CreateAccountOptions.__eq__(self, other)
 petstore_client.api.options.create_account_options.CreateAccountOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1768,6 +1815,18 @@ petstore_client.api.options.place_order_options.PlaceOrderOptions.headers: colle
 petstore_client.api.options.place_order_options.PlaceOrderOptions.max_retries: int | None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.raw_query: str | None
 petstore_client.api.options.place_order_options.PlaceOrderOptions.timeout: int | None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__delattr__(self, name)
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__eq__(self, other)
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__init__(self, slots: dict[str, petstore_client.models.shelf_slot.ShelfSlot], labels: dict[str, list[petstore_client.models.shelf_label.ShelfLabel]] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__post_init__(self) -> None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__repr__(self)
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.__setattr__(self, name, value)
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.labels: dict[str, list[petstore_client.models.shelf_label.ShelfLabel]] | None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.max_retries: int | None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.raw_query: str | None
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.slots: dict[str, petstore_client.models.shelf_slot.ShelfSlot]
+petstore_client.api.options.plan_shelves_options.PlanShelvesOptions.timeout: int | None
 petstore_client.api.options.post_note_options.PostNoteOptions.__delattr__(self, name)
 petstore_client.api.options.post_note_options.PostNoteOptions.__eq__(self, other)
 petstore_client.api.options.post_note_options.PostNoteOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2355,6 +2414,10 @@ petstore_client.api.problems_api.ProblemsApiProtocol.get_upstream_with_http_info
 petstore_client.api.problems_api.ProblemsApiProtocol.take_lock(self, lock_id: str, options: petstore_client.api.options.take_lock_options.TakeLockOptions | None = None) -> petstore_client.models.result.Result
 petstore_client.api.problems_api.ProblemsApiProtocol.take_lock_with_http_info(self, lock_id: str, options: petstore_client.api.options.take_lock_options.TakeLockOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.result.Result]
 petstore_client.api.store_api.StoreApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)
+petstore_client.api.store_api.StoreApi.audit_shelves(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.models.audit_shelves_response.AuditShelvesResponse
+petstore_client.api.store_api.StoreApi.audit_shelves_with_http_info(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.audit_shelves_response.AuditShelvesResponse]
+petstore_client.api.store_api.StoreApi.count_shelves(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.models.count_shelves_response.CountShelvesResponse
+petstore_client.api.store_api.StoreApi.count_shelves_with_http_info(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.count_shelves_response.CountShelvesResponse]
 petstore_client.api.store_api.StoreApi.create_account(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.models.account.Account
 petstore_client.api.store_api.StoreApi.create_account_with_http_info(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.account.Account]
 petstore_client.api.store_api.StoreApi.delete_order(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> None
@@ -2408,6 +2471,8 @@ petstore_client.api.store_api.StoreApi.patch_memo(self, memo_id: str, memo: pets
 petstore_client.api.store_api.StoreApi.patch_memo_with_http_info(self, memo_id: str, memo: petstore_client.models.memo.Memo, options: petstore_client.api.options.patch_memo_options.PatchMemoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.memo.Memo]
 petstore_client.api.store_api.StoreApi.place_order(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApi.place_order_with_http_info(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
+petstore_client.api.store_api.StoreApi.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.file2.File2
+petstore_client.api.store_api.StoreApi.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.file2.File2]
 petstore_client.api.store_api.StoreApi.reserve_stock(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.models.reserve_stock_response.ReserveStockResponse
 petstore_client.api.store_api.StoreApi.reserve_stock_with_http_info(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.reserve_stock_response.ReserveStockResponse]
 petstore_client.api.store_api.StoreApi.search_store(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> list[petstore_client.models.order.Order]
@@ -2424,6 +2489,10 @@ petstore_client.api.store_api.StoreApi.watch_notices_stream(self, options: petst
 petstore_client.api.store_api.StoreApi.watch_order_envelopes_stream(self, options: petstore_client.api.options.watch_order_envelopes_options.WatchOrderEnvelopesOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApi.watch_orders_stream(self, options: petstore_client.api.options.watch_orders_options.WatchOrdersOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[petstore_client.models.order.Order]
 petstore_client.api.store_api.StoreApiProtocol.__init__(self, *args, **kwargs)
+petstore_client.api.store_api.StoreApiProtocol.audit_shelves(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.models.audit_shelves_response.AuditShelvesResponse
+petstore_client.api.store_api.StoreApiProtocol.audit_shelves_with_http_info(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.audit_shelves_response.AuditShelvesResponse]
+petstore_client.api.store_api.StoreApiProtocol.count_shelves(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.models.count_shelves_response.CountShelvesResponse
+petstore_client.api.store_api.StoreApiProtocol.count_shelves_with_http_info(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.count_shelves_response.CountShelvesResponse]
 petstore_client.api.store_api.StoreApiProtocol.create_account(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.models.account.Account
 petstore_client.api.store_api.StoreApiProtocol.create_account_with_http_info(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.account.Account]
 petstore_client.api.store_api.StoreApiProtocol.delete_order(self, order_id: int, options: petstore_client.api.options.delete_order_options.DeleteOrderOptions | None = None) -> None
@@ -2477,6 +2546,8 @@ petstore_client.api.store_api.StoreApiProtocol.patch_memo(self, memo_id: str, me
 petstore_client.api.store_api.StoreApiProtocol.patch_memo_with_http_info(self, memo_id: str, memo: petstore_client.models.memo.Memo, options: petstore_client.api.options.patch_memo_options.PatchMemoOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.memo.Memo]
 petstore_client.api.store_api.StoreApiProtocol.place_order(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.models.order.Order
 petstore_client.api.store_api.StoreApiProtocol.place_order_with_http_info(self, order: petstore_client.models.order.Order | None = None, options: petstore_client.api.options.place_order_options.PlaceOrderOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.order.Order]
+petstore_client.api.store_api.StoreApiProtocol.plan_shelves(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.models.file2.File2
+petstore_client.api.store_api.StoreApiProtocol.plan_shelves_with_http_info(self, options: petstore_client.api.options.plan_shelves_options.PlanShelvesOptions) -> petstore_client.api_result.ApiResult[petstore_client.models.file2.File2]
 petstore_client.api.store_api.StoreApiProtocol.reserve_stock(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.models.reserve_stock_response.ReserveStockResponse
 petstore_client.api.store_api.StoreApiProtocol.reserve_stock_with_http_info(self, options: petstore_client.api.options.reserve_stock_options.ReserveStockOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.reserve_stock_response.ReserveStockResponse]
 petstore_client.api.store_api.StoreApiProtocol.search_store(self, options: petstore_client.api.options.search_store_options.SearchStoreOptions | None = None) -> list[petstore_client.models.order.Order]
@@ -2925,6 +2996,14 @@ petstore_client.models.audit.Audit.model_config: dict
 petstore_client.models.audit.Audit.payload: str | None
 petstore_client.models.audit.Audit.score: int | None
 petstore_client.models.audit.Audit.tags: list[str] | None
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.__init__(self, /, **data: Any) -> None
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.actual_instance: list[petstore_client.models.shelf_slot.ShelfSlot] | dict[str, object] | None
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.audit_shelves_response.AuditShelvesResponse.model_config: dict
 petstore_client.models.availability.Availability.AVAILABLE = 'Available'
 petstore_client.models.availability.Availability.A_B = 'a\\b'
 petstore_client.models.availability.Availability.EQ = '$eq'
@@ -3008,6 +3087,14 @@ petstore_client.models.const_union.ConstUnion.classvar discriminator_value_class
 petstore_client.models.const_union.ConstUnion.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.const_union.ConstUnion.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.const_union.ConstUnion.model_config: dict
+petstore_client.models.count_shelves_response.CountShelvesResponse.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.count_shelves_response.CountShelvesResponse.__init__(self, /, **data: Any) -> None
+petstore_client.models.count_shelves_response.CountShelvesResponse.actual_instance: petstore_client.models.shelf_counts.ShelfCounts | dict[str, petstore_client.models.shelf_slot.ShelfSlot] | None
+petstore_client.models.count_shelves_response.CountShelvesResponse.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.count_shelves_response.CountShelvesResponse.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.count_shelves_response.CountShelvesResponse.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.count_shelves_response.CountShelvesResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.count_shelves_response.CountShelvesResponse.model_config: dict
 petstore_client.models.counters.Counters.__init__(self, /, **data: Any) -> None
 petstore_client.models.counters.Counters.additional_properties: dict[str, int]
 petstore_client.models.counters.Counters.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3134,6 +3221,10 @@ petstore_client.models.file.File.__init__(self, /, **data: Any) -> None
 petstore_client.models.file.File.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.file.File.model_config: dict
 petstore_client.models.file.File.size: int | None
+petstore_client.models.file2.File2.__init__(self, /, **data: Any) -> None
+petstore_client.models.file2.File2.checksum: str | None
+petstore_client.models.file2.File2.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.file2.File2.model_config: dict
 petstore_client.models.format_defaults.FormatDefaults.__init__(self, /, **data: Any) -> None
 petstore_client.models.format_defaults.FormatDefaults.alarm: datetime.time | None
 petstore_client.models.format_defaults.FormatDefaults.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3484,6 +3575,10 @@ petstore_client.models.photo_metadata_location.PhotoMetadataLocation.copy_with(s
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.lat: float | None
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.lng: float | None
 petstore_client.models.photo_metadata_location.PhotoMetadataLocation.model_config: dict
+petstore_client.models.plan_shelves_request.PlanShelvesRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.plan_shelves_request.PlanShelvesRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.plan_shelves_request.PlanShelvesRequest.model_config: dict
+petstore_client.models.plan_shelves_request.PlanShelvesRequest.slots: dict[str, petstore_client.models.shelf_slot.ShelfSlot]
 petstore_client.models.post_note_request.PostNoteRequest.__init__(self, /, **data: Any) -> None
 petstore_client.models.post_note_request.PostNoteRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.post_note_request.PostNoteRequest.model_config: dict
@@ -3674,6 +3769,19 @@ petstore_client.models.shape.Shape.copy_with(self: ~_ModelT, /, **changes: Any) 
 petstore_client.models.shape.Shape.label: str | None
 petstore_client.models.shape.Shape.model_config: dict
 petstore_client.models.shape.Shape.shape_type: str (alias 'shapeType')
+petstore_client.models.shelf_counts.ShelfCounts.__init__(self, /, **data: Any) -> None
+petstore_client.models.shelf_counts.ShelfCounts.by_bin: dict[str, int] | None (alias 'byBin')
+petstore_client.models.shelf_counts.ShelfCounts.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.shelf_counts.ShelfCounts.counts: list[int] | None
+petstore_client.models.shelf_counts.ShelfCounts.model_config: dict
+petstore_client.models.shelf_label.ShelfLabel.__init__(self, /, **data: Any) -> None
+petstore_client.models.shelf_label.ShelfLabel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.shelf_label.ShelfLabel.model_config: dict
+petstore_client.models.shelf_label.ShelfLabel.text: str | None
+petstore_client.models.shelf_slot.ShelfSlot.__init__(self, /, **data: Any) -> None
+petstore_client.models.shelf_slot.ShelfSlot.aisle: str | None
+petstore_client.models.shelf_slot.ShelfSlot.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.shelf_slot.ShelfSlot.model_config: dict
 petstore_client.models.shipment.Shipment.__init__(self, /, **data: Any) -> None
 petstore_client.models.shipment.Shipment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.shipment.Shipment.customs_code: str | None (alias 'customsCode')

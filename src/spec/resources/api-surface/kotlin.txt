@@ -719,6 +719,10 @@ com/example/petstore/api/StoreApi: public fun <init> ()V
 com/example/petstore/api/StoreApi: public fun <init> (Lcom/example/petstore/ApiClient;Lcom/example/petstore/Configuration;)V
 com/example/petstore/api/StoreApi: public fun <init> (Lcom/example/petstore/ApiClient;Lcom/example/petstore/Configuration;Lcom/example/petstore/auth/Authenticator;)V
 com/example/petstore/api/StoreApi: public fun <init> (Lcom/example/petstore/ApiClient;Lcom/example/petstore/Configuration;Lcom/example/petstore/auth/Authenticator;Ljava/util/Map;)V
+com/example/petstore/api/StoreApi: public fun auditShelves (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun auditShelvesWithHttpInfo (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun countShelves (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun countShelvesWithHttpInfo (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun createAccount (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun createAccountWithHttpInfo (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun deleteOrder (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -774,6 +778,8 @@ com/example/petstore/api/StoreApi: public fun patchMemo (Ljava/lang/String;Lcom/
 com/example/petstore/api/StoreApi: public fun patchMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/models/Memo;Lcom/example/petstore/api/options/PatchMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun placeOrder (Lcom/example/petstore/models/Order;Lcom/example/petstore/api/options/PlaceOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun placeOrderWithHttpInfo (Lcom/example/petstore/models/Order;Lcom/example/petstore/api/options/PlaceOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun planShelves (Lcom/example/petstore/api/options/PlanShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun planShelvesWithHttpInfo (Lcom/example/petstore/api/options/PlanShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun reserveStock (Lcom/example/petstore/api/options/ReserveStockOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun reserveStockWithHttpInfo (Lcom/example/petstore/api/options/ReserveStockOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun searchStore (Lcom/example/petstore/api/options/SearchStoreOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -791,6 +797,10 @@ com/example/petstore/api/StoreApi: public fun watchOrderEnvelopesStream (Lcom/ex
 com/example/petstore/api/StoreApi: public fun watchOrdersStream (Lcom/example/petstore/api/options/WatchOrdersOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface$DefaultImpls: public static fun getMemo (Lcom/example/petstore/api/StoreApiInterface;Ljava/lang/String;Lcom/example/petstore/api/options/GetMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface$DefaultImpls: public static fun getMemoWithHttpInfo (Lcom/example/petstore/api/StoreApiInterface;Ljava/lang/String;Lcom/example/petstore/api/options/GetMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun auditShelves (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun auditShelvesWithHttpInfo (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun countShelves (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun countShelvesWithHttpInfo (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun createAccount (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun createAccountWithHttpInfo (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun deleteOrder (JLcom/example/petstore/api/options/DeleteOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -844,6 +854,8 @@ com/example/petstore/api/StoreApiInterface: public abstract fun patchMemo (Ljava
 com/example/petstore/api/StoreApiInterface: public abstract fun patchMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/models/Memo;Lcom/example/petstore/api/options/PatchMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun placeOrder (Lcom/example/petstore/models/Order;Lcom/example/petstore/api/options/PlaceOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun placeOrderWithHttpInfo (Lcom/example/petstore/models/Order;Lcom/example/petstore/api/options/PlaceOrderOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun planShelves (Lcom/example/petstore/api/options/PlanShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun planShelvesWithHttpInfo (Lcom/example/petstore/api/options/PlanShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun reserveStock (Lcom/example/petstore/api/options/ReserveStockOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun reserveStockWithHttpInfo (Lcom/example/petstore/api/options/ReserveStockOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun searchStore (Lcom/example/petstore/api/options/SearchStoreOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -915,6 +927,18 @@ com/example/petstore/api/options/AttachPetFilesOptions: public final fun getRawQ
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/AttachPetFilesOptions: public final fun get_file ()Lcom/example/petstore/BodySource;
 com/example/petstore/api/options/AttachPetFilesOptions: public fun <init> (Lcom/example/petstore/BodySource;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/AuditShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/AuditShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AuditShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/AuditShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/AuditShelvesOptions: public fun <init> ()V
+com/example/petstore/api/options/AuditShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/CountShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/CountShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/CountShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/CountShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/CountShelvesOptions: public fun <init> ()V
+com/example/petstore/api/options/CountShelvesOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/CreateAccountOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/CreateAccountOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/CreateAccountOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -1371,6 +1395,13 @@ com/example/petstore/api/options/PlaceOrderOptions: public final fun getRawQuery
 com/example/petstore/api/options/PlaceOrderOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/PlaceOrderOptions: public fun <init> ()V
 com/example/petstore/api/options/PlaceOrderOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getLabels ()Ljava/util/Map;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getSlots ()Ljava/util/Map;
+com/example/petstore/api/options/PlanShelvesOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/PlanShelvesOptions: public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/PostNoteOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/PostNoteOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/PostNoteOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -2183,6 +2214,15 @@ com/example/petstore/models/Audit: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Audit: public fun hashCode ()I
 com/example/petstore/models/Audit: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Audit: public static final field Companion Lcom/example/petstore/models/Audit$Companion;
+com/example/petstore/models/AuditShelvesResponse$Companion: public final fun fromListOfShelfSlot (Ljava/util/List;)Lcom/example/petstore/models/AuditShelvesResponse;
+com/example/petstore/models/AuditShelvesResponse$Companion: public final fun fromMapOfStringAny (Ljava/util/Map;)Lcom/example/petstore/models/AuditShelvesResponse;
+com/example/petstore/models/AuditShelvesResponse$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/AuditShelvesResponse: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/AuditShelvesResponse: public fun <init> ()V
+com/example/petstore/models/AuditShelvesResponse: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/AuditShelvesResponse: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/AuditShelvesResponse: public fun hashCode ()I
+com/example/petstore/models/AuditShelvesResponse: public static final field Companion Lcom/example/petstore/models/AuditShelvesResponse$Companion;
 com/example/petstore/models/Availability$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Availability;
 com/example/petstore/models/Availability$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Availability: public final fun getValue ()Ljava/lang/String;
@@ -2362,6 +2402,17 @@ com/example/petstore/models/ConstUnion: public fun <init> (Ljava/lang/Object;)V
 com/example/petstore/models/ConstUnion: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ConstUnion: public fun hashCode ()I
 com/example/petstore/models/ConstUnion: public static final field Companion Lcom/example/petstore/models/ConstUnion$Companion;
+com/example/petstore/models/CountShelvesResponse$Companion: public final fun fromMapOfStringShelfSlot (Ljava/util/Map;)Lcom/example/petstore/models/CountShelvesResponse;
+com/example/petstore/models/CountShelvesResponse$Companion: public final fun fromShelfCounts (Lcom/example/petstore/models/ShelfCounts;)Lcom/example/petstore/models/CountShelvesResponse;
+com/example/petstore/models/CountShelvesResponse$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/CountShelvesResponse: public final fun asShelfCounts ()Lcom/example/petstore/models/ShelfCounts;
+com/example/petstore/models/CountShelvesResponse: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/CountShelvesResponse: public final fun isShelfCounts ()Z
+com/example/petstore/models/CountShelvesResponse: public fun <init> ()V
+com/example/petstore/models/CountShelvesResponse: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/CountShelvesResponse: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/CountShelvesResponse: public fun hashCode ()I
+com/example/petstore/models/CountShelvesResponse: public static final field Companion Lcom/example/petstore/models/CountShelvesResponse$Companion;
 com/example/petstore/models/Counters$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Counters: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Counters: public final fun component2 ()Ljava/util/Map;
@@ -2989,6 +3040,16 @@ com/example/petstore/models/ModelError: public fun hashCode ()I
 com/example/petstore/models/ModelError: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/ModelError: public static final field Companion Lcom/example/petstore/models/ModelError$Companion;
 com/example/petstore/models/ModelFile$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ModelFile2$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ModelFile2: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/ModelFile2;
+com/example/petstore/models/ModelFile2: public final fun getChecksum ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public fun <init> ()V
+com/example/petstore/models/ModelFile2: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/ModelFile2: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ModelFile2: public fun hashCode ()I
+com/example/petstore/models/ModelFile2: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ModelFile2: public static final field Companion Lcom/example/petstore/models/ModelFile2$Companion;
 com/example/petstore/models/ModelFile: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/ModelFile: public final fun copy (Ljava/lang/Long;)Lcom/example/petstore/models/ModelFile;
 com/example/petstore/models/ModelFile: public final fun getSize ()Ljava/lang/Long;
@@ -3522,6 +3583,15 @@ com/example/petstore/models/PhotoMetadataLocation: public fun equals (Ljava/lang
 com/example/petstore/models/PhotoMetadataLocation: public fun hashCode ()I
 com/example/petstore/models/PhotoMetadataLocation: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/PhotoMetadataLocation: public static final field Companion Lcom/example/petstore/models/PhotoMetadataLocation$Companion;
+com/example/petstore/models/PlanShelvesRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/PlanShelvesRequest: public final fun component1 ()Ljava/util/Map;
+com/example/petstore/models/PlanShelvesRequest: public final fun copy (Ljava/util/Map;)Lcom/example/petstore/models/PlanShelvesRequest;
+com/example/petstore/models/PlanShelvesRequest: public final fun getSlots ()Ljava/util/Map;
+com/example/petstore/models/PlanShelvesRequest: public fun <init> (Ljava/util/Map;)V
+com/example/petstore/models/PlanShelvesRequest: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/PlanShelvesRequest: public fun hashCode ()I
+com/example/petstore/models/PlanShelvesRequest: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/PlanShelvesRequest: public static final field Companion Lcom/example/petstore/models/PlanShelvesRequest$Companion;
 com/example/petstore/models/PostNoteRequest$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/PostNoteRequest: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/PostNoteRequest: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/PostNoteRequest;
@@ -3864,6 +3934,38 @@ com/example/petstore/models/Shape$Serializer: public static final field INSTANCE
 com/example/petstore/models/Shape: public abstract fun getLabel ()Ljava/lang/String;
 com/example/petstore/models/Shape: public abstract fun getShapeType ()Ljava/lang/String;
 com/example/petstore/models/Shape: public static final field Companion Lcom/example/petstore/models/Shape$Companion;
+com/example/petstore/models/ShelfCounts$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ShelfCounts: public final fun component1 ()Ljava/util/List;
+com/example/petstore/models/ShelfCounts: public final fun component2 ()Ljava/util/Map;
+com/example/petstore/models/ShelfCounts: public final fun copy (Ljava/util/List;Ljava/util/Map;)Lcom/example/petstore/models/ShelfCounts;
+com/example/petstore/models/ShelfCounts: public final fun getByBin ()Ljava/util/Map;
+com/example/petstore/models/ShelfCounts: public final fun getCounts ()Ljava/util/List;
+com/example/petstore/models/ShelfCounts: public fun <init> ()V
+com/example/petstore/models/ShelfCounts: public fun <init> (Ljava/util/List;Ljava/util/Map;)V
+com/example/petstore/models/ShelfCounts: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ShelfCounts: public fun hashCode ()I
+com/example/petstore/models/ShelfCounts: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ShelfCounts: public static final field Companion Lcom/example/petstore/models/ShelfCounts$Companion;
+com/example/petstore/models/ShelfLabel$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ShelfLabel: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/ShelfLabel: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/ShelfLabel;
+com/example/petstore/models/ShelfLabel: public final fun getText ()Ljava/lang/String;
+com/example/petstore/models/ShelfLabel: public fun <init> ()V
+com/example/petstore/models/ShelfLabel: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/ShelfLabel: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ShelfLabel: public fun hashCode ()I
+com/example/petstore/models/ShelfLabel: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ShelfLabel: public static final field Companion Lcom/example/petstore/models/ShelfLabel$Companion;
+com/example/petstore/models/ShelfSlot$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/ShelfSlot: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/ShelfSlot: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/ShelfSlot;
+com/example/petstore/models/ShelfSlot: public final fun getAisle ()Ljava/lang/String;
+com/example/petstore/models/ShelfSlot: public fun <init> ()V
+com/example/petstore/models/ShelfSlot: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/ShelfSlot: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/ShelfSlot: public fun hashCode ()I
+com/example/petstore/models/ShelfSlot: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/ShelfSlot: public static final field Companion Lcom/example/petstore/models/ShelfSlot$Companion;
 com/example/petstore/models/Shipment$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Shipment: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/Shipment: public final fun component2 ()Ljava/lang/String;
@@ -4623,6 +4725,8 @@ public final class com/example/petstore/api/options/AddPetPhotosOptions
 public final class com/example/petstore/api/options/AddPetTreatmentOptions
 public final class com/example/petstore/api/options/AppendPetNoteOptions
 public final class com/example/petstore/api/options/AttachPetFilesOptions
+public final class com/example/petstore/api/options/AuditShelvesOptions
+public final class com/example/petstore/api/options/CountShelvesOptions
 public final class com/example/petstore/api/options/CreateAccountOptions
 public final class com/example/petstore/api/options/CreateAdoptionOptions
 public final class com/example/petstore/api/options/DeleteOrderOptions
@@ -4696,6 +4800,7 @@ public final class com/example/petstore/api/options/PatchMemoResponseHeaders
 public final class com/example/petstore/api/options/PatchMemoResponseHeaders$Companion
 public final class com/example/petstore/api/options/PingHealthOptions
 public final class com/example/petstore/api/options/PlaceOrderOptions
+public final class com/example/petstore/api/options/PlanShelvesOptions
 public final class com/example/petstore/api/options/PostNoteOptions
 public final class com/example/petstore/api/options/PostNoteXmlOptions
 public final class com/example/petstore/api/options/ProbeHealthOptions
@@ -4813,6 +4918,8 @@ public final class com/example/petstore/models/AttachPetFilesRequest
 public final class com/example/petstore/models/AttachPetFilesRequest$Companion
 public final class com/example/petstore/models/Audit
 public final class com/example/petstore/models/Audit$Companion
+public final class com/example/petstore/models/AuditShelvesResponse
+public final class com/example/petstore/models/AuditShelvesResponse$Companion
 public final class com/example/petstore/models/Availability : java/lang/Enum
 public final class com/example/petstore/models/Availability$Companion
 public final class com/example/petstore/models/BinaryVault
@@ -4843,6 +4950,8 @@ public final class com/example/petstore/models/ConstChildB$ObjectEnum : java/lan
 public final class com/example/petstore/models/ConstChildB$ObjectEnum$Companion
 public final class com/example/petstore/models/ConstUnion
 public final class com/example/petstore/models/ConstUnion$Companion
+public final class com/example/petstore/models/CountShelvesResponse
+public final class com/example/petstore/models/CountShelvesResponse$Companion
 public final class com/example/petstore/models/Counters
 public final class com/example/petstore/models/Counters$Companion
 public final class com/example/petstore/models/Coverage : java/lang/Enum
@@ -4937,6 +5046,8 @@ public final class com/example/petstore/models/ModelError
 public final class com/example/petstore/models/ModelError$Companion
 public final class com/example/petstore/models/ModelFile
 public final class com/example/petstore/models/ModelFile$Companion
+public final class com/example/petstore/models/ModelFile2
+public final class com/example/petstore/models/ModelFile2$Companion
 public final class com/example/petstore/models/ModelResult
 public final class com/example/petstore/models/ModelResult$Companion
 public final class com/example/petstore/models/Moments
@@ -5011,6 +5122,8 @@ public final class com/example/petstore/models/PhotoMetadata
 public final class com/example/petstore/models/PhotoMetadata$Companion
 public final class com/example/petstore/models/PhotoMetadataLocation
 public final class com/example/petstore/models/PhotoMetadataLocation$Companion
+public final class com/example/petstore/models/PlanShelvesRequest
+public final class com/example/petstore/models/PlanShelvesRequest$Companion
 public final class com/example/petstore/models/PostNoteRequest
 public final class com/example/petstore/models/PostNoteRequest$Companion
 public final class com/example/petstore/models/PriceBounds
@@ -5067,6 +5180,12 @@ public final class com/example/petstore/models/SetPetPreferencesRequest
 public final class com/example/petstore/models/SetPetPreferencesRequest$Companion
 public final class com/example/petstore/models/Shape$Companion
 public final class com/example/petstore/models/Shape$Serializer : kotlinx/serialization/KSerializer
+public final class com/example/petstore/models/ShelfCounts
+public final class com/example/petstore/models/ShelfCounts$Companion
+public final class com/example/petstore/models/ShelfLabel
+public final class com/example/petstore/models/ShelfLabel$Companion
+public final class com/example/petstore/models/ShelfSlot
+public final class com/example/petstore/models/ShelfSlot$Companion
 public final class com/example/petstore/models/Shipment
 public final class com/example/petstore/models/Shipment$Companion
 public final class com/example/petstore/models/Slot

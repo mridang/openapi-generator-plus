@@ -93,6 +93,7 @@ __all__ = [
     "ApprovedAdoption",
     "AttachPetFilesRequest",
     "Audit",
+    "AuditShelvesResponse",
     "Availability",
     "BinaryVault",
     "Blobs",
@@ -106,6 +107,7 @@ __all__ = [
     "ConstChildA",
     "ConstChildB",
     "ConstUnion",
+    "CountShelvesResponse",
     "Counters",
     "Coverage",
     "DecimalContainers",
@@ -122,6 +124,7 @@ __all__ = [
     "Environment",
     "Error",
     "File",
+    "File2",
     "FormatDefaults",
     "Freeform",
     "FulfilmentState",
@@ -177,6 +180,7 @@ __all__ = [
     "Photo",
     "PhotoMetadata",
     "PhotoMetadataLocation",
+    "PlanShelvesRequest",
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
@@ -206,6 +210,9 @@ __all__ = [
     "SetPetAvatarThumbnailRequest",
     "SetPetPreferencesRequest",
     "Shape",
+    "ShelfCounts",
+    "ShelfLabel",
+    "ShelfSlot",
     "Shipment",
     "Slot",
     "SlotChoice",
@@ -391,6 +398,9 @@ from petstore_client.models.attach_pet_files_request import (
 from petstore_client.models.audit import (
     Audit as Audit,
 )
+from petstore_client.models.audit_shelves_response import (
+    AuditShelvesResponse as AuditShelvesResponse,
+)
 from petstore_client.models.availability import (
     Availability as Availability,
 )
@@ -429,6 +439,9 @@ from petstore_client.models.const_child_b import (
 )
 from petstore_client.models.const_union import (
     ConstUnion as ConstUnion,
+)
+from petstore_client.models.count_shelves_response import (
+    CountShelvesResponse as CountShelvesResponse,
 )
 from petstore_client.models.counters import (
     Counters as Counters,
@@ -477,6 +490,9 @@ from petstore_client.models.error import (
 )
 from petstore_client.models.file import (
     File as File,
+)
+from petstore_client.models.file2 import (
+    File2 as File2,
 )
 from petstore_client.models.format_defaults import (
     FormatDefaults as FormatDefaults,
@@ -643,6 +659,9 @@ from petstore_client.models.photo_metadata import (
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
 )
+from petstore_client.models.plan_shelves_request import (
+    PlanShelvesRequest as PlanShelvesRequest,
+)
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
 )
@@ -729,6 +748,15 @@ from petstore_client.models.set_pet_preferences_request import (
 )
 from petstore_client.models.shape import (
     Shape as Shape,
+)
+from petstore_client.models.shelf_counts import (
+    ShelfCounts as ShelfCounts,
+)
+from petstore_client.models.shelf_label import (
+    ShelfLabel as ShelfLabel,
+)
+from petstore_client.models.shelf_slot import (
+    ShelfSlot as ShelfSlot,
 )
 from petstore_client.models.shipment import (
     Shipment as Shipment,

@@ -964,7 +964,15 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A spec without these shapes generates the same bytes as before. The operation id `repos/get-contributors-stats` keeps its method name; only the key of its synthesised response union changes.
 
-## D277: Names a language owns, deepObject lists and spec text in literals are handled in the shared layer
+## D277: What an operation imports, qualifies and decodes is read from its decided type
+
+**Decision.** The models an Options class imports, the names an RBS signature qualifies, and the members of a success union (their type, their variant name and how each is decoded) are read from the type `OperationTypes` decided, never from a printed type string or from openapi-generator's `baseType`, `items` or `dataType`. A member of a success union can be a list, a map, a scalar or a free-form object. A reference to a component whose key is also a key of the language's type mapping (`file`, `binary`) is the model. `MultipleSuccessResponsesRule` writes its union into a copy of each response, so a response component shared by several operations stays as written.
+
+**Why.** Each of these was derived separately from printed text, and each missed the same shapes: a model inside a map or inside a list in a map was not imported or qualified, a success body that was not a model was decoded as a class that does not exist, and the first operation to use a shared response gave its union to every other (#337, #357, #363, #364, #371, part of #300).
+
+**Consequences.** Types and names that compiled and were correct are unchanged. An Options file can gain the import of a model it already named, and lose an import of the models namespace it never used.
+
+## D278: Names a language owns, deepObject lists and spec text in literals are handled in the shared layer
 
 **Decision.** A reference to a component with properties whose name is also a `typeMapping` key (`File`) is that model. `Thread` and `Environment` in C#, `Thread` in Swift and `Default` in Rust are printed qualified when a model has the name (the rule of D254), so the model keeps its name. A path or body argument that the reserved-word escape would start with an underscore takes the underscore as a suffix where the descriptor says so (Elixir: `quote_`). An array of an inline enum held in a union is an array of the scalar. A `deepObject` parameter whose value is a list is written under its indexes (`expand[0]=a`), and a required `deepObject` object is written without a nil check. Auth URLs and scope names are escaped as string literals of the language, and a Java javadoc example that contains `*/` is escaped as prose.
 

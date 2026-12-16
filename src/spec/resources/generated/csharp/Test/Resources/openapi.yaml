@@ -2155,6 +2155,96 @@ paths:
         '400':
           description: Invalid reservation
 
+  # Success bodies that are not models: a list of models, a free-form object and a map of models
+  # each become a member of the operation's 2xx union.
+  /store/shelf-audit:
+    get:
+      tags:
+        - store
+      summary: Audit the shelves, answering with the slots or with a task that was accepted
+      operationId: auditShelves
+      security: []
+      responses:
+        '200':
+          description: The audited slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShelfSlot'
+        '202':
+          description: The task was accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /store/shelf-count:
+    get:
+      tags:
+        - store
+      summary: Count the shelves, answering with the counts or with a task that was accepted
+      operationId: countShelves
+      security: []
+      responses:
+        '200':
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelfCounts'
+        '203':
+          description: The slots by name
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/ShelfSlot'
+
+  # Parameters whose models are named only inside a map, and a model whose schema key is the name
+  # of a binary type.
+  /store/shelf-plan:
+    post:
+      tags:
+        - store
+      summary: Plan the shelves
+      operationId: planShelves
+      security: []
+      parameters:
+        - name: labels
+          in: query
+          required: false
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ShelfLabel'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [slots]
+              properties:
+                slots:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/ShelfSlot'
+      responses:
+        '200':
+          description: The plan file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/file'
+
   /store/order/{orderId}:
     get:
       tags:
@@ -3479,6 +3569,33 @@ components:
         treatment:
           $ref: '#/components/schemas/TreatmentChoice'
 
+    ShelfSlot:
+      type: object
+      properties:
+        aisle:
+          type: string
+
+    ShelfLabel:
+      type: object
+      properties:
+        text:
+          type: string
+
+    # Only an array and a map of int64: nothing else in the model needs the serializer import.
+    ShelfCounts:
+      type: object
+      properties:
+        counts:
+          type: array
+          items:
+            type: integer
+            format: int64
+        byBin:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+
     TreatmentChoice:
       description: A medication or a surgery, without a discriminator
       oneOf:
@@ -4093,6 +4210,13 @@ components:
                 type: string
                 enum: [email, sms]
             - type: boolean
+    # A component whose key is the name of a type: a reference to it is the model. It comes after
+    # File, which keeps its name.
+    file:
+      type: object
+      properties:
+        checksum:
+          type: string
     ClientError:
       type: object
       properties:

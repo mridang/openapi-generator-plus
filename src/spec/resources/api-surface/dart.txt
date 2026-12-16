@@ -381,6 +381,19 @@ Audit::final List<String>? tags
 Audit::final String? payload
 Audit::final int? score
 Audit::int get hashCode
+AuditShelvesOptions::AuditShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AuditShelvesOptions::final CancellationToken? cancellationToken
+AuditShelvesOptions::final Map<String, String>? headers
+AuditShelvesOptions::final String? rawQuery
+AuditShelvesOptions::final int? maxRetries
+AuditShelvesOptions::final int? timeout
+AuditShelvesResponse::AuditShelvesResponse(Object? actualInstance)
+AuditShelvesResponse::AuditShelvesResponse.fromJson(Object? json)
+AuditShelvesResponse::Object? get actualInstance
+AuditShelvesResponse::Object? toJson()
+AuditShelvesResponse::String toString()
+AuditShelvesResponse::bool ==(Object other)
+AuditShelvesResponse::int get hashCode
 Authenticator::Authenticator()
 Authenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 Authenticator::Map<String, String> authHeaders()
@@ -633,6 +646,22 @@ ConstUnion::bool ==(Object other)
 ConstUnion::bool get isConstChildA
 ConstUnion::bool get isConstChildB
 ConstUnion::int get hashCode
+CountShelvesOptions::CountShelvesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+CountShelvesOptions::final CancellationToken? cancellationToken
+CountShelvesOptions::final Map<String, String>? headers
+CountShelvesOptions::final String? rawQuery
+CountShelvesOptions::final int? maxRetries
+CountShelvesOptions::final int? timeout
+CountShelvesResponse::CountShelvesResponse(Object? actualInstance)
+CountShelvesResponse::CountShelvesResponse.fromJson(Object? json)
+CountShelvesResponse::CountShelvesResponse.shelfCounts(ShelfCounts value)
+CountShelvesResponse::Object? get actualInstance
+CountShelvesResponse::Object? toJson()
+CountShelvesResponse::ShelfCounts? get asShelfCounts
+CountShelvesResponse::String toString()
+CountShelvesResponse::bool ==(Object other)
+CountShelvesResponse::bool get isShelfCounts
+CountShelvesResponse::int get hashCode
 Counters::Counters copyWith({Object? label = copyUnset, Map<String, int>? additionalProperties})
 Counters::Counters({String? label, Map<String, int> additionalProperties = const {}})
 Counters::Counters.fromJson(Map<String, dynamic> json)
@@ -934,6 +963,14 @@ ExportOrdersSequenceOptions::final Map<String, String>? headers
 ExportOrdersSequenceOptions::final String? rawQuery
 ExportOrdersSequenceOptions::final int? maxRetries
 ExportOrdersSequenceOptions::final int? timeout
+File2::File2 copyWith({Object? checksum = copyUnset})
+File2::File2({String? checksum})
+File2::File2.fromJson(Map<String, dynamic> json)
+File2::Map<String, dynamic> toJson()
+File2::String toString()
+File2::bool ==(Object other)
+File2::final String? checksum
+File2::int get hashCode
 File::File copyWith({Object? size = copyUnset})
 File::File({int? size})
 File::File.fromJson(Map<String, dynamic> json)
@@ -2367,6 +2404,22 @@ PlaceOrderOptions::final Map<String, String>? headers
 PlaceOrderOptions::final String? rawQuery
 PlaceOrderOptions::final int? maxRetries
 PlaceOrderOptions::final int? timeout
+PlanShelvesOptions::PlanShelvesOptions({required Map<String, ShelfSlot> slots, Map<String, List<ShelfLabel>>? labels, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PlanShelvesOptions::final CancellationToken? cancellationToken
+PlanShelvesOptions::final Map<String, List<ShelfLabel>>? labels
+PlanShelvesOptions::final Map<String, ShelfSlot> slots
+PlanShelvesOptions::final Map<String, String>? headers
+PlanShelvesOptions::final String? rawQuery
+PlanShelvesOptions::final int? maxRetries
+PlanShelvesOptions::final int? timeout
+PlanShelvesRequest::Map<String, dynamic> toJson()
+PlanShelvesRequest::PlanShelvesRequest copyWith({Map<String, ShelfSlot>? slots})
+PlanShelvesRequest::PlanShelvesRequest({required Map<String, ShelfSlot> slots})
+PlanShelvesRequest::PlanShelvesRequest.fromJson(Map<String, dynamic> json)
+PlanShelvesRequest::String toString()
+PlanShelvesRequest::bool ==(Object other)
+PlanShelvesRequest::final Map<String, ShelfSlot> slots
+PlanShelvesRequest::int get hashCode
 PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PostNoteOptions::final CancellationToken? cancellationToken
 PostNoteOptions::final Map<String, String>? headers
@@ -2854,6 +2907,31 @@ Shape::bool ==(Object other)
 Shape::final String shapeType
 Shape::final String? label
 Shape::int get hashCode
+ShelfCounts::Map<String, dynamic> toJson()
+ShelfCounts::ShelfCounts copyWith({Object? counts = copyUnset, Object? byBin = copyUnset})
+ShelfCounts::ShelfCounts({List<int>? counts, Map<String, int>? byBin})
+ShelfCounts::ShelfCounts.fromJson(Map<String, dynamic> json)
+ShelfCounts::String toString()
+ShelfCounts::bool ==(Object other)
+ShelfCounts::final List<int>? counts
+ShelfCounts::final Map<String, int>? byBin
+ShelfCounts::int get hashCode
+ShelfLabel::Map<String, dynamic> toJson()
+ShelfLabel::ShelfLabel copyWith({Object? text = copyUnset})
+ShelfLabel::ShelfLabel({String? text})
+ShelfLabel::ShelfLabel.fromJson(Map<String, dynamic> json)
+ShelfLabel::String toString()
+ShelfLabel::bool ==(Object other)
+ShelfLabel::final String? text
+ShelfLabel::int get hashCode
+ShelfSlot::Map<String, dynamic> toJson()
+ShelfSlot::ShelfSlot copyWith({Object? aisle = copyUnset})
+ShelfSlot::ShelfSlot({String? aisle})
+ShelfSlot::ShelfSlot.fromJson(Map<String, dynamic> json)
+ShelfSlot::String toString()
+ShelfSlot::bool ==(Object other)
+ShelfSlot::final String? aisle
+ShelfSlot::int get hashCode
 Shipment::Map<String, dynamic> toJson()
 Shipment::Shipment copyWith({String? kind, Object? customsCode = copyUnset, Object? postcode = copyUnset})
 Shipment::Shipment({required String kind, String? customsCode, String? postcode})
@@ -2983,10 +3061,13 @@ StoreApi::Future<Account> createAccount(Account account, CreateAccountOptions? o
 StoreApi::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
 StoreApi::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
 StoreApi::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
+StoreApi::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
 StoreApi::Future<ApiResult<Category>> getBySwatchWithHttpInfo(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApi::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(CountShelvesOptions? options)
 StoreApi::Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(GetDefaultsOptions? options)
 StoreApi::Future<ApiResult<Department>> getDepartmentWithHttpInfo(GetDepartmentOptions? options)
+StoreApi::Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options)
 StoreApi::Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApi::Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(GetMatrixOptions? options)
 StoreApi::Future<ApiResult<List<Map<String, Category>>>> getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options)
@@ -3012,10 +3093,13 @@ StoreApi::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, Options
 StoreApi::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance allowance, SubmitAllowanceOptions? options)
 StoreApi::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApi::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
+StoreApi::Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options)
 StoreApi::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApi::Future<CountShelvesResponse> countShelves(CountShelvesOptions? options)
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApi::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApi::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApi::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
@@ -3052,10 +3136,13 @@ StoreApiInterface::Future<Account> createAccount(Account account, CreateAccountO
 StoreApiInterface::Future<ApiResponse> getAuditTrail(GetAuditTrailOptions? options)
 StoreApiInterface::Future<ApiResult<Account>> createAccountWithHttpInfo(Account account, CreateAccountOptions? options)
 StoreApiInterface::Future<ApiResult<ApiResponse>> getAuditTrailWithHttpInfo(GetAuditTrailOptions? options)
+StoreApiInterface::Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(AuditShelvesOptions? options)
 StoreApiInterface::Future<ApiResult<Category>> getBySwatchWithHttpInfo(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApiInterface::Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(CountShelvesOptions? options)
 StoreApiInterface::Future<ApiResult<Decimal>> getNativeAmountWithHttpInfo(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<ApiResult<Defaults>> getDefaultsWithHttpInfo(GetDefaultsOptions? options)
 StoreApiInterface::Future<ApiResult<Department>> getDepartmentWithHttpInfo(GetDepartmentOptions? options)
+StoreApiInterface::Future<ApiResult<File2>> planShelvesWithHttpInfo(PlanShelvesOptions options)
 StoreApiInterface::Future<ApiResult<List<Decimal>>> listNativeAmountsWithHttpInfo(ListNativeAmountsOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<ApiResult<List<List<int>>>> getMatrixWithHttpInfo(GetMatrixOptions? options)
 StoreApiInterface::Future<ApiResult<List<Map<String, Category>>>> getGroupedCategoriesWithHttpInfo(GetGroupedCategoriesOptions? options)
@@ -3081,10 +3168,13 @@ StoreApiInterface::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId
 StoreApiInterface::Future<ApiResult<void>> submitAllowanceWithHttpInfo(Allowance allowance, SubmitAllowanceOptions? options)
 StoreApiInterface::Future<ApiResult<void>> submitTicket_0WithHttpInfo(SubmitTicket0Options? options)
 StoreApiInterface::Future<ApiResult<void>> traceMemoWithHttpInfo(String memoId, TraceMemoOptions? options)
+StoreApiInterface::Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options)
 StoreApiInterface::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? options)
+StoreApiInterface::Future<CountShelvesResponse> countShelves(CountShelvesOptions? options)
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApiInterface::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApiInterface::Future<File2> planShelves(PlanShelvesOptions options)
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
@@ -3736,6 +3826,8 @@ class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesOptions
 class AttachPetFilesRequest
 class Audit
+class AuditShelvesOptions
+class AuditShelvesResponse
 class BadGatewayException extends ServerException
 class BadRequestException extends ClientException
 class BasicAuthenticator extends BaseAuthenticator
@@ -3758,6 +3850,8 @@ class ConflictException extends ClientException
 class ConstChildA
 class ConstChildB
 class ConstUnion
+class CountShelvesOptions
+class CountShelvesResponse
 class Counters
 class CreateAccountOptions
 class CreateAdoptionOptions
@@ -3784,6 +3878,7 @@ class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
 class File
+class File2
 class FindPetsBornOnOptions
 class FindPetsByStatusOptions
 class ForbiddenException extends ClientException
@@ -3936,6 +4031,8 @@ class PingHealthOptions
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
+class PlanShelvesOptions
+class PlanShelvesRequest
 class PostNoteOptions
 class PostNoteRequest
 class PostNoteXmlOptions
@@ -3990,6 +4087,9 @@ class SetPetAvatarThumbnailOptions
 class SetPetAvatarThumbnailRequest
 class SetPetPreferencesOptions
 class SetPetPreferencesRequest
+class ShelfCounts
+class ShelfLabel
+class ShelfSlot
 class Shipment
 class Slot
 class SlotChoice

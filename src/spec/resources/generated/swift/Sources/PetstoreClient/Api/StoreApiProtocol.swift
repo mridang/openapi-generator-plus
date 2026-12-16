@@ -14,6 +14,14 @@ import Foundation
 /// your own tests. A fake implements the full form of each operation; the forms that leave out
 /// the optional parameters are provided by the extension below.
 public protocol StoreApiProtocol: Sendable {
+  func auditShelves(options: AuditShelvesOptions?) async throws -> AuditShelvesResponse
+  func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<
+    AuditShelvesResponse
+  >
+  func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse
+  func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<
+    CountShelvesResponse
+  >
   func createAccount(account: Account, options: CreateAccountOptions?) async throws -> Account
   func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions?) async throws
     -> ApiResult<Account>
@@ -103,6 +111,8 @@ public protocol StoreApiProtocol: Sendable {
   func placeOrderWithHTTPInfo(order: Order?, options: PlaceOrderOptions?) async throws -> ApiResult<
     Order
   >
+  func planShelves(options: PlanShelvesOptions) async throws -> File2
+  func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
   func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse
   func reserveStockWithHTTPInfo(options: ReserveStockOptions?) async throws -> ApiResult<
     ReserveStockResponse
@@ -132,6 +142,26 @@ public protocol StoreApiProtocol: Sendable {
 }
 
 extension StoreApiProtocol {
+
+  /// The `auditShelves` operation with every optional parameter left out.
+  public func auditShelves() async throws -> AuditShelvesResponse {
+    try await self.auditShelves(options: nil)
+  }
+
+  /// The `auditShelvesWithHTTPInfo` operation with every optional parameter left out.
+  public func auditShelvesWithHTTPInfo() async throws -> ApiResult<AuditShelvesResponse> {
+    try await self.auditShelvesWithHTTPInfo(options: nil)
+  }
+
+  /// The `countShelves` operation with every optional parameter left out.
+  public func countShelves() async throws -> CountShelvesResponse {
+    try await self.countShelves(options: nil)
+  }
+
+  /// The `countShelvesWithHTTPInfo` operation with every optional parameter left out.
+  public func countShelvesWithHTTPInfo() async throws -> ApiResult<CountShelvesResponse> {
+    try await self.countShelvesWithHTTPInfo(options: nil)
+  }
 
   /// The `createAccount` operation with every optional parameter left out.
   public func createAccount(account: Account) async throws -> Account {
@@ -402,6 +432,17 @@ extension StoreApiProtocol {
   /// The `placeOrderWithHTTPInfo` operation with every optional parameter left out.
   public func placeOrderWithHTTPInfo() async throws -> ApiResult<Order> {
     try await self.placeOrderWithHTTPInfo(order: nil, options: nil)
+  }
+
+  /// The `planShelves` operation with every optional parameter left out.
+  public func planShelves(options: PlanShelvesOptions) async throws -> File2 {
+    try await self.planShelves(options: options)
+  }
+
+  /// The `planShelvesWithHTTPInfo` operation with every optional parameter left out.
+  public func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<File2>
+  {
+    try await self.planShelvesWithHTTPInfo(options: options)
   }
 
   /// The `reserveStock` operation with every optional parameter left out.

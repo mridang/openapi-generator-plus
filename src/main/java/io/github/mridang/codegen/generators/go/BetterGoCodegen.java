@@ -730,9 +730,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             // primitive (or sits inside a map) and would otherwise skip the model
             // import. Detected on the raw dataType, as a whole word so a user model
             // that merely ends in "DateTime" does not match.
-            // Strip the []/* wrappers up front, before any of the checks below,
-            // so this string modification never follows a validation of the same
-            // value (avoids spotbugs MODIFICATION_AFTER_VALIDATION).
             final String dataType = p.dataType;
             if (dataType != null && dataType.contains("BodySource")) {
                 hasBodySourceImport = true;
@@ -763,8 +760,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     && !baseType.equals("time.Duration")
                     && !baseType.equals("decimal.Decimal")
                     && !baseType.equals("BodySource")) {
+                /* The models package also holds helper types a parameter can print, such as Set. */
                 hasModelImport = true;
             }
+            /* A model the decided type names inside a map needs the dot-import too. */
+            hasModelImport |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", "options");

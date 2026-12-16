@@ -98,6 +98,8 @@ from .get_project_options import GetProjectOptions as GetProjectOptions
 from .get_range_options import GetRangeOptions as GetRangeOptions
 from .get_upstream_options import GetUpstreamOptions as GetUpstreamOptions
 from .take_lock_options import TakeLockOptions as TakeLockOptions
+from .audit_shelves_options import AuditShelvesOptions as AuditShelvesOptions
+from .count_shelves_options import CountShelvesOptions as CountShelvesOptions
 from .create_account_options import CreateAccountOptions as CreateAccountOptions
 from .delete_order_options import DeleteOrderOptions as DeleteOrderOptions
 from .export_order_lines_options import (
@@ -138,6 +140,7 @@ from .list_native_amounts_options import (
 from .options_memo_options import OptionsMemoOptions as OptionsMemoOptions
 from .patch_memo_options import PatchMemoOptions as PatchMemoOptions
 from .place_order_options import PlaceOrderOptions as PlaceOrderOptions
+from .plan_shelves_options import PlanShelvesOptions as PlanShelvesOptions
 from .reserve_stock_options import ReserveStockOptions as ReserveStockOptions
 from .search_store_options import SearchStoreOptions as SearchStoreOptions
 from .submit_allowance_options import SubmitAllowanceOptions as SubmitAllowanceOptions
