@@ -180,6 +180,11 @@ func NewSubscription(rank Rank) *Subscription {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Subscription) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewSubscription, so an unset field takes its schema default here (D225). */
+	if o.Tier == nil {
+		var defaultTier Tier = TierMedium
+		o.Tier = &defaultTier
+	}
 	type Alias Subscription
 	return marshalJSON((Alias)(o))
 }

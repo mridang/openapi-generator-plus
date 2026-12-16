@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -656,6 +657,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        putDefaultedTypes(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {
@@ -672,6 +674,29 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return result;
+    }
+
+    /**
+     * Gives every model the other models its field defaults name ({@code defaultedTypes}), which the model file
+     * requires before its class body evaluates the defaults.
+     */
+    private static void putDefaultedTypes(final Map<String, ModelsMap> models) {
+        final List<CodegenModel> decidedModels = new ArrayList<>();
+        final Set<String> names = new HashSet<>();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model == null ? null : model.vendorExtensions.get("decided");
+                if (view instanceof DecidedModel) {
+                    decidedModels.add(model);
+                    names.add(((DecidedModel) view).typeName());
+                }
+            }
+        }
+        for (final CodegenModel model : decidedModels) {
+            ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
+                    .resolveDefaultedTypes(names);
+        }
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */

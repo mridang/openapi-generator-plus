@@ -855,6 +855,15 @@ test('a boolean array or object default applies to an absent property', function
     \assert($dated instanceof Defaults);
     expect($dated->dates->first())->toBeInstanceOf(\DateTimeInterface::class);
     expect($dated->stamps->first())->toBeInstanceOf(\DateTimeInterface::class);
+
+    $holder = new class (null) {
+        public function __construct(public readonly ?NativeValues $inner)
+        {
+        }
+    };
+    $nested = ObjectSerializer::deserialize('{"inner":{"since":"2019-08-24"}}', $holder::class);
+    \assert($nested instanceof $holder);
+    expect($nested->inner?->since?->format('Y-m-d'))->toBe('2019-08-24');
 })->group('serializationobject850');
 
 test('a schema string default is applied as the exact literal quotes and template text included', function (): void {

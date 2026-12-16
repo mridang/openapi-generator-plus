@@ -39,7 +39,7 @@ The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 | `oneOf` | `enum` with payloads | Deserialised by hand-written code. |
 | `anyOf` | struct of `Option` slots | |
 
-Recursive properties are wrapped in `Box<T>`. A cycle that runs through a `oneOf` or `anyOf` union is boxed the same way: a union is an enum that holds its variants by value, so a variant that holds the union back would otherwise have no size. Model names that would shadow the prelude (`Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err`) get a `Model` prefix. Property names that are Rust keywords become raw identifiers (`r#type`).
+Recursive properties are wrapped in `Box<T>`. A cycle that runs through a `oneOf` or `anyOf` union is boxed the same way: a union is an enum that holds its variants by value, so a variant that holds the union back would otherwise have no size. A discriminated `allOf` base is such a union of its subtypes, so a subtype property that holds the base is boxed too. Model names that would shadow the prelude (`Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err`) get a `Model` prefix. Property names that are Rust keywords become raw identifiers (`r#type`).
 
 A `prefixItems` tuple (OpenAPI 3.1, issue #85) is a native Rust tuple, not a struct. A tuple schema becomes a type alias such as `pub type GeoPoint = (f64, f64, String);`, with one element per position in declared order at that position's normal type, and serde reads and writes it as a JSON array. A nullable element is `Option<T>`. A body whose array is shorter or longer than the declared length fails to decode as a malformed body (`SerializationException`), and encoding writes exactly the declared elements in order.
 
@@ -226,6 +226,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- A model file that would be named `mod.rs` or `base64_serde.rs` (a schema `Base64Serde`) takes a trailing underscore (`base64_serde_.rs`), because the generator writes those files itself. The type name is unchanged.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The OpenID Connect authenticator checks the nonce, issuer, audience and expiry of the `id_token` but does not verify its signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already names the provider's keys (`jwks_uri`).
 - An operation whose security requirement names two schemes sends both credentials; an alternative is used only when the client holds every scheme in it.

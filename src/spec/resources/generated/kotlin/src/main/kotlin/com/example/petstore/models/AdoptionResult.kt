@@ -93,7 +93,9 @@ class AdoptionResult(
 
     internal object Serializer : kotlinx.serialization.KSerializer<AdoptionResult> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("AdoptionResult")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("AdoptionResult") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
@@ -115,9 +117,15 @@ class AdoptionResult(
             // needed and the variant's own (possibly contextual) serializer is used.
             when (instance) {
                 is ApprovedAdoption ->
-                    jsonEncoder.encodeSerializableValue(ApprovedAdoption.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, ApprovedAdoption.serializer(), instance),
+                    )
                 is RejectedAdoption ->
-                    jsonEncoder.encodeSerializableValue(RejectedAdoption.serializer(), instance)
+                    jsonEncoder.encodeJsonElement(
+                        com.example.petstore.ObjectSerializer
+                            .encodeVariant(jsonEncoder.json, RejectedAdoption.serializer(), instance),
+                    )
                 else -> throw kotlinx.serialization.SerializationException(
                     "Unsupported AdoptionResult variant: ${instance::class.simpleName}",
                 )

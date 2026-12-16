@@ -287,6 +287,30 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("a path parameter is substituted by its wire name, which need not be the C# name")
+  void aPathParameterIsSubstitutedByItsWireName(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(
+        dir.resolve("spec.yaml"),
+        "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: 1.0.0\n"
+            + "paths:\n  /things/{thing_id}:\n    get:\n      operationId: getThing\n"
+            + "      parameters:\n        - name: thing_id\n          in: path\n"
+            + "          required: true\n          style: matrix\n          schema:\n"
+            + "            type: string\n"
+            + "      responses:\n        '200':\n          description: ok\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+    final String api;
+    try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+      api = Files.readString(
+          files.filter(f -> f.endsWith("DefaultApi.cs")).findFirst().orElseThrow(), StandardCharsets.UTF_8);
+    }
+    assertTrue(api.contains("\"{\" + \"thing_id\" + \"}\""), api);
+    assertTrue(api.contains("SerializeStyled(\"thing_id\", thingId, \"path\""), api);
+  }
+
+  @Test
   @DisplayName("a string default holding a tab and a newline is written with their escapes")
   void aStringDefaultWithControlCharactersIsEscaped() {
     final io.swagger.v3.oas.models.media.StringSchema text =

@@ -362,7 +362,7 @@ func TestObjectSerializer_SlashAngleBracketsAmpersandAndNonASCIITextAreWrittenLi
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if want := `{"name":"a<b>&c"}`; string(data) != want {
+	if want := `{"name":"a<b>&c","type":"standard"}`; string(data) != want {
 		t.Errorf("expected %s on the wire, got %s", want, string(data))
 	}
 
@@ -370,7 +370,7 @@ func TestObjectSerializer_SlashAngleBracketsAmpersandAndNonASCIITextAreWrittenLi
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if want := `{"name":"a<b>&c"}`; string(direct) != want {
+	if want := `{"name":"a<b>&c","type":"standard"}`; string(direct) != want {
 		t.Errorf("expected MarshalJSON to return %s, got %s", want, string(direct))
 	}
 }
@@ -3618,7 +3618,7 @@ func TestObjectSerializer_SerializesAModelToValidJSON(t *testing.T) {
 	if !json.Valid(data) {
 		t.Fatalf("expected valid JSON, got %s", string(data))
 	}
-	if want := `{"id":1,"name":"Dogs"}`; string(data) != want {
+	if want := `{"id":1,"name":"Dogs","type":"standard"}`; string(data) != want {
 		t.Errorf("expected %s, got %s", want, string(data))
 	}
 }
@@ -4338,7 +4338,7 @@ func TestObjectSerializer_AContentCookieValueIsJSONPercentEncodedKeepingOnlyUnre
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got := encodeContentCookieValue(raw); got != "%7B%22name%22%3A%22a%20b%22%7D" {
+	if got := encodeContentCookieValue(raw); got != "%7B%22name%22%3A%22a%20b%22%2C%22type%22%3A%22standard%22%7D" {
 		t.Errorf("expected the JSON percent encoded, got %s", got)
 	}
 }
@@ -4478,6 +4478,13 @@ func TestObjectSerializer_AFieldTheCallerLeavesUnsetIsWrittenWithItsSchemaDefaul
 	}
 	if !strings.Contains(string(data), `"status":"placed"`) {
 		t.Errorf("expected the schema default status=placed, got %s", data)
+	}
+	literal, err := serialize(models.Order{})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(string(literal), `"status":"placed"`) {
+		t.Errorf("expected a struct literal to be written with the schema default status=placed, got %s", literal)
 	}
 }
 

@@ -74,7 +74,9 @@ class AuditShelvesResponse(
 
     internal object Serializer : kotlinx.serialization.KSerializer<AuditShelvesResponse> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("AuditShelvesResponse")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("AuditShelvesResponse") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -119,9 +121,12 @@ class AuditShelvesResponse(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<List<ShelfSlot>>(),
-                    instance as List<ShelfSlot>,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<List<ShelfSlot>>(),
+                        instance as List<ShelfSlot>,
+                    ),
                 )
                 return
             } catch (_: Exception) {

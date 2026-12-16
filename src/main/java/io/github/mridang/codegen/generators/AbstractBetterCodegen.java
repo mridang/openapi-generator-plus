@@ -1019,6 +1019,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        if (decidedErrors != null) {
+            writeErrorSchemaFiles(decidedErrors.schemas());
+        }
         CodegenOperation example = null;
         String exampleApi = null;
         Object exampleGroup = null;
@@ -5900,9 +5903,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
-    /** Names of the error schema classes already written, so each is written once. */
-    private final java.util.Set<String> writtenErrorSchemas = new java.util.HashSet<>();
-
     /** Set once a document is being generated, so a bare codegen never writes files. */
     private boolean generating;
 
@@ -5914,7 +5914,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map<String, Object> schema : schemas) {
             final String className = Objects.requireNonNull(Objects.requireNonNull((String) schema.get("className")));
             final String path = errorSchemaFilePath(className);
-            if (path == null || !writtenErrorSchemas.add(className)) {
+            if (path == null) {
                 continue;
             }
             writeFile(path, renderOptionsTemplate(template, new HashMap<>(schema)));
@@ -5990,7 +5990,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Exposes the error responses an operation declares on its decorator map and refreshes the
-     * spec-level {@code errorSchemas} list, which covers the operations seen so far.
+     * spec-level {@code errorSchemas} list, which covers the operations seen so far. The error
+     * type files are written from that list once every operation has been seen, in
+     * {@link #postProcessSupportingFileData}, since the class a schema subclasses depends on every
+     * status it is declared under.
      */
     private void populateErrorResponses(CodegenOperation op, Map<String, Object> d) {
         if (decidedErrors == null) {
@@ -6001,7 +6004,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Map<String, Object>> schemas = decidedErrors.schemas();
         additionalProperties.put("errorSchemas", schemas);
         additionalProperties.put("hasErrorSchemas", !schemas.isEmpty());
-        writeErrorSchemaFiles(schemas);
     }
 
     /**
@@ -6451,9 +6453,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Names the body argument as a variable the language lets the method use (#366). */
     @Override
+    @Nullable
     public CodegenParameter fromRequestBody(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports, String bodyParameterName) {
         final CodegenParameter cp = super.fromRequestBody(body, imports, bodyParameterName);
+        /* A body whose media types declare no schema has no parameter. */
+        if (cp == null) {
+            return null;
+        }
         cp.paramName = codeNames().argumentName(cp.paramName);
         return cp;
     }
@@ -7190,6 +7197,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             reserveOperationTypeNames(openAPI);
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
             flattenWrapperChains(openAPI.getComponents().getSchemas());
+            DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);

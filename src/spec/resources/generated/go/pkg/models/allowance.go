@@ -512,6 +512,16 @@ func NewAllowance() *Allowance {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Allowance) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewAllowance, so an unset field takes its schema default here (D225). */
+	if o.Weight == nil {
+		var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+		o.Weight = &defaultWeight
+	}
+	/* A struct literal does not go through NewAllowance, so an unset field takes its schema default here (D225). */
+	if o.Confirmed == nil {
+		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
+		o.Confirmed = &defaultConfirmed
+	}
 	type Alias Allowance
 	return marshalJSON((Alias)(o))
 }

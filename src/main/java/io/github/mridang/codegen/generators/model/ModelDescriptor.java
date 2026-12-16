@@ -655,6 +655,10 @@ public final class ModelDescriptor {
     private final @Nullable String argumentSuffix;
     private final boolean keepsVariableNames;
     private final Map<String, String> statusClassNames;
+    private final Set<String> reservedFileSuffixes;
+    private final String reservedFileSuffixEscape;
+    private final Set<String> reservedFileNames;
+    private final String reservedFileNameEscape;
     private final String docCommentPrefix;
     private final DocText.Escape docLineEscape;
     private final DocText.Unescape docProseUnescape;
@@ -676,6 +680,10 @@ public final class ModelDescriptor {
         this.argumentSuffix = b.argumentSuffix;
         this.keepsVariableNames = b.keepsVariableNames;
         this.statusClassNames = Collections.unmodifiableMap(new LinkedHashMap<>(b.statusClassNames));
+        this.reservedFileSuffixes = Collections.unmodifiableSet(new HashSet<>(b.reservedFileSuffixes));
+        this.reservedFileSuffixEscape = b.reservedFileSuffixEscape;
+        this.reservedFileNames = Collections.unmodifiableSet(new HashSet<>(b.reservedFileNames));
+        this.reservedFileNameEscape = b.reservedFileNameEscape;
         this.clientPropertyCasing = b.clientPropertyCasing;
         this.clientPropertySuffixedWords =
                 Collections.unmodifiableSet(new HashSet<>(b.clientPropertySuffixedWords));
@@ -1000,6 +1008,32 @@ public final class ModelDescriptor {
     /** The status class names the language spells differently, by status stem. */
     public Map<String, String> statusClassNames() {
         return statusClassNames;
+    }
+
+    /**
+     * The last underscore-separated words of a file name that the language's build tool reads as an
+     * instruction, such as Go's {@code _test} and {@code _linux}.
+     */
+    public Set<String> reservedFileSuffixes() {
+        return reservedFileSuffixes;
+    }
+
+    /** What a file name that ends in a reserved suffix takes after it. */
+    public String reservedFileSuffixEscape() {
+        return reservedFileSuffixEscape;
+    }
+
+    /**
+     * The file names, without extension, that the generator writes into the model folder itself,
+     * such as Rust's {@code mod} and Node's {@code index}. A model file of that name would replace it.
+     */
+    public Set<String> reservedFileNames() {
+        return reservedFileNames;
+    }
+
+    /** What a model file name that equals a reserved file name takes after it. */
+    public String reservedFileNameEscape() {
+        return reservedFileNameEscape;
     }
 
     /** Whether a parameter is escaped for every reserved word, also those a field keeps. */
@@ -2959,6 +2993,10 @@ public final class ModelDescriptor {
         private @Nullable String argumentSuffix;
         private boolean keepsVariableNames;
         private final Map<String, String> statusClassNames = new LinkedHashMap<>();
+        private final Set<String> reservedFileSuffixes = new HashSet<>();
+        private String reservedFileSuffixEscape = "";
+        private final Set<String> reservedFileNames = new HashSet<>();
+        private String reservedFileNameEscape = "";
         private String docCommentPrefix = "// ";
         private DocText.Escape docLineEscape = DocText.Escape.NONE;
         private DocText.Unescape docProseUnescape = DocText.Unescape.DOUBLE_QUOTED;
@@ -3038,6 +3076,19 @@ public final class ModelDescriptor {
 
         public Builder statusClassName(String stem, String name) {
             statusClassNames.put(stem, name);
+            return this;
+        }
+
+        /** The file-name suffixes the build tool gives a meaning to, and what such a name takes. */
+        public Builder reservedFileSuffixes(String escape, String... suffixes) {
+            this.reservedFileSuffixEscape = Objects.requireNonNull(escape, "escape");
+            Collections.addAll(reservedFileSuffixes, suffixes);
+            return this;
+        }
+
+        public Builder reservedFileNames(String escape, String... names) {
+            this.reservedFileNameEscape = Objects.requireNonNull(escape, "escape");
+            Collections.addAll(reservedFileNames, names);
             return this;
         }
 

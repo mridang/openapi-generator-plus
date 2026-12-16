@@ -114,6 +114,11 @@ func NewCategory() *Category {
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o Category) MarshalJSON() ([]byte, error) {
+	/* A struct literal does not go through NewCategory, so an unset field takes its schema default here (D225). */
+	if o.Type == nil {
+		var defaultType string = "standard"
+		o.Type = &defaultType
+	}
 	type Alias Category
 	return marshalJSON((Alias)(o))
 }

@@ -32,6 +32,225 @@ import {
 const NANOS_PER_SECOND = 1_000_000_000n;
 
 /**
+ * The properties of each model that hold another model, directly, as list items
+ * or as map values, so that the schema defaults of a nested object literal can
+ * be filled in (D225).
+ */
+const NESTED_MODELS: Readonly<
+  Record<string, ReadonlyArray<readonly [string, string, boolean]>>
+> = {
+  AccessRefusal: [["error", "AccessRefusalError", false]],
+  AccessRefusalError: [],
+  Account: [],
+  AddPetPhotosRequest: [["metadata", "PhotoMetadata", false]],
+  Adoption: [],
+  AdoptionOutcome: [],
+  AdoptionResult: [],
+  AliasContainers: [["wrappedNotes", "Note", false]],
+  AliasOfUnion: [],
+  Allowance: [
+    ["tier", "AllowanceTier", false],
+    ["parts", "AllowanceTier", false],
+    ["rows", "AllowanceTier", false],
+  ],
+  AllowanceTier: [],
+  ApiResponse: [],
+  AppendPetNoteRequest: [],
+  ApprovedAdoption: [],
+  AttachPetFilesRequest: [],
+  Audit: [],
+  AuditShelvesResponse: [],
+  Availability: [],
+  BinaryVault: [],
+  Blobs: [],
+  Bucket: [],
+  Car: [],
+  Category: [],
+  Circle: [],
+  ClientErrorModel: [],
+  Color: [],
+  ConflictErrorModel: [],
+  ConstChildA: [],
+  ConstChildB: [],
+  ConstUnion: [],
+  CountShelvesResponse: [],
+  Counters: [],
+  Coverage: [],
+  DecimalContainers: [],
+  DefaultedUnionHolder: [],
+  Defaults: [["categories", "Category", false]],
+  DefaultsMeasure: [],
+  Department: [["lead", "Employee", false]],
+  DocumentShapes: [],
+  DryFood: [],
+  EdgeCases: [
+    ["lastError", "ModelError", false],
+    ["outcome", "ModelResult", false],
+  ],
+  Employee: [["department", "Department", false]],
+  EnumFlags: [],
+  Environment: [],
+  File: [],
+  File2: [],
+  FormatDefaults: [],
+  Freeform: [],
+  FulfilmentState: [],
+  GeoPoint: [],
+  GetWorkspaceWindowParameter: [],
+  IdOrCode: [],
+  JournalEntry: [],
+  Label: [],
+  LabelFilter: [],
+  LabelMatch: [],
+  LabelNot: [],
+  LabelOrNote: [],
+  Ledger: [],
+  Letter: [],
+  LetterRoute: [],
+  LinesEntry: [],
+  Measurement: [],
+  Medication: [],
+  MemberNotFound: [],
+  Memo: [],
+  Metadata: [],
+  Model2faSettingsValueValue: [],
+  ModelDefault: [],
+  ModelError: [],
+  ModelResult: [],
+  Moments: [],
+  NativeValues: [],
+  NestedMapHolder: [],
+  Note: [],
+  NullableContainers: [],
+  NumberChoice: [],
+  Order: [],
+  Packet: [],
+  Parcel: [],
+  Pet: [
+    ["category", "Category", false],
+    ["tags", "Tag", false],
+  ],
+  PetAfterPage: [["data", "Pet", false]],
+  PetArchivePage: [["items", "Pet", false]],
+  PetCatalogPage: [["items", "Pet", false]],
+  PetCriteria: [],
+  PetEventPage: [],
+  PetFood: [],
+  PetFoodType: [],
+  PetLabel: [],
+  PetMatchPage: [["pets", "Pet", false]],
+  PetNextUrlPage: [["items", "Pet", false]],
+  PetNotePage: [],
+  PetOffsetPage: [["items", "Pet", false]],
+  PetPageNumberPage: [["items", "Pet", false]],
+  PetPassport: [["pet", "Pet", false]],
+  PetStoreCatalogEntryBatchOfRevisionHistoryEntries: [
+    [
+      "entries",
+      "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
+      false,
+    ],
+  ],
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+    [],
+  PetTreatment: [],
+  PetWithOwner: [
+    ["category", "Category", false],
+    ["tags", "Tag", false],
+  ],
+  Phase2: [],
+  PhaseHolder: [],
+  Photo: [],
+  PhotoMetadata: [["location", "PhotoMetadataLocation", false]],
+  PhotoMetadataLocation: [],
+  PlanShelvesRequest: [["slots", "ShelfSlot", true]],
+  PostNoteRequest: [],
+  PriceBounds: [],
+  Priority: [],
+  ProbeHealthProbeParameter: [],
+  ProjectNotFound: [],
+  Rank: [],
+  Reading: [],
+  ReadingInlineLevel: [],
+  ReadingLevel: [],
+  ReadingShape: [],
+  Reference: [],
+  RegisterPetWebhookRequest: [],
+  RejectedAdoption: [],
+  RejectedRequest: [],
+  RequiredNullable: [],
+  Reservation: [],
+  ReservationReceipt: [],
+  ReserveStockResponse: [],
+  ReservedWordFields: [],
+  ReservedWordRequired: [],
+  RetentionLength: [],
+  Roster: [],
+  Sensors: [],
+  Separator: [],
+  SetPetAvatarRequest: [],
+  SetPetAvatarThumbnailRequest: [],
+  SetPetPreferencesRequest: [],
+  Shape: [],
+  ShelfCounts: [],
+  ShelfLabel: [],
+  ShelfSlot: [],
+  Shipment: [],
+  Slot: [],
+  SlotChoice: [],
+  SlotChoice2: [],
+  Sparse: [],
+  Square: [],
+  Stage: [],
+  StampBase: [],
+  StampedRecord: [],
+  StateConflict: [],
+  StockItem: [],
+  StrictTag: [],
+  SubmitTicket: [],
+  Subscription: [],
+  Surgery: [],
+  Swatch: [],
+  Tag: [],
+  Tagged: [],
+  Tally: [],
+  Task: [],
+  TextChoice: [],
+  TextEntry: [],
+  Thread: [],
+  Tier: [],
+  TitledDiscriminatedMembers: [],
+  TitledMembers: [],
+  Token: [],
+  TracingConfiguration: [],
+  TracingConfiguration2: [],
+  TreatmentChoice: [],
+  TreatmentRecord: [],
+  TreeNode: [["child", "TreeNode", false]],
+  Truck: [],
+  UnexpectedFailure: [],
+  UniqueRanking: [
+    ["measurements", "Measurement", false],
+    ["labels", "Label", false],
+  ],
+  UploadPetCertificateRequest: [],
+  UploadPetDocumentRequest: [],
+  UpstreamFailure: [],
+  Vehicle: [],
+  WetFood: [],
+  WireNameShapes: [],
+  Workspace: [
+    ["attachment", "File", false],
+    ["worker", "Thread", false],
+    ["stage", "Environment", false],
+    ["fallback", "ModelDefault", false],
+  ],
+  WorkspaceChannels: [],
+  Wrapper: [["inner", "WrapperInner", false]],
+  WrapperInner: [],
+};
+
+/**
  * Validates a protobuf-JSON duration string: an optional sign, one or
  * more integer-second digits, and an optional fractional part of 1-9
  * digits, terminated by a literal `s` (e.g. `"3600s"`, `"3600.000000001s"`,
@@ -1287,6 +1506,78 @@ export class ObjectSerializer {
    * @returns JSON string representation, or "null" if object is null/undefined
    * @throws SerializationException if serialization fails
    */
+  /**
+   * A request body with the schema defaults of its model filled in. An object
+   * literal does not go through the model's constructor, so a property it leaves
+   * out is given its default here (D225). A property that is present, null
+   * included, a model instance and a union are returned as they are. An object
+   * literal nested in the body, alone, in a list or as a map value, is filled
+   * the same way.
+   *
+   * @param body the request body as the caller gave it
+   * @param modelName the model name of the body, or of its items for a list body
+   * @returns the body to serialize
+   * @internal
+   */
+  static withSchemaDefaults(
+    body: unknown,
+    modelName: string | undefined,
+  ): unknown {
+    if (modelName === undefined) {
+      return body;
+    }
+    if (Array.isArray(body)) {
+      return body.map((item: unknown) =>
+        ObjectSerializer.withSchemaDefaults(item, modelName),
+      );
+    }
+    if (body instanceof Set) {
+      return new Set(
+        [...body].map((item: unknown) =>
+          ObjectSerializer.withSchemaDefaults(item, modelName),
+        ),
+      );
+    }
+    if (!isPlainObject(body)) {
+      return body;
+    }
+    const cls = (models as Record<string, unknown>)[modelName];
+    if (
+      typeof cls !== "function" ||
+      !((cls as { __propertyNames?: unknown }).__propertyNames instanceof Set)
+    ) {
+      return body;
+    }
+    const defaults = new (cls as unknown as new (data: object) => object)({});
+    const result: Record<string, unknown> = { ...body };
+    for (const [key, value] of Object.entries(defaults)) {
+      if (value !== undefined && result[key] === undefined) {
+        result[key] = value;
+      }
+    }
+    for (const [key, nestedName, isMap] of Object.hasOwn(
+      NESTED_MODELS,
+      modelName,
+    )
+      ? NESTED_MODELS[modelName]
+      : []) {
+      const value = result[key];
+      if (value === undefined || value === null) {
+        continue;
+      }
+      result[key] =
+        isMap && isPlainObject(value)
+          ? Object.fromEntries(
+              Object.entries(value).map(([name, item]) => [
+                name,
+                ObjectSerializer.withSchemaDefaults(item, nestedName),
+              ]),
+            )
+          : ObjectSerializer.withSchemaDefaults(value, nestedName);
+    }
+    return result;
+  }
+
   static serialize(obj: unknown): string {
     if (obj === null || obj === undefined) {
       return "null";

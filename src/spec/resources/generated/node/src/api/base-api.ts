@@ -564,6 +564,9 @@ export abstract class BaseApi {
     ) {
       ConstraintValidator.validate(body, bodyType);
     }
+    if (!rawBody) {
+      body = ObjectSerializer.withSchemaDefaults(body, bodyType);
+    }
     const callStart = this.clockOf().monotonic();
     const callTimeout = requestOptions?.timeout;
     const callMaxRetries = requestOptions?.maxRetries;

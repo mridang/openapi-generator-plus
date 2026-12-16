@@ -790,6 +790,48 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("an error schema declared under 429 and by a later operation under 404 is a client error in every language")
+  void anErrorSchemaSharedAcrossOperationsTakesItsParentFromEveryStatus(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths:\n"
+        + sharedErrorOperation("first", "429") + sharedErrorOperation("second", "404")
+        + "components:\n  schemas:\n    SharedFailure:\n      type: object\n      properties:\n"
+        + "        detail:\n          type: string\n",
+        StandardCharsets.UTF_8);
+    for (final String language : CODEGENS.keySet()) {
+      final Path out = dir.resolve(language);
+      ProbeGenerator.generate(language + "-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+      final List<Path> types;
+      try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+        types = files.filter(Files::isRegularFile)
+            .filter(f -> String.valueOf(f.getFileName()).toLowerCase(Locale.ROOT).replaceAll("[_-]", "")
+                .matches("sharedfailure(exception|error)\\..+"))
+            .filter(f -> !String.valueOf(f.getFileName()).endsWith(".rbs"))
+            .collect(Collectors.toList());
+      }
+      assertEquals(1, types.size(), language);
+      final String type = Files.readString(types.get(0), StandardCharsets.UTF_8);
+      assertFalse(type.contains("TooManyRequests"), language + ":\n" + type);
+      assertFalse(type.contains("NotFound"), language + ":\n" + type);
+      if ("go".equals(language)) {
+        assertTrue(type.contains("newClientExceptionFromBase"), type);
+      }
+      if ("rust".equals(language)) {
+        assertTrue(type.contains("ClientException::try_from(base.clone()).ok()"), type);
+      }
+    }
+  }
+
+  private static String sharedErrorOperation(final String name, final String status) {
+    return "  /" + name + ":\n    get:\n      operationId: " + name + "\n      responses:\n"
+        + "        '200':\n          description: ok\n"
+        + "        '" + status + "':\n          description: failed\n          content:\n"
+        + "            application/json:\n              schema:\n"
+        + "                $ref: '#/components/schemas/SharedFailure'\n";
+  }
+
+  @Test
   @DisplayName("a model whose name is not an SDK type name keeps its name in every language")
   void unrelatedModelNamesAreUnchangedInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {
@@ -2602,6 +2644,23 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("How many.", rows.get(0).description()),
                 () -> assertTrue(rows.get(1).isArray()),
                 () -> assertEquals("OffsetDateTime", rows.get(3).itemType()));
+    }
+
+    @Test
+    @DisplayName("a request body that declares examples and no schema gives the operation no body parameter")
+    void aRequestBodyWithoutASchemaGivesNoBodyParameter() {
+        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
+                .operationId("readContent")
+                .requestBody(new io.swagger.v3.oas.models.parameters.RequestBody().content(
+                        new io.swagger.v3.oas.models.media.Content().addMediaType("application/json",
+                                new io.swagger.v3.oas.models.media.MediaType().examples(Map.of(
+                                        "file", new io.swagger.v3.oas.models.examples.Example())))))
+                .responses(new io.swagger.v3.oas.models.responses.ApiResponses().addApiResponse("204",
+                        new io.swagger.v3.oas.models.responses.ApiResponse().description("ok")));
+        final AbstractBetterCodegen codegen = codegen("kotlin");
+        codegen.setOpenAPI(new OpenAPI().paths(new io.swagger.v3.oas.models.Paths().addPathItem(
+                "/content", new io.swagger.v3.oas.models.PathItem().get(operation))));
+        assertNull(codegen.fromOperation("/content", "get", operation, new ArrayList<>()).bodyParam);
     }
 
     @Test

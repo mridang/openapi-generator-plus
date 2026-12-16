@@ -219,7 +219,9 @@ class {{classname}}(
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
-      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}")
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
+        annotations = listOf({{invokerPackage}}.UnionWrapper())
+      }
 
     override fun serialize(
       encoder: kotlinx.serialization.encoding.Encoder,
@@ -238,7 +240,8 @@ class {{classname}}(
       when (instance) {
         {{#vendorExtensions.decided.discriminatorMapping}}
         is {{typeName}} ->
-          jsonEncoder.encodeSerializableValue({{typeName}}.serializer(), instance)
+          jsonEncoder.encodeJsonElement(
+            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{typeName}}.serializer(), instance))
         {{/vendorExtensions.decided.discriminatorMapping}}
         else -> throw kotlinx.serialization.SerializationException(
           "Unsupported {{classname}} variant: ${instance::class.simpleName}")
@@ -342,7 +345,9 @@ class {{classname}}(
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
-      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}")
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
+        annotations = listOf({{invokerPackage}}.UnionWrapper())
+      }
 
     @Suppress("UNCHECKED_CAST")
     override fun serialize(
@@ -398,8 +403,9 @@ class {{classname}}(
       {{/untyped}}
       {{^untyped}}
       try {
-        jsonEncoder.encodeSerializableValue(
-          kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}})
+        jsonEncoder.encodeJsonElement(
+          {{invokerPackage}}.ObjectSerializer.encodeVariant(
+            jsonEncoder.json, kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}}))
         return
       } catch (_: Exception) {
         // wrapped value is not this variant; try the next
@@ -599,7 +605,9 @@ class {{classname}}(
 
   internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
-      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}")
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
+        annotations = listOf({{invokerPackage}}.UnionWrapper())
+      }
 
     @Suppress("UNCHECKED_CAST")
     override fun serialize(
@@ -680,8 +688,8 @@ class {{classname}}(
         {{^untyped}}
         if (element == null) {
           try {
-            element = typedJson.encodeToJsonElement(
-              kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}})
+            element = {{invokerPackage}}.ObjectSerializer.encodeVariant(
+              typedJson, kotlinx.serialization.serializer<{{{typeText}}}>(), instance as {{{typeText}}})
           } catch (_: Exception) {
             // wrapped value is not this variant; try the next
           }
@@ -795,7 +803,9 @@ sealed interface {{classname}} {
 
   object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
     override val descriptor =
-      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}")
+      kotlinx.serialization.descriptors.buildClassSerialDescriptor("{{classname}}") {
+        annotations = listOf({{invokerPackage}}.UnionWrapper())
+      }
 
     override fun serialize(
       encoder: kotlinx.serialization.encoding.Encoder,
@@ -807,7 +817,8 @@ sealed interface {{classname}} {
       when (value) {
         {{#vendorExtensions.decided.discriminatorMapping}}
         is {{typeName}} ->
-          jsonEncoder.encodeSerializableValue({{typeName}}.serializer(), value)
+          jsonEncoder.encodeJsonElement(
+            {{invokerPackage}}.ObjectSerializer.encodeVariant(jsonEncoder.json, {{typeName}}.serializer(), value))
         {{/vendorExtensions.decided.discriminatorMapping}}
       }
     }

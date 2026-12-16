@@ -6170,7 +6170,7 @@ describe("BaseApi constraint validation", () => {
 
     expect(transport.sends()).toBe(1);
     expect(transport.body()).toBe(
-      '{"label":"a","count":0,"ratio":0.5,"step":10,"codes":["a"],"limits":{"a":1},"tier":{"level":1,"name":"ab"},"parts":[{"level":1,"name":"ab"}]}',
+      '{"label":"a","count":0,"ratio":0.5,"step":10,"codes":["a"],"limits":{"a":1},"tier":{"level":1,"name":"ab"},"parts":[{"level":1,"name":"ab"}],"weight":1,"confirmed":true}',
     );
   });
 
