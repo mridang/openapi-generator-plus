@@ -1476,26 +1476,36 @@ public final class DecidedModel {
 
     /**
      * The other models a field default names, sorted: a language that evaluates defaults when the class loads must load
-     * them first. Nested types ({@code Model::Enum}) are part of this model and are not listed.
+     * them first. The names are read from the default text itself, outside its string literals, because a default names
+     * more than the type of its field: the enum branch of a union (D235), or a model inside a model literal. A nested
+     * type ({@code Model::Enum}) is part of its model and is listed only through that model.
+     *
+     * @param modelNames the type name of every model of the document
+     * @return the named models other than this one
      */
-    public List<String> defaultedTypes() {
+    public List<String> defaultedTypes(final java.util.Collection<String> modelNames) {
         final java.util.SortedSet<String> names = new java.util.TreeSet<>();
         for (final Field field : fields) {
-            Shape shape = field.shape();
-            while (shape != null && (shape.list() || shape.map())) {
-                shape = shape.item();
-            }
             final String text = field.defaultText();
-            if (shape == null || text == null) {
+            if (text == null) {
                 continue;
             }
-            final String name = shape.refName();
-            if (name != null && !name.equals(typeName) && name.indexOf(':') < 0 && text.contains(name)) {
-                names.add(name);
+            final java.util.regex.Matcher constant = CONSTANT_RECEIVER.matcher(STRING_LITERAL.matcher(text).replaceAll("''"));
+            while (constant.find()) {
+                final String name = constant.group(1);
+                if (modelNames.contains(name) && !name.equals(typeName)) {
+                    names.add(name);
+                }
             }
         }
         return new java.util.ArrayList<>(names);
     }
+
+    private static final java.util.regex.Pattern STRING_LITERAL =
+            java.util.regex.Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'");
+
+    private static final java.util.regex.Pattern CONSTANT_RECEIVER =
+            java.util.regex.Pattern.compile("(?<!\\w)([A-Z]\\w*)(?=::|\\.)");
 
     /** True when a field holds raw bytes, or a list or map of them. */
     public boolean hasBytes() {
