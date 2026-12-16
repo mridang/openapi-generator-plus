@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.oas.models.media.Discriminator;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.StringSchema;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -61,6 +64,87 @@ class DiscriminatorWiringTest {
     private void applyDefaults(boolean demote, boolean resort) {
         DiscriminatorWiring.applyDefaults(models, demote, resort, value -> "'" + value + "'",
                 (child, prop, literal) -> literal);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Map<String, Schema> unionOf(Schema<?> first, Schema<?> second) {
+        Map<String, Schema> schemas = new TreeMap<>();
+        schemas.put("First", first);
+        schemas.put("Second", second);
+        Schema<Object> union = new Schema<>();
+        union.setOneOf(List.of(new Schema<>().$ref("#/components/schemas/First"),
+                new Schema<>().$ref("#/components/schemas/Second")));
+        union.setDiscriminator(new Discriminator().propertyName("type"));
+        schemas.put("Call", union);
+        return schemas;
+    }
+
+    private static Discriminator discriminatorOf(@SuppressWarnings("rawtypes") Map<String, Schema> schemas) {
+        return java.util.Objects.requireNonNull(schemas.get("Call")).getDiscriminator();
+    }
+
+    private static Schema<?> constMember(String value) {
+        Schema<Object> type = new Schema<>();
+        type.setConst(value);
+        return new Schema<>().addProperty("type", type);
+    }
+
+    @Test
+    void aMappingIsDerivedFromTheMembersConstants() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(constMember("function"), constMember("custom"));
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertEquals(Map.of("function", "#/components/schemas/First", "custom", "#/components/schemas/Second"),
+                discriminatorOf(schemas).getMapping());
+    }
+
+    @Test
+    void aMappingIsDerivedFromASingleValueEnumBehindAllOfAndAReference() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(new Schema<>().addAllOfItem(new Schema<>().$ref("#/components/schemas/Base")),
+                new Schema<>().addProperty("type", new Schema<>().$ref("#/components/schemas/Kind")));
+        Schema<String> track = new StringSchema();
+        track.setEnum(List.of("track"));
+        schemas.put("Base", new Schema<>().addProperty("type", track));
+        Schema<String> episode = new StringSchema();
+        episode.setEnum(List.of("episode"));
+        schemas.put("Kind", episode);
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertEquals(Map.of("track", "#/components/schemas/First", "episode", "#/components/schemas/Second"),
+                discriminatorOf(schemas).getMapping());
+    }
+
+    @Test
+    void aValueTwoMembersShareIsNotMapped() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(constMember("entry"), constMember("entry"));
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertNull(discriminatorOf(schemas).getMapping());
+    }
+
+    @Test
+    void membersWithoutAConstantAreNotMapped() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(new Schema<>().addProperty("type", new StringSchema()), new Schema<>());
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertNull(discriminatorOf(schemas).getMapping());
+    }
+
+    @Test
+    void aUnionWithOneMemberWithoutAConstantIsNotMapped() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(constMember("function"), new Schema<>());
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertNull(discriminatorOf(schemas).getMapping());
+    }
+
+    @Test
+    void aMappingTheDocumentDeclaresIsKept() {
+        @SuppressWarnings("rawtypes")
+        Map<String, Schema> schemas = unionOf(constMember("function"), constMember("custom"));
+        discriminatorOf(schemas).mapping("fn", "#/components/schemas/First");
+        DiscriminatorWiring.deriveMappings(schemas);
+        assertEquals(Map.of("fn", "#/components/schemas/First"), discriminatorOf(schemas).getMapping());
     }
 
     @Test

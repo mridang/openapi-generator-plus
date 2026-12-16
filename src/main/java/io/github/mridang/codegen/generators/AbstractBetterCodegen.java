@@ -7197,6 +7197,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             reserveOperationTypeNames(openAPI);
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
             flattenWrapperChains(openAPI.getComponents().getSchemas());
+            DiscriminatorWiring.deriveMappings(openAPI.getComponents().getSchemas());
         }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
