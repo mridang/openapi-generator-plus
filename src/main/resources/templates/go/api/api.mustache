@@ -124,11 +124,11 @@ func New{{classname}}(apiClient ApiClient, config *Configuration, authenticator 
 type {{classname}}Interface interface {
 {{#operation}}
 {{#vendorExtensions.decided.opStreamOnly}}
-	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
+	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error)
-	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], error)
+	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error)
+	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], error)
 {{/vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
@@ -167,14 +167,14 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 {{/description}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 {{#vendorExtensions.decided.opHasOptionsParam}}
 // param options: Options for query, header, form, and cookie parameters.
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{^vendorExtensions.decided.opHasOptionsParam}}
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
 {{/vendorExtensions.decided.opHasOptionsParam}}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.hasMultipleConsumes}} and WithRequestContentType{{/vendorExtensions.hasMultipleConsumes}}{{#vendorExtensions.decided.opStreamOnly}}, WithIdleTimeout and WithMaxEventBytes{{#vendorExtensions.decided.opStreamsSse}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.decided.opStreamsSse}}{{/vendorExtensions.decided.opStreamOnly}}.
 {{#allParams}}
@@ -222,7 +222,7 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.decided.opDeprecated}}
 {{#vendorExtensions.decided.opStreamOnly}}
-func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *{{{returnType}}}, callErr error) {
+func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *{{{returnType}}}, callErr error) {
 {{>api/operation_prelude}}
 	params := invokeApiParams{
 		ctx:          ctx,
@@ -264,7 +264,7 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 }
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error) {
+func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error) {
 {{#vendorExtensions.returnByValue}}
 	var empty {{{returnType}}}
 {{/vendorExtensions.returnByValue}}
@@ -293,16 +293,16 @@ func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.decided.opDeprecated}}
 {{#vendorExtensions.decided.pagingUrlPaged}}
-func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], error) {
+func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], error) {
 	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
 
 /* fetch{{operationId}}Page sends one page of the list: the first when pageURL is nil,
  * else the URL the Link header of the page before it named. */
-func (a *{{classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], callErr error) {
+func (a *{{classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], callErr error) {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{^vendorExtensions.decided.pagingUrlPaged}}
-func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], callErr error) {
+func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], callErr error) {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.decided.pagingUrlPaged}}

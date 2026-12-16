@@ -33,9 +33,9 @@
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the page request in flight.
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 // param options: Options for query, header, form, and cookie parameters; they are repeated on every page.
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 // param callOptions: Per-call options, applied to every page request.
 //
@@ -44,21 +44,21 @@
 //
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.decided.opDeprecated}}
-func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{{dataType}}}{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
+func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.pagingToken}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 	var base opts.{{{dataType}}}
 	if options != nil {
 		base = *options
 	}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}&page{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}&page{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -69,18 +69,18 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 {{/vendorExtensions.decided.pagingToken}}
 {{#vendorExtensions.decided.pagingId}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 	var base opts.{{{dataType}}}
 	if options != nil {
 		base = *options
 	}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}&page{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}&page{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -94,18 +94,18 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 {{/vendorExtensions.decided.pagingId}}
 {{#vendorExtensions.decided.pagingOffset}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 	var base opts.{{{dataType}}}
 	if options != nil {
 		base = *options
 	}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 	return newOffsetPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}&page{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}&page{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -119,18 +119,18 @@ func (a *{{classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Cont
 {{/vendorExtensions.decided.pagingOffset}}
 {{#vendorExtensions.decided.pagingPage}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 	var base opts.{{{dataType}}}
 	if options != nil {
 		base = *options
 	}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}&page{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}&page{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})

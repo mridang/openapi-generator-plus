@@ -4,13 +4,13 @@
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}WithinTwoSeconds({{clientClassName}} client) async {
-  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotOptions}}null, {{/decided.slotOptions}}{{#decided.slotOptions}}
+  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotOptions}}null, {{/decidedSlot.slotOptions}}{{#decidedSlot.slotOptions}}
     const {{{dataType}}}(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
       maxRetries: 0,
     ),
-  {{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
+  {{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
 }
 ```
 {{/decided.clientExampleOperation}}

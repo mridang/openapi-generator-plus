@@ -102,12 +102,12 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{/isBodyParam}}
 {{/allParams}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
     ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-{{/decided.slotOptions}}
-{{#decided.slotServer}}
+{{/decidedSlot.slotOptions}}
+{{#decidedSlot.slotServer}}
     ///   - server: Optional per-operation server override.
-{{/decided.slotServer}}
+{{/decidedSlot.slotServer}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
     ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
@@ -149,7 +149,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
 {{#vendorExtensions.decided.opStreamsSse}}
@@ -171,7 +171,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+    public func {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
         let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}})
 {{#vendorExtensions.decided.opReturns}}
         guard let data = result.data else {
@@ -194,13 +194,13 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/vendorExtensions.decided.opDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
 {{#vendorExtensions.decided.pagingUrlPaged}}
         return try await {{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL: nil)
     }
 
     /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
-    func {{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}?{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}?{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL: String?) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
+    func {{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}?{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL: String?) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
 

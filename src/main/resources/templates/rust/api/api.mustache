@@ -199,8 +199,8 @@ impl {{classname}} {
 {{/description}}
 {{/allParams}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
-{{/decided.slotOptions}}
+{{#decidedSlot.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
     /// * `stream_options`: the stream settings, or `None` for the defaults.
 {{#vendorExtensions.decided.opHasOperationExamples}}
@@ -224,11 +224,11 @@ impl {{classname}} {
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -236,11 +236,11 @@ impl {{classname}} {
     ) -> Result<{{{returnType}}}, crate::Error> {
         self.{{operationId}}_invoke(
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}            {{paramName}},
-{{/decided.slotPath}}{{#decided.slotBody}}            {{paramName}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            server,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}            {{paramName}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}            {{paramName}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -284,8 +284,8 @@ impl {{classname}} {
     ///   the caller supplies a body the server accepts for the chosen type.
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
-{{/decided.slotOptions}}
+{{#decidedSlot.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasErrorResponses}}
     /// # Errors
@@ -323,21 +323,21 @@ impl {{classname}} {
     pub async fn {{operationId}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error> {
         let result = self.{{operationId}}_with_http_info(
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{^decided.slotServer}}{{^decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            {{paramName}},
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            {{paramName}},
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -372,11 +372,11 @@ impl {{classname}} {
     pub async fn {{operationId}}_with_http_info(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -392,11 +392,11 @@ impl {{classname}} {
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
         self.{{operationId}}_invoke(
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}            {{paramName}},
-{{/decided.slotPath}}{{#decided.slotBody}}            {{paramName}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            server,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}            {{paramName}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}            {{paramName}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -420,11 +420,11 @@ impl {{classname}} {
     async fn {{operationId}}_invoke(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
         request_content_type: Option<&str>,
 {{#vendorExtensions.decided.pagingUrlPaged}}
         page_url: Option<&str>,
@@ -1369,19 +1369,19 @@ impl {{classname}} {
     pub fn {{vendorExtensions.op.pagesMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         let api = self.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
         let base_options: Option<{{{dataType}}}> = options.cloned();
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
@@ -1392,19 +1392,19 @@ impl {{classname}} {
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}
+{{#decidedSlot.slotPath}}
                 let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decided.slotPath}}
-{{#decided.slotBody}}
+{{/decidedSlot.slotPath}}
+{{#decidedSlot.slotBody}}
                 let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decided.slotBody}}
+{{/decidedSlot.slotBody}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
                 let mut page_options = base_options.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
 {{^vendorExtensions.decided.opOptionsParamRequired}}
                 if page_options.is_some() || cursor.is_some() {
                     page_options.get_or_insert_with({{{dataType}}}::new).{{vendorExtensions.op.pagination.requestParamName}} = cursor;
@@ -1415,15 +1415,15 @@ impl {{classname}} {
                     page_options.{{vendorExtensions.op.pagination.requestParamName}} = cursor;
                 }
 {{/vendorExtensions.decided.opOptionsParamRequired}}
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
                 Box::pin(async move {
                     api.{{operationId}}_with_http_info(
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}                        {{paramName}},
-{{/decided.slotPath}}{{#decided.slotBody}}                        {{paramName}},
-{{/decided.slotBody}}{{#decided.slotOptions}}                        page_options.as_ref(),
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}                        {{paramName}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}                        {{paramName}},
+{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}                        page_options.as_ref(),
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                         request_content_type.as_deref(),
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1464,28 +1464,28 @@ impl {{classname}} {
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}
+{{#decidedSlot.slotPath}}
                 let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decided.slotPath}}
-{{#decided.slotBody}}
+{{/decidedSlot.slotPath}}
+{{#decidedSlot.slotBody}}
                 let {{paramName}} = Clone::clone(&{{paramName}});
-{{/decided.slotBody}}
+{{/decidedSlot.slotBody}}
 {{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                 let request_content_type = request_content_type.clone();
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotOptions}}
+{{#decidedSlot.slotOptions}}
                 let page_options = base_options.clone();
-{{/decided.slotOptions}}
+{{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
                 Box::pin(async move {
                     api.{{operationId}}_invoke(
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}                        {{paramName}},
-{{/decided.slotPath}}{{#decided.slotBody}}                        {{paramName}},
-{{/decided.slotBody}}{{#decided.slotOptions}}                        page_options.as_ref(),
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}                        {{paramName}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}                        {{paramName}},
+{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}                        page_options.as_ref(),
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
                         request_content_type.as_deref(),
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1528,11 +1528,11 @@ pub trait {{classname}}Trait {
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1546,11 +1546,11 @@ pub trait {{classname}}Trait {
     fn {{operationId}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1561,11 +1561,11 @@ pub trait {{classname}}Trait {
     fn {{operationId}}_with_http_info(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1577,10 +1577,10 @@ pub trait {{classname}}Trait {
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1599,11 +1599,11 @@ impl {{classname}}Trait for {{classname}} {
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1612,10 +1612,10 @@ impl {{classname}}Trait for {{classname}} {
         {{classname}}::{{vendorExtensions.op.streamMethodName}}(
             self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{^decided.slotServer}}{{^decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            server,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1630,11 +1630,11 @@ impl {{classname}}Trait for {{classname}} {
     fn {{operationId}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1642,10 +1642,10 @@ impl {{classname}}Trait for {{classname}} {
         {{classname}}::{{operationId}}(
             self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{^decided.slotServer}}{{^decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            server,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1658,11 +1658,11 @@ impl {{classname}}Trait for {{classname}} {
     fn {{operationId}}_with_http_info(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1670,10 +1670,10 @@ impl {{classname}}Trait for {{classname}} {
         {{classname}}::{{operationId}}_with_http_info(
             self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{^decided.slotServer}}{{^decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}            server,
-{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}            server,
+{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1687,10 +1687,10 @@ impl {{classname}}Trait for {{classname}} {
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
-{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decidedSlot.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
@@ -1698,9 +1698,9 @@ impl {{classname}}Trait for {{classname}} {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,
 {{#vendorExtensions.decided.opSignatureArgs}}
-{{^decided.slotServer}}{{^decided.slotOptions}}            {{paramName}},
-{{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}            options,
-{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}            {{paramName}},
+{{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}            options,
+{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
             request_content_type,
 {{/vendorExtensions.decided.opHasMultipleConsumes}}

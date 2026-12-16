@@ -5,9 +5,9 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
   final cancellation = CancellationToken();
-  final pending = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotOptions}}null, {{/decided.slotOptions}}{{#decided.slotOptions}}
+  final pending = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotOptions}}null, {{/decidedSlot.slotOptions}}{{#decidedSlot.slotOptions}}
     {{{dataType}}}(cancellationToken: cancellation),
-  {{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
+  {{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
   cancellation.cancel();
   try {
     await pending;

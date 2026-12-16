@@ -36,14 +36,14 @@
 {{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.pagingToken}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: options{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}.{{vendorExtensions.op.pagination.requestParamName}},
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { cursor in
                 let pageOptions = cursor.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
-                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotOptions}}pageOptions{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
+                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotOptions}}pageOptions{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next: { $0.{{vendorExtensions.op.pagination.responsePropertyName}} })
@@ -54,7 +54,7 @@
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { cursor in
                 let pageOptions = cursor.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
-                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotOptions}}pageOptions{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
+                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotOptions}}pageOptions{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next: { $0.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -66,7 +66,7 @@
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { offset in
                 let pageOptions = offset.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
-                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotOptions}}pageOptions{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
+                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotOptions}}pageOptions{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.decided.pagingHasHasMore}},
             hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} }{{/vendorExtensions.decided.pagingHasHasMore}})
@@ -77,7 +77,7 @@
             requestPath: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}",
             fetch: { page in
                 let pageOptions = page.map { (options{{^vendorExtensions.decided.opOptionsParamRequired}} ?? {{{vendorExtensions.op.optionsClassName}}}(){{/vendorExtensions.decided.opOptionsParamRequired}}).withCursor($0) } ?? options
-                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotOptions}}pageOptions{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
+                return try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotOptions}}pageOptions{{/decidedSlot.slotOptions}}{{^decidedSlot.slotOptions}}{{paramName}}{{/decidedSlot.slotOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}})
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.decided.pagingHasHasMore}},
             hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} }{{/vendorExtensions.decided.pagingHasHasMore}})

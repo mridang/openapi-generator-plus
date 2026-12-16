@@ -200,6 +200,8 @@ public final class ThinTemplateScanner {
       path = path.substring("vendorExtensions.decidedCall.".length());
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
+    } else if (path.startsWith("decidedSlot.")) {
+      path = path.substring("decidedSlot.".length());
     }
     if (allowed.contains(name) || allowed.contains(path)) {
       return Optional.empty();

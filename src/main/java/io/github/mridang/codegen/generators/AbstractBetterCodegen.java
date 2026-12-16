@@ -6885,7 +6885,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
-        m.put("decided", new DecidedArgumentSlot(kind));
+        m.put("decidedSlot", new DecidedArgumentSlot(kind));
         m.put("paramName", argument.name());
         m.put("dataType", type == null ? null : type.text());
         m.put("nullable", argument.optional());

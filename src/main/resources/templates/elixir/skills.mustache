@@ -283,7 +283,7 @@ Every failure the SDK raises or returns is one of the exceptions listed by `{{mo
 
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```elixir file
 defmodule ErrorHandling do
-  def {{operationId}}_or_report(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}}{{/decided.slotBody}}{{#decided.slotOptions}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
+  def {{operationId}}_or_report(client{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{paramName}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
     case {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) do
       {:ok, result} ->
         IO.inspect(result)

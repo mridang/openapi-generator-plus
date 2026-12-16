@@ -274,7 +274,7 @@ Every error the SDK raises for a call derives from the root error `{{errorPrefix
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```swift file
 import {{packageName}}
 
-func {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}: {{{dataType}}}{{#decided.slotBody}}{{#nullable}}?{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async throws {
+func {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}: {{{dataType}}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async throws {
     do {
         let result = try await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
         print(result)
