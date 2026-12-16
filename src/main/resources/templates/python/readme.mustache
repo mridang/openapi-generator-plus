@@ -231,7 +231,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.callScopeSummary}}{{^vendorExtensions.decided.callScopeSummary}}none{{/vendorExtensions.decided.callScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}

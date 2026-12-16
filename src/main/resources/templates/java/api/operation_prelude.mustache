@@ -170,7 +170,7 @@
 {{/formParams}}
 
 {{/hasFormParams}}
-{{#vendorExtensions.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callContentTypeChoice}}
         /* This operation declares more than one request content-type. The
          * optional {@code requestContentType} selector lets the caller pick
          * among the declared types; when unset (null) it defaults to the first
@@ -181,7 +181,7 @@
         if (requestContentType != null) {
             java.util.List<String> declaredContentTypes =
                     java.util.List.of({{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}});
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.decided.callMediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             String chosenEssence = requestContentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
@@ -190,13 +190,13 @@
                     && chosenSlash < chosenEssence.length() - 1
                     && chosenEssence.indexOf('*') < 0 && chosenEssence.indexOf(' ') < 0;
             boolean inDeclaredRange = chosenConcrete
-                    && java.util.stream.Stream.of({{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}).anyMatch(chosenEssence::startsWith);
+                    && java.util.stream.Stream.of({{#vendorExtensions.decided.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callMediaRangePrefixes}}).anyMatch(chosenEssence::startsWith);
             if (requestContentType.indexOf('*') >= 0
                     || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
+{{^vendorExtensions.decided.callMediaRanges}}
             if (!declaredContentTypes.contains(requestContentType)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
                 throw new IllegalArgumentException(
                         "Unsupported request content-type '"
                                 + requestContentType
@@ -205,8 +205,8 @@
             }
             effectiveRequestContentType = requestContentType;
         }
-{{/vendorExtensions.hasMultipleConsumes}}
-{{#vendorExtensions.op.optionsArgOptional}}
+{{/vendorExtensions.decided.callContentTypeChoice}}
+{{#vendorExtensions.decided.callOptionsOptional}}
         Integer callTimeout = options != null ? options.timeout() : null;
         Integer callMaxRetries = options != null ? options.maxRetries() : null;
         Map<String, String> callHeaders = options != null ? options.headers() : null;
@@ -214,9 +214,9 @@
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
-{{/vendorExtensions.op.optionsArgOptional}}
-{{^vendorExtensions.op.optionsArgOptional}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.callOptionsOptional}}
+{{^vendorExtensions.decided.callOptionsOptional}}
+{{#vendorExtensions.decided.callOptionsRequired}}
         Integer callTimeout = options.timeout();
         Integer callMaxRetries = options.maxRetries();
         Map<String, String> callHeaders = options.headers();
@@ -224,5 +224,5 @@
         if (callHeaders != null) {
             headerParams.putAll(callHeaders);
         }
-{{/vendorExtensions.op.optionsParamRequired}}
-{{/vendorExtensions.op.optionsArgOptional}}
+{{/vendorExtensions.decided.callOptionsRequired}}
+{{/vendorExtensions.decided.callOptionsOptional}}

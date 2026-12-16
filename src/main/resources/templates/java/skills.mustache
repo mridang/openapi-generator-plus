@@ -305,21 +305,21 @@ import {{invokerPackage}}.errors.ServerException;
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 
 class ErrorHandling {
-    static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+    static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try {
 {{#returnType}}
-            var result = client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+            var result = client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
             System.out.println(result);
 {{/returnType}}
 {{^returnType}}
-            client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+            client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
 {{/returnType}}
         } catch (NotFoundException e) {
             System.out.println("Not found: " + e.getMessage());
@@ -382,20 +382,20 @@ import {{invokerPackage}}.{{clientClassName}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 class Download {
-    static void saveTo({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, Path target)
+    static void saveTo({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}, Path target)
             throws IOException {
-        try (ByteStream stream = client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
+        try (ByteStream stream = client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})) {
             System.out.println(stream.getStatusCode());
             Files.copy(stream, target, StandardCopyOption.REPLACE_EXISTING);
         }
@@ -416,23 +416,23 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 import {{invokerPackage}}.JsonLinesStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#jsonLinesStreamOperation}}
-{{#vendorExtensions.op.streamTyped}}
+{{#vendorExtensions.decided.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
-{{/vendorExtensions.op.streamTyped}}
+{{/vendorExtensions.decided.callStreamTyped}}
 {{#bodyParam}}
 {{#isModel}}
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 
 class JsonLinesFeed {
-    static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
+        try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next());
             }
@@ -448,23 +448,23 @@ class JsonLinesFeed {
 import {{invokerPackage}}.SseStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#sseStreamOperation}}
-{{#vendorExtensions.op.streamTyped}}
+{{#vendorExtensions.decided.callStreamTyped}}
 import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
-{{/vendorExtensions.op.streamTyped}}
+{{/vendorExtensions.decided.callStreamTyped}}
 {{#bodyParam}}
 {{#isModel}}
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 
 class SseFeed {
-    static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
+        try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next().data());
             }
@@ -487,22 +487,22 @@ import {{invokerPackage}}.Page;
 import {{invokerPackage}}.Paginator;
 import {{invokerPackage}}.{{clientClassName}};
 {{#pagedOperation}}
-{{#vendorExtensions.op.pagination.itemModel}}
+{{#vendorExtensions.decided.callPagination.itemModel}}
 import {{modelPackage}}.{{{.}}};
-{{/vendorExtensions.op.pagination.itemModel}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{/vendorExtensions.decided.callPagination.itemModel}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 
 class ListEverything {
-    static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+    static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
+        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
         for ({{{vendorExtensions.op.pagination.itemType}}} item : list) {
             System.out.println(item);
         }
-        for (Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.op.pagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.op.pagination.isToken}}{{#vendorExtensions.op.pagination.isLink}}Void{{/vendorExtensions.op.pagination.isLink}}> page : list.pages()) {
+        for (Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decided.callPagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decided.callPagination.isToken}}{{#vendorExtensions.decided.callPagination.isLink}}Void{{/vendorExtensions.decided.callPagination.isLink}}> page : list.pages()) {
             System.out.println(page.items().size() + " items, status " + page.result().statusCode());
         }
     }
@@ -549,17 +549,17 @@ import {{invokerPackage}}.{{clientClassName}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#argOptions}}
 import {{apiPackage}}.options.{{{dataType}}};
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
 import java.util.concurrent.Executors;
 
 class Cancellation {
-    static void {{operationId}}ThenCancel({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+    static void {{operationId}}ThenCancel({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         var executor = Executors.newSingleThreadExecutor();
-        var task = executor.submit(() -> client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}));
+        var task = executor.submit(() -> client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}));
         task.cancel(true);
         executor.shutdown();
     }

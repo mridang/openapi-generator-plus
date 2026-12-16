@@ -1,6 +1,6 @@
 
     /// <summary>The <c>{{operationId}}</c> operation as a lazy paginator over its items.</summary>
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
-{{/isDeprecated}}
-    {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}CancellationToken cancellationToken = default);
+{{/vendorExtensions.decided.callDeprecated}}
+    {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{/nullable}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);

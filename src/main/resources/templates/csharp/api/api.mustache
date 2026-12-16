@@ -100,9 +100,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#operation}}{{#produces}}{{#-first}}
     private static readonly string[] {{operationId}}Accepts = [{{/-first}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{#-last}}];
 {{/-last}}{{/produces}}{{/operation}}
-{{#operation}}{{#vendorExtensions.op.hasMediaRangeConsumes}}
-    private static readonly string[] {{operationId}}MediaRangePrefixes = [{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}];
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{#operation}}{{#vendorExtensions.decided.callMediaRanges}}
+    private static readonly string[] {{operationId}}MediaRangePrefixes = [{{#vendorExtensions.decided.callMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callMediaRangePrefixes}}];
+{{/vendorExtensions.decided.callMediaRanges}}
 {{/operation}}
     /// <summary>Initializes a new instance of <see cref="{{classname}}"/> with defaults.</summary>
     public {{classname}}()
@@ -127,7 +127,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     )
         : base(apiClient, config, authenticator, schemeAuthenticators) { }
     {{#operation}}
-{{^vendorExtensions.op.streamOnly}}
+{{^vendorExtensions.decided.callStreamOnly}}
 
     /// <summary>
     /// {{#lambda.escapeXml}}{{{summary}}}{{/lambda.escapeXml}}
@@ -135,10 +135,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#notes}}
     /// <remarks>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</remarks>
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.callScopeSummary}}
     /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decided.callResponseSummaries}}
 {{#-first}}
     /// <remarks>
 {{/-first}}
@@ -146,7 +146,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#-last}}
     /// </remarks>
 {{/-last}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callResponseSummaries}}
     {{#pathParams}}
     /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
     {{#vendorExtensions.pluralExamples}}
@@ -164,8 +164,8 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignature}}
+{{#argOptions}}
 {{! The Options object holds the operation's query, header, form and cookie
     parameters, plus the optional auth field only on operations that declare
     their own security, so the sentence names each part only where it exists. }}
@@ -182,8 +182,8 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/hasAuthMethods}}{{^hasAuthMethods}}
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
 {{/hasAuthMethods}}{{/cookieParams}}{{/formParams}}{{/headerParams}}{{/queryParams}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignature}}
 {{! Multi-consume selector: when an operation declares more than one request
     content-type, the last consume is "not first" (the not-first gate fires
     exactly once for two-or-more types and never for a single type), so this
@@ -191,11 +191,11 @@ public class {{classname}} : BaseApi, I{{classname}}
     emitted only for multi-consume operations. The default (null) preserves
     the first declared content-type, the prior behaviour, so existing call
     sites are unchanged. }}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callSelectsContentType}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callSelectsContentType}}
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
-{{#vendorExtensions.op.operationExamples}}
+{{#vendorExtensions.decided.callExamples}}
 {{#-first}}
     ///
 {{/-first}}
@@ -206,30 +206,30 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/hasDescription}}
     /// <para>{{#lambda.escapeXml}}{{{value}}}{{/lambda.escapeXml}}</para>
     /// </example>
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.callExamples}}
+{{#vendorExtensions.decided.callExposedExtensions}}
 {{#-first}}
     ///
 {{/-first}}
     /// <remarks>{{#lambda.escapeXml}}Extension {{{name}}}: {{{value}}}{{/lambda.escapeXml}}</remarks>
-{{/vendorExtensions.op.exposedExtensions}}
-    {{#returnType}}
+{{/vendorExtensions.decided.callExposedExtensions}}
+    {{#vendorExtensions.decided.callReturns}}
     /// <returns><![CDATA[{{{returnType}}}]]></returns>
-    {{/returnType}}
+    {{/vendorExtensions.decided.callReturns}}
 {{#externalDocs}}
     /// <seealso href="{{url}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</seealso>
 {{/externalDocs}}
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-{{#vendorExtensions.op.errorResponses}}
+{{#vendorExtensions.decided.callErrorResponses}}
     /// <exception cref="{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}">Thrown on HTTP {{status}}{{#hasSchema}} with a <see cref="{{{schemaName}}}"/> body{{/hasSchema}}.</exception>
-{{/vendorExtensions.op.errorResponses}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.callErrorResponses}}
+{{#vendorExtensions.decided.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
-{{/isDeprecated}}
-    public async {{#returnType}}{{builtin.Task}}<{{{returnType}}}>{{/returnType}}{{^returnType}}{{builtin.Task}}{{/returnType}} {{operationId}}Async({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, string? requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}CancellationToken cancellationToken = default)
+{{/vendorExtensions.decided.callDeprecated}}
+    public async {{#vendorExtensions.decided.callReturns}}{{builtin.Task}}<{{{returnType}}}>{{/vendorExtensions.decided.callReturns}}{{^vendorExtensions.decided.callReturns}}{{builtin.Task}}{{/vendorExtensions.decided.callReturns}} {{operationId}}Async({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decided.callOptionsRequired}} = null{{/vendorExtensions.decided.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
-        {{#returnType}}
-        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
+        {{#vendorExtensions.decided.callReturns}}
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, requestContentType{{/vendorExtensions.decided.callSelectsContentType}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -243,7 +243,7 @@ public class {{classname}} : BaseApi, I{{classname}}
          * JSON null payload is an absent body too: its raw text is non-empty
          * but it decodes to a null reference, so reference-type returns also
          * check the decoded value (boxed, so a value-type return compiles). */
-{{^vendorExtensions.op.streamsBinary}}
+{{^vendorExtensions.decided.callStreamsBinary}}
         if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
         {
             throw new ApiException(
@@ -252,27 +252,27 @@ public class {{classname}} : BaseApi, I{{classname}}
                 result.Headers,
                 result.RawBody);
         }
-{{/vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decided.callStreamsBinary}}
         return result.Data!;
-        {{/returnType}}
-        {{^returnType}}
-        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}cancellationToken);
+        {{/vendorExtensions.decided.callReturns}}
+        {{^vendorExtensions.decided.callReturns}}
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, requestContentType{{/vendorExtensions.decided.callSelectsContentType}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}cancellationToken);
         _ = await task.ConfigureAwait(false);
-        {{/returnType}}
+        {{/vendorExtensions.decided.callReturns}}
     }
 
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callStreamOnly}}
 
     /// <summary>
-    /// {{#lambda.escapeXml}}{{{summary}}}{{/lambda.escapeXml}}{{^vendorExtensions.op.streamOnly}} (with HTTP info){{/vendorExtensions.op.streamOnly}}
+    /// {{#lambda.escapeXml}}{{{summary}}}{{/lambda.escapeXml}}{{^vendorExtensions.decided.callStreamOnly}} (with HTTP info){{/vendorExtensions.decided.callStreamOnly}}
     /// </summary>
 {{#notes}}
     /// <remarks>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</remarks>
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.callScopeSummary}}
     /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decided.callResponseSummaries}}
 {{#-first}}
     /// <remarks>
 {{/-first}}
@@ -280,7 +280,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#-last}}
     /// </remarks>
 {{/-last}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callResponseSummaries}}
     {{#pathParams}}
     /// <param name="{{paramName}}">{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}{{#isDeprecated}} (deprecated){{/isDeprecated}}</param>
     {{/pathParams}}
@@ -292,8 +292,8 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignature}}
+{{#argOptions}}
 {{! The Options object holds the operation's query, header, form and cookie
     parameters, plus the optional auth field only on operations that declare
     their own security, so the sentence names each part only where it exists. }}
@@ -310,16 +310,16 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/hasAuthMethods}}{{^hasAuthMethods}}
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
 {{/hasAuthMethods}}{{/cookieParams}}{{/formParams}}{{/headerParams}}{{/queryParams}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decided.callSelectsContentType}}
     /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callSelectsContentType}}
+{{#vendorExtensions.decided.callStreamOnly}}
     /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callStreamOnly}}
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
-{{#vendorExtensions.op.operationExamples}}
+{{#vendorExtensions.decided.callExamples}}
 {{#-first}}
     ///
 {{/-first}}
@@ -330,38 +330,38 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/hasDescription}}
     /// <para>{{#lambda.escapeXml}}{{{value}}}{{/lambda.escapeXml}}</para>
     /// </example>
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.callExamples}}
+{{#vendorExtensions.decided.callExposedExtensions}}
 {{#-first}}
     ///
 {{/-first}}
     /// <remarks>{{#lambda.escapeXml}}Extension {{{name}}}: {{{value}}}{{/lambda.escapeXml}}</remarks>
-{{/vendorExtensions.op.exposedExtensions}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callExposedExtensions}}
+{{#vendorExtensions.decided.callStreamOnly}}
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callStreamOnly}}
+{{^vendorExtensions.decided.callStreamOnly}}
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callStreamOnly}}
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-{{#vendorExtensions.op.errorResponses}}
+{{#vendorExtensions.decided.callErrorResponses}}
     /// <exception cref="{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}">Thrown on HTTP {{status}}{{#hasSchema}} with a <see cref="{{{schemaName}}}"/> body{{/hasSchema}}.</exception>
-{{/vendorExtensions.op.errorResponses}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.callErrorResponses}}
+{{#vendorExtensions.decided.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
-{{/isDeprecated}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-    public {{builtin.Task}}<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}CancellationToken cancellationToken = default)
+{{/vendorExtensions.decided.callDeprecated}}
+{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decided.callOptionsRequired}} = null{{/vendorExtensions.decided.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
     {
-        return {{operationId}}PageAsync({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}null, cancellationToken);
+        return {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}null, cancellationToken);
     }
 
     {{! One page of the list: the first when pageUrl is null, else the URL the Link header named. }}
-    private async {{builtin.Task}}<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}PageAsync({{#vendorExtensions.op.signatureArgs}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}, {{/vendorExtensions.op.signatureArgs}}string? pageUrl, CancellationToken cancellationToken)
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-{{^vendorExtensions.op.pagination.isUrlPaged}}
-    public async {{#vendorExtensions.op.streamOnly}}{{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}{{builtin.Task}}<ApiResult<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>> {{operationId}}WithHttpInfoAsync({{/vendorExtensions.op.streamOnly}}{{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^isBody}} = null{{/isBody}}{{#isBody}}{{^vendorExtensions.op.optionsParamRequired}} = null{{/vendorExtensions.op.optionsParamRequired}}{{/isBody}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, string? requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.cancellationLeadComma}}, {{/vendorExtensions.op.cancellationLeadComma}}{{#vendorExtensions.op.streamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.op.streamOnly}}CancellationToken cancellationToken = default)
-{{/vendorExtensions.op.pagination.isUrlPaged}}
+    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}, {{/vendorExtensions.decided.callSignature}}string? pageUrl, CancellationToken cancellationToken)
+{{/vendorExtensions.decided.callPagination.isUrlPaged}}
+{{^vendorExtensions.decided.callPagination.isUrlPaged}}
+    public async {{#vendorExtensions.decided.callStreamOnly}}{{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{/vendorExtensions.decided.callStreamOnly}}{{^vendorExtensions.decided.callStreamOnly}}{{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{/vendorExtensions.decided.callStreamOnly}}{{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decided.callOptionsRequired}} = null{{/vendorExtensions.decided.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}{{#vendorExtensions.decided.callCommaBeforeCancellation}}, {{/vendorExtensions.decided.callCommaBeforeCancellation}}{{#vendorExtensions.decided.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.decided.callStreamOnly}}CancellationToken cancellationToken = default)
+{{/vendorExtensions.decided.callPagination.isUrlPaged}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
     (i.e. the operation has at least one REQUIRED query/header/form/cookie
@@ -384,7 +384,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.guardsEmpty}}
 {{/pathParams}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.callOptionsRequired}}
         if (options is null)
         {
             /* A null Options object reads as its first missing required
@@ -411,7 +411,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/cookieParams}}
         }
         ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.callOptionsRequired}}
 {{#queryParams}}
 {{#required}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
@@ -690,7 +690,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/required}}
 {{/formParams}}
 {{/hasFormParams}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callSelectsContentType}}
         /* Multi-consume operation: reject an unrecognised requestContentType
          * client-side so a typo never rides the wire as an undeclared
          * Content-Type (matching java/elixir and the other SDKs); null defaults
@@ -699,7 +699,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         if (requestContentType != null)
         {
             string[] declaredContentTypes = { {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} };
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.decided.callMediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
             string chosenEssence = requestContentType.Split(';', 2)[0].Trim();
@@ -711,25 +711,25 @@ public class {{classname}} : BaseApi, I{{classname}}
                 && System.Array.Exists({{operationId}}MediaRangePrefixes, prefix => chosenEssence.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase));
             if (requestContentType.Contains('*', System.StringComparison.Ordinal)
                 || (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0 && !inDeclaredRange))
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
+{{^vendorExtensions.decided.callMediaRanges}}
             if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
             {
                 throw new System.ArgumentException(
                     $"Unsupported request content-type '{requestContentType}' for {{operationId}}; declared types are [{string.Join(", ", declaredContentTypes)}]");
             }
             effectiveRequestContentType = requestContentType;
         }
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
+{{/vendorExtensions.decided.callSelectsContentType}}
+{{#vendorExtensions.decided.callPagination.isUrlPaged}}
         if (pageUrl != null)
         {
             path = pageUrl;
             queryParams.Clear();
         }
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-        return await {{#vendorExtensions.op.streamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.op.streamsBinary}}{{#vendorExtensions.op.streamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsJsonLines}}{{^vendorExtensions.op.streamsAny}}InvokeApiForResultAsync<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>({{/vendorExtensions.op.streamsAny}}
+{{/vendorExtensions.decided.callPagination.isUrlPaged}}
+        return await {{#vendorExtensions.decided.callStreamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.decided.callStreamsBinary}}{{#vendorExtensions.decided.callStreamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.callStreamsSse}}{{#vendorExtensions.decided.callStreamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decided.callStreamsJsonLines}}{{^vendorExtensions.decided.callStreamsAny}}InvokeApiForResultAsync<{{{vendorExtensions.decided.callReturnOrObject}}}>({{/vendorExtensions.decided.callStreamsAny}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -741,10 +741,10 @@ public class {{classname}} : BaseApi, I{{classname}}
     null falls back to the first declared content-type, the prior literal.
     Single-consume operations keep the plain literal. The not-first gate on
     the last consume fires once only for two-or-more declared types. }}
-{{#vendorExtensions.op.hasMultipleConsumes}}                effectiveRequestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.op.hasMultipleConsumes}}
-{{^vendorExtensions.op.streamsAny}}
-                {{#returnType}}typeof({{{returnType}}}){{/returnType}}{{^returnType}}null{{/returnType}},
-{{/vendorExtensions.op.streamsAny}}
+{{#vendorExtensions.decided.callSelectsContentType}}                effectiveRequestContentType,{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.decided.callSelectsContentType}}
+{{^vendorExtensions.decided.callStreamsAny}}
+                {{#vendorExtensions.decided.callReturns}}typeof({{{returnType}}}){{/vendorExtensions.decided.callReturns}}{{^vendorExtensions.decided.callReturns}}null{{/vendorExtensions.decided.callReturns}},
+{{/vendorExtensions.decided.callStreamsAny}}
 {{! Auth argument (F857). A secured operation uses the credential the client
     holds for the scheme its spec requires (ResolveSchemeAuth over the scheme
     names the operation lists); there is no per-call scheme override. When
@@ -753,25 +753,25 @@ public class {{classname}} : BaseApi, I{{classname}}
     (security: []) is explicitly unauthenticated: pass the NoAuth sentinel so
     BaseApi suppresses the client-level authenticator and attaches no credential
     (passing null here would WRONGLY re-acquire it and leak the credential). }}
-                {{#hasAuthMethods}}{{#vendorExtensions.op.hasAllOfGroup}}ResolveRequirementAuth({{#vendorExtensions.op.securityAlternatives}}new List<string> { {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.op.hasAllOfGroup}}{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.op.securityNone}}NoAuth.Instance{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}null{{/vendorExtensions.op.securityNone}}{{/hasAuthMethods}}{{^hasFormParams}}{{#bodyParam}}{{#isBinary}},
+                {{#hasAuthMethods}}{{#vendorExtensions.decided.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decided.callSecurityAlternatives}}new List<string> { {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.decided.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}null{{/vendorExtensions.decided.callAnonymous}}{{/hasAuthMethods}}{{^hasFormParams}}{{#bodyParam}}{{#isBinary}},
                 rawBody: true{{/isBinary}}{{/bodyParam}}{{/hasFormParams}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.stringLiteral}}",
-                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.hasMultiple2xx}},
+                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.decided.callStreamsAny}}{{#vendorExtensions.decided.callMultipleSuccesses}},
                 decodeByStatus: (status, body) =>
                 {
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.callSuccessResponses}}
                     if ({{#isRange}}status is >= 200 and < 300{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}})
                     {
                         {{{returnType}}}? variant = Serializer.Deserialize<{{{returnType}}}>(body);
                         return variant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(variant);
                     }
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.callSuccessResponses}}
                     /* An undeclared 2xx status names no schema: it decodes as the
                        first declared success type that accepts the body, in
                        declaration order. The last type's failure is the one raised. */
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.callSuccessResponses}}
 {{^isLast}}
                     try
                     {
@@ -787,28 +787,28 @@ public class {{classname}} : BaseApi, I{{classname}}
                     {{{returnType}}}? lastVariant = Serializer.Deserialize<{{{returnType}}}>(body);
                     return lastVariant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(lastVariant);
 {{/isLast}}
-{{/vendorExtensions.op.successResponses}}
-                }{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.streamsSse}},
-                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamTyped}},
-                text: true{{/vendorExtensions.op.streamTyped}},
-                streamOptions: streamOptions{{#vendorExtensions.op.streamRecordSeparated}},
-                recordSeparated: true{{/vendorExtensions.op.streamRecordSeparated}}{{/vendorExtensions.op.streamOnly}},
+{{/vendorExtensions.decided.callSuccessResponses}}
+                }{{/vendorExtensions.decided.callMultipleSuccesses}}{{/vendorExtensions.decided.callStreamsAny}}{{#vendorExtensions.decided.callStreamsSse}},
+                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.decided.callStreamsSse}}{{#vendorExtensions.decided.callStreamOnly}}{{^vendorExtensions.decided.callStreamTyped}},
+                text: true{{/vendorExtensions.decided.callStreamTyped}},
+                streamOptions: streamOptions{{#vendorExtensions.decided.callStreamRecordSeparated}},
+                recordSeparated: true{{/vendorExtensions.decided.callStreamRecordSeparated}}{{/vendorExtensions.decided.callStreamOnly}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
-                rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.op.pagination.isUrlPaged}}{{^vendorExtensions.op.pagination.isUrlPaged}}options?.RawQuery{{/vendorExtensions.op.pagination.isUrlPaged}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
+                rawQuery: {{#vendorExtensions.decided.callPagination.isUrlPaged}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.decided.callPagination.isUrlPaged}}{{^vendorExtensions.decided.callPagination.isUrlPaged}}options?.RawQuery{{/vendorExtensions.decided.callPagination.isUrlPaged}}{{#vendorExtensions.decided.callTypedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decided.callErrorSchemaResponses}}
                     ["{{{status}}}"] = {{{schemaClassName}}}.FromErrorResponse,
-{{/vendorExtensions.op.errorSchemaResponses}}
-                }{{/vendorExtensions.op.hasErrorSchemaResponses}}
+{{/vendorExtensions.decided.callErrorSchemaResponses}}
+                }{{/vendorExtensions.decided.callTypedErrors}}
             )
             .ConfigureAwait(false);
     }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.callPaged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decided.callPaged}}
     {{/operation}}
 }
 {{/operations}}

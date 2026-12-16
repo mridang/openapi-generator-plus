@@ -55,12 +55,12 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callScopeSummary}}
+{{#vendorExtensions.decided.callResponseSummaries}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.callResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
@@ -88,79 +88,79 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
 {{/vendorExtensions.pluralExamples}}
 {{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.op.optionsParamRequired}}|null{{/vendorExtensions.op.optionsParamRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
-{{^vendorExtensions.op.hasOptionsParam}}
+{{#vendorExtensions.decided.callHasOptions}}
+     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+{{/vendorExtensions.decided.callHasOptions}}
+{{^vendorExtensions.decided.callHasOptions}}
 {{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/hasAuthMethods}}
 {{^hasAuthMethods}}
-{{#vendorExtensions.op.optionsMinted}}
+{{#vendorExtensions.decided.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.op.optionsMinted}}
+{{/vendorExtensions.decided.callOptionsMinted}}
 {{/hasAuthMethods}}
-{{/vendorExtensions.op.hasOptionsParam}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callHasOptions}}
+{{#vendorExtensions.decided.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.callSelectsContentType}}
+{{#vendorExtensions.decided.callStreamOnly}}
      * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
-{{/vendorExtensions.op.streamOnly}}
-{{#returnType}}
+{{/vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decided.callReturns}}
      * @return {{{vendorExtensions.phpDocReturnType}}}
-{{/returnType}}
+{{/vendorExtensions.decided.callReturns}}
      * @throws \{{invokerPackage}}\Errors\ApiException
      * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.callDeprecated}}
 {{#externalDocs}}
      * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
 {{/externalDocs}}
      */
 {{#returnType}}
-{{#vendorExtensions.op.streamOnly}}
-    public function {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/isOptions}}{{#isServer}}?{{{dataType}}} $server = null{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, ?string $requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}, ?StreamOptions $streamOptions = null): {{{vendorExtensions.phpNativeReturnType}}}
+{{#vendorExtensions.decided.callStreamOnly}}
+    public function {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}, ?StreamOptions $streamOptions = null): {{{vendorExtensions.phpNativeReturnType}}}
     {
 {{>api/operation_prelude}}        /** @var {{{vendorExtensions.phpDocReturnType}}} $stream */
-        $stream = $this->{{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.op.streamsJsonLines}}(
+        $stream = $this->{{#vendorExtensions.decided.callStreamsSse}}invokeApiForSse{{/vendorExtensions.decided.callStreamsSse}}{{#vendorExtensions.decided.callStreamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.decided.callStreamsJsonLines}}(
             '{{httpMethod}}',
             $path,
             $queryParams,
             $headerParams,
             $requestBody,
             [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{#vendorExtensions.op.hasMultipleConsumes}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}},
-{{#vendorExtensions.op.securityNone}}
+            {{#vendorExtensions.decided.callSelectsContentType}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}},
+{{#vendorExtensions.decided.callAnonymous}}
             NoAuth::instance(),
-{{/vendorExtensions.op.securityNone}}
-{{^vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
+{{^vendorExtensions.decided.callAnonymous}}
             null,
-{{/vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
             $allowReservedKeys{{#bodyParam}}{{#isBinary}},
             rawBody: true{{/isBinary}}{{/bodyParam}},
 {{>per_call_arguments}}
-            itemType: {{#vendorExtensions.op.streamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
-{{#vendorExtensions.op.streamsSse}}
+            itemType: {{#vendorExtensions.decided.callStreamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.decided.callStreamTyped}}{{^vendorExtensions.decided.callStreamTyped}}null{{/vendorExtensions.decided.callStreamTyped}},
+{{#vendorExtensions.decided.callStreamsSse}}
             terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
-{{/vendorExtensions.op.streamsSse}}
+{{/vendorExtensions.decided.callStreamsSse}}
             streamOptions: $streamOptions,
-{{^vendorExtensions.op.streamsSse}}
-{{#vendorExtensions.op.streamRecordSeparated}}
+{{^vendorExtensions.decided.callStreamsSse}}
+{{#vendorExtensions.decided.callStreamRecordSeparated}}
             recordSeparated: true,
-{{/vendorExtensions.op.streamRecordSeparated}}
-{{/vendorExtensions.op.streamsSse}}
+{{/vendorExtensions.decided.callStreamRecordSeparated}}
+{{/vendorExtensions.decided.callStreamsSse}}
         );
 
         return $stream;
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
-    public function {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/isOptions}}{{#isServer}}?{{{dataType}}} $server = null{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, ?string $requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}}
+{{/vendorExtensions.decided.callStreamOnly}}
+{{^vendorExtensions.decided.callStreamOnly}}
+    public function {{operationId}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}){{#vendorExtensions.phpNativeReturnType}}: {{{vendorExtensions.phpNativeReturnType}}}{{/vendorExtensions.phpNativeReturnType}}
     {
-        $apiResult = $this->{{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, $requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
+        $apiResult = $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, $requestContentType{{/vendorExtensions.decided.callSelectsContentType}});
         if ($apiResult->data === null) {
             /* This operation declares a non-void return type, so an empty /
              * undecodable response body is a contract violation. Surface it
@@ -200,34 +200,34 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/isArray}}
 {{/description}}
 {{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.op.optionsParamRequired}}|null{{/vendorExtensions.op.optionsParamRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
-{{^vendorExtensions.op.hasOptionsParam}}
+{{#vendorExtensions.decided.callHasOptions}}
+     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+{{/vendorExtensions.decided.callHasOptions}}
+{{^vendorExtensions.decided.callHasOptions}}
 {{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/hasAuthMethods}}
 {{^hasAuthMethods}}
-{{#vendorExtensions.op.optionsMinted}}
+{{#vendorExtensions.decided.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.op.optionsMinted}}
+{{/vendorExtensions.decided.callOptionsMinted}}
 {{/hasAuthMethods}}
-{{/vendorExtensions.op.hasOptionsParam}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callHasOptions}}
+{{#vendorExtensions.decided.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callSelectsContentType}}
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
      * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.callDeprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/isOptions}}{{#isServer}}?{{{dataType}}} $server = null{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, ?string $requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult
+    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}): ApiResult
     {
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-        return $this->{{operationId}}Page({{#vendorExtensions.op.signatureArgs}}${{paramName}}, {{/vendorExtensions.op.signatureArgs}}null);
+{{#vendorExtensions.decided.callPagination.isUrlPaged}}
+        return $this->{{operationId}}Page({{#vendorExtensions.decided.callSignature}}${{paramName}}, {{/vendorExtensions.decided.callSignature}}null);
     }
 
     /**
@@ -240,61 +240,61 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @param string|null $pageUrl
      * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      */
-    private function {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isOptions}}?{{{dataType}}} $options{{/isOptions}}, {{/vendorExtensions.op.signatureArgs}}?string $pageUrl): ApiResult
+    private function {{operationId}}Page({{#vendorExtensions.decided.callSignature}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argOptions}}?{{{dataType}}} $options{{/argOptions}}, {{/vendorExtensions.decided.callSignature}}?string $pageUrl): ApiResult
     {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-{{>api/operation_prelude}}{{#vendorExtensions.op.pagination.isUrlPaged}}        if ($pageUrl !== null) {
+{{/vendorExtensions.decided.callPagination.isUrlPaged}}
+{{>api/operation_prelude}}{{#vendorExtensions.decided.callPagination.isUrlPaged}}        if ($pageUrl !== null) {
             $path = $pageUrl;
             $queryParams = [];
         }
-{{/vendorExtensions.op.pagination.isUrlPaged}}        /** @var ApiResult<{{{vendorExtensions.phpDocReturnType}}}> $result */
-        $result = $this->{{#vendorExtensions.op.streamsBinary}}invokeApiForStream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invokeApiForResult{{/vendorExtensions.op.streamsBinary}}(
+{{/vendorExtensions.decided.callPagination.isUrlPaged}}        /** @var ApiResult<{{{vendorExtensions.phpDocReturnType}}}> $result */
+        $result = $this->{{#vendorExtensions.decided.callStreamsBinary}}invokeApiForStream{{/vendorExtensions.decided.callStreamsBinary}}{{^vendorExtensions.decided.callStreamsBinary}}invokeApiForResult{{/vendorExtensions.decided.callStreamsBinary}}(
             '{{httpMethod}}',
             $path,
             $queryParams,
             $headerParams,
             $requestBody,
             [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{#vendorExtensions.op.hasMultipleConsumes}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}},
-{{^vendorExtensions.op.streamsBinary}}
+            {{#vendorExtensions.decided.callSelectsContentType}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}},
+{{^vendorExtensions.decided.callStreamsBinary}}
             {{#returnContainer}}'{{{returnType}}}<{{#returnProperty}}{{#items}}{{>deserialize_arg}}{{/items}}{{/returnProperty}}>'{{/returnContainer}}{{^returnContainer}}{{#returnProperty}}{{#isModel}}{{{returnType}}}::class{{/isModel}}{{^isModel}}'{{#isByteArray}}byte{{/isByteArray}}{{^isByteArray}}{{{returnType}}}{{/isByteArray}}'{{/isModel}}{{/returnProperty}}{{^returnProperty}}'{{{returnType}}}'{{/returnProperty}}{{/returnContainer}},
-{{/vendorExtensions.op.streamsBinary}}
-{{#vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callStreamsBinary}}
+{{#vendorExtensions.decided.callAnonymous}}
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
             NoAuth::instance(),
-{{/vendorExtensions.op.securityNone}}
-{{^vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
+{{^vendorExtensions.decided.callAnonymous}}
             /* The security requirement is passed below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
             null,
-{{/vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
             $allowReservedKeys{{#bodyParam}}{{#isBinary}},
             rawBody: true{{/isBinary}}{{/bodyParam}},
 {{>per_call_arguments}}
-{{^vendorExtensions.op.streamsBinary}}
-{{#vendorExtensions.op.hasMultiple2xx}}
+{{^vendorExtensions.decided.callStreamsBinary}}
+{{#vendorExtensions.decided.callMultipleSuccesses}}
             successTypes: [
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.callSuccessResponses}}
                 '{{statusCode}}' => '{{{returnType}}}',
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.callSuccessResponses}}
             ],
-{{/vendorExtensions.op.hasMultiple2xx}}
-{{/vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decided.callMultipleSuccesses}}
+{{/vendorExtensions.decided.callStreamsBinary}}
         );
         return $result;
     }
-{{/vendorExtensions.op.streamOnly}}
-{{#vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decided.callStreamOnly}}
+{{#vendorExtensions.decided.callPaged}}
 
 {{>api/operation_pages}}
-{{/vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decided.callPaged}}
 {{/returnType}}
 {{^returnType}}
-    public function {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/isOptions}}{{#isServer}}?{{{dataType}}} $server = null{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, ?string $requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}): void
+    public function {{operationId}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}): void
     {
-        $this->{{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, $requestContentType{{/vendorExtensions.op.hasMultipleConsumes}});
+        $this->{{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, $requestContentType{{/vendorExtensions.decided.callSelectsContentType}});
     }
 
     /**
@@ -318,31 +318,31 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/isArray}}
 {{/description}}
 {{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.op.optionsParamRequired}}|null{{/vendorExtensions.op.optionsParamRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
-{{^vendorExtensions.op.hasOptionsParam}}
+{{#vendorExtensions.decided.callHasOptions}}
+     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
+{{/vendorExtensions.decided.callHasOptions}}
+{{^vendorExtensions.decided.callHasOptions}}
 {{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/hasAuthMethods}}
 {{^hasAuthMethods}}
-{{#vendorExtensions.op.optionsMinted}}
+{{#vendorExtensions.decided.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.op.optionsMinted}}
+{{/vendorExtensions.decided.callOptionsMinted}}
 {{/hasAuthMethods}}
-{{/vendorExtensions.op.hasOptionsParam}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callHasOptions}}
+{{#vendorExtensions.decided.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callSelectsContentType}}
      * @return ApiResult<null>
      * @throws \{{invokerPackage}}\Errors\ApiException
      * @throws \{{invokerPackage}}\Errors\SerializationException when the request or response body cannot be encoded or decoded
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.callDeprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#isPath}}{{{dataType}}} ${{paramName}}{{/isPath}}{{#isBody}}{{{dataType}}}{{#nullable}}{{^untypedMixed}}|null{{/untypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/isBody}}{{#isOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/isOptions}}{{#isServer}}?{{{dataType}}} $server = null{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, ?string $requestContentType = null{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult
+    public function {{operationId}}WithHttpInfo({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{#nullable}} = null{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{#nullable}} = null{{/nullable}}{{/argOptions}}{{#argServer}}?{{{dataType}}} $server = null{{/argServer}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, ?string $requestContentType = null{{/vendorExtensions.decided.callSelectsContentType}}): ApiResult
     {
 {{! required-param-validation: a required string param must not be empty. A path
     param interpolated into the URL would otherwise collapse the segment (e.g.
@@ -699,7 +699,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/bodyParam}}
 {{/hasFormParams}}
 
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callSelectsContentType}}
         /* Reject an unrecognised $requestContentType client-side so a typo never rides
          * the wire as an undeclared Content-Type (matching java/elixir and the
          * other SDKs); null defaults to the first declared type below. */
@@ -710,7 +710,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
                     . "' for {{operationId}}; declared types are [" . implode(', ', $declaredConsumes) . ']'
             );
         }
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callSelectsContentType}}
         /** @var ApiResult<null> $result */
         $result = $this->invokeApiForResult(
             '{{httpMethod}}',
@@ -719,19 +719,19 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             $headerParams,
             $requestBody,
             [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{#vendorExtensions.op.hasMultipleConsumes}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasMultipleConsumes}},
+            {{#vendorExtensions.decided.callSelectsContentType}}$requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callSelectsContentType}},
             null,
-{{#vendorExtensions.op.securityNone}}
+{{#vendorExtensions.decided.callAnonymous}}
             /* security:[] — explicitly unauthenticated; pass the NoAuth
              * sentinel so BaseApi suppresses the client credential instead
              * of falling back to it. */
             NoAuth::instance(),
-{{/vendorExtensions.op.securityNone}}
-{{^vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
+{{^vendorExtensions.decided.callAnonymous}}
             /* The security requirement is passed below as scheme ids; null lets
              * BaseApi pick the credential of the scheme the operation requires. */
             null,
-{{/vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.callAnonymous}}
             $allowReservedKeys{{#bodyParam}}{{#isBinary}},
             rawBody: true{{/isBinary}}{{/bodyParam}},
 {{>per_call_arguments}}

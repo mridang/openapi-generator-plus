@@ -243,7 +243,7 @@
         request_body = nil
 {{/bodyParam}}
 {{/hasFormParams}}
-{{#vendorExtensions.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callContentTypeChoice}}
         # This operation declares multiple request content-types. The optional
         # `request_content_type:` selector lets the caller choose among the declared
         # types; when nil it defaults to the first declared type. An
@@ -253,30 +253,30 @@
         # NOTE: this only changes the Content-Type header — the caller must still
         # supply a body the selected content-type accepts.
         declared_consumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}]
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.decided.callMediaRanges}}
         resolved_content_type =
           if request_content_type.nil?
             declared_consumes.first
           elsif declared_consumes.include?(request_content_type)
             request_content_type
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
+{{#vendorExtensions.decided.callMediaRanges}}
         # D216: a concrete type inside a declared media range is accepted; a
         # range itself is never sent as a Content-Type.
         chosen = request_content_type.to_s.split(';', 2).first.to_s.strip.downcase
         chosen_concrete = chosen.count('/') == 1 && !chosen.start_with?('/') &&
                           !chosen.end_with?('/') && !chosen.include?('*') && !chosen.include?(' ')
-        in_declared_range = chosen_concrete && [{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].any? { |prefix| chosen.start_with?(prefix) }
+        in_declared_range = chosen_concrete && [{{#vendorExtensions.decided.callMediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callMediaRangePrefixes}}].any? { |prefix| chosen.start_with?(prefix) }
         resolved_content_type =
           if request_content_type.nil?
             '{{vendorExtensions.op.effectiveConsumes}}'
           elsif !request_content_type.include?('*') &&
                 (declared_consumes.include?(request_content_type) || in_declared_range)
             request_content_type
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.callMediaRanges}}
           else
             raise ArgumentError,
                   "Unsupported request content-type '#{request_content_type}' for " \
                   "{{operationId}}; declared types are [#{declared_consumes.join(', ')}]"
           end
-{{/vendorExtensions.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callContentTypeChoice}}

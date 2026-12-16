@@ -300,11 +300,11 @@ from pydantic import StrictBool, StrictFloat, StrictInt, StrictStr
 
 {{/hasPathParams}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.callSignature}}
+{{#argOptions}}
 from {{packageName}}.api.options import {{{dataType}}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignature}}
 from {{packageName}}.errors import (
     NotFoundException,
     ClientException,
@@ -319,9 +319,9 @@ from {{packageName}}.models import {{{dataType}}}
 {{/bodyParam}}
 
 
-async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.op.signatureArgs}}{{#isPath}}, {{paramName}}: {{{dataType}}}{{/isPath}}{{#isBody}}, {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}]{{/nullable}}{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.optionsParamRequired}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}, {{paramName}}: {{{dataType}}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}, {{paramName}}: Optional[{{{dataType}}}] = None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{/vendorExtensions.op.optionsParamRequired}}) -> None:
+async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decided.callSignature}}{{#argPath}}, {{paramName}}: {{{dataType}}}{{/argPath}}{{#argBody}}, {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}]{{/nullable}}{{/argBody}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callOptionsRequired}}{{#vendorExtensions.decided.callSignature}}{{#argOptions}}, {{paramName}}: {{{dataType}}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}}{{/vendorExtensions.decided.callOptionsRequired}}{{^vendorExtensions.decided.callOptionsRequired}}{{#vendorExtensions.decided.callSignature}}{{#argOptions}}, {{paramName}}: Optional[{{{dataType}}}] = None{{/argOptions}}{{/vendorExtensions.decided.callSignature}}{{/vendorExtensions.decided.callOptionsRequired}}) -> None:
     try:
-        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{#isBody}}{{paramName}}={{paramName}}, {{/isBody}}{{#isOptions}}{{paramName}}={{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})
+        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.callSignature}}{{#argPath}}{{paramName}}, {{/argPath}}{{#argBody}}{{paramName}}={{paramName}}, {{/argBody}}{{#argOptions}}{{paramName}}={{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignature}})
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")

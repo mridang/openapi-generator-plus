@@ -312,8 +312,8 @@ An operation whose success response is binary (an octet stream, an image, `type:
 require '{{gemName}}'
 {{#binaryStreamOperation}}
 
-def save_to(client{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, path)
-  stream = client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+def save_to(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}, path)
+  stream = client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
   puts stream.status_code
   File.open(path, 'wb') { |file| stream.each { |chunk| file.write(chunk) } }
 ensure
@@ -334,8 +334,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 require '{{gemName}}'
 {{#jsonLinesStreamOperation}}
 
-def read_feed(client{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
-  feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+def read_feed(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+  feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
   feed.each { |item| puts item }
 ensure
   feed&.close
@@ -349,8 +349,8 @@ end
 require '{{gemName}}'
 {{#sseStreamOperation}}
 
-def read_events(client{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
-  events = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+def read_events(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+  events = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
   events.each { |event| puts event.data }
 ensure
   events&.close
@@ -370,8 +370,8 @@ An operation that returns a list one page at a time has a `<operation>_pages` me
 require '{{gemName}}'
 {{#pagedOperation}}
 
-def read_everything(client{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
-  list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+def read_everything(client{{#vendorExtensions.decided.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
+  list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}})
   list.each { |item| puts item }
   list.pages.each { |page| puts "#{page.items.size} items, status #{page.result.status_code}" }
 end

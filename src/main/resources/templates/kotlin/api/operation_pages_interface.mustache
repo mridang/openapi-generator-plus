@@ -3,7 +3,7 @@
      * The `{{operationId}}` operation as a lazy [Paginator]: nothing is sent until you collect its
      * items or its pages, and each page is an ordinary call of [{{operationId}}WithHttpInfo].
      */
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/isDeprecated}}
-    fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): {{{vendorExtensions.op.pagination.paginatorType}}}
+{{/vendorExtensions.decided.callDeprecated}}
+    fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.decided.callSignature}}{{#vendorExtensions.decided.callSelectsContentType}}, requestContentType: String? = null{{/vendorExtensions.decided.callSelectsContentType}}): {{{vendorExtensions.op.pagination.paginatorType}}}

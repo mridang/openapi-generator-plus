@@ -10,11 +10,11 @@
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-      # @param options [{{{dataType}}}] per-call options: the optional timeout, headers and max_retries{{#vendorExtensions.op.hasOptionsParam}}, plus the query, header, form and cookie parameters{{/vendorExtensions.op.hasOptionsParam}}
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.hasMultipleConsumes}}
+{{#vendorExtensions.decided.callSignature}}
+{{#argOptions}}
+      # @param options [{{{dataType}}}] per-call options: the optional timeout, headers and max_retries{{#vendorExtensions.decided.callHasOptions}}, plus the query, header, form and cookie parameters{{/vendorExtensions.decided.callHasOptions}}
+{{/argOptions}}
+{{/vendorExtensions.decided.callSignature}}
+{{#vendorExtensions.decided.callContentTypeChoice}}
       # @param request_content_type [String, nil] selects the request Content-Type among the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}); defaults to '{{vendorExtensions.op.effectiveConsumes}}' when nil
-{{/vendorExtensions.hasMultipleConsumes}}
+{{/vendorExtensions.decided.callContentTypeChoice}}

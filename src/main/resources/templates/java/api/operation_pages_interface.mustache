@@ -9,15 +9,15 @@
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
      * @return the paginator over the items
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.callDeprecated}}
      */
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
     @Deprecated
-{{/isDeprecated}}
-    {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgs}});
-{{#vendorExtensions.op.optionsArgOptional}}
+{{/vendorExtensions.decided.callDeprecated}}
+    {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignature}});
+{{#vendorExtensions.decided.callOptionsOptional}}
 
     /**
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
@@ -27,14 +27,14 @@
      *
 {{>api/operation_doc_args}}
      * @return the paginator over the items
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.callDeprecated}}
      */
-{{#isDeprecated}}
+{{#vendorExtensions.decided.callDeprecated}}
     @Deprecated
-{{/isDeprecated}}
-    default {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServerNoOptions}}) {
-        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#isOptions}}null{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}});
+{{/vendorExtensions.decided.callDeprecated}}
+    default {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}) {
+        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}});
     }
-{{/vendorExtensions.op.optionsArgOptional}}
+{{/vendorExtensions.decided.callOptionsOptional}}
