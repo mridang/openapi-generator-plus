@@ -193,7 +193,6 @@ public final class PythonModelDescriptor {
             // An inline enum is its own class, <Model><Field>Enum, and an array of it is a list of
             // that class, so an element default names a member of it.
             .inlineEnumsNamedByOwner(true)
-            .inlineEnumDefaults(true)
             .enumDefaultIsMember(true)
             .decidedDefaults(true)
             .generatorContainers(null, null, null, "object")

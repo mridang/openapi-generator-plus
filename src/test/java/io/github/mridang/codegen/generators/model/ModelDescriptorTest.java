@@ -84,7 +84,7 @@ class ModelDescriptorTest {
         for (ModelDescriptor.DefaultForm form : ModelDescriptor.DefaultForm.values()) {
             assertEquals(null, java().defaultForm(form), form.name());
         }
-        assertTrue(!java().inlineEnumDefaults() && !java().discriminatorOnVariant()
+        assertTrue(!java().discriminatorOnVariant()
                 && !java().enumDefaultIsMember());
     }
 
@@ -285,10 +285,9 @@ class ModelDescriptorTest {
 
     @Test
     void enumRawTypesAndDefaultFlagsAreDeclaredData() {
-        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.INT64, "long").inlineEnumDefaults(true)
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.INT64, "long")
                 .enumDefaultIsMember(true).build();
         assertEquals("long", d.enumRawType(Literal.Kind.INT64));
-        assertTrue(d.inlineEnumDefaults());
         assertTrue(d.enumDefaultIsMember());
         org.junit.jupiter.api.Assertions.assertFalse(java().enumDefaultIsMember());
     }
@@ -477,11 +476,6 @@ class ModelDescriptorTest {
     @Test
     void unionDefaultScalarsNeedTheUnionForm() {
         assertRejected(javaBuilder().unionDefaultScalars(Set.of(TypeNode.ScalarKind.STRING)), "UNION");
-    }
-
-    @Test
-    void inlineEnumDefaultsAreOffUnlessDeclared() {
-        assertEquals(false, java().inlineEnumDefaults());
     }
 
     @Test

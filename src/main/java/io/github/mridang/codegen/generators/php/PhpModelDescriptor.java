@@ -148,7 +148,6 @@ public final class PhpModelDescriptor {
                 .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
                 .defaultForm(DefaultForm.UNION, "new {0}([{1}])")
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
-                .inlineEnumDefaults(true)
                 /* A discriminator default is a single-quoted string. */
                 .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
                 /* PHP forbids a parameter without a default after one with a default (deprecated in

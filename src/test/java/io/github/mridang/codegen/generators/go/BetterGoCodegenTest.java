@@ -148,7 +148,7 @@ class BetterGoCodegenTest {
     }
 
     @javax.annotation.Nullable String unionDefault(String union, int branch, String type, String literal) {
-      return formatUnionDefault(union, branch, type, literal);
+      return schemaDefaults().formatUnionDefault(union, branch, type, literal);
     }
   }
 

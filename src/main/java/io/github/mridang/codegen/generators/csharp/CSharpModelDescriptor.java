@@ -209,7 +209,6 @@ public final class CSharpModelDescriptor {
             .enumValuesQuotedByTemplate(true)
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
-            .inlineEnumDefaults(true)
             .discriminator(true, true)
             .enumDefaultIsMember(true)
             .nestsInlineEnums(true)

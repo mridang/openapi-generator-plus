@@ -578,7 +578,6 @@ public final class ModelDescriptor {
     private final int groupMinDigits;
     private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
-    private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean refSiblingEnumDefaultIsMember;
     private final boolean skipsImplicitContainerDefaults;
@@ -851,7 +850,6 @@ public final class ModelDescriptor {
         this.groupMinDigits = b.groupMinDigits;
         this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
-        this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
         this.skipsImplicitContainerDefaults = b.skipsImplicitContainerDefaults;
@@ -2118,11 +2116,6 @@ public final class ModelDescriptor {
         return enumRawTypes.get(kind);
     }
 
-    /** True when an element default of an array of an inline enum names the enum member (D225). */
-    public boolean inlineEnumDefaults() {
-        return inlineEnumDefaults;
-    }
-
     /**
      * True when an enum property's default stays the reference to its member
      * ({@code StatusEnum.PLACED}); false when it is written as the member's wire value.
@@ -2883,7 +2876,6 @@ public final class ModelDescriptor {
         private int groupMinDigits;
         private String groupSeparator = "_";
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
-        private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean refSiblingEnumDefaultIsMember;
         private boolean skipsImplicitContainerDefaults;
@@ -3491,11 +3483,9 @@ public final class ModelDescriptor {
         }
 
         /**
-         * Declares how defaults are written: inline enum elements as members, a discriminator
-         * default on each variant, and an enum field's default as the member.
+         * Declares how defaults are written: a discriminator default on each variant, and an enum field's default as the member.
          */
-        public Builder defaultRules(boolean inlineEnums, boolean onVariant, boolean enumAsMember) {
-            this.inlineEnumDefaults = inlineEnums;
+        public Builder defaultRules(boolean onVariant, boolean enumAsMember) {
             this.discriminatorOnVariant = onVariant;
             this.enumDefaultIsMember = enumAsMember;
             return this;
@@ -3895,11 +3885,6 @@ public final class ModelDescriptor {
 
         public Builder enumRawType(Literal.Kind kind, String text) {
             enumRawTypes.put(kind, text);
-            return this;
-        }
-
-        public Builder inlineEnumDefaults(boolean value) {
-            this.inlineEnumDefaults = value;
             return this;
         }
 

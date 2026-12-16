@@ -202,7 +202,7 @@ public final class RubyModelDescriptor {
                 .inlineEnumName("{0}Enum")
                 .qualifiesOwnNestedTypes(true)
                 .nestingSeparator("::")
-                .defaultRules(true, true, true)
+                .defaultRules(true, true)
                 .importLine("require '{0}'")
                 .builtinTypes(java.util.List.of("String", "Boolean", "Integer", "Float", "Date", "Time", "Object", "NilClass", "File", "Array", "Hash", "Set", "Tod", "ISO8601"))
                 .layout("lib/{modulePath}/models", "{Name}.rb")

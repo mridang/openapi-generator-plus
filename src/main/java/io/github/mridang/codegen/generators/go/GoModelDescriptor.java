@@ -236,7 +236,6 @@ public final class GoModelDescriptor {
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
                         ScalarKind.FLOAT32, ScalarKind.FLOAT64))
                 .inlineEnumsNamedByOwner(true)
-                .inlineEnumDefaults(true)
                 // The legacy type builder's templates, the map key type, the value type of a map that
                 // declares none, and the enum raw types and numeric types the enum literals read.
                 .generatorContainers("[]%2$s", "map[%2$s]%3$s", "string", "any")

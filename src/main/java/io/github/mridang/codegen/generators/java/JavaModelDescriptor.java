@@ -230,7 +230,6 @@ public final class JavaModelDescriptor {
                 .enumRawType(Literal.Kind.INT64, "long")
                 .enumRawType(Literal.Kind.FLOAT64, "double")
                 .enumRawType(Literal.Kind.BOOL, "boolean")
-                .inlineEnumDefaults(true)
                 // An inline enum is declared inside its model and named by its field: Pet.StatusEnum.
                 .nestsInlineEnums(true)
                 .nestedEnumsBareInOwner(true)

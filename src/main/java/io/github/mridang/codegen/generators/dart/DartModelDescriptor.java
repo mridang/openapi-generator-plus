@@ -223,7 +223,7 @@ public final class DartModelDescriptor {
             // A free-form property stays Object; inside a list or map it is a Map<String, Object>.
             .freeFormObject("Object")
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
-            .defaultRules(true, true, true)
+            .defaultRules(true, true)
             .followsReferencedDefaults(true)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
             .primitiveUnionMembers(false)
