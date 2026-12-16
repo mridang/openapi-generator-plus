@@ -400,10 +400,10 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
         $path = '{{{path}}}';
 {{#pathParams}}
         /** @var string $pathValue */
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         $pathValue = \{{invokerPackage}}\ObjectSerializer::serialize(${{paramName}});
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
         $pathValue = ValueSerializer::serializeStyled(
             '{{{vendorExtensions.wireLiteral}}}',
             {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}${{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
@@ -413,8 +413,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
         );
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.pathAllowReserved}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.pathAllowReserved}}
         /* URL-encode the styled value for use as a URL path segment, preserving
          * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
         $pathValue = strtr(rawurlencode($pathValue), [
@@ -423,15 +423,15 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
             '%2B' => '+',
         ]);
-{{/vendorExtensions.param.pathAllowReserved}}
-{{#vendorExtensions.param.pathAllowReserved}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.pathAllowReserved}}
+{{#vendorExtensions.decided.pathAllowReserved}}
+{{#vendorExtensions.decided.queryContent}}
         $pathValue = ValueSerializer::encodePathSegment($pathValue);
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
         /* OAS allowReserved: the value is path-encoded once, then its
          * reserved characters are turned back into their literal form. */
         $pathValue = ValueSerializer::allowReservedInPath($pathValue);
-{{/vendorExtensions.param.pathAllowReserved}}
+{{/vendorExtensions.decided.pathAllowReserved}}
         $path = str_replace('{' . '{{{vendorExtensions.wireLiteral}}}' . '}', $pathValue, $path);
 {{/pathParams}}
 {{#servers}}
@@ -453,22 +453,22 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
          * unchanged. */
         $allowReservedKeys = [];
 {{#queryParams}}
-{{#vendorExtensions.param.allowReserved}}
+{{#vendorExtensions.decided.allowReserved}}
         $allowReservedKeys['{{{vendorExtensions.wireLiteral}}}'] = true;
-{{/vendorExtensions.param.allowReserved}}
+{{/vendorExtensions.decided.allowReserved}}
 {{/queryParams}}
 {{#queryParams}}
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
             $queryParams['{{{vendorExtensions.wireLiteral}}}'] = \{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}});
         }
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryDeepObject}}
         if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
             $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', $options->{{paramName}}));
         }
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
         /* Required nullable query param: a null value is sent as the key with an
          * empty value, so the required key is always on the wire. */
         if ($options->{{paramName}} === null) {
@@ -476,8 +476,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
         } else {
             $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.op.optionsParamRequired}}
         /* Optional allowEmptyValue query param: allowEmptyValue means the server
          * tolerates an empty value IF the key is sent, not that the key must
@@ -496,8 +496,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.op.optionsParamRequired}}
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyled}}
 {{#required}}
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
@@ -517,16 +517,16 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             ));
         }
 {{/required}}
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         $headerParams = [];
 {{#headerParams}}
 {{#required}}
         /** @var string $headerValue */
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         $headerValue = \{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}});
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
         $headerValue = ValueSerializer::serializeStyled(
             '{{{vendorExtensions.wireLiteral}}}',
             {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
@@ -536,16 +536,16 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
         );
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
         $headerParams['{{{vendorExtensions.wireLiteral}}}'] = $headerValue;
 {{/required}}
 {{^required}}
         if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
             /** @var string $headerValue */
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
             $headerValue = \{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}});
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
             $headerValue = ValueSerializer::serializeStyled(
                 '{{{vendorExtensions.wireLiteral}}}',
                 {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
@@ -555,7 +555,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},
             );
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
             $headerParams['{{{vendorExtensions.wireLiteral}}}'] = $headerValue;
         }
 {{/required}}
@@ -564,20 +564,20 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
         $cookieParts = [];
 {{#cookieParams}}
 {{#required}}
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
         $cookiePair = ValueSerializer::cookiePairs('{{{vendorExtensions.wireLiteral}}}', $options->{{paramName}}, {{vendorExtensions.isExplodeStr}});
         if ($cookiePair !== '') {
             $cookieParts[] = $cookiePair;
         }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
         /** @var string $cookieValue */
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         $cookieValue = ValueSerializer::encodeContentCookie(\{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}}));
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
         $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'cookie', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
         /* RFC 6265 cookie-value: reject CR/LF/control chars and other
          * forbidden octets before this value is folded into the Cookie
          * request header. Mirrors the auth-cookie path in BaseApi so an
@@ -589,24 +589,24 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             );
         }
         $cookieParts[] = '{{{vendorExtensions.wireLiteral}}}=' . $cookieValue;
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 {{/required}}
 {{^required}}
         if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
             $cookiePair = ValueSerializer::cookiePairs('{{{vendorExtensions.wireLiteral}}}', $options->{{paramName}}, {{vendorExtensions.isExplodeStr}});
             if ($cookiePair !== '') {
                 $cookieParts[] = $cookiePair;
             }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
             /** @var string $cookieValue */
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
             $cookieValue = ValueSerializer::encodeContentCookie(\{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}}));
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
             $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'cookie', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
             /* RFC 6265 cookie-value: reject CR/LF/control chars and other
              * forbidden octets before this value is folded into the Cookie
              * request header. Mirrors the auth-cookie path in BaseApi so an
@@ -618,7 +618,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
                 );
             }
             $cookieParts[] = '{{{vendorExtensions.wireLiteral}}}=' . $cookieValue;
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
         }
 {{/required}}
 {{/cookieParams}}

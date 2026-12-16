@@ -15,11 +15,11 @@
         requireNotNull({{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         require({{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/pathParams}}
 {{#bodyParam}}
@@ -34,23 +34,23 @@
     dropped by the `!= null` guards below — mirrors the path/body checks. }}
 {{#queryParams}}
 {{#required}}
-{{#vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.stringTyped}}
         require(options.{{paramName}}?.isNotEmpty() != false) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{^vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.stringTyped}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{^vendorExtensions.decided.queryRequiredNullable}}
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
-{{/vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.stringTyped}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
@@ -58,11 +58,11 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
@@ -70,11 +70,11 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
@@ -82,18 +82,18 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/cookieParams}}
         var path{{^pathParams}} = "{{{path}}}"{{/pathParams}}{{#pathParams}}{{#-first}} =
                 "{{{path}}}"{{/-first}}
                         .replace(
                                 "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
-                                {{#vendorExtensions.param.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}{{#vendorExtensions.param.queryContent}}ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path") as String{{/vendorExtensions.param.queryContent}}{{^vendorExtensions.param.queryContent}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String{{/vendorExtensions.param.queryContent}}{{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}}){{/pathParams}}{{#pathParams}}{{#-last}}{{/-last}}{{/pathParams}}
+                                {{#vendorExtensions.decided.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}{{#vendorExtensions.decided.queryContent}}ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path") as String{{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String{{/vendorExtensions.decided.queryContent}}{{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}}){{/pathParams}}{{#pathParams}}{{#-last}}{{/-last}}{{/pathParams}}
 {{#servers}}
 {{#-first}}
         if (server != null) {
@@ -106,7 +106,7 @@
 {{/servers}}
         val queryParams = mutableMapOf<String, Any?>()
 {{#queryParams}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{#vendorExtensions.decided.queryDeepObject}}
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
@@ -114,8 +114,8 @@
 {{^required}}
         }
 {{/required}}
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryContent}}
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
@@ -123,42 +123,42 @@
 {{^required}}
         }
 {{/required}}
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
         val {{paramName}}Value = options.{{paramName}}
         if ({{paramName}}Value == null) {
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
         } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{paramName}}Value, "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{paramName}}Value, "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
         }
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if (options != null) {
             val {{paramName}}Styled = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}}, "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}})
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", {{paramName}}Styled, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", {{paramName}}Styled, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
         }
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyled}}
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{^required}}
         }
 {{/required}}
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         val headerParams = mutableMapOf<String, String>()
 {{#headerParams}}
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
             headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header") as String
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
             headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
 {{^required}}
         }
 {{/required}}
@@ -172,25 +172,25 @@
 {{^required}}
         if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
 {{/required}}
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
             val {{paramName}}Pairs = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, {{isExplode}})
             if ({{paramName}}Pairs.isNotEmpty()) {
                 cookieParts.add({{paramName}}Pairs)
             }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
             // RFC 6265 — validate the assembled cookie name/value before it is
             // joined into the Cookie header, exactly as the auth-cookie path in
             // BaseApi does. A CR/LF or other control character in the serialized
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "{{{vendorExtensions.wireLiteral}}}"
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
             val cookieValue = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie") as String
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
             val cookieValue = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
             }
@@ -198,7 +198,7 @@
                 "Cookie value for '$cookieName' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             }
             cookieParts.add("$cookieName=$cookieValue")
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 {{#required}}
         }
 {{/required}}

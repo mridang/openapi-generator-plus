@@ -482,7 +482,7 @@ impl {{classname}} {
 {{/hasAuthMethods}}
 {{#pathParams}}
 {{#required}}
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
         }
@@ -491,14 +491,14 @@ impl {{classname}} {
         if {{paramName}} == "." || {{paramName}} == ".." {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{/required}}
 {{/pathParams}}
 
         let mut path = "{{{path}}}".to_string();
 {{#pathParams}}
 {{=<% %>=}}
-<%#vendorExtensions.param.queryContent%>
+<%#vendorExtensions.decided.queryContent%>
         /* content: application/json parameter: the SDK's own serializer produces
          * the JSON text (failures surface as the SDK SerializationException), which is
          * then percent-encoded once as a path segment. */
@@ -514,8 +514,8 @@ impl {{classname}} {
         ) {
             path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &v);
         }
-<%/vendorExtensions.param.queryContent%>
-<%^vendorExtensions.param.queryContent%>
+<%/vendorExtensions.decided.queryContent%>
+<%^vendorExtensions.decided.queryContent%>
 <%#isArray%>
         let items: Vec<String> = <%paramName%>.iter().map(|i| object_serializer::to_path_value(i)).collect();
 <%/isArray%>
@@ -533,15 +533,15 @@ impl {{classname}} {
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
              * (a space would become %2520, a slash %252F). */
-<%#vendorExtensions.param.pathAllowReserved%>
+<%#vendorExtensions.decided.pathAllowReserved%>
             /* allowReserved: the reserved characters go into the path literally. */
             path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &value_serializer::allow_reserved_in_path(&v));
-<%/vendorExtensions.param.pathAllowReserved%>
-<%^vendorExtensions.param.pathAllowReserved%>
+<%/vendorExtensions.decided.pathAllowReserved%>
+<%^vendorExtensions.decided.pathAllowReserved%>
             path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &v);
-<%/vendorExtensions.param.pathAllowReserved%>
+<%/vendorExtensions.decided.pathAllowReserved%>
         }
-<%/vendorExtensions.param.queryContent%>
+<%/vendorExtensions.decided.queryContent%>
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -557,7 +557,7 @@ impl {{classname}} {
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
 {{#queryParams}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#required}}
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
@@ -579,11 +579,11 @@ impl {{classname}} {
         ) {
             match serialized {
                 SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                 }
                 SerializedValue::Multi(values) => {
                     for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                     }
                 }
             }
@@ -607,11 +607,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -619,8 +619,8 @@ impl {{classname}} {
             }
         }
 {{/required}}
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryDeepObject}}
 {{#required}}
         /* Required deepObject query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
@@ -639,8 +639,8 @@ impl {{classname}} {
             }
         }
 {{/required}}
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryContent}}
 {{#required}}
         /* Required content query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
@@ -655,8 +655,8 @@ impl {{classname}} {
             }
         }
 {{/required}}
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
         /* Required nullable query parameter: a missing Options is a programming
          * error and is rejected up front; a None value is sent as the key with
          * an empty value so the required key is always on the wire. */
@@ -666,12 +666,12 @@ impl {{classname}} {
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
             Some(ref val) => {
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
                     return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{#isArray}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -683,7 +683,7 @@ impl {{classname}} {
 {{/isArray}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
@@ -697,19 +697,19 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
                 }
             }
         }
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyled}}
 {{#required}}
         /* Required query parameter: the caller must supply it via Options. A
          * missing Options is a programming error and is rejected up front,
@@ -717,13 +717,13 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -737,7 +737,7 @@ impl {{classname}} {
 {{/isArray}}
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
-                query_params.push((k, v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
             }
         } else if let Some(serialized) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
@@ -751,11 +751,11 @@ impl {{classname}} {
         ) {
             match serialized {
                 SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                 }
                 SerializedValue::Multi(values) => {
                     for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                     }
                 }
             }
@@ -775,7 +775,7 @@ impl {{classname}} {
 {{/isArray}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
@@ -789,11 +789,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -801,7 +801,7 @@ impl {{classname}} {
             }
         }
 {{/required}}
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
 
         let mut header_params: HashMap<String, String> = HashMap::new();
@@ -811,16 +811,16 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
         header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(&opts.{{paramName}})?);
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{#isArray}}
         let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -836,15 +836,15 @@ impl {{classname}} {
         ) {
             header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
         }
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.param.queryContent}}
+{{#vendorExtensions.decided.queryContent}}
                 header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize(val)?);
-{{/vendorExtensions.param.queryContent}}
-{{^vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
+{{^vendorExtensions.decided.queryContent}}
 {{#isArray}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
@@ -860,7 +860,7 @@ impl {{classname}} {
                 ) {
                     header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
                 }
-{{/vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryContent}}
             }
         }
 {{/required}}
@@ -873,24 +873,24 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.param.stringTyped}}
-{{#vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.decided.cookieStyle}}
         /* OpenAPI 3.2 `style: cookie`: cookie_pairs writes the whole fragment
          * and rejects anything outside the RFC 6265 cookie-octet set. */
         let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(&opts.{{paramName}}), {{isExplode}})?;
         if !v.is_empty() {
             cookie_parts.push(v);
         }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.param.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.param.queryContent}}{{^vendorExtensions.param.queryContent}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.param.queryContent}},
+            {{#vendorExtensions.decided.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.decided.queryContent}},
             None,
             "cookie",
             "{{{dataType}}}",
@@ -922,22 +922,22 @@ impl {{classname}} {
             }
             cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
         }
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 {{/required}}
 {{^required}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
                 /* OpenAPI 3.2 `style: cookie`: see the required branch. */
                 let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(val), {{isExplode}})?;
                 if !v.is_empty() {
                     cookie_parts.push(v);
                 }
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.param.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.param.queryContent}}{{^vendorExtensions.param.queryContent}}Some(&object_serializer::stringify(val)){{/vendorExtensions.param.queryContent}},
+                    {{#vendorExtensions.decided.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}Some(&object_serializer::stringify(val)){{/vendorExtensions.decided.queryContent}},
                     None,
                     "cookie",
                     "{{{dataType}}}",
@@ -968,7 +968,7 @@ impl {{classname}} {
                     }
                     cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
                 }
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
             }
         }
 {{/required}}
@@ -1114,11 +1114,11 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.param.stringTyped}}
+{{#vendorExtensions.decided.stringTyped}}
             if opts.{{paramName}}.is_empty() {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
             }
-{{/vendorExtensions.param.stringTyped}}
+{{/vendorExtensions.decided.stringTyped}}
 {{#vendorExtensions.param.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */

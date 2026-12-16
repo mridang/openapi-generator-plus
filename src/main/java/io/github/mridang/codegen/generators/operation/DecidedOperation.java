@@ -69,11 +69,6 @@ public final class DecidedOperation {
         return typeStem + "Server";
     }
 
-    /** The name of the operation's Api class. */
-    public String apiClassName() {
-        return typeStem + "Api";
-    }
-
     /** The verb and the path of the operation. */
     public Http http() {
         return http;

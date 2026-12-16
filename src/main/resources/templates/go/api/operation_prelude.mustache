@@ -29,7 +29,7 @@
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.guardsEmpty}}
-	if {{#vendorExtensions.param.queryRequiredNullable}}options.{{nameInPascalCase}} != nil && *options.{{nameInPascalCase}} == ""{{/vendorExtensions.param.queryRequiredNullable}}{{^vendorExtensions.param.queryRequiredNullable}}options.{{nameInPascalCase}} == ""{{/vendorExtensions.param.queryRequiredNullable}} {
+	if {{#vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} != nil && *options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}} {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
 {{/vendorExtensions.guardsEmpty}}
@@ -105,7 +105,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}})
 	}
 {{/isDate}}
 {{^isDate}}
@@ -118,7 +118,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}})
 	}
 {{/isDate}}
 {{/vendorExtensions.goContent}}
@@ -136,7 +136,7 @@
 
 	queryParams := make(map[string]any)
 {{#queryParams}}
-{{#vendorExtensions.param.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryStyledAllowEmpty}}
 	/* allowEmptyValue means the server tolerates an empty value WHEN the client
 	 * sends the key; it does not require the SDK to always send the key. When the
 	 * caller omits the optional value, the key is omitted entirely (matching the
@@ -148,11 +148,11 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 		}
 	}
-{{/vendorExtensions.param.queryStyledAllowEmpty}}
-{{#vendorExtensions.param.queryDeepObject}}
+{{/vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.decided.queryDeepObject}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
 		if err != nil {
@@ -162,8 +162,8 @@
 			queryParams[k] = v
 		}
 	}
-{{/vendorExtensions.param.queryDeepObject}}
-{{#vendorExtensions.param.queryContent}}
+{{/vendorExtensions.decided.queryDeepObject}}
+{{#vendorExtensions.decided.queryContent}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		/* The same serializer as request bodies (no HTML escaping, canonical
 		 * date-times, wire names); a failure is returned as a
@@ -174,8 +174,8 @@
 		}
 		queryParams["{{{vendorExtensions.wireLiteral}}}"] = string(jsonBytes)
 	}
-{{/vendorExtensions.param.queryContent}}
-{{#vendorExtensions.param.queryRequiredNullable}}
+{{/vendorExtensions.decided.queryContent}}
+{{#vendorExtensions.decided.queryRequiredNullable}}
 	/* Required nullable query param: the Options field is a pointer. A nil
 	 * pointer is sent as the key with an empty value; a typed nil pointer must
 	 * not reach serializeStyled inside an any, so it is tested here. */
@@ -187,11 +187,11 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 		}
 	}
-{{/vendorExtensions.param.queryRequiredNullable}}
-{{#vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryRequiredNullable}}
+{{#vendorExtensions.decided.queryStyled}}
 {{#required}}
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
@@ -200,7 +200,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 	}
 {{/required}}
 {{^required}}
@@ -210,11 +210,11 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 		}
 	}
 {{/required}}
-{{/vendorExtensions.param.queryStyled}}
+{{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
 
 	headerParams := make(map[string]string)
@@ -268,7 +268,7 @@
 	var cookieParts []string
 {{#cookieParams}}
 {{#required}}
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
 	/* A style: cookie parameter (OAS 3.2) is written as its own
 	 * name=value pairs by cookiePairs, which applies the same RFC 6265
 	 * cookie-octet check to every item, key and value. */
@@ -281,8 +281,8 @@
 			cookieParts = append(cookieParts, pairs)
 		}
 	}
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
 	/* Required cookie param: non-pointer Options field, always present.
 	 * The serialized value is routed through isValidCookieValue (the same
 	 * RFC 6265 cookie-octet check the auth-cookie path in base_api applies)
@@ -315,11 +315,11 @@
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 	}
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 {{/required}}
 {{^required}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
-{{#vendorExtensions.param.cookieStyle}}
+{{#vendorExtensions.decided.cookieStyle}}
 		/* A style: cookie parameter (OAS 3.2) is written as its own
 		 * name=value pairs by cookiePairs, which applies the same RFC 6265
 		 * cookie-octet check to every item, key and value. */
@@ -332,8 +332,8 @@
 				cookieParts = append(cookieParts, pairs)
 			}
 		}
-{{/vendorExtensions.param.cookieStyle}}
-{{^vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
+{{^vendorExtensions.decided.cookieStyle}}
 		/* Optional cookie param: same RFC 6265 validation as the required
 		 * branch above. Fail closed by returning an error so a CR/LF or
 		 * control-char value cannot be injected into the Cookie header. */
@@ -360,7 +360,7 @@
 			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
-{{/vendorExtensions.param.cookieStyle}}
+{{/vendorExtensions.decided.cookieStyle}}
 	}
 {{/required}}
 {{/cookieParams}}

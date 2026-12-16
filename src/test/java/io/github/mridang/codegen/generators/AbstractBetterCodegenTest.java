@@ -46,6 +46,7 @@ import java.util.stream.Stream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
@@ -3604,8 +3605,8 @@ class AbstractBetterCodegenTest {
         uri.dataType = "URI";
         codegen.populateParameterDecorators(text);
         codegen.populateParameterDecorators(uri);
-        assertTrue(Boolean.TRUE.equals(paramDecorator(text).get("stringTyped")));
-        assertFalse(Boolean.TRUE.equals(paramDecorator(uri).get("stringTyped")));
+        assertTrue(((DecidedParameter) Objects.requireNonNull(text.vendorExtensions.get("decided"))).stringTyped());
+        assertFalse(((DecidedParameter) Objects.requireNonNull(uri.vendorExtensions.get("decided"))).stringTyped());
     }
 
     @Test
