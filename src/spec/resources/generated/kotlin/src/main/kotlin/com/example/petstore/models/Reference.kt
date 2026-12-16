@@ -88,7 +88,9 @@ class Reference(
 
     internal object Serializer : kotlinx.serialization.KSerializer<Reference> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Reference")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("Reference") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -133,18 +135,24 @@ class Reference(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<Long>(),
-                    instance as Long,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<Long>(),
+                        instance as Long,
+                    ),
                 )
                 return
             } catch (_: Exception) {
                 // wrapped value is not this variant; try the next
             }
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<String>(),
-                    instance as String,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<String>(),
+                        instance as String,
+                    ),
                 )
                 return
             } catch (_: Exception) {

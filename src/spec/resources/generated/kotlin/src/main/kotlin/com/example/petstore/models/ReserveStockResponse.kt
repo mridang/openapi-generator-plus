@@ -88,7 +88,9 @@ class ReserveStockResponse(
 
     internal object Serializer : kotlinx.serialization.KSerializer<ReserveStockResponse> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReserveStockResponse")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("ReserveStockResponse") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -133,18 +135,24 @@ class ReserveStockResponse(
             // it; a value matching no variant fails loud. encodeSerializableValue is
             // an Encoder member, so no extra import is needed.
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<Reservation>(),
-                    instance as Reservation,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<Reservation>(),
+                        instance as Reservation,
+                    ),
                 )
                 return
             } catch (_: Exception) {
                 // wrapped value is not this variant; try the next
             }
             try {
-                jsonEncoder.encodeSerializableValue(
-                    kotlinx.serialization.serializer<ReservationReceipt>(),
-                    instance as ReservationReceipt,
+                jsonEncoder.encodeJsonElement(
+                    com.example.petstore.ObjectSerializer.encodeVariant(
+                        jsonEncoder.json,
+                        kotlinx.serialization.serializer<ReservationReceipt>(),
+                        instance as ReservationReceipt,
+                    ),
                 )
                 return
             } catch (_: Exception) {

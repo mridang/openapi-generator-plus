@@ -95,7 +95,9 @@ class SlotChoice2(
 
     internal object Serializer : kotlinx.serialization.KSerializer<SlotChoice2> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("SlotChoice2")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("SlotChoice2") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -161,7 +163,8 @@ class SlotChoice2(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<SlotChoice>(),
                                 instance as SlotChoice,
                             )

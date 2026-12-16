@@ -726,6 +726,26 @@ class ObjectSerializerTest {
             assertTrue(json.contains("\"photoUrls\":[\"http://example.com/fido.png\"]"), "got: $json")
             assertFalse(json.contains("\"tags\""), "unset tags must not be sent, got: $json")
             assertFalse(json.contains("\"location\""), "unset location must not be sent, got: $json")
+            // The same holds for the member of a union, discriminated or not.
+            assertEquals(
+                "{\"drugName\":\"x\"}",
+                serializer.serialize(
+                    com.example.petstore.models.TreatmentChoice
+                        .fromMedication(
+                            com.example.petstore.models
+                                .Medication(drugName = "x"),
+                        ),
+                ),
+            )
+            val food =
+                serializer.serialize(
+                    com.example.petstore.models.PetFood
+                        .fromDryFood(
+                            com.example.petstore.models
+                                .DryFood(weightKg = 1.5),
+                        ),
+                )
+            assertFalse(food.contains("null"), "unset members of a discriminated variant must not be sent, got: $food")
         }
 
         @Test

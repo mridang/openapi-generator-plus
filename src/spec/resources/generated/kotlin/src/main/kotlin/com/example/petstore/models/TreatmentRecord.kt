@@ -103,7 +103,9 @@ class TreatmentRecord(
 
     internal object Serializer : kotlinx.serialization.KSerializer<TreatmentRecord> {
         override val descriptor =
-            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TreatmentRecord")
+            kotlinx.serialization.descriptors.buildClassSerialDescriptor("TreatmentRecord") {
+                annotations = listOf(com.example.petstore.UnionWrapper())
+            }
 
         @Suppress("UNCHECKED_CAST")
         override fun serialize(
@@ -169,7 +171,8 @@ class TreatmentRecord(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Surgery>(),
                                 instance as Surgery,
                             )
@@ -180,7 +183,8 @@ class TreatmentRecord(
                 if (element == null) {
                     try {
                         element =
-                            typedJson.encodeToJsonElement(
+                            com.example.petstore.ObjectSerializer.encodeVariant(
+                                typedJson,
                                 kotlinx.serialization.serializer<Medication>(),
                                 instance as Medication,
                             )
