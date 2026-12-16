@@ -15,11 +15,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -1022,7 +1024,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final boolean multiConsume = offersRequestContentTypeSelector(op);
             deco.put("cancellationLeadComma", hasArgs || multiConsume);
             op.vendorExtensions.put("op", deco);
-            markBinaryStream(op, deco);
+            printStreamReturn(op, deco);
             markPaginator(deco);
             reorderAuthMethodsToSpecOrder(op, deco);
             flagJsonContent(op.pathParams);
@@ -1202,88 +1204,29 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator
-     * {@code streamsBinary} tells the template to call {@code InvokeApiForStreamAsync}.
-     */
-    static void markBinaryStream(final CodegenOperation op, final Map<String, Object> deco) {
-        final Object kind = deco.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        final boolean streamOnly = Boolean.TRUE.equals(deco.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        deco.put("streamsBinary", binary);
-        deco.put("streamsSse", sse);
-        deco.put("streamsJsonLines", jsonLines);
-        deco.put("isStreamCall", binary || sse || jsonLines);
-        if (binary) {
-            op.returnType = "ByteStream";
-            op.returnBaseType = "ByteStream";
-        }
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(deco.get("streamEventIsText"));
-            final Object declared = deco.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "string";
-            deco.put("streamTyped", !"string".equals(item));
-            deco.put("streamItemCs", item);
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
-        }
+    @Override
+    protected String streamTextType() {
+        return "string";
     }
 
-    /**
-     * Hands the README and SKILLS the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. Nothing is rendered when the spec has none.
-     */
-    @Override
+    /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put(
-                    "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                    found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> deco) {
+        final Object decorators = deco;
+        if (!(decorators instanceof Map)) {
+            return;
         }
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> d = (Map<String, Object>) decorators;
+        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
+        if (stream.binary()) {
+            op.returnType = "ByteStream";
+            op.returnBaseType = "ByteStream";
+        } else if (stream.events()) {
+            op.returnType = stream.sse()
+                    ? "SseStream<" + d.get("streamItem") + ">"
+                    : "JsonLinesStream<" + d.get("streamItem") + ">";
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+        }
     }
 
     /**

@@ -42,7 +42,7 @@ csharp/api/api.mustache	section:vendorExtensions.op.hasMultiple2xx	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasMultipleConsumes	9
 csharp/api/api.mustache	section:vendorExtensions.op.hasPagesMethod	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasScopeSummary	2
-csharp/api/api.mustache	section:vendorExtensions.op.isStreamCall	3
+csharp/api/api.mustache	section:vendorExtensions.op.streamsAny	3
 csharp/api/api.mustache	section:vendorExtensions.op.mediaRangePrefixes	1
 csharp/api/api.mustache	section:vendorExtensions.op.operationExamples	2
 csharp/api/api.mustache	section:vendorExtensions.op.optionsParamRequired	4

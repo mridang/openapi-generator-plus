@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -75,7 +76,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    markBinaryStream(op, moduleName);
+                    printStreamReturn(op, moduleName);
                     writeResponseHeadersFile(op);
                 }
             }
@@ -226,91 +227,31 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Sets {@code streamsBinary} on {@code vendorExtensions.op} and rewrites the return type of an
-     * operation whose {@code streamKind} is {@code binary}.
-     */
+    @Override
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return stream.decodedItemType() != null;
+    }
+
+    /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op, final String moduleName) {
+    static void printStreamReturn(final CodegenOperation op, final String moduleName) {
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
-            op.returnType = moduleName + ".ByteStream.t()";
-            op.returnBaseType = moduleName + ".ByteStream.t()";
+        final DecidedStream stream =
+                (DecidedStream) Objects.requireNonNull(((Map<String, Object>) decorators).get("stream"));
+        if (!stream.binary() && !stream.events()) {
+            return;
         }
-        final boolean only = Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && only;
-        final boolean jsonLines = "jsonlines".equals(kind) && only;
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        d.put("streamsAny", binary || sse || jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final boolean typed = !text && declared != null;
-            d.put("streamTyped", typed);
-            d.put("streamItemDecode", typed && declared != null ? declared.toString() : "");
-            final String carrier = moduleName + (sse ? ".SseStream.t()" : ".JsonLinesStream.t()");
-            op.returnType = carrier;
-            op.returnBaseType = carrier;
-        }
+        final String carrier = stream.binary() ? ".ByteStream.t()"
+                : stream.sse() ? ".SseStream.t()" : ".JsonLinesStream.t()";
+        op.returnType = moduleName + carrier;
+        op.returnBaseType = op.returnType;
     }
 
-    /**
-     * Hands the README and SKILLS the first paged operation, as {@code pagedOperation}, and the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. Nothing is rendered when the spec has none.
-     */
     @Override
-    @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         return super.postProcessSupportingFileData(objs);

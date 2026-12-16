@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.GeneratorLanguage;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.SupportingFile;
@@ -696,7 +697,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 boolean hasSseStream = false;
                 boolean hasJsonLinesStream = false;
                 for (final CodegenOperation op : ops) {
-                    hasBinaryStream |= markBinaryStream(op);
+                    hasBinaryStream |= printStreamReturn(op);
                     hasBinaryUpload |= markBinaryUpload(op);
                     // A multipart file part is named in the request body union of a multi-type operation.
                     hasBinaryUpload |=
@@ -781,47 +782,35 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return objs;
     }
 
+    @Override
+    protected String streamTextType() {
+        return "string";
+    }
+
     /**
-     * A binary success response is returned as a {@code ByteStream} by the one
-     * operation method (D119), so the return type becomes {@code ByteStream} and
-     * the decorator {@code streamsBinary} tells the templates to call
-     * {@code invokeApiForStream}.
+     * A streamed success response is returned as the stream type that carries it (D119), and the template is
+     * told whether the item of an event or line is a model.
      *
      * @return whether the operation streams a binary response
      */
     @SuppressWarnings("unchecked")
-    static boolean markBinaryStream(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op) {
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
+        final DecidedStream stream = (DecidedStream) Objects.requireNonNull(d.get("stream"));
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
+        } else if (stream.events()) {
+            final String item = String.valueOf(d.get("streamItem"));
+            d.put("streamIsModel", item.matches("[A-Z]\\w*") && !STREAM_ITEM_NON_MODELS.contains(item));
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "<" + item + ">";
         }
-        final boolean streamOnly = Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "string";
-            final boolean typed = !"string".equals(item);
-            final boolean model =
-                    item.matches("[A-Z]\\w*") && !STREAM_ITEM_NON_MODELS.contains(item);
-            d.put("streamTyped", typed);
-            d.put("streamIsModel", model);
-            d.put("streamItemTs", item);
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
-        }
-        return binary;
+        return stream.binary();
     }
 
     /**
@@ -977,60 +966,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             Set.of(
                     "Date", "Blob", "UUID", "URI", "Email", "Decimal", "Object", "Array",
                     "Record", "Map", "Set", "Uint8Array");
-
-    /**
-     * Hands the README and SKILLS the first operation that returns a
-     * {@code ByteStream}, as {@code binaryStreamOperation} (with
-     * {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real
-     * operation of the spec under generation. Nothing is rendered when the spec has none.
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put(
-                    "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                    found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
-    }
 
     /**
      * An operation with several 2xx schemas decodes the body into the variant

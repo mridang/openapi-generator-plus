@@ -364,8 +364,8 @@ public static class JsonLinesFeed
 {
     public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
-        await using JsonLinesStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
-        await foreach ({{{vendorExtensions.op.streamItemCs}}} item in feed)
+        await using JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+        await foreach ({{{vendorExtensions.op.streamItem}}} item in feed)
         {
             Console.WriteLine(item);
         }
@@ -399,8 +399,8 @@ public static class SseFeed
 {
     public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
-        await using SseStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
-        await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItemCs}}}> item in feed)
+        await using SseStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+        await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItem}}}> item in feed)
         {
             Console.WriteLine(item.Data);
         }

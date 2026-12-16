@@ -106,6 +106,8 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.ExampleOperations;
 import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
@@ -1121,6 +1123,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
+        for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
+                {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
+            final CodegenOperation found = ExampleOperations.put(objs, kind[0], kind[1]);
+            if (found != null) {
+                describeExampleOperation(objs, kind[1], found);
+            }
+        }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {
             objs.put("exampleOperation", example);
@@ -1128,6 +1137,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * Adds what the language needs to print a call of a stream or paged example operation, beyond the
+     * operation itself.
+     *
+     * @param objs the supporting file data
+     * @param name the stem of the example's keys, such as {@code sseStream}
+     * @param op the example operation
+     */
+    protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
     }
 
     private static boolean needsNoInput(final CodegenOperation op) {
@@ -7399,95 +7419,68 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return created;
     }
 
-    /** Response media types that are server-sent events. */
-    private static final Set<String> SSE_MEDIA_TYPES = Set.of("text/event-stream");
-
-    /** Response media types that are JSON Lines (one kind, three spellings). */
-    private static final Set<String> JSON_LINES_MEDIA_TYPES =
-            Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
-
     /**
-     * Whether a media type is a JSON text sequence (RFC 7464): {@code application/json-seq} or
-     * a structured suffix {@code +json-seq}. It streams like JSON Lines, with records instead of
-     * lines.
+     * The text type of this language, which an event or line that is not decoded is handed over as.
+     *
+     * @return the printed text type
      */
-    private static boolean isJsonSeqMediaType(String mt) {
-        return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
+    protected String streamTextType() {
+        return "String";
     }
 
     /**
-     * Computes the streaming decorators of an operation from its spec signals: the 2xx
-     * response media types and the request body kind. Written under non-{@code x-} names:
-     * {@code streamKind} ({@code sse | jsonlines | binary | none}, the response side),
-     * {@code streamRecordSeparated} (the jsonlines kind is a JSON text sequence),
-     * {@code hasStreamMethod}, {@code streamOnly} (no buffered method is generated),
-     * {@code streamItemType} (the item or event schema type, null for binary),
-     * {@code streamEventIsText} (the event data is the raw string), {@code hasStreamRequestBody}
-     * and {@code streamMethodName}.
+     * The printed type of one event or line of a stream.
+     *
+     * @param stream the decided stream of the operation
+     * @return the item type
+     */
+    protected String streamItemType(DecidedStream stream) {
+        return Objects.requireNonNullElse(stream.decodedItemType(), streamTextType());
+    }
+
+    /**
+     * Whether the events or lines of a stream are decoded as a schema type, rather than handed over as text.
+     *
+     * @param stream the decided stream of the operation
+     * @return whether the item is decoded
+     */
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return !streamTextType().equals(streamItemType(stream));
+    }
+
+    /**
+     * The name the language gives the stream method of an operation.
+     *
+     * @param stream the decided stream of the operation
+     * @return the method name
+     */
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.methodName();
+    }
+
+    /**
+     * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
+     * keeps the decision itself under {@code stream} for the language to print its stream types from.
      */
     private void populateStreamDecorators(CodegenOperation op, Map<String, Object> d) {
-        String kind = "none";
-        boolean hasJsonSuccess = false;
-        boolean hasBinarySuccess = false;
-        boolean recordSeparated = false;
-        org.openapitools.codegen.CodegenProperty itemSchema = null;
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse r : op.responses) {
-                if (r == null || r.code == null || !r.code.startsWith("2")
-                        || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e
-                        : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    final org.openapitools.codegen.CodegenProperty schema =
-                            e.getValue() == null ? null : e.getValue().getSchema();
-                    if (SSE_MEDIA_TYPES.contains(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "sse";
-                            itemSchema = schema;
-                        }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "jsonlines";
-                            recordSeparated = isJsonSeqMediaType(mt);
-                            itemSchema = schema;
-                        }
-                    } else if ("application/octet-stream".equals(mt)
-                            || (schema != null && schema.isBinary)) {
-                        hasBinarySuccess = true;
-                        if ("none".equals(kind)) {
-                            kind = "binary";
-                        }
-                    } else if (mt.contains("json")) {
-                        hasJsonSuccess = true;
-                    }
-                }
-            }
+        final DecidedStream stream = DecidedStream.of(op, decideBody(op));
+        d.put("stream", stream);
+        d.put("streamKind", stream.kind().key());
+        d.put("streamRecordSeparated", stream.recordSeparated());
+        d.put("hasStreamMethod", stream.hasMethod());
+        d.put("streamOnly", stream.events());
+        d.put("streamItemType", stream.declaredItemType());
+        d.put("streamEventIsText", stream.eventIsText());
+        d.put("hasStreamRequestBody", stream.requestBody());
+        d.put("streamMethodName", streamMethodName(stream));
+        d.put("streamsBinary", stream.binary());
+        d.put("streamsSse", stream.sse());
+        d.put("streamsJsonLines", stream.jsonLines());
+        d.put("streamsAny", stream.binary() || stream.events());
+        if (stream.events()) {
+            d.put("streamTyped", isStreamTyped(stream));
+            d.put("streamItem", streamItemType(stream));
         }
-        if (("sse".equals(kind) || "jsonlines".equals(kind)) && (hasJsonSuccess || hasBinarySuccess)) {
-            LOGGER.warn(
-                    "Operation {} mixes a streaming 2xx media type with another one; no stream"
-                            + " method is generated for it.",
-                    op.operationId);
-            kind = "none";
-            itemSchema = null;
-        }
-        final boolean requestBody = decideBody(op).kind() == DecidedBody.Kind.BINARY;
-        final boolean streamOnly = "sse".equals(kind) || "jsonlines".equals(kind);
-        final boolean textEvent =
-                "sse".equals(kind) && (itemSchema == null || (itemSchema.isString
-                        && !itemSchema.isModel && !itemSchema.isEnum));
-        d.put("streamKind", kind);
-        // true when the jsonlines kind is a JSON text sequence (RFC 7464): records are
-        // introduced by the RS byte 0x1E and end with LF, instead of one item per line.
-        d.put("streamRecordSeparated", "jsonlines".equals(kind) && recordSeparated);
-        d.put("hasStreamMethod", !"none".equals(kind) || requestBody);
-        d.put("streamOnly", streamOnly);
-        d.put("streamItemType", streamOnly && itemSchema != null ? itemSchema.dataType : null);
-        d.put("streamEventIsText", textEvent);
-        d.put("hasStreamRequestBody", requestBody);
-        d.put("streamMethodName", CodeNames.streamMethodName(op.nickname == null ? op.operationId : op.nickname));
     }
 
     /** Request parameter names of a token cursor, compared without case, {@code _} and {@code -}. */
@@ -7904,7 +7897,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (op.servers != null && !op.servers.isEmpty()) {
             throw new NotPaged("it declares servers of its own");
         }
-        if (isStreamed(op)) {
+        if (DecidedStream.excludesPagination(op, decideBody(op))) {
             throw new NotPaged("it is streamed");
         }
         final CodegenResponse success = successResponse(op);
@@ -8093,25 +8086,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return model.allVars != null && !model.allVars.isEmpty()
                 ? model.allVars
                 : model.vars == null ? List.of() : model.vars;
-    }
-
-    /** Whether the operation is streamed, so it is never paged (D123). */
-    private static boolean isStreamed(CodegenOperation op) {
-        if (op.responses != null) {
-            for (final CodegenResponse r : op.responses) {
-                if (r == null || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    if (SSE_MEDIA_TYPES.contains(mt) || JSON_LINES_MEDIA_TYPES.contains(mt)
-                            || mt.equals("application/octet-stream")) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return decideBody(op).kind() == DecidedBody.Kind.BINARY;
     }
 
     private static String baseMediaType(String mediaType) {

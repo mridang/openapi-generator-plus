@@ -231,7 +231,7 @@ class {{classname}}(BaseApi):
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
             request_options=options,
 {{#vendorExtensions.op.streamTyped}}
-            item_type='{{{vendorExtensions.op.streamItemPython}}}',
+            item_type='{{{vendorExtensions.op.streamItem}}}',
 {{/vendorExtensions.op.streamTyped}}
 {{#vendorExtensions.op.streamRecordSeparated}}
             record_separated=True,
