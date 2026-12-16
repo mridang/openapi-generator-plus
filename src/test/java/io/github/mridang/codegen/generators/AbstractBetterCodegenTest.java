@@ -814,6 +814,12 @@ class AbstractBetterCodegenTest {
       final String type = Files.readString(types.get(0), StandardCharsets.UTF_8);
       assertFalse(type.contains("TooManyRequests"), language + ":\n" + type);
       assertFalse(type.contains("NotFound"), language + ":\n" + type);
+      if ("go".equals(language)) {
+        assertTrue(type.contains("newClientExceptionFromBase"), type);
+      }
+      if ("rust".equals(language)) {
+        assertTrue(type.contains("ClientException::try_from(base.clone()).ok()"), type);
+      }
     }
   }
 
