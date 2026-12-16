@@ -104,7 +104,9 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
-import io.github.mridang.codegen.generators.model.OperationTypes;
+import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -976,9 +978,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
            open_api, Zitadel -> zitadel. */
         final String errorPrefix = CodeNames.errorPrefix(
                 getPropertyOrDefault("errorPrefix", DEFAULT_ERROR_PREFIX), DEFAULT_ERROR_PREFIX);
-        additionalProperties.put("safeHttpMethods", List.copyOf(new TreeSet<>(SAFE_HTTP_METHODS)));
+        additionalProperties.put("safeHttpMethods", DecidedOperation.Http.safeMethods());
         additionalProperties.put(
-                "idempotentHttpMethods", List.copyOf(new TreeSet<>(IDEMPOTENT_HTTP_METHODS)));
+                "idempotentHttpMethods", DecidedOperation.Http.idempotentMethods());
         additionalProperties.put("errorPrefix", errorPrefix);
         additionalProperties.put("errorPrefixSnake", NamingConvention.SNAKE_CASE.apply(errorPrefix));
         additionalProperties.put("errorPrefixKebab", NamingConvention.KEBAB_CASE.apply(errorPrefix));
@@ -2683,30 +2685,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** The Discriminator Object {@code defaultMapping} per component schema, read raw (#87). */
     private Map<String, String> discriminatorDefaults = Map.of();
 
-    /** HTTP methods that never change server state (RFC 9110 and the QUERY draft). */
-    private static final Set<String> SAFE_HTTP_METHODS =
-            Set.of("GET", "HEAD", "OPTIONS", "TRACE", "QUERY");
-
-    /** HTTP methods whose repetition has the same effect as one call. */
-    private static final Set<String> IDEMPOTENT_HTTP_METHODS =
-            Set.of("GET", "HEAD", "OPTIONS", "TRACE", "QUERY", "PUT", "DELETE");
-
-    /**
-     * Whether an HTTP method is safe (read-only): GET, HEAD, OPTIONS, TRACE
-     * and QUERY. The single classification every transport shares (F838).
-     */
-    public static boolean isSafeHttpMethod(@Nullable String method) {
-        return method != null && SAFE_HTTP_METHODS.contains(method.toUpperCase(Locale.ROOT));
-    }
-
-    /**
-     * Whether an HTTP method is idempotent: the safe methods plus PUT and
-     * DELETE. A transport may replay these after a stale connection.
-     */
-    public static boolean isIdempotentHttpMethod(@Nullable String method) {
-        return method != null && IDEMPOTENT_HTTP_METHODS.contains(method.toUpperCase(Locale.ROOT));
-    }
-
     /**
      * Returns the default value expression for a schema, handling
      * the boolean case using {@link #getTrueLiteral()} and
@@ -3961,21 +3939,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The printed type of a schema as the shared generator decided it, with a warning for what it could not
-     * resolve: an operation prints the type the models print and never a name no model declares.
+     * The printed type of a schema as the shared operation generator decided it, or null when the language
+     * prints it itself: an operation prints the type the models print and never a name no model declares.
      */
     @SuppressWarnings("rawtypes")
     @Nullable
     private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
-        final OperationTypes types = decided.operationTypes();
-        final OperationTypes.Resolved resolved =
-                responseHeaderSchemas.contains(schema) ? types.resolveHeader(schema) : types.resolve(schema);
-        for (final String lost : resolved.diagnostics()) {
-            if (warnedTypeDiagnostics.add(lost)) {
-                LOGGER.warn("operation type: {}", lost);
-            }
+        return operationTypes(decided).printedType(schema, responseHeaderSchemas.contains(schema), streamsBinary());
+    }
+
+    @Nullable
+    private SharedModelGenerator.Result operationTypesSource;
+    @Nullable
+    private OperationTypes operationTypes;
+
+    /** The operation type decisions of one set of decided models, made once per generation. */
+    private OperationTypes operationTypes(final SharedModelGenerator.Result decided) {
+        if (operationTypes == null || operationTypesSource != decided) {
+            operationTypesSource = decided;
+            operationTypes = new OperationTypes(decided);
         }
-        return carriesBinary(resolved.node()) && streamsBinary() ? null : resolved.text();
+        return operationTypes;
     }
 
     /** True when the language maps binary content to a type other than the one its models hold (Go streams it). */
@@ -3983,21 +3967,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String mapped = typeMapping.get("file");
         return mapped != null && !mapped.equals(modelDescriptor().scalarText(TypeNode.ScalarKind.BINARY));
     }
-
-    private static boolean carriesBinary(@Nullable final TypeNode node) {
-        if (node instanceof TypeNode.Scalar) {
-            return ((TypeNode.Scalar) node).kind() == TypeNode.ScalarKind.BINARY;
-        }
-        if (node instanceof TypeNode.ListOf) {
-            return carriesBinary(((TypeNode.ListOf) node).item());
-        }
-        if (node instanceof TypeNode.MapOf) {
-            return carriesBinary(((TypeNode.MapOf) node).value());
-        }
-        return false;
-    }
-
-    private final Set<String> warnedTypeDiagnostics = new HashSet<>();
 
     /**
      * The schemas of the headers of the response being built, and their items, by identity. The base class
@@ -4036,15 +4005,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final SharedModelGenerator.Result decided = sharedModels();
         if (decided != null && !sharedBuilding && parameter.get$ref() == null
                 && parameterSchema != null && parameterSchema.get$ref() != null) {
-            final OperationTypes.Resolved resolved = decided.operationTypes().resolve(parameterSchema);
-            // A parameter names a model by its bare name (the file imports it); anything else is the decided type.
-            if (resolved.node() instanceof TypeNode.Ref) {
-                final DecidedModel model = decided.models().get(((TypeNode.Ref) resolved.node()).target());
-                if (model != null) {
-                    return model.typeName();
-                }
-            }
-            final String text = decidedTypeText(decided, parameterSchema);
+            final String text = operationTypes(decided).printedParameterType(
+                    parameterSchema, responseHeaderSchemas.contains(parameterSchema), streamsBinary());
             if (text != null) {
                 return text;
             }
@@ -5895,15 +5857,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return codeNames().methodName(sanitizeName(operationId));
     }
 
+    /** The operations of this generation as the shared generator decided them, by the object the base class built. */
+    private final IdentityHashMap<CodegenOperation, DecidedOperation> decidedOperations = new IdentityHashMap<>();
+
     /**
-     * The stem of the type names of an operation (its Options and Server classes), the same in every SDK:
-     * the operation id in Pascal case, with the {@code n} of a digit-leading id. A keyword is never escaped
-     * here, because only the method name collides with it, so an operation {@code for} has a
-     * {@code ForOptions} class in a language that names the method {@code forValue}.
+     * The decided view of an operation. It is decided once, at the first use, and every later use reads the same
+     * decision.
+     *
+     * @param op the operation as the parent generator built it
+     * @return the decided operation
      */
-    protected final String operationTypeName(final CodegenOperation op) {
-        return codeNames().operationTypeName(op.operationId == null ? "" : op.operationId, op.operationIdOriginal);
+    protected final DecidedOperation decidedOperation(final CodegenOperation op) {
+        return decidedOperations.computeIfAbsent(op, key -> new SharedOperationGenerator(codeNames())
+                .decide(key, declaredMethodOperations.contains(key)));
     }
+
+    /** The operations that carry their method themselves, noted when the base class built them. */
+    private final Set<CodegenOperation> declaredMethodOperations = Collections.newSetFromMap(new IdentityHashMap<>());
 
     /**
      * Converts a raw enum value to its language representation.
@@ -6929,7 +6899,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * before the schema names are settled, so a schema that is named like one takes the {@code Model}
      * suffix as it does for any other SDK type (D253), in all twelve languages. The names are read
      * from the raw document: an operation without an id gets the one the parent generator derives
-     * from its path, and the name is built as {@link #operationTypeName} builds it later.
+     * from its path, and the name is built as {@link #decidedOperation} builds it later.
      *
      * @param openAPI the document, whose paths are read and not changed
      */
@@ -8825,12 +8795,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         // O3 / O4 / O5 — Derived class names from operationId
-        final String pascal = operationTypeName(op);
-        final String optionsClassName = pascal + "Options";
-        final String serverClassName = pascal + "Server";
-        d.put("optionsClassName", optionsClassName);
-        d.put("serverClassName", serverClassName);
-        d.put("apiClassName", pascal + "Api");
+        final DecidedOperation named = decidedOperation(op);
+        d.put("optionsClassName", named.optionsClassName());
+        d.put("serverClassName", named.serverClassName());
+        d.put("apiClassName", named.apiClassName());
 
         // O6 — Options-param required flag (promoted from vendorExtensions.hasRequiredOptions)
         final List<CodegenParameter> optionsParams = collectOptionsParams(op);
@@ -8879,7 +8847,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         populateErrorResponses(op, d);
 
         // D168: the headers the success responses declare, read through a typed headers type.
-        populateResponseHeaders(op, d, pascal);
+        populateResponseHeaders(op, d, named.typeStem());
 
         // O10 — Return kind classification
         d.put("returnKind", deriveReturnKind(op));
@@ -8893,8 +8861,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasPathParams", op.pathParams != null && !op.pathParams.isEmpty());
         d.put("hasBodyParam", op.bodyParam != null);
         // Shared HTTP method classification (F838).
-        d.put("isSafeMethod", isSafeHttpMethod(op.httpMethod));
-        d.put("isIdempotentMethod", isIdempotentHttpMethod(op.httpMethod));
+        d.put("isSafeMethod", named.http().safe());
+        d.put("isIdempotentMethod", named.http().idempotent());
 
         // Phase 1.7 — signatureArgs: ordered list of method-signature parameters
         // (path / body / options / server) so templates can iterate declaratively
@@ -8903,12 +8871,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // language's api template. The auth slot intentionally stays per-template
         // since its type varies per auth method (resolved from the outer
         // {{#authMethods}} scope at render time).
-        final List<Map<String, Object>> sigArgs =
-                computeSignatureArgs(
-                        op, true, optionsClassName, serverClassName, mintsOptionsForEveryOperation());
-        final List<Map<String, Object>> sigArgsNoServer =
-                computeSignatureArgs(
-                        op, false, optionsClassName, serverClassName, mintsOptionsForEveryOperation());
+        final DecidedOperation decided = new SharedOperationGenerator(codeNames()).withSignature(
+                named, op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
+        decidedOperations.put(op, decided);
+        final List<Map<String, Object>> sigArgs = new ArrayList<>();
+        final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
+            sigArgs.add(signatureArg(argument));
+            if (argument.role() != DecidedOperation.Argument.Role.SERVER) {
+                sigArgsNoServer.add(signatureArg(argument));
+            }
+        }
         d.put("signatureArgs", sigArgs);
         d.put("signatureArgsNoServer", sigArgsNoServer);
 
@@ -9708,92 +9681,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Builds the language-agnostic structural list of method-signature
-     * parameters for an operation: path params (in order), then bodyParam (if
-     * present), then a single synthetic {@code options} entry (present iff
-     * any of query/header/form/cookieParams exist), then optionally a
-     * {@code server} entry. The auth slot is intentionally NOT included
-     * because its type is per-auth-method and must be emitted by the
-     * template from its outer {@code {{#authMethods}}} scope.
-     *
-     * <p>Each entry is a Mustache-friendly map with: {@code kind},
-     * {@code isPath} / {@code isBody} / {@code isOptions} / {@code isServer},
-     * {@code paramName}, {@code dataType} (null for options/server — the
-     * template substitutes {@code vendorExtensions.op.optionsClassName} /
-     * {@code serverClassName}), {@code nullable} (true when the parameter
-     * should carry the per-language nullable annotation).
-     */
-    private static List<Map<String, Object>> computeSignatureArgs(
-            CodegenOperation op,
-            boolean includeServer,
-            String optionsClassName,
-            String serverClassName,
-            boolean optionsForEveryOperation) {
-        final List<Map<String, Object>> args = new ArrayList<>();
-        if (op.pathParams != null) {
-            for (final CodegenParameter p : op.pathParams) {
-                args.add(signatureArg("path", p.paramName, p.dataType, false, p.isNullable));
-            }
-        }
-        if (op.bodyParam != null) {
-            args.add(
-                    signatureArg(
-                            "body",
-                            op.bodyParam.paramName,
-                            op.bodyParam.dataType,
-                            !op.bodyParam.required,
-                            op.bodyParam.isNullable));
-        }
-        // The server selector sits ahead of the options object, as every language already declares it, so
-        // an optional server keeps its position when the options object is optional too.
-        if (includeServer && op.servers != null && !op.servers.isEmpty()) {
-            args.add(signatureArg("server", "server", serverClassName, true, false));
-        }
-        final boolean hasQuery = op.queryParams != null && !op.queryParams.isEmpty();
-        final boolean hasHeader = op.headerParams != null && !op.headerParams.isEmpty();
-        final boolean hasForm = op.formParams != null && !op.formParams.isEmpty();
-        final boolean hasCookie = op.cookieParams != null && !op.cookieParams.isEmpty();
-        // The Options object now also carries the optional per-operation auth
-        // field (the generic Authenticator), so authed operations that have no
-        // query/header/form/cookie params still need a (minted) Options arg.
-        if (hasQuery
-                || hasHeader
-                || hasForm
-                || hasCookie
-                || op.hasAuthMethods
-                || optionsForEveryOperation) {
-            // The Options arg is REQUIRED (non-nullable) iff the Options object
-            // has at least one required field; otherwise it is optional. The
-            // optional `auth` field never forces the arg to be required.
-            final boolean anyRequired = hasAnyRequiredOptionsField(op);
-            final boolean nullable = !anyRequired;
-            args.add(signatureArg("options", "options", optionsClassName, nullable, false));
-        }
-        return requiredFirst(args, arg -> Boolean.TRUE.equals(arg.get("nullable")));
-    }
-
-    /**
-     * Orders parameters required first, then optional, keeping the spec order inside each group. A required
-     * parameter after an optional one is a syntax error in TypeScript (TS1016) and Python ("Parameter without
-     * a default cannot follow a parameter with a default"). Every signature and request wrapper reads this one
-     * order, so no language re-sorts its own parameters.
-     */
-    protected static <T> List<T> requiredFirst(final List<T> items, final Predicate<T> optional) {
-        final List<T> ordered = new ArrayList<>(items.size());
-        for (final T item : items) {
-            if (!optional.test(item)) {
-                ordered.add(item);
-            }
-        }
-        for (final T item : items) {
-            if (optional.test(item)) {
-                ordered.add(item);
-            }
-        }
-        return ordered;
-    }
-
-    /**
      * Returns {@code true} when the given signature-arg list contains the
      * synthetic {@code options} entry.
      */
@@ -9821,34 +9708,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return out;
     }
 
-    /**
-     * Returns {@code true} when the operation's Options object has at least
-     * one required field (i.e. a required query/header/form/cookie param).
-     * The optional {@code auth} field is intentionally excluded — it never
-     * forces the Options arg to be required. This is the single source of
-     * truth mirrored by the operation decorator's {@code optionsParamRequired}.
-     */
-    private static boolean hasAnyRequiredOptionsField(CodegenOperation op) {
-        for (final CodegenParameter p : collectOptionsParams(op)) {
-            if (p.required) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static Map<String, Object> signatureArg(
-            String kind, String paramName, String dataType, boolean nullable, boolean isNullable) {
+    /** A decided argument under the keys the templates read it by. */
+    private static Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
+        final String kind = argument.role().key();
+        final TypeRef type = argument.type();
         final Map<String, Object> m = new HashMap<>();
         m.put("kind", kind);
         m.put("isPath", "path".equals(kind));
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
-        m.put("paramName", paramName);
-        m.put("dataType", dataType);
-        m.put("nullable", nullable);
-        m.put("isNullable", isNullable);
+        m.put("paramName", argument.name());
+        m.put("dataType", type == null ? null : type.text());
+        m.put("nullable", argument.optional());
+        m.put("isNullable", argument.nullable());
         return m;
     }
 
@@ -10585,52 +10458,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         unescapeSchemaDocText(schema.getNot(), seen);
     }
 
-    /**
-     * Decodes HTML entities on a resolved {@link CodegenOperation}: its summary
-     * and notes (both the escaped {@code notes} and the raw
-     * {@code unescapedNotes} that some templates render), every parameter
-     * description across the location-specific lists, and each response
-     * message. Counterpart to {@link #unescapeSchemaDocText} for operations,
-     * applied from {@link #postProcessOperationsWithModels}.
-     */
-    private static void unescapeOperationDoc(CodegenOperation op) {
+    /** Puts the decided doc text of an operation where the templates read it. */
+    private void applyDecidedDocs(CodegenOperation op) {
         if (op == null) {
             return;
         }
-        op.summary = htmlUnescape(op.summary);
-        op.notes = htmlUnescape(op.notes);
-        op.unescapedNotes = htmlUnescape(op.unescapedNotes);
-        unescapeParamDocs(op.allParams);
-        unescapeParamDocs(op.pathParams);
-        unescapeParamDocs(op.queryParams);
-        unescapeParamDocs(op.headerParams);
-        unescapeParamDocs(op.cookieParams);
-        unescapeParamDocs(op.formParams);
+        final DecidedOperation.Docs docs = decidedOperation(op).docs();
+        op.summary = docs.summary();
+        op.notes = docs.notes();
+        op.unescapedNotes = docs.unescapedNotes();
+        final List<CodegenParameter> documented = new ArrayList<>();
+        for (final List<CodegenParameter> params : Arrays.asList(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+            if (params != null) {
+                documented.addAll(params);
+            }
+        }
         if (op.bodyParam != null) {
-            op.bodyParam.description = htmlUnescape(op.bodyParam.description);
-            op.bodyParam.unescapedDescription = htmlUnescape(op.bodyParam.unescapedDescription);
+            documented.add(op.bodyParam);
+        }
+        for (final CodegenParameter p : documented) {
+            if (p != null) {
+                p.description = SharedOperationGenerator.docText(p.description);
+                p.unescapedDescription = SharedOperationGenerator.docText(p.unescapedDescription);
+            }
         }
         if (op.responses != null) {
-            op.responses.forEach(
-                    r -> {
-                        if (r != null) {
-                            r.message = htmlUnescape(r.message);
-                        }
-                    });
+            op.responses.stream().filter(Objects::nonNull)
+                    .forEach(r -> r.message = SharedOperationGenerator.docText(r.message));
         }
-    }
-
-    private static void unescapeParamDocs(List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        params.forEach(
-                p -> {
-                    if (p != null) {
-                        p.description = htmlUnescape(p.description);
-                        p.unescapedDescription = htmlUnescape(p.unescapedDescription);
-                    }
-                });
     }
 
     /**
@@ -11047,7 +10903,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // CodegenOperation objects, so this is the funnel that actually
             // reaches every API doc comment. See preprocessOpenAPI for the why.
             if (ops != null) {
-                ops.forEach(AbstractBetterCodegen::unescapeOperationDoc);
+                ops.forEach(this::applyDecidedDocs);
             }
             boolean anyOpHasAuth = false;
             // Whether any operation in this API class emits the no-auth sentinel
@@ -11215,39 +11071,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final ModelMap modelMap : allModels) {
             known.add(modelMap.getModel().classname);
         }
-        final Set<String> names = new TreeSet<>();
+        final SharedOperationGenerator generator = new SharedOperationGenerator(codeNames());
+        final List<DecidedOperation> decided = new ArrayList<>();
         for (final CodegenOperation op : ops) {
-            names.addAll(referencedModelNames(op, known));
+            final DecidedOperation withModels = generator.withModels(decidedOperation(op), op, known);
+            decidedOperations.put(op, withModels);
+            decided.add(withModels);
         }
-        final List<Map<String, String>> imports = new ArrayList<>();
-        final Set<String> present = new HashSet<>();
-        final List<Map<String, String>> existing = (List<Map<String, String>>) objs.get("imports");
-        for (final Map<String, String> entry
-                : Objects.requireNonNullElse(existing, List.<Map<String, String>>of())) {
-            final String classname = entry.get("classname");
-            if (classname != null && known.contains(classname) && !names.contains(classname)) {
-                continue;
-            }
-            // The upstream generator takes a library type the language did not map for a model.
-            if (classname != null && !known.contains(classname)
-                    && toModelImport(classname).equals(entry.get("import"))) {
-                continue;
-            }
-            imports.add(entry);
-            if (classname != null) {
-                present.add(classname);
-            }
-        }
-        for (final String name : names) {
-            if (!present.contains(name)) {
-                final String mapping = importMapping().get(name);
-                final Map<String, String> entry = new LinkedHashMap<>();
-                entry.put("import", mapping != null ? mapping : toModelImport(name));
-                entry.put("classname", name);
-                imports.add(entry);
-            }
-        }
-        imports.sort(Comparator.comparing(entry -> entry.getOrDefault("classname", "")));
+        final List<Map<String, String>> imports = SharedOperationGenerator.imports(
+                Objects.requireNonNullElse(
+                        (List<Map<String, String>>) objs.get("imports"), List.<Map<String, String>>of()),
+                decided, known, importMapping(), this::toModelImport);
         objs.put("imports", imports);
     }
 
@@ -11415,7 +11249,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // drop the trailing {@code ?} / {@code = nil} sigil and force the
             // caller to pass an Options instance (compile-time check).
             final String className =
-                    operationTypeName(op) + "Options";
+                    decidedOperation(op).optionsClassName();
             final String content = generateOptionsFileContent(op, optionsParams, className);
             if (content == null) {
                 continue;
@@ -11460,28 +11294,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private static void cleanupBadImports(OperationsMap objs) {
         final List<Map<String, String>> imports =
                 (List<Map<String, String>>) objs.get("imports");
-        if (imports == null) {
-            return;
+        if (imports != null) {
+            imports.removeIf(imp -> !SharedOperationGenerator.importsType(imp.get("import")));
         }
-        imports.removeIf(
-                imp -> {
-                    final String importLine = imp.get("import");
-                    if (importLine == null) {
-                        return false;
-                    }
-                    final int lastSpace = importLine.lastIndexOf(' ');
-                    final String className;
-                    if (lastSpace >= 0) {
-                        className = importLine.substring(lastSpace + 1);
-                    } else {
-                        final int lastDot = importLine.lastIndexOf('.');
-                        className =
-                                lastDot >= 0
-                                        ? importLine.substring(lastDot + 1)
-                                        : importLine;
-                    }
-                    return !className.isEmpty() && Character.isLowerCase(className.charAt(0));
-                });
     }
 
     /**
@@ -11515,7 +11330,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             final Map<String, Object> typeDef = new HashMap<>();
             typeDef.put("operationId", op.operationId);
-            typeDef.put("serverTypeName", operationTypeName(op) + "Server");
+            typeDef.put("serverTypeName", decidedOperation(op).serverClassName());
 
             final Map<String, Integer> enumVarUses = new HashMap<>();
             final Set<String> plainTypeNames = new HashSet<>();
@@ -11869,15 +11684,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private CodegenOperation fromSingleOperation(
             String path, String httpMethod, Operation operation, List<Server> servers) {
-        // D159, D160: a QUERY operation or one of additionalOperations sits in a path item of its
-        // own, keyed "<path> <METHOD>", with its method carried on the operation.
-        final String declaredMethod = OpenApi32ParserExtension.declaredMethod(operation);
-        final String resourcePath =
-                declaredMethod == null ? path : OpenApi32ParserExtension.resourcePath(path);
-        final String method = declaredMethod == null ? httpMethod : declaredMethod;
+        final DecidedOperation.Http http = SharedOperationGenerator.http(path, httpMethod, operation);
+        final String resourcePath = Objects.requireNonNull(http.path());
+        final String method = Objects.requireNonNull(http.method());
         final CodegenOperation op = super.fromOperation(resourcePath, method, operation, servers);
-        if (declaredMethod != null) {
-            op.httpMethod = declaredMethod;
+        if (http.declared()) {
+            op.httpMethod = method;
+            declaredMethodOperations.add(op);
             if (op.vendorExtensions != null) {
                 op.vendorExtensions.remove(OpenApi32ParserExtension.OPERATION_METHOD);
             }
@@ -14238,98 +14051,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // =========================================================================
     // Central model imports: one walker names every model a file prints
     // =========================================================================
-
-    /**
-     * The names of the models an operations file prints: every parameter's type, the body, the
-     * return type and each response's type (a streamed operation's item type is its 2xx response
-     * type). Resolved the same way as {@link #referencedModelNames(CodegenOperation, Set)}.
-     *
-     * @param op the operation
-     * @param knownModels the classnames of every model in the document
-     * @return the model names the operation uses, sorted
-     */
-    protected Set<String> referencedModelNames(
-            final CodegenOperation op, final Set<String> knownModels) {
-        final Set<String> names = new TreeSet<>();
-        final Set<CodegenProperty> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        if (op.allParams != null) {
-            for (final CodegenParameter param : op.allParams) {
-                collectParameterModelNames(param, names, seen);
-            }
-        }
-        collectParameterModelNames(op.bodyParam, names, seen);
-        addNonNull(names, op.returnBaseType);
-        collectPropertyModelNames(op.returnProperty, names, seen);
-        if (op.responses != null) {
-            for (final CodegenResponse response : op.responses) {
-                if (response != null) {
-                    addNonNull(names, response.baseType);
-                    collectPropertyModelNames(response.items, names, seen);
-                }
-            }
-        }
-        names.retainAll(knownModels);
-        return names;
-    }
-
-    /** Adds the model names one property refers to, through its items and map values. */
-    private static void collectPropertyModelNames(
-            @Nullable final CodegenProperty prop,
-            final Set<String> names,
-            final Set<CodegenProperty> seen) {
-        if (prop == null || !seen.add(prop)) {
-            return;
-        }
-        addNonNull(names, prop.complexType);
-        if (prop.complexType == null && prop.isModel) {
-            addNonNull(names, prop.baseType);
-        }
-        collectPropertyModelNames(prop.items, names, seen);
-        collectPropertyModelNames(prop.additionalProperties, names, seen);
-    }
-
-    /**
-     * Adds the model names one parameter refers to: its base type, the identifiers of its declared
-     * type and its items. A parameter whose schema is an inline composition has no base type, only
-     * the declared type ({@code Row1278PATHPARAMETERItemParameter}), so the identifiers of that
-     * type are candidates too; the caller keeps only the known models.
-     */
-    protected static void collectParameterModelNames(
-            @Nullable final CodegenParameter param,
-            final Set<String> names,
-            final Set<CodegenProperty> seen) {
-        if (param == null) {
-            return;
-        }
-        addNonNull(names, param.baseType);
-        addComposedMemberNames(names, param.dataType == null ? null : List.of(param.dataType));
-        collectPropertyModelNames(param.items, names, seen);
-    }
-
-    /**
-     * Adds the model names a composed member spells out. A member that wraps a model in a type, such as
-     * {@code List[Item]} for an array variant of an anyOf, is one string, so every identifier in it is
-     * a candidate; the caller keeps only the known models.
-     */
-    private static void addComposedMemberNames(final Set<String> names, @Nullable final Collection<String> members) {
-        if (members == null) {
-            return;
-        }
-        for (final String member : members) {
-            final java.util.regex.Matcher identifiers = COMPOSED_MEMBER_IDENTIFIER.matcher(member);
-            while (identifiers.find()) {
-                names.add(identifiers.group());
-            }
-        }
-    }
-
-    private static final Pattern COMPOSED_MEMBER_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-
-    private static void addNonNull(final Set<String> names, @Nullable final String name) {
-        if (name != null) {
-            names.add(name);
-        }
-    }
 
     /** Key of the wire name escaped for the default quote character of the language. */
     static final String WIRE_LITERAL = "wireLiteral";

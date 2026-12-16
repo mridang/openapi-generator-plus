@@ -1,4 +1,8 @@
-package io.github.mridang.codegen.generators.model;
+package io.github.mridang.codegen.generators.operation;
+
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
@@ -14,6 +18,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDef
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.media.Schema;
@@ -41,7 +46,25 @@ class OperationTypesTest {
     }
 
     private static OperationTypes of(ModelDescriptor descriptor) {
-        return SharedModelGenerator.generate(components(), descriptor).operationTypes();
+        return new OperationTypes(SharedModelGenerator.generate(components(), descriptor));
+    }
+
+    @Test
+    void aTypeThatHoldsBinaryContentIsLeftToALanguageThatStreamsIt() {
+        OperationTypes types = of(java());
+        Schema<?> upload = string("binary");
+        assertNull(types.printedType(upload, false, true));
+        assertNull(types.printedType(array(upload), false, true));
+        assertNull(types.printedType(map(upload), false, true));
+        assertEquals("byte[]", types.printedType(upload, false, false));
+        assertEquals("String", types.printedType(string(null), false, true));
+    }
+
+    @Test
+    void aParameterNamesAReferencedModelByItsBareNameAndPrintsAnythingElseAsItsType() {
+        OperationTypes types = of(java());
+        assertEquals("Item", types.printedParameterType(ref("Item"), false, false));
+        assertEquals("String", types.printedParameterType(ref("account_identifier"), false, false));
     }
 
     @Test
@@ -87,7 +110,7 @@ class OperationTypesTest {
         Map<String, Schema<?>> properties = Collections.<String, Schema<?>>singletonMap("id", string(null));
         SharedModelGenerator.Result result = SharedModelGenerator.generate(components(), java());
         int declared = result.models().size();
-        OperationTypes.Resolved r = result.operationTypes().resolve(object(properties));
+        OperationTypes.Resolved r = new OperationTypes(result).resolve(object(properties));
         assertEquals("Object", r.text());
         assertFalse(r.diagnostics().isEmpty());
         assertEquals(declared, SharedModelGenerator.generate(components(), java()).models().size());
