@@ -1452,18 +1452,37 @@ public abstract class BaseApi
         using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(
             Serializer.Serialize(value)
         );
+        if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            /* A list is written under its indexes. */
+            int index = 0;
+            foreach (System.Text.Json.JsonElement item in document.RootElement.EnumerateArray())
+            {
+                if (item.ValueKind != System.Text.Json.JsonValueKind.Null)
+                {
+                    fields[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] =
+                        DeepObjectFieldText(item);
+                }
+                index++;
+            }
+            return fields;
+        }
         if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
         {
             return fields;
         }
         foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
         {
-            fields[property.Name] =
-                property.Value.ValueKind == System.Text.Json.JsonValueKind.String
-                    ? property.Value.GetString()
-                    : property.Value.GetRawText();
+            fields[property.Name] = DeepObjectFieldText(property.Value);
         }
         return fields;
+    }
+
+    private static string? DeepObjectFieldText(System.Text.Json.JsonElement value)
+    {
+        return value.ValueKind == System.Text.Json.JsonValueKind.String
+            ? value.GetString()
+            : value.GetRawText();
     }
 
     /// <summary>

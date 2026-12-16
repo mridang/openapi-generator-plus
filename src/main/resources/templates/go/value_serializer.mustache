@@ -309,6 +309,21 @@ func serializeDeepObject(paramName string, value any) (map[string]string, error)
 	nestedError := func(key string) error {
 		return newSerializationException(fmt.Sprintf("deepObject parameter %s[%s] holds a nested object or array", paramName, key), nil)
 	}
+	/* A list is written under its indexes. */
+	if rv := reflect.ValueOf(value); rv.Kind() == reflect.Slice && rv.Type().Elem().Kind() != reflect.Uint8 {
+		for i := 0; i < rv.Len(); i++ {
+			key := fmt.Sprintf("%d", i)
+			item := rv.Index(i).Interface()
+			if item == nil {
+				continue
+			}
+			if isNestedValue(item) {
+				return nil, nestedError(key)
+			}
+			result[fmt.Sprintf("%s[%s]", paramName, key)] = stringify(item)
+		}
+		return result, nil
+	}
 	switch m := value.(type) {
 	case map[string]any:
 		for key, val := range m {

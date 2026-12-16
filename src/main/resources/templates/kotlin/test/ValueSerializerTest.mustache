@@ -834,6 +834,10 @@ class ValueSerializerTest {
             val result = ValueSerializer.serializeDeepObject("filter", mapOf("color" to "blue", "size" to "large"))
             assertEquals("blue", result["filter[color]"])
             assertEquals("large", result["filter[size]"])
+            assertEquals(
+                mapOf("expand[0]" to "a", "expand[1]" to "b"),
+                ValueSerializer.serializeDeepObject("expand", listOf("a", "b")),
+            )
         }
 
         @Test

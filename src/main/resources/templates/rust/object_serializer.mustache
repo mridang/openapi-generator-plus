@@ -417,6 +417,13 @@ pub fn deep_object_pairs<T: Serialize + 'static>(
                 .map(|(k, v)| (format!("{}[{}]", param_name, k), v))
                 .collect())
         }
+        /* A list is written under its indexes. */
+        Ok(serde_json::Value::Array(items)) => Ok(items
+            .into_iter()
+            .enumerate()
+            .filter(|(_, v)| !v.is_null())
+            .map(|(i, v)| (format!("{}[{}]", param_name, i), stringify(&v)))
+            .collect()),
         Ok(_) => Ok(Vec::new()),
         Err(e) => Err(SerializationException::new(
             format!("failed to serialize deepObject parameter: {}", e),
@@ -1461,6 +1468,13 @@ mod tests {
                 ("filter[size]".to_string(), "SIZE".to_string()),
             ],
             object_serializer::deep_object_pairs("filter", &map).expect("expands")
+        );
+        assert_eq!(
+            vec![
+                ("expand[0]".to_string(), "a".to_string()),
+                ("expand[1]".to_string(), "b".to_string()),
+            ],
+            object_serializer::deep_object_pairs("expand", &vec!["a", "b"]).expect("expands")
         );
     }
 
