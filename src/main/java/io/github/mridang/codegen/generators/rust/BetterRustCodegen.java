@@ -581,10 +581,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    final boolean requiredMultipartBody =
-                            op.isMultipart
-                                    && op.formParams != null
-                                    && op.formParams.stream().anyMatch(p -> p.required);
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
                     }
@@ -593,22 +589,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             existing instanceof Map
                                     ? (Map<String, Object>) existing
                                     : new HashMap<>();
-                    opDecorators.put("requiredMultipartBody", requiredMultipartBody);
                     final boolean uploadsBodySource =
                             op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                     opDecorators.put("uploadsBodySource", uploadsBodySource);
                     anyBodySource |= uploadsBodySource;
-                    // The missing-body error names the first required form part, the
-                    // canonical wording every other SDK uses, not the Options struct.
-                    opDecorators.put(
-                            "firstRequiredFormParam",
-                            op.formParams == null
-                                    ? ""
-                                    : op.formParams.stream()
-                                            .filter(p -> p.required)
-                                            .map(p -> p.baseName)
-                                            .findFirst()
-                                            .orElse(""));
                     op.vendorExtensions.put("op", opDecorators);
                     reorderAuthMethodsToSpecOrder(op);
                     anyBinaryStream |= markBinaryStream(op);
