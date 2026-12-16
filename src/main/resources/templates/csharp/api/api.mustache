@@ -462,21 +462,21 @@ public class {{classname}} : BaseApi, I{{classname}}
         {{#pathParams}}
 {{#vendorExtensions.contentJson}}
         path = path.Replace(
-            "{" + nameof({{paramName}}) + "}",
+            "{" + "{{{baseName}}}" + "}",
             SerializeContentParameter({{paramName}}, "path"),
             StringComparison.Ordinal
         );
 {{/vendorExtensions.contentJson}}
 {{^vendorExtensions.contentJson}}
         path = path.Replace(
-            "{" + nameof({{paramName}}) + "}",
+            "{" + "{{{baseName}}}" + "}",
 {{#vendorExtensions.decided.pathAllowReserved}}
             ValueSerializer.AllowReservedInPath(
-                (string)ValueSerializer.SerializeStyled(nameof({{paramName}}), {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!
+                (string)ValueSerializer.SerializeStyled("{{{baseName}}}", {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!
             ),
 {{/vendorExtensions.decided.pathAllowReserved}}
 {{^vendorExtensions.decided.pathAllowReserved}}
-            (string)ValueSerializer.SerializeStyled(nameof({{paramName}}), {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!,
+            (string)ValueSerializer.SerializeStyled("{{{baseName}}}", {{paramName}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})!,
 {{/vendorExtensions.decided.pathAllowReserved}}
             StringComparison.Ordinal
         );
