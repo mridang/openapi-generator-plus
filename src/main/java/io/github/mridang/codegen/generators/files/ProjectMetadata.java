@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.RawSpecReader;
 import io.github.mridang.codegen.generators.model.SpecProse;
@@ -33,6 +34,7 @@ public final class ProjectMetadata {
      * @param inputSpec where the document was loaded from, or null
      * @param logger where spec warnings are logged
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "the template values are written in place")
     public ProjectMetadata(Map<String, Object> additionalProperties, @Nullable String inputSpec, Logger logger) {
         this.additionalProperties = additionalProperties;
         this.inputSpec = inputSpec;
