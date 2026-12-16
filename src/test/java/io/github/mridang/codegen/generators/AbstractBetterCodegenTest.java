@@ -790,6 +790,42 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("an error schema declared under 429 and by a later operation under 404 is a client error in every language")
+  void anErrorSchemaSharedAcrossOperationsTakesItsParentFromEveryStatus(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths:\n"
+        + sharedErrorOperation("first", "429") + sharedErrorOperation("second", "404")
+        + "components:\n  schemas:\n    SharedFailure:\n      type: object\n      properties:\n"
+        + "        detail:\n          type: string\n",
+        StandardCharsets.UTF_8);
+    for (final String language : CODEGENS.keySet()) {
+      final Path out = dir.resolve(language);
+      ProbeGenerator.generate(language + "-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+      final List<Path> types;
+      try (java.util.stream.Stream<Path> files = Files.walk(out)) {
+        types = files.filter(Files::isRegularFile)
+            .filter(f -> String.valueOf(f.getFileName()).toLowerCase(Locale.ROOT).replaceAll("[_-]", "")
+                .matches("sharedfailure(exception|error)\\..+"))
+            .filter(f -> !String.valueOf(f.getFileName()).endsWith(".rbs"))
+            .collect(Collectors.toList());
+      }
+      assertEquals(1, types.size(), language);
+      final String type = Files.readString(types.get(0), StandardCharsets.UTF_8);
+      assertFalse(type.contains("TooManyRequests"), language + ":\n" + type);
+      assertFalse(type.contains("NotFound"), language + ":\n" + type);
+    }
+  }
+
+  private static String sharedErrorOperation(final String name, final String status) {
+    return "  /" + name + ":\n    get:\n      operationId: " + name + "\n      responses:\n"
+        + "        '200':\n          description: ok\n"
+        + "        '" + status + "':\n          description: failed\n          content:\n"
+        + "            application/json:\n              schema:\n"
+        + "                $ref: '#/components/schemas/SharedFailure'\n";
+  }
+
+  @Test
   @DisplayName("a model whose name is not an SDK type name keeps its name in every language")
   void unrelatedModelNamesAreUnchangedInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {
