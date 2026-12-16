@@ -741,7 +741,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         ctx.put("constructorSignature", buildSwiftConstructorSignature(spec, hasEnvVars, true));
         ctx.put("environmentSignature", buildSwiftConstructorSignature(spec, hasEnvVars, false));
         ctx.put("forwardArguments", buildSwiftForwardArguments(spec));
-        ctx.put("superCall", buildSwiftSuperCall(spec));
+        ctx.put("superCall", SwiftSchemeArguments.SUPER.joined(spec));
         // Basic, Bearer, API-key and Digest initializers validate their credentials and
         // throw ConfigurationException; the scheme subclass rethrows.
         final boolean superThrows = spec.kind().validatesCredentials();
@@ -826,7 +826,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .collect(Collectors.joining(", "));
     }
 
-    private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
+    static String formatSwiftScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 scope -> "\"" + escapeSwiftString(scope) + "\"");
     }
@@ -874,59 +874,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return out.toString();
     }
 
-    private static String buildSwiftSuperCall(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC
-                || spec.kind() == SchemeKind.DIGEST) {
-            return "host: host, username: username, password: password";
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return "host: host, token: token";
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            final String location = "." + NamingConvention.CAMEL_CASE.apply(
-                    spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header");
-            return "host: host, keyParamName: \"" + escapeSwiftString(spec.keyParamName())
-                    + "\", apiKey: apiKey, location: " + location;
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return "host: host, clientID: clientId, clientSecret: clientSecret, tokenURL: \""
-                    + spec.tokenUrl() + "\", scopes: "
-                    + formatSwiftScopes(spec.scopes());
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
-            return "host: host, clientID: clientId, clientSecret: clientSecret, tokenURL: \""
-                    + spec.tokenUrl() + "\", username: username, password: password, scopes: "
-                    + formatSwiftScopes(spec.scopes()) + refreshArg;
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
-            return "host: host, clientID: clientId, clientSecret: clientSecret, authorizationURL: \""
-                    + spec.authorizationUrl() + "\", tokenURL: \"" + spec.tokenUrl()
-                    + "\", redirectURI: redirectUri, scopes: "
-                    + formatSwiftScopes(spec.scopes()) + refreshArg;
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
-            return "host: host, clientID: clientId, deviceAuthorizationURL: \""
-                    + spec.authorizationUrl() + "\", tokenURL: \"" + spec.tokenUrl()
-                    + "\", scopes: " + formatSwiftScopes(spec.scopes()) + refreshArg;
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return "host: host, clientID: clientId, authorizationURL: \""
-                    + spec.authorizationUrl() + "\", scopes: "
-                    + formatSwiftScopes(spec.scopes());
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return "host: host, openIDConnectURL: \"" + spec.openIdConnectUrl()
-                    + "\", clientID: clientId, clientSecret: clientSecret, redirectURI: redirectUri"
-                    + ", scopes: []";
-        }
-        return "";
-    }
 
     /** {@inheritDoc} */
     @Override

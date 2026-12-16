@@ -1052,7 +1052,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         final List<String> superArgs = new ArrayList<>();
-        for (final String arg : buildPhpSuperArgs(spec)) {
+        for (final String arg : PhpSchemeArguments.SUPER.of(spec)) {
             superArgs.add(resolvedOAuthCredential(spec, arg));
         }
         ctx.put("superArgs", superArgs);
@@ -1219,63 +1219,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.putIfAbsent(key, scheme);
     }
 
-    private static String formatPhpScopes(@Nullable Map<String, String> scopes) {
+    static String formatPhpScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 BetterPHPCodegen::toPhpStringLiteral);
     }
 
-    private List<String> buildPhpSuperArgs(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC
-                || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("$host", "$username", "$password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("$host", "$token");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "$apiKey",
-                    "ApiKeyLocation::" + spec.keyIn());
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            final String scopes = formatPhpScopes(spec.scopes());
-            return List.of("$host", "$clientId", "$clientSecret",
-                    toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes);
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
-            final String scopes = formatPhpScopes(spec.scopes());
-            return List.of("$host", "$clientId", "$clientSecret",
-                    toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
-                    "$username", "$password", scopes, refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
-            final String scopes = formatPhpScopes(spec.scopes());
-            return List.of("$host", "$clientId", "$clientSecret",
-                    toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
-                    "$redirectUri", scopes, refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            final String scopes = formatPhpScopes(spec.scopes());
-            return List.of("$host", "$clientId",
-                    toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), scopes);
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
-            final String scopes = formatPhpScopes(spec.scopes());
-            return List.of("$host", "$clientId",
-                    toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
-                    toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes, refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.openIdConnectUrl(), "")),
-                    "$clientId", "$clientSecret", "$redirectUri", "[]");
-        }
-        return List.of();
-    }
 
     private static boolean isPassthroughConstructor(
             List<Map<String, String>> constructorParams, List<String> superArgs) {

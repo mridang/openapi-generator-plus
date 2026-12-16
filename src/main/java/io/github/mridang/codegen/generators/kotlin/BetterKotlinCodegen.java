@@ -910,7 +910,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             constructorParams.add(providerParam("apiKeyProvider"));
         }
         ctx.put("constructorParams", constructorParams);
-        ctx.put("superArgs", buildKotlinSuperArgs(spec, envNames));
+        ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
@@ -969,72 +969,17 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * The expression that resolves one credential of an OAuth or OpenID Connect scheme: the
      * argument, else its environment variable, else a failure naming the variable (F862).
      */
-    private static String resolvedCredential(
+    static String resolvedCredential(
             final String field, final Map<String, String> envNames) {
         return "CredentialEnvironment.require(" + field + ", \"" + envNames.get(field) + "\", \""
                 + field + "\")";
     }
 
-    private static String formatKotlinScopes(@Nullable Map<String, String> scopes) {
+    static String formatKotlinScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "listOf()", "listOf(", ")",
                 scope -> "\"" + scope + "\"");
     }
 
-    private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {
-        if (spec.kind() == SchemeKind.BASIC
-                || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password",
-                    "\"" + env.get("username") + "\"", "\"" + env.get("password") + "\"");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token?.takeIf { it.isNotEmpty() }", "tokenProvider", "\"" + env.get("token") + "\"");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("host", "\"" + escapeKotlinString(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
-                    "ApiKeyLocation." + spec.keyIn(), "apiKeyProvider",
-                    "\"" + env.get("apiKey") + "\"");
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of("host", resolvedCredential("clientId", env),
-                    resolvedCredential("clientSecret", env),
-                    "\"" + spec.tokenUrl() + "\"", formatKotlinScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
-            return List.of("host", resolvedCredential("clientId", env),
-                    resolvedCredential("clientSecret", env),
-                    "\"" + spec.tokenUrl() + "\"",
-                    resolvedCredential("username", env), resolvedCredential("password", env),
-                    formatKotlinScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
-            return List.of("host", resolvedCredential("clientId", env),
-                    resolvedCredential("clientSecret", env),
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    resolvedCredential("redirectUri", env), formatKotlinScopes(spec.scopes()),
-                    refreshArg);
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of("host", resolvedCredential("clientId", env),
-                    "\"" + spec.authorizationUrl() + "\"", formatKotlinScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final String refreshArg = spec.refreshUrl() != null
-                    ? "\"" + spec.refreshUrl() + "\"" : "null";
-            return List.of("host", resolvedCredential("clientId", env),
-                    "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
-                    formatKotlinScopes(spec.scopes()), refreshArg);
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
-                    resolvedCredential("clientId", env), resolvedCredential("clientSecret", env),
-                    resolvedCredential("redirectUri", env), "listOf()");
-        }
-        return List.of();
-    }
 
     /** {@inheritDoc} */
     @Override

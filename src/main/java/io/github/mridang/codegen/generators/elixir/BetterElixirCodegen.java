@@ -850,7 +850,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
-        ctx.put("superArgs", buildElixirSuperArgs(spec));
+        ctx.put("superArgs", ElixirSchemeArguments.SUPER.of(spec));
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", toElixirStringLiteral(String.valueOf(metadataUrl)));
@@ -902,70 +902,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .replace("\t", "\\t") + "\"";
     }
 
-    private static String formatElixirScopes(@Nullable Map<String, String> scopes) {
+    static String formatElixirScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
                 BetterElixirCodegen::toElixirStringLiteral);
     }
 
-    private List<String> buildElixirSuperArgs(SchemeAuthSpec spec) {
-        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
-            return List.of("host", "username", "password");
-        }
-        if (spec.kind() == SchemeKind.BEARER) {
-            return List.of("host", "token");
-        }
-        if (spec.kind() == SchemeKind.API_KEY) {
-            return List.of("host", toElixirStringLiteral(spec.keyParamName()), "api_key",
-                    ":" + (spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
-        }
-        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
-            return List.of("host", "client_id", "client_secret",
-                    toElixirStringLiteral(spec.tokenUrl()), formatElixirScopes(spec.scopes()));
-        }
-        // The refresh URL is passed as the `refresh_url` keyword option; the
-        // positional parameters end at the scopes list. It is written without
-        // brackets, which is the form mix format settles on — after two passes,
-        // which is why the formatter step runs twice.
-        if (spec.kind() == SchemeKind.PASSWORD) {
-            final List<String> args = new ArrayList<>(List.of("host", "client_id", "client_secret",
-                    toElixirStringLiteral(spec.tokenUrl()), "username", "password",
-                    formatElixirScopes(spec.scopes())));
-            if (spec.refreshUrl() != null) {
-                args.add("refresh_url: " + toElixirStringLiteral(spec.refreshUrl()));
-            }
-            return args;
-        }
-        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
-            final List<String> args = new ArrayList<>(List.of("host", "client_id", "client_secret",
-                    toElixirStringLiteral(spec.authorizationUrl()),
-                    toElixirStringLiteral(spec.tokenUrl()),
-                    "redirect_uri", formatElixirScopes(spec.scopes())));
-            if (spec.refreshUrl() != null) {
-                args.add("refresh_url: " + toElixirStringLiteral(spec.refreshUrl()));
-            }
-            return args;
-        }
-        if (spec.kind() == SchemeKind.IMPLICIT) {
-            return List.of("host", "client_id", toElixirStringLiteral(spec.authorizationUrl()),
-                    formatElixirScopes(spec.scopes()));
-        }
-        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
-            final List<String> args = new ArrayList<>(List.of("host", "client_id",
-                    toElixirStringLiteral(spec.authorizationUrl()),
-                    toElixirStringLiteral(spec.tokenUrl()),
-                    formatElixirScopes(spec.scopes())));
-            if (spec.refreshUrl() != null) {
-                args.add("refresh_url: " + toElixirStringLiteral(spec.refreshUrl()));
-            }
-            return args;
-        }
-        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
-            return List.of("host", toElixirStringLiteral(spec.openIdConnectUrl()),
-                    "client_id", "client_secret", "redirect_uri",
-                    formatElixirScopes(spec.scopes()));
-        }
-        return List.of();
-    }
 
     /**
      * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
