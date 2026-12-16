@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -15,36 +16,68 @@ import org.junit.jupiter.api.io.TempDir;
 class LineLengthGuardTest {
 
     private final LineLengthDirectives directives =
-            new LineLengthDirectives("//", "", "skip", "off", "on", Pattern.compile("<<<(\\w+)$"));
+            new LineLengthDirectives("/*", "*/", "ignore-next", "off", "on", Pattern.compile("<<<'(\\w+)'$"));
 
-    @Test
-    void aLongLineIsMarkedOnceOnTheLineAbove() {
-        List<String> marked = LineLengthGuard.mark(directives, List.of("a", "  long"), 1);
-        assertEquals(List.of("a", "  // skip", "  long"), marked);
-        assertEquals(marked, LineLengthGuard.mark(directives, marked, 2));
+    private List<String> mark(List<String> lines, int index) {
+        return LineLengthGuard.mark(directives, lines, index);
+    }
+
+    private static List<String> markAbove(List<String> lines, int index) {
+        List<String> marked = new ArrayList<>(lines);
+        marked.add(index, "// MARK");
+        return marked;
     }
 
     @Test
-    void aLineInABlockCommentIsMarkedAsACommentLine() {
-        assertEquals(List.of("/**", " * skip", " * long", " */"),
-                LineLengthGuard.mark(directives, List.of("/**", " * long", " */"), 1));
+    void aLongCodeLineGetsTheIgnoreCommentAboveItAtItsIndent() {
+        assertEquals(
+                List.of("class A {", "    /* ignore-next */", "    $x = 1;", "}"),
+                mark(List.of("class A {", "    $x = 1;", "}"), 1));
     }
 
     @Test
-    void aMultiLineStringIsWrappedInDisableAndEnable() {
-        assertEquals(List.of("// off", "$a = <<<TXT", "long", "TXT", "// on"),
-                LineLengthGuard.mark(directives, List.of("$a = <<<TXT", "long", "TXT"), 1));
+    void aLongLineOfABlockCommentGetsTheDirectiveAsACommentLine() {
+        assertEquals(
+                List.of("    /**", "     * ignore-next", "     * long text", "     */"),
+                mark(List.of("    /**", "     * long text", "     */"), 1));
+    }
+
+    @Test
+    void aStarLineOutsideABlockCommentIsMarkedAsCode() {
+        assertEquals(
+                List.of("    $a = ['*/*' => 1]", "    /* ignore-next */", "    * $b;"),
+                mark(List.of("    $a = ['*/*' => 1]", "    * $b;"), 1));
+    }
+
+    @Test
+    void aLongLineOfAMultiLineStringTurnsTheCheckOffAroundTheString() {
+        assertEquals(
+                List.of("    /* off */", "    $s = <<<'TXT'", "        long text", "        TXT;",
+                        "    /* on */", "    $y = 2;"),
+                mark(List.of("    $s = <<<'TXT'", "        long text", "        TXT;", "    $y = 2;"), 1));
+    }
+
+    @Test
+    void aLineThatAlreadyCarriesItsMarkIsLeftAsItIs() {
+        List<String> code = List.of("    /* ignore-next */", "    $x = 1;");
+        List<String> string = List.of("    /* off */", "    $s = <<<'TXT'", "        long", "        TXT;", "    /* on */");
+        assertEquals(code, mark(code, 1));
+        assertEquals(string, mark(string, 2));
     }
 
     @Test
     void onlyLinesOverTheLimitReachTheMarker(@TempDir Path dir) throws IOException {
         Path file = dir.resolve("a.txt");
         Files.writeString(file, "ok\ntoo long", StandardCharsets.UTF_8);
-        LineLengthGuard.enforce(dir, 5, (path, lines, index) -> {
-            List<String> marked = new ArrayList<>(lines);
-            marked.add(index, "#");
-            return marked;
-        });
-        assertEquals("ok\n#\ntoo long", Files.readString(file, StandardCharsets.UTF_8));
+        LineLengthGuard.enforce(dir, 5, (path, lines, index) -> markAbove(lines, index));
+        assertEquals("ok\n// MARK\ntoo long", Files.readString(file, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void aFileThatIsNotTextIsLeftAlone(@TempDir Path dir) throws IOException {
+        byte[] binary = {(byte) 0xC3, (byte) 0x28};
+        Files.write(dir.resolve("Blob.kt"), binary);
+        LineLengthGuard.enforce(dir, 1, (path, lines, index) -> markAbove(lines, index));
+        assertArrayEquals(binary, Files.readAllBytes(dir.resolve("Blob.kt")));
     }
 }

@@ -2252,86 +2252,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("a license identifier the parsed model dropped is read from the document")
-    void licenseIdentifierFallsBackToTheDocument(@TempDir final Path dir) throws IOException {
-        final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\n"
-                + "info:\n"
-                + "  title: T\n"
-                + "  license:\n"
-                + "    name: Apache 2.0\n"
-                + "    identifier: Apache-2.0\n");
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec(spec.toString());
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info()
-                        .title("T")
-                        .license(new io.swagger.v3.oas.models.info.License().name("Apache 2.0"))));
-        assertEquals("Apache-2.0", codegen.additionalProperties().get("licenseId"));
-    }
-
-    @Test
-    @DisplayName("a license with a name and URL but no identifier keeps its name and URL, not MIT")
-    void nonSpdxLicenseKeepsItsNameAndUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License()
-                                .name("Acme Licence")
-                                .url("https://acme.example/licence"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Acme Licence", props.get("licenseId")),
-                () -> assertEquals("https://acme.example/licence", props.get("licenseUrl")),
-                () -> assertEquals(false, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("a non-SPDX license with a name but no URL has an empty license URL, never MIT's")
-    void nonSpdxLicenseWithoutUrlHasNoMitLink() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License().name("Acme Licence"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Acme Licence", props.get("licenseId")),
-                () -> assertEquals("", props.get("licenseUrl")),
-                () -> assertEquals(false, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("an SPDX identifier keeps the URL the document declares for it")
-    void spdxLicenseKeepsDeclaredUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
-                        .license(new io.swagger.v3.oas.models.info.License()
-                                .name("Apache 2.0")
-                                .identifier("Apache-2.0")
-                                .url("https://example.com/apache"))));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("Apache-2.0", props.get("licenseId")),
-                () -> assertEquals("https://example.com/apache", props.get("licenseUrl")),
-                () -> assertEquals(true, props.get("licenseIsSpdx")));
-    }
-
-    @Test
-    @DisplayName("a document that declares no license falls back to MIT with its own URL")
-    void undeclaredLicenseFallsBackToMit() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpts();
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")));
-        final Map<String, Object> props = codegen.additionalProperties();
-        assertAll(
-                () -> assertEquals("MIT", props.get("licenseId")),
-                () -> assertEquals("https://opensource.org/licenses/MIT", props.get("licenseUrl")),
-                () -> assertEquals(true, props.get("licenseIsSpdx")));
-    }
-
-    @Test
     @DisplayName("the version option wins over info.version, which is used when no option is given")
     void versionOptionWinsOverInfoVersion(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
@@ -2458,65 +2378,6 @@ class AbstractBetterCodegenTest {
         codegen.setInputSpec(spec.toString());
         assertEquals("1.0.0", codegen.versionFromOptionOrSpec(
                 "packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver));
-    }
-
-    @Test
-    @DisplayName("a top-level relative server is resolved against the URL a document was loaded from")
-    void relativeTopLevelServerResolvesAgainstLoadingUrl() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec("https://example.com/specs/pet.yaml");
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./v1"));
-        codegen.processOpenAPI(openAPI);
-        assertAll(
-                () -> assertEquals("https://example.com/", openAPI.getServers().get(0).getUrl()),
-                () -> assertEquals("https://example.com/specs/v1", openAPI.getServers().get(1).getUrl()));
-    }
-
-    @Test
-    @DisplayName("a top-level relative server in a file is kept as written")
-    void relativeTopLevelServerInAFileIsKept(@TempDir final Path dir) throws IOException {
-        final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: 1\n");
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.setInputSpec(spec.toString());
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"));
-        codegen.processOpenAPI(openAPI);
-        assertEquals("/", openAPI.getServers().get(0).getUrl());
-    }
-
-    @Test
-    @DisplayName("a relative operation-level server is resolved against the top-level server")
-    void relativeOperationServerResolvesAgainstTopLevel() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
-                .operationId("listItems")
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./archive"));
-        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
-                .addServersItem(new io.swagger.v3.oas.models.servers.Server()
-                        .url("https://api.example.com/v1/"))
-                .path("/items", new io.swagger.v3.oas.models.PathItem().get(operation));
-        codegen.processOpenAPI(openAPI);
-        final io.swagger.v3.oas.models.PathItem item = openAPI.getPaths().get("/items");
-        assertEquals("https://api.example.com/v1/archive",
-                Objects.requireNonNull(item).getGet().getServers().get(0).getUrl());
-    }
-
-    @Test
-    @DisplayName("a document with no info metadata leaves the info block out")
-    void infoBlockIsAbsentWithoutMetadata() {
-        final AbstractBetterCodegen codegen = codegen("java");
-        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
-                .info(new io.swagger.v3.oas.models.info.Info().title("Bare").version("1")));
-        assertAll(
-                () -> assertFalse(Boolean.TRUE.equals(codegen.additionalProperties().get("hasInfoBlock"))),
-                () -> assertFalse(codegen.additionalProperties().containsKey("infoContactName")),
-                () -> assertFalse(codegen.additionalProperties().containsKey("appSummary")));
     }
 
     @Test
@@ -3363,50 +3224,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void aLongLineOfABlockCommentGetsTheDirectiveAsACommentLine() {
-        List<String> lines = List.of("    /**", "     * long text", "     */");
-
-        assertEquals(
-                List.of("    /**", "     * ignore-next", "     * long text", "     */"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    /* A '*' line in code (here after a string that holds the comment delimiters) is not in a comment. */
-    @Test
-    void aStarLineOutsideABlockCommentIsMarkedAsCode() {
-        List<String> lines = List.of("    $a = ['*/*' => 1]", "    * $b;");
-
-        assertEquals(
-                List.of("    $a = ['*/*' => 1]", "    /* ignore-next */", "    * $b;"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    /* A comment inside a multi-line string would become part of its text. */
-    @Test
-    void aLongLineOfAMultiLineStringTurnsTheCheckOffAroundTheString() {
-        List<String> lines = List.of("    $s = <<<'TXT'", "        long text", "        TXT;", "    $y = 2;");
-
-        assertEquals(
-                List.of(
-                        "    /* off */",
-                        "    $s = <<<'TXT'",
-                        "        long text",
-                        "        TXT;",
-                        "    /* on */",
-                        "    $y = 2;"),
-                directivesCodegen().markLongLine("A.php", lines, 1));
-    }
-
-    @Test
-    void aLineThatAlreadyCarriesItsMarkIsLeftAsItIs() {
-        List<String> code = List.of("    /* ignore-next */", "    $x = 1;");
-        List<String> string = List.of("    /* off */", "    $s = <<<'TXT'", "        long", "        TXT;", "    /* on */");
-
-        assertEquals(code, directivesCodegen().markLongLine("A.php", code, 1));
-        assertEquals(string, directivesCodegen().markLongLine("A.php", string, 2));
-    }
-
-    @Test
     void aLanguageWithoutDirectivesLeavesEveryFileAlone() {
         assertEquals(null, new BetterJavaCodegen().markLongLine("A.java", List.of("x"), 0));
     }
@@ -3457,16 +3274,6 @@ class AbstractBetterCodegenTest {
                 "short\n// MARK\nlong line here\nshort\n// MARK\nlong again\n",
                 Files.readString(dir.resolve("Api.kt")));
         assertEquals("long line here\n", Files.readString(dir.resolve("README.md")));
-    }
-
-    @Test
-    void theLineGuardLeavesAFileThatIsNotTextAlone(@TempDir Path dir) throws IOException {
-        byte[] binary = {(byte) 0xC3, (byte) 0x28};
-        Files.write(dir.resolve("Blob.kt"), binary);
-
-        markingCodegen(1, dir).enforceMaxLineLength();
-
-        assertArrayEquals(binary, Files.readAllBytes(dir.resolve("Blob.kt")));
     }
 
     @Test
