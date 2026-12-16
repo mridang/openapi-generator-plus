@@ -956,6 +956,14 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A spec with a schema that clashes sees that model renamed in all twelve SDKs; a spec without a clash generates the same bytes as before. An id that repeats and is numbered by the parent generator (`status_0`) is not reserved under its numbered name (#333).
 
+## D276: The type an operation prints is decided by the shared generator, with the models
+
+**Decision.** The type of every parameter, request body, response and header is decided once by `OperationTypes` (reached through `SharedModelGenerator.Result.operationTypes()`), from the same graph, names and descriptor as the models, so an operation prints the type of the model it names and imports exactly the models that type names. A reference to an alias prints what the alias stands for (a string alias is `String`, not a model name), an `allOf` of one reference with members that only annotate (a `default`, a restated `type`) is that reference, an inline enum is its base scalar, and a schema that cannot be resolved (an inline object with structure, a missing component) prints the language's generic type and logs a warning; generation never stops on it. An operation prints no field annotation, no nullable wrapper and no item annotation, a set only where the language writes sets outside models, and a free-form object as the language's object type. A synthesised success union takes a component key without `/` or `~`, so every reference to it resolves.
+
+**Why.** The old openapi-generator hooks named a model by its component key, which disagreed with the models the shared generator declared: GitHub (an operation id with a slash) and Cloudflare (an enum reference with a default beside it, and a path parameter that references an alias of an alias) stopped generation in Java, Kotlin and Python, and the other languages wrote a type no file declares (#337, follow-up of #328).
+
+**Consequences.** A spec without these shapes generates the same bytes as before. The operation id `repos/get-contributors-stats` keeps its method name; only the key of its synthesised response union changes.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

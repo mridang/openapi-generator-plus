@@ -5562,4 +5562,157 @@ class AbstractBetterCodegenTest {
     assertAll(checks);
   }
 
+
+  /** The success union an operation id with a slash synthesises, its array and its object variant. */
+  private static final String SLASH_OPERATION_ID_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /stats:",
+      "    get:",
+      "      operationId: repos/getStats",
+      "      responses:",
+      "        '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Item'}}}}}",
+      "        '202': {description: acc, content: {application/json: {schema: {type: object}}}}",
+      "components:",
+      "  schemas:",
+      "    Item:",
+      "      type: object",
+      "      properties:",
+      "        total: {type: integer}",
+      "");
+
+  /** A query parameter that is an enum reference with a default beside it. */
+  private static final String ENUM_WITH_DEFAULT_PARAMETER_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /tests:",
+      "    get:",
+      "      operationId: listTests",
+      "      parameters:",
+      "        - name: region",
+      "          in: query",
+      "          schema:",
+      "            allOf:",
+      "              - $ref: '#/components/schemas/observatory_region'",
+      "              - {default: us-central1, type: string}",
+      "      responses:",
+      "        '200': {description: ok}",
+      "components:",
+      "  schemas:",
+      "    observatory_region:",
+      "      type: string",
+      "      enum: [asia-east1, us-central1]",
+      "");
+
+  /** A path parameter that references a schema which only wraps a string alias. */
+  private static final String ALIAS_OF_ALIAS_PARAMETER_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /accounts/{account_id}:",
+      "    get:",
+      "      operationId: accountsDetails",
+      "      parameters:",
+      "        - name: account_id",
+      "          in: path",
+      "          required: true",
+      "          schema: {$ref: '#/components/schemas/account_identifier'}",
+      "      responses:",
+      "        '200': {description: ok}",
+      "components:",
+      "  schemas:",
+      "    common_identifier: {type: string, maxLength: 32}",
+      "    account_identifier:",
+      "      description: Account identifier tag.",
+      "      allOf:",
+      "        - $ref: '#/components/schemas/common_identifier'",
+      "");
+
+  @Test
+  @DisplayName("every SDK generates an operation whose id has a slash and whose 2xx responses differ")
+  void everySdkGeneratesAnOperationIdWithASlashAndTwoSuccessSchemas(@TempDir final Path work)
+      throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final String text =
+          ProbeGenerator.generateText(
+              generator, SLASH_OPERATION_ID_SPEC, Files.createDirectory(work.resolve(generator)));
+      assertTrue(text.contains("ReposGetStatsResponse"), generator);
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK generates a parameter that is an enum reference with a default beside it")
+  void everySdkGeneratesAnEnumReferenceParameterWithADefault(@TempDir final Path work)
+      throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final String text =
+          ProbeGenerator.generateText(
+              generator,
+              ENUM_WITH_DEFAULT_PARAMETER_SPEC,
+              Files.createDirectory(work.resolve(generator)));
+      assertTrue(text.contains("ObservatoryRegion"), generator);
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK prints a parameter that references an alias of an alias as the scalar it stands for")
+  void everySdkPrintsAnAliasOfAnAliasParameterAsItsScalar(@TempDir final Path work)
+      throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final String text =
+          ProbeGenerator.generateText(
+              generator,
+              ALIAS_OF_ALIAS_PARAMETER_SPEC,
+              Files.createDirectory(work.resolve(generator)));
+      assertFalse(
+          text.contains("AccountIdentifier"),
+          generator + " " + text.substring(Math.max(0, text.indexOf("AccountIdentifier") - 80), Math.min(text.length(), text.indexOf("AccountIdentifier") + 80)));
+    }
+  }
+
+
+  /** A response with an integer header that has no format, inline and as a referenced header. */
+  private static final String UNFORMATTED_INTEGER_HEADER_SPEC = String.join(
+      "\n",
+      "openapi: 3.0.3",
+      "info: {title: Repro, version: '1'}",
+      "paths:",
+      "  /limits:",
+      "    get:",
+      "      operationId: getLimits",
+      "      responses:",
+      "        '200':",
+      "          description: ok",
+      "          headers:",
+      "            X-Plain: {schema: {type: integer}}",
+      "            X-Shared: {$ref: '#/components/headers/Limit'}",
+      "            X-Wide: {schema: {type: integer, format: int64}}",
+      "          content:",
+      "            application/json:",
+      "              schema: {type: string}",
+      "components:",
+      "  headers:",
+      "    Limit: {schema: {type: integer}}",
+      "");
+
+  @Test
+  @DisplayName("a response header with an unformatted integer is a 32-bit integer and a declared int64 stays 64-bit")
+  void anUnformattedIntegerResponseHeaderKeepsItsWidth(@TempDir final Path work) throws IOException {
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      if (!generator.contains("kotlin")) {
+        continue;
+      }
+      final String text = ProbeGenerator.generateText(generator, UNFORMATTED_INTEGER_HEADER_SPEC, work);
+      assertAll(
+          () -> assertTrue(text.contains("val xPlain: Int?"), "inline header"),
+          () -> assertTrue(text.contains("val xShared: Int?"), "referenced header"),
+          () -> assertTrue(text.contains("val xWide: Long?"), "int64 header"));
+    }
+  }
+
 }

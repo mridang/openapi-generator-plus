@@ -1461,6 +1461,82 @@ public final class ModelDescriptor {
         return followsReferencedDefaults;
     }
 
+    /**
+     * The openapi-generator type keys ({@code DefaultCodegen.getSchemaType} returns one for every
+     * primitive schema) and the scalar kind each one is. A language with a model descriptor gets
+     * its type mapping from this table and its scalar texts, so it registers no type itself.
+     */
+    public static final Map<String, TypeNode.ScalarKind> SCALAR_TYPE_KEYS = Map.ofEntries(
+            Map.entry("string", TypeNode.ScalarKind.STRING),
+            Map.entry("char", TypeNode.ScalarKind.STRING),
+            Map.entry("boolean", TypeNode.ScalarKind.BOOL),
+            Map.entry("int", TypeNode.ScalarKind.INT32),
+            Map.entry("integer", TypeNode.ScalarKind.INT32),
+            Map.entry("long", TypeNode.ScalarKind.INT64),
+            Map.entry("short", TypeNode.ScalarKind.INT16),
+            Map.entry("float", TypeNode.ScalarKind.FLOAT32),
+            Map.entry("double", TypeNode.ScalarKind.FLOAT64),
+            Map.entry("number", TypeNode.ScalarKind.NUMBER),
+            Map.entry("decimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("BigDecimal", TypeNode.ScalarKind.DECIMAL),
+            Map.entry("date", TypeNode.ScalarKind.DATE),
+            Map.entry("DateTime", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("date-time", TypeNode.ScalarKind.DATE_TIME),
+            Map.entry("time", TypeNode.ScalarKind.TIME),
+            Map.entry("duration", TypeNode.ScalarKind.DURATION),
+            Map.entry("ipv4", TypeNode.ScalarKind.IPV4),
+            Map.entry("ipv6", TypeNode.ScalarKind.IPV6),
+            Map.entry("UUID", TypeNode.ScalarKind.UUID),
+            Map.entry("URI", TypeNode.ScalarKind.URI),
+            Map.entry("ByteArray", TypeNode.ScalarKind.BYTES),
+            Map.entry("byte", TypeNode.ScalarKind.BYTES),
+            Map.entry("binary", TypeNode.ScalarKind.BINARY),
+            Map.entry("file", TypeNode.ScalarKind.BINARY),
+            Map.entry("object", TypeNode.ScalarKind.OBJECT),
+            Map.entry("AnyType", TypeNode.ScalarKind.ANY));
+
+
+    /**
+     * The text the language's type mapping gives an openapi-generator type key: the extra type it names,
+     * the free-form object it declares for {@code object}, or the text of the kind the key stands for.
+     *
+     * @return the text, or null when the language maps no text to the key
+     */
+    @Nullable
+    public String typeMappingText(String key) {
+        String extra = extraTypes.get(key);
+        if (extra != null) {
+            return extra;
+        }
+        if ("object".equals(key) && declaredFreeFormObject() != null) {
+            return declaredFreeFormObject();
+        }
+        TypeNode.ScalarKind kind = SCALAR_TYPE_KEYS.get(key);
+        return kind != null && (!kind.optional() || declaresScalar(kind)) ? scalarText(kind) : null;
+    }
+
+    /**
+     * The text an operation prints for a scalar kind: what the type mapping gives the keys of the kind (an
+     * extra type such as Python's {@code AwareDatetime} for a date-time wins over the kind's text).
+     */
+    public String operationScalarText(TypeNode.ScalarKind kind) {
+        for (Map.Entry<String, TypeNode.ScalarKind> key : new java.util.TreeMap<>(SCALAR_TYPE_KEYS).entrySet()) {
+            // A binary schema has the type key "file" (its "binary" key is the in-model spelling).
+            boolean skip = kind == TypeNode.ScalarKind.BINARY && !"file".equals(key.getKey());
+            String over = key.getValue() == kind && !skip ? extraTypes.get(key.getKey()) : null;
+            if (over != null) {
+                return over;
+            }
+        }
+        return scalarText(kind);
+    }
+
+    /** The text an operation prints for an object schema with no properties and no value type. */
+    public String freeFormObjectText() {
+        String text = typeMappingText("object");
+        return text != null ? text : "Object";
+    }
+
     /** The text of a scalar kind, or the text of its fallback when the descriptor declares none. */
     public String scalarText(TypeNode.ScalarKind kind) {
         String text = scalars.get(kind);

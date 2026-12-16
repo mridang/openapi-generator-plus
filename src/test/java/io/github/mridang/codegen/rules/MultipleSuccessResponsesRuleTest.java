@@ -205,4 +205,29 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
 
         assertEquals("Reserve_stockResponse2", Objects.requireNonNull(op(api).getExtensions()).get(MultipleSuccessResponsesRule.X_SUCCESS_UNION));
     }
+
+    @Test
+    @DisplayName("Should key the synthesised components by a name that is a valid reference, whatever the operation id holds")
+    void everyReferenceTheRuleWritesResolvesForAnOperationIdWithASlash() {
+        final Operation op = new Operation().operationId("repos/get-contributors~stats").responses(new ApiResponses()
+                .addApiResponse("200", json(new io.swagger.v3.oas.models.media.ArraySchema().items(ref("Reservation"))))
+                .addApiResponse("202", json(new ObjectSchema())));
+        final Components components = new Components();
+        components.addSchemas("Reservation", new ObjectSchema());
+        final OpenAPI api = new OpenAPI().path("/r", new PathItem().post(op)).components(components);
+
+        rule.apply(api, Map.of(), logger);
+
+        final java.util.Set<String> schemas = Objects.requireNonNull(api.getComponents().getSchemas()).keySet();
+        final String prefix = "#/components/schemas/";
+        final String unionRef = responseRef(api, "200");
+        assertTrue(unionRef.startsWith(prefix) && schemas.contains(unionRef.substring(prefix.length())), unionRef);
+        for (final Object variant : schema(api, unionRef.substring(prefix.length())).getOneOf()) {
+            final String ref = ((Schema<?>) variant).get$ref();
+            assertTrue(schemas.contains(ref.substring(prefix.length())), ref);
+        }
+        for (final String key : schemas) {
+            assertFalse(key.contains("/") || key.contains("~"), key);
+        }
+    }
 }

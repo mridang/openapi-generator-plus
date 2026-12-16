@@ -1649,7 +1649,7 @@ public final class ModelRenderer {
                 return unformatted;
             }
             if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
-                return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
+                return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
             }
             if (s.format() != null && descriptor.formats().containsKey(s.format())) {
                 return descriptor.formats().get(s.format());
@@ -1719,6 +1719,92 @@ public final class ModelRenderer {
         }
         all.removeIf(id -> id.equals(owner) || isInlineEnum(id));
         return TypeRef.of(text, all, names);
+    }
+
+    /** True while the renderer prints the type of a response header, see {@link #forHeaders}. */
+    private boolean headerPosition;
+
+    /**
+     * A renderer that prints the type of a response header: as an operation prints a type, except that an
+     * integer with no format is the 32-bit integer unless the language declares a type for such an integer.
+     */
+    static ModelRenderer forHeaders(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> tokens) {
+        ModelRenderer renderer = new ModelRenderer(graph, decisions, descriptor, tokens);
+        renderer.headerPosition = true;
+        return renderer;
+    }
+
+    /** A renderer that prints types outside any model, as an operation prints them. */
+    static ModelRenderer forOperations(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> tokens) {
+        return new ModelRenderer(graph, decisions, descriptor, tokens);
+    }
+
+    /**
+     * The printed type of a type node in operation position (a parameter, a body, a response). An operation
+     * writes the plain type of each scalar (no field annotation, no item annotation, no nullable wrapper),
+     * a set only where the language writes sets outside models, a container of a language that erases its
+     * items without them, and a reference by the language's reference pattern when it declares types.
+     */
+    String operationTypeText(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) t;
+            String unformatted = descriptor.unformattedInteger();
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+                return unformatted;
+            }
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && headerPosition) {
+                return descriptor.operationScalarText(TypeNode.ScalarKind.INT32);
+            }
+            if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER) {
+                // A number with no format is the language's number type (its floating-point type when it has none).
+                return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
+            }
+            if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.wire() == TypeNode.Wire.JSON_NUMBER) {
+                TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
+                return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
+            }
+            return descriptor.operationScalarText(s.kind());
+        }
+        if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String setPattern = descriptor.setPattern();
+            boolean set = list.unique() && setPattern != null && !descriptor.setsOnlyInModels();
+            if (descriptor.erasesContainerItems()) {
+                return set ? descriptor.setName() : descriptor.listName();
+            }
+            String pattern = set && setPattern != null ? setPattern : descriptor.listPattern();
+            return pattern.replace(HOLE, operationTypeText(list.item()));
+        }
+        if (t instanceof TypeNode.MapOf) {
+            if (((TypeNode.MapOf) t).freeForm()) {
+                return descriptor.freeFormObjectText();
+            }
+            if (descriptor.erasesContainerItems()) {
+                return descriptor.mapName();
+            }
+            return descriptor.mapPattern().replace(HOLE, operationTypeText(((TypeNode.MapOf) t).value()));
+        }
+        if (t instanceof TypeNode.Tuple) {
+            return typeText(t);
+        }
+        String name = decisions.typeName(((TypeNode.Ref) t).target());
+        if (descriptor.qualifiedBuiltins().containsKey(name) && descriptor.qualifiedReference() != null) {
+            return decisions.layout(descriptor.qualifiedReference()).replace(HOLE, name);
+        }
+        return descriptor.declaresTypes() ? qualify(name) : name;
+    }
+
+    /** The structured reference of a type node as an operation prints it, see {@link #operationTypeText}. */
+    TypeRef operationTypeRef(TypeNode t) {
+        List<ModelId> models = new ArrayList<>();
+        collectModels(t, models);
+        List<String> names = new ArrayList<>(models.size());
+        for (ModelId id : models) {
+            names.add(decisions.typeName(id));
+        }
+        return TypeRef.of(operationTypeText(t), models, names);
     }
 
     /** The structured reference of {@code t}, as a field or a variant of {@code graph} prints it. */

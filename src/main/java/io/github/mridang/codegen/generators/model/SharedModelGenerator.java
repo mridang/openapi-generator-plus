@@ -20,8 +20,11 @@ public final class SharedModelGenerator {
         private final Map<ModelId, DecidedModel> models;
         private final List<String> diagnostics;
         private final Map<String, DecidedTuple> tuples;
+        private final OperationTypes operationTypes;
 
-        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics, Map<String, DecidedTuple> tuples) {
+        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics, Map<String, DecidedTuple> tuples,
+                OperationTypes operationTypes) {
+            this.operationTypes = operationTypes;
             this.tuples = Collections.unmodifiableMap(tuples);
             this.models = Collections.unmodifiableMap(models);
             this.diagnostics = Collections.unmodifiableList(diagnostics);
@@ -29,6 +32,11 @@ public final class SharedModelGenerator {
 
         public Map<ModelId, DecidedModel> models() {
             return models;
+        }
+
+        /** The decision of the types an operation prints, made with the same graph, names and descriptor as the models. */
+        public OperationTypes operationTypes() {
+            return operationTypes;
         }
 
         /** The tuple components of the document by name, in component order; none has a model. */
@@ -58,13 +66,15 @@ public final class SharedModelGenerator {
      */
     public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor,
             PipelineInput input) {
-        ModelGraph graph = ModelResolver.resolve(components, descriptor);
+        ModelResolver resolver = ModelResolver.run(components, descriptor);
+        ModelGraph graph = resolver.graph();
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
         ModelInvariants.check(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input.tokens(),
                 input.discriminatorDefaults());
         Map<String, DecidedTuple> tuples = descriptor.tuplePattern() == null ? Map.of()
                 : ModelRenderer.renderTuples(graph, decisions, descriptor, input.tokens(), input);
-        return new Result(models, graph.diagnostics(), tuples);
+        return new Result(models, graph.diagnostics(), tuples,
+                new OperationTypes(resolver, decisions, descriptor, input.tokens()));
     }
 }
