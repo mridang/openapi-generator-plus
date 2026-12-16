@@ -768,6 +768,14 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'store_api.rbs')).fetch(0))
     listed = interface_methods(source, '_StoreApiInterface')
     group = Petstore::Client::Api::StoreApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'audit_shelves'
+    _(listed).must_include 'audit_shelves_with_http_info'
+    _(group).must_respond_to :audit_shelves
+    _(group).must_respond_to :audit_shelves_with_http_info
+    _(listed).must_include 'count_shelves'
+    _(listed).must_include 'count_shelves_with_http_info'
+    _(group).must_respond_to :count_shelves
+    _(group).must_respond_to :count_shelves_with_http_info
     _(listed).must_include 'create_account'
     _(listed).must_include 'create_account_with_http_info'
     _(group).must_respond_to :create_account
@@ -870,6 +878,10 @@ describe 'Client' do
     _(listed).must_include 'place_order_with_http_info'
     _(group).must_respond_to :place_order
     _(group).must_respond_to :place_order_with_http_info
+    _(listed).must_include 'plan_shelves'
+    _(listed).must_include 'plan_shelves_with_http_info'
+    _(group).must_respond_to :plan_shelves
+    _(group).must_respond_to :plan_shelves_with_http_info
     _(listed).must_include 'reserve_stock'
     _(listed).must_include 'reserve_stock_with_http_info'
     _(group).must_respond_to :reserve_stock

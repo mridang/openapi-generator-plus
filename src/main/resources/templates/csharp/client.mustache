@@ -72,25 +72,25 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     /// credential here is sent without one.
     /// </summary>
     /// <param name="host">API base URL.</param>
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     /// <param name="{{argName}}">Credential for the <c>{{schemeName}}</c> security scheme, or null for none.</param>
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
     public {{clientClassName}}(
         string host,
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}? {{argName}} = null,
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null)
         : this(
             host,
             null,
             SchemeAuthenticatorMap(
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
                 ("{{schemeName}}", {{argName}}){{^-last}},{{/-last}}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
             ),
             transportOptions,
             callHook) { }

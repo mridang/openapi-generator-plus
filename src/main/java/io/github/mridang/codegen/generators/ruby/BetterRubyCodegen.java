@@ -20,6 +20,7 @@ import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -1303,31 +1304,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final CodegenOperation op = options.operation();
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
-        // Collect model type imports for require_relative
+        // Every model the decided types of the parameters name is required.
         final List<String> modelRequires = new ArrayList<>();
         for (final CodegenParameter p : optionsParams) {
-            if (!p.isArray && !p.isMap && !p.isPrimitiveType && p.baseType != null
-                    && !languageSpecificPrimitives.contains(p.baseType)) {
-                final String modelFile = NamingConvention.SNAKE_CASE.apply(p.baseType);
-                modelRequires.add("require_relative '../../models/" + modelFile + "'");
-            }
-            if ((p.isArray || p.isMap) && p.items != null && p.items.baseType != null
-                    && !p.items.isPrimitiveType
-                    && !languageSpecificPrimitives.contains(p.items.baseType)) {
-                final String modelFile = NamingConvention.SNAKE_CASE.apply(p.items.baseType);
-                final String req = "require_relative '../../models/" + modelFile + "'";
-                if (!modelRequires.contains(req)) {
-                    modelRequires.add(req);
-                }
-            }
-            // A $ref to a top-level enum carries its type name in dataType
-            // (baseType is null), so the two branches above skip it. The RBS
-            // sig already types the reader as Models::<Enum>, so the source
-            // file must require it too — mirror node/java/kotlin/php/csharp.
-            if (p.isEnumRef && p.dataType != null
-                    && !languageSpecificPrimitives.contains(p.dataType)) {
-                final String modelFile = NamingConvention.SNAKE_CASE.apply(p.dataType);
-                final String req = "require_relative '../../models/" + modelFile + "'";
+            for (final String model : decidedModels(p)) {
+                final String req =
+                        "require_relative '../../models/" + NamingConvention.SNAKE_CASE.apply(model) + "'";
                 if (!modelRequires.contains(req)) {
                     modelRequires.add(req);
                 }
@@ -1379,33 +1361,18 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Qualifies an RBS type string with the {@code Models::} prefix
-     * when the parameter's base type is a non-primitive model type.
-     * Uses word-boundary-safe regex replacement to avoid matching
-     * substrings of longer type names.
+     * Qualifies an RBS type string with the {@code Models::} prefix for every model the
+     * decided type of the parameter names, at any depth: a model that is the value of a map
+     * is qualified like a model that is the whole type.
      */
-    private String qualifyRbsModelType(String rbsType, CodegenParameter p) {
-        if (p.baseType != null && !languageSpecificPrimitives.contains(p.baseType)
-                && !rbsType.contains("Models::")) {
-            return rbsType.replaceAll(
-                    "\\b" + Pattern.quote(p.baseType) + "\\b", "Models::" + p.baseType);
+    static String qualifyRbsModels(String rbsType, Collection<String> models) {
+        String qualified = rbsType;
+        for (final String model : models) {
+            qualified = Pattern.compile("(?<![\\w:])" + Pattern.quote(model) + "\\b")
+                    .matcher(qualified)
+                    .replaceAll(Matcher.quoteReplacement("Models::" + model));
         }
-        // A $ref to a top-level enum carries its type name in dataType (baseType
-        // is null); its RBS type lives under Models:: too.
-        if (p.isEnumRef && p.dataType != null
-                && !languageSpecificPrimitives.contains(p.dataType)
-                && !rbsType.contains("Models::")) {
-            return rbsType.replaceAll(
-                    "\\b" + Pattern.quote(p.dataType) + "\\b", "Models::" + p.dataType);
-        }
-        // A content-encoded parameter (OAS `content`, not `schema`) carries its
-        // model name in dataType with no baseType; qualify it the same way.
-        if (p.baseType == null && p.dataType != null
-                && rbsType.equals(p.dataType)
-                && p.dataType.matches("[A-Z][A-Za-z0-9]*")) {
-            return qualifySingleType(p.dataType);
-        }
-        return rbsType;
+        return qualified;
     }
 
     /**
@@ -1418,7 +1385,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
             return toRbsType(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
         }
-        final String rbsType = qualifyRbsModelType(String.valueOf(p.vendorExtensions.get("docType")), p);
+        final String rbsType = qualifyRbsModels(String.valueOf(p.vendorExtensions.get("docType")), decidedModels(p));
         final boolean upload = p.isFile || p.isBinary
                 || (p.items != null && (p.items.isFile || p.items.isBinary));
         final String type =

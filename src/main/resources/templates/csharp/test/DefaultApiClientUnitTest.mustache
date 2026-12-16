@@ -1627,7 +1627,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Basic dXNlcjpwYXNz", client.ProxyAuthorizationHeader);
     }
 
-    {{#hasApiKeyHeaderNames}}
+    {{#decided.clientHasApiKeyHeaderNames}}
     [Theory(DisplayName = "strips default headers and credential named headers on a cross origin redirect")]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
@@ -1868,9 +1868,9 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "transport056")]
     public void SensitiveHeaderNamesIncludesApiKeyHeaderNames()
     {
-        {{#apiKeyHeaderNames}}
+        {{#decided.clientApiKeyHeaderNames}}
         Assert.Contains("{{name}}", DefaultApiClient.SensitiveHeaderNames);
-        {{/apiKeyHeaderNames}}
+        {{/decided.clientApiKeyHeaderNames}}
     }
 
     [Fact(DisplayName = "api key header stripped on cross origin redirect")]
@@ -1880,7 +1880,7 @@ public class DefaultApiClientUnitTest
         // Use the first spec-declared API-key header for the assertion.
         string[] apiKeyHeaderNames =
         [
-            {{#apiKeyHeaderNames}}"{{name}}", {{/apiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}"{{name}}", {{/decided.clientApiKeyHeaderNames}}
         ];
         string apiKeyHeader = apiKeyHeaderNames[0];
 
@@ -1903,7 +1903,7 @@ public class DefaultApiClientUnitTest
         // The API-key header must be gone on the cross-origin follow-up.
         Assert.False(second.Headers.Contains(apiKeyHeader));
     }
-    {{/hasApiKeyHeaderNames}}
+    {{/decided.clientHasApiKeyHeaderNames}}
 
     // ---- 307/308 replays every kind of request body ----
 
@@ -4751,7 +4751,7 @@ public class DefaultApiClientUnitTest
     {
         string[] apiKeyHeaderNames =
         [
-            {{#apiKeyHeaderNames}}"{{name}}", {{/apiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}"{{name}}", {{/decided.clientApiKeyHeaderNames}}
         ];
         string apiKeyHeader = apiKeyHeaderNames[0];
         HttpRequestMessage? sent = null;

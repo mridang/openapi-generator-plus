@@ -91,6 +91,16 @@ Petstore::Client::Api::Options::AttachPetFilesOptions#max_retries()
 Petstore::Client::Api::Options::AttachPetFilesOptions#raw_query()
 Petstore::Client::Api::Options::AttachPetFilesOptions#timeout()
 Petstore::Client::Api::Options::AttachPetFilesOptions.new(file:, caption: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachPetFilesOptions]
+Petstore::Client::Api::Options::AuditShelvesOptions#headers()
+Petstore::Client::Api::Options::AuditShelvesOptions#max_retries()
+Petstore::Client::Api::Options::AuditShelvesOptions#raw_query()
+Petstore::Client::Api::Options::AuditShelvesOptions#timeout()
+Petstore::Client::Api::Options::AuditShelvesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AuditShelvesOptions]
+Petstore::Client::Api::Options::CountShelvesOptions#headers()
+Petstore::Client::Api::Options::CountShelvesOptions#max_retries()
+Petstore::Client::Api::Options::CountShelvesOptions#raw_query()
+Petstore::Client::Api::Options::CountShelvesOptions#timeout()
+Petstore::Client::Api::Options::CountShelvesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: CountShelvesOptions]
 Petstore::Client::Api::Options::CreateAccountOptions#headers()
 Petstore::Client::Api::Options::CreateAccountOptions#max_retries()
 Petstore::Client::Api::Options::CreateAccountOptions#raw_query()
@@ -480,6 +490,13 @@ Petstore::Client::Api::Options::PlaceOrderOptions#max_retries()
 Petstore::Client::Api::Options::PlaceOrderOptions#raw_query()
 Petstore::Client::Api::Options::PlaceOrderOptions#timeout()
 Petstore::Client::Api::Options::PlaceOrderOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PlaceOrderOptions]
+Petstore::Client::Api::Options::PlanShelvesOptions#headers()
+Petstore::Client::Api::Options::PlanShelvesOptions#labels()
+Petstore::Client::Api::Options::PlanShelvesOptions#max_retries()
+Petstore::Client::Api::Options::PlanShelvesOptions#raw_query()
+Petstore::Client::Api::Options::PlanShelvesOptions#slots()
+Petstore::Client::Api::Options::PlanShelvesOptions#timeout()
+Petstore::Client::Api::Options::PlanShelvesOptions.new(slots:, labels: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PlanShelvesOptions]
 Petstore::Client::Api::Options::PostNoteOptions#headers()
 Petstore::Client::Api::Options::PostNoteOptions#max_retries()
 Petstore::Client::Api::Options::PostNoteOptions#raw_query()
@@ -792,6 +809,10 @@ Petstore::Client::Api::ProblemsApi#get_upstream_with_http_info(upstream_id, opti
 Petstore::Client::Api::ProblemsApi#take_lock(lock_id, options = ?) [doc param lock_id: String; param options: TakeLockOptions; raise: ApiException; raise: ::Petstore::Client::Errors::StateConflictException; raise: ::Petstore::Client::Errors::StateConflictException; return: Result]
 Petstore::Client::Api::ProblemsApi#take_lock_with_http_info(lock_id, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::StateConflictException; raise: ::Petstore::Client::Errors::StateConflictException; return: ApiResult]
 Petstore::Client::Api::ProblemsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: ProblemsApi]
+Petstore::Client::Api::StoreApi#audit_shelves(options = ?) [doc param options: AuditShelvesOptions; raise: ApiException; return: AuditShelvesResponse]
+Petstore::Client::Api::StoreApi#audit_shelves_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#count_shelves(options = ?) [doc param options: CountShelvesOptions; raise: ApiException; return: CountShelvesResponse]
+Petstore::Client::Api::StoreApi#count_shelves_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#create_account(account, options = ?) [doc param account: Account; param options: CreateAccountOptions; raise: ApiException; return: Account]
 Petstore::Client::Api::StoreApi#create_account_with_http_info(account, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#delete_order(order_id, options = ?) [doc param order_id: Integer; param options: DeleteOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; raise: ::Petstore::Client::Errors::NotFoundException; return: nil]
@@ -843,6 +864,8 @@ Petstore::Client::Api::StoreApi#patch_memo(memo_id, memo, options = ?) [doc para
 Petstore::Client::Api::StoreApi#patch_memo_with_http_info(memo_id, memo, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#place_order(order = ?, options = ?) [doc param order: Order; param options: PlaceOrderOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: Order]
 Petstore::Client::Api::StoreApi#place_order_with_http_info(order = ?, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
+Petstore::Client::Api::StoreApi#plan_shelves(options) [doc param options: PlanShelvesOptions; raise: ApiException; return: File2]
+Petstore::Client::Api::StoreApi#plan_shelves_with_http_info(options) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#reserve_stock(options = ?) [doc param options: ReserveStockOptions; raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ReserveStockResponse]
 Petstore::Client::Api::StoreApi#reserve_stock_with_http_info(options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::BadRequestException; return: ApiResult]
 Petstore::Client::Api::StoreApi#search_store(options = ?) [doc param options: SearchStoreOptions; raise: ApiException; return: Array<Order>]
@@ -1369,6 +1392,9 @@ Petstore::Client::Models::Audit::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Audit::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Audit::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Audit::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AuditShelvesResponse.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
+Petstore::Client::Models::AuditShelvesResponse.openapi_one_of()
+Petstore::Client::Models::AuditShelvesResponse.serialize_oneof(value)
 Petstore::Client::Models::Availability.all_vars()
 Petstore::Client::Models::Availability.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Availability::AVAILABLE = "Available"
@@ -1507,6 +1533,12 @@ Petstore::Client::Models::ConstUnion.openapi_discriminator_mapping()
 Petstore::Client::Models::ConstUnion.openapi_discriminator_name()
 Petstore::Client::Models::ConstUnion.openapi_one_of()
 Petstore::Client::Models::ConstUnion.serialize_oneof(value)
+Petstore::Client::Models::CountShelvesResponse.as_shelf_counts(value) [doc param value: Object; return: ShelfCounts, nil]
+Petstore::Client::Models::CountShelvesResponse.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
+Petstore::Client::Models::CountShelvesResponse.from_shelf_counts(variant) [doc param variant: ShelfCounts; raise: ArgumentError; return: ShelfCounts]
+Petstore::Client::Models::CountShelvesResponse.openapi_one_of()
+Petstore::Client::Models::CountShelvesResponse.serialize_oneof(value)
+Petstore::Client::Models::CountShelvesResponse.shelf_counts_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::Counters#attribute additional_properties?: untyped
 Petstore::Client::Models::Counters#attribute label?: String
 Petstore::Client::Models::Counters#inspect() [doc return: String]
@@ -1724,6 +1756,15 @@ Petstore::Client::Models::File#attribute size?: Integer
 Petstore::Client::Models::File#inspect() [doc return: String]
 Petstore::Client::Models::File#to_s()
 Petstore::Client::Models::File#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: File]
+Petstore::Client::Models::File2#attribute checksum?: String
+Petstore::Client::Models::File2#inspect() [doc return: String]
+Petstore::Client::Models::File2#to_s()
+Petstore::Client::Models::File2#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: File2]
+Petstore::Client::Models::File2::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::File2::JSON_KEY_MAP = Hash
+Petstore::Client::Models::File2::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::File2::OPENAPI_TYPES = Hash
+Petstore::Client::Models::File2::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::File::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::File::JSON_KEY_MAP = Hash
 Petstore::Client::Models::File::OPENAPI_FORMATS = Hash
@@ -2337,6 +2378,15 @@ Petstore::Client::Models::PhotoMetadataLocation::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PhotoMetadataLocation::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PhotoMetadataLocation::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PhotoMetadataLocation::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PlanShelvesRequest#attribute slots: Hash<String, ShelfSlot>
+Petstore::Client::Models::PlanShelvesRequest#inspect() [doc return: String]
+Petstore::Client::Models::PlanShelvesRequest#to_s()
+Petstore::Client::Models::PlanShelvesRequest#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PlanShelvesRequest]
+Petstore::Client::Models::PlanShelvesRequest::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PlanShelvesRequest::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PlanShelvesRequest::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PlanShelvesRequest::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PlanShelvesRequest::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::PostNoteRequest#attribute text: String
 Petstore::Client::Models::PostNoteRequest#inspect() [doc return: String]
 Petstore::Client::Models::PostNoteRequest#to_s()
@@ -2601,6 +2651,34 @@ Petstore::Client::Models::Shape::OPENAPI_DISCRIMINATOR_NAME = "shapeType"
 Petstore::Client::Models::Shape::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Shape::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Shape::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ShelfCounts#attribute by_bin?: Hash<String, Integer>
+Petstore::Client::Models::ShelfCounts#attribute counts?: Array<Integer>
+Petstore::Client::Models::ShelfCounts#inspect() [doc return: String]
+Petstore::Client::Models::ShelfCounts#to_s()
+Petstore::Client::Models::ShelfCounts#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ShelfCounts]
+Petstore::Client::Models::ShelfCounts::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ShelfCounts::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ShelfCounts::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ShelfCounts::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ShelfCounts::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ShelfLabel#attribute text?: String
+Petstore::Client::Models::ShelfLabel#inspect() [doc return: String]
+Petstore::Client::Models::ShelfLabel#to_s()
+Petstore::Client::Models::ShelfLabel#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ShelfLabel]
+Petstore::Client::Models::ShelfLabel::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ShelfLabel::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ShelfLabel::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ShelfLabel::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ShelfLabel::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ShelfSlot#attribute aisle?: String
+Petstore::Client::Models::ShelfSlot#inspect() [doc return: String]
+Petstore::Client::Models::ShelfSlot#to_s()
+Petstore::Client::Models::ShelfSlot#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ShelfSlot]
+Petstore::Client::Models::ShelfSlot::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ShelfSlot::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ShelfSlot::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ShelfSlot::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ShelfSlot::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Shipment#attribute customs_code?: String
 Petstore::Client::Models::Shipment#attribute kind: String
 Petstore::Client::Models::Shipment#attribute postcode?: String
@@ -3200,6 +3278,8 @@ class Petstore::Client::Api::Options::AddPetPhotosOptions
 class Petstore::Client::Api::Options::AddPetTreatmentOptions
 class Petstore::Client::Api::Options::AppendPetNoteOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
+class Petstore::Client::Api::Options::AuditShelvesOptions
+class Petstore::Client::Api::Options::CountShelvesOptions
 class Petstore::Client::Api::Options::CreateAccountOptions
 class Petstore::Client::Api::Options::CreateAdoptionOptions
 class Petstore::Client::Api::Options::DeleteOrderOptions
@@ -3267,6 +3347,7 @@ class Petstore::Client::Api::Options::PatchMemoOptions
 class Petstore::Client::Api::Options::PatchMemoResponseHeaders
 class Petstore::Client::Api::Options::PingHealthOptions
 class Petstore::Client::Api::Options::PlaceOrderOptions
+class Petstore::Client::Api::Options::PlanShelvesOptions
 class Petstore::Client::Api::Options::PostNoteOptions
 class Petstore::Client::Api::Options::PostNoteXmlOptions
 class Petstore::Client::Api::Options::ProbeHealthOptions
@@ -3425,6 +3506,7 @@ class Petstore::Client::Models::EnumFlags::FlagEnum
 class Petstore::Client::Models::EnumFlags::RatioEnum
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::File < Dry::Struct
+class Petstore::Client::Models::File2 < Dry::Struct
 class Petstore::Client::Models::FormatDefaults < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState
@@ -3478,6 +3560,7 @@ class Petstore::Client::Models::PhaseHolder < Dry::Struct
 class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
+class Petstore::Client::Models::PlanShelvesRequest < Dry::Struct
 class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
@@ -3502,6 +3585,9 @@ class Petstore::Client::Models::Separator
 class Petstore::Client::Models::SetPetAvatarRequest < Dry::Struct
 class Petstore::Client::Models::SetPetPreferencesRequest < Dry::Struct
 class Petstore::Client::Models::Shape < Dry::Struct
+class Petstore::Client::Models::ShelfCounts < Dry::Struct
+class Petstore::Client::Models::ShelfLabel < Dry::Struct
+class Petstore::Client::Models::ShelfSlot < Dry::Struct
 class Petstore::Client::Models::Shipment < Dry::Struct
 class Petstore::Client::Models::Slot < Dry::Struct
 class Petstore::Client::Models::SlotChoice2::Composite
@@ -3577,7 +3663,9 @@ module Petstore::Client::Errors
 module Petstore::Client::Models
 module Petstore::Client::Models::AdoptionResult
 module Petstore::Client::Models::AliasOfUnion
+module Petstore::Client::Models::AuditShelvesResponse
 module Petstore::Client::Models::ConstUnion
+module Petstore::Client::Models::CountShelvesResponse
 module Petstore::Client::Models::DefaultsMeasure
 module Petstore::Client::Models::IdOrCode
 module Petstore::Client::Models::JournalEntry

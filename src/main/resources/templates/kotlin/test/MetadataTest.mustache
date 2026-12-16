@@ -599,14 +599,14 @@ class MetadataTest {
     fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
         assertTrue(quickstart.contains("fun main()"), "the quickstart must have a main function")
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).use { client ->"), "the client must be closed by use")
-        val call = "client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}()"
+        val call = "client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}()"
         assertTrue(quickstart.contains("runBlocking { $call }"), "the quickstart must call $call")
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
+{{^decided.clientHasExampleOperation}}
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).close()"), "the client must be closed")
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
     }
 
     @Test

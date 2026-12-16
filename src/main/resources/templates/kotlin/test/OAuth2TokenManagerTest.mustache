@@ -1578,7 +1578,7 @@ class OAuth2TokenManagerTest {
         repeat(2) { runBlocking { manager.getAccessToken("https://auth.example.com/token", params) } }
         assertEquals(2, client.bodies.size)
     }
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
     private fun deviceAuthenticator(
         client: FakeApiClient,
@@ -1790,5 +1790,5 @@ class OAuth2TokenManagerTest {
         )
         assertEquals("client_id=my-client&scope=pets%3Aread+pets%3Awrite", client.bodies[0])
     }
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 }

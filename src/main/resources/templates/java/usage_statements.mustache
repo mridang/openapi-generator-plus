@@ -1,19 +1,19 @@
 String host = System.getenv("{{envBaseUrlVariable}}");
 String token = System.getenv("{{envTokenVariable}}");
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
-{{#exampleOperation}}
+{{#decided.clientExampleOperation}}
 {{#returnType}}
-    var result = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}();
+    var result = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}();
     System.out.println(result);
 {{/returnType}}
 {{^returnType}}
-    client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}();
+    client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}();
 {{/returnType}}
-{{/exampleOperation}}
+{{/decided.clientExampleOperation}}
 }
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
+{{^decided.clientHasExampleOperation}}
 {{clientClassName}} client = {{clientClassName}}.withToken(host, token);
 client.close();
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}

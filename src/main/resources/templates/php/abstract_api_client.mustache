@@ -47,9 +47,9 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         'authorization',
         'cookie',
         'proxy-authorization',
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
         '{{nameLower}}',
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
     ];
 
     /**

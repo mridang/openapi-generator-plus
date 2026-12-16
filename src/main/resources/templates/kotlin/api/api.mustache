@@ -39,7 +39,7 @@ import {{package}}.options.{{optionsClassName}}
 {{#operations}}
 {{#operation}}
 {{#vendorExtensions.op.successVariants}}
-import {{modelPackage}}.{{{returnType}}}
+{{{importLine}}}
 {{/vendorExtensions.op.successVariants}}
 {{/operation}}
 {{/operations}}
@@ -120,103 +120,103 @@ class {{classname}} : BaseApi, {{classname}}Interface {
         schemeAuthenticators: Map<String, Authenticator>,
     ) : super(apiClient, config, authenticator, schemeAuthenticators)
     {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
 
     /**
      * {{{summary}}}
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decidedCall.callBody}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decidedCall.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.op.hasOptionsParam}}
-{{^vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callHasOptions}}
+{{^vendorExtensions.decidedCall.callHasOptions}}
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callHasOptions}}
 {{#servers}}
 {{#-first}}
      * @param server the server to send the request to; when null the default server is used
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decidedCall.callSelectsContentType}}
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decidedCall.callSelectsContentType}}
      * @param streamOptions the stream settings, or null for the defaults
      * @return the open stream; close it when you stop early
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
      */
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/isDeprecated}}
-    override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}, streamOptions: StreamOptions?): {{{returnType}}} {
+{{/vendorExtensions.decidedCall.callDeprecated}}
+    override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}, streamOptions: StreamOptions?): {{{returnType}}} {
 {{>api/operation_prelude}}
-        return {{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{^vendorExtensions.op.streamsSse}}invokeApiForJsonLines{{/vendorExtensions.op.streamsSse}}<{{{vendorExtensions.op.streamItem}}}>(
+        return {{#vendorExtensions.decidedCall.callStreamsSse}}invokeApiForSse{{/vendorExtensions.decidedCall.callStreamsSse}}{{^vendorExtensions.decidedCall.callStreamsSse}}invokeApiForJsonLines{{/vendorExtensions.decidedCall.callStreamsSse}}<{{{vendorExtensions.op.streamItem}}}>(
                 "{{httpMethod}}",
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
-                {{#vendorExtensions.op.hasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
-                {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}requirementAuthenticator({{#vendorExtensions.op.securityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}schemeAuthenticator({{#vendorExtensions.op.securitySchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}NoAuth{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}null{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
+                {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
+                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
                 callRawQuery = callRawQuery,
-{{#vendorExtensions.op.hasErrorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callTypedErrors}}
                 errorSchemas = mapOf(
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
                     }{{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
                 ),
-{{/vendorExtensions.op.hasErrorSchemaResponses}}
-                operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
+{{/vendorExtensions.decidedCall.callTypedErrors}}
+                operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
                 urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}",
-                decoder = {{#vendorExtensions.op.streamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItem}}}>(it) }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
-{{#vendorExtensions.op.streamsSse}}
+                decoder = {{#vendorExtensions.decidedCall.callStreamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItem}}}>(it) }{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}null{{/vendorExtensions.decidedCall.callStreamTyped}},
+{{#vendorExtensions.decidedCall.callStreamsSse}}
                 terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
-{{/vendorExtensions.op.streamsSse}}
-{{^vendorExtensions.op.streamsSse}}
-{{#vendorExtensions.op.streamRecordSeparated}}
+{{/vendorExtensions.decidedCall.callStreamsSse}}
+{{^vendorExtensions.decidedCall.callStreamsSse}}
+{{#vendorExtensions.decidedCall.callStreamRecordSeparated}}
                 recordSeparated = true,
-{{/vendorExtensions.op.streamRecordSeparated}}
-{{/vendorExtensions.op.streamsSse}}
+{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}
+{{/vendorExtensions.decidedCall.callStreamsSse}}
                 streamOptions = streamOptions,
         )
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
 
     /**
      * {{{summary}}}
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decidedCall.callScopeSummary}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
@@ -224,34 +224,34 @@ class {{classname}} : BaseApi, {{classname}}Interface {
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decidedCall.callBody}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callBody}}
+{{#vendorExtensions.decidedCall.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.op.hasOptionsParam}}
-{{^vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callHasOptions}}
+{{^vendorExtensions.decidedCall.callHasOptions}}
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decidedCall.callHasOptions}}
 {{#servers}}
 {{#-first}}
      * @param server the server to send the request to; when null the default server is used
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decidedCall.callSelectsContentType}}
      * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#returnType}}
+{{/vendorExtensions.decidedCall.callSelectsContentType}}
+{{#vendorExtensions.decidedCall.callReturns}}
      * @return {{{returnType}}}
-{{/returnType}}
+{{/vendorExtensions.decidedCall.callReturns}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
      * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
      * @see <a href="{{{url}}}">{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}</a>
@@ -266,13 +266,13 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     existing call site compiling and sending the first type unchanged. The
     once-only emit idiom — last element that is not also the first — fires
     exactly when consumes has more than one entry, with no codegen flag. }}
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/isDeprecated}}
-    override suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}} {
-        {{#returnType}}return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}
-            {{paramName}},{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}
-            requestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decidedCall.callDeprecated}}
+    override suspend fun {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}): {{{vendorExtensions.decidedCall.callReturnOrUnit}}} {
+        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}
+            {{paramName}},{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}
+            requestContentType,{{/vendorExtensions.decidedCall.callSelectsContentType}}
         ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
@@ -280,74 +280,74 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 result.headers,
                 result.rawBody,
             )
-        }{{/returnType}}{{^returnType}}{{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}
-            {{paramName}},{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}
-            requestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}
-        ){{/returnType}}
+        }{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}
+            {{paramName}},{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}
+            requestContentType,{{/vendorExtensions.decidedCall.callSelectsContentType}}
+        ){{/vendorExtensions.decidedCall.callReturns}}
     }
 
     /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
-{{#isDeprecated}}
+{{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/isDeprecated}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> =
-        {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}, {{/vendorExtensions.op.signatureArgs}}null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
+{{/vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> =
+        {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}})
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
-    private suspend fun {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}, {{/vendorExtensions.op.signatureArgs}}pageUrl: String?{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-{{^vendorExtensions.op.pagination.isUrlPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
+    private suspend fun {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl: String?{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}): ApiResult<{{{vendorExtensions.decidedCall.callReturnOrUnit}}}> {
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
+{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
         if (pageUrl != null) {
             path = pageUrl
             queryParams.clear()
         }
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-        return {{#vendorExtensions.op.streamsBinary}}invokeApiForStream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invokeApiForResult{{#returnType}}<
+{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+        return {{#vendorExtensions.decidedCall.callStreamsBinary}}invokeApiForStream{{/vendorExtensions.decidedCall.callStreamsBinary}}{{^vendorExtensions.decidedCall.callStreamsBinary}}invokeApiForResult{{#vendorExtensions.decidedCall.callReturns}}<
             {{{returnType}}},
-        >{{/returnType}}{{^returnType}}<Unit>{{/returnType}}{{/vendorExtensions.op.streamsBinary}}(
+        >{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}<Unit>{{/vendorExtensions.decidedCall.callReturns}}{{/vendorExtensions.decidedCall.callStreamsBinary}}(
                 "{{httpMethod}}",
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
-                {{#vendorExtensions.op.hasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
-                {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}requirementAuthenticator({{#vendorExtensions.op.securityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}schemeAuthenticator({{#vendorExtensions.op.securitySchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}NoAuth{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}null{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
-{{^vendorExtensions.op.streamsBinary}}
+                {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
+                {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
+{{^vendorExtensions.decidedCall.callStreamsBinary}}
                 "{{classname}}.{{operationId}}",
-{{/vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decidedCall.callStreamsBinary}}
                 callTimeout = callTimeout,
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
-                callRawQuery = {{#vendorExtensions.op.pagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.op.pagination.isUrlPaged}}callRawQuery,
-                operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}"{{#vendorExtensions.op.hasMultiple2xx}},
+                callRawQuery = {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}callRawQuery,
+                operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
+                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}"{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
                 decodeSuccess = { status, text ->
                     when {
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decidedCall.callSuccessResponses}}
                         {{#isRange}}status in 200..299{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}} ->
                             {{{vendorExtensions.op.successUnionType}}}(objectSerializer.deserialize<{{{returnType}}}>(text))
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decidedCall.callSuccessResponses}}
                         else -> objectSerializer.deserialize<{{{vendorExtensions.op.successUnionType}}}>(text)
                     }
-                }{{/vendorExtensions.op.hasMultiple2xx}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
+                }{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{#vendorExtensions.decidedCall.callTypedErrors}},
                 errorSchemas = mapOf(
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
                     "{{{status}}}" to {{{invokerPackage}}}.errors.ErrorFactory { method, requestPath, status, headers, body ->
                         {{{invokerPackage}}}.errors.{{{schemaClassName}}}.fromErrorResponse(method, requestPath, status, headers, body)
                     }{{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
-                ){{/vendorExtensions.op.hasErrorSchemaResponses}})
+{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+                ){{/vendorExtensions.decidedCall.callTypedErrors}})
     }
-{{/vendorExtensions.op.streamOnly}}
-{{#vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.decidedCall.callPaged}}
 {{>api/operation_pages}}
-{{/vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decidedCall.callPaged}}
     {{/operation}}
 }
 {{/operations}}

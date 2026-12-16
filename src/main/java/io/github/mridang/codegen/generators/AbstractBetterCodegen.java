@@ -129,6 +129,8 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
@@ -1066,6 +1068,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
+        objs.put("decided", DecidedClient.of(objs));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1227,6 +1230,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
+        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -2066,7 +2070,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         if (typeMapping.containsKey(type)) {
-            return typeMapping.get(type);
+            final String model = schema == null ? null : modelNamedLikeATypeKey(schema, type);
+            return model != null ? model : typeMapping.get(type);
         }
         if (schema != null && schema.get$ref() != null && type != null) {
             // A reference names a model by its component name; the model is declared under
@@ -2495,6 +2500,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return DescriptorTypes.modelReference(toModelName(type), descriptor, modelPackage);
         }
         return type;
+    }
+
+    /**
+     * The class name of the model a reference names when the component is called like a type key the type
+     * mapping reads (a component {@code file}), else null: the decided type says whether the reference is a
+     * model or an alias, so the key of the mapping does not retype a model.
+     */
+    @SuppressWarnings("rawtypes")
+    @Nullable
+    private String modelNamedLikeATypeKey(final Schema schema, @Nullable final String type) {
+        if (schema.get$ref() == null || type == null || sharedBuilding
+                || !type.equals(ModelUtils.getSimpleRef(schema.get$ref()))) {
+            return null;
+        }
+        final SharedModelGenerator.Result decided = sharedModels();
+        if (decided == null) {
+            return null;
+        }
+        final TypeNode node = operationTypes(decided).resolve(schema).node();
+        if (!(node instanceof TypeNode.Ref)) {
+            return null;
+        }
+        final DecidedModel model = decided.models().get(((TypeNode.Ref) node).target());
+        return model == null ? null : model.typeName();
     }
 
     /**
@@ -5442,6 +5471,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Lets a language print what its template needs for each member of a success union, once the
+     * members are decided. Called with the operation's decorators, which hold the members only when
+     * the operation has more than one success response.
+     */
+    protected void completeSuccessResponses(Map<String, Object> decorators) {}
+
+    /** Whether a row of a success union decodes into a model itself, not into a container or a scalar. */
+    protected static boolean isModelMember(Map<String, Object> row) {
+        final Object member = row.get("member");
+        return member instanceof SuccessResponses.Member && ((SuccessResponses.Member) member).isModel();
+    }
+
+    /**
      * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
      * keeps the decision itself on the decided operation for the language to print its stream types from.
      */
@@ -5763,6 +5805,55 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unique = stem + n;
             }
             names.add(unique);
+        }
+        return names;
+    }
+
+    /**
+     * The decided type of one member of a success union: what the operation prints for the recorded schema
+     * reference, which is what the union holds.
+     */
+    private SuccessResponses.Member successMember(final String ref) {
+        final Schema<?> schema = new Schema<>().$ref(ref);
+        final SharedModelGenerator.Result decided = sharedModels();
+        if (decided == null) {
+            return SuccessResponses.Member.printed(legacyTypeDeclaration(schema));
+        }
+        final OperationTypes.Resolved resolved = operationTypes(decided).resolve(schema);
+        final String text = decidedTypeText(decided, schema);
+        return new SuccessResponses.Member(
+                text != null ? text : legacyTypeDeclaration(schema), resolved.node(),
+                modelNamesOf(decided, resolved.ref()));
+    }
+
+    /** The class names of the models a decided type names. */
+    private static SortedSet<String> modelNamesOf(final SharedModelGenerator.Result decided, final TypeRef type) {
+        final SortedSet<String> names = new TreeSet<>();
+        for (final ModelId id : type.models()) {
+            final DecidedModel model = decided.models().get(id);
+            if (model != null) {
+                names.add(model.typeName());
+            }
+        }
+        return names;
+    }
+
+    /**
+     * The variant names of the success union of an operation, one per distinct printed type: the names the
+     * union model declares when its variants are the recorded schemas one for one, else the names of the
+     * printed types.
+     */
+    private List<String> successVariantNames(final CodegenOperation op, final List<String> types) {
+        final SharedModelGenerator.Result decided = sharedModels();
+        final Object union = op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_UNION);
+        final DecidedModel model = decided == null || union == null
+                ? null : decided.models().get(ModelId.of(union.toString()));
+        if (model == null || model.variants().size() != types.size()) {
+            return successVariantNames(types);
+        }
+        final List<String> names = new ArrayList<>();
+        for (final DecidedModel.Variant variant : model.variants()) {
+            names.add(variant.label() != null ? variant.label() : variant.name());
         }
         return names;
     }
@@ -6090,9 +6181,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
                         op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES),
-                        ref -> legacyTypeDeclaration(new Schema<>().$ref(ref)),
-                        this::successVariantNames)
+                        this::successMember,
+                        types -> successVariantNames(op, types))
                 .writeTo(d, op.returnType);
+        completeSuccessResponses(d);
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -6192,6 +6284,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
+        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
     }
 
     /**
@@ -6328,6 +6421,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             entry.put("value", DocExamples.render(resolved.getExample()));
             cp.vendorExtensions.put("pluralExamples", new ArrayList<>(List.of(entry)));
         }
+        if (resolved != null) {
+            Schema<?> declared = resolved.getSchema();
+            if (declared == null && resolved.getContent() != null && !resolved.getContent().isEmpty()) {
+                declared = resolved.getContent().values().iterator().next().getSchema();
+            }
+            noteDecidedModels(cp, declared);
+        }
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
             if (cp.vendorExtensions == null) {
                 cp.vendorExtensions = new HashMap<>();
@@ -6346,6 +6446,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             cp.vendorExtensions.put("cookieStyle", true);
             cp.vendorExtensions.remove(OpenApi32ParserExtension.PARAMETER_STYLE);
         }
+        return cp;
+    }
+
+    /** Keeps on a parameter the models its decided type names, which are the models its file imports. */
+    private void noteDecidedModels(final CodegenParameter parameter, @Nullable final Schema<?> schema) {
+        final SharedModelGenerator.Result decided = sharedModels();
+        if (decided == null || schema == null) {
+            return;
+        }
+        if (parameter.vendorExtensions == null) {
+            parameter.vendorExtensions = new HashMap<>();
+        }
+        parameter.vendorExtensions.put(
+                "decidedModels", modelNamesOf(decided, operationTypes(decided).resolve(schema).ref()));
+    }
+
+    /**
+     * The class names of the models the decided type of a parameter or a form field names, through
+     * containers at any depth, sorted.
+     *
+     * @param parameter the parameter
+     * @return the names, empty when the type names no model
+     */
+    @SuppressWarnings("unchecked")
+    protected static Set<String> decidedModels(final CodegenParameter parameter) {
+        final Object names = parameter.vendorExtensions == null
+                ? null : parameter.vendorExtensions.get("decidedModels");
+        return names == null ? Collections.emptySet() : Collections.unmodifiableSet((Set<String>) names);
+    }
+
+    @Override
+    @SuppressWarnings("rawtypes")
+    public CodegenParameter fromFormProperty(String name, Schema propertySchema, Set<String> imports) {
+        final CodegenParameter cp = super.fromFormProperty(name, propertySchema, imports);
+        noteDecidedModels(cp, propertySchema);
         return cp;
     }
 
@@ -7613,7 +7748,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final SharedOperationGenerator generator = new SharedOperationGenerator(codeNames());
         final List<DecidedOperation> decided = new ArrayList<>();
         for (final CodegenOperation op : ops) {
-            final DecidedOperation withModels = generator.withModels(decidedOperation(op), op, known);
+            final DecidedOperation withModels = generator.withModels(decidedOperation(op), op, known,
+                    decidedModelsOf(op));
             decidedOperations.put(op, withModels);
             decided.add(withModels);
         }
@@ -7622,6 +7758,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (List<Map<String, String>>) objs.get("imports"), List.<Map<String, String>>of()),
                 decided, known, importMapping(), this::toModelImport);
         objs.put("imports", imports);
+    }
+
+    /**
+     * The class names of the models the decided types of an operation name beyond its return type: the
+     * members of its success union that are containers of models.
+     */
+    private Set<String> decidedModelsOf(final CodegenOperation op) {
+        final Set<String> names = new TreeSet<>();
+        final Object recorded = op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES);
+        if (recorded instanceof List<?>) {
+            for (final Object row : (List<?>) recorded) {
+                /* A member that is a model itself is imported or qualified by the language's template. */
+                final SuccessResponses.Member member = successMember(String.valueOf(((Map<?, ?>) row).get("ref")));
+                if (!member.isModel()) {
+                    names.addAll(member.models());
+                }
+            }
+        }
+        return names;
     }
 
     /**

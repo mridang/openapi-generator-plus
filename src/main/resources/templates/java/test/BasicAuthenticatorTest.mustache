@@ -4,9 +4,9 @@ package {{invokerPackage}}.auth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 import static org.junit.jupiter.api.Assertions.assertNull;
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -120,7 +120,7 @@ class BasicAuthenticatorTest {
                 () -> new BasicAuthenticator("https://api.example.com", "alice", "s3\u0000cret"));
         assertTrue(java.util.Objects.requireNonNull(badPassword.getMessage()).contains("password"));
     }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
     private static final String DIGEST_REALM = "http-auth@example.org";
     private static final String DIGEST_NONCE = "7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v";
@@ -230,5 +230,5 @@ class BasicAuthenticatorTest {
         assertEquals("DigestAuthenticator(host=https://api.example.com, username=alice, password=***)",
                 new DigestAuthenticator("https://api.example.com", "alice", secret).toString());
     }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 }

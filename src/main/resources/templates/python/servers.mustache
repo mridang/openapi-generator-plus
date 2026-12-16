@@ -20,7 +20,7 @@ from typing import Tuple
 from {{packageName}}.server_configuration import ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyServerVariables}}
 
 
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
 SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
     url_template={{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
     {{#serverDescription}}description={{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}},{{/serverDescription}}{{^serverDescription}}description=None,{{/serverDescription}}
@@ -38,11 +38,11 @@ SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
 {{#lambda.pyDocstring}}{{{serverDescription}}}{{/lambda.pyDocstring}}{{/serverDescription}}
 """
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
 
 ALL: Tuple[ServerConfiguration, ...] = (
-{{#serverConfigs}}    SERVER_{{serverIndex}},
-{{/serverConfigs}})
+{{#decided.clientServerConfigs}}    SERVER_{{serverIndex}},
+{{/decided.clientServerConfigs}})
 """All server configurations in declaration order, as an immutable tuple."""
 
 

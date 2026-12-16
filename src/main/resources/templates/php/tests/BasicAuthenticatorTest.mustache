@@ -5,9 +5,9 @@ namespace {{invokerPackage}}\Test;
 use {{invokerPackage}}\Auth\ApiKeyAuthenticator;
 use {{invokerPackage}}\Auth\BasicAuthenticator;
 use {{invokerPackage}}\Auth\BearerAuthenticator;
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 use {{invokerPackage}}\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2PasswordAuthenticator;
@@ -374,7 +374,7 @@ test('a password property is masked in the string and debug forms of a model', f
     // Username is non-secret and should still be visible for debugging.
     expect($printR)->toContain('alice');
 })->group('serialization112');
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
 /**
  * The RFC 7616 section 3.9.1 user with the cnonce of the example.
@@ -473,4 +473,4 @@ test('a malformed credential fails at construction and the string form masks the
     expect($printed)->toContain('***');
     expect($printed)->toContain('Mufasa');
 })->group('authdigest706');
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}

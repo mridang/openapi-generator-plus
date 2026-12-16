@@ -21,7 +21,7 @@ namespace {{invokerPackage}};
  */
 final class Servers
 {
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     /**
      * Server {{serverIndex}}: {{#lambda.phpdocDescription}}{{{serverUrl}}}{{/lambda.phpdocDescription}}{{#serverDescription}}
      *
@@ -43,7 +43,7 @@ final class Servers
         );
     }
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     /**
      * Return all server configurations in declaration order.
      *
@@ -52,8 +52,8 @@ final class Servers
     public static function all(): array
     {
         return [
-{{#serverConfigs}}            self::server{{serverIndex}}(),
-{{/serverConfigs}}        ];
+{{#decided.clientServerConfigs}}            self::server{{serverIndex}}(),
+{{/decided.clientServerConfigs}}        ];
     }
 
     /**

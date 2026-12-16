@@ -247,41 +247,41 @@ class TestClientSchemeCredentials:
         client = {{clientClassName}}(authenticator=BearerAuthenticator('https://only-default.example.com', 'tok'))
 
         assert _host(client) == 'https://only-default.example.com'
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
 
     @pytest.mark.bhv("lifecycle015")
     def test_takes_one_optional_keyword_credential_per_security_scheme_named_after_it(self) -> None:
         parameters = inspect.signature({{clientClassName}}.__init__).parameters
 
         assert list(parameters) == [
-            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook', 'clock'{{#clientSchemes}}, '{{paramName}}'{{/clientSchemes}},
+            'self', 'authenticator', 'transport_options', 'pool_manager', 'call_hook', 'clock'{{#decided.clientClientSchemes}}, '{{paramName}}'{{/decided.clientClientSchemes}},
         ]
 
     @pytest.mark.bhv("langpython047")
     def test_the_scheme_credentials_are_keyword_only(self) -> None:
         parameters = inspect.signature({{clientClassName}}.__init__).parameters
 
-        for name in [{{#clientSchemes}}'{{paramName}}', {{/clientSchemes}}]:
+        for name in [{{#decided.clientClientSchemes}}'{{paramName}}', {{/decided.clientClientSchemes}}]:
             assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
             assert parameters[name].default is None
 
     @pytest.mark.bhv("langpython048")
     def test_each_scheme_names_the_scheme_it_is_the_credential_of(self) -> None:
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         held = BearerAuthenticator('https://{{paramName}}.example.com', 'tok')
 
         client = {{clientClassName}}({{paramName}}=held)
 
         assert _schemes(client) == {"{{{schemeLiteral}}}": held}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 
     @pytest.mark.bhv("lifecycle030")
     def test_the_base_url_comes_from_the_default_authenticator_then_the_first_scheme_credential(self) -> None:
         scheme = BearerAuthenticator('https://scheme.example.com', 'tok')
         default = BearerAuthenticator('https://default.example.com', 'tok')
 
-        with_default = {{clientClassName}}(default, {{#clientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/clientSchemes}})
-        scheme_only = {{clientClassName}}({{#clientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/clientSchemes}})
+        with_default = {{clientClassName}}(default, {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/decided.clientClientSchemes}})
+        scheme_only = {{clientClassName}}({{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=scheme{{/-first}}{{/decided.clientClientSchemes}})
 
         assert _host(with_default) == 'https://default.example.com'
         assert _host(scheme_only) == 'https://scheme.example.com'
@@ -291,7 +291,7 @@ class TestClientSchemeCredentials:
         held = BearerAuthenticator('https://scheme.example.com', 'tok')
         default = BearerAuthenticator('https://default.example.com', 'tok')
 
-        client = {{clientClassName}}(default, {{#clientSchemes}}{{#-first}}{{paramName}}=held{{/-first}}{{/clientSchemes}})
+        client = {{clientClassName}}(default, {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=held{{/-first}}{{/decided.clientClientSchemes}})
 
 {{#apiInfo}}
 {{#apis}}
@@ -362,10 +362,10 @@ class TestClientSchemeCredentials:
 
         credential = _NeedsTransport()
 
-        client = {{clientClassName}}({{#clientSchemes}}{{#-first}}{{paramName}}=credential{{/-first}}{{/clientSchemes}})
+        client = {{clientClassName}}({{#decided.clientClientSchemes}}{{#-first}}{{paramName}}=credential{{/-first}}{{/decided.clientClientSchemes}})
 
         assert credential.api_client is client._api_client
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 
 
 class _Reply:
@@ -644,13 +644,13 @@ class TestMocking:
         {{clientPropertyName}}_listed = _public_names({{classname}}Protocol)
         assert {{clientPropertyName}}_group is client.{{clientPropertyName}}
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
         assert '{{operationId}}_stream' in {{clientPropertyName}}_listed
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
         assert '{{operationId}}' in {{clientPropertyName}}_listed
         assert '{{operationId}}_with_http_info' in {{clientPropertyName}}_listed
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}

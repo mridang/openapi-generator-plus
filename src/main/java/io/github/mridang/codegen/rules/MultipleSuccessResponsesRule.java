@@ -135,20 +135,48 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
 
         for (final String code : byCode.keySet()) {
             final ApiResponse response = operation.getResponses().get(code);
-            final Content content = response == null ? null : response.getContent();
-            if (content == null) {
+            if (response == null || response.getContent() == null) {
                 continue;
             }
-            for (final MediaType mediaType : content.values()) {
-                if (mediaType.getSchema() != null) {
-                    mediaType.setSchema(new Schema<>().$ref(REF_PREFIX + unionName));
-                }
-            }
+            operation.getResponses().addApiResponse(code, withSchema(response, REF_PREFIX + unionName));
         }
         operation.addExtension(X_SUCCESS_RESPONSES, mapping);
         operation.addExtension(X_SUCCESS_UNION, unionName);
         logger.info("Operation '{}' has {} distinct 2xx schemas; synthesised union '{}'.",
                 operation.getOperationId(), variantRefs.size(), unionName);
+    }
+
+    /**
+     * A copy of a response whose media types with a schema point at {@code ref}. A response declared through
+     * {@code #/components/responses} is one object shared by every operation that references it, so it is
+     * never rewritten in place: the next operation would read this operation's union as its own schema.
+     */
+    private static ApiResponse withSchema(ApiResponse response, String ref) {
+        final Content content = new Content();
+        for (final Map.Entry<String, MediaType> entry : response.getContent().entrySet()) {
+            final MediaType original = entry.getValue();
+            if (original.getSchema() == null) {
+                content.addMediaType(entry.getKey(), original);
+                continue;
+            }
+            final MediaType mediaType = new MediaType()
+                    .schema(new Schema<>().$ref(ref))
+                    .examples(original.getExamples())
+                    .encoding(original.getEncoding());
+            if (original.getExampleSetFlag()) {
+                mediaType.example(original.getExample());
+            }
+            mediaType.setExtensions(original.getExtensions());
+            content.addMediaType(entry.getKey(), mediaType);
+        }
+        final ApiResponse copy = new ApiResponse()
+                .description(response.getDescription())
+                .headers(response.getHeaders())
+                .content(content)
+                .links(response.getLinks())
+                .$ref(response.get$ref());
+        copy.setExtensions(response.getExtensions());
+        return copy;
     }
 
     @Nullable

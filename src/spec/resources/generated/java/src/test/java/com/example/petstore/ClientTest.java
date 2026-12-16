@@ -703,6 +703,10 @@ class ClientTest {
         com.example.petstore.api.StoreApiInterface.class.getMethods()) {
       storeListed.add(method.getName());
     }
+    assertTrue(storeListed.contains("auditShelves"));
+    assertTrue(storeListed.contains("auditShelvesWithHttpInfo"));
+    assertTrue(storeListed.contains("countShelves"));
+    assertTrue(storeListed.contains("countShelvesWithHttpInfo"));
     assertTrue(storeListed.contains("createAccount"));
     assertTrue(storeListed.contains("createAccountWithHttpInfo"));
     assertTrue(storeListed.contains("deleteOrder"));
@@ -754,6 +758,8 @@ class ClientTest {
     assertTrue(storeListed.contains("patchMemoWithHttpInfo"));
     assertTrue(storeListed.contains("placeOrder"));
     assertTrue(storeListed.contains("placeOrderWithHttpInfo"));
+    assertTrue(storeListed.contains("planShelves"));
+    assertTrue(storeListed.contains("planShelvesWithHttpInfo"));
     assertTrue(storeListed.contains("reserveStock"));
     assertTrue(storeListed.contains("reserveStockWithHttpInfo"));
     assertTrue(storeListed.contains("searchStore"));

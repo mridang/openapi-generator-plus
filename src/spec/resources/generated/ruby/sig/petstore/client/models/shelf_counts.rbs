@@ -1,0 +1,15 @@
+module Petstore::Client::Models
+  class ShelfCounts < Dry::Struct
+    ATTRIBUTE_MAP: Hash[Symbol, String]
+    JSON_KEY_MAP: Hash[String, Symbol]
+    OPENAPI_TYPES: Hash[Symbol, String]
+    OPENAPI_FORMATS: Hash[Symbol, String]
+    REQUIRED_NULLABLE: Hash[Symbol, bool]
+    PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
+    def inspect: () -> String
+    def to_s: () -> String
+    def with: (**untyped) -> ShelfCounts
+    attr_reader counts: Array[Integer]?
+    attr_reader by_bin: Hash[String, Integer]?
+  end
+end

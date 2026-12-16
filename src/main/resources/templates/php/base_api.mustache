@@ -34,9 +34,9 @@ use {{invokerPackage}}\ValueSerializer;
 use Psr\Clock\ClockInterface;
 use {{invokerPackage}}\Auth\Authenticator;
 use {{invokerPackage}}\Auth\CompositeAuthenticator;
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 use {{invokerPackage}}\Auth\DigestAuthenticator;
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 use {{invokerPackage}}\Auth\HttpAwareAuthenticator;
 use {{invokerPackage}}\Auth\NoAuth;
 
@@ -912,10 +912,10 @@ class BaseApi
             $headerParams,
             $effectiveAuth,
             $callHeaders,
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
             $method,
             $url,
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
         ): array {
             $headers = $this->headerSelector->selectHeaders($accepts, $contentType ?? '', $isMultipart);
             $headers = self::mergeHeaders($headers, $this->config->defaultHeaders);
@@ -946,7 +946,7 @@ class BaseApi
                     $existing = $headers['Cookie'] ?? '';
                     $headers['Cookie'] = $existing !== '' ? $existing . '; ' . $cookieStr : $cookieStr;
                 }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
                 /* A digest authenticator answers the challenge it remembers (D192). */
                 if ($effectiveAuth instanceof DigestAuthenticator) {
                     $answer = $effectiveAuth->authorization(strtoupper($method), self::requestTarget($url));
@@ -954,7 +954,7 @@ class BaseApi
                         $headers = self::mergeHeaders($headers, ['Authorization' => $answer]);
                     }
                 }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
             }
             foreach ($callHeaders ?? [] as $name => $value) {
                 foreach (array_keys($headers) as $existing) {
@@ -1081,7 +1081,7 @@ class BaseApi
                         $responseHeaders = $response->headers;
                     }
                 }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
                 if ($response->statusCode === 401
                     && $effectiveAuth instanceof DigestAuthenticator
@@ -1094,7 +1094,7 @@ class BaseApi
                     $statusCode = $response->statusCode;
                     $responseHeaders = $response->headers;
                 }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
                 if ($response->statusCode < 200 || $response->statusCode >= 300) {
                     throw ApiException::fromResponse(
@@ -1201,7 +1201,7 @@ class BaseApi
                 $responseHeaders = $stream->headers;
             }
         }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
         if ($stream->statusCode === 401
             && $effectiveAuth instanceof DigestAuthenticator
@@ -1221,7 +1221,7 @@ class BaseApi
             $statusCode = $stream->statusCode;
             $responseHeaders = $stream->headers;
         }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
         if ($stream->statusCode < 200 || $stream->statusCode >= 300) {
             $bytes = $stream->readBounded(self::STREAM_ERROR_BODY_LIMIT);
@@ -1823,7 +1823,7 @@ class BaseApi
         return ObjectSerializer::serialize($body);
     }
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
     /** The request target of a URL: its path and query, without the scheme and host. */
     private static function requestTarget(string $url): string
     {
@@ -1845,7 +1845,7 @@ class BaseApi
         return $challenge !== null && $auth->acceptChallenge($challenge);
     }
 
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
     /**
      * Whether a request body can be sent again, which a replay after a token refresh needs: no body,
      * bytes, a replayable {@see BodySource}, or a multipart body whose file parts are all replayable.

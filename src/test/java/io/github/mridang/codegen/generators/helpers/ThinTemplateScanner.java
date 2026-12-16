@@ -4,7 +4,9 @@ import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -101,7 +103,9 @@ public final class ThinTemplateScanner {
             DecidedParameter.class,
             DecidedResponseHeaders.class,
             DecidedOperationView.class,
-            DecidedArgumentSlot.class));
+            DecidedArgumentSlot.class,
+            DecidedCall.class,
+            DecidedClient.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);
@@ -192,6 +196,8 @@ public final class ThinTemplateScanner {
     String path = name;
     if (path.startsWith("vendorExtensions.decided.")) {
       path = path.substring("vendorExtensions.decided.".length());
+    } else if (path.startsWith("vendorExtensions.decidedCall.")) {
+      path = path.substring("vendorExtensions.decidedCall.".length());
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
     }

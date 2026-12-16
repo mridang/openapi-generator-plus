@@ -1036,6 +1036,10 @@ class TestMocking:
         store_group: StoreApiProtocol = client.store
         store_listed = _public_names(StoreApiProtocol)
         assert store_group is client.store
+        assert "audit_shelves" in store_listed
+        assert "audit_shelves_with_http_info" in store_listed
+        assert "count_shelves" in store_listed
+        assert "count_shelves_with_http_info" in store_listed
         assert "create_account" in store_listed
         assert "create_account_with_http_info" in store_listed
         assert "delete_order" in store_listed
@@ -1087,6 +1091,8 @@ class TestMocking:
         assert "patch_memo_with_http_info" in store_listed
         assert "place_order" in store_listed
         assert "place_order_with_http_info" in store_listed
+        assert "plan_shelves" in store_listed
+        assert "plan_shelves_with_http_info" in store_listed
         assert "reserve_stock" in store_listed
         assert "reserve_stock_with_http_info" in store_listed
         assert "search_store" in store_listed

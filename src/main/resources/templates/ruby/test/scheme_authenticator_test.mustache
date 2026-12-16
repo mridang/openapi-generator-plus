@@ -115,18 +115,18 @@ describe 'scheme authenticators' do
       _(auth.inspect).must_include '***', klass.name
     end
   end
-{{#hasApiKeyHeaderNames}}
+{{#decided.clientHasApiKeyHeaderNames}}
 
   # bhv: auth006
   it 'an API key in a header is sent under the header name the spec declares' do
     emitted = wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).flat_map do |klass|
       klass.new('https://api.example.com', 'wrapper-key').auth_headers.keys
     end
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
     _(emitted).must_include '{{name}}'
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
   end
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientHasApiKeyHeaderNames}}
 
   # bhv: authbearer006
   it 'generated scheme wrapper emits a bearer header and masks the token' do

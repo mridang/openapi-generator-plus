@@ -20,6 +20,34 @@ namespace PetstoreClient.Api;
 /// </summary>
 public interface IStoreApi
 {
+    /// <summary>The <c>AuditShelves</c> operation.</summary>
+    global::System.Threading.Tasks.Task<AuditShelvesResponse> AuditShelvesAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AuditShelves</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<
+        ApiResult<AuditShelvesResponse>
+    > AuditShelvesWithHttpInfoAsync(
+        AuditShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>CountShelves</c> operation.</summary>
+    global::System.Threading.Tasks.Task<CountShelvesResponse> CountShelvesAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>CountShelves</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<
+        ApiResult<CountShelvesResponse>
+    > CountShelvesWithHttpInfoAsync(
+        CountShelvesOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>CreateAccount</c> operation.</summary>
     global::System.Threading.Tasks.Task<Account> CreateAccountAsync(
         Account account,
@@ -364,6 +392,18 @@ public interface IStoreApi
     global::System.Threading.Tasks.Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PlanShelves</c> operation.</summary>
+    global::System.Threading.Tasks.Task<File2> PlanShelvesAsync(
+        PlanShelvesOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PlanShelves</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<File2>> PlanShelvesWithHttpInfoAsync(
+        PlanShelvesOptions options,
         CancellationToken cancellationToken = default
     );
 

@@ -73,10 +73,15 @@ final class FileRoleNormaliser {
       Set<String> written = new HashSet<>();
       root.path("components").path("schemas").fieldNames()
           .forEachRemaining(schema -> written.add(roleName(schema)));
+      Set<String> seen = new HashSet<>();
       Iterator<String> schemaNames = root.path("components").path("schemas").fieldNames();
       while (schemaNames.hasNext()) {
         String schema = schemaNames.next();
         names.schemas.add(roleName(schema));
+        // of two schemas whose keys give one name, the second takes the suffix 2
+        if (!seen.add(roleName(schema))) {
+          names.schemas.add(roleName(schema) + "2");
+        }
         // a schema named like an SDK type takes the Model suffix (D253)
         names.schemas.add(roleName(schema) + "model");
         // a digit-leading name takes the Model prefix, and the inline value of a map (of maps) is a

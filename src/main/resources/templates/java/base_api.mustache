@@ -23,9 +23,9 @@ import {{invokerPackage}}.DefaultApiClient;
 import {{invokerPackage}}.ObjectSerializer;
 import {{invokerPackage}}.TraceContextUtil;
 import {{invokerPackage}}.auth.Authenticator;
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 import {{invokerPackage}}.auth.ChallengeAuthenticator;
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -807,7 +807,7 @@ public abstract class BaseApi {
                         requestPathOf(url));
             }
             headers.putAll(sentAuthHeaders);
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
             /* A Digest authenticator answers the challenge it remembers up front (D192). */
             if (effectiveAuth instanceof ChallengeAuthenticator challenged) {
                 String answer =
@@ -818,7 +818,7 @@ public abstract class BaseApi {
                     headers.put("Authorization", answer);
                 }
             }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
             Map<String, String> cookies = effectiveAuth.getCookieParams();
             if (!cookies.isEmpty()) {
                 /* RFC 6265 — cookie name is a token (RFC 7230 §3.2.6); cookie
@@ -1254,7 +1254,7 @@ public abstract class BaseApi {
             @Nullable Integer idleTimeoutMillis) {
         ApiStreamResponse response =
                 apiClient.sendStreaming(method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
         if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
             String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
             if (answer == null) {
@@ -1265,7 +1265,7 @@ public abstract class BaseApi {
             headers.put("Authorization", answer);
             return apiClient.sendStreaming(method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
         }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
         if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
             return response;
         }
@@ -1393,7 +1393,7 @@ public abstract class BaseApi {
             @Nullable Integer maxRetries) {
         ApiHttpResponse response =
                 send(method, url, headers, requestBody, timeoutMillis, maxRetries);
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
         if (response.statusCode() == 401 && auth instanceof ChallengeAuthenticator challenged) {
             String answer = answerChallenge(challenged, response.headers(), method, url, requestBody);
             if (answer == null) {
@@ -1403,7 +1403,7 @@ public abstract class BaseApi {
             headers.put("Authorization", answer);
             return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
         }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
         if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
             return response;
         }
@@ -1426,7 +1426,7 @@ public abstract class BaseApi {
         return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
     }
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
     /**
      * The {@code Authorization} answer to the Digest challenge of a {@code 401}, or {@code null}
      * when the response carries no challenge the authenticator accepts or the body cannot be
@@ -1474,7 +1474,7 @@ public abstract class BaseApi {
         return target;
     }
 
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
     /** Send through the client, passing the per-call overrides only when there are any. */
     private ApiHttpResponse send(
             String method,

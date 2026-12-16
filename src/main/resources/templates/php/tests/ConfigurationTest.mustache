@@ -526,9 +526,9 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
 
     expect($quickstart)->toContain("require __DIR__ . '/../vendor/autoload.php';");
     expect($quickstart)->toContain('$client = {{clientClassName}}::withToken($host, $token);');
-{{#hasExampleOperation}}
-    expect($quickstart)->toContain('$client->{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}->{{#exampleOperation}}{{operationId}}{{/exampleOperation}}();');
-{{/hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
+    expect($quickstart)->toContain('$client->{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}->{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}();');
+{{/decided.clientHasExampleOperation}}
     expect($quickstart)->toContain('$client->close();');
 })->group('langswift086');
 

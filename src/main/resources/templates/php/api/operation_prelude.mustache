@@ -60,9 +60,9 @@
 {{^vendorExtensions.decided.queryContent}}
         $pathValue = ValueSerializer::serializeStyled(
             '{{{vendorExtensions.wireLiteral}}}',
-            {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}${{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
+            {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}${{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}},
             'path',
-            '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
+            '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
             null,
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
@@ -128,7 +128,7 @@
         if ($options->{{paramName}} === null) {
             $queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
         } else {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'query', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -138,7 +138,7 @@
          * always be sent. When the caller omits it (null), omit the key entirely
          * so no spurious '{{{vendorExtensions.wireLiteral}}}=' appears on the wire. */
         if ($options->{{paramName}} !== null) {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'query', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
@@ -147,7 +147,7 @@
          * always be sent. When the caller omits it (null), omit the key entirely
          * so no spurious '{{{vendorExtensions.wireLiteral}}}=' appears on the wire. */
         if ($options !== null && $options->{{paramName}} !== null) {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'query', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -156,16 +156,16 @@
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'query', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'query', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
 {{/required}}
 {{^required}}
         if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled(
                 '{{{vendorExtensions.wireLiteral}}}',
-                {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
+                {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}},
                 'query',
-                '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
-                {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}},
+                '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
+                {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}},
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},
             ));
@@ -183,9 +183,9 @@
 {{^vendorExtensions.decided.queryContent}}
         $headerValue = ValueSerializer::serializeStyled(
             '{{{vendorExtensions.wireLiteral}}}',
-            {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
+            {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}},
             'header',
-            '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
+            '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
             null,
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
@@ -202,9 +202,9 @@
 {{^vendorExtensions.decided.queryContent}}
             $headerValue = ValueSerializer::serializeStyled(
                 '{{{vendorExtensions.wireLiteral}}}',
-                {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}},
+                {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}},
                 'header',
-                '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
+                '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
                 null,
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},
@@ -230,7 +230,7 @@
         $cookieValue = ValueSerializer::encodeContentCookie(\{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}}));
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
-        $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'cookie', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
+        $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'cookie', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
 {{/vendorExtensions.decided.queryContent}}
         /* RFC 6265 cookie-value: reject CR/LF/control chars and other
          * forbidden octets before this value is folded into the Cookie
@@ -259,7 +259,7 @@
             $cookieValue = ValueSerializer::encodeContentCookie(\{{invokerPackage}}\ObjectSerializer::serialize($options->{{paramName}}));
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
-            $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}, 'cookie', '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
+            $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}, 'cookie', '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
 {{/vendorExtensions.decided.queryContent}}
             /* RFC 6265 cookie-value: reject CR/LF/control chars and other
              * forbidden octets before this value is folded into the Cookie
@@ -285,80 +285,80 @@
     characters literal while a query parameter of the same name is unaffected. A multipart
     body ignores the set. }}
 {{#formParams}}
-{{#vendorExtensions.param.formAllowReserved}}
+{{#vendorExtensions.decided.valueFormAllowReserved}}
         $allowReservedKeys['form:{{{vendorExtensions.wireLiteral}}}'] = true;
-{{/vendorExtensions.param.formAllowReserved}}
+{{/vendorExtensions.decided.valueFormAllowReserved}}
 {{/formParams}}
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.valueFormStyled}}
         $requestBody = ValueSerializer::putQueryParam($requestBody, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled(
             '{{{vendorExtensions.wireLiteral}}}',
-            {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}},
+            {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}},
             'query',
-            '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
+            '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
             null,
             '{{style}}',
             {{#isExplode}}true{{/isExplode}}{{^isExplode}}false{{/isExplode}},
         ));
-{{/vendorExtensions.param.formStyled}}
-{{#vendorExtensions.param.partEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
+{{#vendorExtensions.decided.valuePartEncoded}}
         $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
-            {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}},
-            {{#vendorExtensions.param.partContentType}}'{{#lambda.phpSingleQuoted}}{{{vendorExtensions.param.partContentType}}}{{/lambda.phpSingleQuoted}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}},
-            [{{#vendorExtensions.param.partHeaders}}'{{#lambda.phpSingleQuoted}}{{{name}}}{{/lambda.phpSingleQuoted}}' => '{{#lambda.phpSingleQuoted}}{{{value}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}],
+            {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}},
+            {{#vendorExtensions.decided.valuePartContentType}}'{{#lambda.phpSingleQuoted}}{{{vendorExtensions.param.partContentType}}}{{/lambda.phpSingleQuoted}}'{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
+            [{{#vendorExtensions.decided.valuePartHeaders}}'{{#lambda.phpSingleQuoted}}{{{name}}}{{/lambda.phpSingleQuoted}}' => '{{#lambda.phpSingleQuoted}}{{{value}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}],
         );
-{{/vendorExtensions.param.partEncoded}}
-{{^vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.partEncoded}}
-        $requestBody['{{{vendorExtensions.wireLiteral}}}'] = {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}};
-{{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{^vendorExtensions.decided.valueFormStyled}}
+{{^vendorExtensions.decided.valuePartEncoded}}
+        $requestBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}};
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
 {{/required}}
 {{^required}}
-        if ({{#vendorExtensions.param.optionsNullable}}$options !== null && {{/vendorExtensions.param.optionsNullable}}$options->{{paramName}} !== null) {
-{{#vendorExtensions.param.formStyled}}
+        if ({{#vendorExtensions.decided.valueOptionsNullable}}$options !== null && {{/vendorExtensions.decided.valueOptionsNullable}}$options->{{paramName}} !== null) {
+{{#vendorExtensions.decided.valueFormStyled}}
             $requestBody = ValueSerializer::putQueryParam($requestBody, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled(
                 '{{{vendorExtensions.wireLiteral}}}',
-                {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}},
+                {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}},
                 'query',
-                '{{dataType}}'{{#isDate}} . '|date'{{/isDate}}{{#items}}{{#isDate}} . '|date'{{/isDate}}{{/items}},
+                '{{dataType}}'{{#vendorExtensions.decided.valueDate}} . '|date'{{/vendorExtensions.decided.valueDate}}{{#vendorExtensions.decided.valueDateItems}} . '|date'{{/vendorExtensions.decided.valueDateItems}},
                 null,
                 '{{style}}',
                 {{#isExplode}}true{{/isExplode}}{{^isExplode}}false{{/isExplode}},
             ));
-{{/vendorExtensions.param.formStyled}}
-{{#vendorExtensions.param.partEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
+{{#vendorExtensions.decided.valuePartEncoded}}
             $requestBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer::encodedPart(
-                {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}},
-                {{#vendorExtensions.param.partContentType}}'{{#lambda.phpSingleQuoted}}{{{vendorExtensions.param.partContentType}}}{{/lambda.phpSingleQuoted}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}},
-                [{{#vendorExtensions.param.partHeaders}}'{{#lambda.phpSingleQuoted}}{{{name}}}{{/lambda.phpSingleQuoted}}' => '{{#lambda.phpSingleQuoted}}{{{value}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}],
+                {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}},
+                {{#vendorExtensions.decided.valuePartContentType}}'{{#lambda.phpSingleQuoted}}{{{vendorExtensions.param.partContentType}}}{{/lambda.phpSingleQuoted}}'{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}},
+                [{{#vendorExtensions.decided.valuePartHeaders}}'{{#lambda.phpSingleQuoted}}{{{name}}}{{/lambda.phpSingleQuoted}}' => '{{#lambda.phpSingleQuoted}}{{{value}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}],
             );
-{{/vendorExtensions.param.partEncoded}}
-{{^vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.partEncoded}}
-            $requestBody['{{{vendorExtensions.wireLiteral}}}'] = {{#isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/isDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^isDate}}{{^items.isDate}}{{#isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/isByteArray}}{{#items.isByteArray}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/items.isByteArray}}$options->{{paramName}}{{#isByteArray}}){{/isByteArray}}{{#items.isByteArray}}){{/items.isByteArray}}{{/items.isDate}}{{/isDate}};
-{{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{^vendorExtensions.decided.valueFormStyled}}
+{{^vendorExtensions.decided.valuePartEncoded}}
+            $requestBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.valueDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/vendorExtensions.decided.valueDate}}{{#items.isDate}}ValueSerializer::formatDateOnly($options->{{paramName}}){{/items.isDate}}{{^vendorExtensions.decided.valueDate}}{{^items.isDate}}{{#vendorExtensions.decided.valueBase64}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}\{{invokerPackage}}\ObjectSerializer::encodeBase64Param({{/vendorExtensions.decided.valueBase64Items}}$options->{{paramName}}{{#vendorExtensions.decided.valueBase64}}){{/vendorExtensions.decided.valueBase64}}{{#vendorExtensions.decided.valueBase64Items}}){{/vendorExtensions.decided.valueBase64Items}}{{/items.isDate}}{{/vendorExtensions.decided.valueDate}};
+{{/vendorExtensions.decided.valuePartEncoded}}
+{{/vendorExtensions.decided.valueFormStyled}}
         }
 {{/required}}
 {{/formParams}}
 {{/hasFormParams}}
 {{^hasFormParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decidedCall.callBody}}
         $requestBody = ${{paramName}};
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decidedCall.callBody}}
+{{^vendorExtensions.decidedCall.callBody}}
         $requestBody = null;
-{{/bodyParam}}
+{{/vendorExtensions.decidedCall.callBody}}
 {{/hasFormParams}}
 
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decidedCall.callSelectsContentType}}
         /* Reject an unrecognised $requestContentType client-side so a typo never rides
          * the wire as an undeclared Content-Type (matching java/elixir and the
          * other SDKs); null defaults to the first declared type below. */
         $declaredConsumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}];
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{#vendorExtensions.decidedCall.callMediaRanges}}
         /* D216: a concrete type inside a declared media range is accepted;
          * a range itself is never sent as a Content-Type. */
         $inDeclaredRange = false;
@@ -369,7 +369,7 @@
                 && $chosenSlash === strrpos($chosenEssence, '/')
                 && $chosenSlash < strlen($chosenEssence) - 1
                 && !str_contains($chosenEssence, '*') && !str_contains($chosenEssence, ' ');
-            foreach ([{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}] as $rangePrefix) {
+            foreach ([{{#vendorExtensions.decidedCall.callMediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callMediaRangePrefixes}}] as $rangePrefix) {
                 if ($chosenConcrete && str_starts_with($chosenEssence, $rangePrefix)) {
                     $inDeclaredRange = true;
                 }
@@ -377,13 +377,13 @@
         }
         if ($requestContentType !== null && (str_contains($requestContentType, '*')
             || (!in_array($requestContentType, $declaredConsumes, true) && !$inDeclaredRange))) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decidedCall.callMediaRanges}}
+{{^vendorExtensions.decidedCall.callMediaRanges}}
         if ($requestContentType !== null && !in_array($requestContentType, $declaredConsumes, true)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decidedCall.callMediaRanges}}
             throw new \InvalidArgumentException(
                 "Unsupported request content-type '" . $requestContentType
                     . "' for {{operationId}}; declared types are [" . implode(', ', $declaredConsumes) . ']'
             );
         }
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decidedCall.callSelectsContentType}}

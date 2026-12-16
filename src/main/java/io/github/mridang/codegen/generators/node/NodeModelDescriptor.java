@@ -72,7 +72,8 @@ public final class NodeModelDescriptor {
         if (s.int64()) {
             uses.add("Transform decodeInt64Field");
         } else if (s.holdsInt64()) {
-            uses.add("Transform decodeWithSource");
+            // The decoder of a container is deserializeArray or deserializeMap, at every depth.
+            uses.add("Transform decodeWithSource ObjectSerializer");
         }
         if (s.time()) {
             uses.add("Transform");

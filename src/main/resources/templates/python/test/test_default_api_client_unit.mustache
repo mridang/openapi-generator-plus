@@ -2446,13 +2446,13 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         assert "cookie" in DefaultApiClient._SENSITIVE_HEADERS
         assert "proxy-authorization" in DefaultApiClient._SENSITIVE_HEADERS
 
-    {{#hasApiKeyHeaderNames}}
+    {{#decided.clientHasApiKeyHeaderNames}}
     @pytest.mark.bhv("transport056")
     def test_sensitive_header_names_includes_api_key_header_names(self) -> None:
         from {{packageName}}.default_api_client import DefaultApiClient
-        {{#apiKeyHeaderNames}}
+        {{#decided.clientApiKeyHeaderNames}}
         assert '{{nameLower}}' in DefaultApiClient._SENSITIVE_HEADERS
-        {{/apiKeyHeaderNames}}
+        {{/decided.clientApiKeyHeaderNames}}
 
     @pytest.mark.bhv("langpython078")
     def test_sensitive_header_comment_lists_names_without_a_dangling_separator(self) -> None:
@@ -2461,14 +2461,14 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         assert client_module.__file__ is not None
         with open(client_module.__file__, 'r', encoding='utf-8') as handle:
             source = handle.read()
-        expected = '# The spec-declared API-key header names ({{#apiKeyHeaderNames}}{{name}}{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}})\n'
+        expected = '# The spec-declared API-key header names ({{#decided.clientApiKeyHeaderNames}}{{name}}{{^-last}}, {{/-last}}{{/decided.clientApiKeyHeaderNames}})\n'
         assert expected in source
 
     @pytest.mark.bhv("redirects011")
     def test_api_key_header_stripped_on_cross_origin_redirect(self) -> None:
         # Use the first spec-declared API-key header for the assertion.
         api_key_header_names = [
-            {{#apiKeyHeaderNames}}'{{name}}', {{/apiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}'{{name}}', {{/decided.clientApiKeyHeaderNames}}
         ]
         api_key_header = api_key_header_names[0]
 
@@ -2498,7 +2498,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
         # The API-key header must be gone on the cross-origin follow-up.
         assert not any(k.lower() == api_key_header.lower() for k in followup_headers), \
             f"API-key header {api_key_header!r} leaked on cross-origin redirect: {followup_headers!r}"
-    {{/hasApiKeyHeaderNames}}
+    {{/decided.clientHasApiKeyHeaderNames}}
 
     @pytest.mark.bhv("redirects012")
     def test_cross_origin_redirect_strips_sensitive_headers(self) -> None:

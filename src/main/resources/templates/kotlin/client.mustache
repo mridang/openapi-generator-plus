@@ -27,12 +27,12 @@ import {{invokerPackage}}.auth.HttpAwareAuthenticator
  * // One credential for every operation
  * val client = {{clientClassName}}(authenticator)
  *
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
 {{#-first}}
  * // One credential per security scheme
  * val client = {{clientClassName}}("https://api.example.com", {{argName}} = credential)
 {{/-first}}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
  *
  * // Custom transport (proxy, timeouts, etc.)
  * val transport = TransportOptions.builder()
@@ -86,25 +86,25 @@ class {{clientClassName}} : {{clientClassName}}Interface {
      * operation none of whose schemes you passed a credential for is sent without one.
      *
      * @param host API base URL
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
      * @param {{{argName}}} credential for the `{{schemeId}}` security scheme, or null for none
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
      * @param callHook the hook that runs around every operation call, or null for none
      * @throws IllegalArgumentException if a configured custom CA certificate cannot be read or parsed
      */
     constructor(
         host: String,
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         {{{argName}}}: {{{authPackage}}}.{{className}}? = null,
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         transportOptions: TransportOptions? = null,
         callHook: CallHook? = null,
     ) : this(
         mapOfNotNull(
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
             "{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}" to {{{argName}}},
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         ),
         null,
         host,

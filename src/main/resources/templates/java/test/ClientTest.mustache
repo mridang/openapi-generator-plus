@@ -116,7 +116,7 @@ class ClientTest {
                 .sorted()
                 .collect(java.util.stream.Collectors.toList());
 
-        assertEquals(java.util.List.of({{#clientSchemes}}"{{methodName}}", {{/clientSchemes}}"build", "callHook", "transportOptions").stream()
+        assertEquals(java.util.List.of({{#decided.clientClientSchemes}}"{{methodName}}", {{/decided.clientClientSchemes}}"build", "callHook", "transportOptions").stream()
                         .sorted()
                         .collect(java.util.stream.Collectors.toList()),
                 setters);
@@ -463,13 +463,13 @@ class ClientTest {
             {{clientPropertyName}}Listed.add(method.getName());
         }
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"));
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{^vendorExtensions.decidedCall.callStreamOnly}}
         assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}"));
         assertTrue({{clientPropertyName}}Listed.contains("{{operationId}}WithHttpInfo"));
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decidedCall.callStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}
@@ -735,7 +735,7 @@ class ClientTest {
     @Tag("misc073")
     @DisplayName("the client provides a generated wrapper class for every security scheme the spec declares")
     void theClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
-        java.util.stream.Stream.of({{#clientSchemes}}{{{importName}}}.class, {{/clientSchemes}}Authenticator.class)
+        java.util.stream.Stream.of({{#decided.clientClientSchemes}}{{{importName}}}.class, {{/decided.clientClientSchemes}}Authenticator.class)
                 .forEach(wrapper -> assertTrue(Authenticator.class.isAssignableFrom(wrapper), wrapper.getName()));
     }
 }

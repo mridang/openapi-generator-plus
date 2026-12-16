@@ -31,11 +31,11 @@ module {{moduleName}}
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     # Creates a new client from its credentials and transport options.
     #
     # Each security scheme of the API has one optional credential, named after
-    # the scheme ({{#clientSchemes}}+{{argName}}+{{^-last}}, {{/-last}}{{/clientSchemes}}). An operation
+    # the scheme ({{#decided.clientClientSchemes}}+{{argName}}+{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}). An operation
     # uses the credential of the first scheme in its own security requirement
     # that you configured, and there is no per-call override. When none of its
     # schemes matches, the operation uses +authenticator+ if one is given and
@@ -48,20 +48,20 @@ module {{moduleName}}
     #
     # @param authenticator [Auth::Authenticator, nil] default credential, used by an operation that no scheme credential matches
     # @param transport_options [TransportOptions, nil] HTTP transport configuration (proxy, TLS, timeouts, etc.).
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     # @param {{argName}} [Auth::Authenticator, nil] credential of the +{{#lambda.rubyComment}}{{{schemeId}}}{{/lambda.rubyComment}}+ security scheme
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     # @param call_hook [#start, nil] the hook that runs around every call, see {CallHook}
     # @param clock [#now, #monotonic, #sleep, nil] the clock for token expiry, deadlines, retry backoff
     #   and polling; +nil+ uses {SystemClock}
     # @raise [ArgumentError] when no credential is given
-    def initialize(authenticator = nil, transport_options = nil{{#clientSchemes}}, {{argName}}: nil{{/clientSchemes}}, call_hook: nil,
+    def initialize(authenticator = nil, transport_options = nil{{#decided.clientClientSchemes}}, {{argName}}: nil{{/decided.clientClientSchemes}}, call_hook: nil,
                    clock: nil)
       # @type var schemes: Hash[String, Auth::Authenticator]
       schemes = {}
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
       schemes['{{#lambda.rubyQuoted}}{{{schemeId}}}{{/lambda.rubyQuoted}}'] = {{argName}} unless {{argName}}.nil?
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
       first_credential = authenticator || schemes.values.first
       raise ArgumentError, 'At least one credential is required' if first_credential.nil?
       raise ArgumentError, 'A base URL is required: pass the host to the client' if first_credential.host.to_s.strip.empty?
@@ -85,8 +85,8 @@ module {{moduleName}}
 {{/apis}}
 {{/apiInfo}}
     end
-{{/hasClientSchemes}}
-{{^hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
+{{^decided.clientHasClientSchemes}}
     # Creates a new client with the given authenticator and transport options.
     #
     # If the authenticator includes {Auth::HttpAwareAuthenticator}, the shared
@@ -116,7 +116,7 @@ module {{moduleName}}
 {{/apis}}
 {{/apiInfo}}
     end
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 
     # Releases the HTTP stack this client built (connection pool and sockets).
     #
