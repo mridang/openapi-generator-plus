@@ -148,6 +148,47 @@ class DecidedParameterTest {
     }
 
     @Test
+    void readsTheTypeFlagsOfTheParameter() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertFalse(decided.paramDate() || decided.paramUuid() || decided.paramByteArray()
+                || decided.paramBinary() || decided.paramFile() || decided.paramModel() || decided.paramMap()
+                || decided.paramNullable() || decided.paramEnumReference());
+        assertNull(decided.paramCollectionFormat());
+
+        param.isDate = true;
+        param.isUuid = true;
+        param.isByteArray = true;
+        param.isBinary = true;
+        param.isFile = true;
+        param.isModel = true;
+        param.isMap = true;
+        param.isNullable = true;
+        param.isEnumRef = true;
+        param.collectionFormat = "csv";
+        assertTrue(decided.paramDate() && decided.paramUuid() && decided.paramByteArray()
+                && decided.paramBinary() && decided.paramFile() && decided.paramModel() && decided.paramMap()
+                && decided.paramNullable() && decided.paramEnumReference());
+        assertEquals("csv", decided.paramCollectionFormat());
+    }
+
+    @Test
+    void readsTheFlagsOtherPassesLeaveOnTheParameter() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertNull(decided.paramOptionsRequired());
+        assertNull(decided.paramSwiftContent());
+        assertNull(decided.paramGoContent());
+
+        param.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        param.vendorExtensions.put("swiftContent", true);
+        param.vendorExtensions.put("goContent", true);
+        assertEquals(true, decided.paramOptionsRequired());
+        assertEquals(true, decided.paramSwiftContent());
+        assertEquals(true, decided.paramGoContent());
+    }
+
+    @Test
     void keepsTheGetterName() {
         assertEquals("PetId", decide(query()).getterName());
     }

@@ -178,4 +178,76 @@ public final class DecidedParameter {
         Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("param");
         return decorators instanceof java.util.Map ? ((java.util.Map<?, ?>) decorators).get("optionsNullable") : null;
     }
+
+    /** Whether the parameter is a calendar date. */
+    public boolean paramDate() {
+        return parameter.isDate;
+    }
+
+    /** Whether the parameter is a UUID. */
+    public boolean paramUuid() {
+        return parameter.isUuid;
+    }
+
+    /** Whether the parameter is base64 text. */
+    public boolean paramByteArray() {
+        return parameter.isByteArray;
+    }
+
+    /** Whether the parameter is raw bytes. */
+    public boolean paramBinary() {
+        return parameter.isBinary;
+    }
+
+    /** Whether the parameter is a file. */
+    public boolean paramFile() {
+        return parameter.isFile;
+    }
+
+    /** Whether the parameter is a generated model. */
+    public boolean paramModel() {
+        return parameter.isModel;
+    }
+
+    /** Whether the parameter is a map. */
+    public boolean paramMap() {
+        return parameter.isMap;
+    }
+
+    /** Whether the parameter accepts null. */
+    public boolean paramNullable() {
+        return parameter.isNullable;
+    }
+
+    /** Whether the parameter is a named enum of the document. */
+    public boolean paramEnumReference() {
+        return parameter.isEnumRef;
+    }
+
+    /** How the values of an array parameter are joined, or null when the parameter declares no joining. */
+    @Nullable
+    public String paramCollectionFormat() {
+        return parameter.collectionFormat;
+    }
+
+    /** Whether the Options object holding the parameter must be passed. */
+    @Nullable
+    public Object paramOptionsRequired() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("op");
+        return decorators instanceof java.util.Map
+                ? ((java.util.Map<?, ?>) decorators).get("optionsParamRequired")
+                : null;
+    }
+
+    /** Whether the Swift SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramSwiftContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("swiftContent");
+    }
+
+    /** Whether the Go SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramGoContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("goContent");
+    }
 }
