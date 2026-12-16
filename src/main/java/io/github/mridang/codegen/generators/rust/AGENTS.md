@@ -64,7 +64,7 @@ Each is an intended difference:
 | Ownership | `ApiResult::into_data(self)` moves the payload out | by-value counterpart exists only with ownership |
 | Support types | newtypes `JsonValue`, `DateTime`, `Base64Serde`, `ProtoDuration` | orphan rule and serde: no serde_json type leaks into a public signature |
 | Model names | `Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err` get the `Model` prefix (D45) | `use super::*` in `models/*.rs` would shadow the prelude |
-| Recursive models | recursive properties become `Box<T>` (`RecursionIndirection`) | infinite-size struct (E0072) |
+| Recursive models | recursive properties become `Box<T>` (`ModelDecisions`), a cycle through a discriminated allOf base included | infinite-size struct (E0072) |
 | Identifiers | real keywords become `r#name`; `crate`, `self`, `super`, `Self` keep a leading underscore | raw identifiers are rejected for those four |
 | Numbers | a bare `type: number` is `f64`, documented lossy (D83); `format: decimal` is `rust_decimal::Decimal`, exact (D135); integer enum members are `Number<n>` (`NumberMinus1`) | native binary float; the standard library has no decimal |
 | Cancellation | drop the future, or a tokio-util `CancellationToken` on `RequestOptions` / `TransportOptionsBuilder` (D202); `timeout` bounds a call | native async cancellation plus the ecosystem token; see S7 below |

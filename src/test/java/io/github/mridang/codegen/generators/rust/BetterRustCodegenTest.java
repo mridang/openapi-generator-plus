@@ -483,6 +483,22 @@ class BetterRustCodegenTest {
       "      required: [not]",
       "      properties:",
       "        not: {$ref: '#/components/schemas/FilterExpression'}",
+      "    Method:",
+      "      type: object",
+      "      required: [type]",
+      "      properties:",
+      "        type: {type: string}",
+      "        fallback: {$ref: '#/components/schemas/Method'}",
+      "      discriminator:",
+      "        propertyName: type",
+      "        mapping:",
+      "          email: '#/components/schemas/EmailMethod'",
+      "    EmailMethod:",
+      "      allOf:",
+      "        - {$ref: '#/components/schemas/Method'}",
+      "        - type: object",
+      "          properties:",
+      "            address: {type: string}",
       "    Calm:",
       "      type: object",
       "      properties:",
@@ -519,6 +535,11 @@ class BetterRustCodegenTest {
   @Test
   void aPropertyClosingACycleThroughAUnionVariantIsBoxed() throws IOException {
     assertThat(model("filter_not")).contains("pub not: Box<FilterExpression>,");
+  }
+
+  @Test
+  void aSubtypePropertyHoldingItsDiscriminatedBaseIsBoxed() throws IOException {
+    assertThat(model("email_method")).contains("pub fallback: Option<Box<Method>>,");
   }
 
   @Test

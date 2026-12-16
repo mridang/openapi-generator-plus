@@ -507,7 +507,7 @@ public final class ModelDecisions {
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             // A union that stores its value behind an indirection of its own cannot make a type infinite.
             succ.put(e.getKey(), e.getValue() instanceof UnionModel && descriptor.unionsBreakRecursion()
-                    ? new HashSet<>() : directSuccessors(e.getValue()));
+                    ? new HashSet<>() : directSuccessors(graph, e.getValue(), descriptor));
         }
         Set<String> boxed = new HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
@@ -531,9 +531,19 @@ public final class ModelDecisions {
         return boxed;
     }
 
-    /** The models a model refers to directly: its field types and its variant types, not through containers. */
-    private static Set<ModelId> directSuccessors(Model m) {
+    /**
+     * The models a model holds directly: its field types and its variant types, not through containers.
+     * A discriminated base declared as a union holds its subtypes by value and none of its own fields.
+     */
+    static Set<ModelId> directSuccessors(ModelGraph graph, Model m, ModelDescriptor descriptor) {
         Set<ModelId> out = new HashSet<>();
+        if (m instanceof ObjectModel && !descriptor.unionsBreakRecursion()) {
+            List<ModelId> family = unionFamily(graph, (ObjectModel) m, descriptor);
+            if (!family.isEmpty()) {
+                out.addAll(family);
+                return out;
+            }
+        }
         if (m instanceof ObjectModel) {
             for (Model.Field f : ((ObjectModel) m).fields()) {
                 addDirect(f.type(), out);
