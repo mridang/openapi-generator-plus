@@ -22,12 +22,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -1369,17 +1372,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
         // A paged operation's Options object can copy itself with another cursor, so every page is
         // sent with its own one.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
+        final DecidedPagination paged = pagedBy(op);
         boolean hasPageCursor = false;
         String pageCursorType = "string";
-        if (pagination instanceof Map && isCursorStyle((Map<?, ?>) pagination)) {
-            final Map<?, ?> token = (Map<?, ?>) pagination;
+        if (paged != null && paged.sendsCursor()) {
             hasPageCursor = true;
             for (final Map<String, Object> param : params) {
                 final boolean cursor =
-                        java.util.Objects.equals(param.get("paramName"), token.get("requestParamName"));
+                        java.util.Objects.equals(param.get("paramName"), paged.requestParamName());
                 param.put("isPageCursor", cursor);
                 if (cursor) {
                     pageCursorType = String.valueOf(param.get("phpType"));
@@ -1757,7 +1757,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             boolean hasPagedOperation = false;
             if (orderedOps != null) {
                 for (final CodegenOperation op : orderedOps) {
-                    hasBinaryStream |= markBinaryStream(op);
+                    hasBinaryStream |= printStreamReturn(op, decidedOperation(op).stream());
                     final Object streamDecorators = op.vendorExtensions.get("op");
                     if (streamDecorators instanceof Map) {
                         final Map<String, Object> sd = (Map<String, Object>) streamDecorators;
@@ -1776,7 +1776,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         writeResponseHeadersFile(op, decoMap);
                         markUntypedMixedBodies(decoMap);
-                        hasPagedOperation |= markPaged(op, decoMap);
+                        hasPagedOperation |= pagedBy(op) != null;
                         final Object sigArgs = decoMap.get("signatureArgs");
                         if (sigArgs instanceof List) {
                             if (binaryBody) {
@@ -1865,153 +1865,59 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Adds the PHP types of the paged method to the pagination decorators: {@code phpItemType} (the
-     * documented item type, fully qualified for a model), {@code phpCursorParamType} (the type of the
-     * cursor the request sends: {@code int} for an offset or a page number) and {@code phpCursorType}
-     * ({@code null} for a list that is followed by a {@code Link} header or a next URL in the body).
-     *
-     * @param op the operation
-     * @param decorators the operation decorators, which hold the shared {@code pagination} map
-     * @return whether the operation has a paged method
+     * A paged method needs the documented item type (fully qualified for a model), the type of the cursor the
+     * request sends ({@code int} for an offset or a page number) and the cursor type of the paginator
+     * ({@code null} for a list that is followed by a URL).
      */
-    @SuppressWarnings("unchecked")
-    boolean markPaged(final CodegenOperation op, final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
-            return false;
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        String item = paged.itemType();
+        if (paged.itemModel() != null && !item.startsWith("\\")) {
+            item = "\\" + invokerPackage + "\\Models\\" + paged.itemModel();
         }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        String item = String.valueOf(p.get("itemType"));
-        if (p.get("itemModel") != null && !item.startsWith("\\")) {
-            item = "\\" + invokerPackage + "\\Models\\" + p.get("itemModel");
-        }
-        p.put("phpItemType", withDsGenerics(item));
-        /* An offset or a page number is sent as an integer; the other cursors keep their own type. */
-        final String cursorParamType = Boolean.TRUE.equals(p.get("isOffset")) || Boolean.TRUE.equals(p.get("isPage"))
-                ? "int"
-                : String.valueOf(p.get("cursorType"));
-        p.put("phpCursorParamType", cursorParamType);
-        p.put("phpCursorType",
-                Boolean.TRUE.equals(p.get("isLink")) || Boolean.TRUE.equals(p.get("isBody")) ? "null" : cursorParamType);
-        return true;
+        view.put("phpItemType", withDsGenerics(item));
+        final String cursorParamType = paged.countsPages() ? "int" : String.valueOf(paged.cursorType());
+        view.put("phpCursorParamType", cursorParamType);
+        view.put("phpCursorType", paged.urlPaged() ? "null" : cursorParamType);
+    }
+
+    @Override
+    protected String streamTextType() {
+        return "string";
     }
 
     /**
-     * Whether the paged method sends a cursor option with each request: a token, an id, an offset or a
-     * page number. A list followed by a link or a next URL in the body sends none.
-     *
-     * @param pagination the shared {@code pagination} map of the operation
-     * @return whether the options carry the page cursor
-     */
-    static boolean isCursorStyle(final Map<?, ?> pagination) {
-        return Boolean.TRUE.equals(pagination.get("isToken"))
-                || Boolean.TRUE.equals(pagination.get("isId"))
-                || Boolean.TRUE.equals(pagination.get("isOffset"))
-                || Boolean.TRUE.equals(pagination.get("isPage"));
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the documented and the native return type become {@code ByteStream} and the
-     * decorator {@code streamsBinary} tells the templates to call {@code invokeApiForStream}. A
-     * JSON Lines or server-sent events response that has no buffered method (the decorator {@code
-     * streamOnly}) is returned by {@code <operation>Stream}: a {@code \Generator} of items for JSON
-     * Lines and an {@code SseStream} for events, with {@code streamsJsonLines}, {@code streamsSse},
-     * {@code streamTyped} (the data has a schema type) and {@code streamItemPhp} for the templates.
+     * A streamed success response is returned as the stream type that carries it (D119): a {@code ByteStream},
+     * an {@code SseStream}, or a {@code \Generator} of items for JSON Lines.
      *
      * @param op the operation, already decorated by the shared pass
      * @return whether the operation returns a binary stream
      */
     @SuppressWarnings("unchecked")
-    static boolean markBinaryStream(final CodegenOperation op) {
+    static boolean printStreamReturn(final CodegenOperation op, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return false;
+        }
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return false;
         }
         final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        final boolean sse = "sse".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean jsonLines = "jsonlines".equals(kind) && Boolean.TRUE.equals(d.get("streamOnly"));
-        d.put("streamsBinary", binary);
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
             op.vendorExtensions.put("phpDocReturnType", "ByteStream");
             op.vendorExtensions.put("phpNativeReturnType", "ByteStream");
-        }
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "string";
-            d.put("streamTyped", !"string".equals(item));
-            d.put("streamItemPhp", item);
+        } else if (stream.events()) {
+            final Object item = d.get("streamItem");
             final String documented = withDsGenerics(
-                    sse ? "SseStream<" + item + ">" : "\\Generator<int, " + item + ">");
-            op.returnType = sse ? "SseStream" : "\\Generator";
+                    stream.sse() ? "SseStream<" + item + ">" : "\\Generator<int, " + item + ">");
+            op.returnType = stream.sse() ? "SseStream" : "\\Generator";
             op.returnBaseType = op.returnType;
             op.vendorExtensions.put("phpDocReturnType", documented);
             op.vendorExtensions.put("phpNativeReturnType", op.returnType);
         }
-        return binary;
-    }
-
-    /**
-     * Hands the README and SKILLS the first operation of each streaming kind, as {@code
-     * binaryStreamOperation}, {@code sseStreamOperation} and {@code jsonLinesStreamOperation}, and the
-     * first paged operation as {@code pagedOperation} (each
-     * with its {@code ...Group}, its operations map, and a {@code has...Operation} flag), so the
-     * Streaming examples call real operations of the spec under generation. Nothing is rendered for a
-     * kind the spec has none of.
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put(
-                    "has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation",
-                    found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
-        return super.postProcessSupportingFileData(objs);
+        return stream.binary();
     }
 
     /**

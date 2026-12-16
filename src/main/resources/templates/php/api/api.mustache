@@ -142,7 +142,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
             $allowReservedKeys{{#bodyParam}}{{#isBinary}},
             rawBody: true{{/isBinary}}{{/bodyParam}},
 {{>per_call_arguments}}
-            itemType: {{#vendorExtensions.op.streamTyped}}'{{{vendorExtensions.op.streamItemPhp}}}'{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
+            itemType: {{#vendorExtensions.op.streamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
             terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}

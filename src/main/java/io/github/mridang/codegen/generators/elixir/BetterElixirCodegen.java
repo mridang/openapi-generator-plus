@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -25,6 +27,7 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenModel;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -64,8 +67,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final Map<String, Object> early = (Map<String, Object>) objs.get("operations");
         if (early != null && early.get("operation") != null) {
             for (final CodegenOperation op : (List<CodegenOperation>) early.get("operation")) {
-                markBinaryUpload(op, moduleName);
-                markMultipartFiles(op, moduleName);
+                DecidedBody.retypeStreamedUpload(
+                        op, moduleName + ".BodySource.t()", moduleName + ".BodySource.t()");
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, moduleName + ".BodySource.t()", "[" + moduleName + ".BodySource.t()]", null);
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -75,7 +79,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
-                    markBinaryStream(op, moduleName);
+                    printStreamReturn(op, moduleName, decidedOperation(op).stream());
                     writeResponseHeadersFile(op);
                 }
             }
@@ -164,153 +168,32 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of the bytes. It runs before the shared pass, which copies the body type
-     * into the signature arguments. Multipart and every other body kind keep the type the spec
-     * maps.
-     */
-    static void markBinaryUpload(final CodegenOperation op, final String moduleName) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        final String type = moduleName + ".BodySource.t()";
-        body.dataType = type;
-        body.baseType = type;
-        body.datatypeWithEnum = type;
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = type;
-                    p.baseType = type;
-                    p.datatypeWithEnum = type;
-                }
-            }
-        }
+    @Override
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return stream.decodedItemType() != null;
     }
 
-    /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a list of
-     * {@code BodySource.t()}. Plain bytes still go in with {@code BodySource.of/1}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     * @param moduleName the generated package's module name
-     */
-    static void markMultipartFiles(final CodegenOperation op, final String moduleName) {
-        if (!op.isMultipart) {
-            return;
-        }
-        final String type = moduleName + ".BodySource.t()";
-        markMultipartFileParams(op.formParams, type);
-        markMultipartFileParams(op.allParams, type);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params, final String type) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String dataType = files ? "[" + type + "]" : type;
-            p.dataType = dataType;
-            p.baseType = dataType;
-            p.datatypeWithEnum = dataType;
-        }
-    }
-
-    /**
-     * Sets {@code streamsBinary} on {@code vendorExtensions.op} and rewrites the return type of an
-     * operation whose {@code streamKind} is {@code binary}.
-     */
+    /** A streamed success response is returned as the stream type that carries it (D119). */
     @SuppressWarnings("unchecked")
-    static void markBinaryStream(final CodegenOperation op, final String moduleName) {
+    static void printStreamReturn(final CodegenOperation op, final String moduleName, @Nullable final DecidedStream stream) {
+        if (stream == null) {
+            return;
+        }
         final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
-            op.returnType = moduleName + ".ByteStream.t()";
-            op.returnBaseType = moduleName + ".ByteStream.t()";
+        if (!stream.binary() && !stream.events()) {
+            return;
         }
-        final boolean only = Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && only;
-        final boolean jsonLines = "jsonlines".equals(kind) && only;
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        d.put("streamsAny", binary || sse || jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final boolean typed = !text && declared != null;
-            d.put("streamTyped", typed);
-            d.put("streamItemDecode", typed && declared != null ? declared.toString() : "");
-            final String carrier = moduleName + (sse ? ".SseStream.t()" : ".JsonLinesStream.t()");
-            op.returnType = carrier;
-            op.returnBaseType = carrier;
-        }
+        final String carrier = stream.binary() ? ".ByteStream.t()"
+                : stream.sse() ? ".SseStream.t()" : ".JsonLinesStream.t()";
+        op.returnType = moduleName + carrier;
+        op.returnBaseType = op.returnType;
     }
 
-    /**
-     * Hands the README and SKILLS the first paged operation, as {@code pagedOperation}, and the first operation that returns a {@code ByteStream}, as
-     * {@code binaryStreamOperation} (with {@code binaryStreamGroup}, its operations map, and
-     * {@code hasBinaryStreamOperation}), so the Streaming example calls a real operation of the
-     * spec under generation. Nothing is rendered when the spec has none.
-     */
     @Override
-    @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(
-                                            ((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         return super.postProcessSupportingFileData(objs);

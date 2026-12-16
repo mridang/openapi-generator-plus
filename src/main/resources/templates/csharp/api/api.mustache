@@ -729,7 +729,7 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.op.pagination.isUrlPaged}}
-        return await {{#vendorExtensions.op.streamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.op.streamsBinary}}{{#vendorExtensions.op.streamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItemCs}}}>({{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItemCs}}}>({{/vendorExtensions.op.streamsJsonLines}}{{^vendorExtensions.op.isStreamCall}}InvokeApiForResultAsync<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>({{/vendorExtensions.op.isStreamCall}}
+        return await {{#vendorExtensions.op.streamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.op.streamsBinary}}{{#vendorExtensions.op.streamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.op.streamsJsonLines}}{{^vendorExtensions.op.streamsAny}}InvokeApiForResultAsync<{{#returnType}}{{{returnType}}}{{/returnType}}{{^returnType}}object?{{/returnType}}>({{/vendorExtensions.op.streamsAny}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -742,9 +742,9 @@ public class {{classname}} : BaseApi, I{{classname}}
     Single-consume operations keep the plain literal. The not-first gate on
     the last consume fires once only for two-or-more declared types. }}
 {{#vendorExtensions.op.hasMultipleConsumes}}                effectiveRequestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.op.hasMultipleConsumes}}
-{{^vendorExtensions.op.isStreamCall}}
+{{^vendorExtensions.op.streamsAny}}
                 {{#returnType}}typeof({{{returnType}}}){{/returnType}}{{^returnType}}null{{/returnType}},
-{{/vendorExtensions.op.isStreamCall}}
+{{/vendorExtensions.op.streamsAny}}
 {{! Auth argument (F857). A secured operation uses the credential the client
     holds for the scheme its spec requires (ResolveSchemeAuth over the scheme
     names the operation lists); there is no per-call scheme override. When
@@ -758,7 +758,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.stringLiteral}}",
-                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.op.isStreamCall}}{{#vendorExtensions.op.hasMultiple2xx}},
+                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.hasMultiple2xx}},
                 decodeByStatus: (status, body) =>
                 {
 {{#vendorExtensions.op.successResponses}}
@@ -788,7 +788,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     return lastVariant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(lastVariant);
 {{/isLast}}
 {{/vendorExtensions.op.successResponses}}
-                }{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.isStreamCall}}{{#vendorExtensions.op.streamsSse}},
+                }{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.streamsSse}},
                 terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamTyped}},
                 text: true{{/vendorExtensions.op.streamTyped}},
                 streamOptions: streamOptions{{#vendorExtensions.op.streamRecordSeparated}},

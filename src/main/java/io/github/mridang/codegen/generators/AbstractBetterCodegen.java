@@ -104,7 +104,13 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.ExampleOperations;
+import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
+import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
@@ -970,7 +976,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         additionalProperties.put("sseTerminator", sseTerminator);
         additionalProperties.put("hasSseTerminator", !sseTerminator.isEmpty());
-        processPaginationOptions();
+        paginationDetector = PaginationDetector.fromOptions(
+                additionalProperties.get("pagination"), additionalProperties.get("paginationOverrides"));
+        additionalProperties.put("pagination", paginationDetector.mode());
 
         getPropertyOrDefault("clientClassName", "Client");
 
@@ -1123,6 +1131,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
         }
+        for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
+                {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
+            final CodegenOperation found = ExampleOperations.put(objs, kind[0], kind[1]);
+            if (found != null) {
+                describeExampleOperation(objs, kind[1], found);
+            }
+        }
         objs.put("hasExampleOperation", example != null);
         if (example != null) {
             objs.put("exampleOperation", example);
@@ -1130,6 +1145,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationGroup", exampleGroup);
         }
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * Adds what the language needs to print a call of a stream or paged example operation, beyond the
+     * operation itself.
+     *
+     * @param objs the supporting file data
+     * @param name the stem of the example's keys, such as {@code sseStream}
+     * @param op the example operation
+     */
+    protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
     }
 
     private static boolean needsNoInput(final CodegenOperation op) {
@@ -7401,728 +7427,129 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return created;
     }
 
-    /** Response media types that are server-sent events. */
-    private static final Set<String> SSE_MEDIA_TYPES = Set.of("text/event-stream");
-
-    /** Response media types that are JSON Lines (one kind, three spellings). */
-    private static final Set<String> JSON_LINES_MEDIA_TYPES =
-            Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
-
     /**
-     * Whether a media type is a JSON text sequence (RFC 7464): {@code application/json-seq} or
-     * a structured suffix {@code +json-seq}. It streams like JSON Lines, with records instead of
-     * lines.
+     * The text type of this language, which an event or line that is not decoded is handed over as.
+     *
+     * @return the printed text type
      */
-    private static boolean isJsonSeqMediaType(String mt) {
-        return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
+    protected String streamTextType() {
+        return "String";
     }
 
     /**
-     * Computes the streaming decorators of an operation from its spec signals: the 2xx
-     * response media types and the request body kind. Written under non-{@code x-} names:
-     * {@code streamKind} ({@code sse | jsonlines | binary | none}, the response side),
-     * {@code streamRecordSeparated} (the jsonlines kind is a JSON text sequence),
-     * {@code hasStreamMethod}, {@code streamOnly} (no buffered method is generated),
-     * {@code streamItemType} (the item or event schema type, null for binary),
-     * {@code streamEventIsText} (the event data is the raw string), {@code hasStreamRequestBody}
-     * and {@code streamMethodName}.
+     * The printed type of one event or line of a stream.
+     *
+     * @param stream the decided stream of the operation
+     * @return the item type
+     */
+    protected String streamItemType(DecidedStream stream) {
+        return Objects.requireNonNullElse(stream.decodedItemType(), streamTextType());
+    }
+
+    /**
+     * Whether the events or lines of a stream are decoded as a schema type, rather than handed over as text.
+     *
+     * @param stream the decided stream of the operation
+     * @return whether the item is decoded
+     */
+    protected boolean isStreamTyped(DecidedStream stream) {
+        return !streamTextType().equals(streamItemType(stream));
+    }
+
+    /**
+     * The name the language gives the stream method of an operation.
+     *
+     * @param stream the decided stream of the operation
+     * @return the method name
+     */
+    protected String streamMethodName(DecidedStream stream) {
+        return stream.methodName();
+    }
+
+    /**
+     * Stamps the streaming decision of an operation on its decorators, under the names the templates read, and
+     * keeps the decision itself on the decided operation for the language to print its stream types from.
      */
     private void populateStreamDecorators(CodegenOperation op, Map<String, Object> d) {
-        String kind = "none";
-        boolean hasJsonSuccess = false;
-        boolean hasBinarySuccess = false;
-        boolean recordSeparated = false;
-        org.openapitools.codegen.CodegenProperty itemSchema = null;
-        if (op.responses != null) {
-            for (final org.openapitools.codegen.CodegenResponse r : op.responses) {
-                if (r == null || r.code == null || !r.code.startsWith("2")
-                        || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e
-                        : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    final org.openapitools.codegen.CodegenProperty schema =
-                            e.getValue() == null ? null : e.getValue().getSchema();
-                    if (SSE_MEDIA_TYPES.contains(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "sse";
-                            itemSchema = schema;
-                        }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)) {
-                        if ("none".equals(kind) || "binary".equals(kind)) {
-                            kind = "jsonlines";
-                            recordSeparated = isJsonSeqMediaType(mt);
-                            itemSchema = schema;
-                        }
-                    } else if ("application/octet-stream".equals(mt)
-                            || (schema != null && schema.isBinary)) {
-                        hasBinarySuccess = true;
-                        if ("none".equals(kind)) {
-                            kind = "binary";
-                        }
-                    } else if (mt.contains("json")) {
-                        hasJsonSuccess = true;
-                    }
-                }
-            }
-        }
-        if (("sse".equals(kind) || "jsonlines".equals(kind)) && (hasJsonSuccess || hasBinarySuccess)) {
-            LOGGER.warn(
-                    "Operation {} mixes a streaming 2xx media type with another one; no stream"
-                            + " method is generated for it.",
-                    op.operationId);
-            kind = "none";
-            itemSchema = null;
-        }
-        final boolean requestBody = "binary".equals(deriveRequestBodyKind(op));
-        final boolean streamOnly = "sse".equals(kind) || "jsonlines".equals(kind);
-        final boolean textEvent =
-                "sse".equals(kind) && (itemSchema == null || (itemSchema.isString
-                        && !itemSchema.isModel && !itemSchema.isEnum));
-        d.put("streamKind", kind);
-        // true when the jsonlines kind is a JSON text sequence (RFC 7464): records are
-        // introduced by the RS byte 0x1E and end with LF, instead of one item per line.
-        d.put("streamRecordSeparated", "jsonlines".equals(kind) && recordSeparated);
-        d.put("hasStreamMethod", !"none".equals(kind) || requestBody);
-        d.put("streamOnly", streamOnly);
-        d.put("streamItemType", streamOnly && itemSchema != null ? itemSchema.dataType : null);
-        d.put("streamEventIsText", textEvent);
-        d.put("hasStreamRequestBody", requestBody);
-        d.put("streamMethodName", CodeNames.streamMethodName(op.nickname == null ? op.operationId : op.nickname));
-    }
-
-    /** Request parameter names of a token cursor, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_REQUEST = Set.of(
-            "cursor", "after", "pagetoken", "nexttoken", "continuationtoken", "marker");
-
-    /** Response property names of a next-page token, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_RESPONSE = Set.of(
-            "nextcursor", "nextpagetoken", "nexttoken", "nextmarker", "nextcontinuationtoken",
-            "continuationtoken", "next");
-
-    /** Tier 2: the id-cursor request parameters, compared like the token names. */
-    private static final Set<String> PAGINATION_ID_REQUEST = Set.of("startingafter", "afterid", "after");
-
-    /** Tier 2: the response properties that carry the id of the last item, the next cursor. */
-    private static final Set<String> PAGINATION_ID_RESPONSE = Set.of("lastid", "nextcursor");
-
-    /** Tier 4: the offset request parameter. */
-    private static final Set<String> PAGINATION_OFFSET_REQUEST = Set.of("offset");
-
-    /** Tier 4: the page request parameter of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_REQUEST = Set.of("page");
-
-    /** Tier 4: the limit parameter of offset paging. */
-    private static final Set<String> PAGINATION_LIMIT = Set.of("limit");
-
-    /** Tier 4: the page-size parameters of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_SIZE = Set.of("perpage", "pagesize", "size", "limit");
-
-    /** Tiers 2 and 4: the boolean response property that says whether a further page exists. */
-    private static final Set<String> PAGINATION_HAS_MORE = Set.of("hasmore");
-
-    /** Tier 5: the next-URL response property names, besides a string with format uri or uri-reference. */
-    private static final Set<String> PAGINATION_NEXT_URL = Set.of("nexturl", "nexturi", "nextlink");
-
-    /** The styles an override may name. */
-    private static final Set<String> PAGINATION_STYLES = Set.of("token", "link", "offset", "page", "id", "body");
-
-    /** The global switch of the {@code pagination} option: {@code auto} (the default) or {@code off}. */
-    private boolean paginationEnabled = true;
-
-    /** The {@code paginationOverrides} option: operation id to an explicit model, or {@code none}. */
-    private Map<String, Object> paginationOverrides = Map.of();
-
-    /** The skip reasons already logged, so the two passes over an operation log each one once. */
-    private final Set<String> paginationLogged = new HashSet<>();
-
-    /** The component models by class name, so a response that is a reference can be read. */
-    private final Map<String, CodegenModel> paginationModels = new HashMap<>();
-
-    /** Reads the {@code pagination} and {@code paginationOverrides} options. */
-    @SuppressWarnings("unchecked")
-    private void processPaginationOptions() {
-        final Object switchValue = additionalProperties.get("pagination");
-        final String mode = switchValue == null ? "auto" : switchValue.toString().trim().toLowerCase(Locale.ROOT);
-        if (!mode.equals("auto") && !mode.equals("off")) {
-            throw new IllegalArgumentException("pagination must be auto or off: " + switchValue);
-        }
-        paginationEnabled = mode.equals("auto");
-        additionalProperties.put("pagination", mode);
-        final Object raw = additionalProperties.get("paginationOverrides");
-        if (raw == null || raw.toString().isBlank()) {
-            paginationOverrides = Map.of();
-            return;
-        }
-        try {
-            final Object parsed = raw instanceof Map
-                    ? raw
-                    : new com.fasterxml.jackson.databind.ObjectMapper().readValue(raw.toString(), Map.class);
-            paginationOverrides = new HashMap<>((Map<String, Object>) parsed);
-        } catch (IOException | ClassCastException e) {
-            throw new IllegalArgumentException(
-                    "paginationOverrides must be a JSON object that maps an operation id to none or to"
-                            + " {style, requestParam, responseProperty, itemsProperty}: " + raw, e);
+        final DecidedBody body = decideBody(op);
+        final DecidedStream stream = DecidedStream.of(op, body);
+        decidedOperations.put(op, decidedOperation(op).withStream(body, stream));
+        d.put("streamKind", stream.kind().key());
+        d.put("streamRecordSeparated", stream.recordSeparated());
+        d.put("hasStreamMethod", stream.hasMethod());
+        d.put("streamOnly", stream.events());
+        d.put("streamItemType", stream.declaredItemType());
+        d.put("streamEventIsText", stream.eventIsText());
+        d.put("hasStreamRequestBody", stream.requestBody());
+        d.put("streamMethodName", streamMethodName(stream));
+        d.put("streamsBinary", stream.binary());
+        d.put("streamsSse", stream.sse());
+        d.put("streamsJsonLines", stream.jsonLines());
+        d.put("streamsAny", stream.binary() || stream.events());
+        if (stream.events()) {
+            d.put("streamTyped", isStreamTyped(stream));
+            d.put("streamItem", streamItemType(stream));
         }
     }
 
-    /** Remembers the component models so the pagination detector can read a response that is a reference. */
-    private void capturePaginationModels(List<ModelMap> allModels) {
-        if (allModels == null) {
-            return;
-        }
-        for (final ModelMap m : allModels) {
-            final CodegenModel model = m == null ? null : m.getModel();
-            if (model != null && model.classname != null) {
-                paginationModels.put(model.classname, model);
-            }
-        }
-    }
-
-    /** What the detector settled on for one operation: a style and the names it reads. */
-    private static final class PaginationPlan {
-        private final String style;
-        @Nullable private final String requestParam;
-        @Nullable private final String responseProperty;
-        @Nullable private final String itemsProperty;
-        @Nullable private final String hasMoreProperty;
-        private final String source;
-
-        PaginationPlan(String style, @Nullable String requestParam, @Nullable String responseProperty,
-                @Nullable String itemsProperty, @Nullable String hasMoreProperty, String source) {
-            this.style = style;
-            this.requestParam = requestParam;
-            this.responseProperty = responseProperty;
-            this.itemsProperty = itemsProperty;
-            this.hasMoreProperty = hasMoreProperty;
-            this.source = source;
-        }
-
-        String style() { return style; }
-        @Nullable String requestParam() { return requestParam; }
-        @Nullable String responseProperty() { return responseProperty; }
-        @Nullable String itemsProperty() { return itemsProperty; }
-        @Nullable String hasMoreProperty() { return hasMoreProperty; }
-        String source() { return source; }
-    }
-
-    /** Why an operation is not paged, thrown inside the detector and logged once by its caller. */
-    private static final class NotPaged extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        NotPaged(String reason) {
-            super(reason, null, false, false);
-        }
-    }
+    /** Which operations are paged and how; configured by the {@code pagination} options. */
+    private PaginationDetector paginationDetector = PaginationDetector.fromOptions(null, null);
 
     /**
-     * Computes the pagination decorators of an operation (design 4.2, D124): {@code hasPagesMethod},
-     * {@code pagesMethodName} and, when the operation is paged, {@code pagination} with {@code style}
-     * ({@code token | link}), {@code isToken}, {@code isLink}, {@code source}
-     * ({@code inference | hint | override}), {@code requestParam} and {@code requestParamName}
-     * (the cursor query parameter, wire and language name), {@code cursorType} (its data type, which
-     * the next cursor follows), {@code responseProperty}, {@code responsePropertyName} and
-     * {@code responsePropertyGetter} (the next-cursor property), {@code itemsProperty},
-     * {@code itemsPropertyName} and {@code itemsPropertyGetter} (the array property, absent when the
-     * body is the array), {@code itemsFromBody} and {@code itemType}. The precedence is the
-     * {@code paginationOverrides} option, then a vendor hint, then inference; an operation that is
-     * not eligible gets no paged method and one log line that names it and says why.
+     * Stamps the paging decision of an operation on its decorators: {@code hasPagesMethod},
+     * {@code pagesMethodName} and, for a paged operation, {@code pagination} (what the templates read). The
+     * decision itself is kept on the decided operation. The Options pass and the decorator pass both call it.
      */
     private void populatePaginationDecorators(CodegenOperation op, Map<String, Object> d) {
         d.remove("pagination");
         d.put("hasPagesMethod", false);
         d.put("pagesMethodName", CodeNames.pagesMethodName(op.nickname == null ? op.operationId : op.nickname));
-        if (!paginationEnabled) {
+        final DecidedPagination paged = paginationDetector.decide(op, decideBody(op));
+        decidedOperations.put(op, decidedOperation(op).withPagination(paged));
+        if (paged == null) {
             return;
         }
-        final String id = op.operationId;
-        final Object override = paginationOverrides.containsKey(id)
-                ? paginationOverrides.get(id)
-                : op.operationIdOriginal == null ? null : paginationOverrides.get(op.operationIdOriginal);
-        if (override instanceof String && ((String) override).equalsIgnoreCase("none")) {
-            return;
-        }
-        try {
-            final PaginationPlan plan = planPagination(op, override);
-            if (plan == null) {
-                return;
-            }
-            final Map<String, Object> pagination = resolvePagination(op, plan);
-            d.put("pagination", pagination);
-            d.put("hasPagesMethod", true);
-        } catch (NotPaged skipped) {
-            if (paginationLogged.add(id + ": " + skipped.getMessage())) {
-                LOGGER.info("Operation {} gets no paged method: {}", id, skipped.getMessage());
-            }
-        }
-    }
-
-    /** The plan for an operation: the override, else a vendor hint, else inference; null when no signal. */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    private PaginationPlan planPagination(CodegenOperation op, @Nullable Object override) {
-        if (override != null) {
-            if (!(override instanceof Map)) {
-                throw new NotPaged("its override is neither none nor an object");
-            }
-            final Map<String, Object> o = (Map<String, Object>) override;
-            final String style = String.valueOf(o.get("style")).toLowerCase(Locale.ROOT);
-            if (!PAGINATION_STYLES.contains(style)) {
-                throw new NotPaged("its override names the style " + o.get("style")
-                        + ", and only token, link, offset, page, id and body are supported");
-            }
-            return new PaginationPlan(style, text(o.get("requestParam")), text(o.get("responseProperty")),
-                    text(o.get("itemsProperty")), text(o.get("hasMoreProperty")), "override");
-        }
-        final PaginationPlan hint = paginationHint(op);
-        if (hint != null) {
-            return hint;
-        }
-        return inferPagination(op);
-    }
-
-    @Nullable
-    private static String text(@Nullable Object value) {
-        return value == null ? null : value.toString();
-    }
-
-    /** Strips the path prefix a vendor hint puts before a name; a nested path is not supported. */
-    @Nullable
-    private static String hintName(@Nullable Object value) {
-        if (value == null) {
-            return null;
-        }
-        String s = value.toString().trim();
-        for (final String prefix : new String[] {"$request.query.", "$request.", "$response.body.", "$response.", "$."}) {
-            if (s.startsWith(prefix)) {
-                s = s.substring(prefix.length());
-                break;
-            }
-        }
-        return s.isEmpty() || s.contains(".") || s.contains("[") ? null : s;
+        final Map<String, Object> view = paged.view();
+        printPagination(paged, op, view);
+        d.put("pagination", view);
+        d.put("hasPagesMethod", true);
     }
 
     /**
-     * Reads {@code x-fern-pagination} and {@code x-speakeasy-pagination} (the cursor type only) into a
-     * plan. A hint of another style is left for the tier that ships it and has no effect now.
+     * Adds what the language prints for a paged operation, such as the type of its paginator, to the values
+     * the templates read under {@code pagination}.
+     *
+     * @param paged the decided paging of the operation
+     * @param op the operation
+     * @param view the values the templates read
      */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    private PaginationPlan paginationHint(CodegenOperation op) {
-        if (op.vendorExtensions == null) {
-            return null;
-        }
-        final Object fern = op.vendorExtensions.get("x-fern-pagination");
-        if (fern instanceof Map) {
-            final Map<String, Object> f = (Map<String, Object>) fern;
-            if (f.containsKey("cursor") && f.containsKey("next_cursor")) {
-                final String results = hintName(f.get("results"));
-                return new PaginationPlan("token", hintName(f.get("cursor")), hintName(f.get("next_cursor")),
-                        results, null, "hint");
-            }
-            LOGGER.info("Operation {} carries an x-fern-pagination hint of a style that is not supported yet;"
-                    + " it is ignored", op.operationId);
-        }
-        final Object speakeasy = op.vendorExtensions.get("x-speakeasy-pagination");
-        if (speakeasy instanceof Map) {
-            final Map<String, Object> s = (Map<String, Object>) speakeasy;
-            if ("cursor".equals(s.get("type")) && s.get("outputs") instanceof Map) {
-                final Map<String, Object> outputs = (Map<String, Object>) s.get("outputs");
-                String request = null;
-                if (s.get("inputs") instanceof List) {
-                    for (final Object input : (List<Object>) s.get("inputs")) {
-                        if (input instanceof Map && "cursor".equals(((Map<String, Object>) input).get("type"))) {
-                            request = text(((Map<String, Object>) input).get("name"));
-                        }
-                    }
-                }
-                return new PaginationPlan("token", request, hintName(outputs.get("nextCursor")),
-                        hintName(outputs.get("results")), null, "hint");
-            }
-            LOGGER.info("Operation {} carries an x-speakeasy-pagination hint of a style that is not supported"
-                    + " yet; it is ignored", op.operationId);
-        }
-        return null;
-    }
-
-    private static String pagingKey(@Nullable String name) {
-        return name == null ? "" : name.toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
     }
 
     /**
-     * Infers the style from names alone (design 4.2, D129): tier 1 (a token cursor), tier 2 (an id
-     * cursor with a has_more flag), tier 3 (a declared {@code Link} header), tier 4 (offset and limit,
-     * or page and a page size) and tier 5 (a next URL in the body). Every style that matches counts;
-     * two matches make the operation ambiguous, so it is not paged. Returns null when the operation
-     * shows no signal of any style; throws when it shows one that cannot be followed, so the log says why.
+     * The decided paging of an operation, once its decorators are populated.
+     *
+     * @param op the operation
+     * @return the paging, or null when the operation has no paged method
      */
     @Nullable
-    private PaginationPlan inferPagination(CodegenOperation op) {
-        final List<CodegenParameter> tokenRequest = queryNamed(op, PAGINATION_TOKEN_REQUEST);
-        final List<CodegenParameter> idRequest = queryNamed(op, PAGINATION_ID_REQUEST);
-        final List<CodegenParameter> offsetRequest = queryNamed(op, PAGINATION_OFFSET_REQUEST);
-        final List<CodegenParameter> pageRequest = queryNamed(op, PAGINATION_PAGE_REQUEST);
-        final boolean limitParam = !queryNamed(op, PAGINATION_LIMIT).isEmpty();
-        final boolean pageSizeParam = !queryNamed(op, PAGINATION_PAGE_SIZE).isEmpty();
-        final CodegenResponse success = successResponse(op);
-        final CodegenProperty schema = jsonSchema(success);
-        final List<CodegenProperty> props = schema == null || schema.isArray ? List.of() : propertiesOf(schema);
-        final List<CodegenProperty> tokenResponse = namedProperties(props, PAGINATION_TOKEN_RESPONSE);
-        final List<CodegenProperty> idResponse = namedProperties(props, PAGINATION_ID_RESPONSE);
-        final List<CodegenProperty> hasMore = booleanNamed(props, PAGINATION_HAS_MORE);
-        final List<CodegenProperty> nextUrl = nextUrlProperties(props);
-        final String hasMoreName = hasMore.isEmpty() ? null : hasMore.get(0).baseName;
-        final boolean link = success != null && declaresLink(success);
-        final boolean noCursorRequest = tokenRequest.isEmpty() && idRequest.isEmpty()
-                && offsetRequest.isEmpty() && pageRequest.isEmpty();
-        final List<PaginationPlan> matches = new ArrayList<>();
-        if (link) {
-            matches.add(new PaginationPlan("link", null, null, null, null, "inference"));
-        }
-        if (!tokenRequest.isEmpty() && !tokenResponse.isEmpty()) {
-            requireOne(tokenRequest, "it has more than one cursor query parameter candidate");
-            requireOne(tokenResponse, "its response has more than one next-cursor property candidate");
-            matches.add(new PaginationPlan("token", tokenRequest.get(0).baseName,
-                    tokenResponse.get(0).baseName, null, null, "inference"));
-        }
-        if (!idRequest.isEmpty() && !idResponse.isEmpty() && !hasMore.isEmpty()) {
-            requireOne(idRequest, "it has more than one id cursor query parameter candidate");
-            requireOne(idResponse, "its response has more than one last-id property candidate");
-            matches.add(new PaginationPlan("id", idRequest.get(0).baseName, idResponse.get(0).baseName,
-                    null, hasMoreName, "inference"));
-        }
-        if (!offsetRequest.isEmpty() && limitParam) {
-            requireOne(offsetRequest, "it has more than one offset query parameter candidate");
-            matches.add(new PaginationPlan("offset", offsetRequest.get(0).baseName, null, null, hasMoreName,
-                    "inference"));
-        }
-        if (!pageRequest.isEmpty() && pageSizeParam) {
-            requireOne(pageRequest, "it has more than one page query parameter candidate");
-            matches.add(new PaginationPlan("page", pageRequest.get(0).baseName, null, null, hasMoreName,
-                    "inference"));
-        }
-        if (noCursorRequest && !nextUrl.isEmpty()) {
-            requireOne(nextUrl, "its response has more than one next-URL property candidate");
-            matches.add(new PaginationPlan("body", null, nextUrl.get(0).baseName, null, null, "inference"));
-        }
-        if (matches.isEmpty()) {
-            if (!tokenRequest.isEmpty() || !tokenResponse.isEmpty()) {
-                throw new NotPaged(tokenRequest.isEmpty()
-                        ? "it returns a next-cursor property but takes no cursor query parameter"
-                        : "it takes a cursor query parameter but its response has no next-cursor property");
-            }
-            return null;
-        }
-        if (matches.size() > 1) {
-            final List<String> names = new ArrayList<>();
-            for (final PaginationPlan match : matches) {
-                names.add(match.style());
-            }
-            throw new NotPaged("it matches more than one style (" + String.join(", ", names) + ")");
-        }
-        return matches.get(0);
+    protected final DecidedPagination pagedBy(CodegenOperation op) {
+        return decidedOperation(op).pagination();
     }
 
-    /** The query parameters whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenParameter> queryNamed(CodegenOperation op, Set<String> names) {
-        final List<CodegenParameter> found = new ArrayList<>();
-        if (op.queryParams != null) {
-            for (final CodegenParameter p : op.queryParams) {
-                if (names.contains(pagingKey(p.baseName))) {
-                    found.add(p);
-                }
+    /** Stamps what the operations of one api file page with, which decides what the file imports. */
+    private void putPagedOperationFlags(Map<String, Object> objs, @Nullable List<CodegenOperation> ops) {
+        final List<DecidedPagination> paged = new ArrayList<>();
+        for (final CodegenOperation op : ops == null ? List.<CodegenOperation>of() : ops) {
+            final DecidedPagination decided = pagedBy(op);
+            if (decided != null) {
+                paged.add(decided);
             }
         }
-        return found;
-    }
-
-    /** The properties whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenProperty> namedProperties(List<CodegenProperty> props, Set<String> names) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : props) {
-            if (names.contains(pagingKey(p.baseName))) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    /** The boolean properties whose names are in the set. */
-    private static List<CodegenProperty> booleanNamed(List<CodegenProperty> props, Set<String> names) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : namedProperties(props, names)) {
-            if (p.isBoolean) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    /**
-     * The next-URL candidates of a body (tier 5): a string named next_url, next_uri, nextlink or next_link,
-     * optional or nullable only. A format-only uri property is not enough: many response models carry one
-     * (a homepage, for instance), so it would page them by accident.
-     */
-    private static List<CodegenProperty> nextUrlProperties(List<CodegenProperty> props) {
-        final List<CodegenProperty> found = new ArrayList<>();
-        for (final CodegenProperty p : props) {
-            final boolean named = p.isString && PAGINATION_NEXT_URL.contains(pagingKey(p.baseName));
-            if (named && (!p.required || p.isNullable)) {
-                found.add(p);
-            }
-        }
-        return found;
-    }
-
-    private static void requireOne(List<?> candidates, String reason) {
-        if (candidates.size() > 1) {
-            throw new NotPaged(reason);
-        }
-    }
-
-    /** The property of an object schema with the given name, or null. */
-    @Nullable
-    private CodegenProperty propertyNamed(CodegenProperty schema, @Nullable String name) {
-        if (name == null) {
-            return null;
-        }
-        for (final CodegenProperty p : propertiesOf(schema)) {
-            if (p.baseName.equals(name)) {
-                return p;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Checks a plan against the operation (design 4.2 rules 1 to 5) and returns the map the templates
-     * read; throws {@link NotPaged} with the reason when the operation cannot be paged.
-     */
-    private Map<String, Object> resolvePagination(CodegenOperation op, PaginationPlan plan) {
-        if (!"GET".equalsIgnoreCase(op.httpMethod)) {
-            throw new NotPaged("it is not a GET operation");
-        }
-        if (op.servers != null && !op.servers.isEmpty()) {
-            throw new NotPaged("it declares servers of its own");
-        }
-        if (isStreamed(op)) {
-            throw new NotPaged("it is streamed");
-        }
-        final CodegenResponse success = successResponse(op);
-        final CodegenProperty schema = jsonSchema(success);
-        if (schema == null) {
-            throw new NotPaged("it does not have exactly one 2xx response with a JSON body");
-        }
-        final String style = plan.style();
-        final boolean link = style.equals("link");
-        final boolean body = style.equals("body");
-        final boolean integerCursor = style.equals("offset") || style.equals("page");
-        final Map<String, Object> m = new LinkedHashMap<>();
-        m.put("style", style);
-        m.put("isToken", style.equals("token"));
-        m.put("isLink", link);
-        m.put("isOffset", style.equals("offset"));
-        m.put("isPage", style.equals("page"));
-        m.put("isId", style.equals("id"));
-        m.put("isBody", body);
-        m.put("isUrlPaged", link || body);
-        m.put("source", plan.source());
-        CodegenProperty items = null;
-        if (schema.isArray) {
-            if (!link) {
-                throw new NotPaged("its response body is an array and a cursor or a next URL needs an object");
-            }
-            items = schema;
-            m.put("itemsFromBody", true);
-        } else {
-            final List<CodegenProperty> arrays = new ArrayList<>();
-            for (final CodegenProperty p : propertiesOf(schema)) {
-                if (p.isArray) {
-                    arrays.add(p);
-                }
-            }
-            if (plan.itemsProperty() != null) {
-                for (final CodegenProperty p : arrays) {
-                    if (p.baseName.equals(plan.itemsProperty())) {
-                        items = p;
-                    }
-                }
-                if (items == null) {
-                    throw new NotPaged("its response has no array property " + plan.itemsProperty());
-                }
-            } else if (arrays.size() == 1) {
-                items = arrays.get(0);
-            } else {
-                throw new NotPaged(arrays.isEmpty()
-                        ? "its response has no array property"
-                        : "its response has more than one array property");
-            }
-            m.put("itemsFromBody", false);
-            m.put("itemsProperty", items.baseName);
-            m.put("itemsPropertyName", items.name);
-            m.put("itemsPropertyGetter", items.getter);
-        }
-        if (items.items == null) {
-            throw new NotPaged("its item list has no item type");
-        }
-        m.put("itemType", items.items.dataType);
-        m.put("itemModel", items.items.isModel || items.items.isEnumRef ? items.items.complexType : null);
-        if (link) {
-            return m;
-        }
-        if (body) {
-            final CodegenProperty next = propertyNamed(schema, plan.responseProperty());
-            if (next == null) {
-                throw new NotPaged("its response has no property " + plan.responseProperty());
-            }
-            m.put("nextUrlProperty", next.baseName);
-            m.put("nextUrlPropertyName", next.name);
-            m.put("nextUrlPropertyGetter", next.getter);
-            m.put("nextUrlIsUri", next.isUri);
-            return m;
-        }
-        CodegenParameter cursor = null;
-        if (op.queryParams != null) {
-            for (final CodegenParameter p : op.queryParams) {
-                if (p.baseName.equals(plan.requestParam())) {
-                    cursor = p;
-                }
-            }
-        }
-        if (cursor == null) {
-            throw new NotPaged("it has no query parameter " + plan.requestParam());
-        }
-        if (cursor.required) {
-            throw new NotPaged("its cursor parameter " + cursor.baseName + " is required");
-        }
-        m.put("requestParam", cursor.baseName);
-        m.put("requestParamName", cursor.paramName);
-        m.put("cursorType", cursor.dataType);
-        if (integerCursor) {
-            if (!cursor.isInteger) {
-                throw new NotPaged("its " + style + " parameter " + cursor.baseName + " is not a 32-bit integer");
-            }
-            m.put("cursorIsString", false);
-        } else {
-            final CodegenProperty next = propertyNamed(schema, plan.responseProperty());
-            if (next == null) {
-                throw new NotPaged("its response has no property " + plan.responseProperty());
-            }
-            final boolean strings = cursor.isString && next.isString;
-            final boolean integers = (cursor.isInteger || cursor.isLong) && (next.isInteger || next.isLong);
-            if (!strings && !integers) {
-                throw new NotPaged("its cursor parameter " + cursor.baseName + " and its response property "
-                        + next.baseName + " are not both strings or both integers");
-            }
-            m.put("cursorIsString", strings);
-            m.put("responseProperty", next.baseName);
-            m.put("responsePropertyName", next.name);
-            m.put("responsePropertyGetter", next.getter);
-        }
-        final CodegenProperty more = propertyNamed(schema, plan.hasMoreProperty());
-        if (plan.hasMoreProperty() != null && (more == null || !more.isBoolean)) {
-            throw new NotPaged("its has_more property " + plan.hasMoreProperty() + " is not a boolean");
-        }
-        if (style.equals("id") && more == null) {
-            throw new NotPaged("it has no boolean has_more property, so its end cannot be told");
-        }
-        m.put("hasHasMore", more != null);
-        if (more != null) {
-            m.put("hasMoreProperty", more.baseName);
-            m.put("hasMorePropertyName", more.name);
-            m.put("hasMorePropertyGetter", more.getter);
-        }
-        return m;
-    }
-
-    /** The one 2xx response, or null when the operation has none or several. */
-    @Nullable
-    private static CodegenResponse successResponse(CodegenOperation op) {
-        CodegenResponse found = null;
-        if (op.responses != null) {
-            for (final CodegenResponse r : op.responses) {
-                if (r != null && r.code != null && r.code.startsWith("2")) {
-                    if (found != null) {
-                        return null;
-                    }
-                    found = r;
-                }
-            }
-        }
-        return found;
-    }
-
-    /** The schema of the one JSON body of a response, or null when there is none or several. */
-    @Nullable
-    private static CodegenProperty jsonSchema(@Nullable CodegenResponse r) {
-        if (r == null || r.getContent() == null) {
-            return null;
-        }
-        CodegenProperty found = null;
-        for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e : r.getContent().entrySet()) {
-            final String mt = baseMediaType(e.getKey());
-            if (mt.equals("application/json") || mt.endsWith("+json")) {
-                if (found != null || e.getValue() == null) {
-                    return null;
-                }
-                found = e.getValue().getSchema();
-            }
-        }
-        return found;
-    }
-
-    private static boolean declaresLink(CodegenResponse r) {
-        if (r.headers != null) {
-            for (final CodegenProperty h : r.headers) {
-                if (h != null && "link".equalsIgnoreCase(h.baseName)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /** The properties of an object schema, read from the schema itself or from its component model. */
-    private List<CodegenProperty> propertiesOf(CodegenProperty schema) {
-        if (schema.vars != null && !schema.vars.isEmpty()) {
-            return schema.vars;
-        }
-        final CodegenModel model = paginationModels.get(schema.complexType != null ? schema.complexType : schema.dataType);
-        if (model == null) {
-            return List.of();
-        }
-        return model.allVars != null && !model.allVars.isEmpty()
-                ? model.allVars
-                : model.vars == null ? List.of() : model.vars;
-    }
-
-    /** Whether the operation is streamed, so it is never paged (D123). */
-    private static boolean isStreamed(CodegenOperation op) {
-        if (op.responses != null) {
-            for (final CodegenResponse r : op.responses) {
-                if (r == null || r.getContent() == null) {
-                    continue;
-                }
-                for (final Map.Entry<String, org.openapitools.codegen.CodegenMediaType> e : r.getContent().entrySet()) {
-                    final String mt = baseMediaType(e.getKey());
-                    if (SSE_MEDIA_TYPES.contains(mt) || JSON_LINES_MEDIA_TYPES.contains(mt)
-                            || mt.equals("application/octet-stream")) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return "binary".equals(deriveRequestBodyKind(op));
-    }
-
-    private static String baseMediaType(String mediaType) {
-        if (mediaType == null) {
-            return "";
-        }
-        final int semicolon = mediaType.indexOf(';');
-        final String bare = semicolon < 0 ? mediaType : mediaType.substring(0, semicolon);
-        return bare.trim().toLowerCase(Locale.ROOT);
+        objs.put("hasPagedOps", !paged.isEmpty());
+        objs.put("hasCursorPagedOps", paged.stream().anyMatch(DecidedPagination::readsCursor));
+        objs.put("hasMorePagedOps", paged.stream().anyMatch(DecidedPagination::readsHasMore));
+        objs.put("hasBodyPagedOps", paged.stream().anyMatch(p -> p.style() == DecidedPagination.Style.BODY));
     }
 
     /**
@@ -8612,13 +8039,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return;
         }
         for (final CodegenOperation op : ops) {
-            final Object d = op.vendorExtensions == null ? null : op.vendorExtensions.get(OP_DECORATOR_NS);
-            final Object pagination = d instanceof Map ? ((Map<?, ?>) d).get("pagination") : null;
-            final Object model = pagination instanceof Map ? ((Map<?, ?>) pagination).get("itemModel") : null;
-            if (model == null) {
+            final DecidedPagination paged = pagedBy(op);
+            final String name = paged == null ? null : paged.itemModel();
+            if (name == null) {
                 continue;
             }
-            final String name = model.toString();
             final String path = toModelImport(name);
             if (imports.stream().noneMatch(i -> path.equals(i.get("import")))) {
                 final Map<String, String> entry = new HashMap<>();
@@ -8761,14 +8186,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // O7 — Per-operation server presence
 
         // O8 — Request-body kind (none/json/form/multipart/binary/text/other)
-        d.put("requestBodyKind", deriveRequestBodyKind(op));
+        final DecidedBody body = decideBody(op);
+        d.put("requestBodyKind", body.kind().key());
+        d.put("requiredMultipartBody", body.requiredMultipart());
+        // The missing-body error names the first required form field, not the Options object.
+        d.put("firstRequiredFormParam", body.firstRequiredField());
 
         // Phase 1.14 — Required-but-empty body indicator. Promoted from the
         // upstream spec-level "x-is-empty-body" extension that
         // CleanEmptyRequestBodiesRule attaches to the RequestBody in Tag
         // mode. Surfacing it on the operation decorator removes the last
         // vendorExtensions.x-* reference from any template.
-        d.put("requestBodyIsRequiredButEmpty", isRequestBodyRequiredButEmpty(op));
+        d.put("requestBodyIsRequiredButEmpty", body.requiredButEmpty());
 
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
@@ -8811,7 +8240,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // since its type varies per auth method (resolved from the outer
         // {{#authMethods}} scope at render time).
         final DecidedOperation decided = new SharedOperationGenerator(codeNames()).withSignature(
-                named, op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
+                decidedOperation(op), op, anyRequired, mintsOptionsForEveryOperation(), generatedModelNames());
         decidedOperations.put(op, decided);
         final List<Map<String, Object>> sigArgs = new ArrayList<>();
         final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();
@@ -9031,189 +8460,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return cp;
     }
 
-    /**
-     * Marks each form field whose Encoding Object declares {@code allowReserved: true} (D164), so
-     * the form encoder keeps the reserved characters of that field literal. Only an
-     * {@code application/x-www-form-urlencoded} body is affected: the specification gives
-     * {@code allowReserved} no effect in a multipart body.
-     */
+    /** Decides how each field of a form or multipart body is written (D164, D165, D166). */
     @Override
     public List<CodegenParameter> fromRequestBodyToFormParameters(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports) {
         final List<CodegenParameter> params = super.fromRequestBodyToFormParameters(body, imports);
-        final io.swagger.v3.oas.models.parameters.RequestBody resolved =
-                org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(openAPI, body);
-        if (resolved == null || resolved.getContent() == null) {
-            return params;
-        }
-        applyMultipartEncoding(resolved, params);
-        final io.swagger.v3.oas.models.media.MediaType form =
-                resolved.getContent().get("application/x-www-form-urlencoded");
-        if (form == null || form.getEncoding() == null) {
-            return params;
-        }
-        final boolean alsoMultipart = multipartMediaType(resolved) != null;
-        for (final CodegenParameter param : params) {
-            final io.swagger.v3.oas.models.media.Encoding encoding =
-                    form.getEncoding().get(param.baseName);
-            if (encoding == null) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            if (Boolean.TRUE.equals(encoding.getAllowReserved())) {
-                param.vendorExtensions.put("allowReserved", true);
-            }
-            // D165: style and explode of the Encoding Object write the field with the query
-            // rules. deepObject is not applied (the field keeps the default form style), and a
-            // body that may also be sent as multipart keeps the plain value, which the
-            // multipart encoder needs. The parser fills a missing style with form, which with
-            // no explode is the default form encoding, so only a different style or an
-            // explicit explode changes the field.
-            final boolean styled = encoding.getExplode() != null
-                    || (encoding.getStyle() != null
-                            && encoding.getStyle() != io.swagger.v3.oas.models.media.Encoding.StyleEnum.FORM);
-            if (styled && !alsoMultipart) {
-                final String style =
-                        encoding.getStyle() == null ? "form" : encoding.getStyle().toString();
-                if (!"deepObject".equals(style)) {
-                    param.style = style;
-                    param.isExplode = encoding.getExplode() != null
-                            ? encoding.getExplode()
-                            : "form".equals(style);
-                    param.vendorExtensions.put("formStyled", true);
-                }
-            }
-        }
+        FormFieldEncoding.decide(openAPI, body, params);
         return params;
-    }
-
-    /** The first {@code multipart/*} media type of a request body, or null. */
-    @Nullable
-    private static io.swagger.v3.oas.models.media.MediaType multipartMediaType(
-            io.swagger.v3.oas.models.parameters.RequestBody body) {
-        if (body.getContent() == null) {
-            return null;
-        }
-        for (final Map.Entry<String, io.swagger.v3.oas.models.media.MediaType> entry
-                : body.getContent().entrySet()) {
-            if (entry.getKey().toLowerCase(Locale.ROOT).startsWith("multipart/")) {
-                return entry.getValue();
-            }
-        }
-        return null;
-    }
-
-    /**
-     * D166: the Encoding Object of a multipart part. A single concrete {@code contentType}
-     * (no list, no wildcard) becomes the part's Content-Type ({@code partContentType}), and
-     * each declared part header with a value the document fixes (its schema's
-     * {@code default}, {@code const} or single {@code enum} value) is sent with that value
-     * ({@code partHeaders}). Content-Type and Content-Disposition in {@code headers} are
-     * ignored (the specification describes them elsewhere), and a header without a fixed
-     * value, or with a name or value that cannot be written as a header, is not sent.
-     */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void applyMultipartEncoding(
-            io.swagger.v3.oas.models.parameters.RequestBody body, List<CodegenParameter> params) {
-        final io.swagger.v3.oas.models.media.MediaType multipart = multipartMediaType(body);
-        if (multipart == null || multipart.getEncoding() == null) {
-            return;
-        }
-        for (final CodegenParameter param : params) {
-            final io.swagger.v3.oas.models.media.Encoding encoding =
-                    multipart.getEncoding().get(param.baseName);
-            if (encoding == null) {
-                continue;
-            }
-            String contentType = null;
-            if (encoding.getContentType() != null) {
-                final String declared = encoding.getContentType().trim();
-                if (!declared.isEmpty() && !declared.contains(",") && !declared.contains("*")
-                        && isHeaderValue(declared)) {
-                    contentType = declared;
-                }
-            }
-            final List<Map<String, Object>> headers = new ArrayList<>();
-            if (encoding.getHeaders() != null) {
-                for (final Map.Entry<String, io.swagger.v3.oas.models.headers.Header> entry
-                        : encoding.getHeaders().entrySet()) {
-                    final String name = entry.getKey();
-                    if ("content-type".equalsIgnoreCase(name)
-                            || "content-disposition".equalsIgnoreCase(name)
-                            || !name.matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+")) {
-                        continue;
-                    }
-                    final String value = fixedHeaderValue(entry.getValue());
-                    if (value == null || !isHeaderValue(value)) {
-                        continue;
-                    }
-                    final Map<String, Object> header = new LinkedHashMap<>();
-                    header.put("name", name);
-                    header.put("value", value);
-                    headers.add(header);
-                }
-            }
-            if (contentType == null && headers.isEmpty()) {
-                continue;
-            }
-            if (param.vendorExtensions == null) {
-                param.vendorExtensions = new HashMap<>();
-            }
-            param.vendorExtensions.put("partEncoded", true);
-            if (contentType != null) {
-                param.vendorExtensions.put("partContentType", contentType);
-            }
-            param.vendorExtensions.put("partHeaders", headers);
-        }
-    }
-
-    /** The value a header's schema fixes: its default, const or single enum value. */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    private String fixedHeaderValue(io.swagger.v3.oas.models.headers.Header header) {
-        io.swagger.v3.oas.models.headers.Header resolved = header;
-        if (header.get$ref() != null) {
-            resolved = org.openapitools.codegen.utils.ModelUtils.getReferencedHeader(openAPI, header);
-        }
-        if (resolved == null || resolved.getSchema() == null) {
-            return null;
-        }
-        final Schema schema = org.openapitools.codegen.utils.ModelUtils.getReferencedSchema(
-                openAPI, resolved.getSchema());
-        if (schema == null) {
-            return null;
-        }
-        Object value = schema.getDefault();
-        if (value == null) {
-            value = schema.getConst();
-        }
-        if (value == null && schema.getEnum() != null && schema.getEnum().size() == 1) {
-            value = schema.getEnum().get(0);
-        }
-        if (value == null || value instanceof Map || value instanceof List) {
-            return null;
-        }
-        return String.valueOf(value);
-    }
-
-    /**
-     * Whether a string can be written as a header value and as a string literal of every SDK:
-     * visible ASCII, space and tab, without a quote, backslash, dollar, hash, backtick or brace
-     * (which start an escape or an interpolation in one of the twelve languages).
-     */
-    private static boolean isHeaderValue(String value) {
-        for (int i = 0; i < value.length(); i++) {
-            final char c = value.charAt(i);
-            if (c != '\t' && (c < 0x20 || c > 0x7e)) {
-                return false;
-            }
-            if ("\"'\\$#`{}".indexOf(c) >= 0) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /**
@@ -9555,6 +8808,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Mustache idiom
      * {@code {{#list.0}}{{mediaType}}{{/list.0}}{{^list}}application/json{{/list}}}.
      */
+    private static DecidedBody decideBody(CodegenOperation op) {
+        return DecidedBody.of(op, effectiveMediaType(op.consumes));
+    }
+
     private static String effectiveMediaType(List<Map<String, String>> list) {
         if (list != null && !list.isEmpty()) {
             final Map<String, String> first = list.get(0);
@@ -9609,56 +8866,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("nullable", argument.optional());
         m.put("isNullable", argument.nullable());
         return m;
-    }
-
-    /**
-     * Classifies an operation's request body into one of
-     * {@code "none" | "json" | "form" | "multipart" | "binary" |
-     * "text" | "other"} based on declared {@code consumes} media-types
-     * and the presence of {@code formParams}.
-     */
-    private static String deriveRequestBodyKind(CodegenOperation op) {
-        if (op.bodyParam == null && (op.formParams == null || op.formParams.isEmpty())) {
-            return "none";
-        }
-        if (op.isMultipart) {
-            return "multipart";
-        }
-        if (op.formParams != null && !op.formParams.isEmpty()) {
-            return "form";
-        }
-        if (op.bodyParam != null && op.bodyParam.isBinary) {
-            return "binary";
-        }
-        final String mt = effectiveMediaType(op.consumes).toLowerCase(Locale.ROOT);
-        if (mt.contains("json")) {
-            return "json";
-        }
-        if (mt.startsWith("text/")) {
-            return "text";
-        }
-        if (mt.contains("form-urlencoded")) {
-            return "form";
-        }
-        if (mt.contains("multipart")) {
-            return "multipart";
-        }
-        return "other";
-    }
-
-    /**
-     * Returns {@code true} when {@link CleanEmptyRequestBodiesRule} has
-     * tagged the operation's request body as required-but-empty. The rule
-     * sets {@code x-is-empty-body} on the spec-level
-     * {@code RequestBody.extensions}; openapi-generator propagates that
-     * onto the CodegenParameter's vendorExtensions during processing.
-     */
-    private static boolean isRequestBodyRequiredButEmpty(CodegenOperation op) {
-        if (op.bodyParam == null || op.bodyParam.vendorExtensions == null) {
-            return false;
-        }
-        final Object v = op.bodyParam.vendorExtensions.get("x-is-empty-body");
-        return Boolean.TRUE.equals(v);
     }
 
     // =========================================================================
@@ -10658,7 +9865,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         objs = super.postProcessOperationsWithModels(objs, allModels);
         applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
-        capturePaginationModels(allModels);
+        paginationDetector.capture(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations != null) {
             final String classname = (String) operations.get("classname");
@@ -10776,6 +9983,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             putErrorSchemaImports(objs, ops);
             putPaginationImports(objs, ops);
+            putPagedOperationFlags(objs, ops);
         }
         cleanupBadImports(objs);
 

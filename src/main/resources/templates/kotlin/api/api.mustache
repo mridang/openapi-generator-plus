@@ -15,9 +15,9 @@ import {{invokerPackage}}.ByteStream
 {{#hasJsonLinesStream}}
 import {{invokerPackage}}.JsonLinesStream
 {{/hasJsonLinesStream}}
-{{#hasPaginator}}
+{{#hasPagedOps}}
 import {{invokerPackage}}.Paginator
-{{/hasPaginator}}
+{{/hasPagedOps}}
 {{#hasSseStream}}
 import {{invokerPackage}}.SseStream
 {{/hasSseStream}}
@@ -167,7 +167,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/isDeprecated}}
     override suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}, streamOptions: StreamOptions?): {{{returnType}}} {
 {{>api/operation_prelude}}
-        return {{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{^vendorExtensions.op.streamsSse}}invokeApiForJsonLines{{/vendorExtensions.op.streamsSse}}<{{{vendorExtensions.op.streamItemKotlin}}}>(
+        return {{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{^vendorExtensions.op.streamsSse}}invokeApiForJsonLines{{/vendorExtensions.op.streamsSse}}<{{{vendorExtensions.op.streamItem}}}>(
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -191,7 +191,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.op.hasErrorSchemaResponses}}
                 operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
                 urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}",
-                decoder = {{#vendorExtensions.op.streamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItemKotlin}}}>(it) }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
+                decoder = {{#vendorExtensions.op.streamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItem}}}>(it) }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
                 terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.op.streamsSse}}

@@ -155,7 +155,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.op.streamsSse}}
         return try await invokeAPIForSse(
             params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
-            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItemSwift}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
+            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
 {{/vendorExtensions.op.streamsSse}}
 {{#vendorExtensions.op.streamsJsonLines}}
         return try await invokeAPIForJsonLines(
@@ -163,7 +163,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.op.streamRecordSeparated}}
             recordSeparated: true,
 {{/vendorExtensions.op.streamRecordSeparated}}
-            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItemSwift}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
+            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
 {{/vendorExtensions.op.streamsJsonLines}}
     }
 {{/vendorExtensions.op.streamOnly}}

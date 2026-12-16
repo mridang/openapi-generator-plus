@@ -417,7 +417,7 @@ import {{invokerPackage}}.JsonLinesStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#jsonLinesStreamOperation}}
 {{#vendorExtensions.op.streamTyped}}
-import {{modelPackage}}.{{{vendorExtensions.op.streamItemJava}}};
+import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.op.streamTyped}}
 {{#bodyParam}}
 {{#isModel}}
@@ -432,7 +432,7 @@ import {{apiPackage}}.options.{{{dataType}}};
 
 class JsonLinesFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        try (JsonLinesStream<{{{vendorExtensions.op.streamItemJava}}}> feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
+        try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next());
             }
@@ -449,7 +449,7 @@ import {{invokerPackage}}.SseStream;
 import {{invokerPackage}}.{{clientClassName}};
 {{#sseStreamOperation}}
 {{#vendorExtensions.op.streamTyped}}
-import {{modelPackage}}.{{{vendorExtensions.op.streamItemJava}}};
+import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{/vendorExtensions.op.streamTyped}}
 {{#bodyParam}}
 {{#isModel}}
@@ -464,7 +464,7 @@ import {{apiPackage}}.options.{{{dataType}}};
 
 class SseFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        try (SseStream<{{{vendorExtensions.op.streamItemJava}}}> feed = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
+        try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})) {
             while (feed.hasNext()) {
                 System.out.println(feed.next().data());
             }
@@ -498,7 +498,7 @@ import {{apiPackage}}.options.{{{dataType}}};
 
 class ListEverything {
     static void read({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        {{{vendorExtensions.op.pagination.javaPaginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
+        {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         for ({{{vendorExtensions.op.pagination.itemType}}} item : list) {
             System.out.println(item);
         }

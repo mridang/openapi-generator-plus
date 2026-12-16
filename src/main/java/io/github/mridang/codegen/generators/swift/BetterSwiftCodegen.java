@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.operation.MultipartFileParts;
+import io.github.mridang.codegen.generators.operation.DecidedBody;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -26,6 +28,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
+import io.github.mridang.codegen.generators.operation.DecidedPagination;
+import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -202,8 +206,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-                markBinaryUpload(op);
-                markMultipartFiles(op);
+                DecidedBody.retypeStreamedUpload(op, "BodySource", "BodySource");
+                MultipartFileParts.retype(op, MultipartFileParts.Rule.FILE, "BodySource", "[BodySource]", null);
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
@@ -230,7 +234,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .map(DecidedModel::typeName)
                 .collect(Collectors.toSet());
         opDeco.put("returnsTuple", op.returnType != null && tuples.contains(op.returnType));
-        final Object streamItem = opDeco.get("streamItemSwift");
+        final Object streamItem = opDeco.get("streamItem");
         opDeco.put("streamsTuple", streamItem != null && tuples.contains(streamItem.toString()));
         final Object rows = opDeco.get("successResponses");
         if (rows instanceof List) {
@@ -297,66 +301,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A multipart file part is a {@code BodySource} too, so a file is streamed from its source as
-     * the request is sent and every file input shares one type. A list of files is a
-     * {@code [BodySource]}. Plain bytes still go in with {@code BodySource.of(data)}.
-     *
-     * @param op the operation whose multipart file parts take the streamed type
-     */
-    static void markMultipartFiles(final CodegenOperation op) {
-        if (!op.isMultipart) {
-            return;
-        }
-        markMultipartFileParams(op.formParams);
-        markMultipartFileParams(op.allParams);
-    }
-
-    private static void markMultipartFileParams(final List<CodegenParameter> params) {
-        if (params == null) {
-            return;
-        }
-        for (final CodegenParameter p : params) {
-            final boolean files = p.isArray && p.items != null && p.items.isFile;
-            if (!p.isFile && !files) {
-                continue;
-            }
-            final String type = files ? "[BodySource]" : "BodySource";
-            p.dataType = type;
-            p.baseType = type;
-            p.datatypeWithEnum = type;
-        }
-    }
-
-    /**
-     * A raw binary request body is a {@code BodySource}: the operation takes it, in every
-     * signature, instead of {@code Data}. Multipart and every other body kind keep the type the
-     * spec maps.
-     *
-     * @param op the operation
-     */
-    static void markBinaryUpload(final CodegenOperation op) {
-        final CodegenParameter body = op.bodyParam;
-        if (body == null
-                || !body.isBinary
-                || op.isMultipart
-                || (op.formParams != null && !op.formParams.isEmpty())) {
-            return;
-        }
-        body.dataType = "BodySource";
-        body.baseType = "BodySource";
-        body.datatypeWithEnum = "BodySource";
-        if (op.allParams != null) {
-            for (final CodegenParameter p : op.allParams) {
-                if (p.isBodyParam) {
-                    p.dataType = "BodySource";
-                    p.baseType = "BodySource";
-                    p.datatypeWithEnum = "BodySource";
-                }
-            }
-        }
-    }
-
-    /**
      * Builds the operation decorators, then puts the per-operation server
      * ahead of the options object in every signature-argument list. The order
      * of an operation's arguments is required parameters, server, options, so
@@ -389,112 +333,32 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         d.put("hasOptionsObject", hasOptionsObject);
-        markBinaryStream(op, d);
-        markPaginator(d);
+        printStreamReturn(op, d, decidedOperation(op).stream());
     }
 
-    /**
-     * Gives a paged operation the Swift type of its paginator, {@code paginatorType}: the item type
-     * and the type of the request parameter that starts the next page, or {@code Void} for a list
-     * whose next page is a URL (its {@code Link} header or a URL in its body).
-     *
-     * @param decorators the operation's decorator map
-     */
-    @SuppressWarnings("unchecked")
-    static void markPaginator(final Map<String, Object> decorators) {
-        final Object pagination = decorators.get("pagination");
-        if (!(pagination instanceof Map)) {
+    /** A paged operation returns a paginator of its items and cursor. */
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
+                + (paged.urlPaged() ? "Void" : paged.cursorType()) + ">");
+    }
+
+    /** A streamed success response is returned as the stream type that carries it (D119). */
+    static void printStreamReturn(final CodegenOperation op, final Map<String, Object> d, @Nullable final DecidedStream stream) {
+        if (stream == null) {
             return;
         }
-        final Map<String, Object> p = (Map<String, Object>) pagination;
-        p.put(
-                "paginatorType",
-                "Paginator<" + p.get("itemType") + ", "
-                        + (Boolean.TRUE.equals(p.get("isUrlPaged")) ? "Void" : p.get("cursorType")) + ">");
-    }
-
-    /**
-     * A binary success response is returned as a {@code ByteStream} by the one operation method
-     * (D119), so the return type becomes {@code ByteStream} and the decorator
-     * {@code streamsBinary} tells the template to call {@code invokeAPIForStream}.
-     *
-     * @param op the operation
-     * @param d the operation's decorator map
-     */
-    static void markBinaryStream(final CodegenOperation op, final Map<String, Object> d) {
-        final Object kind = d.get("streamKind");
-        final boolean binary = "binary".equals(kind);
-        d.put("streamsBinary", binary);
-        if (binary) {
+        if (stream.binary()) {
             op.returnType = "ByteStream";
             op.returnBaseType = "ByteStream";
-        }
-        final boolean streamOnly = Boolean.TRUE.equals(d.get("streamOnly"));
-        final boolean sse = "sse".equals(kind) && streamOnly;
-        final boolean jsonLines = "jsonlines".equals(kind) && streamOnly;
-        d.put("streamsSse", sse);
-        d.put("streamsJsonLines", jsonLines);
-        if (sse || jsonLines) {
-            final boolean text = sse && Boolean.TRUE.equals(d.get("streamEventIsText"));
-            final Object declared = d.get("streamItemType");
-            final String item = !text && declared != null ? declared.toString() : "String";
-            d.put("streamTyped", !"String".equals(item));
-            d.put("streamItemSwift", item);
-            op.returnType = (sse ? "SseStream<" : "JsonLinesStream<") + item + ">";
-            op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
+        } else if (stream.events()) {
+            op.returnBaseType = stream.sse() ? "SseStream" : "JsonLinesStream";
+            op.returnType = op.returnBaseType + "<" + d.get("streamItem") + ">";
         }
     }
 
-    /**
-     * Hands the README and SKILLS the first operation of each streaming kind: the one that returns
-     * a {@code ByteStream} ({@code binaryStreamOperation}), a {@code JsonLinesStream}
-     * ({@code jsonLinesStreamOperation}) and an {@code SseStream} ({@code sseStreamOperation}),
-     * each with its operations map ({@code ...Group}) and a {@code has...Operation} flag, so the
-     * Streaming examples call a real operation of the spec under generation. Nothing is rendered
-     * for a kind the spec has no operation of.
-     */
     @Override
-    @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final String[] flags = {"streamsBinary", "streamsSse", "streamsJsonLines", "hasPagesMethod"};
-        final String[] names = {"binaryStream", "sseStream", "jsonLinesStream", "paged"};
-        for (int kind = 0; kind < flags.length; kind++) {
-            CodegenOperation found = null;
-            Object group = null;
-            final Object apiInfo = objs.get("apiInfo");
-            if (apiInfo instanceof Map) {
-                final Object apis = ((Map<String, Object>) apiInfo).get("apis");
-                if (apis instanceof List) {
-                    for (final Object api : (List<Object>) apis) {
-                        final Object operations = ((Map<String, Object>) api).get("operations");
-                        if (!(operations instanceof Map)) {
-                            continue;
-                        }
-                        final Object list = ((Map<String, Object>) operations).get("operation");
-                        if (!(list instanceof List)) {
-                            continue;
-                        }
-                        for (final Object candidate : (List<Object>) list) {
-                            final CodegenOperation op = (CodegenOperation) candidate;
-                            final Object decorators =
-                                    op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-                            if (found == null
-                                    && decorators instanceof Map
-                                    && Boolean.TRUE.equals(((Map<String, Object>) decorators).get(flags[kind]))) {
-                                found = op;
-                                group = operations;
-                            }
-                        }
-                    }
-                }
-            }
-            final String name = names[kind];
-            objs.put("has" + Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Operation", found != null);
-            if (found != null) {
-                objs.put(name + "Operation", found);
-                objs.put(name + "Group", group);
-            }
-        }
         putGroupOperations(objs, "PetApi", "petGroup");
         return super.postProcessSupportingFileData(objs);
     }
@@ -1208,20 +1072,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         // A paged operation that follows a cursor, an offset or a page number can copy its Options
         // with the next request value, so every page is sent with its own value and everything else
         // unchanged.
-        final Object opDecorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        final Object pagination =
-                opDecorators instanceof Map ? ((Map<?, ?>) opDecorators).get("pagination") : null;
-        final boolean cursorCopy =
-                pagination instanceof Map
-                        && (Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isToken"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isId"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isOffset"))
-                                || Boolean.TRUE.equals(((Map<?, ?>) pagination).get("isPage")));
+        final DecidedPagination paged = pagedBy(op);
+        final boolean cursorCopy = paged != null && paged.sendsCursor();
         context.put("hasCursorCopy", cursorCopy);
-        if (cursorCopy && pagination instanceof Map) {
-            final Map<?, ?> plan = (Map<?, ?>) pagination;
-            final Object cursorName = plan.get("requestParamName");
-            context.put("cursorType", plan.get("cursorType"));
+        if (paged != null && cursorCopy) {
+            final Object cursorName = paged.requestParamName();
+            context.put("cursorType", paged.cursorType());
             for (final Map<String, Object> param : params) {
                 param.put("isCursor", Objects.equals(param.get("name"), cursorName));
             }

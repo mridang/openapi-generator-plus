@@ -42,7 +42,7 @@ csharp/api/api.mustache	section:vendorExtensions.op.hasMultiple2xx	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasMultipleConsumes	9
 csharp/api/api.mustache	section:vendorExtensions.op.hasPagesMethod	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasScopeSummary	2
-csharp/api/api.mustache	section:vendorExtensions.op.isStreamCall	3
+csharp/api/api.mustache	section:vendorExtensions.op.streamsAny	3
 csharp/api/api.mustache	section:vendorExtensions.op.mediaRangePrefixes	1
 csharp/api/api.mustache	section:vendorExtensions.op.operationExamples	2
 csharp/api/api.mustache	section:vendorExtensions.op.optionsParamRequired	4
@@ -1568,7 +1568,7 @@ kotlin/api/api.mustache	section:hasEnumValues	5
 kotlin/api/api.mustache	section:hasEventStream	1
 kotlin/api/api.mustache	section:hasFormParams	4
 kotlin/api/api.mustache	section:hasJsonLinesStream	1
-kotlin/api/api.mustache	section:hasPaginator	1
+kotlin/api/api.mustache	section:hasPagedOps	1
 kotlin/api/api.mustache	section:hasSseStream	1
 kotlin/api/api.mustache	section:hasSseTerminator	2
 kotlin/api/api.mustache	section:hasVariables	2
@@ -1611,7 +1611,7 @@ kotlin/api/api_interface.mustache	section:hasBinaryStream	1
 kotlin/api/api_interface.mustache	section:hasBodySource	1
 kotlin/api/api_interface.mustache	section:hasEventStream	1
 kotlin/api/api_interface.mustache	section:hasJsonLinesStream	1
-kotlin/api/api_interface.mustache	section:hasPaginator	1
+kotlin/api/api_interface.mustache	section:hasPagedOps	1
 kotlin/api/api_interface.mustache	section:hasSseStream	1
 kotlin/api/api_interface.mustache	section:isDeprecated	5
 kotlin/api/api_interface.mustache	section:isServer	5
