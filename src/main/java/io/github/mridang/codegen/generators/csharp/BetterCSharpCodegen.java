@@ -948,6 +948,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (isJsonContent(param)) {
                 param.vendorExtensions.put("contentJson", true);
             }
+            // The wire name is printed as a literal only where it differs from the C# name; an
+            // equal literal is nameof (CA1507).
+            if (param.paramName != null && param.baseName != null
+                    && !param.baseName.equals(param.paramName.replace("@", ""))) {
+                param.vendorExtensions.put("wireNameDiffers", true);
+            }
         }
     }
 

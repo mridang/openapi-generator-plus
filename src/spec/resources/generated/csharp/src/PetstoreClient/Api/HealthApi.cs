@@ -210,10 +210,10 @@ public class HealthApi : BaseApi, IHealthApi
         ArgumentNullException.ThrowIfNull(probe, nameof(probe));
         string path = "/health/probe/{probe}";
         path = path.Replace(
-            "{" + "probe" + "}",
+            "{" + nameof(probe) + "}",
             (string)
                 ValueSerializer.SerializeStyled(
-                    "probe",
+                    nameof(probe),
                     probe,
                     "path",
                     "ProbeHealthProbeParameter",
