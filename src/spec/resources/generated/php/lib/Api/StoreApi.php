@@ -2022,9 +2022,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * The set is empty for every other operation, so encoding is
          * unchanged. */
         $allowReservedKeys = [];
-        if ($options->window instanceof \PetstoreClient\Models\GetWorkspaceWindowParameter) {
-            $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('window', $options->window));
-        }
+        $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('window', $options->window));
         if ($options->expand !== null) {
             $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('expand', $options->expand));
         }
