@@ -330,9 +330,9 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		returnType:   "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
 {{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isBinary}}
+{{#vendorExtensions.decided.paramBinary}}
 		rawBody:      true,
-{{/isBinary}}
+{{/vendorExtensions.decided.paramBinary}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/vendorExtensions.decided.opFormFields}}
 		{{! An operation declared `security: []` has no auth

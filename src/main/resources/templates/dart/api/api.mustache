@@ -187,9 +187,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       contentType: '{{vendorExtensions.op.effectiveConsumes}}',
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isBinary}}
+{{#vendorExtensions.decided.paramBinary}}
       rawBody: true,
-{{/isBinary}}
+{{/vendorExtensions.decided.paramBinary}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{#vendorExtensions.decided.opStreamRecordSeparated}}
       recordSeparated: true,
@@ -355,9 +355,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
       returnType: '{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}',
 {{/vendorExtensions.decided.opStreamsBinary}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isBinary}}
+{{#vendorExtensions.decided.paramBinary}}
       rawBody: true,
-{{/isBinary}}
+{{/vendorExtensions.decided.paramBinary}}
 {{/vendorExtensions.decided.opBodyParameter}}
       {{! security-none suppression: an operation without auth methods is }}
       {{! declared `security: []` and must NOT inherit the client-level }}
