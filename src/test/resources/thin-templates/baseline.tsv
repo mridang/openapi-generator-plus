@@ -41,7 +41,6 @@ csharp/api/api.mustache	section:vendorExtensions.op.hasMultiple2xx	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasMultipleConsumes	9
 csharp/api/api.mustache	section:vendorExtensions.op.hasPagesMethod	1
 csharp/api/api.mustache	section:vendorExtensions.op.hasScopeSummary	2
-csharp/api/api.mustache	section:vendorExtensions.op.streamsAny	3
 csharp/api/api.mustache	section:vendorExtensions.op.mediaRangePrefixes	1
 csharp/api/api.mustache	section:vendorExtensions.op.operationExamples	2
 csharp/api/api.mustache	section:vendorExtensions.op.optionsParamRequired	4
@@ -53,6 +52,7 @@ csharp/api/api.mustache	section:vendorExtensions.op.signatureArgs	9
 csharp/api/api.mustache	section:vendorExtensions.op.streamOnly	9
 csharp/api/api.mustache	section:vendorExtensions.op.streamRecordSeparated	1
 csharp/api/api.mustache	section:vendorExtensions.op.streamTyped	1
+csharp/api/api.mustache	section:vendorExtensions.op.streamsAny	3
 csharp/api/api.mustache	section:vendorExtensions.op.streamsBinary	2
 csharp/api/api.mustache	section:vendorExtensions.op.streamsJsonLines	1
 csharp/api/api.mustache	section:vendorExtensions.op.streamsSse	2
@@ -2774,7 +2774,6 @@ ruby/api/options.mustache	lambda:rubyComment	2
 ruby/api/options.mustache	lambda:rubyDocComment	1
 ruby/api/options.mustache	section:hasCopy	1
 ruby/api/options.mustache	section:hasModelRequires	1
-ruby/api/options.mustache	section:isDeprecated	2
 ruby/api/options.mustache	section:modelRequires	1
 ruby/api/options.mustache	section:pluralExamples	1
 ruby/api/options_rbs.mustache	section:hasCopy	1
