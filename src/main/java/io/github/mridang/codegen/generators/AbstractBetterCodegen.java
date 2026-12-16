@@ -107,7 +107,9 @@ import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
+import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -8363,73 +8365,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return names;
     }
 
-    /**
-     * Exposes the status-to-variant mapping recorded by
-     * {@link MultipleSuccessResponsesRule}: {@code hasMultiple2xx},
-     * {@code successUnionType}, {@code successResponses} (one row per 2xx
-     * status code, ascending, a {@code 2XX} range last: {@code statusCode},
-     * {@code returnType}, {@code isRange}, {@code variantIndex},
-     * {@code isFirst}, {@code isLast}) and {@code successVariants} (one row
-     * per distinct schema: {@code returnType}, {@code statusCodes}).
-     * Single-schema operations get {@code hasMultiple2xx=false} and empty lists.
-     */
-    private void populateSuccessResponses(CodegenOperation op, Map<String, Object> d) {
-        final Object raw = op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES);
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final List<Map<String, Object>> variants = new ArrayList<>();
-        if (raw instanceof List<?>) {
-            final Map<String, Map<String, Object>> byType = new java.util.LinkedHashMap<>();
-            for (final Object item : (List<?>) raw) {
-                final Map<?, ?> entry = (Map<?, ?>) item;
-                final String status = String.valueOf(entry.get("status"));
-                final String type =
-                        legacyTypeDeclaration(new Schema<>().$ref(String.valueOf(entry.get("ref"))));
-                final Map<String, Object> variant =
-                        byType.computeIfAbsent(
-                                type,
-                                t -> {
-                                    final Map<String, Object> v = new java.util.LinkedHashMap<>();
-                                    v.put("returnType", t);
-                                    v.put("statusCodes", new ArrayList<String>());
-                                    return v;
-                                });
-                @SuppressWarnings("unchecked")
-                final List<String> codes = (List<String>) variant.get("statusCodes");
-                if (codes != null) {
-                    codes.add(status);
-                }
-                final Map<String, Object> row = new java.util.LinkedHashMap<>();
-                row.put("statusCode", status);
-                row.put("returnType", type);
-                row.put("isRange", status.endsWith("XX"));
-                row.put("variantIndex", new ArrayList<>(byType.keySet()).indexOf(type));
-                rows.add(row);
-            }
-            variants.addAll(byType.values());
-            // The success union has one variant per distinct type, named as a union's variants
-            // are (#299), so each row carries the name of its type's variant.
-            final List<CodegenProperty> typed = new ArrayList<>();
-            for (final Map<String, Object> variant : variants) {
-                final CodegenProperty property = new CodegenProperty();
-                property.dataType = (String) variant.get("returnType");
-                typed.add(property);
-            }
-            final List<String> names = variantNames(typed);
-            final Map<String, String> nameByType = new HashMap<>();
-            for (int i = 0; i < variants.size(); i++) {
-                variants.get(i).put("variantName", names.get(i));
-                nameByType.put((String) variants.get(i).get("returnType"), names.get(i));
-            }
-            for (int i = 0; i < rows.size(); i++) {
-                rows.get(i).put("variantName", nameByType.get((String) rows.get(i).get("returnType")));
-                rows.get(i).put("isFirst", i == 0);
-                rows.get(i).put("isLast", i == rows.size() - 1);
-            }
+    private List<String> successVariantNames(List<String> types) {
+        final List<CodegenProperty> typed = new ArrayList<>();
+        for (final String type : types) {
+            final CodegenProperty property = new CodegenProperty();
+            property.dataType = type;
+            typed.add(property);
         }
-        d.put("hasMultiple2xx", !rows.isEmpty());
-        d.put("successResponses", rows);
-        d.put("successVariants", variants);
-        d.put("successUnionType", rows.isEmpty() ? null : op.returnType);
+        return variantNames(typed);
     }
 
     /**
@@ -8828,7 +8771,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requestBodyIsRequiredButEmpty", isRequestBodyRequiredButEmpty(op));
 
         // F1062 — per-status success variants for multi-2xx operations.
-        populateSuccessResponses(op, d);
+        SuccessResponses.of(
+                        op.vendorExtensions.get(MultipleSuccessResponsesRule.X_SUCCESS_RESPONSES),
+                        ref -> legacyTypeDeclaration(new Schema<>().$ref(ref)),
+                        this::successVariantNames)
+                .writeTo(d, op.returnType);
 
         // Streaming (#114): which stream method, if any, the operation gets.
         populateStreamDecorators(op, d);
@@ -11598,7 +11545,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = operationExamples(operation);
+        final List<Map<String, Object>> examples = new OperationExamples(
+                openAPI, AbstractBetterCodegen::buildPluralExamplesList,
+                AbstractBetterCodegen::renderExampleValue).of(operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -11609,87 +11558,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
-    }
-
-    /**
-     * D169: the examples of an operation, as rows of {@code heading} ("Request body" or
-     * "Response <status>"), {@code summary}, {@code description} and {@code value} (compact
-     * JSON or the plain value; an external example's URL). Read from the first media type of
-     * the request body and of each 2xx response, from its {@code examples} or else its
-     * {@code example}.
-     */
-    private List<Map<String, Object>> operationExamples(Operation operation) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        if (operation.getRequestBody() != null) {
-            final io.swagger.v3.oas.models.parameters.RequestBody body =
-                    org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(
-                            openAPI, operation.getRequestBody());
-            if (body != null) {
-                addMediaTypeExamples(rows, "Request body", body.getContent());
-            }
-        }
-        if (operation.getResponses() != null) {
-            for (final Map.Entry<String, io.swagger.v3.oas.models.responses.ApiResponse> entry
-                    : operation.getResponses().entrySet()) {
-                if (!entry.getKey().startsWith("2")) {
-                    continue;
-                }
-                final io.swagger.v3.oas.models.responses.ApiResponse response =
-                        org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(
-                                openAPI, entry.getValue());
-                if (response != null) {
-                    addMediaTypeExamples(rows, "Response " + entry.getKey(), response.getContent());
-                }
-            }
-        }
-        return rows;
-    }
-
-    private void addMediaTypeExamples(
-            List<Map<String, Object>> rows,
-            String heading,
-            @Nullable io.swagger.v3.oas.models.media.Content content) {
-        if (content == null || content.isEmpty()) {
-            return;
-        }
-        final io.swagger.v3.oas.models.media.MediaType media = content.values().iterator().next();
-        if (media == null) {
-            return;
-        }
-        List<Map<String, Object>> found = new ArrayList<>();
-        if (media.getExamples() != null && !media.getExamples().isEmpty()) {
-            final Map<String, Object> resolved = new LinkedHashMap<>();
-            for (final Map.Entry<String, io.swagger.v3.oas.models.examples.Example> e
-                    : media.getExamples().entrySet()) {
-                io.swagger.v3.oas.models.examples.Example ex = e.getValue();
-                if (ex != null && ex.get$ref() != null && openAPI != null
-                        && openAPI.getComponents() != null
-                        && openAPI.getComponents().getExamples() != null) {
-                    final String ref = ex.get$ref();
-                    final io.swagger.v3.oas.models.examples.Example target = openAPI.getComponents()
-                            .getExamples().get(ref.substring(ref.lastIndexOf('/') + 1));
-                    if (target != null) {
-                        ex = target;
-                    }
-                }
-                resolved.put(e.getKey(), ex);
-            }
-            found = buildPluralExamplesList(resolved);
-        } else if (media.getExample() != null) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("summary", "Example");
-            entry.put("description", "");
-            entry.put("value", renderExampleValue(media.getExample()));
-            found.add(entry);
-        }
-        for (final Map<String, Object> entry : found) {
-            if (String.valueOf(entry.get("value")).isEmpty()) {
-                continue;
-            }
-            entry.put("heading", heading);
-            entry.put("hasDescription", !String.valueOf(entry.get("description")).isEmpty());
-            rows.add(entry);
-        }
     }
 
     /**
