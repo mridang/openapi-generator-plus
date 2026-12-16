@@ -468,7 +468,7 @@ import { {{clientClassName}}, TransportOptions, type Authenticator } from '{{npm
 
 async function {{nickname}}Cancelled(client: {{clientClassName}}, authenticator: Authenticator): Promise<void> {
   const controller = new AbortController();
-  const perCall = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}{ signal: controller.signal });
+  const perCall = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ signal: controller.signal });
   const cancellable = new {{clientClassName}}(authenticator, TransportOptions.builder().cancellationToken(controller.signal).build());
   controller.abort();
   await perCall;

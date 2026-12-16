@@ -154,7 +154,7 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 import {{packageName}}
 
 func {{#exampleOperation}}{{operationId}}{{/exampleOperation}}Cancelled(client: {{clientClassName}}) async {
-    let task = {{builtin.Task}} { {{#exampleOperation}}{{#returnType}}_ = {{/returnType}}{{/exampleOperation}}try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}() }
+    let task = {{builtin.Task}} { {{#exampleOperation}}{{#vendorExtensions.decided.opReturns}}_ = {{/vendorExtensions.decided.opReturns}}{{/exampleOperation}}try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}() }
     task.cancel()
     _ = await task.result
 }
@@ -170,8 +170,8 @@ An operation whose success response is binary (an octet stream, an image, `type:
 import Foundation
 import {{packageName}}
 
-func saveDownload(client: {{clientClassName}}{{#binaryStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/binaryStreamOperation}}, to target: URL) async throws {
-    let stream = try await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{#binaryStreamOperation}}{{operationId}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/binaryStreamOperation}}
+func saveDownload(client: {{clientClassName}}{{#binaryStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/binaryStreamOperation}}, to target: URL) async throws {
+    let stream = try await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{#binaryStreamOperation}}{{operationId}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/binaryStreamOperation}}
     defer { stream.close() }
     print(stream.statusCode)
     _ = FileManager.default.createFile(atPath: target.path, contents: nil)
@@ -194,8 +194,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```swift file
 import {{packageName}}
 
-func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/jsonLinesStreamOperation}}) async throws {
-    let feed = try await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/jsonLinesStreamOperation}}
+func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/jsonLinesStreamOperation}}) async throws {
+    let feed = try await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/jsonLinesStreamOperation}}
     defer { feed.close() }
     for try await item in feed {
         print(item)
@@ -208,8 +208,8 @@ func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{
 ```swift file
 import {{packageName}}
 
-func readSseFeed(client: {{clientClassName}}{{#sseStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/sseStreamOperation}}) async throws {
-    let feed = try await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/sseStreamOperation}}
+func readSseFeed(client: {{clientClassName}}{{#sseStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/sseStreamOperation}}) async throws {
+    let feed = try await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/sseStreamOperation}}
     defer { feed.close() }
     for try await event in feed {
         print(event.data)
@@ -229,8 +229,8 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 ```swift file
 import {{packageName}}
 
-func readEverything(client: {{clientClassName}}{{#pagedOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/pagedOperation}}) async throws {
-    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{#pagedOperation}}{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/pagedOperation}}
+func readEverything(client: {{clientClassName}}{{#pagedOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/pagedOperation}}) async throws {
+    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{#pagedOperation}}{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/pagedOperation}}
     for try await item in list {
         print(item)
     }
@@ -334,7 +334,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}

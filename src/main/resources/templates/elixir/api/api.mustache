@@ -82,30 +82,30 @@ defmodule {{moduleName}}.Api.{{classname}}Behaviour do
   hand-written fake module in your own tests.
   """
 {{#operation}}
-{{^vendorExtensions.op.streamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
-          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^returnType}}nil{{/returnType}}} | {:error, Exception.t()}
+  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
-          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^returnType}}nil{{/returnType}}
+  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
 
-  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
-  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{moduleName}}.Paginator.t()
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{{returnType}}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 end
 
@@ -167,7 +167,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     }
   end
 {{#operation}}
-{{^vendorExtensions.op.streamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
 
   @doc """
   {{{summary}}}
@@ -175,48 +175,48 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{.}}}
   {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.opHasScopeSummary}}
 
   {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-  {{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opHasScopeSummary}}
+  {{#vendorExtensions.decided.opResponseSummaries}}
 
   {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.op.responseSummaries}}
-  {{#isDeprecated}}
+  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
-  {{/isDeprecated}}
+  {{/vendorExtensions.decided.opDeprecated}}
 
   ## Parameters
   {{#pathParams}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
-  {{#vendorExtensions.pluralExamples}}
+  {{#vendorExtensions.decided.namedExamples}}
 
   ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.pluralExamples}}
+  {{/vendorExtensions.decided.namedExamples}}
   {{/pathParams}}
-  {{#bodyParam}}
+  {{#vendorExtensions.decided.opBodyParameter}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
-  {{#vendorExtensions.pluralExamples}}
+  {{#vendorExtensions.decided.namedExamples}}
 
   ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.pluralExamples}}
-  {{/bodyParam}}
-  {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
-  {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
-    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/vendorExtensions.op.hasMultipleConsumes}}
+  {{/vendorExtensions.decided.namedExamples}}
+  {{/vendorExtensions.decided.opBodyParameter}}
+  {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotOptions}}
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.decided.opHasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.decided.opHasOptionsParam}}.
+  {{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+    * `opts` - Keyword list.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type` (select the request content-type among the declared types {{#consumes}}`{{mediaType}}`{{^-last}}, {{/-last}}{{/consumes}}; defaults to `{{vendorExtensions.op.effectiveConsumes}}`).{{/vendorExtensions.decided.opHasMultipleConsumes}}
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `{{moduleName}}.CancellationToken`: cancelling it cancels this call, which returns `{:error, %{{moduleName}}.Errors.CancelledException{}}`.
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.decided.opHasOperationExamples}}
 
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.op.operationExamples}}
+{{/vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.decided.opOperationExamples}}
   {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
   {{#hasDescription}}
 
@@ -227,29 +227,29 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{^-last}}
 
 {{/-last}}
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.decided.opOperationExamples}}
+{{#vendorExtensions.decided.opHasExposedExtensions}}
 
-{{/vendorExtensions.op.hasExposedExtensions}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{#vendorExtensions.decided.opExposedExtensions}}
   Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns
 
-    * `{:ok, {{{returnType}}}{{^returnType}}nil{{/returnType}}}` on success.
+    * `{:ok, {{{returnType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}}` on success.
     * `{:error, exception}` on failure.
-  {{#vendorExtensions.op.hasErrorResponses}}
+  {{#vendorExtensions.decided.opHasErrorResponses}}
 
   ## Errors
 
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `{{moduleName}}.Errors.ClientException`.
-  {{#vendorExtensions.op.errorResponses}}
+  {{#vendorExtensions.decided.opErrorResponses}}
 
     * HTTP {{status}}: `{{moduleName}}.Errors.{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}`{{#hasSchema}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{schemaName}}}`{{/hasSchema}}
-  {{/vendorExtensions.op.errorResponses}}
-  {{/vendorExtensions.op.hasErrorResponses}}
+  {{/vendorExtensions.decided.opErrorResponses}}
+  {{/vendorExtensions.decided.opHasErrorResponses}}
   {{#externalDocs}}
 
   ## See also
@@ -258,15 +258,15 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{/externalDocs}}
 
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{operationId}}(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
-          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^returnType}}nil{{/returnType}}} | {:error, Exception.t()}
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{operationId}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}_with_http_info(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts) do
-{{#returnType}}
+  def {{operationId}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+    case {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+{{#vendorExtensions.decided.opReturns}}
       # convenience-empty-body-handling: a body-returning operation that
       # comes back with no decodable body surfaces a typed ApiException rather
       # than silently handing back nil, so callers never get a silent
@@ -282,10 +282,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
       {:ok, result} ->
         {:ok, result.data}
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
       {:ok, result} -> {:ok, result.data}
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
       {:error, _} = error -> error
     end
   end
@@ -293,14 +293,14 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @doc """
   Bang version of `{{operationId}}`. Raises on error.
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{operationId}}!(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
-          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^returnType}}nil{{/returnType}}
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{operationId}}!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
   @impl true
-  def {{operationId}}!(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts) do
+  def {{operationId}}!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+    case {{operationId}}(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
       {:ok, data} -> data
       {:error, error} -> raise error
     end
@@ -309,35 +309,35 @@ defmodule {{moduleName}}.Api.{{classname}} do
   @doc """
   Same as `{{operationId}}` but returns the full `ApiResult`.
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{operationId}}_with_http_info(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{operationId}}_with_http_info(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}_with_http_info(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-    {{operationId}}_page(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts, nil)
+  def {{operationId}}_with_http_info(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+{{#vendorExtensions.decided.pagingUrlPaged}}
+    {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, nil)
   end
 
   # One page of the list: the first when `page_url` is nil, else the URL the Link header or the body named.
-  defp {{operationId}}_page(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts, page_url) do
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-{{/vendorExtensions.op.streamOnly}}
-{{#vendorExtensions.op.streamOnly}}
+  defp {{operationId}}_page(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) do
+{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
 
-  defp {{operationId}}_open(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}}{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts) do
-{{/vendorExtensions.op.streamOnly}}
+  defp {{operationId}}_open(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}}{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
+{{/vendorExtensions.decided.opStreamOnly}}
     # `opts` carries only the keys this operation reads: the per-call settings
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}}, :content_type{{/vendorExtensions.op.hasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
-    call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.op.optionsArgOptional}}options{{/vendorExtensions.op.optionsArgOptional}}{{^vendorExtensions.op.optionsArgOptional}}{{#vendorExtensions.op.optionsParamRequired}}options{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}nil{{/vendorExtensions.op.optionsParamRequired}}{{/vendorExtensions.op.optionsArgOptional}}, opts)
+    call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.decided.opOptionsArgOptional}}options{{/vendorExtensions.decided.opOptionsArgOptional}}{{^vendorExtensions.decided.opOptionsArgOptional}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsArgOptional}}, opts)
 {{#vendorExtensions.op.streamsAny}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
@@ -345,20 +345,20 @@ defmodule {{moduleName}}.Api.{{classname}} do
     call = Keyword.put(call, :stream, true)
 {{/vendorExtensions.op.streamsAny}}
 
-{{#vendorExtensions.op.hasSecuritySchemes}}
+{{#vendorExtensions.decided.opHasSecuritySchemes}}
     # The credential of the first scheme in this operation's own security
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-{{#vendorExtensions.op.hasAllOfGroup}}
-    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.op.securityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}])
-{{/vendorExtensions.op.hasAllOfGroup}}
-{{^vendorExtensions.op.hasAllOfGroup}}
-    auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#vendorExtensions.op.securitySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}])
-{{/vendorExtensions.op.hasAllOfGroup}}
-{{/vendorExtensions.op.hasSecuritySchemes}}
-{{^vendorExtensions.op.hasSecuritySchemes}}
-{{#vendorExtensions.op.securityNone}}
+{{#vendorExtensions.decided.opHasAllOfGroup}}
+    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}])
+{{/vendorExtensions.decided.opHasAllOfGroup}}
+{{^vendorExtensions.decided.opHasAllOfGroup}}
+    auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#vendorExtensions.decided.opSecuritySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}])
+{{/vendorExtensions.decided.opHasAllOfGroup}}
+{{/vendorExtensions.decided.opHasSecuritySchemes}}
+{{^vendorExtensions.decided.opHasSecuritySchemes}}
+{{#vendorExtensions.decided.opSecurityNone}}
     # Operation declared `security: []` — no auth applied even if the client
     # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
     # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
@@ -366,13 +366,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # client-level authenticator and leak the credential on this unauthenticated
     # operation.
     auth = {{moduleName}}.Api.BaseApi.no_auth()
-{{/vendorExtensions.op.securityNone}}
-{{^vendorExtensions.op.securityNone}}
+{{/vendorExtensions.decided.opSecurityNone}}
+{{^vendorExtensions.decided.opSecurityNone}}
     # The operation names no scheme the client can hold a credential for; pass
     # nil so BaseApi falls back to the client-level authenticator.
     auth = nil
-{{/vendorExtensions.op.securityNone}}
-{{/vendorExtensions.op.hasSecuritySchemes}}
+{{/vendorExtensions.decided.opSecurityNone}}
+{{/vendorExtensions.decided.opHasSecuritySchemes}}
 {{#pathParams}}
 {{#required}}
     if is_nil({{paramName}}){{#isString}} or {{paramName}} == ""{{/isString}} do
@@ -382,7 +382,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/required}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#required}}
     if is_nil({{paramName}}) do
       raise ArgumentError,
@@ -390,7 +390,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     end
 
 {{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
 {{#queryParams}}
 {{#required}}
     # required-nested-param-validation: this query param is REQUIRED. A nil
@@ -567,7 +567,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
 {{/hasCookieParams}}
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
     request_body = []
 {{#formParams}}
 {{! Binary multipart parts are tagged with the {:raw, ...} marker (each array
@@ -579,15 +579,15 @@ defmodule {{moduleName}}.Api.{{classname}} do
     query parameter, and a multipart field with a declared part Content-Type or
     part headers is wrapped by ValueSerializer.encoded_part/3. }}
 {{#required}}
-    request_body = request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.param.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#isFile}}{:raw, options.{{paramName}}}{{/isFile}}{{^isFile}}options.{{paramName}}{{/isFile}}{{/isArray}}{{#vendorExtensions.param.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}}]
+    request_body = request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.decided.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#isFile}}{:raw, options.{{paramName}}}{{/isFile}}{{^isFile}}options.{{paramName}}{{/isFile}}{{/isArray}}{{#vendorExtensions.decided.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}}]
 {{/required}}
 {{^required}}
-    request_body = if not is_nil(options) and not is_nil(options.{{paramName}}), do: request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.param.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#isFile}}{:raw, options.{{paramName}}}{{/isFile}}{{^isFile}}options.{{paramName}}{{/isFile}}{{/isArray}}{{#vendorExtensions.param.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}}], else: request_body
+    request_body = if not is_nil(options) and not is_nil(options.{{paramName}}), do: request_body ++ [{"{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.partEncoded}}{{moduleName}}.ValueSerializer.encoded_part({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}{{moduleName}}.ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{/vendorExtensions.decided.formStyled}}{{#isArray}}{{#items.isFile}}Enum.map(options.{{paramName}}, &{:raw, &1}){{/items.isFile}}{{^items.isFile}}options.{{paramName}}{{/items.isFile}}{{/isArray}}{{^isArray}}{{#isFile}}{:raw, options.{{paramName}}}{{/isFile}}{{^isFile}}options.{{paramName}}{{/isFile}}{{/isArray}}{{#vendorExtensions.decided.formStyled}}, :query, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}"{{#lambda.elixirString}}{{{.}}}{{/lambda.elixirString}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}{"{{#lambda.elixirString}}{{{name}}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{value}}}{{/lambda.elixirString}}"}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}}], else: request_body
 {{/required}}
 {{/formParams}}
-{{/hasFormParams}}
-{{^hasFormParams}}
-{{#bodyParam}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isBinary}}
     # A format:binary body is a BodySource, sent as it is read whichever declared
     # content-type is selected; the tag keeps it out of the serializer.
@@ -601,12 +601,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
     request_body = {{paramName}}
 {{/isModel}}
 {{/isBinary}}
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{^vendorExtensions.decided.opBodyParameter}}
     request_body = nil
-{{/bodyParam}}
-{{/hasFormParams}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
     # multiple-declared-consumes: this operation declares more than one request
     # content-type ({{#consumes}}{{mediaType}}{{^-last}}, {{/-last}}{{/consumes}}). The caller MAY select among the declared
     # types via the optional `:content_type` key in `opts`; when omitted it
@@ -621,10 +621,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
           "{{vendorExtensions.op.effectiveConsumes}}"
 
         selected ->
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
           if selected in declared_content_types do
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
           # D216: a concrete type inside a declared media range is accepted; a
           # range itself is never sent as a Content-Type.
           chosen = selected |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
@@ -634,11 +634,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
               not String.ends_with?(chosen, "/") and not String.contains?(chosen, ["*", " "])
 
           in_declared_range =
-            chosen_concrete and Enum.any?([{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}], &String.starts_with?(chosen, &1))
+            chosen_concrete and Enum.any?([{{#vendorExtensions.decided.opMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}], &String.starts_with?(chosen, &1))
 
           if not String.contains?(selected, "*") and
                (selected in declared_content_types or in_declared_range) do
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
             selected
           else
             raise ArgumentError,
@@ -647,7 +647,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
           end
       end
 
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
     # octet-stream-vs-multipart dispatch: this operation declares both
     # multipart/form-data and a non-multipart binary content-type. The
     # request_body above is always built as a multipart parts map, but that is
@@ -670,34 +670,34 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/formParams}}
       end
 
-{{/hasFormParams}}
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
+{{/vendorExtensions.decided.opFormFields}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.pagingUrlPaged}}
     {path, query_params} = if page_url, do: {page_url, []}, else: {path, query_params}
     # A page URL from a Link header or the body is used as given: the raw query is not appended again.
     call = if page_url, do: Keyword.delete(call, :raw_query), else: call
 
-{{/vendorExtensions.op.pagination.isUrlPaged}}
+{{/vendorExtensions.decided.pagingUrlPaged}}
     {{moduleName}}.Api.BaseApi.invoke_api_for_result(
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.op.hasMultipleConsumes}}content_type{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
-      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.op.hasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.op.successResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.op.successResponses}}]}{{/vendorExtensions.op.hasMultiple2xx}}{{^vendorExtensions.op.hasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.op.hasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
+      {{#vendorExtensions.decided.opHasMultipleConsumes}}content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
+      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
       auth,
-      Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
-      {{#vendorExtensions.op.hasErrorSchemaResponses}}
+      Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
+      {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
       %{
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
         "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
       }
-      {{/vendorExtensions.op.hasErrorSchemaResponses}}
-      {{^vendorExtensions.op.hasErrorSchemaResponses}}
+      {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+      {{^vendorExtensions.decided.opHasErrorSchemaResponses}}
       %{}
-      {{/vendorExtensions.op.hasErrorSchemaResponses}}
+      {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
     )
   end
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
   @doc """
   {{{summary}}}
@@ -705,161 +705,161 @@ defmodule {{moduleName}}.Api.{{classname}} do
   Returns the items as a lazy `{{moduleName}}.Paginator`: no request is sent until you first read an
   item or a page, and each next page is requested only when you ask for more. Every page is an
   ordinary call of `{{operationId}}_with_http_info`, with the same options on each page.
-{{#vendorExtensions.op.pagination.isToken}}
+{{#vendorExtensions.decided.pagingToken}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, and the page after
   each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
-{{/vendorExtensions.op.pagination.isToken}}
-{{#vendorExtensions.op.pagination.isId}}
+{{/vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.decided.pagingId}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, the page after
   each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned, and the list ends
   when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.op.pagination.isId}}
-{{#vendorExtensions.op.pagination.isOffset}}
+{{/vendorExtensions.decided.pagingId}}
+{{#vendorExtensions.decided.pagingOffset}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
   page after one is requested at the offset past the items it received. The list ends on an empty page
-  {{#vendorExtensions.op.pagination.hasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.op.pagination.hasHasMore}}.
-{{/vendorExtensions.op.pagination.isOffset}}
-{{#vendorExtensions.op.pagination.isPage}}
+  {{#vendorExtensions.decided.pagingHasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+{{/vendorExtensions.decided.pagingOffset}}
+{{#vendorExtensions.decided.pagingPage}}
   The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
   each page after one is requested with the next page number. The list ends on an empty page
-  {{#vendorExtensions.op.pagination.hasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.op.pagination.hasHasMore}}.
-{{/vendorExtensions.op.pagination.isPage}}
-{{#vendorExtensions.op.pagination.isLink}}
+  {{#vendorExtensions.decided.pagingHasHasMore}}or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+{{/vendorExtensions.decided.pagingPage}}
+{{#vendorExtensions.decided.pagingLink}}
   The page after each one is the `rel="next"` link of its `Link` header, followed only within the
   origin of the client.
-{{/vendorExtensions.op.pagination.isLink}}
-{{#vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingLink}}
+{{#vendorExtensions.decided.pagingBody}}
   The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}` property, followed only
   within the origin of the client.
-{{/vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingBody}}
 
   Enumerate it for the items, or call `{{moduleName}}.Paginator.pages/1` for the pages with their cursor
   and result. A failed page raises its error from the read that needed it.
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
-  {{/isDeprecated}}
+  {{/vendorExtensions.decided.opDeprecated}}
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{moduleName}}.Paginator.t()
   @impl true
-  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
-{{#vendorExtensions.op.signatureArgsNoServer}}
-{{#isOptions}}
-    page_options = {{#vendorExtensions.op.optionsParamRequired}}{{paramName}}{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}{{paramName}} || %{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}{}{{/vendorExtensions.op.optionsParamRequired}}
+  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+{{#vendorExtensions.decided.opSignatureArgsNoServer}}
+{{#decided.slotOptions}}
+    page_options = {{#vendorExtensions.decided.opOptionsParamRequired}}{{paramName}}{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}{{paramName}} || %{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}{}{{/vendorExtensions.decided.opOptionsParamRequired}}
 
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgsNoServer}}
-{{#vendorExtensions.op.pagination.isToken}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+{{#vendorExtensions.decided.pagingToken}}
     {{moduleName}}.Paginator.of_cursor(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isToken}}
-{{#vendorExtensions.op.pagination.isId}}
+{{/vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.decided.pagingId}}
     {{moduleName}}.Paginator.of_id(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end,
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isId}}
-{{#vendorExtensions.op.pagination.isOffset}}
+{{/vendorExtensions.decided.pagingId}}
+{{#vendorExtensions.decided.pagingOffset}}
     {{moduleName}}.Paginator.of_offset(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.op.pagination.hasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.op.pagination.hasHasMore}}{{^vendorExtensions.op.pagination.hasHasMore}}nil{{/vendorExtensions.op.pagination.hasHasMore}},
+      {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isOffset}}
-{{#vendorExtensions.op.pagination.isPage}}
+{{/vendorExtensions.decided.pagingOffset}}
+{{#vendorExtensions.decided.pagingPage}}
     {{moduleName}}.Paginator.of_page(
       page_options.{{vendorExtensions.op.pagination.requestParamName}},
       fn cursor ->
-        {{operationId}}_with_http_info(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts)
+        {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}%{page_options | {{vendorExtensions.op.pagination.requestParamName}}: cursor}{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts)
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-      {{#vendorExtensions.op.pagination.hasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.op.pagination.hasHasMore}}{{^vendorExtensions.op.pagination.hasHasMore}}nil{{/vendorExtensions.op.pagination.hasHasMore}},
+      {{#vendorExtensions.decided.pagingHasHasMore}}fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end{{/vendorExtensions.decided.pagingHasHasMore}}{{^vendorExtensions.decided.pagingHasHasMore}}nil{{/vendorExtensions.decided.pagingHasHasMore}},
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isPage}}
-{{#vendorExtensions.op.pagination.isLink}}
+{{/vendorExtensions.decided.pagingPage}}
+{{#vendorExtensions.decided.pagingLink}}
     {{moduleName}}.Paginator.of_link(
       api.config.base_url,
-      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}page_options{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts, page_url) end,
-{{#vendorExtensions.op.pagination.itemsFromBody}}
+      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}page_options{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) end,
+{{#vendorExtensions.decided.pagingItemsFromBody}}
       fn page -> page end,
-{{/vendorExtensions.op.pagination.itemsFromBody}}
-{{^vendorExtensions.op.pagination.itemsFromBody}}
+{{/vendorExtensions.decided.pagingItemsFromBody}}
+{{^vendorExtensions.decided.pagingItemsFromBody}}
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
-{{/vendorExtensions.op.pagination.itemsFromBody}}
+{{/vendorExtensions.decided.pagingItemsFromBody}}
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isLink}}
-{{#vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingLink}}
+{{#vendorExtensions.decided.pagingBody}}
     {{moduleName}}.Paginator.of_next_url(
       api.config.base_url,
-      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{#isOptions}}page_options{{/isOptions}}{{^isOptions}}{{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts, page_url) end,
+      fn page_url -> {{operationId}}_page(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotOptions}}page_options{{/decided.slotOptions}}{{^decided.slotOptions}}{{paramName}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts, page_url) end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
       "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"
     )
-{{/vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingBody}}
   end
-{{/vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
 
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
   @doc """
   {{{summary}}}
   {{#notes}}
 
   {{{.}}}
   {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.opHasScopeSummary}}
 
   {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-  {{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opHasScopeSummary}}
+  {{#vendorExtensions.decided.opResponseSummaries}}
 
   {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.op.responseSummaries}}
-  {{#isDeprecated}}
+  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
-  {{/isDeprecated}}
+  {{/vendorExtensions.decided.opDeprecated}}
 
-  The success response is {{#vendorExtensions.op.streamsSse}}a server-sent events feed: the result is an `Enumerable` of `{{moduleName}}.ServerSentEvent` structs{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}JSON Lines: the result is an `Enumerable` of the decoded items, one per line{{/vendorExtensions.op.streamsJsonLines}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
+  The success response is {{#vendorExtensions.decided.opStreamsSse}}a server-sent events feed: the result is an `Enumerable` of `{{moduleName}}.ServerSentEvent` structs{{/vendorExtensions.decided.opStreamsSse}}{{#vendorExtensions.decided.opStreamsJsonLines}}JSON Lines: the result is an `Enumerable` of the decoded items, one per line{{/vendorExtensions.decided.opStreamsJsonLines}}. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
   {{#pathParams}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{/pathParams}}
-  {{#bodyParam}}
+  {{#vendorExtensions.decided.opBodyParameter}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
-  {{/bodyParam}}
-  {{#vendorExtensions.op.signatureArgsNoServer}}{{#isOptions}}
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.op.hasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.op.hasOptionsParam}}.
-  {{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}
-    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.op.streamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.op.streamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.hasOperationExamples}}
+  {{/vendorExtensions.decided.opBodyParameter}}
+  {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotOptions}}
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`){{#vendorExtensions.decided.opHasOptionsParam}}, the optional parameters (query, header, form, cookie){{/vendorExtensions.decided.opHasOptionsParam}}.
+  {{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}
+    * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`{{#vendorExtensions.decided.opStreamsSse}}, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`{{/vendorExtensions.decided.opStreamsSse}}, `:max_event_bytes`.{{#servers}}{{#-first}} Supports `:server` (per-call server override).{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}} Supports `:content_type`.{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.opHasOperationExamples}}
 
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.op.operationExamples}}
+{{/vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.decided.opOperationExamples}}
   {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
   {{#hasDescription}}
 
@@ -870,66 +870,66 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{^-last}}
 
 {{/-last}}
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.decided.opOperationExamples}}
+{{#vendorExtensions.decided.opHasExposedExtensions}}
 
-{{/vendorExtensions.op.hasExposedExtensions}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{#vendorExtensions.decided.opExposedExtensions}}
   Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns
 
     * `{:ok, {{{returnType}}}}` on success.
     * `{:error, exception}` on failure.
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{operationId}}_stream(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{operationId}}_stream(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
   @impl true
-  def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
+  def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
     _ =
-      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.op.streamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.op.streamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.op.hasMultipleConsumes}}, :content_type{{/vendorExtensions.op.hasMultipleConsumes}}])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :max_event_bytes{{#vendorExtensions.decided.opStreamsSse}}, :max_reconnects, :reconnect_delay, :last_event_id{{/vendorExtensions.decided.opStreamsSse}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
 
-{{#vendorExtensions.op.streamsSse}}
+{{#vendorExtensions.decided.opStreamsSse}}
     {{moduleName}}.SseStream.open(
-      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, request_opts) end,
+      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.op.streamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}},
+      decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
       terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
-      has_body: {{#bodyParam}}true{{/bodyParam}}{{^bodyParam}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/bodyParam}},
-      single_use_body: {{#bodyParam}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/bodyParam}}{{^bodyParam}}false{{/bodyParam}},
+      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/vendorExtensions.decided.opBodyParameter}},
+      single_use_body: {{#vendorExtensions.decided.opBodyParameter}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       api_client: api.api_client
     )
-{{/vendorExtensions.op.streamsSse}}
-{{#vendorExtensions.op.streamsJsonLines}}
+{{/vendorExtensions.decided.opStreamsSse}}
+{{#vendorExtensions.decided.opStreamsJsonLines}}
     {{moduleName}}.JsonLinesStream.open(
-      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, request_opts) end,
+      fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
       opts,
-      decoder: {{#vendorExtensions.op.streamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}nil{{/vendorExtensions.op.streamTyped}}{{#vendorExtensions.op.streamRecordSeparated}},
-      record_separated: true{{/vendorExtensions.op.streamRecordSeparated}}
+      decoder: {{#vendorExtensions.decided.opStreamTyped}}fn line -> {{moduleName}}.ObjectSerializer.deserialize(line, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamRecordSeparated}},
+      record_separated: true{{/vendorExtensions.decided.opStreamRecordSeparated}}
     )
-{{/vendorExtensions.op.streamsJsonLines}}
+{{/vendorExtensions.decided.opStreamsJsonLines}}
   end
 
   @doc """
   Bang version of `{{operationId}}_stream`. Raises on error.
   """
-  {{#isDeprecated}}
+  {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
-  {{/isDeprecated}}
-  @spec {{operationId}}_stream!(t(){{#vendorExtensions.op.signatureArgsNoServer}}, {{#isPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isPath}}{{#isBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/isBody}}{{#isOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.op.optionsParamRequired}} | nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, keyword()) ::
+  {{/vendorExtensions.decided.opDeprecated}}
+  @spec {{operationId}}_stream!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decided.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decided.slotPath}}{{#decided.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{{returnType}}}
   @impl true
-  def {{operationId}}_stream!(%__MODULE__{} = api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{#isBody}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts \\ []) do
-    case {{operationId}}_stream(api{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, opts) do
+  def {{operationId}}_stream!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decided.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
+    case {{operationId}}_stream(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
       {:ok, stream} -> stream
       {:error, error} -> raise error
     end
   end
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
 
 {{/operation}}
 end

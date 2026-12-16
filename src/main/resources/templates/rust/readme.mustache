@@ -142,27 +142,27 @@ use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
 {{#binaryStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
 {{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
 {{/binaryStreamOperation}}
 
 async fn download(
     client: &{{clientClassName}},
 {{#binaryStreamOperation}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}
     {{paramName}}: {{{dataType}}},
-{{/isPath}}
-{{#isBody}}
+{{/decided.slotPath}}
+{{#decided.slotBody}}
     {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotBody}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/binaryStreamOperation}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#binaryStreamOperation}}{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}).await?{{/binaryStreamOperation}};
+    let mut stream = client.{{#binaryStreamOperation}}{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotServer}}{{^decided.slotOptions}}{{paramName}}, {{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}None, {{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}None{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}).await?{{/binaryStreamOperation}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -185,27 +185,27 @@ use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
 {{#jsonLinesStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
 {{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
 {{/jsonLinesStreamOperation}}
 
 async fn read_json_lines(
     client: &{{clientClassName}},
 {{#jsonLinesStreamOperation}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}
     {{paramName}}: {{{dataType}}},
-{{/isPath}}
-{{#isBody}}
+{{/decided.slotPath}}
+{{#decided.slotBody}}
     {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotBody}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/jsonLinesStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#jsonLinesStreamOperation}}{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}, None).await?{{/jsonLinesStreamOperation}};
+    let mut feed = client.{{#jsonLinesStreamOperation}}{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotServer}}{{^decided.slotOptions}}{{paramName}}, {{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}None, {{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}None{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/jsonLinesStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
@@ -220,27 +220,27 @@ use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
 {{#sseStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
 {{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
 {{/sseStreamOperation}}
 
 async fn read_events(
     client: &{{clientClassName}},
 {{#sseStreamOperation}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}
     {{paramName}}: {{{dataType}}},
-{{/isPath}}
-{{#isBody}}
+{{/decided.slotPath}}
+{{#decided.slotBody}}
     {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotBody}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/sseStreamOperation}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#sseStreamOperation}}{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, None{{/vendorExtensions.op.hasMultipleConsumes}}, None).await?{{/sseStreamOperation}};
+    let mut feed = client.{{#sseStreamOperation}}{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotServer}}{{^decided.slotOptions}}{{paramName}}, {{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}None, {{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}None{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/sseStreamOperation}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }
@@ -264,16 +264,16 @@ use {{packageName}}::{{clientClassName}};
 
 async fn read_everything(
     client: &{{clientClassName}},
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}
     {{paramName}}: {{{dataType}}},
-{{/isPath}}
-{{#isBody}}
+{{/decided.slotPath}}
+{{#decided.slotBody}}
     {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotBody}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 ) -> Result<(), {{packageName}}::Error> {
-    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^isServer}}{{^isOptions}}{{paramName}}, {{/isOptions}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}});
+    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decided.slotServer}}{{^decided.slotOptions}}{{paramName}}, {{/decided.slotOptions}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}None{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
     let mut items = list.items();
     while let Some(item) = items.next().await {
         println!("{:?}", item?);
@@ -339,7 +339,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}

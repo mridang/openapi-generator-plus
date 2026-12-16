@@ -1,13 +1,13 @@
-{{#hasAuthMethods}}
+{{#vendorExtensions.decided.opAuthMethods}}
     {{! The credential of the security scheme this operation's spec names, set }}
     {{! on the client; a scheme without a credential fails the call. }}
-{{#vendorExtensions.op.hasAllOfGroup}}
+{{#vendorExtensions.decided.opHasAllOfGroup}}
     final Authenticator? auth = requirementAuthenticator(const <List<String>>[{{#vendorExtensions.op.securityGroups}}[{{#schemes}}'{{name}}'{{^-last}}, {{/-last}}{{/schemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityGroups}}]);
-{{/vendorExtensions.op.hasAllOfGroup}}
-{{^vendorExtensions.op.hasAllOfGroup}}
+{{/vendorExtensions.decided.opHasAllOfGroup}}
+{{^vendorExtensions.decided.opHasAllOfGroup}}
     final Authenticator? auth = schemeAuthenticator(const [{{#authMethods}}'{{name}}'{{^-last}}, {{/-last}}{{/authMethods}}]);
-{{/vendorExtensions.op.hasAllOfGroup}}
-{{/hasAuthMethods}}
+{{/vendorExtensions.decided.opHasAllOfGroup}}
+{{/vendorExtensions.decided.opAuthMethods}}
 {{! Cross-cutting `required-nested-param-validation`: a REQUIRED query/header/ }}
 {{! form/cookie param carried on the Options object must be rejected at }}
 {{! runtime when missing, for parity with the SDKs that throw. }}
@@ -29,91 +29,91 @@
 {{! matching go/rust/swift/elixir which treat "" as "absent" for required }}
 {{! string params. The check is gated on guardsEmpty, so only a param typed as String has it and others are }}
 {{! unaffected. The null check above is preserved. }}
-{{#pathParams}}{{#required}}{{#vendorExtensions.guardsEmpty}}
+{{#pathParams}}{{#required}}{{#vendorExtensions.decided.emptyTextGuard}}
     if ({{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}{{/required}}{{/pathParams}}
+{{/vendorExtensions.decided.emptyTextGuard}}{{/required}}{{/pathParams}}
 {{#queryParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
 {{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/queryParams}}
 {{#headerParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/headerParams}}
 {{#formParams}}{{#required}}
-{{^vendorExtensions.param.optionsNullable}}
+{{^vendorExtensions.decided.optionsMayBeAbsent}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
-{{/vendorExtensions.param.optionsNullable}}
-{{#vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.emptyTextGuard}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
+{{#vendorExtensions.decided.optionsMayBeAbsent}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
-{{/vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.emptyTextGuard}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
 {{/required}}{{/formParams}}
 {{#cookieParams}}{{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
     ArgumentError.checkNotNull(options.{{paramName}}, '{{paramName}}');
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
     if (options?.{{paramName}} == null) {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options?.{{paramName}} == '') {
       throw ArgumentError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}{{/cookieParams}}
 
@@ -280,7 +280,7 @@
     }
 {{/hasCookieParams}}
 
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
     /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
      * so values reach the serializer in their native shape:
      *   - a `List` stays a list, which the form-urlencoded encoder expands
@@ -298,29 +298,29 @@
     final formBody = <String, Object?>{};
 {{#formParams}}
 {{#required}}
-{{^vendorExtensions.param.optionsNullable}}
-    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}r'{{{.}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, const <String, String>{ {{#vendorExtensions.param.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}};
-{{/vendorExtensions.param.optionsNullable}}
-{{#vendorExtensions.param.optionsNullable}}
+{{^vendorExtensions.decided.optionsMayBeAbsent}}
+    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}r'{{{.}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, const <String, String>{ {{#vendorExtensions.decided.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}} }){{/vendorExtensions.decided.partEncoded}};
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
+{{#vendorExtensions.decided.optionsMayBeAbsent}}
     if (options != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}r'{{{.}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, const <String, String>{ {{#vendorExtensions.param.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}};
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}r'{{{.}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, const <String, String>{ {{#vendorExtensions.decided.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}} }){{/vendorExtensions.decided.partEncoded}};
     }
-{{/vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
 {{/required}}
 {{^required}}
-{{^vendorExtensions.param.optionsNullable}}
+{{^vendorExtensions.decided.optionsMayBeAbsent}}
     if (options.{{paramName}} != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}r'{{{.}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, const <String, String>{ {{#vendorExtensions.param.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}};
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}r'{{{.}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, const <String, String>{ {{#vendorExtensions.decided.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}} }){{/vendorExtensions.decided.partEncoded}};
     }
-{{/vendorExtensions.param.optionsNullable}}
-{{#vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
+{{#vendorExtensions.decided.optionsMayBeAbsent}}
     if (options != null && options.{{paramName}} != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}r'{{{.}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, const <String, String>{ {{#vendorExtensions.param.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}};
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formStyled}}maybeAllowReserved(serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}, 'query', '{{{dataType}}}', '', '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#isDate}}stringifyDate(options.{{paramName}}!){{/isDate}}{{^isDate}}{{#isArray}}{{#items.isDate}}stringifyDates(options.{{paramName}}){{/items.isDate}}{{^items.isDate}}options.{{paramName}}{{/items.isDate}}{{/isArray}}{{^isArray}}options.{{paramName}}{{/isArray}}{{/isDate}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}r'{{{.}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, const <String, String>{ {{#vendorExtensions.decided.partHeaders}}r'{{{name}}}': r'{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}} }){{/vendorExtensions.decided.partEncoded}};
     }
-{{/vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
 {{/required}}
 {{/formParams}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
     /* multi-content-type-binary-body: this operation declares more than one
      * request Content-Type — `multipart/form-data` AND a raw binary type
      * (e.g. `application/octet-stream`). When the caller selects a
@@ -340,29 +340,29 @@
             : options.{{paramName}};
 {{/isBinary}}
 {{/formParams}}
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{^vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{^vendorExtensions.decided.opHasMultipleConsumes}}
     final Object? requestBody = formBody;
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{/hasFormParams}}
-{{^hasFormParams}}
-{{#bodyParam}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opBodyParameter}}
     final Object? requestBody = {{paramName}};
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{^vendorExtensions.decided.opBodyParameter}}
     final Object? requestBody = null;
-{{/bodyParam}}
-{{/hasFormParams}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
     /* Reject an unrecognised requestContentType client-side so a typo never
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
     const declaredConsumes = [{{#consumes}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/consumes}}];
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
     if (requestContentType != null &&
         !declaredConsumes.contains(requestContentType)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
     /* D216: a concrete type inside a declared media range is accepted; a
      * range itself is never sent as a Content-Type. */
     final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
@@ -372,12 +372,12 @@
         !chosen.contains('*') &&
         !chosen.contains(' ');
     final inDeclaredRange = chosenConcrete &&
-        const <String>[{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].any(chosen.startsWith);
+        const <String>[{{#vendorExtensions.decided.opMediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}].any(chosen.startsWith);
     if (requestContentType != null &&
         (requestContentType.contains('*') ||
             (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
       throw ArgumentError(
           "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
     }
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}

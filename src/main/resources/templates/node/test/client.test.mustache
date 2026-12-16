@@ -1044,7 +1044,7 @@ describe('mockable client', () => {
 {{#apis}}
 {{#operations}}
     const {{clientPropertyName}}Group: {{classname}}Interface = client.{{clientPropertyName}};
-    const {{clientPropertyName}}Listed = [{{#operation}}{{#vendorExtensions.op.streamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.op.hasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.op.hasPagesMethod}}{{/vendorExtensions.op.streamOnly}}{{/operation}}];
+    const {{clientPropertyName}}Listed = [{{#operation}}{{#vendorExtensions.decided.opStreamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.decided.opStreamOnly}}{{^vendorExtensions.decided.opStreamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.decided.opHasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.decided.opHasPagesMethod}}{{/vendorExtensions.decided.opStreamOnly}}{{/operation}}];
     for (const name of {{clientPropertyName}}Listed) {
       expect(typeof ({{clientPropertyName}}Group as unknown as Record<string, unknown>)[name]).toBe('function');
     }
@@ -1061,7 +1061,7 @@ describe('mockable client', () => {
     const {{clientPropertyName}}Class = Object.getOwnPropertyNames({{classname}}.prototype)
       .filter(name => name !== 'constructor')
       .sort();
-    expect({{clientPropertyName}}Class).toEqual([{{#operation}}{{#vendorExtensions.op.streamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.op.streamOnly}}{{^vendorExtensions.op.streamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.op.hasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.op.hasPagesMethod}}{{#vendorExtensions.op.pagination.isUrlPaged}}'{{nickname}}Page', {{/vendorExtensions.op.pagination.isUrlPaged}}{{/vendorExtensions.op.streamOnly}}{{/operation}}].sort());
+    expect({{clientPropertyName}}Class).toEqual([{{#operation}}{{#vendorExtensions.decided.opStreamOnly}}'{{vendorExtensions.op.streamMethodName}}', {{/vendorExtensions.decided.opStreamOnly}}{{^vendorExtensions.decided.opStreamOnly}}'{{nickname}}', '{{nickname}}WithHttpInfo', {{#vendorExtensions.decided.opHasPagesMethod}}'{{vendorExtensions.op.pagesMethodName}}', {{/vendorExtensions.decided.opHasPagesMethod}}{{#vendorExtensions.decided.pagingUrlPaged}}'{{nickname}}Page', {{/vendorExtensions.decided.pagingUrlPaged}}{{/vendorExtensions.decided.opStreamOnly}}{{/operation}}].sort());
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}

@@ -10,13 +10,13 @@ const client = {{clientClassName}}.withToken(host, token);
 {{#hasExampleOperation}}
 {{#exampleOperation}}
 try {
-{{#returnType}}
+{{#vendorExtensions.decided.opReturns}}
   const result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}();
   console.log(result);
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
   await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}();
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
 } finally {
   await client.close();
 }

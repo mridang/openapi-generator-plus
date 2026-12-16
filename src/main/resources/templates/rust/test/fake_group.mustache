@@ -23,88 +23,88 @@ impl Fake{{classname}} {
 #[allow(unused_variables)]
 impl {{classname}}Trait for Fake{{classname}} {
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     #[allow(deprecated)]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}        {{paramName}}: {{{dataType}}},
-{{/isPath}}{{#isBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}        options: Option<&{{{dataType}}}>,
-{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, {{packageName}}::Error>> {
-        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{:?},{{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}} options={}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})", {{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options.is_some(){{/isOptions}}{{/vendorExtensions.op.signatureArgs}}));
+        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{:?},{{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}} options={}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}options.is_some(){{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     #[allow(deprecated)]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}(
         &self,
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}        {{paramName}}: {{{dataType}}},
-{{/isPath}}{{#isBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}        options: Option<&{{{dataType}}}>,
-{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> impl Future<Output = Result<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}(){{/returnType}}, {{packageName}}::Error>> {
-        self.calls.lock().expect("calls lock").push(format!("{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{:?},{{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}} options={}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})", {{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options.is_some(){{/isOptions}}{{/vendorExtensions.op.signatureArgs}}));
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+    ) -> impl Future<Output = Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, {{packageName}}::Error>> {
+        self.calls.lock().expect("calls lock").push(format!("{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{:?},{{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}} options={}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}options.is_some(){{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
     }
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     #[allow(deprecated)]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
     fn {{operationId}}_with_http_info(
         &self,
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}        {{paramName}}: {{{dataType}}},
-{{/isPath}}{{#isBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isServer}}        server: Option<&dyn {{{dataType}}}>,
-{{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}        options: Option<&{{{dataType}}}>,
-{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}        server: Option<&dyn {{{dataType}}}>,
+{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.op.hasMultipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}(){{/returnType}}>, {{packageName}}::Error>> {
-        self.calls.lock().expect("calls lock").push(format!("{{operationId}}_with_http_info({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{:?},{{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}} options={}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})", {{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options.is_some(){{/isOptions}}{{/vendorExtensions.op.signatureArgs}}));
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, {{packageName}}::Error>> {
+        self.calls.lock().expect("calls lock").push(format!("{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{:?},{{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}} options={}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}options.is_some(){{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}));
         let failure = self.failure();
         async move { Err(failure) }
     }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     #[allow(deprecated)]
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,
-{{#vendorExtensions.op.signatureArgs}}
-{{#isPath}}        {{paramName}}: {{{dataType}}},
-{{/isPath}}{{#isBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
-{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}        options: Option<&{{{dataType}}}>,
-{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotPath}}        {{paramName}}: {{{dataType}}},
+{{/decided.slotPath}}{{#decided.slotBody}}        {{paramName}}: {{#nullable}}Option<{{/nullable}}{{{dataType}}}{{#nullable}}>{{/nullable}},
+{{/decided.slotBody}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}        options: Option<&{{{dataType}}}>,
+{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
     ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
-        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{:?},{{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}} options={}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})", {{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}options.is_some(){{/isOptions}}{{/vendorExtensions.op.signatureArgs}}));
+        self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{:?},{{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}} options={}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}options.is_some(){{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}));
         Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
     }
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 }

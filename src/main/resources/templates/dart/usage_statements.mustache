@@ -10,13 +10,13 @@ final client = {{clientClassName}}.withToken(host: host, accessToken: token);
 {{#hasExampleOperation}}
 {{#exampleOperation}}
 try {
-{{#returnType}}
-  final result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}});
+{{#vendorExtensions.decided.opReturns}}
+  final result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});
   print(result);
-{{/returnType}}
-{{^returnType}}
-  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}});
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
+  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}null{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}});
+{{/vendorExtensions.decided.opReturns}}
 } finally {
   client.close();
 }

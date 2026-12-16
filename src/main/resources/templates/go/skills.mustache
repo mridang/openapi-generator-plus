@@ -310,17 +310,17 @@ import (
 	"{{packageName}}/pkg/models"
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/-first}}
 {{/operation}}
 )
 
-func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}} {
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}}
+func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{packageName}}.{{{dataType}}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
+	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	var notFound *{{packageName}}.NotFoundException
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
@@ -397,20 +397,20 @@ import (
 
 	"{{packageName}}/pkg"
 {{#binaryStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}, target string) error {
-	stream, err := client.{{#binaryStreamGroup}}{{baseName}}{{/binaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{packageName}}.{{{dataType}}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
+	stream, err := client.{{#binaryStreamGroup}}{{baseName}}{{/binaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -442,20 +442,20 @@ import (
 
 	"{{packageName}}/pkg"
 {{#jsonLinesStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}) error {
-	feed, err := client.{{#jsonLinesStreamGroup}}{{baseName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{packageName}}.{{{dataType}}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	feed, err := client.{{#jsonLinesStreamGroup}}{{baseName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -480,20 +480,20 @@ import (
 
 	"{{packageName}}/pkg"
 {{#sseStreamOperation}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}) error {
-	feed, err := client.{{#sseStreamGroup}}{{baseName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{packageName}}.{{{dataType}}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	feed, err := client.{{#sseStreamGroup}}{{baseName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -524,15 +524,15 @@ import (
 
 	"{{packageName}}/pkg"
 {{#pagedOperation}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}) error {
-	list := client.{{#pagedGroup}}{{baseName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	list := client.{{#pagedGroup}}{{baseName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	for item, err := range list.Items() {
 		if err != nil {
 			return err
@@ -605,23 +605,23 @@ import (
 	"{{packageName}}/pkg/models"
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decided.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/-first}}
 {{/operation}}
 )
 
-func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}} {
+func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decided.slotPath}}{{paramName}} {{{dataType}}}{{/decided.slotPath}}{{#decided.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decided.slotBody}}{{#decided.slotOptions}}options *opts.{{{dataType}}}{{/decided.slotOptions}}{{#decided.slotServer}}server {{packageName}}.{{{dataType}}}{{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}}
+	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}

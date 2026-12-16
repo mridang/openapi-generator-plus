@@ -3,15 +3,15 @@ let token = std::env::var("{{envTokenVariable}}")?;
 let client = {{clientClassName}}::with_token(Some(&host), Some(&token), None)?;
 {{#hasExampleOperation}}
 {{#exampleOperation}}
-let result = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isServer}}None, {{/isServer}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}).await;
+let result = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotServer}}None, {{/decided.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decided.slotOptions}}None{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}).await;
 client.close();
-{{#returnType}}
+{{#vendorExtensions.decided.opReturns}}
 let value = result?;
 println!("{value:?}");
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
 result?;
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
 {{/exampleOperation}}
 {{/hasExampleOperation}}
 {{^hasExampleOperation}}

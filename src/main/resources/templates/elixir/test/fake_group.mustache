@@ -7,46 +7,46 @@ defmodule Fake{{classname}} do
 
   defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
 {{#operation}}
-{{^vendorExtensions.op.streamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
 
   @impl true
-  def {{operationId}}(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}, [{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgsNoServer}}]})
+  def {{operationId}}(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}, [{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}]})
     {:error, failure()}
   end
 
   @impl true
-  def {{operationId}}!(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}!, [{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgsNoServer}}]})
+  def {{operationId}}!(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}!, [{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}]})
     raise failure()
   end
 
   @impl true
-  def {{operationId}}_with_http_info(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
-    send(self(), {:called, :{{operationId}}_with_http_info, [{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgsNoServer}}]})
+  def {{operationId}}_with_http_info(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}_with_http_info, [{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}]})
     {:error, failure()}
   end
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
   @impl true
-  def {{vendorExtensions.op.pagesMethodName}}(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
-    send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}{{paramName}}, {{/isPath}}{{/vendorExtensions.op.signatureArgsNoServer}}]})
+  def {{vendorExtensions.op.pagesMethodName}}(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}{{paramName}}, {{/decided.slotPath}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}]})
     {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
   end
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
   @impl true
-  def {{operationId}}_stream(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
+  def {{operationId}}_stream(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
     send(self(), {:called, :{{operationId}}_stream, []})
     {:error, failure()}
   end
 
   @impl true
-  def {{operationId}}_stream!(_api{{#vendorExtensions.op.signatureArgsNoServer}}{{#isPath}}, {{paramName}}{{/isPath}}{{#isBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/isBody}}{{#isOptions}}, _{{paramName}}{{^vendorExtensions.op.optionsParamRequired}} \\ nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}, _opts \\ []) do
+  def {{operationId}}_stream!(_api{{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decided.slotPath}}, {{paramName}}{{/decided.slotPath}}{{#decided.slotBody}}, _{{paramName}}{{#nullable}} \\ nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}, _{{paramName}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, _opts \\ []) do
     send(self(), {:called, :{{operationId}}_stream!, []})
     raise failure()
   end
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 end

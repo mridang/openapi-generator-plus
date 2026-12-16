@@ -1,28 +1,28 @@
 {{#pathParams}}
 {{#required}}
-    if ({{paramName}} == null{{#vendorExtensions.guardsEmpty}} || {{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+    if ({{paramName}} == null{{#vendorExtensions.decided.emptyTextGuard}} || {{paramName}} === ''{{/vendorExtensions.decided.emptyTextGuard}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#required}}
     if ({{paramName}} == null) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
     if (options?.{{paramName}} === '') {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.decided.emptyTextGuard}} || options.{{paramName}} === ''{{/vendorExtensions.decided.emptyTextGuard}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/vendorExtensions.decided.queryRequiredNullable}}
@@ -30,21 +30,21 @@
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.decided.emptyTextGuard}} || options.{{paramName}} === ''{{/vendorExtensions.decided.emptyTextGuard}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.decided.emptyTextGuard}} || options.{{paramName}} === ''{{/vendorExtensions.decided.emptyTextGuard}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-    if (options?.{{paramName}} == null{{#vendorExtensions.guardsEmpty}} || options.{{paramName}} === ''{{/vendorExtensions.guardsEmpty}}) {
+    if (options?.{{paramName}} == null{{#vendorExtensions.decided.emptyTextGuard}} || options.{{paramName}} === ''{{/vendorExtensions.decided.emptyTextGuard}}) {
       throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
     }
 {{/required}}
@@ -139,19 +139,19 @@
       headerParams['Cookie'] = cookieParts.join('; ');
     }
 {{/hasCookieParams}}
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
     const formBody: Record<string, unknown> = {};
 {{#formParams}}
     if (options?.{{paramName}} != null) {
-{{#vendorExtensions.param.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', null, '{{style}}', {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}});
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{/vendorExtensions.param.formAllowReserved}}{{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}{{#vendorExtensions.param.formAllowReserved}}, 'form', '{{{dataType}}}', null, 'form', true), true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}['{{name}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}};
-{{/vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.formStyled}}
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}, 'query', '{{{dataType}}}', null, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}});
+{{/vendorExtensions.decided.formStyled}}
+{{^vendorExtensions.decided.formStyled}}
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{/vendorExtensions.decided.formAllowReserved}}{{#isDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/isDate}}{{^isDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/isDate}}{{#vendorExtensions.decided.formAllowReserved}}, 'form', '{{{dataType}}}', null, 'form', true), true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}['{{name}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}};
+{{/vendorExtensions.decided.formStyled}}
     }
 {{/formParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
+{{#vendorExtensions.decided.opHasContentTypeSelector}}
     /* This operation declares multiple request content types. The
      * multipart/form-data envelope (formBody, a Record assembled above) is
      * only correct when multipart/form-data is the selected Content-Type.
@@ -168,10 +168,10 @@
         ? formBody
 {{#formParams}}{{#isBinary}}        : (options?.{{paramName}} ?? null);
 {{/isBinary}}{{/formParams}}
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{/vendorExtensions.decided.opHasContentTypeSelector}}
 
-{{/hasFormParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
+{{/vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opHasContentTypeSelector}}
     /* This operation declares more than one request content-type. The optional
      * requestContentType selector lets the caller pick among the declared types; when
      * omitted it defaults to the first declared type. The TypeScript signature
@@ -179,11 +179,11 @@
      * `as any` caller can bypass that compile-time check, so reject an
      * unrecognised selector at runtime too — a typo must never ride the wire as
      * an undeclared Content-Type (matching java/python and the other SDKs). */
-    const declaredContentTypes = [{{#vendorExtensions.op.contentTypeOptions}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}];
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+    const declaredContentTypes = [{{#vendorExtensions.decided.opContentTypeOptions}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opContentTypeOptions}}];
+{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
     if (requestContentType != null && !declaredContentTypes.includes(requestContentType)) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
     /* D216: a concrete type inside a declared media range is accepted; a range
      * itself is never sent as a Content-Type. */
     const chosen = (requestContentType ?? '').split(';')[0].trim().toLowerCase();
@@ -194,15 +194,15 @@
       !chosen.includes('*') &&
       !chosen.includes(' ');
     const inDeclaredRange =
-      chosenConcrete && [{{#vendorExtensions.op.mediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].some((prefix) => chosen.startsWith(prefix));
+      chosenConcrete && [{{#vendorExtensions.decided.opMediaRangePrefixes}}'{{prefix}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}].some((prefix) => chosen.startsWith(prefix));
     if (
       requestContentType != null &&
       (requestContentType.includes('*') ||
         (!declaredContentTypes.includes(requestContentType) && !inDeclaredRange))
     ) {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
       throw new TypeError(
         `Unsupported request content-type '${requestContentType}' for {{nickname}}; declared types are [${declaredContentTypes.join(', ')}]`
       );
     }
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{/vendorExtensions.decided.opHasContentTypeSelector}}

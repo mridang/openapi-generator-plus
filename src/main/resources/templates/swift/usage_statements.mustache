@@ -9,13 +9,13 @@ let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
 {{#hasExampleOperation}}
 defer { client.close() }
 {{#exampleOperation}}
-{{#returnType}}
+{{#vendorExtensions.decided.opReturns}}
 let result = try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
 print(result)
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
 try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
 {{/exampleOperation}}
 {{/hasExampleOperation}}
 {{^hasExampleOperation}}

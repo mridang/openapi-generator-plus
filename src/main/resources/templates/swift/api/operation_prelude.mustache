@@ -8,14 +8,14 @@
 {{/isDate}}
 {{/required}}
 {{/pathParams}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{#vendorExtensions.decided.opOptionsParamRequired}}
 {{#queryParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
         guard {{^vendorExtensions.decided.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.decided.queryRequiredNullable}}{{#vendorExtensions.decided.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.decided.queryRequiredNullable}} else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{#isDate}}
         guard {{^vendorExtensions.decided.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.decided.queryRequiredNullable}}{{#vendorExtensions.decided.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.decided.queryRequiredNullable}} else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -25,11 +25,11 @@
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -39,11 +39,11 @@
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -53,11 +53,11 @@
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationException.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -65,7 +65,7 @@
 {{/isDate}}
 {{/required}}
 {{/cookieParams}}
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.decided.opOptionsParamRequired}}
 
 {{#pathParams.0}}
         var path = "{{{path}}}"
@@ -291,7 +291,7 @@
         }
 {{/hasCookieParams}}
 
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
         /* Form fields are stored as `Any` so array values survive as arrays
          * (rather than being stringified to a Swift "[a, b]" description) and
          * can be emitted as repeated keys by the form/multipart encoder.
@@ -300,31 +300,31 @@
         var formBody: OrderedParams<Any> = [:]
 {{#formParams}}
 {{#required}}
-{{^vendorExtensions.param.optionsNullable}}
-        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.optionsNullable}}
-{{#vendorExtensions.param.optionsNullable}}
+{{^vendorExtensions.decided.optionsMayBeAbsent}}
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, allowReserved: true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, contentType: {{#vendorExtensions.decided.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, headers: [{{#vendorExtensions.decided.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
+{{#vendorExtensions.decided.optionsMayBeAbsent}}
         if let options = options {
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, allowReserved: true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, contentType: {{#vendorExtensions.decided.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, headers: [{{#vendorExtensions.decided.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}
         }
-{{/vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
 {{/required}}
 {{^required}}
-{{^vendorExtensions.param.optionsNullable}}
+{{^vendorExtensions.decided.optionsMayBeAbsent}}
         if let val = options.{{paramName}} {
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, allowReserved: true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, contentType: {{#vendorExtensions.decided.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, headers: [{{#vendorExtensions.decided.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}
         }
-{{/vendorExtensions.param.optionsNullable}}
-{{#vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
+{{#vendorExtensions.decided.optionsMayBeAbsent}}
         if let options = options, let val = options.{{paramName}} {
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.decided.formStyled}}{{^vendorExtensions.decided.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.decided.formStyled}}{{#vendorExtensions.decided.formAllowReserved}}, allowReserved: true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, contentType: {{#vendorExtensions.decided.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}nil{{/vendorExtensions.decided.partContentType}}, headers: [{{#vendorExtensions.decided.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}
         }
-{{/vendorExtensions.param.optionsNullable}}
+{{/vendorExtensions.decided.optionsMayBeAbsent}}
 {{/required}}
 {{/formParams}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opFormFields}}
 
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         /* This operation declares more than one request content-type. The
          * optional `requestContentType` selector lets the caller pick one of
          * the declared types; a nil value defaults to the first declared type.
@@ -334,20 +334,20 @@
         let declaredRequestContentTypes = [{{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}}]
         let effectiveRequestContentType: String
         if let requestContentType {
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
             guard declaredRequestContentTypes.contains(requestContentType) else {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
             /* D216: a concrete type inside a declared media range is accepted; a
              * range itself is never sent as a Content-Type. */
             let chosen = (requestContentType.split(separator: ";", maxSplits: 1).first.map(String.init) ?? "")
                 .trimmingCharacters(in: .whitespaces).lowercased()
             let chosenConcrete = chosen.filter { $0 == "/" }.count == 1 && !chosen.hasPrefix("/")
                 && !chosen.hasSuffix("/") && !chosen.contains("*") && !chosen.contains(" ")
-            let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
+            let inDeclaredRange = chosenConcrete && [{{#vendorExtensions.decided.opMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}].contains { chosen.hasPrefix($0) }
             guard !requestContentType.contains("*"),
                   declaredRequestContentTypes.contains(requestContentType) || inDeclaredRange else {
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
                 throw ConfigurationException.invalidArgument(
                     "Unsupported request content-type '\(requestContentType)' for {{operationId}}; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]")
             }
@@ -355,9 +355,9 @@
         } else {
             effectiveRequestContentType = "{{vendorExtensions.op.effectiveConsumes}}"
         }
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#hasFormParams}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
         /* This operation accepts multipart/form-data alongside a raw binary
          * content-type (e.g. application/octet-stream). When the caller
          * selects multipart, send the assembled form fields as a multipart
@@ -367,42 +367,42 @@
         if effectiveRequestContentType == "multipart/form-data" {
             requestBody = formBody
         } else {
-            requestBody = {{#formParams}}{{#isBinary}}{{^vendorExtensions.param.optionsNullable}}options.{{paramName}}{{/vendorExtensions.param.optionsNullable}}{{#vendorExtensions.param.optionsNullable}}options?.{{paramName}}{{/vendorExtensions.param.optionsNullable}}{{/isBinary}}{{/formParams}}
+            requestBody = {{#formParams}}{{#isBinary}}{{^vendorExtensions.decided.optionsMayBeAbsent}}options.{{paramName}}{{/vendorExtensions.decided.optionsMayBeAbsent}}{{#vendorExtensions.decided.optionsMayBeAbsent}}options?.{{paramName}}{{/vendorExtensions.decided.optionsMayBeAbsent}}{{/isBinary}}{{/formParams}}
         }
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{^vendorExtensions.op.hasMultipleConsumes}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{^vendorExtensions.decided.opHasMultipleConsumes}}
         let requestBody: Any? = formBody
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{/hasFormParams}}
-{{^hasFormParams}}
-{{#bodyParam}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opBodyParameter}}
         let requestBody: Any? = {{paramName}}
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{^vendorExtensions.decided.opBodyParameter}}
         let requestBody: Any? = nil
-{{/bodyParam}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.decided.opFormFields}}
         let params = InvokeAPIParams(
             method: "{{httpMethod}}",
-            path: {{#vendorExtensions.op.pagination.isUrlPaged}}pageURL ?? {{/vendorExtensions.op.pagination.isUrlPaged}}path,
-            queryParams: {{#vendorExtensions.op.pagination.isUrlPaged}}pageURL == nil ? queryParams : [:]{{/vendorExtensions.op.pagination.isUrlPaged}}{{^vendorExtensions.op.pagination.isUrlPaged}}queryParams{{/vendorExtensions.op.pagination.isUrlPaged}},
+            path: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL ?? {{/vendorExtensions.decided.pagingUrlPaged}}path,
+            queryParams: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL == nil ? queryParams : [:]{{/vendorExtensions.decided.pagingUrlPaged}}{{^vendorExtensions.decided.pagingUrlPaged}}queryParams{{/vendorExtensions.decided.pagingUrlPaged}},
             headerParams: headerParams,
             body: requestBody,
             accepts: [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
-            contentType: {{#vendorExtensions.op.hasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.op.hasMultipleConsumes}}{{^vendorExtensions.op.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.op.hasMultipleConsumes}},
-            returnType: "{{#returnType}}{{{.}}}{{/returnType}}",
-            auth: {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}requirementAuthenticator([{{#vendorExtensions.op.securityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}]){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}schemeAuthenticator([{{#vendorExtensions.op.securitySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}]){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}BaseApi.noAuthSentinel{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}nil{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
+            contentType: {{#vendorExtensions.decided.opHasMultipleConsumes}}effectiveRequestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
+            returnType: "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
+            auth: {{#vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opHasAllOfGroup}}requirementAuthenticator([{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{^vendorExtensions.decided.opHasAllOfGroup}}schemeAuthenticator([{{#vendorExtensions.decided.opSecuritySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{/vendorExtensions.decided.opHasSecuritySchemes}}{{^vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opSecurityNone}}BaseApi.noAuthSentinel{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}nil{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opHasSecuritySchemes}},
             operation: "{{classname}}.{{operationId}}",
-            operationId: "{{#lambda.swiftString}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.swiftString}}",
-            urlTemplate: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}"{{#bodyParam}}{{#isBinary}},
-            rawBody: true{{/isBinary}}{{/bodyParam}}{{#vendorExtensions.op.hasOptionsObject}},
-            timeout: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}timeout,
-            requestHeaders: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}headers,
-            maxRetries: {{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}maxRetries,
-            rawQuery: {{#vendorExtensions.op.pagination.isUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.op.pagination.isUrlPaged}}{{#vendorExtensions.op.optionsParamRequired}}options.{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{/vendorExtensions.op.optionsParamRequired}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.op.hasErrorSchemaResponses}},
+            operationId: "{{#lambda.swiftString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.swiftString}}",
+            urlTemplate: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}"{{#vendorExtensions.decided.opBodyParameter}}{{#isBinary}},
+            rawBody: true{{/isBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.op.hasOptionsObject}},
+            timeout: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}timeout,
+            requestHeaders: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}headers,
+            maxRetries: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}maxRetries,
+            rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.decided.pagingUrlPaged}}{{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.decided.opHasErrorSchemaResponses}},
             errorSchemas: [
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
-            ]{{/vendorExtensions.op.hasErrorSchemaResponses}}
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+            ]{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
         )

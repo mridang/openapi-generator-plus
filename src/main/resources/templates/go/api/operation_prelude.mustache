@@ -28,20 +28,20 @@
 {{/vendorExtensions.hasRequiredOptionsParam}}
 {{#queryParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
 	if {{#vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} != nil && *options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}} {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
@@ -51,11 +51,11 @@
     io.Reader, and an empty slice for repeated files / array params. Other shapes
     (e.g. a model value type) have no unset sentinel, so the nil-options guard
     above is the only check that applies. }}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{^isString}}
 {{#isFile}}
 	if options.{{nameInPascalCase}} == nil {
@@ -74,11 +74,11 @@
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#vendorExtensions.guardsEmpty}}
+{{#vendorExtensions.decided.emptyTextGuard}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/vendorExtensions.guardsEmpty}}
+{{/vendorExtensions.decided.emptyTextGuard}}
 {{/required}}
 {{/cookieParams}}
 
@@ -369,12 +369,12 @@
 	}
 {{/hasCookieParams}}
 
-{{#hasFormParams}}
+{{#vendorExtensions.decided.opFormFields}}
 	formBody := make(map[string]any)
 	if options != nil {
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.formStyled}}
 		{
 			/* The field's Encoding Object declares style or explode: the value is
 			 * styled exactly as a query parameter, and the form encoder writes the
@@ -383,22 +383,22 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}})
 		}
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.formStyled}}
+{{^vendorExtensions.decided.formStyled}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
+{{/vendorExtensions.decided.formStyled}}
 {{/required}}
 {{^required}}
 {{#isFile}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
 		}
 {{/isFile}}
 {{^isFile}}
 		if options.{{nameInPascalCase}} != nil {
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.formStyled}}
 			{
 				/* The field's Encoding Object declares style or explode: the value is
 				 * styled exactly as a query parameter, and the form encoder writes the
@@ -407,27 +407,27 @@
 				if styledErr != nil {
 					return nil, styledErr
 				}
-				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
+				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}})
 			}
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.formStyled}}
+{{^vendorExtensions.decided.formStyled}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
+{{/vendorExtensions.decided.formStyled}}
 		}
 {{/isFile}}
 {{/required}}
 {{/formParams}}
 	}
 	var requestBody any = formBody
-{{/hasFormParams}}
-{{^hasFormParams}}
-{{#bodyParam}}
+{{/vendorExtensions.decided.opFormFields}}
+{{^vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.decided.opBodyParameter}}
 	var requestBody any = {{paramName}}
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{^vendorExtensions.decided.opBodyParameter}}
 	var requestBody any
-{{/bodyParam}}
-{{/hasFormParams}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.hasMultipleConsumes}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the
@@ -446,7 +446,7 @@
 {{/consumes}}
 	 */
 	declaredConsumes := []string{ {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} }
-{{^vendorExtensions.op.hasMediaRangeConsumes}}
+{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
 	requestContentTypeValue := declaredConsumes[0]
 	if settings.contentType != nil {
 		matched := false
@@ -457,8 +457,8 @@
 				break
 			}
 		}
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
-{{#vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
 	requestContentTypeValue := "{{vendorExtensions.op.effectiveConsumes}}"
 	if settings.contentType != nil {
 		/* D216: a concrete type inside a declared media range is accepted; a
@@ -474,7 +474,7 @@
 					matched = true
 				}
 			}
-			for _, prefix := range []string{ {{#vendorExtensions.op.mediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.op.mediaRangePrefixes}} } {
+			for _, prefix := range []string{ {{#vendorExtensions.decided.opMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}} } {
 				if chosenConcrete && strings.HasPrefix(chosen, prefix) {
 					matched = true
 				}
@@ -483,7 +483,7 @@
 		if matched {
 			requestContentTypeValue = *settings.contentType
 		}
-{{/vendorExtensions.op.hasMediaRangeConsumes}}
+{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
 		if !matched {
 			return nil, fmt.Errorf(
 				"unsupported request content-type %q for {{operationId}}; declared types are %s",

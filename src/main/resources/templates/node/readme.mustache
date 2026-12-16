@@ -163,7 +163,7 @@ request is sent. A value that is not valid throws a `TypeError` before anything 
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promise<void> {
-  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
+  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
 }
 ```
 {{/exampleOperation}}
@@ -180,7 +180,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{#apis}}
 {{#operations}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
 {{/operation}}
 {{/operations}}
 {{/apis}}
@@ -294,7 +294,7 @@ import { {{clientClassName}} } from '{{npmName}}';
 
 async function {{nickname}}Cancelled(client: {{clientClassName}}): Promise<void> {
   const controller = new AbortController();
-  const pending = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}{ signal: controller.signal });
+  const pending = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ signal: controller.signal });
   controller.abort();
   await pending;
 }

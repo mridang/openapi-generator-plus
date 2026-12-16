@@ -274,9 +274,9 @@ Every error the SDK raises for a call derives from the root error `{{errorPrefix
 {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}```swift file
 import {{packageName}}
 
-func {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.op.signatureArgsNoServer}}, {{paramName}}: {{{dataType}}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{/vendorExtensions.op.signatureArgsNoServer}}) async throws {
+func {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}: {{{dataType}}}{{#decided.slotBody}}{{#nullable}}?{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}) async throws {
     do {
-        let result = try await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgsNoServer}})
+        let result = try await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgsNoServer}})
         print(result)
     } catch let error as NotFoundException {
         print("Not found: \(error)")
@@ -326,8 +326,8 @@ An operation whose success response is binary (an octet stream, an image, `type:
 import Foundation
 import {{packageName}}
 
-func saveDownload(client: {{clientClassName}}{{#binaryStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/binaryStreamOperation}}, to target: URL) async throws {
-    let stream = try await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{#binaryStreamOperation}}{{operationId}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/binaryStreamOperation}}
+func saveDownload(client: {{clientClassName}}{{#binaryStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/binaryStreamOperation}}, to target: URL) async throws {
+    let stream = try await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{#binaryStreamOperation}}{{operationId}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/binaryStreamOperation}}
     defer { stream.close() }
     print(stream.statusCode)
     _ = FileManager.default.createFile(atPath: target.path, contents: nil)
@@ -350,8 +350,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```swift file
 import {{packageName}}
 
-func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/jsonLinesStreamOperation}}) async throws {
-    let feed = try await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/jsonLinesStreamOperation}}
+func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/jsonLinesStreamOperation}}) async throws {
+    let feed = try await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/jsonLinesStreamOperation}}
     defer { feed.close() }
     for try await item in feed {
         print(item)
@@ -364,8 +364,8 @@ func readJsonLinesFeed(client: {{clientClassName}}{{#jsonLinesStreamOperation}}{
 ```swift file
 import {{packageName}}
 
-func readSseFeed(client: {{clientClassName}}{{#sseStreamOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/sseStreamOperation}}) async throws {
-    let feed = try await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/sseStreamOperation}}
+func readSseFeed(client: {{clientClassName}}{{#sseStreamOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/sseStreamOperation}}) async throws {
+    let feed = try await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/sseStreamOperation}}
     defer { feed.close() }
     for try await event in feed {
         print(event.data)
@@ -385,8 +385,8 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 ```swift file
 import {{packageName}}
 
-func readEverything(client: {{clientClassName}}{{#pagedOperation}}{{#vendorExtensions.op.signatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}{{/pagedOperation}}) async throws {
-    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{#pagedOperation}}{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.op.signatureArgsRequired}}){{/pagedOperation}}
+func readEverything(client: {{clientClassName}}{{#pagedOperation}}{{#vendorExtensions.decided.opSignatureArgsRequired}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}{{/pagedOperation}}) async throws {
+    let list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{#pagedOperation}}{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{paramName}}{{/vendorExtensions.decided.opSignatureArgsRequired}}){{/pagedOperation}}
     for try await item in list {
         print(item)
     }

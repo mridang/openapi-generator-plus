@@ -81,12 +81,12 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#notes}}
     /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.opHasScopeSummary}}
     /// {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.decided.opResponseSummaries}}
     /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opResponseSummaries}}
 {{#externalDocs}}
     /// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
@@ -101,36 +101,36 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The request body.{{/description}}
 {{/isBodyParam}}
 {{/allParams}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decided.slotOptions}}
     ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-{{/isOptions}}
-{{#isServer}}
+{{/decided.slotOptions}}
+{{#decided.slotServer}}
     ///   - server: Optional per-operation server override.
-{{/isServer}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.hasMultipleConsumes}}
+{{/decided.slotServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opHasMultipleConsumes}}
     ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
-{{/vendorExtensions.op.hasMultipleConsumes}}
-{{#vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.decided.opStreamOnly}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/vendorExtensions.op.signatureArgs.0}}
 {{>api/operation_doc_throws}}
 {{#allParams}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
     ///
     /// ### `{{paramName}}` — {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
     /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     /// ```json
     /// {{{value}}}
     /// ```
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/allParams}}
-{{#vendorExtensions.op.hasOperationExamples}}
+{{#vendorExtensions.decided.opHasOperationExamples}}
     ///
-{{/vendorExtensions.op.hasOperationExamples}}
-{{#vendorExtensions.op.operationExamples}}
+{{/vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.decided.opOperationExamples}}
     /// {{#lambda.docCommentLine}}{{{heading}}} example: {{{summary}}}{{/lambda.docCommentLine}}
 {{#hasDescription}}
     /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
@@ -138,42 +138,42 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     /// ```json
     /// {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
     /// ```
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.hasExposedExtensions}}
+{{/vendorExtensions.decided.opOperationExamples}}
+{{#vendorExtensions.decided.opHasExposedExtensions}}
     ///
-{{/vendorExtensions.op.hasExposedExtensions}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{#vendorExtensions.decided.opExposedExtensions}}
     /// {{#lambda.docCommentLine}}Extension {{{name}}}: {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.op.exposedExtensions}}
-{{#vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}? = nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}? = nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}? = nil{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
-{{#vendorExtensions.op.streamsSse}}
+{{#vendorExtensions.decided.opStreamsSse}}
         return try await invokeAPIForSse(
             params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
-            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
-{{/vendorExtensions.op.streamsSse}}
-{{#vendorExtensions.op.streamsJsonLines}}
+            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+{{/vendorExtensions.decided.opStreamsSse}}
+{{#vendorExtensions.decided.opStreamsJsonLines}}
         return try await invokeAPIForJsonLines(
             params, streamOptions: streamOptions,
-{{#vendorExtensions.op.streamRecordSeparated}}
+{{#vendorExtensions.decided.opStreamRecordSeparated}}
             recordSeparated: true,
-{{/vendorExtensions.op.streamRecordSeparated}}
-            decode: {{#vendorExtensions.op.streamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.op.streamTyped}})
-{{/vendorExtensions.op.streamsJsonLines}}
+{{/vendorExtensions.decided.opStreamRecordSeparated}}
+            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+{{/vendorExtensions.decided.opStreamsJsonLines}}
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}? = nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}? = nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}? = nil{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.op.hasMultipleConsumes}}) async throws{{#returnType}} -> {{{.}}}{{/returnType}} {
-        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
-{{#returnType}}
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}})
+{{#vendorExtensions.decided.opReturns}}
         guard let data = result.data else {
             throw ApiException(
                 statusCode: result.statusCode,
@@ -183,43 +183,43 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
             )
         }
         return data
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
         _ = result
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{>api/operation_doc_throws}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}? = nil{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}? = nil{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}? = nil{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.op.hasMultipleConsumes}}) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}> {
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-        return try await {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{paramName}}, {{/vendorExtensions.op.signatureArgs}}pageURL: nil)
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}? = nil{{/decided.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
+{{#vendorExtensions.decided.pagingUrlPaged}}
+        return try await {{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL: nil)
     }
 
     /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
-    func {{operationId}}Page({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}, {{/vendorExtensions.op.signatureArgs}}pageURL: String?) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}> {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
+    func {{operationId}}Page({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decided.slotServer}}(any {{{dataType}}}){{/decided.slotServer}}{{^decided.slotServer}}{{{dataType}}}{{/decided.slotServer}}{{#decided.slotBody}}{{#nullable}}?{{/nullable}}{{/decided.slotBody}}{{#decided.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decided.slotOptions}}{{#decided.slotServer}}?{{/decided.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL: String?) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
+{{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
 
-{{#returnType}}
-{{#vendorExtensions.op.hasMultiple2xx}}
+{{#vendorExtensions.decided.opReturns}}
+{{#vendorExtensions.decided.opHasMultiple2xx}}
         /* Several 2xx responses with different schemas: the body is read as the
          * schema of the status that arrived. */
         return try await invokeAPIForResult(params) { (response: ApiHttpResponse) -> {{{vendorExtensions.op.successUnionType}}}? in
             switch response.statusCode {
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.opSuccessResponses}}
             case {{statusCode}}:
                 return try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuple}}TupleBox{{/tuple}}.self)
                     .map {{#tuple}}{ $0.value }.map {{/tuple}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.opSuccessResponses}}
             default:
                 /* An undeclared success status takes the first success schema that
                  * decodes the body, in declaration order. */
                 var lastError: Error?
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.opSuccessResponses}}
                 do {
                     if let value = try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuple}}TupleBox{{/tuple}}.self){{#tuple}}?.value{{/tuple}} {
                         return {{{vendorExtensions.op.successUnionType}}}(value)
@@ -227,17 +227,17 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
                 } catch {
                     lastError = error
                 }
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.opSuccessResponses}}
                 if let lastError { throw lastError }
                 return nil
             }
         }
-{{/vendorExtensions.op.hasMultiple2xx}}
-{{^vendorExtensions.op.hasMultiple2xx}}
-{{#vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decided.opHasMultiple2xx}}
+{{^vendorExtensions.decided.opHasMultiple2xx}}
+{{#vendorExtensions.decided.opStreamsBinary}}
         return try await invokeAPIForStream(params)
-{{/vendorExtensions.op.streamsBinary}}
-{{^vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decided.opStreamsBinary}}
+{{^vendorExtensions.decided.opStreamsBinary}}
 {{#vendorExtensions.op.returnsTuple}}
         let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
         return ApiResult(
@@ -246,17 +246,17 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{^vendorExtensions.op.returnsTuple}}
         return try await invokeAPIForResult(params, as: {{{.}}}.self)
 {{/vendorExtensions.op.returnsTuple}}
-{{/vendorExtensions.op.streamsBinary}}
-{{/vendorExtensions.op.hasMultiple2xx}}
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.decided.opHasMultiple2xx}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
         return try await invokeAPIForEmptyResult(params)
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
     }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 {{>api/operation_pages}}
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 }
 {{/operations}}
