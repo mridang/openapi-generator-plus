@@ -2,10 +2,13 @@ package io.github.mridang.codegen.generators.operation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.DecidedParameter.Query;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenParameter;
@@ -104,6 +107,44 @@ class DecidedParameterTest {
         assertFalse(DecidedParameter.of(param, "String", "Id", false).pathAllowReserved());
         assertTrue(DecidedParameter.of(param, "String", "Id", true).pathAllowReserved());
         assertFalse(DecidedParameter.of(query(), "String", "Id", true).pathAllowReserved());
+    }
+
+    @Test
+    void readsTheEncodingOfAFormField() {
+        CodegenParameter param = new CodegenParameter();
+        param.vendorExtensions.put("allowReserved", true);
+        param.vendorExtensions.put("formStyled", true);
+        param.vendorExtensions.put("partEncoded", true);
+        param.vendorExtensions.put("partContentType", "text/csv");
+        param.vendorExtensions.put("partHeaders", List.of("X-Part"));
+        assertFalse(decide(param).formAllowReserved());
+        assertFalse(decide(param).formStyled());
+        assertFalse(decide(param).partEncoded());
+        assertNull(decide(param).partContentType());
+        assertNull(decide(param).partHeaders());
+
+        param.isFormParam = true;
+        assertTrue(decide(param).formAllowReserved());
+        assertTrue(decide(param).formStyled());
+        assertTrue(decide(param).partEncoded());
+        assertEquals("text/csv", decide(param).partContentType());
+        assertEquals(List.of("X-Part"), decide(param).partHeaders());
+    }
+
+    @Test
+    void readsWhatIsDecidedAfterTheView() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertNull(decided.namedExamples());
+        assertNull(decided.emptyTextGuard());
+        assertNull(decided.optionsMayBeAbsent());
+
+        param.vendorExtensions.put("pluralExamples", List.of("one"));
+        param.vendorExtensions.put("guardsEmpty", true);
+        param.vendorExtensions.put("param", Map.of("optionsNullable", true));
+        assertEquals(List.of("one"), decided.namedExamples());
+        assertEquals(true, decided.emptyTextGuard());
+        assertEquals(true, decided.optionsMayBeAbsent());
     }
 
     @Test

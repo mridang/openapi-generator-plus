@@ -49,9 +49,11 @@ public final class DecidedParameter {
     private final boolean allowReserved;
     private final boolean cookieStyle;
     private final boolean pathAllowReserved;
+    private final CodegenParameter parameter;
 
     private DecidedParameter(CodegenParameter parameter, @Nullable String stringType, String getterName,
             boolean openApi32) {
+        this.parameter = parameter;
         this.query = Query.of(parameter);
         this.stringTyped = parameter.isString && !parameter.isUuid && Objects.equals(parameter.dataType, stringType);
         this.getterName = getterName;
@@ -129,5 +131,51 @@ public final class DecidedParameter {
     /** Whether reserved characters of a path value stay literal, which only OpenAPI 3.2 allows (D164). */
     public boolean pathAllowReserved() {
         return pathAllowReserved;
+    }
+
+    /** Whether reserved characters of a form-urlencoded field stay literal (D164). */
+    public boolean formAllowReserved() {
+        return allowReserved && parameter.isFormParam;
+    }
+
+    /** Whether a form-urlencoded field is written with the style and explode of its Encoding Object (D165). */
+    public boolean formStyled() {
+        return parameter.isFormParam && flag(parameter, "formStyled");
+    }
+
+    /** Whether a multipart part declares a Content-Type or fixed part headers (D166). */
+    public boolean partEncoded() {
+        return parameter.isFormParam && flag(parameter, "partEncoded");
+    }
+
+    /** The Content-Type a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partContentType() {
+        return partEncoded() ? parameter.vendorExtensions.get("partContentType") : null;
+    }
+
+    /** The fixed headers a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partHeaders() {
+        return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
+    }
+
+    /** The named examples of the parameter, or null when it has none. */
+    @Nullable
+    public Object namedExamples() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("pluralExamples");
+    }
+
+    /** Whether a missing value of the parameter is detected by comparing it with empty text. */
+    @Nullable
+    public Object emptyTextGuard() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("guardsEmpty");
+    }
+
+    /** Whether the Options object holding the parameter may be absent. */
+    @Nullable
+    public Object optionsMayBeAbsent() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("param");
+        return decorators instanceof java.util.Map ? ((java.util.Map<?, ?>) decorators).get("optionsNullable") : null;
     }
 }

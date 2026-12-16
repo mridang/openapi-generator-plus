@@ -136,6 +136,8 @@ import io.github.mridang.codegen.generators.operation.ExampleOperations;
 import io.github.mridang.codegen.generators.operation.FormFieldEncoding;
 import io.github.mridang.codegen.generators.operation.PaginationDetector;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.OperationExamples;
 import io.github.mridang.codegen.generators.operation.ServerPlacement;
@@ -6189,6 +6191,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, d));
     }
 
     /**
@@ -6747,6 +6750,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
+        m.put("decided", new DecidedArgumentSlot(kind));
         m.put("paramName", argument.name());
         m.put("dataType", type == null ? null : type.text());
         m.put("nullable", argument.optional());
