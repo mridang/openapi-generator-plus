@@ -209,6 +209,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- A model file that would be named `json_marshal.go` (a schema `JsonMarshal`) is named `json_marshal_.go`, because the generator writes that file itself. The type name is unchanged.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - The OpenID Connect authenticator checks the nonce, issuer, audience and expiry of the `id_token` but does not verify its signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already names the provider's keys (`jwks_uri`).
 - `format: time` is a plain string, so it is not validated. `format: date` is a `civil.Date` and is validated when it is decoded.

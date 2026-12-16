@@ -45,6 +45,8 @@ public final class ElixirModelDescriptor {
                 .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.SNAKE_CASE)
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+                // The file of the Models namespace module.
+                .reservedFileNames("_", "models_module")
                 .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/elixir.txt"))
                 .escape(EscapeRule.PREFIX, "_")
                 // A used variable may not start with an underscore (--warnings-as-errors), so a path
