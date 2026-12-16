@@ -964,6 +964,14 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A spec without these shapes generates the same bytes as before. The operation id `repos/get-contributors-stats` keeps its method name; only the key of its synthesised response union changes.
 
+## D277: Names a language owns, deepObject lists and spec text in literals are handled in the shared layer
+
+**Decision.** A reference to a component with properties whose name is also a `typeMapping` key (`File`) is that model. `Thread` and `Environment` in C#, `Thread` in Swift and `Default` in Rust are printed qualified when a model has the name (the rule of D254), so the model keeps its name. A path or body argument that the reserved-word escape would start with an underscore takes the underscore as a suffix where the descriptor says so (Elixir: `quote_`). An array of an inline enum held in a union is an array of the scalar. A `deepObject` parameter whose value is a list is written under its indexes (`expand[0]=a`), and a required `deepObject` object is written without a nil check. Auth URLs and scope names are escaped as string literals of the language, and a Java javadoc example that contains `*/` is escaped as prose.
+
+**Why.** Each shape came from a public description (Stripe, GitHub, Box) and produced a client that did not compile or did not format (#300, #360, #361, #362, #365, #366, #367, #370).
+
+**Consequences.** No public name that compiled before changes. The petstore description holds every shape, so the twelve petstore suites cover them.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.
