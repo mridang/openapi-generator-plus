@@ -1779,16 +1779,13 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         hasPagedOperation |= markPaged(op, decoMap);
                         final Object sigArgs = decoMap.get("signatureArgs");
                         if (sigArgs instanceof List) {
-                            final List<Map<String, Object>> ordered =
-                                    serverBeforeOptions((List<Map<String, Object>>) sigArgs);
                             if (binaryBody) {
-                                for (final Map<String, Object> arg : ordered) {
+                                for (final Map<String, Object> arg : (List<Map<String, Object>>) sigArgs) {
                                     if (Boolean.TRUE.equals(arg.get("isBody"))) {
                                         arg.put("dataType", binaryBodyType);
                                     }
                                 }
                             }
-                            decoMap.put("signatureArgs", ordered);
                         }
                     }
                 }
@@ -2055,43 +2052,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 p.vendorExtensions.put("phpStringTyped", "string".equals(p.dataType));
             }
         }
-    }
-
-    /**
-     * Returns the operation signature arguments with the per-operation server placed before the
-     * optional-parameters object: required parameters, then server, then options. A required
-     * options object stays before the server, because PHP deprecates an optional argument that
-     * precedes a required one.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))
-                    && !Boolean.TRUE.equals(arg.get("nullable"))) {
-                return new ArrayList<>(args);
-            }
-        }
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
     }
 
     /**

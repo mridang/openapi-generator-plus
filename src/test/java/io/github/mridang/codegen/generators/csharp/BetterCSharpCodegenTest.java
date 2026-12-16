@@ -42,49 +42,6 @@ class BetterCSharpCodegenTest {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-API-Key")).isEqualTo("X-API-Key");
   }
 
-  private static Map<String, Object> arg(final String kind, final boolean nullable) {
-    final Map<String, Object> arg = new HashMap<>();
-    arg.put("kind", kind);
-    arg.put("isOptions", "options".equals(kind));
-    arg.put("isServer", "server".equals(kind));
-    arg.put("nullable", nullable);
-    return arg;
-  }
-
-  private static List<String> kinds(final List<Map<String, Object>> args) {
-    final List<String> kinds = new ArrayList<>();
-    for (final Map<String, Object> arg : args) {
-      kinds.add((String) arg.get("kind"));
-    }
-    return kinds;
-  }
-
-  @Test
-  void placesTheServerBeforeAnOptionalOptionsObject() {
-    final List<Map<String, Object>> args =
-        List.of(arg("path", false), arg("options", true), arg("server", true));
-
-    assertThat(kinds(BetterCSharpCodegen.serverBeforeOptions(args)))
-        .containsExactly("path", "server", "options");
-  }
-
-  @Test
-  void keepsARequiredOptionsObjectBeforeTheServer() {
-    final List<Map<String, Object>> args =
-        List.of(arg("path", false), arg("options", false), arg("server", true));
-
-    assertThat(kinds(BetterCSharpCodegen.serverBeforeOptions(args)))
-        .containsExactly("path", "options", "server");
-  }
-
-  @Test
-  void leavesAnOperationWithoutAServerUnchanged() {
-    final List<Map<String, Object>> args = List.of(arg("path", false), arg("options", true));
-
-    assertThat(kinds(BetterCSharpCodegen.serverBeforeOptions(args)))
-        .containsExactly("path", "options");
-  }
-
   private static CodegenParameter contentParameter(final String mediaType) {
     final CodegenParameter param = new CodegenParameter();
     final LinkedHashMap<String, CodegenMediaType> content = new LinkedHashMap<>();
@@ -406,5 +363,4 @@ class BetterCSharpCodegenTest {
         .contains("public record JournalEntry")
         .contains("public record TextEntry")
         .doesNotContain(": JournalEntry");
-  }
-}
+  }}

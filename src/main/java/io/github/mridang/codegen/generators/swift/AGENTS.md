@@ -61,7 +61,7 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 ### Server before options (S8, 2026-11-16)
 Rule: operation arguments are required parameters, then server, then the options object, always, whether or not the operation has security.
 Why: adding security must never move an argument; owner confirmation is still pending, so treat as settled-in-code only.
-Where: `BetterSwiftCodegen.populateOperationDecorators` and `serverBeforeOptions`.
+Where: `BetterSwiftCodegen.serverPlacement` (`operation/ServerPlacement`).
 Test: `BetterSwiftCodegenTest` (`serverComesBeforeOptions`, `listsWithoutBothAreUnchanged`, `alreadyOrderedListIsUnchanged`).
 
 ### Injected URLSession (S9, 2026-11-16)

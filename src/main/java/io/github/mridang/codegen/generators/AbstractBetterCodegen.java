@@ -106,6 +106,7 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -8876,8 +8877,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         decidedOperations.put(op, decided);
         final List<Map<String, Object>> sigArgs = new ArrayList<>();
         final List<Map<String, Object>> sigArgsNoServer = new ArrayList<>();
-        for (final DecidedOperation.Argument argument : decided.arguments()) {
+        for (final DecidedOperation.Argument argument : serverPlacement().place(decided.arguments())) {
             sigArgs.add(signatureArg(argument));
+        }
+        for (final DecidedOperation.Argument argument : decided.arguments()) {
             if (argument.role() != DecidedOperation.Argument.Role.SERVER) {
                 sigArgsNoServer.add(signatureArg(argument));
             }
@@ -8893,7 +8896,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // options entry; the overload body delegates with {@code null} for it.
         final boolean optionsArgOptional = hasOptionsArg(sigArgs) && !anyRequired;
         d.put("optionsArgOptional", optionsArgOptional);
-        d.put("signatureArgsNoOptions", stripOptions(sigArgs));
         d.put("signatureArgsNoServerNoOptions", stripOptions(sigArgsNoServer));
         // The arguments a caller must always pass: the optional ones (nullable body, optional
         // options, server) are left out. A template for a language whose interface cannot carry
@@ -8934,6 +8936,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
+    }
+
+    /**
+     * Where the signatures of the language put the server selector of an operation that declares servers.
+     *
+     * @return the placement
+     */
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.AFTER_REQUIRED_OPTIONS;
     }
 
     /**

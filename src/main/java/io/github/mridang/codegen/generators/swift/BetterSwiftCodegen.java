@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ServerPlacement;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -390,13 +391,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         d.put("hasOptionsObject", hasOptionsObject);
         markBinaryStream(op, d);
         markPaginator(d);
-        for (final String key : List.of(
-                "signatureArgs", "signatureArgsNoOptions")) {
-            final Object value = d.get(key);
-            if (value instanceof List) {
-                d.put(key, serverBeforeOptions((List<Map<String, Object>>) value));
-            }
-        }
     }
 
     /**
@@ -549,30 +543,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Returns a copy of the signature-argument list with the server entry
-     * moved directly ahead of the options entry. A list that lacks either one
-     * is returned in its original order.
-     *
-     * @param args the ordered signature arguments of one operation
-     * @return the arguments with the server before the options object
-     */
-    static List<Map<String, Object>> serverBeforeOptions(List<Map<String, Object>> args) {
-        final List<Map<String, Object>> out = new ArrayList<>(args);
-        int optionsAt = -1;
-        int serverAt = -1;
-        for (int i = 0; i < out.size(); i++) {
-            if (Boolean.TRUE.equals(out.get(i).get("isOptions"))) {
-                optionsAt = i;
-            }
-            if (Boolean.TRUE.equals(out.get(i).get("isServer"))) {
-                serverAt = i;
-            }
-        }
-        if (optionsAt >= 0 && serverAt > optionsAt) {
-            out.add(optionsAt, out.remove(serverAt));
-        }
-        return out;
+
+    /** Arguments are labelled, so the server selector leads a required Options object too. */
+    @Override
+    protected ServerPlacement serverPlacement() {
+        return ServerPlacement.MOVED_BEFORE_OPTIONS;
     }
 
     /** Returns a short description shown in the help output. */
