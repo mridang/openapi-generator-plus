@@ -439,20 +439,6 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("an operation imports the model its parameter's declared type names when the parameter has no base type")
-    void aParameterWithoutABaseTypeImportsTheModelItsDeclaredTypeNames() {
-        final CodegenParameter item = new CodegenParameter();
-        item.paramName = "item";
-        item.dataType = "Row1278PATHPARAMETERItemParameter";
-        final CodegenOperation op = new CodegenOperation();
-        op.allParams = List.of(item);
-
-        assertEquals(
-                Set.of("Row1278PATHPARAMETERItemParameter"),
-                codegen("python").referencedModelNames(op, Set.of("Row1278PATHPARAMETERItemParameter", "Other")));
-    }
-
-    @Test
     @DisplayName("a property of an enum component whose class name differs from its key still gets the raw type")
     void anEnumRefPropertyOfARenamedComponentGetsItsRawType() {
         final io.swagger.v3.oas.models.media.StringSchema phase =
@@ -1886,24 +1872,6 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
-  @DisplayName("QUERY is a safe and idempotent method, POST and PATCH are neither")
-  void httpMethodClassificationIsShared() {
-    for (final String safe : List.of("GET", "HEAD", "OPTIONS", "TRACE", "QUERY", "query")) {
-      assertTrue(AbstractBetterCodegen.isSafeHttpMethod(safe), safe);
-      assertTrue(AbstractBetterCodegen.isIdempotentHttpMethod(safe), safe);
-    }
-    for (final String idempotent : List.of("PUT", "DELETE")) {
-      assertFalse(AbstractBetterCodegen.isSafeHttpMethod(idempotent), idempotent);
-      assertTrue(AbstractBetterCodegen.isIdempotentHttpMethod(idempotent), idempotent);
-    }
-    for (final String unsafe : List.of("POST", "PATCH", "PURGE")) {
-      assertFalse(AbstractBetterCodegen.isSafeHttpMethod(unsafe), unsafe);
-      assertFalse(AbstractBetterCodegen.isIdempotentHttpMethod(unsafe), unsafe);
-    }
-    assertFalse(AbstractBetterCodegen.isSafeHttpMethod(null));
-  }
-
-  @Test
   @DisplayName("a parameter named like an injected argument is suffixed, others are untouched")
   void injectedArgumentNamesAreSuffixedByTheSharedToParamName() {
     assertEquals("optionsParam", codegen("csharp").toParamName("options"));
@@ -2729,7 +2697,7 @@ class AbstractBetterCodegenTest {
                 final CodegenOperation op = new CodegenOperation();
                 op.operationIdOriginal = id;
                 op.operationId = codegen.toOperationId(id);
-                assertEquals(type, codegen.operationTypeName(op), language + " " + id);
+                assertEquals(type, codegen.decidedOperation(op).typeStem(), language + " " + id);
             }));
         }
         assertAll(checks);
@@ -3824,44 +3792,6 @@ class AbstractBetterCodegenTest {
         markingCodegen(0, dir).enforceMaxLineLength();
 
         assertEquals("a line that is long\n", Files.readString(dir.resolve("Api.kt")));
-    }
-
-    @Test
-    @DisplayName("a required signature argument moves ahead of the optional arguments before it")
-    void requiredSignatureArgumentsComeFirst() {
-        final List<Map<String, Object>> args =
-                List.of(
-                        Map.of("paramName", "body", "nullable", true),
-                        Map.of("paramName", "options", "nullable", false),
-                        Map.of("paramName", "server", "nullable", true));
-        final List<String> names = new ArrayList<>();
-        for (final Map<String, Object> arg :
-                AbstractBetterCodegen.requiredFirst(args, a -> Boolean.TRUE.equals(a.get("nullable")))) {
-            names.add((String) arg.get("paramName"));
-        }
-        assertEquals(List.of("options", "body", "server"), names);
-    }
-
-    @Test
-    @DisplayName("the walker names every parameter, the body, the return and each response of an operation")
-    void walkerNamesOperationTypes() {
-        final CodegenParameter query = new CodegenParameter();
-        query.baseType = "Filter";
-        final CodegenParameter body = new CodegenParameter();
-        body.baseType = "Pet";
-        final org.openapitools.codegen.CodegenResponse ok = new org.openapitools.codegen.CodegenResponse();
-        ok.baseType = "Order";
-        final org.openapitools.codegen.CodegenResponse failed = new org.openapitools.codegen.CodegenResponse();
-        failed.baseType = "Error";
-        final CodegenOperation op = new CodegenOperation();
-        op.allParams = new ArrayList<>(List.of(query, body));
-        op.bodyParam = body;
-        op.returnBaseType = "Order";
-        op.responses = new ArrayList<>(List.of(ok, failed));
-        final Set<String> known = Set.of("Filter", "Pet", "Order", "Error");
-        assertEquals(
-                Set.of("Filter", "Pet", "Order", "Error"),
-                codegen("python").referencedModelNames(op, known));
     }
 
     /** Where each language's generated golden lives, the models directory and the source extension. */

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.samskivert.mustache.Mustache;
@@ -1532,7 +1533,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         // Every model the parameters name, whatever container holds it, each imported once.
         final Set<String> named = new TreeSet<>();
         for (final CodegenParameter p : optionsParams) {
-            collectParameterModelNames(p, named, Collections.newSetFromMap(new IdentityHashMap<>()));
+            named.addAll(SharedOperationGenerator.parameterModelCandidates(p));
         }
         named.retainAll(generatedModelNames());
         for (final String model : named) {

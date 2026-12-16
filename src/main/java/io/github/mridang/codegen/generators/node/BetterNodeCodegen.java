@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -1236,7 +1237,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final Map<String, Object> d = (Map<String, Object>) opDecoObj;
 
-        final String pascal = operationTypeName(op);
+        final String pascal = decidedOperation(op).typeStem();
         final String optionsClassName = pascal + "Options";
         final String serverClassName = pascal + "Server";
 
@@ -1280,7 +1281,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             fields.add(optionsField);
         }
         final List<Map<String, Object>> ordered =
-                requiredFirst(fields, field -> Boolean.TRUE.equals(field.get("optional")));
+                SharedOperationGenerator.requiredFirst(fields, field -> Boolean.TRUE.equals(field.get("optional")));
         fields.clear();
         fields.addAll(ordered);
 
