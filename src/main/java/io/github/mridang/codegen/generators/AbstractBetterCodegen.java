@@ -6453,9 +6453,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Names the body argument as a variable the language lets the method use (#366). */
     @Override
+    @Nullable
     public CodegenParameter fromRequestBody(
             io.swagger.v3.oas.models.parameters.RequestBody body, Set<String> imports, String bodyParameterName) {
         final CodegenParameter cp = super.fromRequestBody(body, imports, bodyParameterName);
+        /* A body whose media types declare no schema has no parameter. */
+        if (cp == null) {
+            return null;
+        }
         cp.paramName = codeNames().argumentName(cp.paramName);
         return cp;
     }

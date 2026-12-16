@@ -2647,6 +2647,23 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a request body that declares examples and no schema gives the operation no body parameter")
+    void aRequestBodyWithoutASchemaGivesNoBodyParameter() {
+        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
+                .operationId("readContent")
+                .requestBody(new io.swagger.v3.oas.models.parameters.RequestBody().content(
+                        new io.swagger.v3.oas.models.media.Content().addMediaType("application/json",
+                                new io.swagger.v3.oas.models.media.MediaType().examples(Map.of(
+                                        "file", new io.swagger.v3.oas.models.examples.Example())))))
+                .responses(new io.swagger.v3.oas.models.responses.ApiResponses().addApiResponse("204",
+                        new io.swagger.v3.oas.models.responses.ApiResponse().description("ok")));
+        final AbstractBetterCodegen codegen = codegen("kotlin");
+        codegen.setOpenAPI(new OpenAPI().paths(new io.swagger.v3.oas.models.Paths().addPathItem(
+                "/content", new io.swagger.v3.oas.models.PathItem().get(operation))));
+        assertNull(codegen.fromOperation("/content", "get", operation, new ArrayList<>()).bodyParam);
+    }
+
+    @Test
     @DisplayName("a security scheme named like one of the SDK's own authenticators gets a name of its own")
     void schemeAuthenticatorNamesNeverTakeABuiltInName() {
         assertAll(
