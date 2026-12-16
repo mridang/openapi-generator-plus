@@ -154,6 +154,19 @@ public final class GoModelDescriptor {
                 .casing(CasingKind.FIELD, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
                 .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+                /*
+                 * The go tool leaves a file out of the build when its name ends in _test, a GOOS or
+                 * a GOARCH (go/build goodOSArchFile, internal/syslist), so such a file takes a
+                 * trailing underscore.
+                 */
+                .reservedFileSuffixes("_", "test",
+                        "aix", "android", "darwin", "dragonfly", "freebsd", "hurd", "illumos", "ios",
+                        "js", "linux", "nacl", "netbsd", "openbsd", "plan9", "solaris", "wasip1",
+                        "windows", "zos",
+                        "386", "amd64", "amd64p32", "arm", "armbe", "arm64", "arm64be", "loong64",
+                        "mips", "mipsle", "mips64", "mips64le", "mips64p32", "mips64p32le",
+                        "ppc", "ppc64", "ppc64le", "riscv", "riscv64", "s390", "s390x",
+                        "sparc", "sparc64", "wasm", "wasm32")
                 .reserved(RESERVED)
                 .reservedFor(CasingKind.TYPE, RESERVED_TYPE_NAMES)
                 .reservedFor(CasingKind.FIELD, FIELD_RESERVED, ModelDescriptor.EscapeRule.SUFFIX, "_")

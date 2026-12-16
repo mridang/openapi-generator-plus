@@ -217,6 +217,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Schema constraints (`pattern`, `minLength`, `maximum` and so on) are not enforced by the client unless `ValidateConstraints` is on (D189, see Idiom notes). The server owns validation.
 - `allOf` with a discriminator is not implemented yet. Only `oneOf` with a discriminator is.
 - A JSON, text or form request body and a JSON, text or form response body are read whole into memory. A raw binary or multipart request body and a binary, JSON Lines, JSON text sequence or server-sent events response are streams.
+- A model file whose name would end in `_test`, a `GOOS` or a `GOARCH` (a schema `LoadTest` or `ServiceLinux`) takes a trailing underscore (`load_test_.go`, `service_linux_.go`), because the go tool would otherwise leave the file out of the build. The type name is unchanged.
 - SOCKS proxies are not supported.
 - Callbacks and webhooks, XML bodies, Link Objects and mutual TLS are out of scope in every language.
 - Operations are blocking only, as a plain function call that blocks until the call finishes or the context ends, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.

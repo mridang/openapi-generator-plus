@@ -116,6 +116,35 @@ class CodeNamesTest {
     }
 
     @Test
+    void aFileNameTheGoToolWouldLeaveOutOfTheBuildTakesATrailingUnderscore() {
+        CodeNames go = names(GoModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("load_test_", go.fileName("LoadTest")),
+                () -> assertEquals("foo_linux_", go.fileName("FooLinux")),
+                () -> assertEquals("foo_windows_", go.fileName("FooWindows")),
+                () -> assertEquals("foo_js_", go.fileName("FooJs")),
+                () -> assertEquals("foo_wasm_", go.fileName("FooWasm")),
+                () -> assertEquals("foo_linux_test_", go.fileName("FooLinuxTest")));
+    }
+
+    @Test
+    void aFileNameTheGoToolBuildsIsUnchanged() {
+        CodeNames go = names(GoModelDescriptor.DESCRIPTOR);
+        assertAll(
+                () -> assertEquals("test", go.fileName("Test")),
+                () -> assertEquals("linux", go.fileName("Linux")),
+                () -> assertEquals("latest", go.fileName("Latest")),
+                () -> assertEquals("test_result", go.fileName("TestResult")),
+                () -> assertEquals("contest_entry", go.fileName("ContestEntry")),
+                () -> assertEquals("foo_unix", go.fileName("FooUnix")));
+    }
+
+    @Test
+    void aFileNameIsNotEscapedInALanguageThatReservesNoSuffix() {
+        assertEquals("load_test", names(RubyModelDescriptor.DESCRIPTOR).fileName("LoadTest"));
+    }
+
+    @Test
     void aModelFolderTakesItsLayoutOnlyWhenEveryPlaceholderIsFilled() {
         assertAll(
                 () -> assertEquals("lib/Models", CodeNames.modelFolder("lib/Models", "src", "a.b")),

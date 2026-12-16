@@ -400,7 +400,12 @@ public final class CodeNames {
     public String fileName(String className) {
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.FILE);
         // A file named like its class keeps the class name as it is, suffixes and underscores included.
-        return casing == NamingConvention.PASCAL_CASE ? className : casing.apply(className);
+        String name = casing == NamingConvention.PASCAL_CASE ? className : casing.apply(className);
+        int separator = name.lastIndexOf('_');
+        if (separator >= 0 && descriptor.reservedFileSuffixes().contains(name.substring(separator + 1))) {
+            return name + descriptor.reservedFileSuffixEscape();
+        }
+        return name;
     }
 
     /**
