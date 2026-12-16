@@ -69,7 +69,7 @@ class OperationExamplesTest {
     }
 
     private static List<Map<String, Object>> examples(OpenAPI document, Operation operation) {
-        return new OperationExamples(document, OperationExamplesTest::named, String::valueOf).of(operation);
+        return new OperationExamples(OperationExamplesTest::named, String::valueOf).of(document, operation);
     }
 
     private static List<Map<String, Object>> named(Map<String, Object> examples) {

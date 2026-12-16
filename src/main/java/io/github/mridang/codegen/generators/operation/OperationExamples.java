@@ -22,20 +22,15 @@ import org.openapitools.codegen.utils.ModelUtils;
  */
 public final class OperationExamples {
 
-    @Nullable
-    private final OpenAPI document;
-
     private final Function<Map<String, Object>, List<Map<String, Object>>> named;
     private final Function<Object, String> value;
 
     /**
-     * @param document the document the references of an operation resolve in
      * @param named the rows of a map of named examples
      * @param value the text of an example value
      */
-    public OperationExamples(@Nullable OpenAPI document,
+    public OperationExamples(
             Function<Map<String, Object>, List<Map<String, Object>>> named, Function<Object, String> value) {
-        this.document = document;
         this.named = named;
         this.value = value;
     }
@@ -44,15 +39,16 @@ public final class OperationExamples {
      * The examples of an operation, read from the first media type of the request body and of each 2xx
      * response, from its {@code examples} or else its {@code example}. An example without a value is left out.
      *
+     * @param document the document the references of the operation resolve in
      * @param operation the operation
      * @return the rows, the request body first
      */
-    public List<Map<String, Object>> of(Operation operation) {
+    public List<Map<String, Object>> of(@Nullable OpenAPI document, Operation operation) {
         List<Map<String, Object>> rows = new ArrayList<>();
         if (operation.getRequestBody() != null) {
             RequestBody body = ModelUtils.getReferencedRequestBody(document, operation.getRequestBody());
             if (body != null) {
-                add(rows, "Request body", body.getContent());
+                add(document, rows, "Request body", body.getContent());
             }
         }
         if (operation.getResponses() != null) {
@@ -62,14 +58,15 @@ public final class OperationExamples {
                 }
                 ApiResponse response = ModelUtils.getReferencedApiResponse(document, entry.getValue());
                 if (response != null) {
-                    add(rows, "Response " + entry.getKey(), response.getContent());
+                    add(document, rows, "Response " + entry.getKey(), response.getContent());
                 }
             }
         }
         return rows;
     }
 
-    private void add(List<Map<String, Object>> rows, String heading, @Nullable Content content) {
+    private void add(@Nullable OpenAPI document, List<Map<String, Object>> rows, String heading,
+            @Nullable Content content) {
         if (content == null || content.isEmpty()) {
             return;
         }
@@ -77,7 +74,7 @@ public final class OperationExamples {
         if (media == null) {
             return;
         }
-        for (Map<String, Object> entry : found(media)) {
+        for (Map<String, Object> entry : found(document, media)) {
             if (String.valueOf(entry.get("value")).isEmpty()) {
                 continue;
             }
@@ -87,12 +84,12 @@ public final class OperationExamples {
         }
     }
 
-    private List<Map<String, Object>> found(MediaType media) {
+    private List<Map<String, Object>> found(@Nullable OpenAPI document, MediaType media) {
         List<Map<String, Object>> found = new ArrayList<>();
         if (media.getExamples() != null && !media.getExamples().isEmpty()) {
             Map<String, Object> resolved = new LinkedHashMap<>();
             for (Map.Entry<String, Example> entry : media.getExamples().entrySet()) {
-                resolved.put(entry.getKey(), resolve(entry.getValue()));
+                resolved.put(entry.getKey(), resolve(document, entry.getValue()));
             }
             return named.apply(resolved);
         }
@@ -107,7 +104,7 @@ public final class OperationExamples {
     }
 
     @Nullable
-    private Example resolve(@Nullable Example example) {
+    private static Example resolve(@Nullable OpenAPI document, @Nullable Example example) {
         if (example == null || example.get$ref() == null || document == null
                 || document.getComponents() == null || document.getComponents().getExamples() == null) {
             return example;

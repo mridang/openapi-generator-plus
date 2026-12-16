@@ -11545,9 +11545,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         opDecorator.put("hasAllOfGroup", allOf);
         // D169: the request body and success response examples.
-        final List<Map<String, Object>> examples = new OperationExamples(
-                openAPI, AbstractBetterCodegen::buildPluralExamplesList,
-                AbstractBetterCodegen::renderExampleValue).of(operation);
+        final List<Map<String, Object>> examples = new OperationExamples(AbstractBetterCodegen::buildPluralExamplesList, AbstractBetterCodegen::renderExampleValue)
+                .of(openAPI, operation);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
