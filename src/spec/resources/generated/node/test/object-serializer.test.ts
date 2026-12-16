@@ -2974,6 +2974,11 @@ describe("ObjectSerializer", () => {
       expect(JSON.parse(ObjectSerializer.serialize(given)).availability).toBe(
         "Sold",
       );
+      const nested = ObjectSerializer.withSchemaDefaults(
+        { since: null, categories: [{ name: "a" }] },
+        "Defaults",
+      ) as { categories: unknown[] };
+      expect(nested.categories).toEqual([{ name: "a", type: "standard" }]);
     });
 
     // bhv: serializationobject196
