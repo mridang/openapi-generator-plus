@@ -19,6 +19,8 @@ namespace PetstoreClient\Api;
 use PetstoreClient\ApiResult;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamOptions;
+use PetstoreClient\Api\Options\AuditShelvesOptions;
+use PetstoreClient\Api\Options\CountShelvesOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
 use PetstoreClient\Api\Options\ExportOrderLinesOptions;
@@ -46,6 +48,7 @@ use PetstoreClient\Api\Options\ListNativeAmountsOptions;
 use PetstoreClient\Api\Options\OptionsMemoOptions;
 use PetstoreClient\Api\Options\PatchMemoOptions;
 use PetstoreClient\Api\Options\PlaceOrderOptions;
+use PetstoreClient\Api\Options\PlanShelvesOptions;
 use PetstoreClient\Api\Options\ReserveStockOptions;
 use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
@@ -64,6 +67,38 @@ use PetstoreClient\Models\Swatch;
  */
 interface StoreApiInterface
 {
+    /**
+     * Audit the shelves, answering with the slots or with a task that was accepted
+     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditShelves(?AuditShelvesOptions $options = null): \PetstoreClient\Models\AuditShelvesResponse;
+
+    /**
+     * @param AuditShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\AuditShelvesResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function auditShelvesWithHttpInfo(?AuditShelvesOptions $options = null): ApiResult;
+
+    /**
+     * Count the shelves, answering with the counts or with a task that was accepted
+     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function countShelves(?CountShelvesOptions $options = null): \PetstoreClient\Models\CountShelvesResponse;
+
+    /**
+     * @param CountShelvesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\CountShelvesResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function countShelvesWithHttpInfo(?CountShelvesOptions $options = null): ApiResult;
+
     /**
      * Create an account
      * @param CreateAccountOptions|null $options Options carrying the per-call timeout, headers and retry count
@@ -544,6 +579,22 @@ interface StoreApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function placeOrderWithHttpInfo(\PetstoreClient\Models\Order|null $order = null, ?PlaceOrderOptions $options = null): ApiResult;
+
+    /**
+     * Plan the shelves
+     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function planShelves(PlanShelvesOptions $options): \PetstoreClient\Models\Binary;
+
+    /**
+     * @param PlanShelvesOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\Binary>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function planShelvesWithHttpInfo(PlanShelvesOptions $options): ApiResult;
 
     /**
      * Reserve stock, answering with the existing or a new reservation

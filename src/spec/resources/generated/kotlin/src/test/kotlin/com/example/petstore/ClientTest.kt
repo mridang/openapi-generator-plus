@@ -857,6 +857,10 @@ class ClientTest {
             com.example.petstore.api.StoreApiInterface::class.java.methods
                 .map { it.name }
                 .toSet()
+        assertTrue("auditShelves" in storeListed)
+        assertTrue("auditShelvesWithHttpInfo" in storeListed)
+        assertTrue("countShelves" in storeListed)
+        assertTrue("countShelvesWithHttpInfo" in storeListed)
         assertTrue("createAccount" in storeListed)
         assertTrue("createAccountWithHttpInfo" in storeListed)
         assertTrue("deleteOrder" in storeListed)
@@ -908,6 +912,8 @@ class ClientTest {
         assertTrue("patchMemoWithHttpInfo" in storeListed)
         assertTrue("placeOrder" in storeListed)
         assertTrue("placeOrderWithHttpInfo" in storeListed)
+        assertTrue("planShelves" in storeListed)
+        assertTrue("planShelvesWithHttpInfo" in storeListed)
         assertTrue("reserveStock" in storeListed)
         assertTrue("reserveStockWithHttpInfo" in storeListed)
         assertTrue("searchStore" in storeListed)

@@ -33,6 +33,48 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
   hand-written fake module in your own tests.
   """
 
+  @callback audit_shelves(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.AuditShelvesResponse.t()} | {:error, Exception.t()}
+
+  @callback audit_shelves!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.AuditShelvesResponse.t()
+
+  @callback audit_shelves_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback count_shelves(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.CountShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.CountShelvesResponse.t()} | {:error, Exception.t()}
+
+  @callback count_shelves!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.CountShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.CountShelvesResponse.t()
+
+  @callback count_shelves_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.CountShelvesOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback create_account(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Models.Account.t(),
@@ -613,6 +655,27 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback plan_shelves(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.PlanShelvesOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+
+  @callback plan_shelves!(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.PlanShelvesOptions.t(),
+              keyword()
+            ) ::
+              PetstoreClient.Models.Binary.t()
+
+  @callback plan_shelves_with_http_info(
+              PetstoreClient.Api.StoreApi.t(),
+              PetstoreClient.Api.Options.PlanShelvesOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback reserve_stock(
               PetstoreClient.Api.StoreApi.t(),
               PetstoreClient.Api.Options.ReserveStockOptions.t() | nil,
@@ -839,6 +902,220 @@ defmodule PetstoreClient.Api.StoreApi do
       authenticator: authenticator,
       scheme_authenticators: scheme_authenticators
     }
+  end
+
+  @doc """
+  Audit the shelves, answering with the slots or with a task that was accepted
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, AuditShelvesResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec audit_shelves(t(), PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil, keyword()) ::
+          {:ok, PetstoreClient.Models.AuditShelvesResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def audit_shelves(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case audit_shelves_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for audit_shelves but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `audit_shelves`. Raises on error.
+  """
+  @spec audit_shelves!(t(), PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil, keyword()) ::
+          PetstoreClient.Models.AuditShelvesResponse.t()
+  @impl true
+  def audit_shelves!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case audit_shelves(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `audit_shelves` but returns the full `ApiResult`.
+  """
+  @spec audit_shelves_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.AuditShelvesOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def audit_shelves_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+    path = "/store/shelf-audit"
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      {"AuditShelvesResponse", [{"200", "[ShelfSlot]"}, {"202", "%{String.t() => any()}"}]},
+      auth,
+      Keyword.put(call, :operation, {"auditShelves", "/store/shelf-audit"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Count the shelves, answering with the counts or with a task that was accepted
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, CountShelvesResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec count_shelves(t(), PetstoreClient.Api.Options.CountShelvesOptions.t() | nil, keyword()) ::
+          {:ok, PetstoreClient.Models.CountShelvesResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def count_shelves(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case count_shelves_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for count_shelves but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `count_shelves`. Raises on error.
+  """
+  @spec count_shelves!(t(), PetstoreClient.Api.Options.CountShelvesOptions.t() | nil, keyword()) ::
+          PetstoreClient.Models.CountShelvesResponse.t()
+  @impl true
+  def count_shelves!(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    case count_shelves(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `count_shelves` but returns the full `ApiResult`.
+  """
+  @spec count_shelves_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.CountShelvesOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def count_shelves_with_http_info(%__MODULE__{} = api, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+    path = "/store/shelf-count"
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      {"CountShelvesResponse", [{"200", "ShelfCounts"}, {"203", "%{String.t() => ShelfSlot}"}]},
+      auth,
+      Keyword.put(call, :operation, {"countShelves", "/store/shelf-count"}),
+      %{}
+    )
   end
 
   @doc """
@@ -4416,6 +4693,128 @@ defmodule PetstoreClient.Api.StoreApi do
       "Order",
       auth,
       Keyword.put(call, :operation, {"placeOrder", "/store/order"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Plan the shelves
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledException{}}`.
+
+  ## Returns
+
+    * `{:ok, Binary}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec plan_shelves(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
+          {:ok, PetstoreClient.Models.Binary.t()} | {:error, Exception.t()}
+  @impl true
+  def plan_shelves(%__MODULE__{} = api, options, opts \\ []) do
+    case plan_shelves_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiException rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiException.exception(
+           message: "Expected a response body for plan_shelves but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `plan_shelves`. Raises on error.
+  """
+  @spec plan_shelves!(t(), PetstoreClient.Api.Options.PlanShelvesOptions.t(), keyword()) ::
+          PetstoreClient.Models.Binary.t()
+  @impl true
+  def plan_shelves!(%__MODULE__{} = api, options, opts \\ []) do
+    case plan_shelves(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `plan_shelves` but returns the full `ApiResult`.
+  """
+  @spec plan_shelves_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.PlanShelvesOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def plan_shelves_with_http_info(%__MODULE__{} = api, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(options) or is_nil(options.slots) or options.slots == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'slots' when calling StoreApi.plan_shelves"
+    end
+
+    path = "/store/shelf-plan"
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and options.labels do
+        query_params ++ [{"labels", PetstoreClient.ObjectSerializer.serialize(options.labels)}]
+      else
+        query_params
+      end
+
+    header_params = %{}
+    request_body = []
+    request_body = request_body ++ [{"slots", options.slots}]
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      "Binary",
+      auth,
+      Keyword.put(call, :operation, {"planShelves", "/store/shelf-plan"}),
       %{}
     )
   end

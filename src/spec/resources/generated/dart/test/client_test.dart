@@ -1124,6 +1124,10 @@ void main() {
           storeSource.indexOf('abstract interface class StoreApiInterface {'),
           storeSource.indexOf('class StoreApi extends BaseApi'),
         );
+        expect(storeInterface, contains(' auditShelves('));
+        expect(storeInterface, contains(' auditShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' countShelves('));
+        expect(storeInterface, contains(' countShelvesWithHttpInfo('));
         expect(storeInterface, contains(' createAccount('));
         expect(storeInterface, contains(' createAccountWithHttpInfo('));
         expect(storeInterface, contains(' deleteOrder('));
@@ -1175,6 +1179,8 @@ void main() {
         expect(storeInterface, contains(' patchMemoWithHttpInfo('));
         expect(storeInterface, contains(' placeOrder('));
         expect(storeInterface, contains(' placeOrderWithHttpInfo('));
+        expect(storeInterface, contains(' planShelves('));
+        expect(storeInterface, contains(' planShelvesWithHttpInfo('));
         expect(storeInterface, contains(' reserveStock('));
         expect(storeInterface, contains(' reserveStockWithHttpInfo('));
         expect(storeInterface, contains(' searchStore('));

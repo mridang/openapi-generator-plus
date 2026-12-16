@@ -18,6 +18,8 @@ import com.example.petstore.JsonLinesStream
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
 import com.example.petstore.ValueSerializer
+import com.example.petstore.api.options.AuditShelvesOptions
+import com.example.petstore.api.options.CountShelvesOptions
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrderLinesOptions
@@ -45,6 +47,7 @@ import com.example.petstore.api.options.ListNativeAmountsOptions
 import com.example.petstore.api.options.OptionsMemoOptions
 import com.example.petstore.api.options.PatchMemoOptions
 import com.example.petstore.api.options.PlaceOrderOptions
+import com.example.petstore.api.options.PlanShelvesOptions
 import com.example.petstore.api.options.ReserveStockOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
@@ -60,7 +63,10 @@ import com.example.petstore.errors.ApiException
 import com.example.petstore.models.Account
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.ApiResponse
+import com.example.petstore.models.AuditShelvesResponse
+import com.example.petstore.models.Binary
 import com.example.petstore.models.Category
+import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
 import com.example.petstore.models.Memo
@@ -69,6 +75,8 @@ import com.example.petstore.models.Order
 import com.example.petstore.models.Reservation
 import com.example.petstore.models.ReservationReceipt
 import com.example.petstore.models.ReserveStockResponse
+import com.example.petstore.models.ShelfCounts
+import com.example.petstore.models.ShelfSlot
 import com.example.petstore.models.StockItem
 import com.example.petstore.models.SubmitTicket
 import com.example.petstore.models.Swatch
@@ -110,6 +118,120 @@ class StoreApi :
         authenticator: Authenticator?,
         schemeAuthenticators: Map<String, Authenticator>,
     ) : super(apiClient, config, authenticator, schemeAuthenticators)
+
+    /**
+     * Audit the shelves, answering with the slots or with a task that was accepted
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return AuditShelvesResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun auditShelves(options: AuditShelvesOptions?): AuditShelvesResponse =
+        auditShelvesWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for auditShelves but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [auditShelves] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions?): ApiResult<AuditShelvesResponse> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/shelf-audit"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            AuditShelvesResponse,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.auditShelves",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "auditShelves",
+            urlTemplate = "/store/shelf-audit",
+            decodeSuccess = { status, text ->
+                when {
+                    status == 200 ->
+                        AuditShelvesResponse(objectSerializer.deserialize<List<ShelfSlot>>(text))
+                    status == 202 ->
+                        AuditShelvesResponse(objectSerializer.deserialize<Map<String, Any>>(text))
+                    else -> objectSerializer.deserialize<AuditShelvesResponse>(text)
+                }
+            },
+        )
+    }
+
+    /**
+     * Count the shelves, answering with the counts or with a task that was accepted
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return CountShelvesResponse
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun countShelves(options: CountShelvesOptions?): CountShelvesResponse =
+        countShelvesWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for countShelves but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [countShelves] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions?): ApiResult<CountShelvesResponse> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/shelf-count"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            CountShelvesResponse,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            NoAuth,
+            "StoreApi.countShelves",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "countShelves",
+            urlTemplate = "/store/shelf-count",
+            decodeSuccess = { status, text ->
+                when {
+                    status == 200 ->
+                        CountShelvesResponse(objectSerializer.deserialize<ShelfCounts>(text))
+                    status == 203 ->
+                        CountShelvesResponse(objectSerializer.deserialize<Map<String, ShelfSlot>>(text))
+                    else -> objectSerializer.deserialize<CountShelvesResponse>(text)
+                }
+            },
+        )
+    }
 
     /**
      * Create an account
@@ -1584,6 +1706,63 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "placeOrder",
             urlTemplate = "/store/order",
+        )
+    }
+
+    /**
+     * Plan the shelves
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return Binary
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun planShelves(options: PlanShelvesOptions): Binary =
+        planShelvesWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for planShelves but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [planShelves] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<Binary> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(options.slots) {
+            "Missing the required parameter 'slots' when calling StoreApi.planShelves"
+        }
+        var path = "/store/shelf-plan"
+        val queryParams = mutableMapOf<String, Any?>()
+        if (options.labels != null) {
+            queryParams["labels"] = objectSerializer.serialize(options.labels)
+        }
+        val headerParams = mutableMapOf<String, String>()
+        val formBody = mutableMapOf<String, Any?>()
+        formBody["slots"] = options.slots
+
+        return invokeApiForResult<
+            Binary,
+        >(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            formBody,
+            arrayOf("application/json"),
+            "application/x-www-form-urlencoded",
+            NoAuth,
+            "StoreApi.planShelves",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "planShelves",
+            urlTemplate = "/store/shelf-plan",
         )
     }
 

@@ -25,7 +25,10 @@ import {
   Account,
   Allowance,
   ApiResponse,
+  AuditShelvesResponse,
+  Binary,
   Category,
+  CountShelvesResponse,
   Defaults,
   Department,
   Memo,
@@ -36,6 +39,7 @@ import {
   SubmitTicket,
   Swatch,
   TreeNode,
+  ShelfCounts,
   Reservation,
   ReservationReceipt,
 } from "../models/index.js";
@@ -44,6 +48,7 @@ import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
+import type { PlanShelvesOptions } from "./options/plan-shelves-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { SubmitTicketOptions } from "./options/submit-ticket-options.js";
 import type { WatchOrdersOptions } from "./options/watch-orders-options.js";
@@ -68,6 +73,14 @@ export class GetMemoServerMemos extends GetMemoServer {
  * your own tests; the class has protected members, so a plain object cannot stand in for it.
  */
 export interface StoreApiInterface {
+  auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>;
+  auditShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<AuditShelvesResponse>>;
+  countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>;
+  countShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<CountShelvesResponse>>;
   createAccount(
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
@@ -228,6 +241,14 @@ export interface StoreApiInterface {
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
+  planShelves(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Binary>;
+  planShelvesWithHttpInfo(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Binary>>;
   reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>;
   reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -289,6 +310,174 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null,
   ) {
     super(apiClient, config, authenticator, schemeAuthenticators);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return AuditShelvesResponse
+   * @throws {ApiException} if fails to make API call
+   */
+  async auditShelves(
+    requestOptions?: RequestOptions,
+  ): Promise<AuditShelvesResponse> {
+    const auditShelvesResult =
+      await this.auditShelvesWithHttpInfo(requestOptions);
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (auditShelvesResult.data == null) {
+      throw new ApiException(
+        auditShelvesResult.statusCode,
+        "Expected a response body for auditShelves but received none",
+        auditShelvesResult.headers,
+        auditShelvesResult.rawBody,
+        null,
+      );
+    }
+    return auditShelvesResult.data as AuditShelvesResponse;
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async auditShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<AuditShelvesResponse>> {
+    const path = `/store/shelf-audit`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown, statusCode: number): AuditShelvesResponse => {
+        if (statusCode === 200) {
+          return ObjectSerializer.deserializeArray(json, ShelfSlot);
+        }
+        if (statusCode === 202) {
+          return ObjectSerializer.deserializeMap(
+            json,
+            (x: unknown) => x as unknown,
+          );
+        }
+        /* An undeclared success status decodes as the union return type: the
+         * first member, in declaration order, that the body decodes as wins. */
+        const candidates: Array<(value: unknown) => unknown> = [
+          (value: unknown) =>
+            ObjectSerializer.deserializeArray(value, ShelfSlot),
+          (value: unknown) =>
+            ObjectSerializer.deserializeMap(
+              value,
+              (x: unknown) => x as unknown,
+            ),
+        ];
+        let lastError: unknown;
+        for (const decode of candidates) {
+          try {
+            return decode(json) as AuditShelvesResponse;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError;
+      },
+
+      NO_AUTH,
+      false,
+      "model",
+      "auditShelves",
+      requestOptions,
+      undefined,
+      "auditShelves",
+      "/store/shelf-audit",
+    );
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return CountShelvesResponse
+   * @throws {ApiException} if fails to make API call
+   */
+  async countShelves(
+    requestOptions?: RequestOptions,
+  ): Promise<CountShelvesResponse> {
+    const countShelvesResult =
+      await this.countShelvesWithHttpInfo(requestOptions);
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (countShelvesResult.data == null) {
+      throw new ApiException(
+        countShelvesResult.statusCode,
+        "Expected a response body for countShelves but received none",
+        countShelvesResult.headers,
+        countShelvesResult.rawBody,
+        null,
+      );
+    }
+    return countShelvesResult.data as CountShelvesResponse;
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async countShelvesWithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<CountShelvesResponse>> {
+    const path = `/store/shelf-count`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown, statusCode: number): CountShelvesResponse => {
+        if (statusCode === 200) {
+          return ObjectSerializer.deserialize(json, ShelfCounts)!;
+        }
+        if (statusCode === 203) {
+          return ObjectSerializer.deserializeMap(json, ShelfSlot);
+        }
+        /* An undeclared success status decodes as the union return type: the
+         * first member, in declaration order, that the body decodes as wins. */
+        const candidates: Array<(value: unknown) => unknown> = [
+          (value: unknown) => ObjectSerializer.deserialize(value, ShelfCounts),
+          (value: unknown) => ObjectSerializer.deserializeMap(value, ShelfSlot),
+        ];
+        let lastError: unknown;
+        for (const decode of candidates) {
+          try {
+            return decode(json) as CountShelvesResponse;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+        throw lastError;
+      },
+
+      NO_AUTH,
+      false,
+      "model",
+      "countShelves",
+      requestOptions,
+      undefined,
+      "countShelves",
+      "/store/shelf-count",
+    );
   }
 
   /**
@@ -2155,6 +2344,83 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "placeOrder",
       "/store/order",
       "Order",
+    );
+  }
+
+  /**
+   * Plan the shelves
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.labels  (optional)
+   * @param options.slots  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Binary
+   * @throws {ApiException} if fails to make API call
+   */
+  async planShelves(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<Binary> {
+    const planShelvesResult = await this.planShelvesWithHttpInfo(
+      options,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (planShelvesResult.data == null) {
+      throw new ApiException(
+        planShelvesResult.statusCode,
+        "Expected a response body for planShelves but received none",
+        planShelvesResult.headers,
+        planShelvesResult.rawBody,
+        null,
+      );
+    }
+    return planShelvesResult.data as Binary;
+  }
+
+  /**
+   * Plan the shelves (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async planShelvesWithHttpInfo(
+    options: PlanShelvesOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Binary>> {
+    if (options?.slots == null) {
+      throw new TypeError(
+        "Missing the required parameter 'slots' when calling StoreApi.planShelves",
+      );
+    }
+    const path = `/store/shelf-plan`;
+    const queryParams: Record<string, unknown> = {};
+    if (options?.labels != null) {
+      queryParams["labels"] = ObjectSerializer.serialize(options.labels);
+    }
+    const headerParams: Record<string, string> = {};
+    const formBody: Record<string, unknown> = {};
+    if (options?.slots != null) {
+      formBody["slots"] = options.slots;
+    }
+
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      formBody,
+      ["application/json"],
+      "application/x-www-form-urlencoded",
+      (json: unknown) => ObjectSerializer.deserialize(json, Binary)!,
+      NO_AUTH,
+      false,
+      "model",
+      "planShelves",
+      requestOptions,
+      undefined,
+      "planShelves",
+      "/store/shelf-plan",
     );
   }
 

@@ -15,6 +15,8 @@ import com.example.petstore.ApiResult
 import com.example.petstore.JsonLinesStream
 import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
+import com.example.petstore.api.options.AuditShelvesOptions
+import com.example.petstore.api.options.CountShelvesOptions
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
 import com.example.petstore.api.options.ExportOrderLinesOptions
@@ -42,6 +44,7 @@ import com.example.petstore.api.options.ListNativeAmountsOptions
 import com.example.petstore.api.options.OptionsMemoOptions
 import com.example.petstore.api.options.PatchMemoOptions
 import com.example.petstore.api.options.PlaceOrderOptions
+import com.example.petstore.api.options.PlanShelvesOptions
 import com.example.petstore.api.options.ReserveStockOptions
 import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
@@ -54,7 +57,10 @@ import com.example.petstore.api.options.WatchOrdersOptions
 import com.example.petstore.models.Account
 import com.example.petstore.models.Allowance
 import com.example.petstore.models.ApiResponse
+import com.example.petstore.models.AuditShelvesResponse
+import com.example.petstore.models.Binary
 import com.example.petstore.models.Category
+import com.example.petstore.models.CountShelvesResponse
 import com.example.petstore.models.Defaults
 import com.example.petstore.models.Department
 import com.example.petstore.models.Memo
@@ -78,6 +84,18 @@ import kotlin.uuid.Uuid
  * default values of the parameters live here, so an override does not restate them.
  */
 interface StoreApiInterface {
+    /** The `auditShelves` operation. */
+    suspend fun auditShelves(options: AuditShelvesOptions? = null): AuditShelvesResponse
+
+    /** The `auditShelves` operation with its status code, headers and body. */
+    suspend fun auditShelvesWithHttpInfo(options: AuditShelvesOptions? = null): ApiResult<AuditShelvesResponse>
+
+    /** The `countShelves` operation. */
+    suspend fun countShelves(options: CountShelvesOptions? = null): CountShelvesResponse
+
+    /** The `countShelves` operation with its status code, headers and body. */
+    suspend fun countShelvesWithHttpInfo(options: CountShelvesOptions? = null): ApiResult<CountShelvesResponse>
+
     /** The `createAccount` operation. */
     suspend fun createAccount(
         account: Account,
@@ -315,6 +333,12 @@ interface StoreApiInterface {
         order: Order? = null,
         options: PlaceOrderOptions? = null,
     ): ApiResult<Order>
+
+    /** The `planShelves` operation. */
+    suspend fun planShelves(options: PlanShelvesOptions): Binary
+
+    /** The `planShelves` operation with its status code, headers and body. */
+    suspend fun planShelvesWithHttpInfo(options: PlanShelvesOptions): ApiResult<Binary>
 
     /** The `reserveStock` operation. */
     suspend fun reserveStock(options: ReserveStockOptions? = null): ReserveStockResponse

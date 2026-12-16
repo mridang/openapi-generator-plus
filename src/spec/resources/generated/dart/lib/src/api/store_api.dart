@@ -20,19 +20,26 @@ import '../errors/access_refusal_exception.dart';
 import '../models/account.dart';
 import '../models/allowance.dart';
 import '../models/api_response.dart';
+import '../models/audit_shelves_response.dart';
+import '../models/binary.dart';
 import '../models/category.dart';
+import '../models/count_shelves_response.dart';
 import '../models/defaults.dart';
 import '../models/department.dart';
 import '../models/memo.dart';
 import '../models/native_values.dart';
 import '../models/order.dart';
 import '../models/reserve_stock_response.dart';
+import '../models/shelf_slot.dart';
 import '../models/stock_item.dart';
 import '../models/submit_ticket.dart';
 import '../models/swatch.dart';
 import '../models/tree_node.dart';
+import '../models/shelf_counts.dart';
 import '../models/reservation.dart';
 import '../models/reservation_receipt.dart';
+import 'options/audit_shelves_options.dart';
+import 'options/count_shelves_options.dart';
 import 'options/create_account_options.dart';
 import 'options/delete_order_options.dart';
 import 'options/export_order_lines_options.dart';
@@ -60,6 +67,7 @@ import 'options/list_native_amounts_options.dart';
 import 'options/options_memo_options.dart';
 import 'options/patch_memo_options.dart';
 import 'options/place_order_options.dart';
+import 'options/plan_shelves_options.dart';
 import 'options/reserve_stock_options.dart';
 import 'options/search_store_options.dart';
 import 'options/submit_allowance_options.dart';
@@ -93,6 +101,16 @@ class GetMemoServerMemos extends GetMemoServer {
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
 abstract interface class StoreApiInterface {
+  Future<AuditShelvesResponse> auditShelves(AuditShelvesOptions? options);
+
+  Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
+    AuditShelvesOptions? options,
+  );
+  Future<CountShelvesResponse> countShelves(CountShelvesOptions? options);
+
+  Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
+    CountShelvesOptions? options,
+  );
   Future<Account> createAccount(Account account, CreateAccountOptions? options);
 
   Future<ApiResult<Account>> createAccountWithHttpInfo(
@@ -245,6 +263,9 @@ abstract interface class StoreApiInterface {
     Order? order,
     PlaceOrderOptions? options,
   );
+  Future<Binary> planShelves(PlanShelvesOptions options);
+
+  Future<ApiResult<Binary>> planShelvesWithHttpInfo(PlanShelvesOptions options);
   Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options);
 
   Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(
@@ -305,6 +326,196 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     super.authenticator,
     super.schemeAuthenticators,
   });
+
+  /// Audit the shelves, answering with the slots or with a task that was accepted
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<AuditShelvesResponse> auditShelves(
+    AuditShelvesOptions? options,
+  ) async {
+    final result = await auditShelvesWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as AuditShelvesResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for auditShelves but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the auditShelves operation and returns the full API result.
+  @override
+  Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
+    AuditShelvesOptions? options,
+  ) async {
+    var path = '/store/shelf-audit';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<AuditShelvesResponse>(
+      method: 'GET',
+      operation: 'StoreApi.auditShelves',
+      operationId: 'auditShelves',
+      urlTemplate: '/store/shelf-audit',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'AuditShelvesResponse',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserializeByStatus: (body, statusCode) {
+        if (statusCode == 200) {
+          return AuditShelvesResponse(
+            deserializeArrayFromJson(
+                  body,
+                  (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+                )
+                as List<ShelfSlot>,
+          );
+        }
+        if (statusCode == 202) {
+          return AuditShelvesResponse(
+            deserializeMapFromJson(body, (Object? e) => e as Object)
+                as Map<String, Object>,
+          );
+        }
+        final failures = <SerializationException>[];
+        try {
+          return AuditShelvesResponse(
+            deserializeArrayFromJson(
+                  body,
+                  (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+                )
+                as List<ShelfSlot>,
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        try {
+          return AuditShelvesResponse(
+            deserializeMapFromJson(body, (Object? e) => e as Object)
+                as Map<String, Object>,
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        throw failures.last;
+      },
+    );
+  }
+
+  /// Count the shelves, answering with the counts or with a task that was accepted
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<CountShelvesResponse> countShelves(
+    CountShelvesOptions? options,
+  ) async {
+    final result = await countShelvesWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as CountShelvesResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for countShelves but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the countShelves operation and returns the full API result.
+  @override
+  Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
+    CountShelvesOptions? options,
+  ) async {
+    var path = '/store/shelf-count';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<CountShelvesResponse>(
+      method: 'GET',
+      operation: 'StoreApi.countShelves',
+      operationId: 'countShelves',
+      urlTemplate: '/store/shelf-count',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'CountShelvesResponse',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserializeByStatus: (body, statusCode) {
+        if (statusCode == 200) {
+          return CountShelvesResponse(
+            deserialize(body, ShelfCounts.fromJson) as ShelfCounts,
+          );
+        }
+        if (statusCode == 203) {
+          return CountShelvesResponse(
+            deserializeMapFromJson(
+                  body,
+                  (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+                )
+                as Map<String, ShelfSlot>,
+          );
+        }
+        final failures = <SerializationException>[];
+        try {
+          return CountShelvesResponse(
+            deserialize(body, ShelfCounts.fromJson) as ShelfCounts,
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        try {
+          return CountShelvesResponse(
+            deserializeMapFromJson(
+                  body,
+                  (Object? e) => ShelfSlot.fromJson(e as Map<String, dynamic>),
+                )
+                as Map<String, ShelfSlot>,
+          );
+        } on SerializationException catch (e) {
+          failures.add(e);
+        }
+        throw failures.last;
+      },
+    );
+  }
 
   /// Create an account
   /// `options` options carrying the per-call timeout, headers and retry budget
@@ -2223,6 +2434,84 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
+    );
+  }
+
+  /// Plan the shelves
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<Binary> planShelves(PlanShelvesOptions options) async {
+    final result = await planShelvesWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Binary` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message: 'Expected a response body for planShelves but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the planShelves operation and returns the full API result.
+  @override
+  Future<ApiResult<Binary>> planShelvesWithHttpInfo(
+    PlanShelvesOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.slots, 'slots');
+
+    var path = '/store/shelf-plan';
+
+    final queryParams = <String, Object?>{};
+    if (options.labels != null) {
+      queryParams['labels'] = serialize(options.labels);
+    }
+
+    final headerParams = <String, String>{};
+
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+    formBody['slots'] = options.slots;
+    final Object requestBody = formBody;
+
+    return invokeApiForResult<Binary>(
+      method: 'POST',
+      operation: 'StoreApi.planShelves',
+      operationId: 'planShelves',
+      urlTemplate: '/store/shelf-plan',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: 'Binary',
+      auth: noAuth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+      deserialize: (body) => deserialize(body, Binary.fromJson) as Binary,
     );
   }
 

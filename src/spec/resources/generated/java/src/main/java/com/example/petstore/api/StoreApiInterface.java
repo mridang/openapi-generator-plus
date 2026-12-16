@@ -14,6 +14,8 @@ import com.example.petstore.ApiResult;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
+import com.example.petstore.api.options.AuditShelvesOptions;
+import com.example.petstore.api.options.CountShelvesOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
 import com.example.petstore.api.options.ExportOrderLinesOptions;
@@ -41,6 +43,7 @@ import com.example.petstore.api.options.ListNativeAmountsOptions;
 import com.example.petstore.api.options.OptionsMemoOptions;
 import com.example.petstore.api.options.PatchMemoOptions;
 import com.example.petstore.api.options.PlaceOrderOptions;
+import com.example.petstore.api.options.PlanShelvesOptions;
 import com.example.petstore.api.options.ReserveStockOptions;
 import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
@@ -54,7 +57,10 @@ import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Account;
 import com.example.petstore.models.Allowance;
 import com.example.petstore.models.ApiResponse;
+import com.example.petstore.models.AuditShelvesResponse;
+import com.example.petstore.models.Binary;
 import com.example.petstore.models.Category;
+import com.example.petstore.models.CountShelvesResponse;
 import com.example.petstore.models.Defaults;
 import com.example.petstore.models.Department;
 import com.example.petstore.models.Memo;
@@ -79,6 +85,98 @@ import javax.annotation.Nullable;
  * overloads are default methods that delegate to it.
  */
 public interface StoreApiInterface {
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default AuditShelvesResponse auditShelves() {
+    return auditShelves(null);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo() {
+    return auditShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  AuditShelvesResponse auditShelves(@Nullable AuditShelvesOptions options);
+
+  /**
+   * Audit the shelves, answering with the slots or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code AuditShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(@Nullable AuditShelvesOptions options);
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default CountShelvesResponse countShelves() {
+    return countShelves(null);
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<CountShelvesResponse> countShelvesWithHttpInfo() {
+    return countShelvesWithHttpInfo(null);
+  }
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  CountShelvesResponse countShelves(@Nullable CountShelvesOptions options);
+
+  /**
+   * Count the shelves, answering with the counts or with a task that was accepted
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code CountShelvesResponse}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<CountShelvesResponse> countShelvesWithHttpInfo(@Nullable CountShelvesOptions options);
 
   /**
    * Create an account
@@ -1391,6 +1489,24 @@ public interface StoreApiInterface {
    */
   ApiResult<Order> placeOrderWithHttpInfo(
       @Nullable Order order, @Nullable PlaceOrderOptions options);
+
+  /**
+   * Plan the shelves
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code Binary}
+   * @throws ApiException if fails to make API call
+   */
+  Binary planShelves(PlanShelvesOptions options);
+
+  /**
+   * Plan the shelves
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code Binary}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Binary> planShelvesWithHttpInfo(PlanShelvesOptions options);
 
   /**
    * Reserve stock, answering with the existing or a new reservation

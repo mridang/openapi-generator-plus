@@ -35,6 +35,94 @@ module Petstore::Client
         super
       end
 
+      # Audit the shelves, answering with the slots or with a task that was accepted
+      # @param options [AuditShelvesOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [AuditShelvesResponse]
+      # @raise [ApiException] if fails to make API call
+      def audit_shelves(options = nil)
+        result = audit_shelves_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for audit_shelves but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def audit_shelves_with_http_info(options = nil)
+        path = '/store/shelf-audit'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          { 200 => 'Array<ShelfSlot>', 202 => 'Hash<String, Object>' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.audit_shelves',
+          spec_operation_id: 'auditShelves',
+          url_template: '/store/shelf-audit',
+          request_options: options
+        )
+      end
+
+      # Count the shelves, answering with the counts or with a task that was accepted
+      # @param options [CountShelvesOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [CountShelvesResponse]
+      # @raise [ApiException] if fails to make API call
+      def count_shelves(options = nil)
+        result = count_shelves_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for count_shelves but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def count_shelves_with_http_info(options = nil)
+        path = '/store/shelf-count'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          { 200 => 'ShelfCounts', 203 => 'Hash<String, ShelfSlot>' },
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.count_shelves',
+          spec_operation_id: 'countShelves',
+          url_template: '/store/shelf-count',
+          request_options: options
+        )
+      end
+
       # Create an account
       # @param account [Account]
       # @param options [CreateAccountOptions] per-call options: the optional timeout, headers and max_retries
@@ -1359,6 +1447,58 @@ module Petstore::Client
           operation_id: 'StoreApi.place_order',
           spec_operation_id: 'placeOrder',
           url_template: '/store/order',
+          request_options: options
+        )
+      end
+
+      # Plan the shelves
+      # @param options [PlanShelvesOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [Binary]
+      # @raise [ApiException] if fails to make API call
+      def plan_shelves(options)
+        result = plan_shelves_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiException instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiException.new(
+            message: 'Expected a response body for plan_shelves but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiException] if fails to make API call
+      def plan_shelves_with_http_info(options)
+        if options.nil? || options.slots.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'slots' when calling StoreApi.plan_shelves"
+        end
+
+        path = '/store/shelf-plan'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        query_params['labels'] = ::Petstore::Client::ObjectSerializer.serialize(options.labels) unless options.nil? || options.labels.nil?
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+        request_body['slots'] = options&.slots
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/x-www-form-urlencoded',
+          'Binary',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.plan_shelves',
+          spec_operation_id: 'planShelves',
+          url_template: '/store/shelf-plan',
           request_options: options
         )
       end
