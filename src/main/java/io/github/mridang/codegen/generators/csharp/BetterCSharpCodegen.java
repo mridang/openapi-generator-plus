@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.csharp;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -1028,7 +1029,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             flagJsonContent(op.pathParams);
             flagJsonContent(op.headerParams);
             flagJsonContent(op.cookieParams);
-            writeResponseHeadersFile(op, deco);
             decideEmptyTextGuards(op);
             if (op.pathParams != null) {
                 op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
@@ -1051,59 +1051,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 !p.isPrimitiveType && !p.isEnum && !p.isEnumRef && !VALUE_TYPES.contains(p.dataType)
                         // A tuple is a value type too.
                         && !(p.dataType != null && p.dataType.startsWith("(")));
-    }
-
-    /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} class of an operation whose success
-     * responses declare headers, next to its Options class. A header read as a string (any schema
-     * that is not a number or a boolean) is typed {@code string}, so a format the parser does not
-     * read never gives a property the value cannot be assigned to.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(final CodegenOperation op, final Map<String, Object> deco) {
-        final Object declared = deco.get("responseHeaders");
-        if (!Boolean.TRUE.equals(deco.get("hasResponseHeaders")) || !(declared instanceof List)) {
-            return;
-        }
-        final String className = String.valueOf(deco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        boolean hasParsed = false;
-        int index = 0;
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final boolean isString = Boolean.TRUE.equals(source.get("isString"));
-            final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String itemType = isString
-                    ? "string"
-                    : Boolean.TRUE.equals(source.get("isDateTime"))
-                            ? "DateTimeOffset" : String.valueOf(source.get("itemDataType"));
-            row.put("itemType", itemType);
-            row.put("isSetCookie", setCookie);
-            row.put("fieldType", setCookie ? "List<string>" : isArray ? "List<" + itemType + ">" : itemType);
-            row.put("propertyName", NamingConvention.PASCAL_CASE.apply(String.valueOf(source.get("varName"))));
-            row.put("localName", "header" + index);
-            hasParsed |= !isString && !setCookie;
-            rows.add(row);
-            index++;
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("packageName", packageName);
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("hasParsed", hasParsed);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-    }
-
-    /**
-     * Whether a header name is {@code Set-Cookie}, in any case. It is compared without a case mapping,
-     * which SpotBugs rejects in the generator (IMPROPER_UNICODE).
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
     /**
@@ -1408,6 +1355,27 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + apiTemplateFiles().get(templateName);
         }
         return super.apiFilename(templateName, tag);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is typed string, so a format the parser does not read never gives a
+         * property the value cannot be assigned to. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.text("string");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTimeOffset", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.of(declared, ResponseHeaderDialect.Parser.NONE, null);
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }
 
 }

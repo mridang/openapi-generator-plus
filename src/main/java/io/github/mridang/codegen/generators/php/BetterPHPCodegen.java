@@ -2,6 +2,8 @@ package io.github.mridang.codegen.generators.php;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -1774,7 +1776,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
-                        writeResponseHeadersFile(op, decoMap);
                         markUntypedMixedBodies(decoMap);
                         hasPagedOperation |= markPaged(op, decoMap);
                         final Object sigArgs = decoMap.get("signatureArgs");
@@ -1805,66 +1806,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         return processed;
-    }
-
-    /**
-     * D168: writes {@code <Operation>ResponseHeaders} next to the operation's Options class when its
-     * success response declares headers. Each row gains {@code phpType} (the native property type),
-     * {@code phpDocType} (the docblock type) and {@code phpItemType} (the scalar the value parses to).
-     *
-     * @param op the operation
-     * @param decorators the operation decorators, which hold the shared {@code responseHeaders} rows
-     */
-    @SuppressWarnings("unchecked")
-    void writeResponseHeadersFile(final CodegenOperation op, final Map<String, Object> decorators) {
-        final Object declared = decorators.get("responseHeaders");
-        if (!Boolean.TRUE.equals(decorators.get("hasResponseHeaders")) || !(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = (List<Map<String, Object>>) declared;
-        final Set<String> scalars = new HashSet<>();
-        for (final Map<String, Object> row : rows) {
-            final String item = phpScalarOfHeaderKind(String.valueOf(row.get("kind")));
-            final boolean array = Boolean.TRUE.equals(row.get("isArray"));
-            scalars.add(item);
-            row.put("phpItemType", item);
-            row.put("phpType", array ? "array" : item);
-            row.put("phpDocType", array ? "list<" + item + ">" : item);
-        }
-        final String className = String.valueOf(decorators.get("responseHeadersClassName"));
-        final Map<String, Object> ctx = new HashMap<>();
-        /* Only the parsers a declared header needs are emitted, since an unused private method
-         * fails the static analysis. */
-        ctx.put("parsesInt", scalars.contains("int"));
-        ctx.put("parsesFloat", scalars.contains("float"));
-        ctx.put("parsesBool", scalars.contains("bool"));
-        ctx.put("parsesDateTime", scalars.contains("\\DateTime"));
-        ctx.put("parsesAny", scalars.size() > 1 || !scalars.contains("string"));
-        ctx.put("hasListHeader", rows.stream().anyMatch(row -> Boolean.TRUE.equals(row.get("isArray"))));
-        ctx.put("className", className);
-        ctx.put("namespace", invokerPackage + "\\Api\\Options");
-        ctx.put("invokerPackage", invokerPackage);
-        ctx.put("operationId", op.operationId);
-        ctx.put("responseHeaders", rows);
-        writePhpClassFile(Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options").toString(),
-                className, "api/response_headers.mustache", ctx);
-    }
-
-    /** The PHP scalar a response header value of the given D168 kind parses to. */
-    static String phpScalarOfHeaderKind(final String kind) {
-        switch (kind) {
-            case "integer":
-            case "long":
-                return "int";
-            case "number":
-                return "float";
-            case "boolean":
-                return "bool";
-            case "date-time":
-                return "\\DateTime";
-            default:
-                return "string";
-        }
     }
 
     /**
@@ -2217,6 +2158,43 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 into.add(p.dataType);
             }
         }
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.INTEGER, null);
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.DOUBLE, null);
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, null);
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "\\DateTime", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.text("string");
+                    }
+                })
+                .fields((item, list) -> list ? "array" : item)
+                .docTypes((item, list) -> list ? "list<" + item + ">" : item);
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("invokerPackage", invokerPackage);
+        context.putIfAbsent("apiPackage", apiPackage);
+        context.putIfAbsent("modelPackage", modelPackage);
+        final String path =
+                Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", headers.className() + ".php").toString();
+        registerExtraManifestFile(path);
+        return Map.of("api/response_headers.mustache", path);
     }
 
 }

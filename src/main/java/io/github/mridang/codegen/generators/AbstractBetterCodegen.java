@@ -106,6 +106,8 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.OperationTypes;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
@@ -8512,87 +8514,66 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private final Map<String, List<Map<String, Object>>> declaredErrorsByOperation =
             new java.util.LinkedHashMap<>();
 
+    /** The response headers of each operation, decided once (D168). */
+    private final IdentityHashMap<CodegenOperation, DecidedResponseHeaders> decidedResponseHeaders = new IdentityHashMap<>();
+
     /**
-     * D168: the response headers the operation's 2xx responses declare, merged in status order
-     * (the first declaration of a name wins, names compared without case; Content-Type is left
-     * out). Each row gives the wire name ({@code wireName}), the language's field name
-     * ({@code varName}), the language's type ({@code dataType}, and {@code itemDataType} for an
-     * array), the value kind ({@code kind}: string, integer, long, number or boolean, the
-     * array's item kind for an array, {@code date-time} for a {@code format: date-time} string,
-     * any other schema read as string), {@code isArray} and
-     * {@code description}. {@code hasResponseHeaders} and {@code responseHeadersClassName}
-     * ({@code <OperationId>ResponseHeaders}) go with it.
+     * How the language writes the {@code <Operation>ResponseHeaders} type (D168).
+     *
+     * @return the type, parser and naming idiom of a response header
      */
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String pascal) {
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> seen = new HashSet<>();
-        final Object rawDeclared =
-                op.vendorExtensions == null ? null : op.vendorExtensions.get("declaredResponseHeaders");
-        @SuppressWarnings("unchecked")
-        final Map<String, Map<String, String>> declaredHeaders = rawDeclared instanceof Map
-                ? (Map<String, Map<String, String>>) rawDeclared
-                : Collections.emptyMap();
-        if (op.responses != null) {
-            for (final CodegenResponse response : op.responses) {
-                if (response == null || !response.is2xx || response.headers == null) {
-                    continue;
-                }
-                for (final CodegenProperty header : response.headers) {
-                    if (header == null || header.baseName == null) {
-                        continue;
-                    }
-                    final String lower = header.baseName.toLowerCase(Locale.ROOT);
-                    if ("content-type".equals(lower) || !seen.add(lower)) {
-                        continue;
-                    }
-                    final CodegenProperty value = header.isArray && header.items != null
-                            ? header.items : header;
-                    final String kind;
-                    if (value.isBoolean) {
-                        kind = "boolean";
-                    } else if (value.isLong) {
-                        kind = "long";
-                    } else if (value.isInteger) {
-                        kind = "integer";
-                    } else if (value.isNumber || value.isFloat || value.isDouble) {
-                        kind = "number";
-                    } else if (value.isDateTime) {
-                        kind = "date-time";
-                    } else {
-                        kind = "string";
-                    }
-                    final Map<String, Object> row = new HashMap<>();
-                    row.put("wireName", header.baseName);
-                    row.put("varName", header.name);
-                    row.put("dataType", header.dataType);
-                    row.put("itemDataType", header.isArray && header.items != null
-                            ? header.items.dataType : header.dataType);
-                    row.put("kind", kind);
-                    row.put("isString", "string".equals(kind));
-                    row.put("isInteger", "integer".equals(kind));
-                    row.put("isLong", "long".equals(kind));
-                    row.put("isNumber", "number".equals(kind));
-                    row.put("isBoolean", "boolean".equals(kind));
-                    row.put("isDateTime", "date-time".equals(kind));
-                    row.put("isArray", header.isArray);
-                    final Map<String, String> declared = declaredHeaders.get(lower);
-                    String description = header.description == null ? "" : header.description;
-                    if (description.isEmpty() && declared != null) {
-                        description = declared.getOrDefault("description", "");
-                    }
-                    final String example = declared == null ? "" : declared.getOrDefault("example", "");
-                    row.put("description", description);
-                    row.put("hasDescription", !description.isEmpty());
-                    row.put("example", example);
-                    row.put("hasExample", !example.isEmpty());
-                    rows.add(row);
-                }
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> ResponseHeaderDialect.Value.text(declared));
+    }
+
+    private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
+        final DecidedResponseHeaders headers =
+                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+        decidedResponseHeaders.put(op, headers);
+        d.put("hasResponseHeaders", headers.present());
+        d.put("responseHeadersClassName", headers.className());
+    }
+
+    private void writeResponseHeadersFiles(List<CodegenOperation> ops) {
+        for (final CodegenOperation op : ops) {
+            final DecidedResponseHeaders headers = decidedResponseHeaders.get(op);
+            if (headers == null || !headers.present()) {
+                continue;
             }
+            final Map<String, Object> context = new HashMap<>();
+            context.put("decided", headers);
+            context.put("className", headers.className());
+            context.put("operationId", op.operationId);
+            responseHeadersFiles(op, headers, context).forEach((template, path) -> {
+                writeFile(path, renderOptionsTemplate(template, context));
+                postProcessFile(Path.of(path).toFile(), "source");
+            });
+            responseHeadersWritten(headers.className());
         }
-        d.put("responseHeaders", rows);
-        d.put("hasResponseHeaders", !rows.isEmpty());
-        d.put("responseHeadersClassName", pascal + "ResponseHeaders");
+    }
+
+    /**
+     * The files of an operation's response headers type, template to path. The default is one file beside
+     * the Options class.
+     *
+     * @param op the operation
+     * @param headers the decided headers
+     * @param context the template context, to which a language adds its own names
+     * @return the template of each file and where it is written, in order
+     */
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        return Map.of("api/response_headers.mustache", getOptionsFilePath(op.operationId, headers.className()));
+    }
+
+    /**
+     * Called after a response headers type was written, for a language that lists its files.
+     *
+     * @param className the name of the type
+     */
+    protected void responseHeadersWritten(String className) {
+        // nothing to record by default
     }
 
     /**
@@ -10971,6 +10952,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                     stampOptionsNullable(op);
                 }
+                writeResponseHeadersFiles(ops);
             }
             if (ops != null) {
                 applyCentralOperationImports(objs, allModels, ops);

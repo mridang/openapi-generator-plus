@@ -3,6 +3,8 @@ package io.github.mridang.codegen.generators.go;
 import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -1329,7 +1331,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         reorderServerBeforeOptions(processed);
         markBinaryStreams(processed);
         markPagination(processed);
-        writeResponseHeadersFiles(processed);
         return processed;
     }
 
@@ -1373,106 +1374,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         return false;
-    }
-
-    /**
-     * D168: writes one {@code pkg/options/<op>_response_headers.go} per operation whose success
-     * responses declare headers, next to that operation's Options struct. Each row of the shared
-     * {@code responseHeaders} decorator gets its Go item type ({@code int32}, {@code int64},
-     * {@code float32} or {@code float64}, {@code bool}, {@code models.DateTime}, else
-     * {@code string}: a header of any other
-     * schema is read as a string), the unexported field and exported getter names, and the
-     * lower-cased name it is looked up by.
-     *
-     * @param objs the processed operations map
-     */
-    @SuppressWarnings("unchecked")
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void writeResponseHeadersFiles(final OperationsMap objs) {
-        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        if (operations == null) {
-            return;
-        }
-        final List<CodegenOperation> ops = (List<CodegenOperation>) operations.get("operation");
-        if (ops == null) {
-            return;
-        }
-        for (final CodegenOperation op : ops) {
-            final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-            if (!(decorators instanceof Map)) {
-                continue;
-            }
-            final Map<String, Object> d = (Map<String, Object>) decorators;
-            if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-                continue;
-            }
-            final String className = String.valueOf(d.get("responseHeadersClassName"));
-            final List<Map<String, Object>> rows = new ArrayList<>();
-            boolean hasParsed = false;
-            boolean hasNumeric = false;
-            boolean hasArray = false;
-            boolean hasDateTime = false;
-            final Object declared = d.get("responseHeaders");
-            if (!(declared instanceof List)) {
-                continue;
-            }
-            for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-                final Map<String, Object> row = new HashMap<>(source);
-                final String kind = String.valueOf(source.get("kind"));
-                final String itemType;
-                if ("integer".equals(kind)) {
-                    itemType = "int32";
-                } else if ("long".equals(kind)) {
-                    itemType = "int64";
-                } else if ("number".equals(kind)) {
-                    itemType = "float32".equals(source.get("itemDataType")) ? "float32" : "float64";
-                } else if ("boolean".equals(kind)) {
-                    itemType = "bool";
-                } else if ("date-time".equals(kind)) {
-                    itemType = "models.DateTime";
-                    hasDateTime = true;
-                } else {
-                    itemType = "string";
-                }
-                final boolean isArray = Boolean.TRUE.equals(source.get("isArray"));
-                final String getter = String.valueOf(source.get("varName"));
-                String field = getter.isEmpty()
-                        ? "value"
-                        : getter.substring(0, 1).toLowerCase(Locale.ROOT) + getter.substring(1);
-                if (reservedWords.contains(field.toLowerCase(Locale.ROOT))) {
-                    field = field + "Value";
-                }
-                row.put("goItemType", itemType);
-                row.put("goFieldType", isArray ? "[]" + itemType : "*" + itemType);
-                row.put("goGetterName", getter);
-                row.put("goFieldName", field);
-                row.put("goLookupName", String.valueOf(source.get("wireName")).toLowerCase(Locale.ROOT));
-                // A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma.
-                row.put("goSetCookie", "set-cookie".equals(row.get("goLookupName")));
-                row.put("goBitSize", "float32".equals(itemType) || "int32".equals(itemType) ? "32" : "64");
-                row.put("goItemIsString", "string".equals(itemType));
-                hasParsed |= !"string".equals(itemType);
-                hasNumeric |= !"string".equals(itemType) && !"bool".equals(itemType)
-                        && !"models.DateTime".equals(itemType);
-                hasArray |= isArray;
-                rows.add(row);
-            }
-            final Map<String, Object> context = new HashMap<>();
-            context.put("className", className);
-            context.put("packageName", "options");
-            context.put("operationId", op.operationId);
-            context.put("rows", rows);
-            context.put("hasParsedHeaders", hasParsed);
-            context.put("hasNumericHeaders", hasNumeric);
-            context.put("hasArrayHeaders", hasArray);
-            context.put("hasDateTimeHeaders", hasDateTime);
-            context.put("moduleName", packageName);
-            final String filePath = Path.of(
-                    getOutputDir(), "pkg", "options",
-                    NamingConvention.SNAKE_CASE.apply(className) + ".go").toString();
-            writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-            postProcessFile(Path.of(filePath).toFile(), "source");
-        }
     }
 
     /**
@@ -2010,4 +1911,48 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "GetAdditionalProperties",
                 "WithAdditionalProperties");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* The parser of a number takes the bit size of the type. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of("int32", ResponseHeaderDialect.Parser.INTEGER, "32");
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of("int64", ResponseHeaderDialect.Parser.LONG, "64");
+                        case NUMBER:
+                            return "float32".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of("float32", ResponseHeaderDialect.Parser.FLOAT, "32")
+                                    : ResponseHeaderDialect.Value.of("float64", ResponseHeaderDialect.Parser.DOUBLE, "64");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, "64");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "models.DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "64");
+                        default:
+                            return ResponseHeaderDialect.Value.of("string", ResponseHeaderDialect.Parser.NONE, "64");
+                    }
+                })
+                .fields((item, list) -> (list ? "[]" : "*") + item)
+                .fieldNames((wireName, getter) -> {
+                    final String field = getter.isEmpty()
+                            ? "value"
+                            : getter.substring(0, 1).toLowerCase(Locale.ROOT) + getter.substring(1);
+                    return reservedWords.contains(field.toLowerCase(Locale.ROOT)) ? field + "Value" : field;
+                });
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("packageName", "options");
+        context.put("moduleName", packageName);
+        return Map.of("api/response_headers.mustache", Path.of(
+                getOutputDir(), "pkg", "options",
+                NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
+    }
+
 }

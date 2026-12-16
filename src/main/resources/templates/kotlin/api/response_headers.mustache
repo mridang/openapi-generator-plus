@@ -12,7 +12,7 @@ import {{{.}}}
  * declared types. Build one from the headers of an `ApiResult` with [from].
  */
 class {{className}}(
-{{#rows}}
+{{#decided.headers}}
 {{#hasExample}}
     /**
 {{#hasDescription}}
@@ -33,15 +33,15 @@ class {{className}}(
 {{/hasDescription}}
 {{/hasExample}}
     val {{varName}}: {{{fieldType}}}? = null,
-{{/rows}}
+{{/decided.headers}}
 ) {
     companion object {
-{{#needsIntegerPattern}}
+{{#decided.usesIntegral}}
         private val INTEGER = Regex("[+-]?[0-9]+")
-{{/needsIntegerPattern}}
-{{#needsDecimalPattern}}
+{{/decided.usesIntegral}}
+{{#decided.usesFractional}}
         private val DECIMAL = Regex("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?")
-{{/needsDecimalPattern}}
+{{/decided.usesFractional}}
 
         /**
          * Reads the declared headers from the response headers of a call, matching each name in
@@ -54,7 +54,7 @@ class {{className}}(
          */
         fun from(headers: ResponseHeaders): {{className}} =
             {{className}}(
-{{#rows}}
+{{#decided.headers}}
 {{#setCookie}}
                 {{varName}} = headers.getAll("{{{wireName}}}").takeIf { it.isNotEmpty() },
 {{/setCookie}}
@@ -69,57 +69,57 @@ class {{className}}(
                 {{varName}} = header(headers, "{{{wireName}}}"){{#parser}}?.let { {{parser}}("{{{wireName}}}", it) }{{/parser}},
 {{/isArray}}
 {{/setCookie}}
-{{/rows}}
+{{/decided.headers}}
             )
 
         private fun header(
             headers: ResponseHeaders,
             name: String,
         ): String? = headers[name]
-{{#hasParser}}
+{{#decided.usesParser}}
 
         private fun invalid(
             name: String,
             kind: String,
             value: String,
         ): SerializationException = SerializationException("Response header '$name' is not a valid $kind: '$value'")
-{{/hasParser}}
-{{#parseInteger}}
+{{/decided.usesParser}}
+{{#decided.usesInteger}}
 
         private fun parseInteger(
             name: String,
             value: String,
         ): Int = value.takeIf { INTEGER.matches(it) }?.toIntOrNull() ?: throw invalid(name, "integer", value)
-{{/parseInteger}}
-{{#parseLong}}
+{{/decided.usesInteger}}
+{{#decided.usesLong}}
 
         private fun parseLong(
             name: String,
             value: String,
         ): Long = value.takeIf { INTEGER.matches(it) }?.toLongOrNull() ?: throw invalid(name, "long", value)
-{{/parseLong}}
-{{#parseDouble}}
+{{/decided.usesLong}}
+{{#decided.usesDouble}}
 
         private fun parseDouble(
             name: String,
             value: String,
         ): Double = value.takeIf { DECIMAL.matches(it) }?.toDoubleOrNull() ?: throw invalid(name, "number", value)
-{{/parseDouble}}
-{{#parseFloat}}
+{{/decided.usesDouble}}
+{{#decided.usesFloat}}
 
         private fun parseFloat(
             name: String,
             value: String,
         ): Float = value.takeIf { DECIMAL.matches(it) }?.toFloatOrNull() ?: throw invalid(name, "number", value)
-{{/parseFloat}}
-{{#parseDecimal}}
+{{/decided.usesFloat}}
+{{#decided.usesDecimal}}
 
         private fun parseDecimal(
             name: String,
             value: String,
         ): BigDecimal = value.takeIf { DECIMAL.matches(it) }?.toBigDecimalOrNull() ?: throw invalid(name, "number", value)
-{{/parseDecimal}}
-{{#parseDateTime}}
+{{/decided.usesDecimal}}
+{{#decided.usesDateTime}}
 
         private fun parseDateTime(
             name: String,
@@ -130,8 +130,8 @@ class {{className}}(
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
             }
-{{/parseDateTime}}
-{{#parseBoolean}}
+{{/decided.usesDateTime}}
+{{#decided.usesBoolean}}
 
         private fun parseBoolean(
             name: String,
@@ -142,6 +142,6 @@ class {{className}}(
                 "false" -> false
                 else -> throw invalid(name, "boolean", value)
             }
-{{/parseBoolean}}
+{{/decided.usesBoolean}}
     }
 }

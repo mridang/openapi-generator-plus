@@ -4,7 +4,7 @@ import Foundation
 /// declared types. Build it from the headers of the raw result with
 /// `{{className}}.from(result.headers)`.
 public struct {{className}}: Sendable {
-{{#rows}}
+{{#decided.headers}}
 {{#hasDescription}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
@@ -15,12 +15,12 @@ public struct {{className}}: Sendable {
     /// Example: {{#lambda.docCommentLine}}{{{example}}}{{/lambda.docCommentLine}}
 {{/hasExample}}
     public let {{varName}}: {{{fieldType}}}?
-{{/rows}}
+{{/decided.headers}}
 
-    private init({{#rows}}{{varName}}: {{{fieldType}}}?{{^-last}}, {{/-last}}{{/rows}}) {
-{{#rows}}
+    private init({{#decided.headers}}{{varName}}: {{{fieldType}}}?{{^-last}}, {{/-last}}{{/decided.headers}}) {
+{{#decided.headers}}
         self.{{varName}} = {{varName}}
-{{/rows}}
+{{/decided.headers}}
     }
 
     /// Reads the declared headers from a raw response header map, matching
@@ -33,7 +33,7 @@ public struct {{className}}: Sendable {
     ///   declared type.
     public static func from(_ headers: ResponseHeaders) throws -> {{className}} {
         return {{className}}(
-{{#rows}}
+{{#decided.headers}}
 {{#isSetCookie}}
             {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}"){{^-last}},{{/-last}}
 {{/isSetCookie}}
@@ -59,7 +59,7 @@ public struct {{className}}: Sendable {
 {{/isArray}}
 {{/isString}}
 {{/isSetCookie}}
-{{/rows}}
+{{/decided.headers}}
         )
     }
 

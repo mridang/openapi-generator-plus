@@ -3,9 +3,9 @@
 namespace {{namespace}};
 
 use {{invokerPackage}}\ResponseHeaders;
-{{#parsesAny}}
+{{#decided.parsesValues}}
 use {{invokerPackage}}\Errors\SerializationException;
-{{/parsesAny}}
+{{/decided.parsesValues}}
 
 /**
  * The response headers the success response of the {{operationId}} operation declares, each in its
@@ -14,17 +14,17 @@ use {{invokerPackage}}\Errors\SerializationException;
 final class {{className}}
 {
     /**
-{{#responseHeaders}}
-     * @param {{phpDocType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}{{/hasDescription}}
+{{#decided.headers}}
+     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}{{/hasDescription}}
 {{#hasExample}}
      *     Example: {{#lambda.phpdocDescription}}{{{example}}}{{/lambda.phpdocDescription}}
 {{/hasExample}}
-{{/responseHeaders}}
+{{/decided.headers}}
      */
     public function __construct(
-{{#responseHeaders}}
-        public readonly ?{{phpType}} ${{varName}} = null,
-{{/responseHeaders}}
+{{#decided.headers}}
+        public readonly ?{{fieldType}} ${{varName}} = null,
+{{/decided.headers}}
     ) {
     }
 
@@ -37,13 +37,13 @@ final class {{className}}
      * absent header stays null.
      *
      * @param ResponseHeaders $headers the headers of the response
-{{#parsesAny}}
+{{#decided.parsesValues}}
      * @throws SerializationException when a declared header does not parse as its declared type
-{{/parsesAny}}
+{{/decided.parsesValues}}
      */
     public static function from(ResponseHeaders $headers): self
     {
-{{#responseHeaders}}
+{{#decided.headers}}
 {{^isArray}}
 {{#isString}}
         ${{varName}} = $headers->getFirstHeader('{{wireName}}');
@@ -56,19 +56,19 @@ final class {{className}}
 {{#isArray}}
         $raw = self::items($headers, '{{wireName}}');
         ${{varName}} = $raw === null ? null : array_map(
-            static fn (string $item): {{phpItemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', trim($item)){{/isDateTime}},
+            static fn (string $item): {{itemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', trim($item)){{/isDateTime}},
             $raw,
         );
 {{/isArray}}
-{{/responseHeaders}}
+{{/decided.headers}}
 
         return new self(
-{{#responseHeaders}}
+{{#decided.headers}}
             {{varName}}: ${{varName}},
-{{/responseHeaders}}
+{{/decided.headers}}
         );
     }
-{{#hasListHeader}}
+{{#decided.hasArray}}
 
     /**
      * The items of a list header, or null when the response did not carry it. A Set-Cookie value is
@@ -88,8 +88,8 @@ final class {{className}}
 
         return array_merge(...array_map(static fn (string $line): array => explode(',', $line), $lines));
     }
-{{/hasListHeader}}
-{{#parsesInt}}
+{{/decided.hasArray}}
+{{#decided.usesInteger}}
 
     /**
      * A base-10 integer with an optional sign that fits in an int.
@@ -107,8 +107,8 @@ final class {{className}}
         }
         throw new SerializationException("Response header '$name' is not a valid $kind: '$value'");
     }
-{{/parsesInt}}
-{{#parsesFloat}}
+{{/decided.usesInteger}}
+{{#decided.usesDouble}}
 
     /**
      * A decimal number with an optional sign, fraction and exponent.
@@ -122,8 +122,8 @@ final class {{className}}
         }
         throw new SerializationException("Response header '$name' is not a valid number: '$value'");
     }
-{{/parsesFloat}}
-{{#parsesBool}}
+{{/decided.usesDouble}}
+{{#decided.usesBoolean}}
 
     /**
      * Exactly `true` or `false`.
@@ -140,8 +140,8 @@ final class {{className}}
             ),
         };
     }
-{{/parsesBool}}
-{{#parsesDateTime}}
+{{/decided.usesBoolean}}
+{{#decided.usesDateTime}}
 
     /**
      * An RFC 3339 date-time with an offset, read as a date-time property is read.
@@ -160,5 +160,5 @@ final class {{className}}
             );
         }
     }
-{{/parsesDateTime}}
+{{/decided.usesDateTime}}
 }

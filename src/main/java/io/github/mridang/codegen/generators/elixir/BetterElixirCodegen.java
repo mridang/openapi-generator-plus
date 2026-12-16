@@ -3,6 +3,8 @@ package io.github.mridang.codegen.generators.elixir;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -76,92 +78,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
                     markBinaryStream(op, moduleName);
-                    writeResponseHeadersFile(op);
                 }
             }
         }
         return processed;
-    }
-
-    /**
-     * D168: writes the {@code <OperationId>ResponseHeaders} struct of an operation whose success
-     * responses declare headers, next to its options struct, from {@code api/response_headers.mustache}.
-     * The flags {@code usesString} and the like tell the template which parse functions to emit, so
-     * no unused private function is generated.
-     */
-    @SuppressWarnings("unchecked")
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
-    private void writeResponseHeadersFile(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = (List<Map<String, Object>>) declared;
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final List<Map<String, Object>> headers = new ArrayList<>();
-        final Map<String, Object> context = new HashMap<>();
-        for (final Map<String, Object> row : rows) {
-            final Map<String, Object> header = new HashMap<>(row);
-            final String kind = String.valueOf(row.get("kind"));
-            final boolean array = Boolean.TRUE.equals(row.get("isArray"));
-            final boolean text = "string".equals(kind);
-            header.put("name", NamingConvention.SNAKE_CASE.apply(String.valueOf(row.get("varName"))));
-            header.put("lowerName", String.valueOf(row.get("wireName")).toLowerCase(Locale.ROOT));
-            final String parserKind = "long".equals(kind) ? "integer" : kind.replace('-', '_');
-            // A Set-Cookie row is a list of its lines, read with get_all, and is never parsed or joined.
-            final boolean setCookie = "set-cookie".equals(header.get("lowerName"));
-            header.put("setCookie", setCookie);
-            header.put("parser", "parse_" + parserKind);
-            header.put("typespec", setCookie ? "[String.t()]" : (array ? "[" : "") + headerTypespec(kind) + (array ? "]" : ""));
-            header.put("plainText", !setCookie && text && !array);
-            header.put("textList", !setCookie && text && array);
-            header.put("parsedScalar", !setCookie && !text && !array);
-            header.put("parsedList", !setCookie && !text && array);
-            if (!setCookie && !(text && !array)) {
-                context.put("usesWithValue", true);
-            }
-            if (array && !setCookie) {
-                context.put("usesSplit", true);
-            }
-            if (!text && !setCookie) {
-                context.put("usesParser", true);
-                context.put("uses" + NamingConvention.PASCAL_CASE.apply(parserKind), true);
-            }
-            headers.add(header);
-        }
-        context.put("className", className);
-        context.put("moduleName", moduleName);
-        context.put("operationId", op.operationId);
-        context.put("headers", headers);
-        final String filePath = Path.of(getOutputDir(), "lib", packageName, "api", "response_headers",
-                NamingConvention.SNAKE_CASE.apply(className) + ".ex").toString();
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
-    }
-
-    /** The typespec of one header value of the given kind (D168). */
-    private static String headerTypespec(final String kind) {
-        switch (kind) {
-            case "integer":
-            case "long":
-                return "integer()";
-            case "number":
-                return "float()";
-            case "boolean":
-                return "boolean()";
-            case "date-time":
-                return "DateTime.t()";
-            default:
-                return "String.t()";
-        }
     }
 
     /**
@@ -1470,6 +1390,42 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             return "any()";
         }
         return toModuleTypespec(t, moduleName);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of(
+                                    "integer()", ResponseHeaderDialect.Parser.INTEGER, "parse_integer");
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "float()", ResponseHeaderDialect.Parser.DOUBLE, "parse_number");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    "boolean()", ResponseHeaderDialect.Parser.BOOLEAN, "parse_boolean");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "DateTime.t()", ResponseHeaderDialect.Parser.DATE_TIME, "parse_date_time");
+                        default:
+                            return ResponseHeaderDialect.Value.of(
+                                    "String.t()", ResponseHeaderDialect.Parser.NONE, "parse_string");
+                    }
+                })
+                .fields((item, list) -> list ? "[" + item + "]" : item)
+                .fieldNames((wireName, varName) -> NamingConvention.SNAKE_CASE.apply(varName));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("moduleName", moduleName);
+        return Map.of("api/response_headers.mustache", Path.of(getOutputDir(), "lib", packageName, "api",
+                "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }
 
 }

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -1174,97 +1176,61 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return renderOptionsTemplate("api/options.mustache", context);
     }
 
-    /**
-     * D168: writes the {@code <Operation>ResponseHeaders} class of an operation whose success
-     * response declares headers, next to its Options class (package {@code <api>.options}). Each
-     * row gets the name of the parse helper for its kind, and the class only declares the helpers
-     * its rows use.
-     *
-     * @param op the operation
-     * @param opDeco the operation decorator map holding the D168 rows
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> opDeco) {
-        if (!Boolean.TRUE.equals(opDeco.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(opDeco.get("responseHeadersClassName"));
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> parsers = new LinkedHashSet<>();
-        final Set<String> extraImports = new LinkedHashSet<>();
-        final Object declared = opDeco.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> row = new HashMap<>(source);
-            final String itemType = String.valueOf(source.get("itemDataType"));
-            /* Set-Cookie is read line by line as a list of strings, never split on a comma. */
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String parser;
-            switch (setCookie ? "" : String.valueOf(source.get("kind"))) {
-                case "integer":
-                    parser = "parseInteger";
-                    break;
-                case "long":
-                    parser = "parseLong";
-                    break;
-                case "boolean":
-                    parser = "parseBoolean";
-                    break;
-                case "date-time":
-                    parser = "parseDateTime";
-                    break;
-                case "number":
-                    parser = itemType.endsWith("BigDecimal")
-                            ? "parseDecimal" : itemType.endsWith("Float") ? "parseFloat" : "parseDouble";
-                    break;
-                default:
-                    parser = null;
-                    break;
-            }
-            if (parser != null) {
-                parsers.add(parser);
-                row.put("parser", parser);
-            }
-            if (source.get("description") != null) {
-                row.put("description", kdocLine(String.valueOf(source.get("description"))));
-            }
-            /* A header read as a string is typed String whatever its format (a uuid, a date), so
-             * the value is assignable; a date-time is an OffsetDateTime. */
-            final String item = !setCookie && "date-time".equals(source.get("kind"))
-                    ? "OffsetDateTime"
-                    : parser == null ? "String" : itemType;
-            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
-            final String fieldType = isArray ? "List<" + item + ">" : item;
-            row.put("setCookie", setCookie);
-            row.put("fieldType", fieldType);
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is typed String whatever its format (a uuid, a date), so the value is
+         * assignable; a date-time is an OffsetDateTime. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.INTEGER, "parseInteger");
+                        case LONG:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.LONG, "parseLong");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared, ResponseHeaderDialect.Parser.BOOLEAN, "parseBoolean");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTime");
+                        case NUMBER:
+                            if (declared.endsWith("BigDecimal")) {
+                                return ResponseHeaderDialect.Value.of(
+                                        declared, ResponseHeaderDialect.Parser.DECIMAL, "parseDecimal");
+                            }
+                            return declared.endsWith("Float")
+                                    ? ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.FLOAT, "parseFloat")
+                                    : ResponseHeaderDialect.Value.of(
+                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "parseDouble");
+                        default:
+                            return ResponseHeaderDialect.Value.text("String");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .descriptions(text -> kdocLine(text));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final Set<String> extraImports = new java.util.TreeSet<>();
+        for (final DecidedResponseHeaders.Header header : headers.headers()) {
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (mapping.getValue().startsWith("java.") && typeReferencesName(fieldType, mapping.getKey())) {
+                if (mapping.getValue().startsWith("java.")
+                        && typeReferencesName(header.fieldType(), mapping.getKey())) {
                     extraImports.add(mapping.getValue());
                 }
             }
-            if ("parseDateTime".equals(parser)) {
-                extraImports.add("java.time.format.DateTimeParseException");
-            }
-            rows.add(row);
         }
-        final Map<String, Object> context = new HashMap<>();
+        if (headers.usesDateTime()) {
+            extraImports.add("java.time.format.DateTimeParseException");
+        }
         context.put("package", apiPackage() + ".options");
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        context.put("extraImports", new ArrayList<>(new java.util.TreeSet<>(extraImports)));
-        for (final String parser : parsers) {
-            context.put(parser, true);
-        }
-        context.put("hasParser", !parsers.isEmpty());
-        context.put("needsIntegerPattern", parsers.contains("parseInteger") || parsers.contains("parseLong"));
-        context.put("needsDecimalPattern", parsers.contains("parseDouble") || parsers.contains("parseFloat")
-                || parsers.contains("parseDecimal"));
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
+        context.put("extraImports", new ArrayList<>(extraImports));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     /**
@@ -1414,7 +1380,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 anyJsonLinesStream |= "JsonLinesStream".equals(op.returnBaseType);
                 if (deco instanceof Map) {
                     final Map<String, Object> opDeco = (Map<String, Object>) deco;
-                    writeResponseHeadersFile(op, opDeco);
                 }
             }
         }
@@ -1652,14 +1617,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
 
     /** Whether the file is a direct child of the model package folder: models and enums. */

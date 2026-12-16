@@ -6,10 +6,10 @@ module {{moduleName}}
       # frozen after construction, so only readers are exposed.
       class {{className}}
         DECIMAL: Regexp
-{{#headers}}
-        attr_reader {{varName}}: {{rbsType}}?
-{{/headers}}
-        def initialize: ({{rbsInitializeSignature}}) -> void
+{{#decided.headers}}
+        attr_reader {{varName}}: {{docType}}?
+{{/decided.headers}}
+        def initialize: ({{#decided.headers}}?{{varName}}: {{{docType}}}?{{^-last}}, {{/-last}}{{/decided.headers}}) -> void
         def self.from_headers: (ResponseHeaders | Hash[String, String] headers) -> {{className}}
         def self.lines_of: (ResponseHeaders headers, String name) -> Array[String]?
         def self.parse_value: (String name, String kind, String parser, String value) -> untyped

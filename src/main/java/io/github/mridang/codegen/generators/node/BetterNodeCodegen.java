@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
 import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -720,7 +722,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         }
                     }
                     populateRequestWrapper(op);
-                    writeResponseHeadersFile(op);
                 }
                 boolean hasDeepInputBody = false;
                 for (final CodegenOperation op : ops) {
@@ -1985,96 +1986,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString();
     }
 
-    /**
-     * D168: an operation whose success response declares headers gets a
-     * {@code <Operation>ResponseHeaders} class next to its Options interface, with a static
-     * {@code from(headers)} that reads each declared header by name in its declared type.
-     */
-    private void writeResponseHeadersFile(final CodegenOperation op) {
-        final Object decorator = op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Map<?, ?> d = (Map<?, ?>) decorator;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<?> rows = (List<?>) declared;
-        final List<Map<String, Object>> headers = new ArrayList<>();
-        boolean usesInteger = false;
-        boolean usesInt64 = false;
-        boolean usesNumber = false;
-        boolean usesBoolean = false;
-        boolean usesDateTime = false;
-        for (final Object row : rows) {
-            final Map<String, Object> header = new HashMap<>();
-            for (final Map.Entry<?, ?> entry : ((Map<?, ?>) row).entrySet()) {
-                header.put(String.valueOf(entry.getKey()), entry.getValue());
-            }
-            /* The field type follows the value kind: a header is text on the wire, so a
-             * format the kind does not parse (a date, a uuid) stays a string; a date-time is a
-             * Date. */
-            final String kind = String.valueOf(header.get("kind"));
-            final String itemType;
-            final String parser;
-            if ("long".equals(kind) && "bigint".equals(String.valueOf(header.get("itemDataType")))) {
-                itemType = "bigint";
-                parser = "parseInt64Header";
-                usesInt64 = true;
-            } else if ("integer".equals(kind) || "long".equals(kind)) {
-                itemType = "number";
-                parser = "parseIntegerHeader";
-                usesInteger = true;
-            } else if ("number".equals(kind)) {
-                itemType = "number";
-                parser = "parseNumberHeader";
-                usesNumber = true;
-            } else if ("boolean".equals(kind)) {
-                itemType = "boolean";
-                parser = "parseBooleanHeader";
-                usesBoolean = true;
-            } else if ("date-time".equals(kind)) {
-                itemType = "Date";
-                parser = "parseDateTimeHeader";
-                usesDateTime = true;
-            } else {
-                itemType = "string";
-                parser = null;
-            }
-            final boolean isArray = Boolean.TRUE.equals(header.get("isArray"));
-            header.put("tsType", isArray ? "Array<" + itemType + ">" : itemType);
-            header.put("fieldName", toParamName(String.valueOf(header.get("wireName"))));
-            /* A Set-Cookie array takes each line as one item: a cookie's Expires holds a comma. */
-            header.put("setCookie", isSetCookie(String.valueOf(header.get("wireName"))));
-            header.put("parser", parser);
-            header.put("hasParser", parser != null);
-            headers.add(header);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("headers", headers);
-        context.put("usesInteger", usesInteger);
-        context.put("usesInt64", usesInt64);
-        context.put("usesNumber", usesNumber);
-        context.put("usesBoolean", usesBoolean);
-        context.put("usesDateTime", usesDateTime);
-        context.put("usesParser", usesInteger || usesInt64 || usesNumber || usesBoolean || usesDateTime);
-        final String content = renderOptionsTemplate("api/response_headers.mustache", context);
-        final String fileName = NamingConvention.KEBAB_CASE.apply(className);
-        final String filePath =
-                Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString();
-        writeFile(filePath, content);
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClassNames.add(className);
-        additionalProperties.put("hasAnyOptionsClasses", true);
-    }
-
     /** {@inheritDoc} */
     @Override
     public void postProcess() {
@@ -2231,14 +2142,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
     /** The imports of every model file come from the shared generator's plan. */
     @Override
     protected boolean plansModelImports() {
@@ -2312,4 +2215,52 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         return module.startsWith("../") ? 2 : 1;
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header is text on the wire, so a format the kind does not parse (a date, a uuid) stays a
+         * string; a date-time is a Date. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
+                    switch (kind) {
+                        case LONG:
+                            return "bigint".equals(declared)
+                                    ? ResponseHeaderDialect.Value.of(
+                                            "bigint", ResponseHeaderDialect.Parser.INT64, "parseInt64Header")
+                                    : ResponseHeaderDialect.Value.of(
+                                            "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
+                        case INTEGER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
+                        case NUMBER:
+                            return ResponseHeaderDialect.Value.of(
+                                    "number", ResponseHeaderDialect.Parser.DOUBLE, "parseNumberHeader");
+                        case BOOLEAN:
+                            return ResponseHeaderDialect.Value.of(
+                                    "boolean", ResponseHeaderDialect.Parser.BOOLEAN, "parseBooleanHeader");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of(
+                                    "Date", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTimeHeader");
+                        default:
+                            return ResponseHeaderDialect.Value.text("string");
+                    }
+                })
+                .fields((item, list) -> list ? "Array<" + item + ">" : item)
+                .fieldNames((wireName, varName) -> toParamName(wireName));
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final String fileName = NamingConvention.KEBAB_CASE.apply(headers.className());
+        return Map.of("api/response_headers.mustache",
+                Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString());
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClassNames.add(className);
+        additionalProperties.put("hasAnyOptionsClasses", true);
+    }
+
 }

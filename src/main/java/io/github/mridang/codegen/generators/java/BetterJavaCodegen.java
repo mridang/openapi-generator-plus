@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -223,109 +225,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     markBinaryStream(op);
-                    writeResponseHeadersFile(op);
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
         }
         return processed;
-    }
-
-    /**
-     * D168: writes the {@code <Operation>ResponseHeaders} class of an operation whose success
-     * responses declare headers, beside its Options class. Each row gets the Java type of its
-     * field ({@code javaType}) and the name of the parser of one value ({@code parser}); a header
-     * whose schema has no parser of its own (a date, a UUID) is read as a string; a date-time is
-     * an {@code OffsetDateTime}.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op) {
-        final Object decorators = op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)
-                || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasResponseHeaders"))) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final Object className = d.get("responseHeadersClassName");
-        final Object declaredRows = d.get("responseHeaders");
-        if (!(className instanceof String) || !(declaredRows instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        final Set<String> parsers = new LinkedHashSet<>();
-        boolean hasArray = false;
-        boolean hasBigDecimal = false;
-        boolean hasScalar = false;
-        boolean hasSplitList = false;
-        boolean hasSetCookie = false;
-        for (final Map<String, Object> source : (List<Map<String, Object>>) declaredRows) {
-            final Map<String, Object> row = new HashMap<>(source);
-            /* Set-Cookie is read line by line, never split on a comma: a cookie's Expires holds one. */
-            final boolean setCookie = isSetCookie(String.valueOf(source.get("wireName")));
-            final String item;
-            switch (setCookie ? "set-cookie" : String.valueOf(source.get("kind"))) {
-                case "integer":
-                    item = "Integer";
-                    break;
-                case "long":
-                    item = "Long";
-                    break;
-                case "boolean":
-                    item = "Boolean";
-                    break;
-                case "date-time":
-                    item = "OffsetDateTime";
-                    break;
-                case "number":
-                    final String declared = String.valueOf(source.get("itemDataType"));
-                    item = "Float".equals(declared) || "BigDecimal".equals(declared) ? declared : "Double";
-                    break;
-                default:
-                    item = "String";
-                    break;
-            }
-            final boolean isArray = setCookie || Boolean.TRUE.equals(source.get("isArray"));
-            hasArray |= isArray;
-            hasSetCookie |= setCookie;
-            hasScalar |= !isArray;
-            hasSplitList |= isArray && !setCookie;
-            hasBigDecimal |= "BigDecimal".equals(item);
-            row.put("isArray", isArray);
-            row.put("setCookie", setCookie);
-            row.put("javaType", isArray ? "List<" + item + ">" : item);
-            row.put("parser", "parse" + item);
-            if (source.get("description") instanceof String && !((String) source.get("description")).isBlank()) {
-                row.put("javadoc", endWithPeriod(((String) source.get("description")).strip()));
-            }
-            parsers.add(item);
-            rows.add(row);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("package", apiPackage() + ".options");
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("headers", rows);
-        context.put("hasArray", hasArray);
-        context.put("hasScalar", hasScalar);
-        context.put("hasSplitList", hasSplitList);
-        context.put("hasSetCookie", hasSetCookie);
-        context.put("hasParser", hasScalar || hasSplitList);
-        context.put("hasBigDecimal", hasBigDecimal);
-        for (final String item
-                : new String[] {"Integer", "Long", "Boolean", "Float", "Double", "BigDecimal", "OffsetDateTime"}) {
-            context.put("uses" + item, parsers.contains(item));
-        }
-        final boolean usesIntegral = parsers.contains("Integer") || parsers.contains("Long");
-        final boolean usesDecimal =
-                parsers.contains("Float") || parsers.contains("Double") || parsers.contains("BigDecimal");
-        context.put("usesIntegral", usesIntegral);
-        context.put("usesDecimal", usesDecimal);
-        context.put("usesPattern", usesIntegral || usesDecimal);
-        context.put("usesParsed", usesIntegral || usesDecimal || parsers.contains("Boolean")
-                || parsers.contains("OffsetDateTime"));
-        final String filePath = getOptionsFilePath(op.operationId, (String) className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
     }
 
     /**
@@ -1599,14 +1503,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
      * Each model declares a nested static class Builder, and Java rejects a nested class with the
      * name of its enclosing class, so a model named Builder takes the Model suffix.
      */
@@ -1614,4 +1510,45 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     protected Set<String> sdkOwnTypeNames() {
         return Set.of("Builder");
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
+                    switch (kind) {
+                        case INTEGER:
+                            return headerValue("Integer", ResponseHeaderDialect.Parser.INTEGER);
+                        case LONG:
+                            return headerValue("Long", ResponseHeaderDialect.Parser.LONG);
+                        case BOOLEAN:
+                            return headerValue("Boolean", ResponseHeaderDialect.Parser.BOOLEAN);
+                        case DATE_TIME:
+                            return headerValue("OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME);
+                        case NUMBER:
+                            if ("Float".equals(declared)) {
+                                return headerValue("Float", ResponseHeaderDialect.Parser.FLOAT);
+                            }
+                            return "BigDecimal".equals(declared)
+                                    ? headerValue("BigDecimal", ResponseHeaderDialect.Parser.DECIMAL)
+                                    : headerValue("Double", ResponseHeaderDialect.Parser.DOUBLE);
+                        default:
+                            return ResponseHeaderDialect.Value.text("String");
+                    }
+                })
+                .fields((item, list) -> list ? "List<" + item + ">" : item)
+                .descriptions(text -> text.isBlank() ? null : endWithPeriod(text.strip()));
+    }
+
+    private static ResponseHeaderDialect.Value headerValue(String type, ResponseHeaderDialect.Parser parser) {
+        return ResponseHeaderDialect.Value.of(type, parser, "parse" + type);
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        context.put("package", apiPackage() + ".options");
+        return super.responseHeadersFiles(op, headers, context);
+    }
+
+
 }

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -262,7 +263,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     markBinaryStream(op);
-                    writeResponseHeadersFile(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -1622,37 +1622,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .toString();
     }
 
-    /**
-     * Writes the typed response-header class of an operation whose success response declares
-     * headers (D168), next to its Options class, from {@code api/response_headers.mustache}.
-     *
-     * @param op the operation, after the shared pass filled its decorators
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op) {
-        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorator instanceof Map)) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorator;
-        if (!Boolean.TRUE.equals(d.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = Objects.requireNonNull((String) d.get("responseHeadersClassName"));
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("responseHeaders", d.get("responseHeaders"));
-        final Object rows = d.get("responseHeaders");
-        context.put("hasDateTime", rows instanceof List && ((List<Map<String, Object>>) rows).stream()
-                .anyMatch(row -> Boolean.TRUE.equals(row.get("isDateTime"))));
-        final String content = renderOptionsTemplate("api/response_headers.mustache", context);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, content);
-        postProcessFile(Path.of(filePath).toFile(), "source");
-        responseHeadersClasses.add(className);
-    }
-
     /** {@inheritDoc} */
     @Override
     public void emitBarrelFiles(List<Map<String, String>> optionsFiles) {
@@ -1685,4 +1654,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         .toString();
         writeFile(initPath, content);
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        return ResponseHeaderDialect.of(
+                ResponseHeaderDialect.SetCookie.NONE,
+                (kind, declared) -> ResponseHeaderDialect.Value.of(
+                        declared,
+                        kind == ResponseHeaderDialect.Kind.DATE_TIME
+                                ? ResponseHeaderDialect.Parser.DATE_TIME
+                                : ResponseHeaderDialect.Parser.NONE,
+                        null));
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        responseHeadersClasses.add(className);
+    }
+
 }

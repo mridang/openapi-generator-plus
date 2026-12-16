@@ -4,6 +4,8 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -625,9 +627,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             marked instanceof Map
                                     && Boolean.TRUE.equals(
                                             ((Map<String, Object>) marked).get("streamsJsonLines"));
-                    if (marked instanceof Map) {
-                        writeResponseHeadersFile(op, (Map<String, Object>) marked);
-                    }
                 }
             }
             boolean anyModelImport = false;
@@ -1651,60 +1650,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     private final List<String> responseHeadersModules = new ArrayList<>();
 
     /**
-     * D168: writes the {@code <Operation>ResponseHeaders} struct of an operation whose success
-     * response declares headers into {@code src/api/options}, next to its options struct, and
-     * remembers the module for the options {@code mod.rs}.
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(CodegenOperation op, Map<String, Object> decorators) {
-        if (!Boolean.TRUE.equals(decorators.get("hasResponseHeaders"))) {
-            return;
-        }
-        final String className = String.valueOf(decorators.get("responseHeadersClassName"));
-        final String modName = NamingConvention.SNAKE_CASE.apply(className);
-        if (responseHeadersModules.contains(modName)) {
-            return;
-        }
-        final Object declared = decorators.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> copy = new HashMap<>(row);
-            /* A Set-Cookie header is a list of lines, one cookie per line: a cookie's Expires holds a
-             * comma, so the line is never split. */
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            copy.put("rustSetCookie", setCookie);
-            copy.put("isArray", setCookie || Boolean.TRUE.equals(row.get("isArray")));
-            /* A header read as a string is a String whatever its format (a uuid, a date), so the
-             * value is assignable; every other kind keeps its declared type. */
-            final String item = setCookie || Boolean.TRUE.equals(row.get("isString"))
-                    ? "String" : String.valueOf(row.get("itemDataType"));
-            copy.put("itemFieldType", item);
-            copy.put("fieldType", Boolean.TRUE.equals(copy.get("isArray")) ? "Vec<" + item + ">" : item);
-            final Object description = row.get("description");
-            /* The shared rows carry the core's escaped text (a quote as a backslash and a quote);
-             * the template renders without HTML escaping, so only the rustdoc escape is needed. */
-            copy.put(
-                    "description",
-                    description == null
-                            ? ""
-                            : io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(description.toString().replace("\\\"", "\"").replace("\\\\", "\\")));
-            rows.add(copy);
-        }
-        final Map<String, Object> ctx = new HashMap<>();
-        ctx.put("className", className);
-        ctx.put("operationId", op.operationId);
-        ctx.put("responseHeaders", rows);
-        ctx.put("parsesValues", rows.stream().anyMatch(row -> !Boolean.TRUE.equals(row.get("isString"))));
-        final String path = Path.of(getOutputDir(), "src", "api", "options", modName + ".rs").toString();
-        writeFile(path, renderOptionsTemplate("api/response_headers.mustache", ctx));
-        postProcessFile(Path.of(path).toFile(), "source");
-        responseHeadersModules.add(modName);
-    }
-
-    /**
      * The module declarations, one per module name in first-seen order: an operation with two
      * tags is registered once per tag, and a repeated {@code pub mod} is a compile error.
      */
@@ -1811,12 +1756,39 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
+         * assignable; every other kind keeps its declared type. The description arrives escaped for a string
+         * literal, and the template renders without HTML escaping, so only the rustdoc escape is needed. */
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> ResponseHeaderDialect.Value.text(
+                                kind == ResponseHeaderDialect.Kind.STRING ? "String" : declared))
+                .fields((item, list) -> list ? "Vec<" + item + ">" : item)
+                .descriptions(text -> io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(
+                        text.replace("\\\"", "\"").replace("\\\\", "\\")));
+    }
+
+    @Override
+    protected void responseHeadersWritten(String className) {
+        final String module = NamingConvention.SNAKE_CASE.apply(className);
+        if (!responseHeadersModules.contains(module)) {
+            responseHeadersModules.add(module);
+        }
+    }
+
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final String module = NamingConvention.SNAKE_CASE.apply(headers.className());
+        if (responseHeadersModules.contains(module)) {
+            return Map.of();
+        }
+        return Map.of("api/response_headers.mustache",
+                Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }
 
 }

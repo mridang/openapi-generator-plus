@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -208,7 +209,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
-                writeResponseHeadersFile(op);
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
             }
@@ -237,62 +237,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 row.put("tuple", tuples.contains((String) row.get("returnType")));
             }
         }
-    }
-
-    /**
-     * D168: writes {@code <OperationId>ResponseHeaders.swift} next to the operation's Options
-     * file when its success responses declare headers. The shared decorator pass has filled
-     * {@code vendorExtensions.op.responseHeaders} by now; a {@code Decimal} number row reads its
-     * value with {@code Decimal(string:)}, a date-time row with {@code ObjectSerializer.parseDate},
-     * every other row with its type's string initializer.
-     *
-     * @param op the operation
-     */
-    @SuppressWarnings("unchecked")
-    private void writeResponseHeadersFile(final CodegenOperation op) {
-        final Object decorators = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
-        if (!(decorators instanceof Map)
-                || !Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasResponseHeaders"))) {
-            return;
-        }
-        final Map<String, Object> d = (Map<String, Object>) decorators;
-        final String className = String.valueOf(d.get("responseHeadersClassName"));
-        final Object declared = d.get("responseHeaders");
-        if (!(declared instanceof List)) {
-            return;
-        }
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (final Map<String, Object> row : (List<Map<String, Object>>) declared) {
-            final Map<String, Object> copy = new HashMap<>(row);
-            copy.put("isDecimal", "ExactDecimal".equals(row.get("itemDataType")));
-            /* A declared Set-Cookie row is every line the response carried, so it is a list of
-             * strings read with getAll, never a comma split of one joined value. */
-            final boolean setCookie = isSetCookie(String.valueOf(row.get("wireName")));
-            copy.put("isSetCookie", setCookie);
-            /* A header read as a string is a String whatever its format (a uuid, a date), so the
-             * value is assignable; a date-time is a Date. */
-            final String item = Boolean.TRUE.equals(row.get("isString"))
-                    ? "String"
-                    : Boolean.TRUE.equals(row.get("isDateTime")) ? "Date" : String.valueOf(row.get("itemDataType"));
-            copy.put("fieldType", setCookie || Boolean.TRUE.equals(row.get("isArray")) ? "[" + item + "]" : item);
-            /* The description arrives escaped for a string literal; a doc comment wants it as
-             * written, one `///` line per line. */
-            final Object description = row.get("description");
-            if (description instanceof String) {
-                copy.put("description", ((String) description)
-                        .replace("\\\"", "\"")
-                        .replace("\r", "")
-                        .replace("\n", "\n    /// "));
-            }
-            rows.add(copy);
-        }
-        final Map<String, Object> context = new HashMap<>();
-        context.put("className", className);
-        context.put("operationId", op.operationId);
-        context.put("rows", rows);
-        final String filePath = getOptionsFilePath(op.operationId, className);
-        writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
-        postProcessFile(Path.of(filePath).toFile(), "source");
     }
 
     /**
@@ -1283,11 +1227,30 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /**
-     * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
-     * case-insensitive region match needs no locale-sensitive case mapping.
-     */
-    private static boolean isSetCookie(final String name) {
-        return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+
+    /** {@inheritDoc} */
+    @Override
+    protected ResponseHeaderDialect responseHeaderDialect() {
+        /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
+         * assignable; a date-time is a Date. The description arrives escaped for a string literal; a doc
+         * comment wants it as written, one `///` line per line. */
+        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES, (kind, declared) -> {
+                    switch (kind) {
+                        case STRING:
+                            return ResponseHeaderDialect.Value.text("String");
+                        case DATE_TIME:
+                            return ResponseHeaderDialect.Value.of("Date", ResponseHeaderDialect.Parser.DATE_TIME, null);
+                        default:
+                            return ResponseHeaderDialect.Value.of(
+                                    declared,
+                                    "ExactDecimal".equals(declared)
+                                            ? ResponseHeaderDialect.Parser.DECIMAL
+                                            : ResponseHeaderDialect.Parser.NONE,
+                                    null);
+                    }
+                })
+                .fields((item, list) -> list ? "[" + item + "]" : item)
+                .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
     }
+
 }
