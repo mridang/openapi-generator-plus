@@ -721,6 +721,8 @@ com/example/petstore/api/StoreApi: public fun <init> (Lcom/example/petstore/ApiC
 com/example/petstore/api/StoreApi: public fun <init> (Lcom/example/petstore/ApiClient;Lcom/example/petstore/Configuration;Lcom/example/petstore/auth/Authenticator;Ljava/util/Map;)V
 com/example/petstore/api/StoreApi: public fun auditShelves (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun auditShelvesWithHttpInfo (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun auditr153 (Lcom/example/petstore/api/options/AUDITR153Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun auditr153WithHttpInfo (Lcom/example/petstore/api/options/AUDITR153Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun countShelves (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun countShelvesWithHttpInfo (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun createAccount (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -790,6 +792,8 @@ com/example/petstore/api/StoreApi: public fun submitTicket (Lcom/example/petstor
 com/example/petstore/api/StoreApi: public fun submitTicketWithHttpInfo (Lcom/example/petstore/models/SubmitTicket;Lcom/example/petstore/api/options/SubmitTicketOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun submitTicket_0 (Lcom/example/petstore/api/options/SubmitTicket0Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun submitTicket_0WithHttpInfo (Lcom/example/petstore/api/options/SubmitTicket0Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun ticketsSettings (Ljava/lang/String;Lcom/example/petstore/api/options/TicketsSettingsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApi: public fun ticketsSettingsWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/TicketsSettingsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun traceMemo (Ljava/lang/String;Lcom/example/petstore/api/options/TraceMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun traceMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/TraceMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApi: public fun watchNoticesStream (Lcom/example/petstore/api/options/WatchNoticesOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -799,6 +803,8 @@ com/example/petstore/api/StoreApiInterface$DefaultImpls: public static fun getMe
 com/example/petstore/api/StoreApiInterface$DefaultImpls: public static fun getMemoWithHttpInfo (Lcom/example/petstore/api/StoreApiInterface;Ljava/lang/String;Lcom/example/petstore/api/options/GetMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun auditShelves (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun auditShelvesWithHttpInfo (Lcom/example/petstore/api/options/AuditShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun auditr153 (Lcom/example/petstore/api/options/AUDITR153Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun auditr153WithHttpInfo (Lcom/example/petstore/api/options/AUDITR153Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun countShelves (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun countShelvesWithHttpInfo (Lcom/example/petstore/api/options/CountShelvesOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun createAccount (Lcom/example/petstore/models/Account;Lcom/example/petstore/api/options/CreateAccountOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -866,6 +872,8 @@ com/example/petstore/api/StoreApiInterface: public abstract fun submitTicket (Lc
 com/example/petstore/api/StoreApiInterface: public abstract fun submitTicketWithHttpInfo (Lcom/example/petstore/models/SubmitTicket;Lcom/example/petstore/api/options/SubmitTicketOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun submitTicket_0 (Lcom/example/petstore/api/options/SubmitTicket0Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun submitTicket_0WithHttpInfo (Lcom/example/petstore/api/options/SubmitTicket0Options;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun ticketsSettings (Ljava/lang/String;Lcom/example/petstore/api/options/TicketsSettingsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/StoreApiInterface: public abstract fun ticketsSettingsWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/TicketsSettingsOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun traceMemo (Ljava/lang/String;Lcom/example/petstore/api/options/TraceMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun traceMemoWithHttpInfo (Ljava/lang/String;Lcom/example/petstore/api/options/TraceMemoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/StoreApiInterface: public abstract fun watchNoticesStream (Lcom/example/petstore/api/options/WatchNoticesOptions;Lcom/example/petstore/StreamOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -881,6 +889,12 @@ com/example/petstore/api/TasksApi: public fun getCurrentTask (Lcom/example/petst
 com/example/petstore/api/TasksApi: public fun getCurrentTaskWithHttpInfo (Lcom/example/petstore/api/options/GetCurrentTaskOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/TasksApiInterface: public abstract fun getCurrentTask (Lcom/example/petstore/api/options/GetCurrentTaskOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 com/example/petstore/api/TasksApiInterface: public abstract fun getCurrentTaskWithHttpInfo (Lcom/example/petstore/api/options/GetCurrentTaskOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+com/example/petstore/api/options/AUDITR153Options: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/AUDITR153Options: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/AUDITR153Options: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/AUDITR153Options: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/AUDITR153Options: public fun <init> ()V
+com/example/petstore/api/options/AUDITR153Options: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getLabel ()Ljava/lang/String;
 com/example/petstore/api/options/AddPetLabelFormOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
@@ -1545,6 +1559,12 @@ com/example/petstore/api/options/TakeLockOptions: public final fun getRawQuery (
 com/example/petstore/api/options/TakeLockOptions: public final fun getTimeout ()Ljava/lang/Long;
 com/example/petstore/api/options/TakeLockOptions: public fun <init> ()V
 com/example/petstore/api/options/TakeLockOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
+com/example/petstore/api/options/TicketsSettingsOptions: public final fun getHeaders ()Ljava/util/Map;
+com/example/petstore/api/options/TicketsSettingsOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
+com/example/petstore/api/options/TicketsSettingsOptions: public final fun getRawQuery ()Ljava/lang/String;
+com/example/petstore/api/options/TicketsSettingsOptions: public final fun getTimeout ()Ljava/lang/Long;
+com/example/petstore/api/options/TicketsSettingsOptions: public fun <init> ()V
+com/example/petstore/api/options/TicketsSettingsOptions: public fun <init> (Ljava/lang/Long;Ljava/util/Map;Ljava/lang/Integer;Ljava/lang/String;)V
 com/example/petstore/api/options/TraceMemoOptions: public final fun getHeaders ()Ljava/util/Map;
 com/example/petstore/api/options/TraceMemoOptions: public final fun getMaxRetries ()Ljava/lang/Integer;
 com/example/petstore/api/options/TraceMemoOptions: public final fun getRawQuery ()Ljava/lang/String;
@@ -2807,6 +2827,16 @@ com/example/petstore/models/GeoPoint: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/GeoPoint: public fun hashCode ()I
 com/example/petstore/models/GeoPoint: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/GeoPoint: public static final field Companion Lcom/example/petstore/models/GeoPoint$Companion;
+com/example/petstore/models/GetStagingPetInfoServerModel$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/GetStagingPetInfoServerModel: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/GetStagingPetInfoServerModel: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/GetStagingPetInfoServerModel;
+com/example/petstore/models/GetStagingPetInfoServerModel: public final fun getRegion ()Ljava/lang/String;
+com/example/petstore/models/GetStagingPetInfoServerModel: public fun <init> ()V
+com/example/petstore/models/GetStagingPetInfoServerModel: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/GetStagingPetInfoServerModel: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/GetStagingPetInfoServerModel: public fun hashCode ()I
+com/example/petstore/models/GetStagingPetInfoServerModel: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/GetStagingPetInfoServerModel: public static final field Companion Lcom/example/petstore/models/GetStagingPetInfoServerModel$Companion;
 com/example/petstore/models/GetWorkspaceWindowParameter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/GetWorkspaceWindowParameter: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/GetWorkspaceWindowParameter: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/GetWorkspaceWindowParameter;
@@ -4141,6 +4171,16 @@ com/example/petstore/models/SubmitTicket: public fun equals (Ljava/lang/Object;)
 com/example/petstore/models/SubmitTicket: public fun hashCode ()I
 com/example/petstore/models/SubmitTicket: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/SubmitTicket: public static final field Companion Lcom/example/petstore/models/SubmitTicket$Companion;
+com/example/petstore/models/SubmitTicketOptionsModel$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/SubmitTicketOptionsModel: public final fun component1 ()Ljava/lang/Boolean;
+com/example/petstore/models/SubmitTicketOptionsModel: public final fun copy (Ljava/lang/Boolean;)Lcom/example/petstore/models/SubmitTicketOptionsModel;
+com/example/petstore/models/SubmitTicketOptionsModel: public final fun getUrgent ()Ljava/lang/Boolean;
+com/example/petstore/models/SubmitTicketOptionsModel: public fun <init> ()V
+com/example/petstore/models/SubmitTicketOptionsModel: public fun <init> (Ljava/lang/Boolean;)V
+com/example/petstore/models/SubmitTicketOptionsModel: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/SubmitTicketOptionsModel: public fun hashCode ()I
+com/example/petstore/models/SubmitTicketOptionsModel: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/SubmitTicketOptionsModel: public static final field Companion Lcom/example/petstore/models/SubmitTicketOptionsModel$Companion;
 com/example/petstore/models/Subscription$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Subscription$IntervalEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Subscription$IntervalEnum;
 com/example/petstore/models/Subscription$IntervalEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -4285,6 +4325,53 @@ com/example/petstore/models/Thread: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Thread: public fun hashCode ()I
 com/example/petstore/models/Thread: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Thread: public static final field Companion Lcom/example/petstore/models/Thread$Companion;
+com/example/petstore/models/TicketMood$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketMood$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/TicketMood: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/TicketMood: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/TicketMood: public static final field CALM Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketMood: public static final field Companion Lcom/example/petstore/models/TicketMood$Companion;
+com/example/petstore/models/TicketMood: public static final field URGENT Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketMood: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/TicketMood: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketMood: public static fun values ()[Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketSettings$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/TicketSettings: public final fun component1 ()Lcom/example/petstore/models/SubmitTicketOptionsModel;
+com/example/petstore/models/TicketSettings: public final fun component2 ()Lcom/example/petstore/models/GetStagingPetInfoServerModel;
+com/example/petstore/models/TicketSettings: public final fun component3 ()Lcom/example/petstore/models/TicketSettingsPace;
+com/example/petstore/models/TicketSettings: public final fun copy (Lcom/example/petstore/models/SubmitTicketOptionsModel;Lcom/example/petstore/models/GetStagingPetInfoServerModel;Lcom/example/petstore/models/TicketSettingsPace;)Lcom/example/petstore/models/TicketSettings;
+com/example/petstore/models/TicketSettings: public final fun getOptions ()Lcom/example/petstore/models/SubmitTicketOptionsModel;
+com/example/petstore/models/TicketSettings: public final fun getPace ()Lcom/example/petstore/models/TicketSettingsPace;
+com/example/petstore/models/TicketSettings: public final fun getServer ()Lcom/example/petstore/models/GetStagingPetInfoServerModel;
+com/example/petstore/models/TicketSettings: public fun <init> ()V
+com/example/petstore/models/TicketSettings: public fun <init> (Lcom/example/petstore/models/SubmitTicketOptionsModel;Lcom/example/petstore/models/GetStagingPetInfoServerModel;Lcom/example/petstore/models/TicketSettingsPace;)V
+com/example/petstore/models/TicketSettings: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/TicketSettings: public fun hashCode ()I
+com/example/petstore/models/TicketSettings: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/TicketSettings: public static final field Companion Lcom/example/petstore/models/TicketSettings$Companion;
+com/example/petstore/models/TicketSettingsPace$Companion: public final fun fromTicketMood (Lcom/example/petstore/models/TicketMood;)Lcom/example/petstore/models/TicketSettingsPace;
+com/example/petstore/models/TicketSettingsPace$Companion: public final fun fromTicketTempo (Lcom/example/petstore/models/TicketTempo;)Lcom/example/petstore/models/TicketSettingsPace;
+com/example/petstore/models/TicketSettingsPace$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/TicketSettingsPace: public final fun asTicketMood ()Lcom/example/petstore/models/TicketMood;
+com/example/petstore/models/TicketSettingsPace: public final fun asTicketTempo ()Lcom/example/petstore/models/TicketTempo;
+com/example/petstore/models/TicketSettingsPace: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/TicketSettingsPace: public final fun isTicketMood ()Z
+com/example/petstore/models/TicketSettingsPace: public final fun isTicketTempo ()Z
+com/example/petstore/models/TicketSettingsPace: public fun <init> ()V
+com/example/petstore/models/TicketSettingsPace: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/TicketSettingsPace: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/TicketSettingsPace: public fun hashCode ()I
+com/example/petstore/models/TicketSettingsPace: public static final field Companion Lcom/example/petstore/models/TicketSettingsPace$Companion;
+com/example/petstore/models/TicketTempo$Companion: public final fun fromValue (I)Lcom/example/petstore/models/TicketTempo;
+com/example/petstore/models/TicketTempo$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/TicketTempo: public final fun getValue ()I
+com/example/petstore/models/TicketTempo: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/TicketTempo: public static final field Companion Lcom/example/petstore/models/TicketTempo$Companion;
+com/example/petstore/models/TicketTempo: public static final field NUMBER_1 Lcom/example/petstore/models/TicketTempo;
+com/example/petstore/models/TicketTempo: public static final field NUMBER_2 Lcom/example/petstore/models/TicketTempo;
+com/example/petstore/models/TicketTempo: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/TicketTempo: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/TicketTempo;
+com/example/petstore/models/TicketTempo: public static fun values ()[Lcom/example/petstore/models/TicketTempo;
 com/example/petstore/models/Tier$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/Tier: public final fun getValue ()Ljava/lang/String;
@@ -4718,6 +4805,7 @@ public final class com/example/petstore/api/StoreApi$GetMemoServer$Memos : com/e
 public final class com/example/petstore/api/StoreApiInterface$DefaultImpls
 public final class com/example/petstore/api/TasksApi : com/example/petstore/api/BaseApi, com/example/petstore/api/TasksApiInterface
 public final class com/example/petstore/api/TasksApiInterface$DefaultImpls
+public final class com/example/petstore/api/options/AUDITR153Options
 public final class com/example/petstore/api/options/AddPetLabelFormOptions
 public final class com/example/petstore/api/options/AddPetLabelOptions
 public final class com/example/petstore/api/options/AddPetOptions
@@ -4821,6 +4909,7 @@ public final class com/example/petstore/api/options/SubmitAllowanceOptions
 public final class com/example/petstore/api/options/SubmitTicket0Options
 public final class com/example/petstore/api/options/SubmitTicketOptions
 public final class com/example/petstore/api/options/TakeLockOptions
+public final class com/example/petstore/api/options/TicketsSettingsOptions
 public final class com/example/petstore/api/options/TraceMemoOptions
 public final class com/example/petstore/api/options/UpdatePetOptions
 public final class com/example/petstore/api/options/UploadAdoptionContractOptions
@@ -5004,6 +5093,8 @@ public final class com/example/petstore/models/FulfilmentState : java/lang/Enum
 public final class com/example/petstore/models/FulfilmentState$Companion
 public final class com/example/petstore/models/GeoPoint
 public final class com/example/petstore/models/GeoPoint$Companion
+public final class com/example/petstore/models/GetStagingPetInfoServerModel
+public final class com/example/petstore/models/GetStagingPetInfoServerModel$Companion
 public final class com/example/petstore/models/GetWorkspaceWindowParameter
 public final class com/example/petstore/models/GetWorkspaceWindowParameter$Companion
 public final class com/example/petstore/models/IdOrCode
@@ -5216,6 +5307,8 @@ public final class com/example/petstore/models/SubmitTicket
 public final class com/example/petstore/models/SubmitTicket$Companion
 public final class com/example/petstore/models/SubmitTicket$ReplyChannelsEnum : java/lang/Enum
 public final class com/example/petstore/models/SubmitTicket$ReplyChannelsEnum$Companion
+public final class com/example/petstore/models/SubmitTicketOptionsModel
+public final class com/example/petstore/models/SubmitTicketOptionsModel$Companion
 public final class com/example/petstore/models/Subscription
 public final class com/example/petstore/models/Subscription$Companion
 public final class com/example/petstore/models/Subscription$IntervalEnum : java/lang/Enum
@@ -5242,6 +5335,14 @@ public final class com/example/petstore/models/TextEntry$TypeEnum : java/lang/En
 public final class com/example/petstore/models/TextEntry$TypeEnum$Companion
 public final class com/example/petstore/models/Thread
 public final class com/example/petstore/models/Thread$Companion
+public final class com/example/petstore/models/TicketMood : java/lang/Enum
+public final class com/example/petstore/models/TicketMood$Companion
+public final class com/example/petstore/models/TicketSettings
+public final class com/example/petstore/models/TicketSettings$Companion
+public final class com/example/petstore/models/TicketSettingsPace
+public final class com/example/petstore/models/TicketSettingsPace$Companion
+public final class com/example/petstore/models/TicketTempo : java/lang/Enum
+public final class com/example/petstore/models/TicketTempo$Companion
 public final class com/example/petstore/models/Tier : java/lang/Enum
 public final class com/example/petstore/models/Tier$Companion
 public final class com/example/petstore/models/TitledDiscriminatedMembers

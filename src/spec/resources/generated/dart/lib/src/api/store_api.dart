@@ -34,12 +34,14 @@ import '../models/shelf_slot.dart';
 import '../models/stock_item.dart';
 import '../models/submit_ticket.dart';
 import '../models/swatch.dart';
+import '../models/ticket_settings.dart';
 import '../models/tree_node.dart';
 import '../models/workspace.dart';
 import '../models/shelf_counts.dart';
 import '../models/reservation.dart';
 import '../models/reservation_receipt.dart';
 import 'options/audit_shelves_options.dart';
+import 'options/auditr153_options.dart';
 import 'options/count_shelves_options.dart';
 import 'options/create_account_options.dart';
 import 'options/delete_order_options.dart';
@@ -75,6 +77,7 @@ import 'options/search_store_options.dart';
 import 'options/submit_allowance_options.dart';
 import 'options/submit_ticket_options.dart';
 import 'options/submit_ticket0_options.dart';
+import 'options/tickets_settings_options.dart';
 import 'options/trace_memo_options.dart';
 import 'options/watch_notices_options.dart';
 import 'options/watch_order_envelopes_options.dart';
@@ -108,6 +111,9 @@ abstract interface class StoreApiInterface {
   Future<ApiResult<AuditShelvesResponse>> auditShelvesWithHttpInfo(
     AuditShelvesOptions? options,
   );
+  Future<void> auditr153(AUDITR153Options? options);
+
+  Future<ApiResult<void>> auditr153WithHttpInfo(AUDITR153Options? options);
   Future<CountShelvesResponse> countShelves(CountShelvesOptions? options);
 
   Future<ApiResult<CountShelvesResponse>> countShelvesWithHttpInfo(
@@ -307,6 +313,15 @@ abstract interface class StoreApiInterface {
   Future<ApiResult<void>> submitTicket_0WithHttpInfo(
     SubmitTicket0Options? options,
   );
+  Future<TicketSettings> ticketsSettings(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  );
+
+  Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  );
   Future<void> traceMemo(String memoId, TraceMemoOptions? options);
 
   Future<ApiResult<void>> traceMemoWithHttpInfo(
@@ -428,6 +443,47 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         }
         throw failures.last;
       },
+    );
+  }
+
+  /// Checks the ticket audit log
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<void> auditr153(AUDITR153Options? options) async {
+    await auditr153WithHttpInfo(options);
+  }
+
+  /// Performs the auditr153 operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> auditr153WithHttpInfo(
+    AUDITR153Options? options,
+  ) async {
+    var path = '/store/tickets/audits';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<void>(
+      method: 'GET',
+      operation: 'StoreApi.auditr153',
+      operationId: 'AUDIT_r153',
+      urlTemplate: '/store/tickets/audits',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
@@ -2962,6 +3018,96 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Reads the settings of a ticket
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<TicketSettings> ticketsSettings(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  ) async {
+    final result = await ticketsSettingsWithHttpInfo(ticketCode, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as TicketSettings` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for ticketsSettings but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the ticketsSettings operation and returns the full API result.
+  @override
+  Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(
+    String ticketCode,
+    TicketsSettingsOptions? options,
+  ) async {
+    if (ticketCode == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings",
+      );
+    }
+
+    var path = '/store/tickets/settings/{ticketCode}';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'ticketCode'
+      '}',
+      serializeStyled(
+        'ticketCode',
+        ticketCode,
+        'path',
+        'String',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<TicketSettings>(
+      method: 'GET',
+      operation: 'StoreApi.ticketsSettings',
+      operationId: 'tickets/settings',
+      urlTemplate: '/store/tickets/settings/{ticketCode}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'TicketSettings',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      deserialize: (body) =>
+          deserialize(body, TicketSettings.fromJson) as TicketSettings,
     );
   }
 

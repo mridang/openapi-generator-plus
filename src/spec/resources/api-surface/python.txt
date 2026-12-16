@@ -12,6 +12,7 @@ class petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptio
 class petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 class petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
 class petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
+class petstore_client.api.options.auditr153_options.Auditr153Options
 class petstore_client.api.options.count_shelves_options.CountShelvesOptions
 class petstore_client.api.options.create_account_options.CreateAccountOptions
 class petstore_client.api.options.create_adoption_options.CreateAdoptionOptions
@@ -102,6 +103,7 @@ class petstore_client.api.options.submit_allowance_options.SubmitAllowanceOption
 class petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options
 class petstore_client.api.options.submit_ticket_options.SubmitTicketOptions
 class petstore_client.api.options.take_lock_options.TakeLockOptions
+class petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions
 class petstore_client.api.options.trace_memo_options.TraceMemoOptions
 class petstore_client.api.options.update_pet_options.UpdatePetOptions
 class petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions
@@ -229,6 +231,7 @@ class petstore_client.models.file2.File2(petstore_client._types.ApiModel(pydanti
 class petstore_client.models.format_defaults.FormatDefaults(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
+class petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.id_or_code.IdOrCode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.journal_entry.JournalEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -325,6 +328,7 @@ class petstore_client.models.state_conflict.StateConflict(petstore_client._types
 class petstore_client.models.stock_item.StockItem(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.strict_tag.StrictTag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.submit_ticket.SubmitTicket(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.subscription.Subscription(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.surgery.Surgery(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.swatch.Swatch(str, enum.Enum)
@@ -335,6 +339,10 @@ class petstore_client.models.task.Task(petstore_client._types.ApiModel(pydantic.
 class petstore_client.models.text_choice.TextChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.text_entry.TextEntry(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.thread.Thread(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.ticket_mood.TicketMood(str, enum.Enum)
+class petstore_client.models.ticket_settings.TicketSettings(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.ticket_settings_pace.TicketSettingsPace(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.ticket_tempo.TicketTempo(int, enum.Enum)
 class petstore_client.models.tier.Tier(str, enum.Enum)
 class petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.titled_members.TitledMembers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -441,6 +449,7 @@ export petstore_client.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.GatewayTimeoutException = petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException
 export petstore_client.GeoPoint = petstore_client.GeoPoint
+export petstore_client.GetStagingPetInfoServerModel = petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel
 export petstore_client.GetWorkspaceWindowParameter = petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter
 export petstore_client.GoneException = petstore_client.errors.gone_exception.GoneException
 export petstore_client.HealthApi = petstore_client.api.health_api.HealthApi
@@ -574,6 +583,7 @@ export petstore_client.StreamException = petstore_client.errors.stream_exception
 export petstore_client.StreamOptions = petstore_client.stream_options.StreamOptions
 export petstore_client.StrictTag = petstore_client.models.strict_tag.StrictTag
 export petstore_client.SubmitTicket = petstore_client.models.submit_ticket.SubmitTicket
+export petstore_client.SubmitTicketOptionsModel = petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel
 export petstore_client.Subscription = petstore_client.models.subscription.Subscription
 export petstore_client.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.Swatch = petstore_client.models.swatch.Swatch
@@ -586,6 +596,10 @@ export petstore_client.TasksApiProtocol = petstore_client.api.tasks_api.TasksApi
 export petstore_client.TextChoice = petstore_client.models.text_choice.TextChoice
 export petstore_client.TextEntry = petstore_client.models.text_entry.TextEntry
 export petstore_client.Thread = petstore_client.models.thread.Thread
+export petstore_client.TicketMood = petstore_client.models.ticket_mood.TicketMood
+export petstore_client.TicketSettings = petstore_client.models.ticket_settings.TicketSettings
+export petstore_client.TicketSettingsPace = petstore_client.models.ticket_settings_pace.TicketSettingsPace
+export petstore_client.TicketTempo = petstore_client.models.ticket_tempo.TicketTempo
 export petstore_client.Tier = petstore_client.models.tier.Tier
 export petstore_client.TitledDiscriminatedMembers = petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers
 export petstore_client.TitledMembers = petstore_client.models.titled_members.TitledMembers
@@ -628,6 +642,7 @@ export petstore_client.api.options.AddPetTreatmentOptions = petstore_client.api.
 export petstore_client.api.options.AppendPetNoteOptions = petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
 export petstore_client.api.options.AttachPetFilesOptions = petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
 export petstore_client.api.options.AuditShelvesOptions = petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
+export petstore_client.api.options.Auditr153Options = petstore_client.api.options.auditr153_options.Auditr153Options
 export petstore_client.api.options.CountShelvesOptions = petstore_client.api.options.count_shelves_options.CountShelvesOptions
 export petstore_client.api.options.CreateAccountOptions = petstore_client.api.options.create_account_options.CreateAccountOptions
 export petstore_client.api.options.CreateAdoptionOptions = petstore_client.api.options.create_adoption_options.CreateAdoptionOptions
@@ -718,6 +733,7 @@ export petstore_client.api.options.SubmitAllowanceOptions = petstore_client.api.
 export petstore_client.api.options.SubmitTicket0Options = petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options
 export petstore_client.api.options.SubmitTicketOptions = petstore_client.api.options.submit_ticket_options.SubmitTicketOptions
 export petstore_client.api.options.TakeLockOptions = petstore_client.api.options.take_lock_options.TakeLockOptions
+export petstore_client.api.options.TicketsSettingsOptions = petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions
 export petstore_client.api.options.TraceMemoOptions = petstore_client.api.options.trace_memo_options.TraceMemoOptions
 export petstore_client.api.options.UpdatePetOptions = petstore_client.api.options.update_pet_options.UpdatePetOptions
 export petstore_client.api.options.UploadAdoptionContractOptions = petstore_client.api.options.upload_adoption_contract_options.UploadAdoptionContractOptions
@@ -836,6 +852,7 @@ export petstore_client.models.File2 = petstore_client.models.file2.File2
 export petstore_client.models.FormatDefaults = petstore_client.models.format_defaults.FormatDefaults
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
+export petstore_client.models.GetStagingPetInfoServerModel = petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel
 export petstore_client.models.GetWorkspaceWindowParameter = petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter
 export petstore_client.models.IdOrCode = petstore_client.models.id_or_code.IdOrCode
 export petstore_client.models.JournalEntry = petstore_client.models.journal_entry.JournalEntry
@@ -932,6 +949,7 @@ export petstore_client.models.StateConflict = petstore_client.models.state_confl
 export petstore_client.models.StockItem = petstore_client.models.stock_item.StockItem
 export petstore_client.models.StrictTag = petstore_client.models.strict_tag.StrictTag
 export petstore_client.models.SubmitTicket = petstore_client.models.submit_ticket.SubmitTicket
+export petstore_client.models.SubmitTicketOptionsModel = petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel
 export petstore_client.models.Subscription = petstore_client.models.subscription.Subscription
 export petstore_client.models.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.models.Swatch = petstore_client.models.swatch.Swatch
@@ -942,6 +960,10 @@ export petstore_client.models.Task = petstore_client.models.task.Task
 export petstore_client.models.TextChoice = petstore_client.models.text_choice.TextChoice
 export petstore_client.models.TextEntry = petstore_client.models.text_entry.TextEntry
 export petstore_client.models.Thread = petstore_client.models.thread.Thread
+export petstore_client.models.TicketMood = petstore_client.models.ticket_mood.TicketMood
+export petstore_client.models.TicketSettings = petstore_client.models.ticket_settings.TicketSettings
+export petstore_client.models.TicketSettingsPace = petstore_client.models.ticket_settings_pace.TicketSettingsPace
+export petstore_client.models.TicketTempo = petstore_client.models.ticket_tempo.TicketTempo
 export petstore_client.models.Tier = petstore_client.models.tier.Tier
 export petstore_client.models.TitledDiscriminatedMembers = petstore_client.models.titled_discriminated_members.TitledDiscriminatedMembers
 export petstore_client.models.TitledMembers = petstore_client.models.titled_members.TitledMembers
@@ -1082,6 +1104,16 @@ petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.headers: c
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.max_retries: int | None
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.raw_query: str | None
 petstore_client.api.options.audit_shelves_options.AuditShelvesOptions.timeout: int | None
+petstore_client.api.options.auditr153_options.Auditr153Options.__delattr__(self, name)
+petstore_client.api.options.auditr153_options.Auditr153Options.__eq__(self, other)
+petstore_client.api.options.auditr153_options.Auditr153Options.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.auditr153_options.Auditr153Options.__post_init__(self) -> None
+petstore_client.api.options.auditr153_options.Auditr153Options.__repr__(self)
+petstore_client.api.options.auditr153_options.Auditr153Options.__setattr__(self, name, value)
+petstore_client.api.options.auditr153_options.Auditr153Options.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.auditr153_options.Auditr153Options.max_retries: int | None
+petstore_client.api.options.auditr153_options.Auditr153Options.raw_query: str | None
+petstore_client.api.options.auditr153_options.Auditr153Options.timeout: int | None
 petstore_client.api.options.count_shelves_options.CountShelvesOptions.__delattr__(self, name)
 petstore_client.api.options.count_shelves_options.CountShelvesOptions.__eq__(self, other)
 petstore_client.api.options.count_shelves_options.CountShelvesOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2054,6 +2086,16 @@ petstore_client.api.options.take_lock_options.TakeLockOptions.headers: collectio
 petstore_client.api.options.take_lock_options.TakeLockOptions.max_retries: int | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.raw_query: str | None
 petstore_client.api.options.take_lock_options.TakeLockOptions.timeout: int | None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__delattr__(self, name)
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__eq__(self, other)
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__post_init__(self) -> None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__repr__(self)
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.__setattr__(self, name, value)
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.max_retries: int | None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.raw_query: str | None
+petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions.timeout: int | None
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__delattr__(self, name)
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__eq__(self, other)
 petstore_client.api.options.trace_memo_options.TraceMemoOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2416,6 +2458,8 @@ petstore_client.api.problems_api.ProblemsApiProtocol.take_lock_with_http_info(se
 petstore_client.api.store_api.StoreApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)
 petstore_client.api.store_api.StoreApi.audit_shelves(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.models.audit_shelves_response.AuditShelvesResponse
 petstore_client.api.store_api.StoreApi.audit_shelves_with_http_info(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.audit_shelves_response.AuditShelvesResponse]
+petstore_client.api.store_api.StoreApi.auditr153(self, options: petstore_client.api.options.auditr153_options.Auditr153Options | None = None) -> None
+petstore_client.api.store_api.StoreApi.auditr153_with_http_info(self, options: petstore_client.api.options.auditr153_options.Auditr153Options | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApi.count_shelves(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.models.count_shelves_response.CountShelvesResponse
 petstore_client.api.store_api.StoreApi.count_shelves_with_http_info(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.count_shelves_response.CountShelvesResponse]
 petstore_client.api.store_api.StoreApi.create_account(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.models.account.Account
@@ -2483,6 +2527,8 @@ petstore_client.api.store_api.StoreApi.submit_ticket(self, submit_ticket: petsto
 petstore_client.api.store_api.StoreApi.submit_ticket_0(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> None
 petstore_client.api.store_api.StoreApi.submit_ticket_0_with_http_info(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApi.submit_ticket_with_http_info(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.submit_ticket.SubmitTicket]
+petstore_client.api.store_api.StoreApi.tickets_settings(self, ticket_code: str, options: petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions | None = None) -> petstore_client.models.ticket_settings.TicketSettings
+petstore_client.api.store_api.StoreApi.tickets_settings_with_http_info(self, ticket_code: str, options: petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.ticket_settings.TicketSettings]
 petstore_client.api.store_api.StoreApi.trace_memo(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> None
 petstore_client.api.store_api.StoreApi.trace_memo_with_http_info(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApi.watch_notices_stream(self, options: petstore_client.api.options.watch_notices_options.WatchNoticesOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[str]
@@ -2491,6 +2537,8 @@ petstore_client.api.store_api.StoreApi.watch_orders_stream(self, options: petsto
 petstore_client.api.store_api.StoreApiProtocol.__init__(self, *args, **kwargs)
 petstore_client.api.store_api.StoreApiProtocol.audit_shelves(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.models.audit_shelves_response.AuditShelvesResponse
 petstore_client.api.store_api.StoreApiProtocol.audit_shelves_with_http_info(self, options: petstore_client.api.options.audit_shelves_options.AuditShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.audit_shelves_response.AuditShelvesResponse]
+petstore_client.api.store_api.StoreApiProtocol.auditr153(self, options: petstore_client.api.options.auditr153_options.Auditr153Options | None = None) -> None
+petstore_client.api.store_api.StoreApiProtocol.auditr153_with_http_info(self, options: petstore_client.api.options.auditr153_options.Auditr153Options | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApiProtocol.count_shelves(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.models.count_shelves_response.CountShelvesResponse
 petstore_client.api.store_api.StoreApiProtocol.count_shelves_with_http_info(self, options: petstore_client.api.options.count_shelves_options.CountShelvesOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.count_shelves_response.CountShelvesResponse]
 petstore_client.api.store_api.StoreApiProtocol.create_account(self, account: petstore_client.models.account.Account, options: petstore_client.api.options.create_account_options.CreateAccountOptions | None = None) -> petstore_client.models.account.Account
@@ -2558,6 +2606,8 @@ petstore_client.api.store_api.StoreApiProtocol.submit_ticket(self, submit_ticket
 petstore_client.api.store_api.StoreApiProtocol.submit_ticket_0(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> None
 petstore_client.api.store_api.StoreApiProtocol.submit_ticket_0_with_http_info(self, options: petstore_client.api.options.submit_ticket0_options.SubmitTicket0Options | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApiProtocol.submit_ticket_with_http_info(self, submit_ticket: petstore_client.models.submit_ticket.SubmitTicket, options: petstore_client.api.options.submit_ticket_options.SubmitTicketOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.submit_ticket.SubmitTicket]
+petstore_client.api.store_api.StoreApiProtocol.tickets_settings(self, ticket_code: str, options: petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions | None = None) -> petstore_client.models.ticket_settings.TicketSettings
+petstore_client.api.store_api.StoreApiProtocol.tickets_settings_with_http_info(self, ticket_code: str, options: petstore_client.api.options.tickets_settings_options.TicketsSettingsOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.ticket_settings.TicketSettings]
 petstore_client.api.store_api.StoreApiProtocol.trace_memo(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> None
 petstore_client.api.store_api.StoreApiProtocol.trace_memo_with_http_info(self, memo_id: str, options: petstore_client.api.options.trace_memo_options.TraceMemoOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.store_api.StoreApiProtocol.watch_notices_stream(self, options: petstore_client.api.options.watch_notices_options.WatchNoticesOptions | None = None, stream_options: petstore_client.stream_options.StreamOptions | None = None) -> petstore_client.sse_stream.SseStream[str]
@@ -3250,6 +3300,10 @@ petstore_client.models.fulfilment_state.FulfilmentState.__format__(self, format_
 petstore_client.models.fulfilment_state.FulfilmentState.__new__(cls, value)
 petstore_client.models.fulfilment_state.FulfilmentState.__repr__(self)
 petstore_client.models.fulfilment_state.FulfilmentState.__str__(self) -> str
+petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel.__init__(self, /, **data: Any) -> None
+petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel.model_config: dict
+petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel.region: str | None
 petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter.__init__(self, /, **data: Any) -> None
 petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.get_workspace_window_parameter.GetWorkspaceWindowParameter.from_: str (alias 'from')
@@ -3858,6 +3912,10 @@ petstore_client.models.submit_ticket.SubmitTicket.copy_with(self: ~_ModelT, /, *
 petstore_client.models.submit_ticket.SubmitTicket.model_config: dict
 petstore_client.models.submit_ticket.SubmitTicket.reply_channels: list[petstore_client.models.submit_ticket.SubmitTicketReplyChannelsEnum] | None
 petstore_client.models.submit_ticket.SubmitTicket.subject: str
+petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel.__init__(self, /, **data: Any) -> None
+petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel.model_config: dict
+petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel.urgent: bool | None
 petstore_client.models.subscription.Subscription.__init__(self, /, **data: Any) -> None
 petstore_client.models.subscription.Subscription.bucket: petstore_client.models.bucket.Bucket | None
 petstore_client.models.subscription.Subscription.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3913,6 +3971,32 @@ petstore_client.models.thread.Thread.__init__(self, /, **data: Any) -> None
 petstore_client.models.thread.Thread.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.thread.Thread.model_config: dict
 petstore_client.models.thread.Thread.topic: str | None
+petstore_client.models.ticket_mood.TicketMood.CALM = 'calm'
+petstore_client.models.ticket_mood.TicketMood.URGENT = 'urgent'
+petstore_client.models.ticket_mood.TicketMood.__format__(self, format_spec)
+petstore_client.models.ticket_mood.TicketMood.__new__(cls, value)
+petstore_client.models.ticket_mood.TicketMood.__repr__(self)
+petstore_client.models.ticket_mood.TicketMood.__str__(self) -> str
+petstore_client.models.ticket_settings.TicketSettings.__init__(self, /, **data: Any) -> None
+petstore_client.models.ticket_settings.TicketSettings.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.ticket_settings.TicketSettings.model_config: dict
+petstore_client.models.ticket_settings.TicketSettings.options: petstore_client.models.submit_ticket_options_model.SubmitTicketOptionsModel | None
+petstore_client.models.ticket_settings.TicketSettings.pace: petstore_client.models.ticket_settings_pace.TicketSettingsPace | None
+petstore_client.models.ticket_settings.TicketSettings.server: petstore_client.models.get_staging_pet_info_server_model.GetStagingPetInfoServerModel | None
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.__init__(self, /, **data: Any) -> None
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.actual_instance: petstore_client.models.ticket_mood.TicketMood | petstore_client.models.ticket_tempo.TicketTempo | None
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.ticket_settings_pace.TicketSettingsPace.model_config: dict
+petstore_client.models.ticket_tempo.TicketTempo.NUMBER_1 = 1
+petstore_client.models.ticket_tempo.TicketTempo.NUMBER_2 = 2
+petstore_client.models.ticket_tempo.TicketTempo.__format__(self, format_spec)
+petstore_client.models.ticket_tempo.TicketTempo.__new__(cls, value)
+petstore_client.models.ticket_tempo.TicketTempo.__repr__(self)
+petstore_client.models.ticket_tempo.TicketTempo.__str__(self) -> str
 petstore_client.models.tier.Tier.LARGE = 'l'
 petstore_client.models.tier.Tier.MEDIUM = 'm'
 petstore_client.models.tier.Tier.SMALL = 's'

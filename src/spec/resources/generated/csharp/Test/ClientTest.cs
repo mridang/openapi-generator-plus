@@ -864,6 +864,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("TakeLockWithHttpInfoAsync", ProblemsListed);
         Assert.True(typeof(IStoreApi).IsAssignableFrom(typeof(StoreApi)));
         var StoreListed = typeof(IStoreApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("AUDITR153Async", StoreListed);
+        Assert.Contains("AUDITR153WithHttpInfoAsync", StoreListed);
         Assert.Contains("AuditShelvesAsync", StoreListed);
         Assert.Contains("AuditShelvesWithHttpInfoAsync", StoreListed);
         Assert.Contains("CountShelvesAsync", StoreListed);
@@ -933,6 +935,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("SubmitTicketWithHttpInfoAsync", StoreListed);
         Assert.Contains("SubmitTicket_0Async", StoreListed);
         Assert.Contains("SubmitTicket_0WithHttpInfoAsync", StoreListed);
+        Assert.Contains("TicketsSettingsAsync", StoreListed);
+        Assert.Contains("TicketsSettingsWithHttpInfoAsync", StoreListed);
         Assert.Contains("TraceMemoAsync", StoreListed);
         Assert.Contains("TraceMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("WatchNoticesStreamAsync", StoreListed);

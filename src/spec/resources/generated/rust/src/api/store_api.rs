@@ -194,6 +194,76 @@ impl StoreApi {
             .await
     }
 
+    /// Checks the ticket audit log
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn auditr153(&self, options: Option<&Auditr153Options>) -> Result<(), crate::Error> {
+        let result = self.auditr153_with_http_info(options).await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the auditr153 operation and returns the full API result.
+    pub async fn auditr153_with_http_info(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.auditr153_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the auditr153 operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn auditr153_invoke(
+        &self,
+        options: Option<&Auditr153Options>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/tickets/audits".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.auditr153",
+            method: "GET",
+            path: &path,
+            operation_id: "AUDIT_r153",
+            url_template: "/store/tickets/audits",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Count the shelves, answering with the counts or with a task that was accepted
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn count_shelves(
@@ -4031,6 +4101,131 @@ impl StoreApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Reads the settings of a ticket
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn tickets_settings(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> Result<TicketSettings, crate::Error> {
+        let result = self
+            .tickets_settings_with_http_info(ticket_code, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for tickets_settings but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the tickets_settings operation and returns the full API result.
+    pub async fn tickets_settings_with_http_info(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> Result<ApiResult<TicketSettings>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.tickets_settings_invoke(ticket_code, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the tickets_settings operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn tickets_settings_invoke(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<TicketSettings>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        if ticket_code.is_empty() {
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticket_code"))));
+        }
+        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
+         * URL parser would collapse it and silently re-route the request. */
+        if ticket_code == "." || ticket_code == ".." {
+            return Err(Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!("Path parameter '{}' must not be '.' or '..'", "ticketCode"),
+                ),
+            ));
+        }
+
+        let mut path = "/store/tickets/settings/{ticketCode}".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "ticketCode",
+            Some(&object_serializer::stringify_param(
+                &ticket_code,
+                "simple",
+                false,
+            )?),
+            None,
+            "path",
+            "String",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{ticketCode}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.tickets_settings",
+            method: "GET",
+            path: &path,
+            operation_id: "tickets/settings",
+            url_template: "/store/tickets/settings/{ticketCode}",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "TicketSettings",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base
+            .invoke_api_for_result::<TicketSettings>(params)
+            .await
+    }
+
     /// Echoes a memo request with a TRACE request
     /// Revisions of one memo, read and changed with the less common HTTP methods.
     /// * `memo_id`: The memo whose revisions are read or changed
@@ -4414,6 +4609,14 @@ pub trait StoreApiTrait {
         &self,
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>>;
+    fn auditr153(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn auditr153_with_http_info(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -4732,6 +4935,16 @@ pub trait StoreApiTrait {
         &self,
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn tickets_settings(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<TicketSettings, crate::Error>>;
+    fn tickets_settings_with_http_info(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>>;
     fn trace_memo(
         &self,
         memo_id: String,
@@ -4775,6 +4988,19 @@ impl StoreApiTrait for StoreApi {
         options: Option<&AuditShelvesOptions>,
     ) -> impl Future<Output = Result<ApiResult<AuditShelvesResponse>, crate::Error>> {
         StoreApi::audit_shelves_with_http_info(self, options)
+    }
+    fn auditr153(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        StoreApi::auditr153(self, options)
+    }
+
+    fn auditr153_with_http_info(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        StoreApi::auditr153_with_http_info(self, options)
     }
     fn count_shelves(
         &self,
@@ -5262,6 +5488,21 @@ impl StoreApiTrait for StoreApi {
         options: Option<&SubmitTicket0Options>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::submit_ticket_0_with_http_info(self, options)
+    }
+    fn tickets_settings(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<TicketSettings, crate::Error>> {
+        StoreApi::tickets_settings(self, ticket_code, options)
+    }
+
+    fn tickets_settings_with_http_info(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<TicketSettings>, crate::Error>> {
+        StoreApi::tickets_settings_with_http_info(self, ticket_code, options)
     }
     fn trace_memo(
         &self,

@@ -129,6 +129,7 @@ __all__ = [
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "GetStagingPetInfoServerModel",
     "GetWorkspaceWindowParameter",
     "IdOrCode",
     "JournalEntry",
@@ -226,6 +227,7 @@ __all__ = [
     "StockItem",
     "StrictTag",
     "SubmitTicket",
+    "SubmitTicketOptionsModel",
     "Subscription",
     "Surgery",
     "Swatch",
@@ -236,6 +238,10 @@ __all__ = [
     "TextChoice",
     "TextEntry",
     "Thread",
+    "TicketMood",
+    "TicketSettings",
+    "TicketSettingsPace",
+    "TicketTempo",
     "Tier",
     "TitledDiscriminatedMembers",
     "TitledMembers",
@@ -505,6 +511,9 @@ from petstore_client.models.fulfilment_state import (
 )
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
+)
+from petstore_client.models.get_staging_pet_info_server_model import (
+    GetStagingPetInfoServerModel as GetStagingPetInfoServerModel,
 )
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
@@ -797,6 +806,9 @@ from petstore_client.models.strict_tag import (
 from petstore_client.models.submit_ticket import (
     SubmitTicket as SubmitTicket,
 )
+from petstore_client.models.submit_ticket_options_model import (
+    SubmitTicketOptionsModel as SubmitTicketOptionsModel,
+)
 from petstore_client.models.subscription import (
     Subscription as Subscription,
 )
@@ -826,6 +838,18 @@ from petstore_client.models.text_entry import (
 )
 from petstore_client.models.thread import (
     Thread as Thread,
+)
+from petstore_client.models.ticket_mood import (
+    TicketMood as TicketMood,
+)
+from petstore_client.models.ticket_settings import (
+    TicketSettings as TicketSettings,
+)
+from petstore_client.models.ticket_settings_pace import (
+    TicketSettingsPace as TicketSettingsPace,
+)
+from petstore_client.models.ticket_tempo import (
+    TicketTempo as TicketTempo,
 )
 from petstore_client.models.tier import (
     Tier as Tier,

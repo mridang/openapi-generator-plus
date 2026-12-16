@@ -706,6 +706,8 @@ class ClientTest {
     }
     assertTrue(storeListed.contains("auditShelves"));
     assertTrue(storeListed.contains("auditShelvesWithHttpInfo"));
+    assertTrue(storeListed.contains("auditr153"));
+    assertTrue(storeListed.contains("auditr153WithHttpInfo"));
     assertTrue(storeListed.contains("countShelves"));
     assertTrue(storeListed.contains("countShelvesWithHttpInfo"));
     assertTrue(storeListed.contains("createAccount"));
@@ -773,6 +775,8 @@ class ClientTest {
     assertTrue(storeListed.contains("submitTicketWithHttpInfo"));
     assertTrue(storeListed.contains("submitTicket_0"));
     assertTrue(storeListed.contains("submitTicket_0WithHttpInfo"));
+    assertTrue(storeListed.contains("ticketsSettings"));
+    assertTrue(storeListed.contains("ticketsSettingsWithHttpInfo"));
     assertTrue(storeListed.contains("traceMemo"));
     assertTrue(storeListed.contains("traceMemoWithHttpInfo"));
     assertTrue(storeListed.contains("watchNoticesStream"));

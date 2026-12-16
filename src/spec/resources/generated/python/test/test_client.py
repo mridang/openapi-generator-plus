@@ -1045,6 +1045,8 @@ class TestMocking:
         assert store_group is client.store
         assert "audit_shelves" in store_listed
         assert "audit_shelves_with_http_info" in store_listed
+        assert "auditr153" in store_listed
+        assert "auditr153_with_http_info" in store_listed
         assert "count_shelves" in store_listed
         assert "count_shelves_with_http_info" in store_listed
         assert "create_account" in store_listed
@@ -1112,6 +1114,8 @@ class TestMocking:
         assert "submit_ticket_with_http_info" in store_listed
         assert "submit_ticket_0" in store_listed
         assert "submit_ticket_0_with_http_info" in store_listed
+        assert "tickets_settings" in store_listed
+        assert "tickets_settings_with_http_info" in store_listed
         assert "trace_memo" in store_listed
         assert "trace_memo_with_http_info" in store_listed
         assert "watch_notices_stream" in store_listed

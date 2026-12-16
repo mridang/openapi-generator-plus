@@ -3386,6 +3386,22 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func auditr153(options: AUDITR153Options?) async throws {
+    let parts: [String] = []
+    var call = "auditr153(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func auditr153WithHTTPInfo(options: AUDITR153Options?) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "auditr153WithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse {
     let parts: [String] = []
     var call = "countShelves(" + parts.joined(separator: ",") + ")"
@@ -4035,6 +4051,30 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundException(message: "missing")
   }
 
+  public func ticketsSettings(ticketCode: String, options: TicketsSettingsOptions?) async throws
+    -> TicketSettings
+  {
+    let parts: [String] = [
+      String(describing: ticketCode)
+    ]
+    var call = "ticketsSettings(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
+  public func ticketsSettingsWithHTTPInfo(ticketCode: String, options: TicketsSettingsOptions?)
+    async throws -> ApiResult<TicketSettings>
+  {
+    let parts: [String] = [
+      String(describing: ticketCode)
+    ]
+    var call = "ticketsSettingsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundException(message: "missing")
+  }
+
   public func traceMemo(memoId: String, options: TraceMemoOptions?) async throws {
     let parts: [String] = [
       String(describing: memoId)
@@ -4374,6 +4414,8 @@ private func environmentClient(
       to: "extension StoreApiProtocol", prefix: "func ")
     #expect(storeListed.contains("auditShelves"))
     #expect(storeListed.contains("auditShelvesWithHTTPInfo"))
+    #expect(storeListed.contains("auditr153"))
+    #expect(storeListed.contains("auditr153WithHTTPInfo"))
     #expect(storeListed.contains("countShelves"))
     #expect(storeListed.contains("countShelvesWithHTTPInfo"))
     #expect(storeListed.contains("createAccount"))
@@ -4441,6 +4483,8 @@ private func environmentClient(
     #expect(storeListed.contains("submitTicketWithHTTPInfo"))
     #expect(storeListed.contains("submitTicket_0"))
     #expect(storeListed.contains("submitTicket_0WithHTTPInfo"))
+    #expect(storeListed.contains("ticketsSettings"))
+    #expect(storeListed.contains("ticketsSettingsWithHTTPInfo"))
     #expect(storeListed.contains("traceMemo"))
     #expect(storeListed.contains("traceMemoWithHTTPInfo"))
     #expect(storeListed.contains("watchNoticesStream"))

@@ -14,6 +14,7 @@ import com.example.petstore.ApiResult;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
+import com.example.petstore.api.options.AUDITR153Options;
 import com.example.petstore.api.options.AuditShelvesOptions;
 import com.example.petstore.api.options.CountShelvesOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
@@ -50,6 +51,7 @@ import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
 import com.example.petstore.api.options.SubmitTicket0Options;
 import com.example.petstore.api.options.SubmitTicketOptions;
+import com.example.petstore.api.options.TicketsSettingsOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
@@ -71,6 +73,7 @@ import com.example.petstore.models.ReserveStockResponse;
 import com.example.petstore.models.StockItem;
 import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
+import com.example.petstore.models.TicketSettings;
 import com.example.petstore.models.TreeNode;
 import com.example.petstore.models.Workspace;
 import java.math.BigDecimal;
@@ -133,6 +136,50 @@ public interface StoreApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<AuditShelvesResponse> auditShelvesWithHttpInfo(@Nullable AuditShelvesOptions options);
+
+  /**
+   * Checks the ticket audit log
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @throws ApiException if fails to make API call
+   */
+  default void auditr153() {
+    auditr153(null);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> auditr153WithHttpInfo() {
+    return auditr153WithHttpInfo(null);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  void auditr153(@Nullable AUDITR153Options options);
+
+  /**
+   * Checks the ticket audit log
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> auditr153WithHttpInfo(@Nullable AUDITR153Options options);
 
   /**
    * Count the shelves, answering with the counts or with a task that was accepted
@@ -1785,6 +1832,57 @@ public interface StoreApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> submitTicket_0WithHttpInfo(@Nullable SubmitTicket0Options options);
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param ticketCode (required)
+   * @return {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  default TicketSettings ticketsSettings(String ticketCode) {
+    return ticketsSettings(ticketCode, null);
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param ticketCode (required)
+   * @return the API result wrapping {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(String ticketCode) {
+    return ticketsSettingsWithHttpInfo(ticketCode, null);
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * @param ticketCode (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  TicketSettings ticketsSettings(String ticketCode, @Nullable TicketsSettingsOptions options);
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * @param ticketCode (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(
+      String ticketCode, @Nullable TicketsSettingsOptions options);
 
   /**
    * Echoes a memo request with a TRACE request

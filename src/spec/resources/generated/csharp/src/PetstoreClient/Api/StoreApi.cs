@@ -99,6 +99,8 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] SubmitTicketAccepts = ["application/json"];
 
+    private static readonly string[] TicketsSettingsAccepts = ["application/json"];
+
     private static readonly string[] WatchNoticesAccepts = ["text/event-stream"];
 
     private static readonly string[] WatchOrderEnvelopesAccepts = ["text/event-stream"];
@@ -127,6 +129,62 @@ public class StoreApi : BaseApi, IStoreApi
         IReadOnlyDictionary<string, IAuthenticator>? schemeAuthenticators = null
     )
         : base(apiClient, config, authenticator, schemeAuthenticators) { }
+
+    /// <summary>
+    /// Checks the ticket audit log
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task AUDITR153Async(
+        AUDITR153Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = AUDITR153WithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Checks the ticket audit log (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<ApiResult<object?>> AUDITR153WithHttpInfoAsync(
+        AUDITR153Options? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/tickets/audits";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                [],
+                "application/json",
+                null,
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.AUDITR153",
+                operationId: "AUDIT_r153",
+                urlTemplate: "/store/tickets/audits",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Audit the shelves, answering with the slots or with a task that was accepted
@@ -3474,6 +3532,110 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.SubmitTicket_0",
                 operationId: "SubmitTicket",
                 urlTemplate: "/store/tickets/resubmissions",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Reads the settings of a ticket
+    /// </summary>
+    /// <param name="ticketCode"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[TicketSettings]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<TicketSettings> TicketsSettingsAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<TicketSettings>> task =
+            TicketsSettingsWithHttpInfoAsync(ticketCode, options, cancellationToken);
+        ApiResult<TicketSettings> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for TicketsSettings but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Reads the settings of a ticket (with HTTP info)
+    /// </summary>
+    /// <param name="ticketCode"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<TicketSettings>
+    > TicketsSettingsWithHttpInfoAsync(
+        string ticketCode,
+        TicketsSettingsOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (string.IsNullOrEmpty(ticketCode))
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'ticketCode' when calling StoreApi.TicketsSettings",
+                nameof(ticketCode)
+            );
+        }
+        string path = "/store/tickets/settings/{ticketCode}";
+        path = path.Replace(
+            "{" + nameof(ticketCode) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(ticketCode),
+                    ticketCode,
+                    "path",
+                    "string",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<TicketSettings>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                TicketsSettingsAccepts,
+                "application/json",
+                typeof(TicketSettings),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.TicketsSettings",
+                operationId: "tickets/settings",
+                urlTemplate: "/store/tickets/settings/{ticketCode}",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

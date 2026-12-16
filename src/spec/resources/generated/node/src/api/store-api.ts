@@ -38,6 +38,7 @@ import {
   StockItem,
   SubmitTicket,
   Swatch,
+  TicketSettings,
   TreeNode,
   Workspace,
   ShelfSlot,
@@ -80,6 +81,10 @@ export interface StoreApiInterface {
   auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>>;
+  auditr153(requestOptions?: RequestOptions): Promise<void>;
+  auditr153WithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>;
   countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
@@ -296,6 +301,14 @@ export interface StoreApiInterface {
   submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  ticketsSettings(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<TicketSettings>;
+  ticketsSettingsWithHttpInfo(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<TicketSettings>>;
   traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>;
   traceMemoWithHttpInfo(
     memoId: string,
@@ -410,6 +423,46 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "auditShelves",
       "/store/shelf-audit",
+    );
+  }
+
+  /**
+   * Checks the ticket audit log
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async auditr153(requestOptions?: RequestOptions): Promise<void> {
+    await this.auditr153WithHttpInfo(requestOptions);
+  }
+
+  /**
+   * Checks the ticket audit log (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async auditr153WithHttpInfo(
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    const path = `/store/tickets/audits`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      [],
+      "application/json",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "auditr153",
+      requestOptions,
+      undefined,
+      "AUDIT_r153",
+      "/store/tickets/audits",
     );
   }
 
@@ -2920,6 +2973,86 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "SubmitTicket",
       "/store/tickets/resubmissions",
+    );
+  }
+
+  /**
+   * Reads the settings of a ticket
+   * @param ticketCode  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return TicketSettings
+   * @throws {ApiException} if fails to make API call
+   */
+  async ticketsSettings(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<TicketSettings> {
+    const ticketsSettingsResult = await this.ticketsSettingsWithHttpInfo(
+      ticketCode,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiException, never a silently-cast `undefined`. */
+    if (ticketsSettingsResult.data == null) {
+      throw new ApiException(
+        ticketsSettingsResult.statusCode,
+        "Expected a response body for ticketsSettings but received none",
+        ticketsSettingsResult.headers,
+        ticketsSettingsResult.rawBody,
+        null,
+      );
+    }
+    return ticketsSettingsResult.data as TicketSettings;
+  }
+
+  /**
+   * Reads the settings of a ticket (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiException} if fails to make API call
+   */
+  async ticketsSettingsWithHttpInfo(
+    ticketCode: string,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<TicketSettings>> {
+    if (ticketCode == null || ticketCode === "") {
+      throw new TypeError(
+        "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings",
+      );
+    }
+    let path = `/store/tickets/settings/{ticketCode}`;
+    path = path.replace(
+      `{${"ticketCode"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "ticketCode",
+          ticketCode,
+          "path",
+          "string",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, TicketSettings)!,
+      NO_AUTH,
+      false,
+      "model",
+      "ticketsSettings",
+      requestOptions,
+      undefined,
+      "tickets/settings",
+      "/store/tickets/settings/{ticketCode}",
     );
   }
 

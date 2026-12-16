@@ -1155,6 +1155,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.store_api",
             "StoreApi",
+            "auditr153",
+            "Auditr153Options",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
             "count_shelves",
             "CountShelvesOptions",
             True,
@@ -1395,6 +1402,13 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "submit_ticket_0",
             "SubmitTicket0Options",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "tickets_settings",
+            "TicketsSettingsOptions",
             True,
         ),
         (

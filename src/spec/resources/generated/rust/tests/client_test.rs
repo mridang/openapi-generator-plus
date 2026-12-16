@@ -2617,6 +2617,29 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn auditr153(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("auditr153( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn auditr153_with_http_info(
+        &self,
+        options: Option<&Auditr153Options>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "auditr153_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn count_shelves(
         &self,
         options: Option<&CountShelvesOptions>,
@@ -3460,6 +3483,33 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn tickets_settings(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<TicketSettings, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "tickets_settings({:?}, options={})",
+            ticket_code,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn tickets_settings_with_http_info(
+        &self,
+        ticket_code: String,
+        options: Option<&TicketsSettingsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<TicketSettings>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "tickets_settings_with_http_info({:?}, options={})",
+            ticket_code,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn trace_memo(
         &self,
         memo_id: String,
@@ -3772,6 +3822,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let (store_listed, _) = read_group("src/api/store_api.rs", "StoreApiTrait");
     assert!(store_listed.contains(&"audit_shelves".to_string()));
     assert!(store_listed.contains(&"audit_shelves_with_http_info".to_string()));
+    assert!(store_listed.contains(&"auditr153".to_string()));
+    assert!(store_listed.contains(&"auditr153_with_http_info".to_string()));
     assert!(store_listed.contains(&"count_shelves".to_string()));
     assert!(store_listed.contains(&"count_shelves_with_http_info".to_string()));
     assert!(store_listed.contains(&"create_account".to_string()));
@@ -3839,6 +3891,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"submit_ticket_with_http_info".to_string()));
     assert!(store_listed.contains(&"submit_ticket_0".to_string()));
     assert!(store_listed.contains(&"submit_ticket_0_with_http_info".to_string()));
+    assert!(store_listed.contains(&"tickets_settings".to_string()));
+    assert!(store_listed.contains(&"tickets_settings_with_http_info".to_string()));
     assert!(store_listed.contains(&"trace_memo".to_string()));
     assert!(store_listed.contains(&"trace_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"watch_notices_stream".to_string()));
