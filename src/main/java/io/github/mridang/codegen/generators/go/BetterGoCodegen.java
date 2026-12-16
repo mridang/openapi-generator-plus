@@ -660,10 +660,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     protected boolean completeOptions(DecidedOptions options) {
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
-        final Set<String> goPrimitives =
-                Set.of(
-                        "string", "bool", "int32", "int64", "float32", "float64",
-                        "any", "byte", "[]byte");
         boolean hasModelImport = false;
         boolean hasIoImport = false;
         boolean hasBodySourceImport = false;
@@ -730,15 +726,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             // primitive (or sits inside a map) and would otherwise skip the model
             // import. Detected on the raw dataType, as a whole word so a user model
             // that merely ends in "DateTime" does not match.
-            // Strip the []/* wrappers up front, before any of the checks below,
-            // so this string modification never follows a validation of the same
-            // value (avoids spotbugs MODIFICATION_AFTER_VALIDATION).
             final String dataType = p.dataType;
             if (dataType != null && dataType.contains("BodySource")) {
                 hasBodySourceImport = true;
             }
-            final String baseType =
-                    dataType == null ? "" : dataType.replace("[]", "").replace("*", "");
             if (dataType != null && WRAPPER_TYPE.matcher(dataType).find()) {
                 hasModelImport = true;
             } else if ((p.isFile && dataType != null && !dataType.contains("BodySource"))
@@ -754,17 +745,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 hasTimeImport = true;
             } else if (dataType != null && dataType.contains("decimal.Decimal")) {
                 hasDecimalImport = true;
-            } else if ((!p.isPrimitiveType || p.isEnumRef)
-                    && dataType != null
-                    && !goPrimitives.contains(baseType)
-                    && !baseType.startsWith("map[")
-                    && !baseType.equals("uuid.UUID")
-                    && !baseType.equals("civil.Date")
-                    && !baseType.equals("time.Duration")
-                    && !baseType.equals("decimal.Decimal")
-                    && !baseType.equals("BodySource")) {
-                hasModelImport = true;
             }
+            /* The models package is dot-imported when the decided type names a model, at any depth. */
+            hasModelImport |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", "options");

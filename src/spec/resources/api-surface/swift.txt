@@ -572,6 +572,34 @@ PetstoreClient.Audit: init(tags: [String]? = nil, score: Int? = nil, payload: St
 PetstoreClient.Audit: let payload: String?
 PetstoreClient.Audit: let score: Int?
 PetstoreClient.Audit: let tags: [String]?
+PetstoreClient.AuditShelvesOptions: conforms to Swift.Sendable
+PetstoreClient.AuditShelvesOptions: conforms to Swift.SendableMetatype
+PetstoreClient.AuditShelvesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AuditShelvesOptions: let headers: [String: String]?
+PetstoreClient.AuditShelvesOptions: let maxRetries: Int?
+PetstoreClient.AuditShelvesOptions: let rawQuery: String?
+PetstoreClient.AuditShelvesOptions: let timeout: Int?
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Copyable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Decodable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Encodable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Equatable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Hashable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.Sendable
+PetstoreClient.AuditShelvesResponse: conforms to Swift.SendableMetatype
+PetstoreClient.AuditShelvesResponse: func actualInstance() -> Any
+PetstoreClient.AuditShelvesResponse: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.AuditShelvesResponse: func encode(to: any Encoder) throws
+PetstoreClient.AuditShelvesResponse: func hash(into: inout Hasher)
+PetstoreClient.AuditShelvesResponse: init(_: [ShelfSlot])
+PetstoreClient.AuditShelvesResponse: init(_: [String: AnyCodable])
+PetstoreClient.AuditShelvesResponse: init(from: any Decoder) throws
+PetstoreClient.AuditShelvesResponse: static func == (: AuditShelvesResponse,: AuditShelvesResponse) -> Bool
+PetstoreClient.AuditShelvesResponse: static func fromShelfSlotList(_: [ShelfSlot]) -> AuditShelvesResponse
+PetstoreClient.AuditShelvesResponse: static func fromStringAnyCodableMap(_: [String: AnyCodable]) -> AuditShelvesResponse
+PetstoreClient.AuditShelvesResponse: var asShelfSlotList: [ShelfSlot]? { get }
+PetstoreClient.AuditShelvesResponse: var asStringAnyCodableMap: [String: AnyCodable]? { get }
+PetstoreClient.AuditShelvesResponse: var isShelfSlotList: Bool { get }
+PetstoreClient.AuditShelvesResponse: var isStringAnyCodableMap: Bool { get }
 PetstoreClient.Authenticator: conforms to Swift.Sendable
 PetstoreClient.Authenticator: conforms to Swift.SendableMetatype
 PetstoreClient.Authenticator: func authHeaders() async throws -> [String: String]
@@ -650,6 +678,17 @@ PetstoreClient.BearerAuthenticator: override func authHeaders() async throws -> 
 PetstoreClient.BearerAuthenticator: override func host() -> String
 PetstoreClient.BearerAuthenticator: var debugDescription: String { get }
 PetstoreClient.BearerAuthenticator: var description: String { get }
+PetstoreClient.Binary: conforms to Swift.Decodable
+PetstoreClient.Binary: conforms to Swift.Encodable
+PetstoreClient.Binary: conforms to Swift.Equatable
+PetstoreClient.Binary: conforms to Swift.Hashable
+PetstoreClient.Binary: conforms to Swift.Sendable
+PetstoreClient.Binary: conforms to Swift.SendableMetatype
+PetstoreClient.Binary: func copy(checksum: String?? = .none) -> Binary
+PetstoreClient.Binary: func encode(to: any Encoder) throws
+PetstoreClient.Binary: init(checksum: String? = nil)
+PetstoreClient.Binary: init(from: any Decoder) throws
+PetstoreClient.Binary: let checksum: String?
 PetstoreClient.BinaryVault: conforms to Swift.Decodable
 PetstoreClient.BinaryVault: conforms to Swift.Encodable
 PetstoreClient.BinaryVault: conforms to Swift.Equatable
@@ -995,6 +1034,34 @@ PetstoreClient.ConstUnion: var asConstChildA: ConstChildA? { get }
 PetstoreClient.ConstUnion: var asConstChildB: ConstChildB? { get }
 PetstoreClient.ConstUnion: var isConstChildA: Bool { get }
 PetstoreClient.ConstUnion: var isConstChildB: Bool { get }
+PetstoreClient.CountShelvesOptions: conforms to Swift.Sendable
+PetstoreClient.CountShelvesOptions: conforms to Swift.SendableMetatype
+PetstoreClient.CountShelvesOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.CountShelvesOptions: let headers: [String: String]?
+PetstoreClient.CountShelvesOptions: let maxRetries: Int?
+PetstoreClient.CountShelvesOptions: let rawQuery: String?
+PetstoreClient.CountShelvesOptions: let timeout: Int?
+PetstoreClient.CountShelvesResponse: conforms to Swift.Copyable
+PetstoreClient.CountShelvesResponse: conforms to Swift.Decodable
+PetstoreClient.CountShelvesResponse: conforms to Swift.Encodable
+PetstoreClient.CountShelvesResponse: conforms to Swift.Equatable
+PetstoreClient.CountShelvesResponse: conforms to Swift.Hashable
+PetstoreClient.CountShelvesResponse: conforms to Swift.Sendable
+PetstoreClient.CountShelvesResponse: conforms to Swift.SendableMetatype
+PetstoreClient.CountShelvesResponse: func actualInstance() -> Any
+PetstoreClient.CountShelvesResponse: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.CountShelvesResponse: func encode(to: any Encoder) throws
+PetstoreClient.CountShelvesResponse: func hash(into: inout Hasher)
+PetstoreClient.CountShelvesResponse: init(_: ShelfCounts)
+PetstoreClient.CountShelvesResponse: init(_: [String: ShelfSlot])
+PetstoreClient.CountShelvesResponse: init(from: any Decoder) throws
+PetstoreClient.CountShelvesResponse: static func == (: CountShelvesResponse,: CountShelvesResponse) -> Bool
+PetstoreClient.CountShelvesResponse: static func fromShelfCounts(_: ShelfCounts) -> CountShelvesResponse
+PetstoreClient.CountShelvesResponse: static func fromStringShelfSlotMap(_: [String: ShelfSlot]) -> CountShelvesResponse
+PetstoreClient.CountShelvesResponse: var asShelfCounts: ShelfCounts? { get }
+PetstoreClient.CountShelvesResponse: var asStringShelfSlotMap: [String: ShelfSlot]? { get }
+PetstoreClient.CountShelvesResponse: var isShelfCounts: Bool { get }
+PetstoreClient.CountShelvesResponse: var isStringShelfSlotMap: Bool { get }
 PetstoreClient.Counters: conforms to Swift.Decodable
 PetstoreClient.Counters: conforms to Swift.Encodable
 PetstoreClient.Counters: conforms to Swift.Equatable
@@ -3521,6 +3588,26 @@ PetstoreClient.PlaceOrderOptions: let headers: [String: String]?
 PetstoreClient.PlaceOrderOptions: let maxRetries: Int?
 PetstoreClient.PlaceOrderOptions: let rawQuery: String?
 PetstoreClient.PlaceOrderOptions: let timeout: Int?
+PetstoreClient.PlanShelvesOptions: conforms to Swift.Sendable
+PetstoreClient.PlanShelvesOptions: conforms to Swift.SendableMetatype
+PetstoreClient.PlanShelvesOptions: init(slots: [String: ShelfSlot], labels: [String: [ShelfLabel]]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.PlanShelvesOptions: let headers: [String: String]?
+PetstoreClient.PlanShelvesOptions: let labels: [String: [ShelfLabel]]?
+PetstoreClient.PlanShelvesOptions: let maxRetries: Int?
+PetstoreClient.PlanShelvesOptions: let rawQuery: String?
+PetstoreClient.PlanShelvesOptions: let slots: [String: ShelfSlot]
+PetstoreClient.PlanShelvesOptions: let timeout: Int?
+PetstoreClient.PlanShelvesRequest: conforms to Swift.Decodable
+PetstoreClient.PlanShelvesRequest: conforms to Swift.Encodable
+PetstoreClient.PlanShelvesRequest: conforms to Swift.Equatable
+PetstoreClient.PlanShelvesRequest: conforms to Swift.Hashable
+PetstoreClient.PlanShelvesRequest: conforms to Swift.Sendable
+PetstoreClient.PlanShelvesRequest: conforms to Swift.SendableMetatype
+PetstoreClient.PlanShelvesRequest: func copy(slots: [String: ShelfSlot]? = nil) -> PlanShelvesRequest
+PetstoreClient.PlanShelvesRequest: func encode(to: any Encoder) throws
+PetstoreClient.PlanShelvesRequest: init(from: any Decoder) throws
+PetstoreClient.PlanShelvesRequest: init(slots: [String: ShelfSlot])
+PetstoreClient.PlanShelvesRequest: let slots: [String: ShelfSlot]
 PetstoreClient.PostNoteOptions: conforms to Swift.Sendable
 PetstoreClient.PostNoteOptions: conforms to Swift.SendableMetatype
 PetstoreClient.PostNoteOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4258,6 +4345,40 @@ PetstoreClient.Shape: var asCircle: Circle? { get }
 PetstoreClient.Shape: var asSquare: Square? { get }
 PetstoreClient.Shape: var isCircle: Bool { get }
 PetstoreClient.Shape: var isSquare: Bool { get }
+PetstoreClient.ShelfCounts: conforms to Swift.Decodable
+PetstoreClient.ShelfCounts: conforms to Swift.Encodable
+PetstoreClient.ShelfCounts: conforms to Swift.Equatable
+PetstoreClient.ShelfCounts: conforms to Swift.Hashable
+PetstoreClient.ShelfCounts: conforms to Swift.Sendable
+PetstoreClient.ShelfCounts: conforms to Swift.SendableMetatype
+PetstoreClient.ShelfCounts: func copy(counts: [Int64]?? = .none, byBin: [String: Int64]?? = .none) -> ShelfCounts
+PetstoreClient.ShelfCounts: func encode(to: any Encoder) throws
+PetstoreClient.ShelfCounts: init(counts: [Int64]? = nil, byBin: [String: Int64]? = nil)
+PetstoreClient.ShelfCounts: init(from: any Decoder) throws
+PetstoreClient.ShelfCounts: let byBin: [String: Int64]?
+PetstoreClient.ShelfCounts: let counts: [Int64]?
+PetstoreClient.ShelfLabel: conforms to Swift.Decodable
+PetstoreClient.ShelfLabel: conforms to Swift.Encodable
+PetstoreClient.ShelfLabel: conforms to Swift.Equatable
+PetstoreClient.ShelfLabel: conforms to Swift.Hashable
+PetstoreClient.ShelfLabel: conforms to Swift.Sendable
+PetstoreClient.ShelfLabel: conforms to Swift.SendableMetatype
+PetstoreClient.ShelfLabel: func copy(text: String?? = .none) -> ShelfLabel
+PetstoreClient.ShelfLabel: func encode(to: any Encoder) throws
+PetstoreClient.ShelfLabel: init(from: any Decoder) throws
+PetstoreClient.ShelfLabel: init(text: String? = nil)
+PetstoreClient.ShelfLabel: let text: String?
+PetstoreClient.ShelfSlot: conforms to Swift.Decodable
+PetstoreClient.ShelfSlot: conforms to Swift.Encodable
+PetstoreClient.ShelfSlot: conforms to Swift.Equatable
+PetstoreClient.ShelfSlot: conforms to Swift.Hashable
+PetstoreClient.ShelfSlot: conforms to Swift.Sendable
+PetstoreClient.ShelfSlot: conforms to Swift.SendableMetatype
+PetstoreClient.ShelfSlot: func copy(aisle: String?? = .none) -> ShelfSlot
+PetstoreClient.ShelfSlot: func encode(to: any Encoder) throws
+PetstoreClient.ShelfSlot: init(aisle: String? = nil)
+PetstoreClient.ShelfSlot: init(from: any Decoder) throws
+PetstoreClient.ShelfSlot: let aisle: String?
 PetstoreClient.Shipment: conforms to Swift.Decodable
 PetstoreClient.Shipment: conforms to Swift.Encodable
 PetstoreClient.Shipment: conforms to Swift.Equatable
@@ -4461,6 +4582,10 @@ PetstoreClient.StockItem: let priority: Priority
 PetstoreClient.StoreApi: conforms to PetstoreClient.StoreApiProtocol
 PetstoreClient.StoreApi: conforms to Swift.Sendable
 PetstoreClient.StoreApi: conforms to Swift.SendableMetatype
+PetstoreClient.StoreApi: func auditShelves(options: AuditShelvesOptions? = nil) async throws -> AuditShelvesResponse
+PetstoreClient.StoreApi: func auditShelvesWithHTTPInfo(options: AuditShelvesOptions? = nil) async throws -> ApiResult<AuditShelvesResponse>
+PetstoreClient.StoreApi: func countShelves(options: CountShelvesOptions? = nil) async throws -> CountShelvesResponse
+PetstoreClient.StoreApi: func countShelvesWithHTTPInfo(options: CountShelvesOptions? = nil) async throws -> ApiResult<CountShelvesResponse>
 PetstoreClient.StoreApi: func createAccount(account: Account, options: CreateAccountOptions? = nil) async throws -> Account
 PetstoreClient.StoreApi: func createAccountWithHTTPInfo(account: Account, options: CreateAccountOptions? = nil) async throws -> ApiResult<Account>
 PetstoreClient.StoreApi: func deleteOrder(orderId: Int64, options: DeleteOrderOptions? = nil) async throws
@@ -4512,6 +4637,8 @@ PetstoreClient.StoreApi: func patchMemo(memoId: String, memo: Memo, options: Pat
 PetstoreClient.StoreApi: func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil) async throws -> ApiResult<Memo>
 PetstoreClient.StoreApi: func placeOrder(order: Order? = nil, options: PlaceOrderOptions? = nil) async throws -> Order
 PetstoreClient.StoreApi: func placeOrderWithHTTPInfo(order: Order? = nil, options: PlaceOrderOptions? = nil) async throws -> ApiResult<Order>
+PetstoreClient.StoreApi: func planShelves(options: PlanShelvesOptions) async throws -> Binary
+PetstoreClient.StoreApi: func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
 PetstoreClient.StoreApi: func reserveStock(options: ReserveStockOptions? = nil) async throws -> ReserveStockResponse
 PetstoreClient.StoreApi: func reserveStockWithHTTPInfo(options: ReserveStockOptions? = nil) async throws -> ApiResult<ReserveStockResponse>
 PetstoreClient.StoreApi: func searchStore(options: SearchStoreOptions? = nil) async throws -> [Order]
@@ -4531,6 +4658,14 @@ PetstoreClient.StoreApi: inherits from PetstoreClient.BaseApi
 PetstoreClient.StoreApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
 PetstoreClient.StoreApiProtocol: conforms to Swift.Sendable
 PetstoreClient.StoreApiProtocol: conforms to Swift.SendableMetatype
+PetstoreClient.StoreApiProtocol: func auditShelves() async throws -> AuditShelvesResponse
+PetstoreClient.StoreApiProtocol: func auditShelves(options: AuditShelvesOptions?) async throws -> AuditShelvesResponse
+PetstoreClient.StoreApiProtocol: func auditShelvesWithHTTPInfo() async throws -> ApiResult<AuditShelvesResponse>
+PetstoreClient.StoreApiProtocol: func auditShelvesWithHTTPInfo(options: AuditShelvesOptions?) async throws -> ApiResult<AuditShelvesResponse>
+PetstoreClient.StoreApiProtocol: func countShelves() async throws -> CountShelvesResponse
+PetstoreClient.StoreApiProtocol: func countShelves(options: CountShelvesOptions?) async throws -> CountShelvesResponse
+PetstoreClient.StoreApiProtocol: func countShelvesWithHTTPInfo() async throws -> ApiResult<CountShelvesResponse>
+PetstoreClient.StoreApiProtocol: func countShelvesWithHTTPInfo(options: CountShelvesOptions?) async throws -> ApiResult<CountShelvesResponse>
 PetstoreClient.StoreApiProtocol: func createAccount(account: Account) async throws -> Account
 PetstoreClient.StoreApiProtocol: func createAccount(account: Account, options: CreateAccountOptions?) async throws -> Account
 PetstoreClient.StoreApiProtocol: func createAccountWithHTTPInfo(account: Account) async throws -> ApiResult<Account>
@@ -4631,6 +4766,8 @@ PetstoreClient.StoreApiProtocol: func placeOrder() async throws -> Order
 PetstoreClient.StoreApiProtocol: func placeOrder(order: Order?, options: PlaceOrderOptions?) async throws -> Order
 PetstoreClient.StoreApiProtocol: func placeOrderWithHTTPInfo() async throws -> ApiResult<Order>
 PetstoreClient.StoreApiProtocol: func placeOrderWithHTTPInfo(order: Order?, options: PlaceOrderOptions?) async throws -> ApiResult<Order>
+PetstoreClient.StoreApiProtocol: func planShelves(options: PlanShelvesOptions) async throws -> Binary
+PetstoreClient.StoreApiProtocol: func planShelvesWithHTTPInfo(options: PlanShelvesOptions) async throws -> ApiResult<Binary>
 PetstoreClient.StoreApiProtocol: func reserveStock() async throws -> ReserveStockResponse
 PetstoreClient.StoreApiProtocol: func reserveStock(options: ReserveStockOptions?) async throws -> ReserveStockResponse
 PetstoreClient.StoreApiProtocol: func reserveStockWithHTTPInfo() async throws -> ApiResult<ReserveStockResponse>
@@ -5623,6 +5760,9 @@ PetstoreClient: struct ApprovedAdoption
 PetstoreClient: struct AttachPetFilesOptions
 PetstoreClient: struct AttachPetFilesRequest
 PetstoreClient: struct Audit
+PetstoreClient: struct AuditShelvesOptions
+PetstoreClient: struct AuditShelvesResponse
+PetstoreClient: struct Binary
 PetstoreClient: struct BinaryVault
 PetstoreClient: struct Blobs
 PetstoreClient: struct CallInfo
@@ -5635,6 +5775,8 @@ PetstoreClient: struct ConflictErrorModel
 PetstoreClient: struct ConstChildA
 PetstoreClient: struct ConstChildB
 PetstoreClient: struct ConstUnion
+PetstoreClient: struct CountShelvesOptions
+PetstoreClient: struct CountShelvesResponse
 PetstoreClient: struct Counters
 PetstoreClient: struct CreateAccountOptions
 PetstoreClient: struct CreateAdoptionOptions
@@ -5778,6 +5920,8 @@ PetstoreClient: struct PhotoMetadata
 PetstoreClient: struct PhotoMetadataLocation
 PetstoreClient: struct PingHealthOptions
 PetstoreClient: struct PlaceOrderOptions
+PetstoreClient: struct PlanShelvesOptions
+PetstoreClient: struct PlanShelvesRequest
 PetstoreClient: struct PostNoteOptions
 PetstoreClient: struct PostNoteRequest
 PetstoreClient: struct PostNoteXmlOptions
@@ -5824,6 +5968,9 @@ PetstoreClient: struct SetPetAvatarThumbnailRequest
 PetstoreClient: struct SetPetPreferencesOptions
 PetstoreClient: struct SetPetPreferencesRequest
 PetstoreClient: struct Shape
+PetstoreClient: struct ShelfCounts
+PetstoreClient: struct ShelfLabel
+PetstoreClient: struct ShelfSlot
 PetstoreClient: struct Shipment
 PetstoreClient: struct Slot
 PetstoreClient: struct SlotChoice

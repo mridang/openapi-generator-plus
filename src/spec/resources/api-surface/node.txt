@@ -314,6 +314,17 @@ BearerAuthenticator.getCookieParams(): Record<string, string>
 BearerAuthenticator.getHost(): string
 BearerAuthenticator.getQueryParams(): Record<string, string>
 BearerAuthenticator.toJSON(): Record<string, string>
+Binary.__validate(): void
+Binary.constructor(data?: Partial<Binary>)
+Binary.equals(other: unknown): boolean
+Binary.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Binary.readonly checksum?: string | undefined
+Binary.static readonly __decimalFields: ReadonlySet<string>
+Binary.static readonly __propertyNames: ReadonlySet<string>
+Binary.static readonly __requiredNullableFields: ReadonlySet<string>
+Binary.static readonly __stringDecimalFields: ReadonlySet<string>
+Binary.static readonly __uuidFields: ReadonlySet<string>
+Binary.with(patch: Partial<Binary>): Binary
 BinaryVault.__validate(): void
 BinaryVault.constructor(data?: Partial<BinaryVault>)
 BinaryVault.equals(other: unknown): boolean
@@ -1867,6 +1878,19 @@ PhotoMetadataLocation.static readonly __stringDecimalFields: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __uuidFields: ReadonlySet<string>
 PhotoMetadataLocation.with(patch: Partial<PhotoMetadataLocation>): PhotoMetadataLocation
 PkceAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
+PlanShelvesOptions.readonly labels?: { [key: string]: ShelfLabel[]; } | undefined
+PlanShelvesOptions.readonly slots: { [key: string]: ShelfSlot; }
+PlanShelvesRequest.__validate(): void
+PlanShelvesRequest.constructor(data?: Partial<PlanShelvesRequest>)
+PlanShelvesRequest.equals(other: unknown): boolean
+PlanShelvesRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PlanShelvesRequest.readonly slots: { [key: string]: ShelfSlot; }
+PlanShelvesRequest.static readonly __decimalFields: ReadonlySet<string>
+PlanShelvesRequest.static readonly __propertyNames: ReadonlySet<string>
+PlanShelvesRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+PlanShelvesRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+PlanShelvesRequest.static readonly __uuidFields: ReadonlySet<string>
+PlanShelvesRequest.with(patch: Partial<PlanShelvesRequest>): PlanShelvesRequest
 PostNoteRequest.__validate(): void
 PostNoteRequest.constructor(data?: Partial<PostNoteRequest>)
 PostNoteRequest.equals(other: unknown): boolean
@@ -2246,6 +2270,40 @@ Shape.static readonly __requiredNullableFields: ReadonlySet<string>
 Shape.static readonly __stringDecimalFields: ReadonlySet<string>
 Shape.static readonly __uuidFields: ReadonlySet<string>
 Shape.with(patch: Partial<Shape>): Shape
+ShelfCounts.__validate(): void
+ShelfCounts.constructor(data?: Partial<ShelfCounts>)
+ShelfCounts.equals(other: unknown): boolean
+ShelfCounts.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ShelfCounts.readonly byBin?: { [key: string]: bigint; } | undefined
+ShelfCounts.readonly counts?: bigint[] | undefined
+ShelfCounts.static readonly __decimalFields: ReadonlySet<string>
+ShelfCounts.static readonly __propertyNames: ReadonlySet<string>
+ShelfCounts.static readonly __requiredNullableFields: ReadonlySet<string>
+ShelfCounts.static readonly __stringDecimalFields: ReadonlySet<string>
+ShelfCounts.static readonly __uuidFields: ReadonlySet<string>
+ShelfCounts.with(patch: Partial<ShelfCounts>): ShelfCounts
+ShelfLabel.__validate(): void
+ShelfLabel.constructor(data?: Partial<ShelfLabel>)
+ShelfLabel.equals(other: unknown): boolean
+ShelfLabel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ShelfLabel.readonly text?: string | undefined
+ShelfLabel.static readonly __decimalFields: ReadonlySet<string>
+ShelfLabel.static readonly __propertyNames: ReadonlySet<string>
+ShelfLabel.static readonly __requiredNullableFields: ReadonlySet<string>
+ShelfLabel.static readonly __stringDecimalFields: ReadonlySet<string>
+ShelfLabel.static readonly __uuidFields: ReadonlySet<string>
+ShelfLabel.with(patch: Partial<ShelfLabel>): ShelfLabel
+ShelfSlot.__validate(): void
+ShelfSlot.constructor(data?: Partial<ShelfSlot>)
+ShelfSlot.equals(other: unknown): boolean
+ShelfSlot.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ShelfSlot.readonly aisle?: string | undefined
+ShelfSlot.static readonly __decimalFields: ReadonlySet<string>
+ShelfSlot.static readonly __propertyNames: ReadonlySet<string>
+ShelfSlot.static readonly __requiredNullableFields: ReadonlySet<string>
+ShelfSlot.static readonly __stringDecimalFields: ReadonlySet<string>
+ShelfSlot.static readonly __uuidFields: ReadonlySet<string>
+ShelfSlot.with(patch: Partial<ShelfSlot>): ShelfSlot
 Shipment.__validate(): void
 Shipment.constructor(data?: Partial<Shipment>)
 Shipment.equals(other: unknown): boolean
@@ -2375,7 +2433,11 @@ StockItem.static readonly __requiredNullableFields: ReadonlySet<string>
 StockItem.static readonly __stringDecimalFields: ReadonlySet<string>
 StockItem.static readonly __uuidFields: ReadonlySet<string>
 StockItem.with(patch: Partial<StockItem>): StockItem
+StoreApi.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
+StoreApi.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
 StoreApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+StoreApi.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
+StoreApi.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
 StoreApi.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
 StoreApi.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApi.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
@@ -2427,6 +2489,8 @@ StoreApi.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOptions?: Reque
 StoreApi.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
 StoreApi.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
 StoreApi.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApi.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<Binary>
+StoreApi.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<Binary>>
 StoreApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 StoreApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 StoreApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -2454,6 +2518,10 @@ StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions):
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
 StoreApi.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApi.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
+StoreApiInterface.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
+StoreApiInterface.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
+StoreApiInterface.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
+StoreApiInterface.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
 StoreApiInterface.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
 StoreApiInterface.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApiInterface.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
@@ -2505,6 +2573,8 @@ StoreApiInterface.patchMemo(memoId: string, memo: DeepInput<Memo>, requestOption
 StoreApiInterface.patchMemoWithHttpInfo(memoId: string, memo: DeepInput<Memo>, requestOptions?: RequestOptions): Promise<ApiResult<Memo>>
 StoreApiInterface.placeOrder(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<Order>
 StoreApiInterface.placeOrderWithHttpInfo(order?: DeepInput<Order>, requestOptions?: RequestOptions): Promise<ApiResult<Order>>
+StoreApiInterface.planShelves(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<Binary>
+StoreApiInterface.planShelvesWithHttpInfo(options: PlanShelvesOptions, requestOptions?: RequestOptions): Promise<ApiResult<Binary>>
 StoreApiInterface.reserveStock(requestOptions?: RequestOptions): Promise<ReserveStockResponse>
 StoreApiInterface.reserveStockWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<ReserveStockResponse>>
 StoreApiInterface.searchStore(options?: SearchStoreOptions, requestOptions?: RequestOptions): Promise<Array<Order>>
@@ -2961,6 +3031,7 @@ class BadGatewayException<T = unknown> extends ServerException<T>
 class BadRequestException<T = unknown> extends ClientException<T>
 class BasicAuthenticator extends BaseAuthenticator
 class BearerAuthenticator extends BaseAuthenticator
+class Binary
 class BinaryVault
 class Blobs
 class BodySource
@@ -3089,6 +3160,7 @@ class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
+class PlanShelvesRequest
 class PostNoteRequest
 class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
@@ -3124,6 +3196,9 @@ class SessionCookieAuthenticator extends ApiKeyAuthenticator
 class SetPetAvatarRequest
 class SetPetPreferencesRequest
 class Shape
+class ShelfCounts
+class ShelfLabel
+class ShelfSlot
 class Shipment
 class Slot
 class SlotChoice
@@ -3184,11 +3259,15 @@ const AllowanceConfirmedEnum: { readonly True: true; }
 const AllowanceGradeEnum: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const AllowanceOffsetEnum: { readonly NumberMinus1: -1; readonly Number0: 0; readonly Number1: 1; }
 const AllowanceWeightEnum: { readonly Number0Dot5: 0.5; readonly Number1Dot0: 1; readonly Number2Dot5: 2.5; }
+const AuditShelvesResponse: new () => AuditShelvesResponse
+const AuditShelvesResponseVariants: readonly string[]
 const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; }
 const Bucket: { readonly Number0: 0; readonly Number1: 1; readonly Number2: 2; readonly Number4: 4; readonly Number8: 8; readonly Number12: 12; }
 const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
 const ConstChildAObjectEnum: { readonly ThreadItem: "thread_item"; }
 const ConstChildBObjectEnum: { readonly OtherItem: "other_item"; }
+const CountShelvesResponse: new () => CountShelvesResponse
+const CountShelvesResponseVariants: readonly string[]
 const Coverage: { readonly Basic: "basic"; readonly Try: "try"; readonly Class: "class"; readonly Gold: "gold "; }
 const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
@@ -3298,6 +3377,7 @@ interface ListPetsAfterOptions
 interface OpenedBody
 interface Page<T, C>
 interface PetApiInterface
+interface PlanShelvesOptions
 interface ProblemsApiInterface
 interface RegisterPetWebhookOptions
 interface RequestOptions
@@ -3329,6 +3409,7 @@ type AllowanceConfirmedEnum = (typeof AllowanceConfirmedEnum)[keyof typeof Allow
 type AllowanceGradeEnum = (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum]
 type AllowanceOffsetEnum = (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum]
 type AllowanceWeightEnum = (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum]
+type AuditShelvesResponse = Array<ShelfSlot> | { [key: string]: unknown }
 type Availability = (typeof Availability)[keyof typeof Availability]
 type BodyStream = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>
 type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
@@ -3338,6 +3419,7 @@ type ConstChildAObjectEnum = (typeof ConstChildAObjectEnum)[keyof typeof ConstCh
 type ConstChildBObjectEnum = (typeof ConstChildBObjectEnum)[keyof typeof ConstChildBObjectEnum]
 type ConstUnionType = ConstChildA | ConstChildB
 type ContentDecoder = (encoded: Uint8Array) => Uint8Array
+type CountShelvesResponse = ShelfCounts | { [key: string]: ShelfSlot }
 type Coverage = (typeof Coverage)[keyof typeof Coverage]
 type CredentialProvider = () => string | Promise<string>
 type DefaultsMeasureType = string | number

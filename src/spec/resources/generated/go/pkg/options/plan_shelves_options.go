@@ -2,6 +2,10 @@
 
 package options
 
+import (
+	. "petstore/pkg/models"
+)
+
 // PlanShelvesOptions carries the parameters for the PlanShelves operation.
 type PlanShelvesOptions struct {
 	Slots  map[string]ShelfSlot

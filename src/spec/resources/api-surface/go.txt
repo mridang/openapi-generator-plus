@@ -331,6 +331,7 @@ field petstore/pkg/models.AttachPetFilesRequest.File io.Reader `json:"file"`
 field petstore/pkg/models.Audit.Payload *string `json:"payload,omitempty"`
 field petstore/pkg/models.Audit.Score *int32 `json:"score,omitempty"`
 field petstore/pkg/models.Audit.Tags *[]string `json:"tags,omitempty"`
+field petstore/pkg/models.Binary.Checksum *string `json:"checksum,omitempty"`
 field petstore/pkg/models.BinaryVault.Labels *map[string][]byte `json:"labels,omitempty"`
 field petstore/pkg/models.BinaryVault.Seal *[]byte `json:"seal,omitempty"`
 field petstore/pkg/models.BinaryVault.Shards *[][]byte `json:"shards,omitempty"`
@@ -547,6 +548,7 @@ field petstore/pkg/models.PhotoMetadata.Location *petstore/pkg/models.PhotoMetad
 field petstore/pkg/models.PhotoMetadata.TakenAt *petstore/pkg/models.DateTime `json:"takenAt,omitempty"`
 field petstore/pkg/models.PhotoMetadataLocation.Lat *float64 `json:"lat,omitempty"`
 field petstore/pkg/models.PhotoMetadataLocation.Lng *float64 `json:"lng,omitempty"`
+field petstore/pkg/models.PlanShelvesRequest.Slots map[string]petstore/pkg/models.ShelfSlot `json:"slots"`
 field petstore/pkg/models.PostNoteRequest.Text string `json:"text"`
 field petstore/pkg/models.PriceBounds.Amount github.com/shopspring/decimal.Decimal `json:"amount"`
 field petstore/pkg/models.ProjectNotFound.Code *int32 `json:"code,omitempty"`
@@ -588,6 +590,10 @@ field petstore/pkg/models.SetPetPreferencesRequest.Route *string `json:"route,om
 field petstore/pkg/models.SetPetPreferencesRequest.Snooze *time.Duration `json:"snooze,omitempty"`
 field petstore/pkg/models.SetPetPreferencesRequest.Tags *[]string `json:"tags,omitempty"`
 field petstore/pkg/models.SetPetPreferencesRequest.Urgent *bool `json:"urgent,omitempty"`
+field petstore/pkg/models.ShelfCounts.ByBin *map[string]int64 `json:"byBin,omitempty"`
+field petstore/pkg/models.ShelfCounts.Counts *[]int64 `json:"counts,omitempty"`
+field petstore/pkg/models.ShelfLabel.Text *string `json:"text,omitempty"`
+field petstore/pkg/models.ShelfSlot.Aisle *string `json:"aisle,omitempty"`
 field petstore/pkg/models.Shipment.CustomsCode *string `json:"customsCode,omitempty"`
 field petstore/pkg/models.Shipment.Kind string `json:"kind"`
 field petstore/pkg/models.Shipment.Postcode *string `json:"postcode,omitempty"`
@@ -712,6 +718,8 @@ field petstore/pkg/options.ListPetPageNumbersOptions.Page *int32
 field petstore/pkg/options.ListPetPageNumbersOptions.PerPage *int32
 field petstore/pkg/options.ListPetsAfterOptions.Limit *int32
 field petstore/pkg/options.ListPetsAfterOptions.StartingAfter *string
+field petstore/pkg/options.PlanShelvesOptions.Labels *map[string][]petstore/pkg/models.ShelfLabel
+field petstore/pkg/options.PlanShelvesOptions.Slots map[string]petstore/pkg/models.ShelfSlot
 field petstore/pkg/options.RegisterPetWebhookOptions.CallbackUri string
 field petstore/pkg/options.RegisterPetWebhookOptions.Filter *any
 field petstore/pkg/options.RegisterPetWebhookOptions.Url string
@@ -946,6 +954,10 @@ func petstore/pkg/models.NewAppendPetNoteRequest() *petstore/pkg/models.AppendPe
 func petstore/pkg/models.NewApprovedAdoption(github.com/google/uuid.UUID, petstore/pkg/models.DateTime) *petstore/pkg/models.ApprovedAdoption
 func petstore/pkg/models.NewAttachPetFilesRequest(io.Reader) *petstore/pkg/models.AttachPetFilesRequest
 func petstore/pkg/models.NewAudit() *petstore/pkg/models.Audit
+func petstore/pkg/models.NewAuditShelvesResponse(any) petstore/pkg/models.AuditShelvesResponse
+func petstore/pkg/models.NewAuditShelvesResponseFromAnyMap(map[string]any) petstore/pkg/models.AuditShelvesResponse
+func petstore/pkg/models.NewAuditShelvesResponseFromShelfSlotSlice([]petstore/pkg/models.ShelfSlot) petstore/pkg/models.AuditShelvesResponse
+func petstore/pkg/models.NewBinary() *petstore/pkg/models.Binary
 func petstore/pkg/models.NewBinaryVault() *petstore/pkg/models.BinaryVault
 func petstore/pkg/models.NewBlobs() *petstore/pkg/models.Blobs
 func petstore/pkg/models.NewCar(string, int32) *petstore/pkg/models.Car
@@ -958,6 +970,9 @@ func petstore/pkg/models.NewConstChildB() *petstore/pkg/models.ConstChildB
 func petstore/pkg/models.NewConstUnion(any) petstore/pkg/models.ConstUnion
 func petstore/pkg/models.NewConstUnionFromConstChildA(petstore/pkg/models.ConstChildA) petstore/pkg/models.ConstUnion
 func petstore/pkg/models.NewConstUnionFromConstChildB(petstore/pkg/models.ConstChildB) petstore/pkg/models.ConstUnion
+func petstore/pkg/models.NewCountShelvesResponse(any) petstore/pkg/models.CountShelvesResponse
+func petstore/pkg/models.NewCountShelvesResponseFromShelfCounts(petstore/pkg/models.ShelfCounts) petstore/pkg/models.CountShelvesResponse
+func petstore/pkg/models.NewCountShelvesResponseFromShelfSlotMap(map[string]petstore/pkg/models.ShelfSlot) petstore/pkg/models.CountShelvesResponse
 func petstore/pkg/models.NewCounters() *petstore/pkg/models.Counters
 func petstore/pkg/models.NewDecimalContainers() *petstore/pkg/models.DecimalContainers
 func petstore/pkg/models.NewDefaultedUnionHolder() *petstore/pkg/models.DefaultedUnionHolder
@@ -1038,6 +1053,7 @@ func petstore/pkg/models.NewPhaseHolder() *petstore/pkg/models.PhaseHolder
 func petstore/pkg/models.NewPhoto() *petstore/pkg/models.Photo
 func petstore/pkg/models.NewPhotoMetadata() *petstore/pkg/models.PhotoMetadata
 func petstore/pkg/models.NewPhotoMetadataLocation() *petstore/pkg/models.PhotoMetadataLocation
+func petstore/pkg/models.NewPlanShelvesRequest(map[string]petstore/pkg/models.ShelfSlot) *petstore/pkg/models.PlanShelvesRequest
 func petstore/pkg/models.NewPostNoteRequest(string) *petstore/pkg/models.PostNoteRequest
 func petstore/pkg/models.NewPriceBounds(github.com/shopspring/decimal.Decimal) *petstore/pkg/models.PriceBounds
 func petstore/pkg/models.NewProbeHealthProbeParameter(any) petstore/pkg/models.ProbeHealthProbeParameter
@@ -1082,6 +1098,9 @@ func petstore/pkg/models.NewSetPetPreferencesRequest(string) *petstore/pkg/model
 func petstore/pkg/models.NewShape(any) petstore/pkg/models.Shape
 func petstore/pkg/models.NewShapeFromCircle(petstore/pkg/models.Circle) petstore/pkg/models.Shape
 func petstore/pkg/models.NewShapeFromSquare(petstore/pkg/models.Square) petstore/pkg/models.Shape
+func petstore/pkg/models.NewShelfCounts() *petstore/pkg/models.ShelfCounts
+func petstore/pkg/models.NewShelfLabel() *petstore/pkg/models.ShelfLabel
+func petstore/pkg/models.NewShelfSlot() *petstore/pkg/models.ShelfSlot
 func petstore/pkg/models.NewShipment(string) *petstore/pkg/models.Shipment
 func petstore/pkg/models.NewSlot() *petstore/pkg/models.Slot
 func petstore/pkg/models.NewSlotChoice(any) petstore/pkg/models.SlotChoice
@@ -1333,6 +1352,10 @@ method (*petstore/pkg.SseStream).GoString() string
 method (*petstore/pkg.SseStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.SseStream).StatusCode() int
 method (*petstore/pkg.SseStream).String() string
+method (*petstore/pkg.StoreApi).AuditShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AuditShelvesResponse, error)
+method (*petstore/pkg.StoreApi).AuditShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AuditShelvesResponse], error)
+method (*petstore/pkg.StoreApi).CountShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.CountShelvesResponse, error)
+method (*petstore/pkg.StoreApi).CountShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.CountShelvesResponse], error)
 method (*petstore/pkg.StoreApi).CreateAccount(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Account, error)
 method (*petstore/pkg.StoreApi).CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method (*petstore/pkg.StoreApi).DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
@@ -1384,6 +1407,8 @@ method (*petstore/pkg.StoreApi).PatchMemo(context.Context, string, petstore/pkg/
 method (*petstore/pkg.StoreApi).PatchMemoWithHTTPInfo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Memo], error)
 method (*petstore/pkg.StoreApi).PlaceOrder(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method (*petstore/pkg.StoreApi).PlaceOrderWithHTTPInfo(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
+method (*petstore/pkg.StoreApi).PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Binary, error)
+method (*petstore/pkg.StoreApi).PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Binary], error)
 method (*petstore/pkg.StoreApi).ReserveStock(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ReserveStockResponse, error)
 method (*petstore/pkg.StoreApi).ReserveStockWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ReserveStockResponse], error)
 method (*petstore/pkg.StoreApi).SearchStore(context.Context, *petstore/pkg/options.SearchStoreOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Order, error)
@@ -1613,7 +1638,11 @@ method (*petstore/pkg/models.AttachPetFilesRequest).Equal(*petstore/pkg/models.A
 method (*petstore/pkg/models.AttachPetFilesRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Audit).Equal(*petstore/pkg/models.Audit) bool
 method (*petstore/pkg/models.Audit).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AuditShelvesResponse).Equal(*petstore/pkg/models.AuditShelvesResponse) bool
+method (*petstore/pkg/models.AuditShelvesResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Availability).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.Binary).Equal(*petstore/pkg/models.Binary) bool
+method (*petstore/pkg/models.Binary).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.BinaryVault).Equal(*petstore/pkg/models.BinaryVault) bool
 method (*petstore/pkg/models.BinaryVault).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Blobs).Equal(*petstore/pkg/models.Blobs) bool
@@ -1638,6 +1667,8 @@ method (*petstore/pkg/models.ConstChildB).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ConstChildBObjectEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ConstUnion).Equal(*petstore/pkg/models.ConstUnion) bool
 method (*petstore/pkg/models.ConstUnion).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.CountShelvesResponse).Equal(*petstore/pkg/models.CountShelvesResponse) bool
+method (*petstore/pkg/models.CountShelvesResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Counters).Equal(*petstore/pkg/models.Counters) bool
 method (*petstore/pkg/models.Counters).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Coverage).UnmarshalJSON([]byte) error
@@ -1780,6 +1811,8 @@ method (*petstore/pkg/models.PhotoMetadata).Equal(*petstore/pkg/models.PhotoMeta
 method (*petstore/pkg/models.PhotoMetadata).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PhotoMetadataLocation).Equal(*petstore/pkg/models.PhotoMetadataLocation) bool
 method (*petstore/pkg/models.PhotoMetadataLocation).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.PlanShelvesRequest).Equal(*petstore/pkg/models.PlanShelvesRequest) bool
+method (*petstore/pkg/models.PlanShelvesRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PostNoteRequest).Equal(*petstore/pkg/models.PostNoteRequest) bool
 method (*petstore/pkg/models.PostNoteRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PriceBounds).Equal(*petstore/pkg/models.PriceBounds) bool
@@ -1836,6 +1869,12 @@ method (*petstore/pkg/models.SetPetPreferencesRequest).Equal(*petstore/pkg/model
 method (*petstore/pkg/models.SetPetPreferencesRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Shape).Equal(*petstore/pkg/models.Shape) bool
 method (*petstore/pkg/models.Shape).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ShelfCounts).Equal(*petstore/pkg/models.ShelfCounts) bool
+method (*petstore/pkg/models.ShelfCounts).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ShelfLabel).Equal(*petstore/pkg/models.ShelfLabel) bool
+method (*petstore/pkg/models.ShelfLabel).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ShelfSlot).Equal(*petstore/pkg/models.ShelfSlot) bool
+method (*petstore/pkg/models.ShelfSlot).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Shipment).Equal(*petstore/pkg/models.Shipment) bool
 method (*petstore/pkg/models.Shipment).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Slot).Equal(*petstore/pkg/models.Slot) bool
@@ -2189,9 +2228,19 @@ method (petstore/pkg/models.Audit).WithTags([]string) petstore/pkg/models.Audit
 method (petstore/pkg/models.Audit).WithoutPayload() petstore/pkg/models.Audit
 method (petstore/pkg/models.Audit).WithoutScore() petstore/pkg/models.Audit
 method (petstore/pkg/models.Audit).WithoutTags() petstore/pkg/models.Audit
+method (petstore/pkg/models.AuditShelvesResponse).ActualInstance() any
+method (petstore/pkg/models.AuditShelvesResponse).AsAnyMap() (map[string]any, bool)
+method (petstore/pkg/models.AuditShelvesResponse).AsShelfSlotSlice() ([]petstore/pkg/models.ShelfSlot, bool)
+method (petstore/pkg/models.AuditShelvesResponse).IsAnyMap() bool
+method (petstore/pkg/models.AuditShelvesResponse).IsShelfSlotSlice() bool
+method (petstore/pkg/models.AuditShelvesResponse).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Availability).IsValid() bool
 method (petstore/pkg/models.Availability).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Availability).String() string
+method (petstore/pkg/models.Binary).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.Binary).String() string
+method (petstore/pkg/models.Binary).WithChecksum(string) petstore/pkg/models.Binary
+method (petstore/pkg/models.Binary).WithoutChecksum() petstore/pkg/models.Binary
 method (petstore/pkg/models.BinaryVault).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.BinaryVault).String() string
 method (petstore/pkg/models.BinaryVault).WithLabels(map[string][]byte) petstore/pkg/models.BinaryVault
@@ -2259,6 +2308,12 @@ method (petstore/pkg/models.ConstUnion).AsConstChildB() (petstore/pkg/models.Con
 method (petstore/pkg/models.ConstUnion).IsConstChildA() bool
 method (petstore/pkg/models.ConstUnion).IsConstChildB() bool
 method (petstore/pkg/models.ConstUnion).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.CountShelvesResponse).ActualInstance() any
+method (petstore/pkg/models.CountShelvesResponse).AsShelfCounts() (petstore/pkg/models.ShelfCounts, bool)
+method (petstore/pkg/models.CountShelvesResponse).AsShelfSlotMap() (map[string]petstore/pkg/models.ShelfSlot, bool)
+method (petstore/pkg/models.CountShelvesResponse).IsShelfCounts() bool
+method (petstore/pkg/models.CountShelvesResponse).IsShelfSlotMap() bool
+method (petstore/pkg/models.CountShelvesResponse).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Counters).GetAdditionalProperties() map[string]int32
 method (petstore/pkg/models.Counters).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Counters).String() string
@@ -2848,6 +2903,9 @@ method (petstore/pkg/models.PhotoMetadataLocation).WithLat(float64) petstore/pkg
 method (petstore/pkg/models.PhotoMetadataLocation).WithLng(float64) petstore/pkg/models.PhotoMetadataLocation
 method (petstore/pkg/models.PhotoMetadataLocation).WithoutLat() petstore/pkg/models.PhotoMetadataLocation
 method (petstore/pkg/models.PhotoMetadataLocation).WithoutLng() petstore/pkg/models.PhotoMetadataLocation
+method (petstore/pkg/models.PlanShelvesRequest).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.PlanShelvesRequest).String() string
+method (petstore/pkg/models.PlanShelvesRequest).WithSlots(map[string]petstore/pkg/models.ShelfSlot) petstore/pkg/models.PlanShelvesRequest
 method (petstore/pkg/models.PostNoteRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PostNoteRequest).String() string
 method (petstore/pkg/models.PostNoteRequest).WithText(string) petstore/pkg/models.PostNoteRequest
@@ -3014,6 +3072,20 @@ method (petstore/pkg/models.Shape).AsSquare() (petstore/pkg/models.Square, bool)
 method (petstore/pkg/models.Shape).IsCircle() bool
 method (petstore/pkg/models.Shape).IsSquare() bool
 method (petstore/pkg/models.Shape).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ShelfCounts).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ShelfCounts).String() string
+method (petstore/pkg/models.ShelfCounts).WithByBin(map[string]int64) petstore/pkg/models.ShelfCounts
+method (petstore/pkg/models.ShelfCounts).WithCounts([]int64) petstore/pkg/models.ShelfCounts
+method (petstore/pkg/models.ShelfCounts).WithoutByBin() petstore/pkg/models.ShelfCounts
+method (petstore/pkg/models.ShelfCounts).WithoutCounts() petstore/pkg/models.ShelfCounts
+method (petstore/pkg/models.ShelfLabel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ShelfLabel).String() string
+method (petstore/pkg/models.ShelfLabel).WithText(string) petstore/pkg/models.ShelfLabel
+method (petstore/pkg/models.ShelfLabel).WithoutText() petstore/pkg/models.ShelfLabel
+method (petstore/pkg/models.ShelfSlot).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ShelfSlot).String() string
+method (petstore/pkg/models.ShelfSlot).WithAisle(string) petstore/pkg/models.ShelfSlot
+method (petstore/pkg/models.ShelfSlot).WithoutAisle() petstore/pkg/models.ShelfSlot
 method (petstore/pkg/models.Shipment).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Shipment).String() string
 method (petstore/pkg/models.Shipment).WithCustomsCode(string) petstore/pkg/models.Shipment
@@ -3444,6 +3516,10 @@ method petstore/pkg.ProblemsApiInterface.GetUpstream(context.Context, string, ..
 method petstore/pkg.ProblemsApiInterface.GetUpstreamWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
 method petstore/pkg.ProblemsApiInterface.TakeLock(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Result, error)
 method petstore/pkg.ProblemsApiInterface.TakeLockWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Result], error)
+method petstore/pkg.StoreApiInterface.AuditShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.AuditShelvesResponse, error)
+method petstore/pkg.StoreApiInterface.AuditShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.AuditShelvesResponse], error)
+method petstore/pkg.StoreApiInterface.CountShelves(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.CountShelvesResponse, error)
+method petstore/pkg.StoreApiInterface.CountShelvesWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.CountShelvesResponse], error)
 method petstore/pkg.StoreApiInterface.CreateAccount(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Account, error)
 method petstore/pkg.StoreApiInterface.CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method petstore/pkg.StoreApiInterface.DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
@@ -3495,6 +3571,8 @@ method petstore/pkg.StoreApiInterface.PatchMemo(context.Context, string, petstor
 method petstore/pkg.StoreApiInterface.PatchMemoWithHTTPInfo(context.Context, string, petstore/pkg/models.Memo, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Memo], error)
 method petstore/pkg.StoreApiInterface.PlaceOrder(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Order, error)
 method petstore/pkg.StoreApiInterface.PlaceOrderWithHTTPInfo(context.Context, *petstore/pkg/models.Order, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Order], error)
+method petstore/pkg.StoreApiInterface.PlanShelves(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Binary, error)
+method petstore/pkg.StoreApiInterface.PlanShelvesWithHTTPInfo(context.Context, *petstore/pkg/options.PlanShelvesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Binary], error)
 method petstore/pkg.StoreApiInterface.ReserveStock(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ReserveStockResponse, error)
 method petstore/pkg.StoreApiInterface.ReserveStockWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ReserveStockResponse], error)
 method petstore/pkg.StoreApiInterface.SearchStore(context.Context, *petstore/pkg/options.SearchStoreOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Order, error)
@@ -3738,7 +3816,9 @@ type petstore/pkg/models.AppendPetNoteRequest struct
 type petstore/pkg/models.ApprovedAdoption struct
 type petstore/pkg/models.AttachPetFilesRequest struct
 type petstore/pkg/models.Audit struct
+type petstore/pkg/models.AuditShelvesResponse struct
 type petstore/pkg/models.Availability string
+type petstore/pkg/models.Binary struct
 type petstore/pkg/models.BinaryVault struct
 type petstore/pkg/models.Blobs struct
 type petstore/pkg/models.Bucket int
@@ -3753,6 +3833,7 @@ type petstore/pkg/models.ConstChildAObjectEnum string
 type petstore/pkg/models.ConstChildB struct
 type petstore/pkg/models.ConstChildBObjectEnum string
 type petstore/pkg/models.ConstUnion struct
+type petstore/pkg/models.CountShelvesResponse struct
 type petstore/pkg/models.Counters struct
 type petstore/pkg/models.Coverage string
 type petstore/pkg/models.DateTime struct
@@ -3834,6 +3915,7 @@ type petstore/pkg/models.PhaseHolder struct
 type petstore/pkg/models.Photo struct
 type petstore/pkg/models.PhotoMetadata struct
 type petstore/pkg/models.PhotoMetadataLocation struct
+type petstore/pkg/models.PlanShelvesRequest struct
 type petstore/pkg/models.PostNoteRequest struct
 type petstore/pkg/models.PriceBounds struct
 type petstore/pkg/models.Priority int
@@ -3864,6 +3946,9 @@ type petstore/pkg/models.SetPetAvatarThumbnailRequest struct
 type petstore/pkg/models.SetPetPreferencesRequest struct
 type petstore/pkg/models.Set[T comparable] []T
 type petstore/pkg/models.Shape struct
+type petstore/pkg/models.ShelfCounts struct
+type petstore/pkg/models.ShelfLabel struct
+type petstore/pkg/models.ShelfSlot struct
 type petstore/pkg/models.Shipment struct
 type petstore/pkg/models.Slot struct
 type petstore/pkg/models.SlotChoice struct
@@ -3948,6 +4033,7 @@ type petstore/pkg/options.ListPetPageNumbersOptions struct
 type petstore/pkg/options.ListPetsAfterOptions struct
 type petstore/pkg/options.OptionsMemoResponseHeaders struct
 type petstore/pkg/options.PatchMemoResponseHeaders struct
+type petstore/pkg/options.PlanShelvesOptions struct
 type petstore/pkg/options.ReadPetAsMachineOptions struct
 type petstore/pkg/options.RegisterPetWebhookOptions struct
 type petstore/pkg/options.SchedulePetReminderOptions struct
