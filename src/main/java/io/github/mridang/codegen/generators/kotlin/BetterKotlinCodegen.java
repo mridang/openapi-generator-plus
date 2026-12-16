@@ -1,11 +1,12 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.nio.file.Files;
@@ -894,9 +895,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             + envNames.get(name) + "` (an empty value counts as unset)");
             constructorParams.add(param);
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             constructorParams.add(providerParam("tokenProvider"));
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             constructorParams.add(providerParam("apiKeyProvider"));
         }
         ctx.put("constructorParams", constructorParams);
@@ -973,25 +974,25 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildKotlinSuperArgs(SchemeAuthSpec spec, Map<String, String> env) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password",
                     "\"" + env.get("username") + "\"", "\"" + env.get("password") + "\"");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token?.takeIf { it.isNotEmpty() }", "tokenProvider", "\"" + env.get("token") + "\"");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + escapeKotlinString(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation." + spec.keyIn(), "apiKeyProvider",
                     "\"" + env.get("apiKey") + "\"");
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", resolvedCredential("clientId", env),
                     resolvedCredential("clientSecret", env),
                     "\"" + spec.tokenUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1000,7 +1001,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("username", env), resolvedCredential("password", env),
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
@@ -1009,18 +1010,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     resolvedCredential("redirectUri", env), formatKotlinScopes(spec.scopes()),
                     refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", formatKotlinScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "null";
             return List.of("host", resolvedCredential("clientId", env),
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatKotlinScopes(spec.scopes()), refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     resolvedCredential("clientId", env), resolvedCredential("clientSecret", env),
                     resolvedCredential("redirectUri", env), "listOf()");

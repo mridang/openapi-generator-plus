@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.collect.ImmutableMap;
@@ -730,7 +732,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final List<Map<String, Object>> envVars,
             @Nullable final String metadataUrlLiteral) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         entry.put("hasOAuth2MetadataUrl", metadataUrlLiteral != null);
         if (metadataUrlLiteral != null) {
             entry.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
@@ -741,10 +743,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (namespaceSuffix != null) {
             entry.put("namespaceSuffix", namespaceSuffix);
         }
-        entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-        entry.put("isBearer", "BearerAuthenticator".equals(spec.baseClass()));
-        entry.put("isDigest", "DigestAuthenticator".equals(spec.baseClass()));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+        entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
+        entry.put("isDigest", spec.kind() == SchemeKind.DIGEST);
+        entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("isOAuth", spec.isOAuth());
         final String baseClass = spec.baseClass();
         entry.put("isPasswordFlow", "OAuth2PasswordAuthenticator".equals(baseClass));
@@ -804,7 +806,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 scheme.put("schemeName", entry.getKey());
                 scheme.put("paramName", arg);
                 scheme.put("argName", CSHARP_KEYWORDS.contains(arg) ? "@" + arg : arg);
-                scheme.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+                scheme.put("className", spec.className());
                 if (spec.isOAuth()) {
                     scheme.put("namespaceSuffix", "OAuth");
                 }

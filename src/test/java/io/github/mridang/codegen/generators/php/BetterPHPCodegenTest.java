@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import static org.assertj.core.api.Assertions.assertThat;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -311,10 +312,10 @@ class BetterPHPCodegenTest {
         return entry;
     }
 
-    private static AbstractBetterCodegen.SchemeAuthSpec scheme(String baseClass, String... params) {
+    private static SchemeAuthSpec scheme(String baseClass, String... params) {
         final List<String> paramNames = new ArrayList<>(List.of("host"));
         paramNames.addAll(List.of(params));
-        return new AbstractBetterCodegen.SchemeAuthSpec(
+        return new SchemeAuthSpec(
                 "scheme", "Scheme", "", baseClass, false, paramNames,
                 null, null, null, null, null, null, null);
     }

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.collect.ImmutableMap;
@@ -8,7 +10,6 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -1065,27 +1066,27 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             ctx.put("metadataUrlLiteral", toElixirStringLiteral(String.valueOf(metadataUrl)));
         }
         if (!credentials.isEmpty()) {
-            final String className = spec.schemeClass() + spec.oauthSuffix() + "Authenticator";
+            final String className = spec.className();
             final Map<String, Object> entry = new HashMap<>();
             entry.put("className", className);
             entry.put("module", ctx.get("package") + "." + className);
             entry.put("schemeName", spec.schemeName());
             entry.put("credentials", credentials);
             entry.put("firstEnvName", credentials.get(0).get("envName"));
-            entry.put("isBearer", "BearerAuthenticator".equals(spec.baseClass()));
-            entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-            entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+            entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
+            entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+            entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
             /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
             entry.put(
                     "metadataUrlTest",
                     metadataUrl != null
-                            && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                            && claimFirstScheme("metadata_url", spec));
             entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
             /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-            final boolean device = "OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass());
+            final boolean device = spec.kind() == SchemeKind.DEVICE_AUTHORIZATION;
             entry.put(
                     "deviceTest",
-                    device && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("deviceTest"))));
+                    device && claimFirstScheme("device", spec));
             if (device) {
                 entry.put("deviceAuthorizationUrlLiteral", toElixirStringLiteral(spec.authorizationUrl()));
                 entry.put("deviceTokenUrlLiteral", toElixirStringLiteral(spec.tokenUrl()));
@@ -1127,21 +1128,18 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return "[" + String.join(", ", quoted) + "]";
     }
 
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)"
-                    + " — toLowerCase(Locale.ROOT) is intentional and safe here")
     private List<String> buildElixirSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass()) || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", toElixirStringLiteral(spec.keyParamName()), "api_key",
                     ":" + (spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", "client_id", "client_secret",
                     toElixirStringLiteral(spec.tokenUrl()), formatElixirScopes(spec.scopes()));
         }
@@ -1149,7 +1147,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         // positional parameters end at the scopes list. It is written without
         // brackets, which is the form mix format settles on — after two passes,
         // which is why the formatter step runs twice.
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final List<String> args = new ArrayList<>(List.of("host", "client_id", "client_secret",
                     toElixirStringLiteral(spec.tokenUrl()), "username", "password",
                     formatElixirScopes(spec.scopes())));
@@ -1158,7 +1156,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
             return args;
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final List<String> args = new ArrayList<>(List.of("host", "client_id", "client_secret",
                     toElixirStringLiteral(spec.authorizationUrl()),
                     toElixirStringLiteral(spec.tokenUrl()),
@@ -1168,11 +1166,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
             return args;
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", "client_id", toElixirStringLiteral(spec.authorizationUrl()),
                     formatElixirScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final List<String> args = new ArrayList<>(List.of("host", "client_id",
                     toElixirStringLiteral(spec.authorizationUrl()),
                     toElixirStringLiteral(spec.tokenUrl()),
@@ -1182,7 +1180,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
             return args;
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", toElixirStringLiteral(spec.openIdConnectUrl()),
                     "client_id", "client_secret", "redirect_uri",
                     formatElixirScopes(spec.scopes()));

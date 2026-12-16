@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.java;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -1250,8 +1252,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
-        ctx.put("isBearerWrapper", "BearerAuthenticator".equals(spec.baseClass()));
-        ctx.put("isDigestWrapper", "DigestAuthenticator".equals(spec.baseClass()));
+        ctx.put("isBearerWrapper", spec.kind() == SchemeKind.BEARER);
+        ctx.put("isDigestWrapper", spec.kind() == SchemeKind.DIGEST);
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
@@ -1334,47 +1336,47 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildJavaSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + escapeJavaLiteral(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation." + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", formatJavaScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", "username", "password",
                     formatJavaScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     "redirectUri", formatJavaScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", formatJavaScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "(String) null";
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatJavaScopes(spec.scopes()), refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     "clientId", "clientSecret", "redirectUri", "List.of()");
         }

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
@@ -7,7 +9,6 @@ import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -1511,7 +1512,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             ctx.put("typeImports", List.of(imp("CredentialProvider", "./credentials")));
         }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
@@ -1525,7 +1526,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * URLs and scopes as literals, so the generated test checks the wrapper passes them (D191).
      */
     private void recordDeviceAuthorizationScheme(SchemeAuthSpec spec, String className) {
-        if (!"OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() != SchemeKind.DEVICE_AUTHORIZATION) {
             return;
         }
         final Map<String, Object> entry = new HashMap<>();
@@ -1593,41 +1594,41 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private List<Map<String, String>> buildNodeImports(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             return List.of(imp("BasicAuthenticator", "./basic-authenticator"));
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of(imp("BearerAuthenticator", "./bearer-authenticator"));
         }
-        if ("DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DIGEST) {
             return List.of(imp("DigestAuthenticator", "./digest-authenticator"));
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of(
                     imp("ApiKeyAuthenticator", "./api-key-authenticator"),
                     imp("ApiKeyLocation", "./api-key-location"));
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of(imp("OAuth2ClientCredentialsAuthenticator",
                     "./oauth2-client-credentials-authenticator"));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             return List.of(imp("OAuth2PasswordAuthenticator",
                     "./oauth2-password-authenticator"));
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             return List.of(imp("OAuth2AuthorizationCodeAuthenticator",
                     "./oauth2-authorization-code-authenticator"));
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of(imp("OAuth2ImplicitAuthenticator",
                     "./oauth2-implicit-authenticator"));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             return List.of(imp("OAuth2DeviceAuthorizationAuthenticator",
                     "./oauth2-device-authorization-authenticator"));
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of(imp("OpenIdConnectAuthenticator",
                     "./openid-connect-authenticator"));
         }
@@ -1759,62 +1760,62 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private List<String> buildNodeSuperArgs(SchemeAuthSpec spec, Map<String, String> envNames) {
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             return List.of("host",
                     "resolveCredential(username, " + quoteSingle(envName(envNames, "username"))
                             + ", 'Basic auth username')",
                     "resolveCredential(password, " + quoteSingle(envName(envNames, "password"))
                             + ", 'Basic auth password')");
         }
-        if ("DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DIGEST) {
             return List.of("host",
                     "resolveCredential(username, " + quoteSingle(envName(envNames, "username"))
                             + ", 'Digest username')",
                     "resolveCredential(password, " + quoteSingle(envName(envNames, "password"))
                             + ", 'Digest password')");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host",
                     "typeof token === 'function' ? token : resolveCredential(token, "
                             + quoteSingle(envName(envNames, "token")) + ", 'Bearer token')");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
             return List.of("host", quoteSingle(keyName),
                     "resolveCredential(apiKey, " + quoteSingle(envName(envNames, "apiKey")) + ", "
                             + quoteSingle("API key for '" + keyName + "'") + ")",
                     "ApiKeyLocation." + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
                     "'" + spec.tokenUrl() + "'", formatNodeScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "null";
             return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
                     "'" + spec.tokenUrl() + "'", oauthArg(envNames, "username"),
                     oauthArg(envNames, "password"), formatNodeScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "null";
             return List.of("host", oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
                     "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
                     oauthArg(envNames, "redirectUri"), formatNodeScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", oauthArg(envNames, "clientId"),
                     "'" + spec.authorizationUrl() + "'", formatNodeScopes(spec.scopes()));
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "null";
             return List.of("host", oauthArg(envNames, "clientId"),
                     "'" + spec.authorizationUrl() + "'", "'" + spec.tokenUrl() + "'",
                     formatNodeScopes(spec.scopes()), refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "'" + spec.openIdConnectUrl() + "'",
                     oauthArg(envNames, "clientId"), oauthArg(envNames, "clientSecret"),
                     oauthArg(envNames, "redirectUri"), "[]");

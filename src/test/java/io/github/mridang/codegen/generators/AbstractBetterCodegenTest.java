@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.LinkedHashMap;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -1900,15 +1901,15 @@ class AbstractBetterCodegenTest {
             .flows(flows);
 
     assertEquals(List.of("clientCredentials", "authorizationCode"),
-        AbstractBetterCodegen.declaredOAuthFlows(scheme));
-    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+        io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs.declaredOAuthFlows(scheme));
+    final List<SchemeAuthSpec> specs =
         codegen("java").buildSchemeAuthSpecs("sso", scheme);
     assertAll(
         () -> assertEquals(List.of("ClientCredentials", "AuthorizationCode"),
-            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::oauthSuffix).collect(Collectors.toList())),
+            specs.stream().map(SchemeAuthSpec::oauthSuffix).collect(Collectors.toList())),
         () -> assertEquals(List.of("OAuth2ClientCredentialsAuthenticator",
             "OAuth2AuthorizationCodeAuthenticator"),
-            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::baseClass).collect(Collectors.toList())));
+            specs.stream().map(SchemeAuthSpec::baseClass).collect(Collectors.toList())));
   }
 
   @Test
@@ -1929,7 +1930,7 @@ class AbstractBetterCodegenTest {
         .components(new io.swagger.v3.oas.models.Components().addSecuritySchemes("sso", scheme));
     final AbstractBetterCodegen codegen = codegen("java");
     codegen.processOpenAPI(openAPI);
-    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+    final List<SchemeAuthSpec> specs =
         codegen.buildSchemeAuthSpecs("sso", scheme);
     final List<String> implicitFields = specs.stream()
         .filter(spec -> "Implicit".equals(spec.oauthSuffix()))
@@ -1955,7 +1956,7 @@ class AbstractBetterCodegenTest {
     assertEquals(
         "Unsupported http security scheme 'negotiate' for 'legacy': only basic, bearer and digest"
             + " get an authenticator",
-        AbstractBetterCodegen.unsupportedSchemeMessage("legacy", negotiate));
+        io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs.unsupportedSchemeMessage("legacy", negotiate));
     assertEquals(null, codegen("java").buildSchemeAuthSpec("legacy", negotiate));
   }
 
@@ -1966,7 +1967,7 @@ class AbstractBetterCodegenTest {
         new io.swagger.v3.oas.models.security.SecurityScheme()
             .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
             .scheme("Digest");
-    final AbstractBetterCodegen.SchemeAuthSpec spec =
+    final SchemeAuthSpec spec =
         java.util.Objects.requireNonNull(codegen("java").buildSchemeAuthSpec("legacy", digest));
     assertEquals("DigestAuthenticator", spec.baseClass());
     assertEquals(java.util.List.of("host", "username", "password"), spec.paramNames());
@@ -3079,7 +3080,7 @@ class AbstractBetterCodegenTest {
     @DisplayName("an api_key scheme gets its own authenticator beside the SDK's ApiKeyAuthenticator")
     void anApiKeySchemeDoesNotRedefineTheBuiltInAuthenticator() {
         final AbstractBetterCodegen codegen = codegen("java");
-        final AbstractBetterCodegen.SchemeAuthSpec spec = Objects.requireNonNull(codegen.buildSchemeAuthSpec("api_key",
+        final SchemeAuthSpec spec = Objects.requireNonNull(codegen.buildSchemeAuthSpec("api_key",
                 new io.swagger.v3.oas.models.security.SecurityScheme()
                         .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
                         .in(io.swagger.v3.oas.models.security.SecurityScheme.In.HEADER)

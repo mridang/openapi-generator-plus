@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
@@ -7,7 +9,6 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -1236,7 +1237,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         entry.put(
                 "metadataUrlTest",
                 metadataUrl != null
-                        && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         entry.put("className", ctx.get("className"));
         entry.put("namespace", spec.isOAuth() ? "Auth::OAuth" : "Auth");
@@ -1248,10 +1249,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
         entry.put("credentials", credentials);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-        final boolean device = "OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass());
+        final boolean device = spec.kind() == SchemeKind.DEVICE_AUTHORIZATION;
         entry.put(
                 "deviceTest",
-                device && schemeEnvironmentEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("deviceTest"))));
+                device && claimFirstScheme("device", spec));
         if (device) {
             entry.put("deviceFile", NamingConvention.SNAKE_CASE.apply(String.valueOf(ctx.get("className"))));
             entry.put("deviceAuthorizationUrl", spec.authorizationUrl());
@@ -1378,22 +1379,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     private List<String> buildRubySuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass()) || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", toRubyStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key",
                     "ApiKeyLocation::" + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id", "client_secret",
                     "'" + spec.tokenUrl() + "'", scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1402,7 +1403,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "username", "password", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             final String scopes = formatRubyScopes(spec.scopes());
@@ -1411,12 +1412,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "redirect_uri", scopes,
                     "refresh_url: " + refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             final String scopes = formatRubyScopes(spec.scopes());
             return List.of("host", "client_id",
                     "'" + spec.authorizationUrl() + "'", scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "'" + spec.refreshUrl() + "'" : "nil";
             return List.of("host", "client_id",
@@ -1424,7 +1425,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     formatRubyScopes(spec.scopes()),
                     "refresh_url: " + refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "'" + spec.openIdConnectUrl() + "'",
                     "client_id", "client_secret", "redirect_uri", "[]");
         }

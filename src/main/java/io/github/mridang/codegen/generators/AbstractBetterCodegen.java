@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import java.util.EnumMap;
 import io.github.mridang.codegen.generators.files.FileCondition;
 import io.github.mridang.codegen.generators.files.FilePlan;
@@ -1457,7 +1460,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     }
                 }
             } else if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                    && hasDeviceFlow(entry.getKey())) {
+                    && securitySchemeSpecs.all(entry.getKey(), scheme).stream()
+                            .anyMatch(spec -> spec.kind() == SchemeKind.DEVICE_AUTHORIZATION)) {
                 hasOAuth2DeviceAuthorization = true;
             }
             if (scheme.getType() == SecurityScheme.Type.OAUTH2
@@ -1484,12 +1488,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         || hasOAuth2AuthorizationCode
                         || hasOAuth2Implicit
                         || hasOAuth2DeviceAuthorization;
-    }
-
-    /** Whether the named scheme declares a device authorization flow in the raw document (D191). */
-    private boolean hasDeviceFlow(String schemeName) {
-        final RawSpecReader.RawSecurityScheme raw = rawSecuritySchemes().get(schemeName);
-        return raw != null && raw.hasDeviceFlow();
     }
 
     /** Environment variable of every credential field of every scheme (F862). */
@@ -1749,186 +1747,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     // SchemeAuthSpec — language-agnostic descriptor for a single security scheme
     // =========================================================================
 
-    /**
-     * Language-agnostic descriptor for a single OpenAPI security scheme.
-     * Built once by {@link #buildSchemeAuthSpec} and passed to the
-     * language-specific {@link #renderSchemeAuthenticator} to produce source.
-     */
-    public static final class SchemeAuthSpec {
-        private final String schemeName;
-        private final String schemeClass;
-        private final String oauthSuffix;
-        private final String baseClass;
-        private final boolean isOAuth;
-        private final List<String> paramNames;
-        @Nullable private final String keyParamName;
-        @Nullable private final String keyIn;
-        @Nullable private final String tokenUrl;
-        @Nullable private final String authorizationUrl;
-        @Nullable private final String refreshUrl;
-        @Nullable private final String openIdConnectUrl;
-        @Nullable private final Map<String, String> scopes;
-        private final boolean primary;
 
-        public SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
-                String baseClass, boolean isOAuth, List<String> paramNames,
-                @Nullable String keyParamName, @Nullable String keyIn,
-                @Nullable String tokenUrl, @Nullable String authorizationUrl,
-                @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
-                @Nullable Map<String, String> scopes) {
-            this(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth, paramNames,
-                    keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl, openIdConnectUrl,
-                    scopes, true);
-        }
-
-        private SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
-                String baseClass, boolean isOAuth, List<String> paramNames,
-                @Nullable String keyParamName, @Nullable String keyIn,
-                @Nullable String tokenUrl, @Nullable String authorizationUrl,
-                @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
-                @Nullable Map<String, String> scopes, boolean primary) {
-            this.primary = primary;
-            this.schemeName = schemeName;
-            this.schemeClass = schemeClass;
-            this.oauthSuffix = oauthSuffix;
-            this.baseClass = baseClass;
-            this.isOAuth = isOAuth;
-            this.paramNames = List.copyOf(paramNames);
-            this.keyParamName = keyParamName;
-            this.keyIn = keyIn;
-            this.tokenUrl = tokenUrl;
-            this.authorizationUrl = authorizationUrl;
-            this.refreshUrl = refreshUrl;
-            this.openIdConnectUrl = openIdConnectUrl;
-            this.scopes = scopes != null ? Collections.unmodifiableMap(new LinkedHashMap<>(scopes)) : null;
-        }
-
-        /**
-         * Whether this is the scheme's primary authenticator. A scheme with several OAuth2 flows
-         * has one primary authenticator (its first flow, the one the client takes as the credential
-         * for the scheme) and one more for each further flow (#91). Registrations that describe the
-         * scheme as a whole (the client credentials, the per-scheme tests, the metadata) use only
-         * the primary one; the additional classes are written alone.
-         */
-        public boolean isPrimary() {
-            return primary;
-        }
-
-        /** This spec as an additional flow's authenticator: the same class, not the scheme's primary. */
-        SchemeAuthSpec asAdditional() {
-            return new SchemeAuthSpec(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth,
-                    paramNames, keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl,
-                    openIdConnectUrl, scopes, false);
-        }
-
-        public String schemeName() { return schemeName; }
-        public String schemeClass() { return schemeClass; }
-        public String oauthSuffix() { return oauthSuffix; }
-        public String baseClass() { return baseClass; }
-        public boolean isOAuth() { return isOAuth; }
-        public List<String> paramNames() { return paramNames; }
-        @Nullable public String keyParamName() { return keyParamName; }
-        @Nullable public String keyIn() { return keyIn; }
-        @Nullable public String tokenUrl() { return tokenUrl; }
-        @Nullable public String authorizationUrl() { return authorizationUrl; }
-        @Nullable public String refreshUrl() { return refreshUrl; }
-        @Nullable public String openIdConnectUrl() { return openIdConnectUrl; }
-        @Nullable public Map<String, String> scopes() { return scopes; }
-    }
-
-    /**
-     * Builds a {@link SchemeAuthSpec} from a raw OpenAPI security scheme entry.
-     * Returns {@code null} for unsupported / unrecognised scheme types.
-     */
-    @Nullable
-    protected SchemeAuthSpec buildSchemeAuthSpec(String schemeName, SecurityScheme scheme) {
-        return buildSchemeAuthSpec(schemeName, scheme, true);
-    }
-
-    @Nullable
-    private SchemeAuthSpec buildSchemeAuthSpec(
-            String schemeName, SecurityScheme scheme, boolean warn) {
-        final SchemeAuthSpec spec = buildSchemeAuthSpecAs(
-                schemeName, NamingConvention.PASCAL_CASE.apply(schemeName), scheme, warn);
-        if (spec == null) {
-            return null;
-        }
-        final String cls = CodeNames.schemeClassName(schemeName, spec.oauthSuffix());
-        return cls.equals(spec.schemeClass())
-                ? spec : buildSchemeAuthSpecAs(schemeName, cls, scheme, false);
-    }
-
-    @Nullable
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only HTTP scheme constants (basic/bearer)")
-    private SchemeAuthSpec buildSchemeAuthSpecAs(
-            String schemeName, String cls, SecurityScheme scheme, boolean warn) {
-        if (scheme.getType() == SecurityScheme.Type.HTTP) {
-            if ("basic".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "BasicAuthenticator", false,
-                        List.of("host", "username", "password"),
-                        null, null, null, null, null, null, null);
-            }
-            if ("bearer".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "BearerAuthenticator", false,
-                        List.of("host", "token"),
-                        null, null, null, null, null, null, null);
-            }
-            if ("digest".equalsIgnoreCase(scheme.getScheme())) {
-                return new SchemeAuthSpec(schemeName, cls, "", "DigestAuthenticator", false,
-                        List.of("host", "username", "password"),
-                        null, null, null, null, null, null, null);
-            }
-        } else if (scheme.getType() == SecurityScheme.Type.APIKEY) {
-            final String location =
-                    NamingConvention.UPPER_SNAKE_CASE.apply(scheme.getIn().toString());
-            return new SchemeAuthSpec(schemeName, cls, "", "ApiKeyAuthenticator", false,
-                    List.of("host", "apiKey"),
-                    scheme.getName(), location, null, null, null, null, null);
-        } else if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
-            return buildOAuthSpec(schemeName, scheme);
-        } else if (scheme.getType() == SecurityScheme.Type.OPENIDCONNECT) {
-            return new SchemeAuthSpec(schemeName, cls, "", "OpenIdConnectAuthenticator", true,
-                    List.of("host", "clientId", "clientSecret", "redirectUri"),
-                    null, null, null, null, null, scheme.getOpenIdConnectUrl(), null);
-        }
-        if (warn) {
-            LOGGER.warn("{}", unsupportedSchemeMessage(schemeName, scheme));
-        }
-        return null;
-    }
-
-    /** The flows an OAuth2 scheme declares, in the order {@link #buildOAuthSpec} prefers them. */
-    static List<String> declaredOAuthFlows(SecurityScheme scheme) {
-        final List<String> flows = new ArrayList<>();
-        if (scheme.getFlows() == null) {
-            return flows;
-        }
-        if (scheme.getFlows().getClientCredentials() != null) {
-            flows.add("clientCredentials");
-        }
-        if (scheme.getFlows().getPassword() != null) {
-            flows.add("password");
-        }
-        if (scheme.getFlows().getAuthorizationCode() != null) {
-            flows.add("authorizationCode");
-        }
-        if (scheme.getFlows().getImplicit() != null) {
-            flows.add("implicit");
-        }
-        return flows;
-    }
-
-    /** F1061: the message for a security scheme no authenticator is generated for. */
-    static String unsupportedSchemeMessage(String schemeName, SecurityScheme scheme) {
-        if (scheme.getType() == SecurityScheme.Type.HTTP) {
-            return "Unsupported http security scheme '" + scheme.getScheme() + "' for '"
-                    + schemeName + "': only basic, bearer and digest get an authenticator";
-        }
-        return "Unsupported security scheme type " + scheme.getType() + " for '" + schemeName
-                + "': no authenticator is generated";
-    }
 
     /**
      * Logs one warning per ambiguous oneOf of the spec as loaded. Runs once per
@@ -2030,123 +1849,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 + " and " + names.get(names.size() - 1);
     }
 
-    /** The name of each OAuth2 flow's authenticator class, after the scheme's name. */
-    private static final Map<String, String> OAUTH_FLOW_SUFFIXES = Map.of(
-            "clientCredentials", "ClientCredentials",
-            "password", "Password",
-            "authorizationCode", "AuthorizationCode",
-            "implicit", "Implicit",
-            "deviceAuthorization", "DeviceAuthorization");
+    private final SecuritySchemeSpecs securitySchemeSpecs =
+            new SecuritySchemeSpecs(name -> rawSecuritySchemes().get(name));
 
-    /**
-     * The flows an OAuth2 scheme declares, in the order the generator builds their authenticators:
-     * the flows of the document in {@link #declaredOAuthFlows} order, then the device
-     * authorization flow, which the raw document declares (D191).
-     */
-    private List<String> declaredFlowNames(final String schemeName, final SecurityScheme scheme) {
-        final List<String> flows = declaredOAuthFlows(scheme);
-        if (hasDeviceFlow(schemeName)) {
-            flows.add("deviceAuthorization");
-        }
-        return flows;
-    }
-
-    /**
-     * One authenticator per flow the OAuth2 scheme declares (#91). The first flow in
-     * {@link #declaredFlowNames} order is the scheme's primary authenticator, which the client
-     * constructors and the scheme credentials use; each further flow gets its own authenticator
-     * class, named after the scheme and that flow.
-     */
+    /** The scheme's primary authenticator, or null when no authenticator is generated for it. */
     @Nullable
-    private SchemeAuthSpec buildOAuthSpec(String schemeName, SecurityScheme scheme) {
-        final List<SchemeAuthSpec> all = buildOAuthSpecs(schemeName, scheme);
-        return all.isEmpty() ? null : all.get(0);
+    protected SchemeAuthSpec buildSchemeAuthSpec(String schemeName, SecurityScheme scheme) {
+        return securitySchemeSpecs.primary(schemeName, scheme);
     }
 
-    private List<SchemeAuthSpec> buildOAuthSpecs(final String schemeName, final SecurityScheme scheme) {
-        final List<SchemeAuthSpec> specs = new ArrayList<>();
-        for (final String flow : declaredFlowNames(schemeName, scheme)) {
-            final String suffix = OAUTH_FLOW_SUFFIXES.getOrDefault(flow, flow);
-            final SchemeAuthSpec spec = buildOAuthFlowSpec(
-                    schemeName, CodeNames.schemeClassName(schemeName, suffix), scheme, flow);
-            if (spec != null) {
-                specs.add(specs.isEmpty() ? spec : spec.asAdditional());
-            }
-        }
-        return specs;
-    }
-
-    /**
-     * The authenticator of one named OAuth2 flow, or null when the flow is not one the generator
-     * builds an authenticator for.
-     */
-    @Nullable
-    private SchemeAuthSpec buildOAuthFlowSpec(
-            String schemeName, String cls, SecurityScheme scheme, String flow) {
-        final var flows = scheme.getFlows() != null ? scheme.getFlows() : new io.swagger.v3.oas.models.security.OAuthFlows();
-        switch (flow) {
-            case "clientCredentials": {
-                final var flowSpec = flows.getClientCredentials();
-                return new SchemeAuthSpec(schemeName, cls, "ClientCredentials",
-                        "OAuth2ClientCredentialsAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret"),
-                        null, null, flowSpec.getTokenUrl(), null, null, null, flowSpec.getScopes());
-            }
-            case "password": {
-                final var flowSpec = flows.getPassword();
-                return new SchemeAuthSpec(schemeName, cls, "Password",
-                        "OAuth2PasswordAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret", "username", "password"),
-                        null, null, flowSpec.getTokenUrl(), null, flowSpec.getRefreshUrl(), null,
-                        flowSpec.getScopes());
-            }
-            case "authorizationCode": {
-                final var flowSpec = flows.getAuthorizationCode();
-                return new SchemeAuthSpec(schemeName, cls, "AuthorizationCode",
-                        "OAuth2AuthorizationCodeAuthenticator", true,
-                        List.of("host", "clientId", "clientSecret", "redirectUri"),
-                        null, null, flowSpec.getTokenUrl(), flowSpec.getAuthorizationUrl(),
-                        flowSpec.getRefreshUrl(), null, flowSpec.getScopes());
-            }
-            case "implicit": {
-                final var flowSpec = flows.getImplicit();
-                return new SchemeAuthSpec(schemeName, cls, "Implicit",
-                        "OAuth2ImplicitAuthenticator", true,
-                        List.of("host", "clientId"),
-                        null, null, null, flowSpec.getAuthorizationUrl(), null, null,
-                        flowSpec.getScopes());
-            }
-            case "deviceAuthorization": {
-                final RawSpecReader.RawSecurityScheme device = rawSecuritySchemes().get(schemeName);
-                if (device != null && device.hasDeviceFlow()) {
-                    // D191: a public client; the device code is shown to the user, who approves it elsewhere.
-                    return new SchemeAuthSpec(schemeName, cls, "DeviceAuthorization",
-                            "OAuth2DeviceAuthorizationAuthenticator", true,
-                            List.of("host", "clientId"),
-                            null, null, device.deviceTokenUrl(), device.deviceAuthorizationUrl(),
-                            device.deviceRefreshUrl(), null, device.deviceScopes());
-                }
-                break;
-            }
-            default:
-                break;
-        }
-        LOGGER.warn("Unsupported OAuth2 flow for scheme: {}", schemeName);
-        return null;
-    }
-
-    /**
-     * Every authenticator a security scheme gets: one per declared OAuth2 flow (#91), or the single
-     * authenticator of any other scheme. The first is the primary one {@link #buildSchemeAuthSpec}
-     * returns.
-     */
+    /** Every authenticator a security scheme gets, the primary one first. */
     protected List<SchemeAuthSpec> buildSchemeAuthSpecs(String schemeName, SecurityScheme scheme) {
-        if (scheme.getType() == SecurityScheme.Type.OAUTH2
-                && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
-            return buildOAuthSpecs(schemeName, scheme);
-        }
-        final SchemeAuthSpec spec = buildSchemeAuthSpec(schemeName, scheme);
-        return spec == null ? List.of() : List.of(spec);
+        return securitySchemeSpecs.all(schemeName, scheme);
+    }
+
+    /** The once-per-language claims of {@link #claimFirstScheme}. */
+    private final Set<String> schemeClaims = new HashSet<>();
+
+    /**
+     * Whether {@code spec} is the first scheme to take {@code claim}, for output that only one
+     * scheme of a client carries (a test with a catalogue id, say). An additional OAuth2 flow of a
+     * scheme (#91) never takes one: its scheme's primary authenticator already does.
+     */
+    protected boolean claimFirstScheme(String claim, SchemeAuthSpec spec) {
+        return spec.isPrimary() && schemeClaims.add(claim);
     }
 
     // =========================================================================
@@ -2169,8 +1895,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String code = renderSchemeAuthenticator(spec);
             if (code == null || code.isBlank()) continue;
             final String dir = spec.isOAuth() ? getOAuthDir() : getAuthDir();
-            final String stem = NamingConvention.SNAKE_CASE.apply(
-                    spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+            final String stem = spec.fileStem();
             // Record the module stem so a language with an explicit module
             // manifest (rust's auth/mod.rs) can declare this generated file.
             // Split by directory so each mod.rs declares only its own files.
@@ -12049,7 +11774,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, SecurityScheme> entry :
                 spec.getComponents().getSecuritySchemes().entrySet()) {
             final SchemeAuthSpec authSpec =
-                    buildSchemeAuthSpec(entry.getKey(), entry.getValue(), false);
+                    securitySchemeSpecs.primary(entry.getKey(), entry.getValue(), false);
             if (authSpec == null) {
                 continue;
             }

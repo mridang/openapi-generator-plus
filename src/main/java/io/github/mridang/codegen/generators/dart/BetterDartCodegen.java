@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import io.github.mridang.codegen.generators.operation.SharedOperationGenerator;
@@ -12,7 +14,6 @@ import io.github.mridang.codegen.generators.model.CodeNames;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -1231,16 +1232,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
-    @SuppressFBWarnings(
-            value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only scheme values")
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final String scopes = formatDartScopes(spec.scopes());
         final List<String> imports;
         final String constructorSig;
         final String superCall;
 
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             imports = List.of("basic_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
@@ -1249,13 +1247,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, username: username, password: password, "
                             + "credentialsProvider: credentialsProvider, environment: environment";
-        } else if ("DigestAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DIGEST) {
             imports = List.of("digest_authenticator.dart");
             constructorSig =
                     "required String host, String? username, String? password, "
                             + "Map<String, String>? environment";
             superCall = "host: host, username: username, password: password, environment: environment";
-        } else if ("BearerAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.BEARER) {
             imports = List.of("dart:async", "bearer_authenticator.dart");
             constructorSig =
                     "required String host, String? token, "
@@ -1264,7 +1262,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, token: token, tokenProvider: tokenProvider, "
                             + "environment: environment";
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             final String loc = NamingConvention.CAMEL_CASE.apply(
                     spec.keyIn() != null
                             ? spec.keyIn().toLowerCase(Locale.ROOT)
@@ -1279,7 +1277,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', apiKey: apiKey, apiKeyProvider: apiKeyProvider, location: ApiKeyLocation."
                             + loc
                             + ", environment: environment";
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             imports = List.of("oauth2_client_credentials_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1290,7 +1288,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.PASSWORD) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1307,7 +1305,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + ", username: username, password: password, scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
                     spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
@@ -1325,7 +1323,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + refreshArg
                             + ", environment: environment";
-        } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.IMPLICIT) {
             imports = List.of("oauth2_implicit_authenticator.dart");
             constructorSig = "required String host, String? clientId, "
                     + "Map<String, String>? environment";
@@ -1335,7 +1333,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + "', scopes: "
                             + scopes
                             + ", environment: environment";
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
             imports = List.of("oauth2_device_authorization_authenticator.dart");
@@ -1352,17 +1350,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + refreshArg
                             + ", environment: environment";
             /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
-            if (deviceSchemes.isEmpty()) {
+            if (claimFirstScheme("device", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", baseSchemeContext(spec).get("className"));
                 entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
                 entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
                 entry.put("scopesLiteral", scopes);
-                if (spec.isPrimary()) {
-                    deviceSchemes.add(entry);
-                }
+                deviceSchemes.add(entry);
             }
-        } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             imports = List.of("openid_connect_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -1383,13 +1379,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             final String literal = "'" + escapeDartString(String.valueOf(metadataUrl)) + "'";
             ctx.put("metadataUrlLiteral", literal);
             /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-            if (metadataUrlSchemes.isEmpty()) {
+            if (claimFirstScheme("metadata_url", spec)) {
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", ctx.get("className"));
                 entry.put("metadataUrlLiteral", literal);
-                if (spec.isPrimary()) {
-                    metadataUrlSchemes.add(entry);
-                }
+                metadataUrlSchemes.add(entry);
             }
         }
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));

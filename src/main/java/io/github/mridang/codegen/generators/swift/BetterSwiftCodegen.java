@@ -1,14 +1,14 @@
 package io.github.mridang.codegen.generators.swift;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -947,20 +947,18 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         /* Basic, Bearer and Digest take the same argument labels as their base class, so the
            initializer of the scheme class overrides the base one. */
         final boolean needsOverride =
-                "BasicAuthenticator".equals(spec.baseClass())
-                        || "BearerAuthenticator".equals(spec.baseClass())
-                        || "DigestAuthenticator".equals(spec.baseClass());
+                spec.kind() == SchemeKind.BASIC
+                        || spec.kind() == SchemeKind.BEARER
+                        || spec.kind() == SchemeKind.DIGEST;
         ctx.put("needsOverride", needsOverride);
-        ctx.put("isBearer", "BearerAuthenticator".equals(spec.baseClass()));
+        ctx.put("isBearer", spec.kind() == SchemeKind.BEARER);
         ctx.put("constructorSignature", buildSwiftConstructorSignature(spec, hasEnvVars, true));
         ctx.put("environmentSignature", buildSwiftConstructorSignature(spec, hasEnvVars, false));
         ctx.put("forwardArguments", buildSwiftForwardArguments(spec));
         ctx.put("superCall", buildSwiftSuperCall(spec));
         // Basic, Bearer, API-key and Digest initializers validate their credentials and
         // throw ConfigurationException; the scheme subclass rethrows.
-        final boolean superThrows = java.util.Set.of(
-                "BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass());
+        final boolean superThrows = spec.kind().validatesCredentials();
         ctx.put("fallible", superThrows);
         // A credential that can come from the environment can be missing, which throws.
         ctx.put("throwing", superThrows || hasEnvVars);
@@ -982,12 +980,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", className);
         entry.put("baseClass", spec.baseClass());
-        entry.put("isBearerScheme", "BearerAuthenticator".equals(spec.baseClass()));
+        entry.put("isBearerScheme", spec.kind() == SchemeKind.BEARER);
         /* Only the first bearer-kind scheme carries the bearer catalogue id, so the id stays unique. */
-        entry.put("isFirstBearerScheme", "BearerAuthenticator".equals(spec.baseClass())
+        entry.put("isFirstBearerScheme", spec.kind() == SchemeKind.BEARER
                 && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("isBearerScheme"))));
-        entry.put("isBasicScheme", "BasicAuthenticator".equals(spec.baseClass()));
-        final boolean apiKey = "ApiKeyAuthenticator".equals(spec.baseClass());
+        entry.put("isBasicScheme", spec.kind() == SchemeKind.BASIC);
+        final boolean apiKey = spec.kind() == SchemeKind.API_KEY;
         entry.put("isApiKeyScheme", apiKey);
         /* One catalogue id per behaviour: the id-carrying tests name only the first scheme of
          * their kind, and the empty-variable failure carries the id of the scheme it is named for. */
@@ -997,7 +995,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
         entry.put("isFirstApiKeyScheme", apiKey && perSchemeAuthEntries.stream()
                 .noneMatch(e -> Boolean.TRUE.equals(e.get("isApiKeyScheme"))));
-        entry.put("isFirstBearerScheme", "BearerAuthenticator".equals(spec.baseClass())
+        entry.put("isFirstBearerScheme", spec.kind() == SchemeKind.BEARER
                 && perSchemeAuthEntries.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("isBearerScheme"))));
         entry.put("emptyVariableBhv", EMPTY_VARIABLE_BHV.getOrDefault(className, ""));
         /* A scheme without its own empty-variable id (the device flow) gets no such test: a
@@ -1096,36 +1094,33 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return out.toString();
     }
 
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)"
-                    + " — toLowerCase(Locale.ROOT) is intentional and safe here")
     private static String buildSwiftSuperCall(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return "host: host, username: username, password: password";
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return "host: host, token: token";
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             final String location = "." + NamingConvention.CAMEL_CASE.apply(
                     spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header");
             return "host: host, keyParamName: \"" + escapeSwiftString(spec.keyParamName())
                     + "\", apiKey: apiKey, location: " + location;
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return "host: host, clientID: clientId, clientSecret: clientSecret, tokenURL: \""
                     + spec.tokenUrl() + "\", scopes: "
                     + formatSwiftScopes(spec.scopes());
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
             return "host: host, clientID: clientId, clientSecret: clientSecret, tokenURL: \""
                     + spec.tokenUrl() + "\", username: username, password: password, scopes: "
                     + formatSwiftScopes(spec.scopes()) + refreshArg;
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
             return "host: host, clientID: clientId, clientSecret: clientSecret, authorizationURL: \""
@@ -1133,19 +1128,19 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                     + "\", redirectURI: redirectUri, scopes: "
                     + formatSwiftScopes(spec.scopes()) + refreshArg;
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? ", refreshURL: \"" + spec.refreshUrl() + "\"" : "";
             return "host: host, clientID: clientId, deviceAuthorizationURL: \""
                     + spec.authorizationUrl() + "\", tokenURL: \"" + spec.tokenUrl()
                     + "\", scopes: " + formatSwiftScopes(spec.scopes()) + refreshArg;
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return "host: host, clientID: clientId, authorizationURL: \""
                     + spec.authorizationUrl() + "\", scopes: "
                     + formatSwiftScopes(spec.scopes());
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return "host: host, openIDConnectURL: \"" + spec.openIdConnectUrl()
                     + "\", clientID: clientId, clientSecret: clientSecret, redirectURI: redirectUri"
                     + ", scopes: []";

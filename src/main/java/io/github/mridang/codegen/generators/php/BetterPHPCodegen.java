@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -1034,7 +1036,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         ctx.put("hasCredentialEnvVars", !credentialEnvVars.isEmpty());
         if (spec.isPrimary()) {
             recordCredentialScheme(
-                spec, spec.schemeClass() + spec.oauthSuffix() + "Authenticator", credentialEnvVars);
+                spec, spec.className(), credentialEnvVars);
         }
         if (spec.isPrimary()) {
             recordOAuthScheme(spec);
@@ -1195,7 +1197,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 return;
         }
         final Map<String, Object> scheme = new HashMap<>();
-        scheme.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        scheme.put("className", spec.className());
         scheme.put("tokenUrlLiteral", toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")));
         scheme.put("refreshUrlLiteral", toPhpStringLiteral(java.util.Objects.toString(
                 spec.refreshUrl() != null ? spec.refreshUrl() : spec.tokenUrl(), "")));
@@ -1220,23 +1222,23 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     private List<String> buildPhpSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("$host", "$username", "$password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("$host", "$token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "$apiKey",
                     "ApiKeyLocation::" + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             final String scopes = formatPhpScopes(spec.scopes());
             return List.of("$host", "$clientId", "$clientSecret",
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1244,7 +1246,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                     "$username", "$password", scopes, refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1252,12 +1254,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                     "$redirectUri", scopes, refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             final String scopes = formatPhpScopes(spec.scopes());
             return List.of("$host", "$clientId",
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? toPhpStringLiteral(java.util.Objects.toString(spec.refreshUrl(), "")) : "null";
             final String scopes = formatPhpScopes(spec.scopes());
@@ -1265,7 +1267,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     toPhpStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                     toPhpStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), scopes, refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("$host", toPhpStringLiteral(java.util.Objects.toString(spec.openIdConnectUrl(), "")),
                     "$clientId", "$clientSecret", "$redirectUri", "[]");
         }

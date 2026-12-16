@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.base.Splitter;
@@ -10,7 +12,6 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -902,7 +903,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         for (final Map<String, Object> envVar : envVars) {
             envNames.put(String.valueOf(envVar.get("field")), String.valueOf(envVar.get("envName")));
         }
-        final boolean isBearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean isBearer = spec.kind() == SchemeKind.BEARER;
         final String resolver = spec.isOAuth() ? "auth.ResolveCredential" : "ResolveCredential";
         ctx.put("package", spec.isOAuth() ? "oauth" : "auth");
         final List<String> imports = new ArrayList<>();
@@ -926,8 +927,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", buildGoSuperArgs(spec));
         // Basic, Bearer, API-key and Digest base constructors validate their credentials and
         // return (T, error); the scheme wrapper forwards that error.
-        ctx.put("fallible", Set.of("BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass()));
+        ctx.put("fallible", spec.kind().validatesCredentials());
         if (spec.isPrimary()) {
             recordSchemeAuthTest(spec, envVars, isBearer, ctx);
         }
@@ -950,16 +950,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             final boolean isBearer,
             final Map<String, Object> ctx) {
         final Map<String, Object> entry = new HashMap<>();
-        entry.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+        entry.put("className", spec.className());
         /* D190: authscheme700 reads the metadata URL constant of the first scheme that declares one. */
         entry.put(
                 "metadataUrlTest",
                 Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
-                        && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("metadataUrlTest"))));
+                        && claimFirstScheme("metadata_url", spec));
         entry.put("oauth2MetadataUrl", ctx.get("oauth2MetadataUrl"));
         entry.put("failsNamingId", nullIfEmpty(FAILS_NAMING_IDS.getOrDefault((String) entry.get("className"), "")));
         entry.put("package", spec.isOAuth() ? "oauth" : "auth");
-        final boolean isBasic = "BasicAuthenticator".equals(spec.baseClass());
+        final boolean isBasic = spec.kind() == SchemeKind.BASIC;
         entry.put("isBasic", isBasic);
         /* The basic-credential behaviours carry one behaviour id each, so only the
          * first Basic scheme names its tests with them (one test per id). */
@@ -968,7 +968,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         /* The api-key behaviour ids name the first API-key scheme only, so one test name carries one id. */
         entry.put(
                 "firstApiKey",
-                "ApiKeyAuthenticator".equals(spec.baseClass())
+                spec.kind() == SchemeKind.API_KEY
                         && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey"))));
         /* authscheme001 names the first scheme that does not carry the basic id, so one
          * test name never carries two behaviour ids. */
@@ -979,7 +979,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
          * first Bearer and the first API-key scheme name their tests with those ids. */
         final boolean firstBearer = isBearer && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstBearer")));
         entry.put("firstBearer", firstBearer);
-        final boolean isApiKey = "ApiKeyAuthenticator".equals(spec.baseClass());
+        final boolean isApiKey = spec.kind() == SchemeKind.API_KEY;
         final boolean firstApiKey = isApiKey && schemeAuthTests.stream().noneMatch(e -> Boolean.TRUE.equals(e.get("firstApiKey")));
         entry.put("firstApiKey", firstApiKey);
         entry.put("isBearer", isBearer);
@@ -1106,53 +1106,50 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return "[]string{" + String.join(", ", quoted) + "}";
     }
 
-    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
-            justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)"
-                    + " — toLowerCase(Locale.ROOT) is intentional and safe here")
     private List<String> buildGoSuperArgs(SchemeAuthSpec spec) {
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of("host", "\"" + goStringBody(java.util.Objects.toString(spec.keyParamName(), "")) + "\"", "apiKey",
                     "ApiKeyLocation" + NamingConvention.PASCAL_CASE.apply(spec.keyIn() != null ? spec.keyIn().toLowerCase(Locale.ROOT) : "header"));
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.tokenUrl() + "\"",
                     "username", "password", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId", "clientSecret",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     "redirectUri", formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg = spec.refreshUrl() != null
                     ? "\"" + spec.refreshUrl() + "\"" : "\"\"";
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", "\"" + spec.tokenUrl() + "\"",
                     formatGoScopes(spec.scopes()), refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of("host", "clientId",
                     "\"" + spec.authorizationUrl() + "\"", formatGoScopes(spec.scopes()));
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of("host", "\"" + spec.openIdConnectUrl() + "\"",
                     "clientId", "clientSecret", "redirectUri", "nil");
         }

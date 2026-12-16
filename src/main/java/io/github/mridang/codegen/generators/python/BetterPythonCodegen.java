@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
@@ -1188,7 +1190,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<Map<String, Object>> constructorParams = buildPythonConstructorParams(spec, ctx);
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildPythonSuperArgs(spec));
-        final boolean bearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, constructorParams, bearer);
@@ -1209,7 +1211,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * the wrapper passes them (D191).
      */
     private void recordDeviceAuthorizationScheme(SchemeAuthSpec spec, String className) {
-        if (!"OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() != SchemeKind.DEVICE_AUTHORIZATION) {
             return;
         }
         final Map<String, Object> entry = new HashMap<>();
@@ -1260,7 +1262,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     private void recordSchemeAuthenticator(
             SchemeAuthSpec spec, List<Map<String, Object>> constructorParams, boolean bearer) {
-        final String className = spec.schemeClass() + spec.oauthSuffix() + "Authenticator";
+        final String className = spec.className();
         final List<Map<String, Object>> envParams = new ArrayList<>();
         for (final Map<String, Object> param : constructorParams) {
             if (Boolean.TRUE.equals(param.get("hasEnv"))) {
@@ -1277,8 +1279,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("envParams", envParams);
         entry.put("firstEnvName", envParams.get(0).get("envName"));
         entry.put("isBearer", bearer);
-        entry.put("isBasic", "BasicAuthenticator".equals(spec.baseClass()));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
+        entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("flow", oauthFlow(spec.baseClass()));
         perSchemeAuthEntries.add(entry);
     }
@@ -1400,25 +1402,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @SuppressWarnings("StringConcatenationMissingWhitespace")
     private static List<String> buildPythonSuperArgs(SchemeAuthSpec spec) {
         final String scopes = formatPythonScopes(spec.scopes());
-        if ("BasicAuthenticator".equals(spec.baseClass())
-                || "DigestAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC
+                || spec.kind() == SchemeKind.DIGEST) {
             return List.of("host", "username", "password");
         }
-        if ("BearerAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BEARER) {
             return List.of("host", "token");
         }
-        if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.API_KEY) {
             return List.of(
                     "host",
                     "\"" + pythonStringBody(Objects.toString(spec.keyParamName(), "")) + "\"",
                     "api_key",
                     "ApiKeyLocation." + spec.keyIn());
         }
-        if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             return List.of(
                     "host", "client_id", "client_secret", "\"" + spec.tokenUrl() + "\"", scopes);
         }
-        if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.PASSWORD) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1431,7 +1433,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1444,11 +1446,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.IMPLICIT) {
             return List.of(
                     "host", "client_id", "\"" + spec.authorizationUrl() + "\"", scopes);
         }
-        if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             final String refreshArg =
                     spec.refreshUrl() != null ? "\"" + spec.refreshUrl() + "\"" : "None";
             return List.of(
@@ -1459,7 +1461,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     scopes,
                     refreshArg);
         }
-        if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             return List.of(
                     "host",
                     "\"" + spec.openIdConnectUrl() + "\"",

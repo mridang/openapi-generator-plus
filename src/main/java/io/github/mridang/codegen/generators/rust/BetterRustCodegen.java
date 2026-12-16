@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 import com.google.common.base.Splitter;
@@ -7,7 +9,6 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -114,7 +115,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     /** One entry per per-scheme authenticator, for the generated environment-variable tests. */
     private final List<Map<String, Object>> perSchemeAuthEntries = new ArrayList<>();
     /* Base classes whose catalogue-id test has been emitted once (see the per-scheme entries). */
-    private final java.util.Set<String> bhvIdsClaimed = new java.util.HashSet<>();
     /* Catalogue id of the empty-variable test, keyed by the scheme module it belongs to. */
     private static final Map<String, String> EMPTY_VARIABLE_BHV_IDS =
             Map.ofEntries(
@@ -896,14 +896,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         });
     }
 
-    /**
-     * Claims a once-per-language test id for a scheme. An additional OAuth2 flow of a scheme (#91)
-     * never claims one: its scheme's primary authenticator already carries the scheme's tests.
-     */
-    private boolean claimOnce(SchemeAuthSpec spec, String id) {
-        return spec.isPrimary() && bhvIdsClaimed.add(id);
-    }
-
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
@@ -914,29 +906,29 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, String>> constructorParams;
         final List<String> superArgs;
 
-        if ("BasicAuthenticator".equals(spec.baseClass())) {
+        if (spec.kind() == SchemeKind.BASIC) {
             constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
             superArgs = List.of("host", "username", "password");
-        } else if ("BearerAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.BEARER) {
             constructorParams = List.of(p("host", "&str"), p("token", "&str"));
             superArgs = List.of("host", "token");
-        } else if ("DigestAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DIGEST) {
             constructorParams = List.of(p("host", "&str"), p("username", "&str"), p("password", "&str"));
             superArgs = List.of("host", "username", "password");
-        } else if ("ApiKeyAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.API_KEY) {
             final String loc = "ApiKeyLocation::" + NamingConvention.PASCAL_CASE.apply(
                     spec.keyIn() != null
                             ? spec.keyIn().toLowerCase(Locale.ROOT)
                             : "header");
             constructorParams = List.of(p("host", "&str"), p("api_key", "&str"));
             superArgs = List.of("host", toRustStringLiteral(java.util.Objects.toString(spec.keyParamName(), "")), "api_key", loc);
-        } else if ("OAuth2ClientCredentialsAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.CLIENT_CREDENTIALS) {
             constructorParams =
                     List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"));
             superArgs =
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")), formatRustScopes(spec.scopes()));
-        } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.PASSWORD) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -948,7 +940,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             "username", "password", formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.AUTHORIZATION_CODE) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -960,7 +952,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     List.of("host", "client_id", "client_secret",
                             toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")), toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             "redirect_uri", formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2DeviceAuthorizationAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.DEVICE_AUTHORIZATION) {
             // refresh_url is &str — empty string means "fall back to token_url"
             final String refreshArg =
                     spec.refreshUrl() != null ? toRustStringLiteral(spec.refreshUrl()) : "\"\"";
@@ -971,12 +963,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                             toRustStringLiteral(java.util.Objects.toString(spec.tokenUrl(), "")),
                             formatRustScopes(spec.scopes()), refreshArg);
-        } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.IMPLICIT) {
             constructorParams = List.of(p("host", "&str"), p("client_id", "&str"));
             superArgs =
                     List.of("host", "client_id", toRustStringLiteral(java.util.Objects.toString(spec.authorizationUrl(), "")),
                             formatRustScopes(spec.scopes()));
-        } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
+        } else if (spec.kind() == SchemeKind.OPENID_CONNECT) {
             constructorParams =
                     List.of(p("host", "&str"), p("client_id", "&str"), p("client_secret", "&str"),
                             p("redirect_uri", "&str"));
@@ -1019,11 +1011,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (metadataUrl != null) {
             ctx.put("metadataUrlLiteral", toRustStringLiteral(String.valueOf(metadataUrl)));
         }
-        final boolean bearer = "BearerAuthenticator".equals(spec.baseClass());
+        final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
         final String stem =
-                NamingConvention.SNAKE_CASE.apply(
-                        spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
+                spec.fileStem();
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", ctx.get("className"));
         entry.put("schemeId", spec.schemeName());
@@ -1036,21 +1027,21 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         /* The id-tagged explicit-wins and env-read-once tests carry a catalogue id, which must
          * appear exactly once per language, so only the first scheme of each base class gets them. */
         final String baseClassName = spec.baseClass();
-        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && claimOnce(spec, "basic"));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && claimOnce(spec, "apikey"));
-        entry.put("bearerIdOnce", bearer && claimOnce(spec, "bearer"));
+        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && claimFirstScheme("basic", spec));
+        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && claimFirstScheme("apikey", spec));
+        entry.put("bearerIdOnce", bearer && claimFirstScheme("bearer", spec));
         /* The scheme-independent env tests (catalogue authbasic001, authbasic003, authscheme001 and
          * authscheme002) are rendered by every scheme, so only the first scheme carries their ids. */
-        entry.put("commonBhvOnce", claimOnce(spec, "common_env"));
+        entry.put("commonBhvOnce", claimFirstScheme("common_env", spec));
         /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-        entry.put("metadataUrlTest", metadataUrl != null && claimOnce(spec, "metadata_url"));
+        entry.put("metadataUrlTest", metadataUrl != null && claimFirstScheme("metadata_url", spec));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         /* The explicit-wins test (authscheme 009) carries its catalogue id in one module only. */
-        final boolean explicitWins = claimOnce(spec, "explicit_wins");
+        final boolean explicitWins = claimFirstScheme("explicit_wins", spec);
         entry.put("explicitWinsOnce", explicitWins);
         /* The explicit-over-environment test without the explicit-wins id (catalogue auth041) is
          * rendered by every other scheme, so only the first of them carries the id. */
-        entry.put("explicitNotOverriddenOnce", !explicitWins && claimOnce(spec, "explicit_not_overridden"));
+        entry.put("explicitNotOverriddenOnce", !explicitWins && claimFirstScheme("explicit_not_overridden", spec));
         final String emptyVariableBhv = EMPTY_VARIABLE_BHV_IDS.get(stem);
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
@@ -1074,7 +1065,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("bareArgs", String.join(", ", bareArgs));
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
-        final boolean mixedOnce = envParams.size() >= 2 && claimOnce(spec, "mixed_fields");
+        final boolean mixedOnce = envParams.size() >= 2 && claimFirstScheme("mixed_fields", spec);
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
             final List<String> mixedArgs = new ArrayList<>();
@@ -1110,12 +1101,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         // API-key schemes name an ApiKeyLocation variant in their superArgs, so
         // the wrapper module must import that enum; other base classes do not
         // (an unconditional import would be dead under -D warnings).
-        ctx.put("needsApiKeyLocation", "ApiKeyAuthenticator".equals(spec.baseClass()));
+        ctx.put("needsApiKeyLocation", spec.kind() == SchemeKind.API_KEY);
         // The wrapper always returns Result: a missing credential is a ConfigurationException.
         // Basic, Bearer, API-key and Digest bases are themselves fallible; the OAuth bases are not.
-        ctx.put("fallible", java.util.Set.of(
-                "BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
-                .contains(spec.baseClass()));
+        ctx.put("fallible", spec.kind().validatesCredentials());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
