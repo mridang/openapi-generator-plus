@@ -1993,12 +1993,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
     /**
-     * {@inheritDoc}
-     *
-     * <p>Writes the planned imports of each model file as TypeScript statements: the models first, then the
-     * packages, then the support files of the parent directory. The names of one module share a statement.
-     */
-    /**
      * The rows of {@code NESTED_MODELS} for one model: each property that holds another model, directly,
      * as list items or as map values, with the name of that model and whether the property is a map.
      */
@@ -2034,6 +2028,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return rows.toString();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Writes the planned imports of each model file as TypeScript statements: the models first, then the
+     * packages, then the support files of the parent directory. The names of one module share a statement.
+     */
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
