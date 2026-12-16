@@ -1647,7 +1647,7 @@ public class OAuth2TokenManagerTest
 
         Assert.Equal("tok2", second);
     }
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
     private static readonly {{builtin.Uri}} DeviceUrl = new("https://auth.example.com/device");
     private static readonly string[] DeviceScopes = ["read", "write"];
@@ -1840,5 +1840,5 @@ public class OAuth2TokenManagerTest
             client.Urls);
         Assert.Equal("client_id=my-client&scope=pets%3Aread+pets%3Awrite", client.Bodies[0]);
     }
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 }

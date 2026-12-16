@@ -4,12 +4,12 @@
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
       # @param {{paramName}} [{{{dataType}}}]{{#description}} {{#lambda.rubyDocComment}}{{{description}}}{{/lambda.rubyDocComment}}{{/description}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
       # Example for +{{paramName}}+ — {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
 {{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callSignature}}
 {{#argOptions}}
       # @param options [{{{dataType}}}] per-call options: the optional timeout, headers and max_retries{{#vendorExtensions.decided.callHasOptions}}, plus the query, header, form and cookie parameters{{/vendorExtensions.decided.callHasOptions}}

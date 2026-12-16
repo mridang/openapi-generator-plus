@@ -55,7 +55,7 @@ interface {{classname}}Interface
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#description}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
@@ -67,7 +67,7 @@ interface {{classname}}Interface
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
 {{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callHasOptions}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.callHasOptions}}
@@ -119,7 +119,7 @@ interface {{classname}}Interface
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#description}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
@@ -128,7 +128,7 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callHasOptions}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.callHasOptions}}
@@ -171,7 +171,7 @@ interface {{classname}}Interface
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#description}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
@@ -180,7 +180,7 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callHasOptions}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decided.callOptionsRequired}}|null{{/vendorExtensions.decided.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.callHasOptions}}

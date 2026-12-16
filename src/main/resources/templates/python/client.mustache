@@ -59,7 +59,7 @@ class {{clientClassName}}:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme{{#clientSchemes}}{{#-first}} (``{{/-first}}{{paramName}}{{^-last}}``, ``{{/-last}}{{#-last}}``){{/-last}}{{/clientSchemes}}.
+    optional credential, a keyword argument named after the scheme{{#decided.clientClientSchemes}}{{#-first}} (``{{/-first}}{{paramName}}{{^-last}}``, ``{{/-last}}{{#-last}}``){{/-last}}{{/decided.clientClientSchemes}}.
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -72,13 +72,13 @@ class {{clientClassName}}:
 
         # One default authenticator, default transport
         client = {{clientClassName}}(authenticator)
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
 {{#-first}}
 
         # One credential per security scheme
         client = {{clientClassName}}({{paramName}}={{className}}(...))
 {{/-first}}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 
         # Custom transport (proxy, timeouts, etc.)
         transport = TransportOptions.builder() \\
@@ -98,12 +98,12 @@ class {{clientClassName}}:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
         *,
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         {{paramName}}: Optional[Authenticator] = None,
-{{/clientSchemes}}
-{{/hasClientSchemes}}
+{{/decided.clientClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     ) -> None:
         """Creates a new client from its credentials and transport options.
 
@@ -133,18 +133,18 @@ class {{clientClassName}}:
             clock: The source of time the client reads and waits on (token
                 expiry, the OIDC discovery cache, deadlines, retry backoff and
                 polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
             {{paramName}}: The credential of the ``{{{schemeId}}}`` security scheme.
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 
         Raises:
             ValueError: If no credential is given at all.
         """
         schemes: Dict[str, Authenticator] = {}
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         if {{paramName}} is not None:
             schemes["{{{schemeLiteral}}}"] = {{paramName}}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         credentials = ([authenticator] if authenticator is not None else []) + list(schemes.values())
         if not credentials:
             raise ValueError('At least one credential is required')

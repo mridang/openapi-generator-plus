@@ -164,9 +164,9 @@
   end
 
   module Servers
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     SERVER_{{serverIndex}}: ServerConfiguration
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     ALL: Array[ServerConfiguration]
     def self.by_name: (String) -> ServerConfiguration
   end
@@ -962,23 +962,23 @@
       def api_client=: (ApiClient) -> void
       def invalidate_access_token: () -> void
     end
-{{#hasApiKeyAuth}}
+{{#decided.clientHasApiKeyAuth}}
 
     module ApiKeyLocation
       HEADER: Symbol
       QUERY: Symbol
       COOKIE: Symbol
     end
-{{/hasApiKeyAuth}}
-{{#hasBasicAuth}}
+{{/decided.clientHasApiKeyAuth}}
+{{#decided.clientHasBasicAuth}}
 
     class BasicAuthenticator < BaseAuthenticator
       def initialize: (String, ?String?, ?String?, ?env: untyped, ?username_env: String, ?password_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
     end
-{{/hasBasicAuth}}
-{{#hasDigestAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasDigestAuth}}
 
     class DigestAuthenticator < BaseAuthenticator
       HASHES: Hash[String, singleton(Digest::Base)]
@@ -1004,7 +1004,7 @@
       def parse_challenges: (String) -> Array[[String, Hash[String, String]]]
       def quoted_value: (StringScanner) -> String
     end
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
     class BearerAuthenticator < BaseAuthenticator
       def initialize: (String, ?String?, ?token_provider: (^() -> String)?, ?env: untyped, ?token_env: String) -> void
@@ -1017,7 +1017,7 @@
       def fresh_token: () -> String
       def validate_token!: (String?) -> void
     end
-{{#hasApiKeyAuth}}
+{{#decided.clientHasApiKeyAuth}}
 
     class ApiKeyAuthenticator < BaseAuthenticator
       def initialize: (String, String, String?, Symbol, ?env: untyped, ?api_key_env: String) -> void
@@ -1026,7 +1026,7 @@
       private
       def validate_api_key!: (String, String?, Symbol) -> void
     end
-{{/hasApiKeyAuth}}
+{{/decided.clientHasApiKeyAuth}}
 {{#hasAnyOAuth2}}
 
     module OAuth
@@ -1034,7 +1034,7 @@
         BODY: :body
         BASIC: :basic
       end
-{{#hasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2ClientCredentials}}
       class OAuth2ClientCredentialsAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
@@ -1046,8 +1046,8 @@
         def body_or_basic_params: () -> [Hash[String, String], Hash[String, String]]
         def basic_credentials: () -> String
       end
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2Password}}
       class OAuth2PasswordAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
@@ -1059,8 +1059,8 @@
         def basic_auth_headers: () -> Hash[String, String]
         def password_grant_params: () -> Hash[String, String]
       end
-{{/hasOAuth2Password}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2Password}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
       class OAuth2AuthorizationCodeAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
         def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?token_manager: OAuth2TokenManager?, ?pkce_verifier: String?) -> void
@@ -1072,7 +1072,7 @@
         def exchange_code: (String) -> void
         def exchange_code_checking_id_token: (String) ?{ (String?) -> void } -> void
       end
-{{/hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
 {{#hasOAuth2Implicit}}
       class OAuth2ImplicitAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
@@ -1082,7 +1082,7 @@
         def access_token=: (String) -> void
       end
 {{/hasOAuth2Implicit}}
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
       class DeviceAuthorization < Data
         attr_reader device_code: String
         attr_reader user_code: String
@@ -1107,7 +1107,7 @@
         private
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 {{#hasOpenIdConnect}}
       class OpenIdConnectAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
@@ -1185,7 +1185,7 @@
 {{/apis}}
 {{/apiInfo}}
     @api_client: DefaultApiClient
-    def initialize: ({{#hasClientSchemes}}?Auth::Authenticator?{{/hasClientSchemes}}{{^hasClientSchemes}}Auth::Authenticator{{/hasClientSchemes}}, ?TransportOptions?{{#clientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/clientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
+    def initialize: ({{#decided.clientHasClientSchemes}}?Auth::Authenticator?{{/decided.clientHasClientSchemes}}{{^decided.clientHasClientSchemes}}Auth::Authenticator{{/decided.clientHasClientSchemes}}, ?TransportOptions?{{#decided.clientClientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/decided.clientClientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
     def close: () -> void
     def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}
     def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}

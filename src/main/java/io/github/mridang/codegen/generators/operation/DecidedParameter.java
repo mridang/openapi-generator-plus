@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
@@ -43,6 +44,7 @@ public final class DecidedParameter {
         }
     }
 
+    private final CodegenParameter parameter;
     private final Query query;
     private final boolean stringTyped;
     private final String getterName;
@@ -52,6 +54,7 @@ public final class DecidedParameter {
 
     private DecidedParameter(CodegenParameter parameter, @Nullable String stringType, String getterName,
             boolean openApi32) {
+        this.parameter = parameter;
         this.query = Query.of(parameter);
         this.stringTyped = parameter.isString && !parameter.isUuid && Objects.equals(parameter.dataType, stringType);
         this.getterName = getterName;
@@ -129,5 +132,73 @@ public final class DecidedParameter {
     /** Whether reserved characters of a path value stay literal, which only OpenAPI 3.2 allows (D164). */
     public boolean pathAllowReserved() {
         return pathAllowReserved;
+    }
+
+    /** Whether the value is binary data, sent as base64. */
+    public boolean paramBase64() {
+        return parameter.isByteArray;
+    }
+
+    /** Whether the items of the value are binary data, each sent as base64. */
+    public boolean paramBase64Items() {
+        return parameter.items != null && parameter.items.isByteArray;
+    }
+
+    /** Whether the value is a full date, written without a time. */
+    public boolean paramDate() {
+        return parameter.isDate;
+    }
+
+    /** Whether the items of the value are full dates. */
+    public boolean paramDateItems() {
+        return parameter.items != null && parameter.items.isDate;
+    }
+
+    /** How the items of a list value are joined, absent when the value is not a list. */
+    @Nullable
+    public String paramCollectionFormat() {
+        return parameter.collectionFormat;
+    }
+
+    /** Whether reserved characters of a form field stay literal (D164). */
+    @Nullable
+    public Object paramFormAllowReserved() {
+        return decorator("formAllowReserved");
+    }
+
+    /** Whether a form field is written with the query rules of its Encoding Object (D165). */
+    @Nullable
+    public Object paramFormStyled() {
+        return decorator("formStyled");
+    }
+
+    /** Whether a multipart part declares its Content-Type or part headers (D166). */
+    @Nullable
+    public Object paramPartEncoded() {
+        return decorator("partEncoded");
+    }
+
+    /** The Content-Type declared for a multipart part. */
+    @Nullable
+    public Object paramPartContentType() {
+        return decorator("partContentType");
+    }
+
+    /** The fixed headers declared for a multipart part. */
+    @Nullable
+    public Object paramPartHeaders() {
+        return decorator("partHeaders");
+    }
+
+    /** Whether the field of the options object for this parameter may be left out. */
+    @Nullable
+    public Object paramOptionsNullable() {
+        return decorator("optionsNullable");
+    }
+
+    @Nullable
+    private Object decorator(String key) {
+        final Object decorators = parameter.vendorExtensions.get("param");
+        return decorators instanceof Map ? ((Map<?, ?>) decorators).get(key) : null;
     }
 }

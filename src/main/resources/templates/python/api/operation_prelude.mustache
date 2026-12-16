@@ -5,13 +5,13 @@
 
 {{/required}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#required}}
         if {{paramName}} is None:
             raise ValueError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
 
 {{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.decided.queryRequiredNullable}}
@@ -83,15 +83,15 @@
         if options is not None and options.{{paramName}} is None:
             query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
         else:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}None{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}None{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}None{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}None{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#collectionFormat}}'{{collectionFormat}}'{{/collectionFormat}}{{^collectionFormat}}None{{/collectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}None{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         header_params: Dict[str, str] = {}
@@ -143,25 +143,25 @@
 {{#hasFormParams}}
         body: Dict[str, Any] = {}
 {{#formParams}}
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.paramFormStyled}}
         if options is not None and options.{{paramName}} is not None:
             # The Encoding Object sets style or explode: the field is written with the query rules.
-            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.param.formAllowReserved}}True{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}False{{/vendorExtensions.param.formAllowReserved}})))
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
+            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.paramFormAllowReserved}}True{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}False{{/vendorExtensions.decided.paramFormAllowReserved}})))
+{{/vendorExtensions.decided.paramFormStyled}}
+{{^vendorExtensions.decided.paramFormStyled}}
 {{#required}}
         if options is not None:
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options.{{paramName}}{{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, { {{#vendorExtensions.param.partHeaders}}'{{name}}': '{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.paramPartEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramPartEncoded}}, {{#vendorExtensions.decided.paramPartContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}None{{/vendorExtensions.decided.paramPartContentType}}, { {{#vendorExtensions.decided.paramPartHeaders}}'{{name}}': '{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}} }){{/vendorExtensions.decided.paramPartEncoded}}
 {{/required}}
 {{^required}}
         if options is not None and options.{{paramName}} is not None:
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options.{{paramName}}{{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}None{{/vendorExtensions.param.partContentType}}, { {{#vendorExtensions.param.partHeaders}}'{{name}}': '{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}} }){{/vendorExtensions.param.partEncoded}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.paramPartEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramPartEncoded}}, {{#vendorExtensions.decided.paramPartContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}None{{/vendorExtensions.decided.paramPartContentType}}, { {{#vendorExtensions.decided.paramPartHeaders}}'{{name}}': '{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}} }){{/vendorExtensions.decided.paramPartEncoded}}
 {{/required}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.paramFormStyled}}
 {{/formParams}}
 {{/hasFormParams}}
 {{^hasFormParams}}
-        body = {{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}None{{/bodyParam}}
+        body = {{#vendorExtensions.decided.callBody}}{{paramName}}{{/vendorExtensions.decided.callBody}}{{^vendorExtensions.decided.callBody}}None{{/vendorExtensions.decided.callBody}}
 {{/hasFormParams}}
 {{#vendorExtensions.decided.callContentTypeChoice}}
         # This operation declares more than one request content type. The

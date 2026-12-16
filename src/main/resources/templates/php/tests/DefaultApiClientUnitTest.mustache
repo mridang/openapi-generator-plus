@@ -963,7 +963,7 @@ test('sensitive header names includes api key header names', function (): void {
     }
 })->group('transport056');
 
-{{#hasApiKeyHeaderNames}}
+{{#decided.clientHasApiKeyHeaderNames}}
 test('api key header stripped on cross origin redirect', function (): void {
     /* End-to-end check: caller passes the spec-declared apiKey-in-header
      * names, server replies 302 to a different origin. Those headers must
@@ -1002,16 +1002,16 @@ test('api key header stripped on cross origin redirect', function (): void {
     $client = new StubbedDefaultApiClient($mock, $transport);
 
     $client->sendRequest('GET', 'https://api.example.com/start', [
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
         '{{name}}' => 'secret-key',
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
     ], null);
 
-{{#apiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderNames}}
     expect($capturedHeaders)->not->toHaveKey('{{nameLower}}');
-{{/apiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}
 })->group('redirects011');
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientHasApiKeyHeaderNames}}
 
 test('strips default headers and credential named headers on a cross origin redirect', function (): void {
     $seen = [];

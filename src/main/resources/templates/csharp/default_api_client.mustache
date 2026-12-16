@@ -49,9 +49,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             "Authorization",
             "Cookie",
             "Proxy-Authorization",
-            {{#apiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}
             "{{name}}",
-            {{/apiKeyHeaderNames}}
+            {{/decided.clientApiKeyHeaderNames}}
         };
 
     /* A header is dropped on a cross-origin hop when it is in the fixed set or

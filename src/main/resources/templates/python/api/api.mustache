@@ -194,9 +194,9 @@ class {{classname}}(BaseApi):
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
         :return: {{{returnType}}}
@@ -221,11 +221,11 @@ class {{classname}}(BaseApi):
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
             {{#vendorExtensions.decided.callContentTypeChoice}}content_type{{/vendorExtensions.decided.callContentTypeChoice}}{{^vendorExtensions.decided.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.callContentTypeChoice}},
             {{#vendorExtensions.decided.callAnonymous}}NO_AUTH{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}{{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decided.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}None{{/vendorExtensions.decided.callNamesSchemes}}{{/vendorExtensions.decided.callAnonymous}},
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#isBinary}}
             raw_body=True,
 {{/isBinary}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
@@ -296,14 +296,14 @@ class {{classname}}(BaseApi):
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
         # {{{summary}}}
         # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
         # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.decided.callContentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#consumes}}``{{{mediaType}}}``{{^-last}}, {{/-last}}{{/consumes}}); defaults to the first declared type when omitted.
@@ -398,9 +398,9 @@ class {{classname}}(BaseApi):
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
 {{#vendorExtensions.decided.callContentTypeChoice}}
         :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#consumes}}``{{{mediaType}}}``{{^-last}}, {{/-last}}{{/consumes}}); defaults to the first declared type when omitted.
@@ -474,11 +474,11 @@ class {{classname}}(BaseApi):
             {{#vendorExtensions.decided.callReturns}}'{{{returnType}}}'{{/vendorExtensions.decided.callReturns}}{{^vendorExtensions.decided.callReturns}}None{{/vendorExtensions.decided.callReturns}},
 {{/vendorExtensions.decided.callStreamsBinary}}
             {{#vendorExtensions.decided.callAnonymous}}NO_AUTH{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}{{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decided.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}None{{/vendorExtensions.decided.callNamesSchemes}}{{/vendorExtensions.decided.callAnonymous}},
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#isBinary}}
             raw_body=True,
 {{/isBinary}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
             operation_name='{{operationId}}',
             operation_id={{#lambda.quotedLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.quotedLiteral}},
             url_template={{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},

@@ -1014,7 +1014,7 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
     _(error.code).must_be_nil
   end
 end
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
 describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
   parallelize_me!
@@ -1169,4 +1169,4 @@ describe {{moduleName}}::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
 {{/deviceTest}}
 {{/schemeEnvironmentEntries}}
 end
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}

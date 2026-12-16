@@ -2,13 +2,17 @@ package io.github.mridang.codegen.generators.operation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.DecidedParameter.Query;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 class DecidedParameterTest {
 
@@ -109,6 +113,56 @@ class DecidedParameterTest {
     @Test
     void keepsTheGetterName() {
         assertEquals("PetId", decide(query()).getterName());
+    }
+
+    @Test
+    void binaryAndDateValuesAreDecidedForTheValueAndItsItems() {
+        CodegenParameter param = query();
+        assertFalse(decide(param).paramBase64());
+        assertFalse(decide(param).paramBase64Items());
+        assertFalse(decide(param).paramDate());
+        assertFalse(decide(param).paramDateItems());
+
+        param.isByteArray = true;
+        param.isDate = true;
+        assertTrue(decide(param).paramBase64());
+        assertTrue(decide(param).paramDate());
+
+        param.items = new CodegenProperty();
+        param.items.isByteArray = true;
+        param.items.isDate = true;
+        assertTrue(decide(param).paramBase64Items());
+        assertTrue(decide(param).paramDateItems());
+    }
+
+    @Test
+    void theCollectionFormatIsTheOneOfTheParameter() {
+        CodegenParameter param = query();
+        assertNull(decide(param).paramCollectionFormat());
+        param.collectionFormat = "csv";
+        assertEquals("csv", decide(param).paramCollectionFormat());
+    }
+
+    @Test
+    void theDecoratorsOfTheParameterAreReadWhenAsked() {
+        CodegenParameter param = query();
+        DecidedParameter decided = decide(param);
+        assertNull(decided.paramFormStyled());
+
+        Map<String, Object> decorators = new HashMap<>();
+        param.vendorExtensions.put("param", decorators);
+        decorators.put("formAllowReserved", "a");
+        decorators.put("formStyled", "b");
+        decorators.put("partEncoded", "c");
+        decorators.put("partContentType", "d");
+        decorators.put("partHeaders", "e");
+        decorators.put("optionsNullable", "f");
+        assertEquals("a", decided.paramFormAllowReserved());
+        assertEquals("b", decided.paramFormStyled());
+        assertEquals("c", decided.paramPartEncoded());
+        assertEquals("d", decided.paramPartContentType());
+        assertEquals("e", decided.paramPartHeaders());
+        assertEquals("f", decided.paramOptionsNullable());
     }
 
     private static DecidedParameter decide(CodegenParameter param) {

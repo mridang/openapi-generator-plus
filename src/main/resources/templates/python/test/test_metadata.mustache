@@ -375,7 +375,7 @@ class TestReadmeAndSkillsText:
 
     @pytest.mark.bhv("langpython096")
     def test_readme_and_skills_name_the_credential_of_each_security_scheme(self) -> None:
-        for name in [{{#clientSchemes}}'{{paramName}}', {{/clientSchemes}}]:
+        for name in [{{#decided.clientClientSchemes}}'{{paramName}}', {{/decided.clientClientSchemes}}]:
             assert f'`{name}`' in self._read('README.md')
             assert f'`{name}`' in self._read('SKILLS.md')
 
@@ -453,9 +453,9 @@ class TestReadmeAndSkillsText:
         assert 'asyncio.run(main())' in quickstart
         assert '{{clientClassName}}.with_token(' in quickstart
         assert ' as client:' in quickstart
-{{#hasExampleOperation}}
-        assert 'await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}(' in quickstart
-{{/hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
+        assert 'await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}(' in quickstart
+{{/decided.clientHasExampleOperation}}
 
     @pytest.mark.bhv("langswift087")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(self) -> None:

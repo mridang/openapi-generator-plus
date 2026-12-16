@@ -65,7 +65,7 @@ See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a w
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`async with`). `read_all()` reads the rest into memory and leaves the stream closed.
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 
 ```python file
 from pathlib import Path
@@ -78,23 +78,23 @@ from pathlib import Path
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
-{{#binaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#hasParameters}}{{{parameters}}}, {{/hasParameters}}{{/binaryStreamExample}}target: Path) -> None:
-    stream = await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
+{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#hasParameters}}{{{parameters}}}, {{/hasParameters}}{{/binaryStreamExample}}target: Path) -> None:
+    stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
     async with stream:
         print(stream.status_code)
         with target.open('wb') as file:
             async for chunk in stream:
                 file.write(chunk)
-{{/binaryStreamOperation}}
+{{/decided.clientBinaryStreamOperation}}
 ```
-{{/hasBinaryStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `0` or `None` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with `NotImplementedError` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.of_file(path)` or `BodySource.from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable, and a single-use file part makes the whole body single use, under the same rules as above. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream[T]` of the schema type or an `SseStream[T]` of `ServerSentEvent[T]` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#hasJsonLinesStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
@@ -105,15 +105,15 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/jsonLinesStreamExample}}
 
 
-{{#jsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/jsonLinesStreamExample}}) -> None:
-    feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
+{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/jsonLinesStreamExample}}) -> None:
+    feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
     async with feed:
         async for item in feed:
             print(item)
-{{/jsonLinesStreamOperation}}
+{{/decided.clientJsonLinesStreamOperation}}
 ```
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
@@ -124,14 +124,14 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/sseStreamExample}}
 
 
-{{#sseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/sseStreamExample}}) -> None:
-    feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
+{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/sseStreamExample}}) -> None:
+    feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
     async with feed:
         async for event in feed:
             print(event.data)
-{{/sseStreamOperation}}
+{{/decided.clientSseStreamOperation}}
 ```
-{{/hasSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
 
@@ -149,13 +149,13 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/pagedExample}}
 
 
-{{#pagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/pagedExample}}) -> None:
-    paginator = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
+{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/pagedExample}}) -> None:
+    paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
     async for item in paginator:
         print(item)
     async for page in paginator.pages():
         print(len(page.items), page.result.status_code)
-{{/pagedOperation}}
+{{/decided.clientPagedOperation}}
 ```
 {{/hasPagedOperation}}
 
@@ -220,7 +220,7 @@ A request is retried after a network error that happened before a response arriv
 
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-{{#hasSecuritySchemeDescriptions}}
+{{#decided.clientHasSecuritySchemeDescriptions}}
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -239,25 +239,25 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 ### Security schemes
 
-{{#securitySchemeDescriptions}}
+{{#decided.clientSecuritySchemeDescriptions}}
 - `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/securitySchemeDescriptions}}
+{{/decided.clientSecuritySchemeDescriptions}}
 
-{{/hasSecuritySchemeDescriptions}}
+{{/decided.clientHasSecuritySchemeDescriptions}}
 
 ### OAuth2 and OpenID Connect
 
 When the API answers 401 to a call authenticated through an OAuth2 or OpenID Connect authenticator, the SDK drops the cached access token (the refresh token is kept), obtains a new one and sends the call once more; a second 401 raises `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. `invalidate_access_token()` on the authenticator does the same by hand.
 
 The authorization-code flow uses PKCE (`S256`): `build_authorization_url()` creates the code verifier, keeps it in the authenticator and puts the `code_challenge` on the URL, and `exchange_code()` sends the `code_verifier`. Build the URL and exchange the code on the same authenticator.
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
-{{/hasOAuth2DeviceAuthorization}}
-{{#hasDigestAuth}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{#decided.clientHasDigestAuth}}
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
 A token response whose `token_type` is not `bearer` (any case) raises `OAuth2TokenException`, and an OpenID Connect discovery document whose `issuer` differs from the discovery URL, or whose endpoints are not https (loopback hosts excepted), raises `SerializationException`.
 
@@ -300,25 +300,25 @@ are still open are cancelled. A `urllib3.PoolManager` you passed in is never clo
 `{{clientClassName}}.with_token(host, access_token)` builds a client with a Bearer token. Each credential is resolved once, when the client is built: the argument you pass wins, then the environment variable (`{{envBaseUrlVariable}}` for the host, `{{envTokenVariable}}` for the token); an empty value counts as unset. A host or token that cannot be resolved raises `ValueError` there and then, not on the first request. Pass `token_provider=` (a callable returning the current token, run for every request) instead of a static token when the token rotates. 
 
 The authenticator written for each security scheme in the API does the same for its own credentials: the argument you pass wins, then its environment variable, read once when the authenticator is built (an empty variable counts as unset), and a credential found in neither place raises `ValueError` there and then. A bearer scheme also accepts `token_provider=` in place of `token`. The variables are:
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 
 | Scheme | Field | Environment variable |
 |---|---|---|
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
 | `{{schemeId}}` | `{{field}}` | `{{envName}}` |
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
-{{/hasSecuritySchemeEnvVars}}
-{{^hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
+{{^decided.clientHasSecuritySchemeEnvVars}}
 
 This API declares no security scheme, so there are none.
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#clientSchemes}}{{#-first}}: `{{/-first}}{{paramName}}{{^-last}}`, `{{/-last}}{{#-last}}`{{/-last}}{{/clientSchemes}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The base URL comes from the first credential given, `authenticator` first, and a client built with no credential at all raises `ValueError`.
-{{#clientSchemes}}
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, as a keyword argument named after the scheme{{#decided.clientClientSchemes}}{{#-first}}: `{{/-first}}{{paramName}}{{^-last}}`, `{{/-last}}{{#-last}}`{{/-last}}{{/decided.clientClientSchemes}}. Each operation uses the credential of the first scheme its spec lists that you configured; there is no per-call override. A single `authenticator` is the default for an operation none of whose schemes you configured, and a call with no matching credential and no default sends none. The base URL comes from the first credential given, `authenticator` first, and a client built with no credential at all raises `ValueError`.
+{{#decided.clientClientSchemes}}
 {{#-first}}
 
 ```python file
@@ -330,7 +330,7 @@ def make_client() -> {{clientClassName}}:
     return {{clientClassName}}({{paramName}}={{className}}("https://api.example.com"))
 ```
 {{/-first}}
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
 
 ### Cookie parameters
 
@@ -340,16 +340,16 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 
 Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 ```python file
-from {{packageName}}.api.options import {{#exampleOperation}}{{vendorExtensions.op.optionsClassName}}{{/exampleOperation}}
+from {{packageName}}.api.options import {{#decided.clientExampleOperation}}{{vendorExtensions.op.optionsClassName}}{{/decided.clientExampleOperation}}
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
 async def call(client: {{clientClassName}}) -> object:
-    return await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}(options={{vendorExtensions.op.optionsClassName}}(timeout=2000, max_retries=0)){{/exampleOperation}}
+    return await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}(options={{vendorExtensions.op.optionsClassName}}(timeout=2000, max_retries=0)){{/decided.clientExampleOperation}}
 ```
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 
 A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
 

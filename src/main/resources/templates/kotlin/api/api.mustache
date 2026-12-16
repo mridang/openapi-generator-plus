@@ -137,9 +137,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.decided.callHasOptions}}
@@ -172,7 +172,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decided.callBody}}{{paramName}}{{/vendorExtensions.decided.callBody}}{{^vendorExtensions.decided.callBody}}null{{/vendorExtensions.decided.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decided.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.callSelectsContentType}},
                 {{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decided.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callAnonymous}}NoAuth{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}null{{/vendorExtensions.decided.callAnonymous}}{{/vendorExtensions.decided.callNamesSchemes}},
@@ -224,12 +224,12 @@ class {{classname}} : BaseApi, {{classname}}Interface {
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
 {{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#vendorExtensions.decided.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
 {{/vendorExtensions.decided.callHasOptions}}
@@ -314,7 +314,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decided.callBody}}{{paramName}}{{/vendorExtensions.decided.callBody}}{{^vendorExtensions.decided.callBody}}null{{/vendorExtensions.decided.callBody}}{{/hasFormParams}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decided.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decided.callSelectsContentType}}{{^vendorExtensions.decided.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.callSelectsContentType}},
                 {{#vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decided.callSecurityAlternatives}}arrayOf({{#schemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSecurityAlternatives}}){{/vendorExtensions.decided.callCombinesSchemes}}{{^vendorExtensions.decided.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decided.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.callSchemeOrder}}){{/vendorExtensions.decided.callCombinesSchemes}}{{/vendorExtensions.decided.callNamesSchemes}}{{^vendorExtensions.decided.callNamesSchemes}}{{#vendorExtensions.decided.callAnonymous}}NoAuth{{/vendorExtensions.decided.callAnonymous}}{{^vendorExtensions.decided.callAnonymous}}null{{/vendorExtensions.decided.callAnonymous}}{{/vendorExtensions.decided.callNamesSchemes}},

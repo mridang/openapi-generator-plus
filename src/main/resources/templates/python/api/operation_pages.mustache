@@ -38,9 +38,9 @@
 {{#pathParams}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
         :param {{paramName}}: {{#lambda.pyStar}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/lambda.pyStar}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
         :return: the paginator over the items
 {{>api/operation_doc_raises}}{{#vendorExtensions.decided.callDeprecated}}

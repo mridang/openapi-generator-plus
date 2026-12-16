@@ -24,14 +24,14 @@ Configure one optional credential per security scheme on the client, by name: {{
 {{/hasSchemeCredentials}}
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#hasSecuritySchemeDescriptions}}
+{{#decided.clientHasSecuritySchemeDescriptions}}
 ### Security schemes
 
-{{#securitySchemeDescriptions}}
+{{#decided.clientSecuritySchemeDescriptions}}
 - `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/securitySchemeDescriptions}}
+{{/decided.clientSecuritySchemeDescriptions}}
 
-{{/hasSecuritySchemeDescriptions}}
+{{/decided.clientHasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -54,7 +54,7 @@ A generated authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect
 
 The prefix `{{envVarPrefix}}` comes from the `envVarPrefix` generator option. Pass a `\Closure` as the third argument of `BearerAuthenticator` to supply a rotating token on every request. The base classes read no variable; the OAuth 2 and OpenID Connect authenticators take their credentials as arguments.
 
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 ### Basic Auth
 
 ```php statements
@@ -65,8 +65,8 @@ $authenticator = new BasicAuthenticator('https://api.example.com', 'username', '
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasBasicAuth}}
-{{#hasApiKeyAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasApiKeyAuth}}
 ### API Key
 
 ```php statements
@@ -78,8 +78,8 @@ $authenticator = new ApiKeyAuthenticator('https://api.example.com', 'key-name', 
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasApiKeyAuth}}
-{{#hasOAuth2ClientCredentials}}
+{{/decided.clientHasApiKeyAuth}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```php statements
@@ -91,8 +91,8 @@ $authenticator = new OAuth2ClientCredentialsAuthenticator(
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```php statements
@@ -107,8 +107,8 @@ $client = new {{clientClassName}}($authenticator);
 $authenticator->exchangeCode('authorization-code');
 ```
 
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2Password}}
 ### OAuth2 Password
 
 ```php statements
@@ -121,7 +121,7 @@ $authenticator = new OAuth2PasswordAuthenticator(
 $client = new {{clientClassName}}($authenticator);
 ```
 
-{{/hasOAuth2Password}}
+{{/decided.clientHasOAuth2Password}}
 {{#hasOAuth2Implicit}}
 ### OAuth2 Implicit
 
@@ -327,11 +327,11 @@ $transport = TransportOptions::builder()->maxRetries(0)->build();
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try/finally). `readAll()` reads the rest into memory and leaves the stream closed.
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#binaryStreamOperation}}
+{{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
@@ -340,7 +340,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 
 function saveTo({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}, string $target): void
 {
-    $stream = $client->{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}->{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $stream = $client->{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}->{{operationId}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
     try {
         $file = new \SplFileObject($target, 'wb');
         echo $stream->statusCode . "\n";
@@ -351,20 +351,20 @@ function saveTo({{clientClassName}} $client{{#vendorExtensions.decided.callSigna
         $stream->close();
     }
 }
-{{/binaryStreamOperation}}
+{{/decided.clientBinaryStreamOperation}}
 ```
-{{/hasBinaryStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` (the `StreamingApiClient` interface) fails a stream call with `BadMethodCallException` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::of($bytes)`, `BodySource::ofFile($path)` or `BodySource::fromFactory($factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once($stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `BodySource::once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `\Generator` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early (leave the `foreach`; an `SseStream` also has `close()`, and a stream that is dropped releases its connection). A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#hasJsonLinesStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#jsonLinesStreamOperation}}
+{{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
@@ -373,18 +373,18 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 
 function readFeed({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
 {
-    foreach ($client->{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) as $item) {
+    foreach ($client->{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) as $item) {
         print_r($item);
     }
 }
-{{/jsonLinesStreamOperation}}
+{{/decided.clientJsonLinesStreamOperation}}
 ```
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#sseStreamOperation}}
+{{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
@@ -393,7 +393,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 
 function followEvents({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
 {
-    $feed = $client->{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $feed = $client->{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}->{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
     try {
         foreach ($feed as $event) {
             echo $event->raw . "\n";
@@ -402,9 +402,9 @@ function followEvents({{clientClassName}} $client{{#vendorExtensions.decided.cal
         $feed->close();
     }
 }
-{{/sseStreamOperation}}
+{{/decided.clientSseStreamOperation}}
 ```
-{{/hasSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
@@ -415,7 +415,7 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-{{#pagedOperation}}
+{{#decided.clientPagedOperation}}
 {{#vendorExtensions.decided.callSignatureNoServer}}
 {{#argOptions}}
 use {{invokerPackage}}\Api\Options\{{{dataType}}};
@@ -424,7 +424,7 @@ use {{invokerPackage}}\Api\Options\{{{dataType}}};
 
 function listEverything({{clientClassName}} $client{{#vendorExtensions.decided.callSignatureNoServer}}, {{#argPath}}{{{dataType}}} ${{paramName}}{{/argPath}}{{#argBody}}{{{dataType}}}{{#nullable}}{{^argUntypedMixed}}|null{{/argUntypedMixed}}{{/nullable}} ${{paramName}}{{/argBody}}{{#argOptions}}{{#nullable}}?{{/nullable}}{{{dataType}}} $options{{/argOptions}}{{/vendorExtensions.decided.callSignatureNoServer}}): void
 {
-    $list = $client->{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
+    $list = $client->{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}->{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.callSignatureNoServer}}{{^-first}}, {{/-first}}${{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}});
     foreach ($list as $item) {
         print_r($item);
     }
@@ -432,7 +432,7 @@ function listEverything({{clientClassName}} $client{{#vendorExtensions.decided.c
         echo count($page->items) . ' items, status ' . $page->result->statusCode . "\n";
     }
 }
-{{/pagedOperation}}
+{{/decided.clientPagedOperation}}
 ```
 {{/hasPagedOperation}}
 
@@ -475,19 +475,19 @@ The SDK sends every request through your client and never closes it. Combining a
 
 Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries` and `rawQuery` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
 use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
 
 function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 {
-    $client->{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+    $client->{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}->{{operationId}}(new {{vendorExtensions.op.optionsClassName}}(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
 }
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 
 ### Cancellation
 

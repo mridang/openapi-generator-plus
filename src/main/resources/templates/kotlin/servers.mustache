@@ -21,7 +21,7 @@ package {{invokerPackage}}
  */
 object Servers {
 
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     /**
      * Server {{serverIndex}}: `{{#lambda.kdoc}}{{{serverUrl}}}{{/lambda.kdoc}}`{{#serverDescription}}
      *
@@ -39,11 +39,11 @@ object Servers {
         {{#serverName}}"{{#lambda.kotlinString}}{{{serverName}}}{{/lambda.kotlinString}}"{{/serverName}}{{^serverName}}null{{/serverName}}
     )
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     /** All server configurations in declaration order. */
     val ALL: List<ServerConfiguration> = listOf(
-{{#serverConfigs}}        SERVER_{{serverIndex}}{{^-last}},{{/-last}}
-{{/serverConfigs}}    )
+{{#decided.clientServerConfigs}}        SERVER_{{serverIndex}}{{^-last}},{{/-last}}
+{{/decided.clientServerConfigs}}    )
 
     /**
      * The server the specification gives the name [name] (OpenAPI 3.2 `name`).

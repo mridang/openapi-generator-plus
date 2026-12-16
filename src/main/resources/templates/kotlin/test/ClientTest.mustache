@@ -77,7 +77,7 @@ class ClientTest {
         assertEquals("authenticator.invalid", host)
     }
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     @Test
     @Tag("lifecycle015")
     @DisplayName("takes one optional keyword credential per security scheme named after it")
@@ -85,9 +85,9 @@ class ClientTest {
         val client =
             {{clientClassName}}(
                 "{{{basePath}}}",
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
                 {{{argName}}} = null,
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
                 transportOptions = TransportOptions.builder().build(),
             )
 
@@ -95,7 +95,7 @@ class ClientTest {
         client.close()
     }
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     @Test
     @Tag("lifecycle016")
     @DisplayName("with token fails when no token provider or environment variable gives one")
@@ -599,17 +599,17 @@ class ClientTest {
         assertTrue(probe.injected is {{invokerPackage}}.DefaultApiClient)
     }
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     @Test
     @Tag("misc073")
     @DisplayName("the client provides a generated wrapper class for every security scheme the spec declares")
     fun theClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         assertNotNull({{{authPackage}}}.{{className}}::class.java)
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     }
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     @Test
     @Tag("lifecycle001")
     @DisplayName("api groups are accessible")

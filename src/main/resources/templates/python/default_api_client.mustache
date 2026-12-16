@@ -1520,7 +1520,7 @@ class DefaultApiClient:
     # to avoid leaking bearer tokens / cookies / proxy credentials to an
     # attacker-controlled host. Names are compared case-insensitively.
     #
-    # The spec-declared API-key header names ({{#hasApiKeyHeaderNames}}{{#apiKeyHeaderNames}}{{{name}}}{{^-last}}, {{/-last}}{{/apiKeyHeaderNames}}{{/hasApiKeyHeaderNames}}{{^hasApiKeyHeaderNames}}none declared in this spec{{/hasApiKeyHeaderNames}})
+    # The spec-declared API-key header names ({{#decided.clientHasApiKeyHeaderNames}}{{#decided.clientApiKeyHeaderNames}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientApiKeyHeaderNames}}{{/decided.clientHasApiKeyHeaderNames}}{{^decided.clientHasApiKeyHeaderNames}}none declared in this spec{{/decided.clientHasApiKeyHeaderNames}})
     # are merged in at codegen time so an API key sent in a custom header
     # (e.g. ``X-API-Key``) is also treated as a credential and stripped on
     # a cross-origin hop, matching the canonical SDKs.
@@ -1528,11 +1528,11 @@ class DefaultApiClient:
         'authorization',
         'cookie',
         'proxy-authorization',
-        {{#apiKeyHeaderNames}}
+        {{#decided.clientApiKeyHeaderNames}}
         {{#nameLower}}
         {{#lambda.quotedLiteral}}{{{nameLower}}}{{/lambda.quotedLiteral}},
         {{/nameLower}}
-        {{/apiKeyHeaderNames}}
+        {{/decided.clientApiKeyHeaderNames}}
     ])
 
     # Body-related headers that must be cleared when the follow-up has

@@ -2416,15 +2416,15 @@ class DefaultApiClientUnitTest {
   }
 
   {{! -- Gap 3.1: API-key header names harvested from spec are sensitive -- }}
-{{#hasApiKeyHeaderNames}}
+{{#decided.clientHasApiKeyHeaderNames}}
   @Test
   @Tag("transport056")
   @DisplayName("sensitive header names includes api key header names")
   void sensitiveHeaderNamesIncludesApiKeyHeaderNames() {
-{{#apiKeyHeaderNames}}    assertTrue(
+{{#decided.clientApiKeyHeaderNames}}    assertTrue(
         DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("{{{lowerName}}}"),
         "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{lowerName}}}'");
-{{/apiKeyHeaderNames}}  }
+{{/decided.clientApiKeyHeaderNames}}  }
 
   @Test
   @Tag("redirects011")
@@ -2434,8 +2434,8 @@ class DefaultApiClientUnitTest {
     // manual redirect loop follows a cross-origin 307. Use the first harvested
     // apiKey header name for the assertion.
     String apiKeyHeader = List.of(
-{{#apiKeyHeaderNames}}        "{{{name}}}"{{^-last}},{{/-last}}
-{{/apiKeyHeaderNames}}    ).get(0);
+{{#decided.clientApiKeyHeaderNames}}        "{{{name}}}"{{^-last}},{{/-last}}
+{{/decided.clientApiKeyHeaderNames}}    ).get(0);
 
     final java.util.concurrent.atomic.AtomicReference<String> seenApiKey =
         new java.util.concurrent.atomic.AtomicReference<>("__unset__");
@@ -2476,7 +2476,7 @@ class DefaultApiClientUnitTest {
       target.stop(0);
     }
   }
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientHasApiKeyHeaderNames}}
 
   @Test
   @Tag("redirects008")

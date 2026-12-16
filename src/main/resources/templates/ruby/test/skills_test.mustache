@@ -65,9 +65,9 @@ describe 'SKILLS' do
   # bhv: langruby085
   it 'the skills document names the environment variable of every credential and option' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
     _(skills).must_include '| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |'
-{{/securitySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
     _(skills).must_include '### Credentials from the environment'
     _(skills).must_include '### Per-call options'
   end
@@ -75,13 +75,13 @@ describe 'SKILLS' do
   # bhv: langruby086
   it 'the skills document documents credentials per security scheme closing the client and cookies' do
     skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     _(skills).must_include '### Credentials per security scheme'
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     _(skills).must_include '`{{argName}}:`'
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     _(skills).must_include 'there is no per-call override'
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     _(skills).must_include '### Closing the client'
     _(skills).must_include 'a request already in flight finishes'
     _(skills).must_include '### Cookie parameters'

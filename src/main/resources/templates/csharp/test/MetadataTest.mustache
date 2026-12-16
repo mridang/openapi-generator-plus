@@ -661,12 +661,12 @@ public class MetadataTest
         var quickstart = Quickstart();
 
         Assert.Contains("using var client = {{clientClassName}}.WithToken(host, token);", quickstart, StringComparison.Ordinal);
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
         Assert.Contains(
-            "await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}Async()",
+            "await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}Async()",
             quickstart,
             StringComparison.Ordinal);
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
     }
 
     [Fact(DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential")]

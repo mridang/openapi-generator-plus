@@ -2390,7 +2390,7 @@ public class BaseApiTest
         Assert.Equal(1, auth.Invalidations);
         Assert.Equal(2, client.Authorizations.Count);
     }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */
     private sealed class DigestChallengeApiClient(params int[] statuses) : IApiClient
@@ -2454,7 +2454,7 @@ public class BaseApiTest
         Assert.Equal(3, client.Authorizations.Count);
         Assert.Contains(", nc=00000002, ", client.Authorizations[2], StringComparison.Ordinal);
     }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
     [Fact(DisplayName = "allow empty value param omitted when value is null in options")]
     [Trait("bhv", "serializationwire001")]

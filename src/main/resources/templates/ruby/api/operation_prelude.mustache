@@ -14,7 +14,7 @@
 
 {{/required}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#required}}
         if {{{paramName}}}.nil?
           raise ArgumentError,
@@ -22,7 +22,7 @@
         end
 
 {{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{#queryParams}}
 {{#required}}
         if options.nil?{{^vendorExtensions.decided.queryRequiredNullable}} || options.{{paramName}}.nil?{{/vendorExtensions.decided.queryRequiredNullable}}
@@ -115,7 +115,7 @@
         else
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}},
               {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
@@ -125,7 +125,7 @@
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}},
               {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
@@ -141,7 +141,7 @@
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', {{#collectionFormat}}:{{collectionFormat}}{{/collectionFormat}}{{^collectionFormat}}nil{{/collectionFormat}}, '{{style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}},
               {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
             )
           )
@@ -155,7 +155,7 @@
         header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ObjectSerializer.serialize(options.{{paramName}}) unless options.nil? || options.{{paramName}}.nil?
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
-        header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, :header, '{{{dataType}}}', nil, '{{style}}', {{isExplode}}).to_s unless options.nil? || options.{{paramName}}.nil?
+        header_params['{{{vendorExtensions.wireLiteral}}}'] = ::{{moduleName}}::ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, :header, '{{{dataType}}}', nil, '{{style}}', {{isExplode}}).to_s unless options.nil? || options.{{paramName}}.nil?
 {{/vendorExtensions.decided.queryContent}}
 {{/headerParams}}
 {{#hasCookieParams}}
@@ -196,41 +196,41 @@
         request_body = {}
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.paramFormStyled}}
         # The field's Encoding Object sets style or explode, so the value is
         # written with the query-parameter styling and then form-encoded.
         request_body.merge!(
           ::{{moduleName}}::ValueSerializer.query_entries(
-            '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', nil, '{{style}}', {{isExplode}},
-            {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}
+            '{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, '{{{dataType}}}', nil, '{{style}}', {{isExplode}},
+            {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}}
           )
         )
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}::{{moduleName}}::ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}::{{moduleName}}::ValueSerializer.maybe_allow_reserved({{/vendorExtensions.param.formAllowReserved}}{{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options&.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options&.{{paramName}}){{/isUuid}}{{^isUuid}}options&.{{paramName}}{{/isUuid}}{{/isByteArray}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}['{{{name}}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.paramFormStyled}}
+{{^vendorExtensions.decided.paramFormStyled}}
+        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.paramPartEncoded}}::{{moduleName}}::ValueSerializer.encoded_part({{/vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}::{{moduleName}}::ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options&.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options&.{{paramName}}){{/isUuid}}{{^isUuid}}options&.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}{{#vendorExtensions.decided.paramFormAllowReserved}}, true){{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramPartEncoded}}, {{#vendorExtensions.decided.paramPartContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}nil{{/vendorExtensions.decided.paramPartContentType}}, [{{#vendorExtensions.decided.paramPartHeaders}}['{{{name}}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}}]){{/vendorExtensions.decided.paramPartEncoded}}
+{{/vendorExtensions.decided.paramFormStyled}}
 {{/required}}
 {{^required}}
-{{#vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.paramFormStyled}}
         # The field's Encoding Object sets style or explode, so the value is
         # written with the query-parameter styling and then form-encoded.
         unless options.nil? || options.{{paramName}}.nil?
           request_body.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}, '{{{dataType}}}', nil, '{{style}}', {{isExplode}},
-              {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}}
+              '{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}, '{{{dataType}}}', nil, '{{style}}', {{isExplode}},
+              {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}}
             )
           )
         end
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.param.partEncoded}}::{{moduleName}}::ValueSerializer.encoded_part({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}::{{moduleName}}::ValueSerializer.maybe_allow_reserved({{/vendorExtensions.param.formAllowReserved}}{{#isByteArray}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/isByteArray}}{{^isByteArray}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/isByteArray}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}['{{{name}}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}} unless options.nil? || options.{{paramName}}.nil?
-{{/vendorExtensions.param.formStyled}}
+{{/vendorExtensions.decided.paramFormStyled}}
+{{^vendorExtensions.decided.paramFormStyled}}
+        request_body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.paramPartEncoded}}::{{moduleName}}::ValueSerializer.encoded_part({{/vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}::{{moduleName}}::ValueSerializer.maybe_allow_reserved({{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramBase64}}::{{moduleName}}::ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramBase64}}{{^vendorExtensions.decided.paramBase64}}{{#isUuid}}::{{moduleName}}::ObjectSerializer.validate_uuid(options.{{paramName}}){{/isUuid}}{{^isUuid}}options.{{paramName}}{{/isUuid}}{{/vendorExtensions.decided.paramBase64}}{{#vendorExtensions.decided.paramFormAllowReserved}}, true){{/vendorExtensions.decided.paramFormAllowReserved}}{{#vendorExtensions.decided.paramPartEncoded}}, {{#vendorExtensions.decided.paramPartContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}nil{{/vendorExtensions.decided.paramPartContentType}}, [{{#vendorExtensions.decided.paramPartHeaders}}['{{{name}}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}}]){{/vendorExtensions.decided.paramPartEncoded}} unless options.nil? || options.{{paramName}}.nil?
+{{/vendorExtensions.decided.paramFormStyled}}
 {{/required}}
 {{/formParams}}
 {{/hasFormParams}}
 {{^hasFormParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
         # A oneOf union body resolves to a bare Ruby value (e.g. a
         # `format: byte` variant is a plain base64-bearing String), so the
         # union's own wire-form rules are re-applied here before
@@ -238,10 +238,10 @@
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::{{moduleName}}::ObjectSerializer.encode_oneof_body({{{paramName}}}, '{{{dataType}}}')
-{{/bodyParam}}
-{{^bodyParam}}
+{{/vendorExtensions.decided.callBody}}
+{{^vendorExtensions.decided.callBody}}
         request_body = nil
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{/hasFormParams}}
 {{#vendorExtensions.decided.callContentTypeChoice}}
         # This operation declares multiple request content-types. The optional

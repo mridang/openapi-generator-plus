@@ -21,7 +21,7 @@ namespace {{packageName}};
 /// </summary>
 public static class Servers
 {
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     /// <summary>
     /// Server {{serverIndex}}: {{#lambda.escapeXml}}{{{serverUrl}}}{{/lambda.escapeXml}}{{#serverDescription}}
     ///
@@ -40,11 +40,11 @@ public static class Servers
         "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}}
     );{{/hasVariables}}
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     /// <summary>
     /// All server configurations in declaration order.
     /// </summary>
-    public static readonly IReadOnlyList<ServerConfiguration> All = [{{#serverConfigs}}Server{{serverIndex}}{{^-last}}, {{/-last}}{{/serverConfigs}}];
+    public static readonly IReadOnlyList<ServerConfiguration> All = [{{#decided.clientServerConfigs}}Server{{serverIndex}}{{^-last}}, {{/-last}}{{/decided.clientServerConfigs}}];
 
     /// <summary>
     /// The server the specification gives the name <paramref name="name"/> (OpenAPI 3.2 <c>name</c>).

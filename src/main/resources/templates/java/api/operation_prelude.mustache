@@ -6,14 +6,14 @@
         }
 {{/required}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.callBody}}
 {{#required}}
         if ({{paramName}} == null) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
         }
 {{/required}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.callBody}}
 {{! A required Options object that is null reports the first required field, so each required check below tests the Options object itself. Objects.isNull rather than a plain comparison keeps SpotBugs from flagging the repeats as redundant. }}
 {{#queryParams}}
 {{#required}}
@@ -41,7 +41,7 @@
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-        if ({{^vendorExtensions.param.optionsNullable}}java.util.Objects.isNull(options) || {{/vendorExtensions.param.optionsNullable}}options.{{vendorExtensions.decided.getterName}}() == null{{#vendorExtensions.decided.stringTyped}} || options.{{vendorExtensions.decided.getterName}}().isEmpty(){{/vendorExtensions.decided.stringTyped}}) {
+        if ({{^vendorExtensions.decided.paramOptionsNullable}}java.util.Objects.isNull(options) || {{/vendorExtensions.decided.paramOptionsNullable}}options.{{vendorExtensions.decided.getterName}}() == null{{#vendorExtensions.decided.stringTyped}} || options.{{vendorExtensions.decided.getterName}}().isEmpty(){{/vendorExtensions.decided.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{{vendorExtensions.wireLiteral}}}' when calling {{classname}}.{{operationId}}");
         }
@@ -86,17 +86,17 @@
         if (options.{{vendorExtensions.decided.getterName}}() == null) {
             queryParams.put("{{{vendorExtensions.wireLiteral}}}", "");
         } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
         }
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if ({{^vendorExtensions.op.optionsParamRequired}}options != null && {{/vendorExtensions.op.optionsParamRequired}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
         }
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
         if ({{^vendorExtensions.op.optionsParamRequired}}options != null && {{/vendorExtensions.op.optionsParamRequired}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#collectionFormat}}"{{collectionFormat}}"{{/collectionFormat}}{{^collectionFormat}}null{{/collectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
         }
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
@@ -150,21 +150,21 @@
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.param.formStyled}}
-        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}});
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-        formBody.put("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{#vendorExtensions.param.partContentType}}"{{#lambda.javaString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.javaString}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, java.util.List.of({{#vendorExtensions.param.partHeaders}}java.util.Map.entry("{{#lambda.javaString}}{{{name}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{value}}}{{/lambda.javaString}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}})){{/vendorExtensions.param.partEncoded}}{{^vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options.{{vendorExtensions.decided.getterName}}(){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.partEncoded}});
-{{/vendorExtensions.param.formStyled}}
+{{#vendorExtensions.decided.paramFormStyled}}
+        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}});
+{{/vendorExtensions.decided.paramFormStyled}}
+{{^vendorExtensions.decided.paramFormStyled}}
+        formBody.put("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramPartEncoded}}ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{#vendorExtensions.decided.paramPartContentType}}"{{#lambda.javaString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.javaString}}"{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}null{{/vendorExtensions.decided.paramPartContentType}}, java.util.List.of({{#vendorExtensions.decided.paramPartHeaders}}java.util.Map.entry("{{#lambda.javaString}}{{{name}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{value}}}{{/lambda.javaString}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}})){{/vendorExtensions.decided.paramPartEncoded}}{{^vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options.{{vendorExtensions.decided.getterName}}(){{/vendorExtensions.decided.paramFormAllowReserved}}{{/vendorExtensions.decided.paramPartEncoded}});
+{{/vendorExtensions.decided.paramFormStyled}}
 {{/required}}
 {{^required}}
-        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}options.{{vendorExtensions.decided.getterName}}() != null) {
-{{#vendorExtensions.param.formStyled}}
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}});
-{{/vendorExtensions.param.formStyled}}
-{{^vendorExtensions.param.formStyled}}
-            formBody.put("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{#vendorExtensions.param.partContentType}}"{{#lambda.javaString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.javaString}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, java.util.List.of({{#vendorExtensions.param.partHeaders}}java.util.Map.entry("{{#lambda.javaString}}{{{name}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{value}}}{{/lambda.javaString}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}})){{/vendorExtensions.param.partEncoded}}{{^vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options.{{vendorExtensions.decided.getterName}}(){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.partEncoded}});
-{{/vendorExtensions.param.formStyled}}
+        if ({{#vendorExtensions.decided.paramOptionsNullable}}options != null && {{/vendorExtensions.decided.paramOptionsNullable}}options.{{vendorExtensions.decided.getterName}}() != null) {
+{{#vendorExtensions.decided.paramFormStyled}}
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.paramFormAllowReserved}}true{{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}false{{/vendorExtensions.decided.paramFormAllowReserved}});
+{{/vendorExtensions.decided.paramFormStyled}}
+{{^vendorExtensions.decided.paramFormStyled}}
+            formBody.put("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramPartEncoded}}ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), {{#vendorExtensions.decided.paramPartContentType}}"{{#lambda.javaString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.javaString}}"{{/vendorExtensions.decided.paramPartContentType}}{{^vendorExtensions.decided.paramPartContentType}}null{{/vendorExtensions.decided.paramPartContentType}}, java.util.List.of({{#vendorExtensions.decided.paramPartHeaders}}java.util.Map.entry("{{#lambda.javaString}}{{{name}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{value}}}{{/lambda.javaString}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.paramPartHeaders}})){{/vendorExtensions.decided.paramPartEncoded}}{{^vendorExtensions.decided.paramPartEncoded}}{{#vendorExtensions.decided.paramFormAllowReserved}}ValueSerializer.maybeAllowReserved(options.{{vendorExtensions.decided.getterName}}(), true){{/vendorExtensions.decided.paramFormAllowReserved}}{{^vendorExtensions.decided.paramFormAllowReserved}}options.{{vendorExtensions.decided.getterName}}(){{/vendorExtensions.decided.paramFormAllowReserved}}{{/vendorExtensions.decided.paramPartEncoded}});
+{{/vendorExtensions.decided.paramFormStyled}}
         }
 {{/required}}
 {{/formParams}}

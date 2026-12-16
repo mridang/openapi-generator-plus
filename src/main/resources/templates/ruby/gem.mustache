@@ -86,40 +86,40 @@ require '{{modulePath}}/auth/base_authenticator'
 require '{{modulePath}}/auth/http_aware_authenticator'
 require '{{modulePath}}/auth/all_of_authenticator'
 require '{{modulePath}}/auth/all_of_http_aware_authenticator'
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 require '{{modulePath}}/auth/basic_authenticator'
-{{/hasBasicAuth}}
-{{#hasDigestAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasDigestAuth}}
 require '{{modulePath}}/auth/digest_authenticator'
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 require '{{modulePath}}/auth/bearer_authenticator'
-{{#hasApiKeyAuth}}
+{{#decided.clientHasApiKeyAuth}}
 require '{{modulePath}}/auth/api_key_location'
 require '{{modulePath}}/auth/api_key_authenticator'
-{{/hasApiKeyAuth}}
+{{/decided.clientHasApiKeyAuth}}
 {{#hasAnyOAuth2}}
 require '{{modulePath}}/auth/oauth/oauth2_token_manager'
 {{/hasAnyOAuth2}}
-{{#hasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 require '{{modulePath}}/auth/oauth/client_auth_method'
 require '{{modulePath}}/auth/oauth/oauth2_client_credentials_authenticator'
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2Password}}
-{{^hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2Password}}
+{{^decided.clientHasOAuth2ClientCredentials}}
 require '{{modulePath}}/auth/oauth/client_auth_method'
-{{/hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2ClientCredentials}}
 require '{{modulePath}}/auth/oauth/oauth2_password_authenticator'
-{{/hasOAuth2Password}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2Password}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 require '{{modulePath}}/auth/oauth/oauth2_authorization_code_authenticator'
-{{/hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
 {{#hasOAuth2Implicit}}
 require '{{modulePath}}/auth/oauth/oauth2_implicit_authenticator'
 {{/hasOAuth2Implicit}}
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 require '{{modulePath}}/auth/oauth/device_authorization'
 require '{{modulePath}}/auth/oauth/oauth2_device_authorization_authenticator'
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 {{#hasOpenIdConnect}}
 require '{{modulePath}}/auth/oauth/openid_connect_authenticator'
 {{/hasOpenIdConnect}}

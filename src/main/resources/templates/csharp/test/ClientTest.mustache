@@ -223,7 +223,7 @@ public sealed class ClientTest : IDisposable
         Assert.Equal(0, handler.Requests);
     }
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
     [Fact(DisplayName = "takes one optional keyword credential per security scheme named after it")]
     [Trait("bhv", "lifecycle015")]
     public void TakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt()
@@ -233,11 +233,11 @@ public sealed class ClientTest : IDisposable
             .Single(c => c.GetParameters().Length > 0 && c.GetParameters()[0].ParameterType == typeof(string));
         var parameters = constructor.GetParameters().ToDictionary(p => p.Name!);
 
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         Assert.True(parameters["{{paramName}}"].IsOptional);
         Assert.Null(parameters["{{paramName}}"].DefaultValue);
-{{/clientSchemes}}
-        var expected = new List<string> { {{#clientSchemes}}"{{paramName}}", {{/clientSchemes}}"transportOptions", "callHook" };
+{{/decided.clientClientSchemes}}
+        var expected = new List<string> { {{#decided.clientClientSchemes}}"{{paramName}}", {{/decided.clientClientSchemes}}"transportOptions", "callHook" };
         Assert.Equal(
             expected.OrderBy(n => n, StringComparer.Ordinal),
             parameters.Keys.Where(n => n != "host").OrderBy(n => n, StringComparer.Ordinal));
@@ -282,7 +282,7 @@ public sealed class ClientTest : IDisposable
         }
     }
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
     [Fact(DisplayName = "with token fails when no token provider or environment variable gives one")]
     [Trait("bhv", "lifecycle016")]
     public async {{builtin.Task}} WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne()
@@ -1264,9 +1264,9 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "misc073")]
     public void TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares()
     {
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         Assert.NotNull(typeof({{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}));
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     }
 
     [Fact(DisplayName = "closing a client whose credentials hold nothing that needs releasing succeeds")]

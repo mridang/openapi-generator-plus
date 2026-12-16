@@ -275,6 +275,12 @@ public final class DecidedCall {
     return flag("cancellationLeadComma");
   }
 
+  /** The request body parameter, absent when the operation takes none. */
+  @Nullable
+  public Object callBody() {
+    return operation.bodyParam;
+  }
+
   private boolean flag(String key) {
     return Boolean.TRUE.equals(decorators.get(key));
   }

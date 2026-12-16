@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.samskivert.mustache.Mustache;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
 
 class DecidedCallTest {
 
@@ -103,6 +105,13 @@ class DecidedCallTest {
     assertFalse(argument.argPath());
     assertFalse(argument.argServer());
     assertFalse(argument.argUntypedMixed());
+  }
+
+  @Test
+  void theBodyIsTheBodyParameterOfTheOperation() {
+    assertNull(call.callBody());
+    operation.bodyParam = new CodegenParameter();
+    assertEquals(operation.bodyParam, call.callBody());
   }
 
   @Test

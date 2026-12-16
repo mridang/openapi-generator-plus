@@ -17,7 +17,7 @@ module {{moduleName}}
   #
   #     url = ::{{moduleName}}::Servers::SERVER_1.url('environment' => 'staging')
   module Servers
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     # Server {{serverIndex}}: +{{{serverUrl}}}+{{#serverDescription}}
     #
     # {{#lambda.rubyComment}}{{{serverDescription}}}{{/lambda.rubyComment}}{{/serverDescription}}
@@ -34,12 +34,12 @@ module {{moduleName}}
       name: {{#serverName}}'{{#lambda.rubyQuoted}}{{{serverName}}}{{/lambda.rubyQuoted}}'{{/serverName}}{{^serverName}}nil{{/serverName}}
     ).freeze
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     # All server configurations in declaration order.
     # @return [Array<ServerConfiguration>]
     ALL = [
-{{#serverConfigs}}      SERVER_{{serverIndex}}{{^-last}},{{/-last}}
-{{/serverConfigs}}    ].freeze
+{{#decided.clientServerConfigs}}      SERVER_{{serverIndex}}{{^-last}},{{/-last}}
+{{/decided.clientServerConfigs}}    ].freeze
 
     # The server the specification gives the name +name+ (OpenAPI 3.2 +name+).
     #
