@@ -104,7 +104,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
-import io.github.mridang.codegen.generators.model.OperationTypes;
+import io.github.mridang.codegen.generators.operation.OperationTypes;
 import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -3961,21 +3961,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The printed type of a schema as the shared generator decided it, with a warning for what it could not
-     * resolve: an operation prints the type the models print and never a name no model declares.
+     * The printed type of a schema as the shared operation generator decided it, or null when the language
+     * prints it itself: an operation prints the type the models print and never a name no model declares.
      */
     @SuppressWarnings("rawtypes")
     @Nullable
     private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
-        final OperationTypes types = decided.operationTypes();
-        final OperationTypes.Resolved resolved =
-                responseHeaderSchemas.contains(schema) ? types.resolveHeader(schema) : types.resolve(schema);
-        for (final String lost : resolved.diagnostics()) {
-            if (warnedTypeDiagnostics.add(lost)) {
-                LOGGER.warn("operation type: {}", lost);
-            }
+        return operationTypes(decided).printedType(schema, responseHeaderSchemas.contains(schema), streamsBinary());
+    }
+
+    @Nullable
+    private SharedModelGenerator.Result operationTypesSource;
+    @Nullable
+    private OperationTypes operationTypes;
+
+    /** The operation type decisions of one set of decided models, made once per generation. */
+    private OperationTypes operationTypes(final SharedModelGenerator.Result decided) {
+        if (operationTypes == null || operationTypesSource != decided) {
+            operationTypesSource = decided;
+            operationTypes = new OperationTypes(decided);
         }
-        return carriesBinary(resolved.node()) && streamsBinary() ? null : resolved.text();
+        return operationTypes;
     }
 
     /** True when the language maps binary content to a type other than the one its models hold (Go streams it). */
@@ -3983,21 +3989,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String mapped = typeMapping.get("file");
         return mapped != null && !mapped.equals(modelDescriptor().scalarText(TypeNode.ScalarKind.BINARY));
     }
-
-    private static boolean carriesBinary(@Nullable final TypeNode node) {
-        if (node instanceof TypeNode.Scalar) {
-            return ((TypeNode.Scalar) node).kind() == TypeNode.ScalarKind.BINARY;
-        }
-        if (node instanceof TypeNode.ListOf) {
-            return carriesBinary(((TypeNode.ListOf) node).item());
-        }
-        if (node instanceof TypeNode.MapOf) {
-            return carriesBinary(((TypeNode.MapOf) node).value());
-        }
-        return false;
-    }
-
-    private final Set<String> warnedTypeDiagnostics = new HashSet<>();
 
     /**
      * The schemas of the headers of the response being built, and their items, by identity. The base class
@@ -4036,15 +4027,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final SharedModelGenerator.Result decided = sharedModels();
         if (decided != null && !sharedBuilding && parameter.get$ref() == null
                 && parameterSchema != null && parameterSchema.get$ref() != null) {
-            final OperationTypes.Resolved resolved = decided.operationTypes().resolve(parameterSchema);
-            // A parameter names a model by its bare name (the file imports it); anything else is the decided type.
-            if (resolved.node() instanceof TypeNode.Ref) {
-                final DecidedModel model = decided.models().get(((TypeNode.Ref) resolved.node()).target());
-                if (model != null) {
-                    return model.typeName();
-                }
-            }
-            final String text = decidedTypeText(decided, parameterSchema);
+            final String text = operationTypes(decided).printedParameterType(
+                    parameterSchema, responseHeaderSchemas.contains(parameterSchema), streamsBinary());
             if (text != null) {
                 return text;
             }
