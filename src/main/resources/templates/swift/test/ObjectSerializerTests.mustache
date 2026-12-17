@@ -3145,6 +3145,10 @@ import Testing
     func testRequiredNullablePropertyKeepsAnExplicitNullAndWritesTheKey() throws {
         #expect(try ObjectSerializer.serialize(RequiredNullable(note: nil)) == "{\"note\":null}")
         #expect(try ObjectSerializer.serialize(RequiredNullable(note: "n")) == "{\"note\":\"n\"}")
+        /* A required decimal string that admits null through anyOf decodes its null. */
+        let balance = try ObjectSerializer.deserialize("{\"balance\":null}", as: NullableBalance.self)
+        #expect(balance?.balance == nil)
+        #expect(try balance.map { try ObjectSerializer.serialize($0) } == "{\"balance\":null}")
     }
 
     // MARK: - Container elements

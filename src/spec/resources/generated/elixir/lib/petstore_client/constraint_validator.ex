@@ -34,6 +34,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.Allowance{} = value, prefix),
     do: check_allowance(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.AllowanceBadge{} = value, prefix),
+    do: check_allowance_badge(value, prefix)
+
   defp validate_value(%PetstoreClient.Models.AllowanceTier{} = value, prefix),
     do: check_allowance_tier(value, prefix)
 
@@ -151,6 +154,24 @@ defmodule PetstoreClient.ConstraintValidator do
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
 
+      :ok
+    end)
+
+    check_field(value.badges, prefix <> "badges", fn field, path ->
+      field
+      |> Enum.with_index()
+      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
+
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_allowance_badge(value, prefix) do
+    check_field(value.code, prefix <> "code", fn field, path ->
+      if mismatch?("^[A-Z]+$", field), do: fail(path, "must match the pattern ^[A-Z]+$")
       :ok
     end)
 

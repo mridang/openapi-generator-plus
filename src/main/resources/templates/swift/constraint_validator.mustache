@@ -209,6 +209,15 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
         }
     }
 }
+/// The items of a set are checked like those of a list, indexed in the order
+/// the set yields them.
+extension Set: ConstraintValidated where Element: ConstraintValidated {
+    func validateConstraints(path: String) throws {
+        for (index, item) in enumerated() {
+            try item.validateConstraints(path: "\(path)[\(index)]")
+        }
+    }
+}
 {{#models}}
 
 extension {{classname}}: ConstraintValidated {

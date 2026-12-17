@@ -39,6 +39,7 @@ from petstore_client.api.options.reserve_stock_options import ReserveStockOption
 from petstore_client.models.reservation import Reservation
 from petstore_client.models.reservation_receipt import ReservationReceipt
 from petstore_client.models.allowance import Allowance
+from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.pet import Pet
 from petstore_client.models.pet_catalog_page import PetCatalogPage
@@ -7586,6 +7587,18 @@ class TestConstraintValidation:
         assert (
             str(error)
             == "Invalid request body: parts[1].level must be greater than or equal to 0"
+        )
+        assert sends == 0
+
+        error, sends = await _submit_validating(
+            _valid_allowance().model_copy(
+                update={"badges": {AllowanceBadge(code="bad")}}
+            )
+        )
+
+        assert (
+            str(error)
+            == "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$"
         )
         assert sends == 0
 

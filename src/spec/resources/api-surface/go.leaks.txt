@@ -88,3 +88,6 @@ method (petstore/pkg/models.FormatDefaults).WithCreatedOn(cloud.google.com/go/ci
 method (petstore/pkg/models.FormatDefaults).WithFee(github.com/shopspring/decimal.Decimal) petstore/pkg/models.FormatDefaults | format: decimal maps to shopspring/decimal; the standard library has no decimal type
 method (petstore/pkg/models.FormatDefaults).WithIdentifier(github.com/google/uuid.UUID) petstore/pkg/models.FormatDefaults | format: uuid maps to google/uuid; the standard library has no UUID type
 method (petstore/pkg/models.FormatDefaults).WithTotal(github.com/shopspring/decimal.Decimal) petstore/pkg/models.FormatDefaults | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+field petstore/pkg/models.NullableBalance.Balance *github.com/shopspring/decimal.Decimal `json:"balance"` | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+func petstore/pkg/models.NewNullableBalance(*github.com/shopspring/decimal.Decimal) *petstore/pkg/models.NullableBalance | format: decimal maps to shopspring/decimal; the standard library has no decimal type
+method (petstore/pkg/models.NullableBalance).WithBalance(github.com/shopspring/decimal.Decimal) petstore/pkg/models.NullableBalance | format: decimal maps to shopspring/decimal; the standard library has no decimal type

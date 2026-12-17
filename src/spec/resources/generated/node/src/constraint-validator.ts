@@ -248,6 +248,43 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
       );
     }
   }
+  {
+    const property = value["badges"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "badges");
+      ConstraintValidator.itemsOf(property).forEach(
+        (item: unknown, index: number) => {
+          if (item !== null && typeof item === "object") {
+            checkAllowanceBadge(
+              item as Record<string, unknown>,
+              `${path}[${index}]`,
+            );
+          }
+        },
+      );
+    }
+  }
+}
+
+/**
+ * Check a value of the AllowanceBadge model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkAllowanceBadge(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["code"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "code");
+      if (!ConstraintValidator.matches(property, "^[A-Z]+$")) {
+        ConstraintValidator.refuse(path, "must match the pattern ^[A-Z]+$");
+      }
+    }
+  }
 }
 
 /**
@@ -693,6 +730,7 @@ function checkWireNameShapes(
 /** The check of every model that has one, by model name. */
 const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Allowance: checkAllowance,
+  AllowanceBadge: checkAllowanceBadge,
   AllowanceTier: checkAllowanceTier,
   EdgeCases: checkEdgeCases,
   Order: checkOrder,

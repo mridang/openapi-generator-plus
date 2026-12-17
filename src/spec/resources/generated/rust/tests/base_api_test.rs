@@ -7677,6 +7677,12 @@ async fn base_api_constraint_validation_names_the_path_of_a_held_model() {
             ]),
             "Invalid request body: parts[1].level must be greater than or equal to 0",
         ),
+        (
+            Allowance::new().with_badges(HashSet::from([
+                AllowanceBadge::new().with_code("bad".to_string())
+            ])),
+            "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+        ),
     ];
     for (allowance, message) in rows {
         let client = Arc::new(CapturingApiClient::new());

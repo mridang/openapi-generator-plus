@@ -9,6 +9,7 @@
 
 import 'package:decimal/decimal.dart';
 import 'models/allowance.dart';
+import 'models/allowance_badge.dart';
 import 'models/allowance_tier.dart';
 import 'models/edge_cases.dart';
 import 'models/order.dart';
@@ -52,6 +53,10 @@ void validateRequestBody(Object body) {
 void _validateValue(Object? value, String prefix) {
   if (value.runtimeType == Allowance) {
     _checkAllowance(value as Allowance, prefix);
+    return;
+  }
+  if (value.runtimeType == AllowanceBadge) {
+    _checkAllowanceBadge(value as AllowanceBadge, prefix);
     return;
   }
   if (value.runtimeType == AllowanceTier) {
@@ -134,6 +139,8 @@ void _validateValue(Object? value, String prefix) {
 
 final RegExp? _allowanceLabelPattern = _compile('^[a-z]+\$');
 
+final RegExp? _allowanceBadgeCodePattern = _compile('^[A-Z]+\$');
+
 final RegExp? _edgeCasesSlugPattern = _compile('^\\d+/[a-z]+\$');
 
 final RegExp? _petNicknamePattern = _compile('^(?!admin)[a-z\']+\$');
@@ -204,8 +211,24 @@ void _checkAllowance(Allowance value, String prefix) {
   }
   if (value.parts case final field?) {
     final path = _at(prefix, 'parts');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
+    }
+  }
+  if (value.badges case final field?) {
+    final path = _at(prefix, 'badges');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
+    }
+  }
+}
+
+/// Checks the properties of a [AllowanceBadge] in declaration order.
+void _checkAllowanceBadge(AllowanceBadge value, String prefix) {
+  if (value.code case final field?) {
+    final path = _at(prefix, 'code');
+    if (_mismatch(_allowanceBadgeCodePattern, field)) {
+      _fail(path, 'must match the pattern ^[A-Z]+\$');
     }
   }
 }
@@ -275,8 +298,8 @@ void _checkPet(Pet value, String prefix) {
 void _checkPetAfterPage(PetAfterPage value, String prefix) {
   if (value.data case final field?) {
     final path = _at(prefix, 'data');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -285,8 +308,8 @@ void _checkPetAfterPage(PetAfterPage value, String prefix) {
 void _checkPetArchivePage(PetArchivePage value, String prefix) {
   if (value.items case final field?) {
     final path = _at(prefix, 'items');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -295,8 +318,8 @@ void _checkPetArchivePage(PetArchivePage value, String prefix) {
 void _checkPetCatalogPage(PetCatalogPage value, String prefix) {
   if (value.items case final field?) {
     final path = _at(prefix, 'items');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -305,8 +328,8 @@ void _checkPetCatalogPage(PetCatalogPage value, String prefix) {
 void _checkPetMatchPage(PetMatchPage value, String prefix) {
   if (value.pets case final field?) {
     final path = _at(prefix, 'pets');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -315,8 +338,8 @@ void _checkPetMatchPage(PetMatchPage value, String prefix) {
 void _checkPetNextUrlPage(PetNextUrlPage value, String prefix) {
   if (value.items case final field?) {
     final path = _at(prefix, 'items');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -325,8 +348,8 @@ void _checkPetNextUrlPage(PetNextUrlPage value, String prefix) {
 void _checkPetOffsetPage(PetOffsetPage value, String prefix) {
   if (value.items case final field?) {
     final path = _at(prefix, 'items');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -335,8 +358,8 @@ void _checkPetOffsetPage(PetOffsetPage value, String prefix) {
 void _checkPetPageNumberPage(PetPageNumberPage value, String prefix) {
   if (value.items case final field?) {
     final path = _at(prefix, 'items');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
@@ -356,8 +379,8 @@ void _checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(
 ) {
   if (value.entries case final field?) {
     final path = _at(prefix, 'entries');
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
   }
 }
