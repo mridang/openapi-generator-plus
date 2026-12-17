@@ -8756,6 +8756,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * apiTemplateFiles mechanism cannot produce per-operation files.
      */
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (context.get("decided") == null || context.get("decided") instanceof DecidedClient) {
+            context.put("decided", DecidedClient.of(context));
+        }
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }

@@ -1,18 +1,18 @@
-{{#modelImports}}
+{{#decided.clientModelImports}}
 import type { {{.}} } from '../../models/index.js';
-{{/modelImports}}
-{{#hasTemporalImport}}
+{{/decided.clientModelImports}}
+{{#decided.clientHasTemporalImport}}
 import type { Temporal } from 'temporal-polyfill';
-{{/hasTemporalImport}}
-{{#hasBrandImports}}
+{{/decided.clientHasTemporalImport}}
+{{#decided.clientHasBrandImports}}
 import type { {{brandImports}} } from '../../brand.js';
-{{/hasBrandImports}}
-{{#hasBodySourceImport}}
+{{/decided.clientHasBrandImports}}
+{{#decided.clientHasBodySourceImport}}
 import type { BodySource } from '../../body-source.js';
-{{/hasBodySourceImport}}
-{{#hasModelImports}}
+{{/decided.clientHasBodySourceImport}}
+{{#decided.clientHasModelImports}}
 
-{{/hasModelImports}}
+{{/decided.clientHasModelImports}}
 /**
  * Options for the {{operationId}} operation.
  */

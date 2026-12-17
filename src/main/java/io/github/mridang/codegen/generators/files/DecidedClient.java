@@ -741,6 +741,174 @@ public final class DecidedClient {
     return value("metadataUrlTest");
   }
 
+  /** The decided value of {@code hasOAuth2MetadataUrl}. */
+  @Nullable
+  public Object clientHasOAuth2MetadataUrl() {
+    return value("hasOAuth2MetadataUrl");
+  }
+
+  /** The decided value of {@code schemeDeprecated}. */
+  @Nullable
+  public Object clientSchemeDeprecated() {
+    return value("schemeDeprecated");
+  }
+
+  /** The decided value of {@code superArgs}. */
+  @Nullable
+  public Object clientSuperArgs() {
+    return value("superArgs");
+  }
+
+  /** The decided value of {@code isOAuth}. */
+  @Nullable
+  public Object clientIsOAuth() {
+    return value("isOAuth");
+  }
+
+  /** The decided value of {@code hasCustomConstructor}. */
+  @Nullable
+  public Object clientHasCustomConstructor() {
+    return value("hasCustomConstructor");
+  }
+
+  /** The decided value of {@code credentialEnvVars}. */
+  @Nullable
+  public Object clientCredentialEnvVars() {
+    return value("credentialEnvVars");
+  }
+
+  /** The decided value of {@code envVars}. */
+  @Nullable
+  public Object clientEnvVars() {
+    return value("envVars");
+  }
+
+  /** The decided value of {@code constructorParams}. */
+  @Nullable
+  public Object clientConstructorParams() {
+    return value("constructorParams");
+  }
+
+  /** The decided value of {@code typeImports}. */
+  @Nullable
+  public Object clientTypeImports() {
+    return value("typeImports");
+  }
+
+  /** The decided value of {@code hasResolutions}. */
+  @Nullable
+  public Object clientHasResolutions() {
+    return value("hasResolutions");
+  }
+
+  /** The decided value of {@code resolutions}. */
+  @Nullable
+  public Object clientResolutions() {
+    return value("resolutions");
+  }
+
+  /** The decided value of {@code parentIsFamily}. */
+  @Nullable
+  public Object clientParentIsFamily() {
+    return value("parentIsFamily");
+  }
+
+  /** The decided value of {@code parentIsApi}. */
+  @Nullable
+  public Object clientParentIsApi() {
+    return value("parentIsApi");
+  }
+
+  /** The decided value of {@code statuses}. */
+  @Nullable
+  public Object clientStatuses() {
+    return value("statuses");
+  }
+
+  /** The decided value of {@code hasAuthField}. */
+  @Nullable
+  public Object clientHasAuthField() {
+    return value("hasAuthField");
+  }
+
+  /** The decided value of {@code hasBodySourceImport}. */
+  @Nullable
+  public Object clientHasBodySourceImport() {
+    return value("hasBodySourceImport");
+  }
+
+  /** The decided value of {@code exports}. */
+  @Nullable
+  public Object clientExports() {
+    return value("exports");
+  }
+
+  /** The decided value of {@code hasModelImports}. */
+  @Nullable
+  public Object clientHasModelImports() {
+    return value("hasModelImports");
+  }
+
+  /** The decided value of {@code modelImports}. */
+  @Nullable
+  public Object clientModelImports() {
+    return value("modelImports");
+  }
+
+  /** The decided value of {@code dartImports}. */
+  @Nullable
+  public Object clientDartImports() {
+    return value("dartImports");
+  }
+
+  /** The decided value of {@code hasDartImports}. */
+  @Nullable
+  public Object clientHasDartImports() {
+    return value("hasDartImports");
+  }
+
+  /** The decided value of {@code hasCursorCopy}. */
+  @Nullable
+  public Object clientHasCursorCopy() {
+    return value("hasCursorCopy");
+  }
+
+  /** The decided value of {@code hasPageCursor}. */
+  @Nullable
+  public Object clientHasPageCursor() {
+    return value("hasPageCursor");
+  }
+
+  /** The decided value of {@code optionalParams}. */
+  @Nullable
+  public Object clientOptionalParams() {
+    return value("optionalParams");
+  }
+
+  /** The decided value of {@code requiredParams}. */
+  @Nullable
+  public Object clientRequiredParams() {
+    return value("requiredParams");
+  }
+
+  /** The decided value of {@code hasModelRequires}. */
+  @Nullable
+  public Object clientHasModelRequires() {
+    return value("hasModelRequires");
+  }
+
+  /** The decided value of {@code modelRequires}. */
+  @Nullable
+  public Object clientModelRequires() {
+    return value("modelRequires");
+  }
+
+  /** The decided value of {@code hasCopy}. */
+  @Nullable
+  public Object clientHasCopy() {
+    return value("hasCopy");
+  }
+
   /** The decided value of {@code hasServers}. */
   @Nullable
   public Object clientHasServers() {

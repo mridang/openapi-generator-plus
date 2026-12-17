@@ -27,7 +27,7 @@ class DecidedClientTest {
       assertEquals(name, method.invoke(client), name);
       members++;
     }
-    assertEquals(118, members);
+    assertEquals(146, members);
   }
 
   private static String keyOf(String name) {

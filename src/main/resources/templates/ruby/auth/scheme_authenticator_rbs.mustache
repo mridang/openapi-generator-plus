@@ -1,24 +1,24 @@
 module {{moduleName}}
   module Auth
-{{#isOAuth}}
+{{#decided.clientIsOAuth}}
     module OAuth
       class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#decided.clientHasOAuth2MetadataUrl}}
         METADATA_URL: String
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.clientHasOAuth2MetadataUrl}}
         def initialize: ({{{rbsSignature}}}) -> void
       end
     end
-{{/isOAuth}}
-{{^isOAuth}}
+{{/decided.clientIsOAuth}}
+{{^decided.clientIsOAuth}}
     class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#decided.clientHasOAuth2MetadataUrl}}
       METADATA_URL: String
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.clientHasOAuth2MetadataUrl}}
       def initialize: ({{{rbsSignature}}}) -> void
     end
-{{/isOAuth}}
+{{/decided.clientIsOAuth}}
   end
 end

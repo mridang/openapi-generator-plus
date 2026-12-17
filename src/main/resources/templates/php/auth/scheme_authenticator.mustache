@@ -7,46 +7,46 @@ use {{.}};
 
 /**
  * Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#decided.clientSchemeDeprecated}}
  *
  * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decided.clientSchemeDeprecated}}
  */
 final class {{className}} extends {{baseClass}}
 {
-{{#hasOAuth2MetadataUrl}}
+{{#decided.clientHasOAuth2MetadataUrl}}
     /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
     public const string METADATA_URL = {{{oauth2MetadataUrlLiteral}}};
-{{#hasCredentialEnvVars}}
+{{#decided.clientHasCredentialEnvVars}}
 
-{{/hasCredentialEnvVars}}
-{{^hasCredentialEnvVars}}
-{{#hasCustomConstructor}}
+{{/decided.clientHasCredentialEnvVars}}
+{{^decided.clientHasCredentialEnvVars}}
+{{#decided.clientHasCustomConstructor}}
 
-{{/hasCustomConstructor}}
-{{/hasCredentialEnvVars}}
-{{/hasOAuth2MetadataUrl}}
-{{#hasCredentialEnvVars}}
+{{/decided.clientHasCustomConstructor}}
+{{/decided.clientHasCredentialEnvVars}}
+{{/decided.clientHasOAuth2MetadataUrl}}
+{{#decided.clientHasCredentialEnvVars}}
     protected const array ENV_VARS = [
-{{#credentialEnvVars}}
+{{#decided.clientCredentialEnvVars}}
         '{{field}}' => '{{envName}}',
-{{/credentialEnvVars}}
+{{/decided.clientCredentialEnvVars}}
     ];
-{{#hasCustomConstructor}}
+{{#decided.clientHasCustomConstructor}}
 
-{{/hasCustomConstructor}}
-{{/hasCredentialEnvVars}}
-{{#hasCustomConstructor}}
+{{/decided.clientHasCustomConstructor}}
+{{/decided.clientHasCredentialEnvVars}}
+{{#decided.clientHasCustomConstructor}}
     public function __construct(
-        {{#constructorParams}}
+        {{#decided.clientConstructorParams}}
         {{#sensitive}}#[\SensitiveParameter] {{/sensitive}}{{type}} ${{name}}{{#defaultNull}} = null{{/defaultNull}}{{^-last}},{{/-last}}
-        {{/constructorParams}}
+        {{/decided.clientConstructorParams}}
     ) {
         parent::__construct(
-            {{#superArgs}}
+            {{#decided.clientSuperArgs}}
             {{.}}{{^-last}},{{/-last}}
-            {{/superArgs}}
+            {{/decided.clientSuperArgs}}
         );
     }
-{{/hasCustomConstructor}}
+{{/decided.clientHasCustomConstructor}}
 }

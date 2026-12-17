@@ -8,60 +8,60 @@ require_relative '{{.}}'
 
 module {{moduleName}}
   module Auth
-{{#isOAuth}}
+{{#decided.clientIsOAuth}}
     module OAuth
       # Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#decided.clientSchemeDeprecated}}
       # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decided.clientSchemeDeprecated}}
       class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#decided.clientHasOAuth2MetadataUrl}}
         # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
         METADATA_URL = {{{metadataUrlLiteral}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.clientHasOAuth2MetadataUrl}}
         # Every credential not given here is read, once, from the environment
         # variable of this scheme; an empty variable counts as unset, and a
         # credential still missing fails here with an ArgumentError.
         def initialize({{{constructorSignature}}})
-{{#resolutions}}
+{{#decided.clientResolutions}}
           {{{.}}}
-{{/resolutions}}
-{{#hasResolutions}}
+{{/decided.clientResolutions}}
+{{#decided.clientHasResolutions}}
 
-{{/hasResolutions}}
+{{/decided.clientHasResolutions}}
           super(
-            {{#superArgs}}
+            {{#decided.clientSuperArgs}}
             {{{.}}}{{^-last}},{{/-last}}
-            {{/superArgs}}
+            {{/decided.clientSuperArgs}}
           )
         end
       end
     end
-{{/isOAuth}}
-{{^isOAuth}}
+{{/decided.clientIsOAuth}}
+{{^decided.clientIsOAuth}}
     # Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#schemeDeprecated}}
+{{#decided.clientSchemeDeprecated}}
     # Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decided.clientSchemeDeprecated}}
     class {{className}} < {{baseClass}}
-{{#hasOAuth2MetadataUrl}}
+{{#decided.clientHasOAuth2MetadataUrl}}
       # The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
       METADATA_URL = {{{metadataUrlLiteral}}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.clientHasOAuth2MetadataUrl}}
       # A credential not given here is read, once, from the environment variable
       # of this scheme (an empty variable counts as unset), then from the token
       # provider where the scheme has one; one still missing fails here with an
       # ArgumentError.
       def initialize({{{constructorSignature}}})
         super(
-          {{#superArgs}}
+          {{#decided.clientSuperArgs}}
           {{{.}}}{{^-last}},{{/-last}}
-          {{/superArgs}}
+          {{/decided.clientSuperArgs}}
         )
       end
     end
-{{/isOAuth}}
+{{/decided.clientIsOAuth}}
   end
 end
