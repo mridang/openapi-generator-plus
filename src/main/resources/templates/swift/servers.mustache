@@ -20,20 +20,20 @@ import Foundation
 /// ```
 public enum Servers {
 {{#decided.clientServerConfigs}}
-    /// Server {{serverIndex}}: `{{serverUrl}}`{{#decidedServer.serverText}}
+    /// Server {{serverIndex}}: `{{serverUrl}}`{{#serverDescription}}
     ///
-    /// {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/decidedServer.serverText}}
+    /// {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
     public static let server{{serverIndex}} = ServerConfiguration(
         urlTemplate: {{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-        description: {{#lambda.quotedLiteral}}{{#decidedServer.serverText}}{{{serverDescription}}}{{/decidedServer.serverText}}{{/lambda.quotedLiteral}},
-        variables: {{#decidedServer.serverTemplated}}[
+        description: {{#lambda.quotedLiteral}}{{#serverDescription}}{{{serverDescription}}}{{/serverDescription}}{{/lambda.quotedLiteral}},
+        variables: {{#hasVariables}}[
 {{#serverVariables}}            "{{{varName}}}": ServerVariable(
                 defaultValue: {{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-                description: {{#lambda.quotedLiteral}}{{#decidedVariable.variableText}}{{{varDescription}}}{{/decidedVariable.variableText}}{{/lambda.quotedLiteral}},
-                enumValues: {{#decidedVariable.variableRestricted}}[{{#decidedVariable.variableChoices}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/decidedVariable.variableChoices}}]{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}[]{{/decidedVariable.variableRestricted}}
+                description: {{#lambda.quotedLiteral}}{{#varDescription}}{{{varDescription}}}{{/varDescription}}{{/lambda.quotedLiteral}},
+                enumValues: {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
             ){{^-last}},{{/-last}}
-{{/serverVariables}}        ]{{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}[:]{{/decidedServer.serverTemplated}},
-        name: {{#lambda.quotedLiteral}}{{#decidedServer.serverGivenName}}{{{serverName}}}{{/decidedServer.serverGivenName}}{{/lambda.quotedLiteral}}
+{{/serverVariables}}        ]{{/hasVariables}}{{^hasVariables}}[:]{{/hasVariables}},
+        name: {{#lambda.quotedLiteral}}{{#serverName}}{{{serverName}}}{{/serverName}}{{/lambda.quotedLiteral}}
     )
 
 {{/decided.clientServerConfigs}}

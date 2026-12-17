@@ -478,12 +478,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#description}}
   @moduledoc """
   {{{.}}}
-{{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
+{{#vars}}{{#vendorExtensions.pluralExamples}}
 
   ## {{{decidedDoc.docSummary}}}
 
       {{{decidedDoc.docValue}}}
-{{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
+{{/vendorExtensions.pluralExamples}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
@@ -504,12 +504,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{^description}}
   @moduledoc """
   Model for {{classname}}.
-{{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
+{{#vars}}{{#vendorExtensions.pluralExamples}}
 
   ## {{{decidedDoc.docSummary}}}
 
       {{{decidedDoc.docValue}}}
-{{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
+{{/vendorExtensions.pluralExamples}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
@@ -766,11 +766,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @doc "The type of additional property values."
   def additional_properties_type, do: "{{{additionalValueType}}}"
 {{#additionalShape}}
-{{#shapeInt32}}
+{{#int32}}
 
   @doc false
   def additional_properties_int32?, do: true
-{{/shapeInt32}}
+{{/int32}}
 {{#nullable}}
 
   @doc "Whether a null additional property value is kept."

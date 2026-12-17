@@ -2,6 +2,6 @@
     ///
     /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
 {{#vendorExtensions.decided.opErrorResponses}}
-    ///   - ``{{#decidedRow.rowHasSchema}}{{{schemaClassName}}}{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}{{{statusClassName}}}{{/decidedRow.rowHasSchema}}`` on HTTP {{status}}{{#decidedRow.rowHasSchema}} with a ``{{{schemaName}}}`` body{{/decidedRow.rowHasSchema}}
+    ///   - ``{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}`` on HTTP {{status}}{{#hasSchema}} with a ``{{{schemaName}}}`` body{{/hasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{/vendorExtensions.decided.opHasErrorResponses}}

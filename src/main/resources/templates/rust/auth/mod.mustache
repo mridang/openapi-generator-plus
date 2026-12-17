@@ -35,10 +35,10 @@ pub mod oauth;
     schemes, e.g. admin_basic_authenticator / api_key_header_authenticator.
     Rust needs an explicit `mod` for each or cargo drops the file as dead
     source; the list is populated during generation (perSchemeAuthModules). }}
-{{#decided.clientPerSchemeAuthModules}}
+{{#perSchemeAuthModules}}
 pub mod {{module}};
 pub use {{module}}::*;
-{{/decided.clientPerSchemeAuthModules}}
+{{/perSchemeAuthModules}}
 
 {{#decided.clientHasSecuritySchemeEnvVars}}
 

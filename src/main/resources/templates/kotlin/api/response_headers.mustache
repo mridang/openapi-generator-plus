@@ -3,9 +3,9 @@ package {{package}}
 
 import {{invokerPackage}}.ResponseHeaders
 import {{invokerPackage}}.errors.SerializationException
-{{#decidedFile.fileExtraImports}}
+{{#extraImports}}
 import {{{.}}}
-{{/decidedFile.fileExtraImports}}
+{{/extraImports}}
 
 /**
  * The headers the success response of the {{operationId}} operation declares, read in their

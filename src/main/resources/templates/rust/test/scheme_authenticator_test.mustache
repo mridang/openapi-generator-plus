@@ -46,28 +46,28 @@ fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
     });
 }
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeTested}}
+{{#hasSchemeTests}}
 
 mod {{module}} {
     use super::*;
     use {{packageName}}::{{{path}}}::{{className}};
 
-{{^decidedScheme.schemeTestsCommon}}    #[allow(dead_code)]
-{{/decidedScheme.schemeTestsCommon}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
-        vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("value-{{name}}")), {{/decidedScheme.schemeEnvironmentParameters}}]
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
     }
 
-{{^decidedScheme.schemeTestsCommon}}    #[allow(dead_code)]
-{{/decidedScheme.schemeTestsCommon}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
-        vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", None), {{/decidedScheme.schemeEnvironmentParameters}}]
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
     }
 
-{{^decidedScheme.schemeTestsCommon}}    #[allow(dead_code)]
-{{/decidedScheme.schemeTestsCommon}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
-        vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("")), {{/decidedScheme.schemeEnvironmentParameters}}]
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
     }
 
-{{#decidedScheme.schemeTestsCommon}}
+{{#commonBhvOnce}}
     #[test]
     /* bhv: authbasic001 */
     fn basic_credentials_are_read_from_the_environment_when_none_are_passed() {
@@ -75,9 +75,9 @@ mod {{module}} {
             assert!({{className}}::new({{{bareArgs}}}).is_ok());
         });
     }
-{{/decidedScheme.schemeTestsCommon}}
+{{/commonBhvOnce}}
 
-{{#decidedScheme.schemeTestsCommon}}
+{{#commonBhvOnce}}
     #[test]
     /* bhv: authscheme002 */
     fn explicit_arguments_need_no_environment() {
@@ -85,21 +85,21 @@ mod {{module}} {
             assert!({{className}}::new({{{explicitArgs}}}).is_ok());
         });
     }
-{{/decidedScheme.schemeTestsCommon}}
+{{/commonBhvOnce}}
 
-{{#decidedScheme.schemeTestsMetadataUrl}}
+{{#metadataUrlTest}}
     #[test]
     /* bhv: authscheme700 */
     fn a_scheme_that_declares_a_metadata_url_exposes_it_as_a_constant_on_its_wrapper() {
         assert_eq!({{className}}::METADATA_URL, {{{metadataUrlLiteral}}});
     }
 
-{{/decidedScheme.schemeTestsMetadataUrl}}
-{{#decidedScheme.schemeTestsExplicit}}
+{{/metadataUrlTest}}
+{{#explicitWinsOnce}}
     #[test]
     /* bhv: authscheme009 */
     fn a_credential_passed_explicitly_wins_over_its_environment_variable() {
-        let unusable: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("bad\r\nvalue")), {{/decidedScheme.schemeEnvironmentParameters}}];
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
             assert!({{className}}::new({{{explicitArgs}}}).is_ok());
         });
@@ -120,25 +120,25 @@ mod {{module}} {
             assert!({{className}}::new({{{bareArgs}}}).is_err());
         });
     }
-{{/decidedScheme.schemeTestsExplicit}}
+{{/explicitWinsOnce}}
 
-{{#decidedScheme.schemeTestsMixed}}
+{{#mixedOnce}}
     #[test]
     /* bhv: auth024 */
     fn each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable() {
-        let rest: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeOtherEnvironmentParameters}}("{{envName}}", Some("value-{{name}}")), {{/decidedScheme.schemeOtherEnvironmentParameters}}];
+        let rest: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", Some("value-{{name}}")), {{/restEnvParams}}];
         with_variables(&rest, || {
             assert!({{className}}::new({{{mixedArgs}}}).is_ok());
         });
-        let rest_unset: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeOtherEnvironmentParameters}}("{{envName}}", None), {{/decidedScheme.schemeOtherEnvironmentParameters}}];
+        let rest_unset: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", None), {{/restEnvParams}}];
         with_variables(&rest_unset, || {
             let text = invalid_argument_text({{className}}::new({{{mixedArgs}}}));
             assert!(text.contains("{{secondEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsMixed}}
+{{/mixedOnce}}
 
-{{#decidedScheme.schemeTestsBearer}}
+{{#bearerIdOnce}}
     #[test]
     /* bhv: authscheme010 */
     fn an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it() {
@@ -147,9 +147,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsBearer}}
+{{/bearerIdOnce}}
 
-{{#decidedScheme.schemeTestsCommon}}
+{{#commonBhvOnce}}
     #[test]
     /* bhv: authscheme001 */
     fn a_scheme_reads_its_own_credential_variables_from_the_environment() {
@@ -158,9 +158,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsCommon}}
+{{/commonBhvOnce}}
 
-{{#decidedScheme.schemeTestsCommon}}
+{{#commonBhvOnce}}
     #[test]
     /* bhv: authbasic003 */
     fn missing_or_empty_credentials_fail_at_construction() {
@@ -169,9 +169,9 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsCommon}}
+{{/commonBhvOnce}}
 
-{{#decidedScheme.schemeTestsEmptyVariable}}
+{{#emptyVariableBhv}}
     #[test]
     /* bhv: {{emptyVariableToken}} */
     fn an_empty_variable_is_unset_and_fails_naming_it() {
@@ -180,28 +180,28 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsEmptyVariable}}
+{{/emptyVariableBhv}}
 
-{{^decidedScheme.schemeTestsExplicit}}
-{{#decidedScheme.schemeTestsNotOverridden}}
+{{^explicitWinsOnce}}
+{{#explicitNotOverriddenOnce}}
     #[test]
     /* bhv: auth041 */
     fn a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable() {
         /* The variables hold values no authenticator accepts, so the call can
          * only succeed when they were never consulted. */
-        let unusable: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("bad\r\nvalue")), {{/decidedScheme.schemeEnvironmentParameters}}];
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
             assert!({{className}}::new({{{explicitArgs}}}).is_ok());
         });
     }
-{{/decidedScheme.schemeTestsNotOverridden}}
-{{/decidedScheme.schemeTestsExplicit}}
-{{#decidedScheme.schemeBasic}}
+{{/explicitNotOverriddenOnce}}
+{{/explicitWinsOnce}}
+{{#isBasic}}
 
     #[test]
     /* bhv: authbasic013 */
     fn explicit_credentials_win_over_the_environment() {
-        let unusable: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("bad\r\nvalue")), {{/decidedScheme.schemeEnvironmentParameters}}];
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
             assert!({{className}}::new({{{explicitArgs}}}).is_ok());
         });
@@ -224,13 +224,13 @@ mod {{module}} {
             assert!(text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeBasic}}
-{{#decidedScheme.schemeApiKey}}
+{{/isBasic}}
+{{#isApiKey}}
 
     #[test]
     /* bhv: serializationobject187 */
     fn an_explicit_key_wins_over_the_environment() {
-        let unusable: Vec<(&str, Option<&str>)> = vec![{{#decidedScheme.schemeEnvironmentParameters}}("{{envName}}", Some("bad\r\nvalue")), {{/decidedScheme.schemeEnvironmentParameters}}];
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
         with_variables(&unusable, || {
             assert!({{className}}::new({{{explicitArgs}}}).is_ok());
         });
@@ -262,8 +262,8 @@ mod {{module}} {
             "the passed key was not emitted"
         );
     }
-{{/decidedScheme.schemeApiKey}}
-{{#decidedScheme.schemeTestsBearer}}
+{{/isApiKey}}
+{{#bearerIdOnce}}
 
     /// A token provider takes the place of the token the environment would supply, so the provider's value is sent.
     #[tokio::test(flavor = "multi_thread")]
@@ -365,10 +365,10 @@ mod {{module}} {
             );
         }
     }
-{{/decidedScheme.schemeTestsBearer}}
-{{#decidedScheme.schemeBearer}}
+{{/bearerIdOnce}}
+{{#isBearer}}
 
-{{#decidedScheme.schemeTestsBearer}}
+{{#bearerIdOnce}}
     #[tokio::test(flavor = "multi_thread")]
     /* bhv: langrust082 */
     async fn the_explicit_token_is_the_one_sent_never_one_read_from_the_environment() {
@@ -381,9 +381,9 @@ mod {{module}} {
             Some("Bearer explicit-{{firstParam}}")
         );
     }
-{{/decidedScheme.schemeTestsBearer}}
+{{/bearerIdOnce}}
 
-{{#decidedScheme.schemeTestsBearer}}
+{{#bearerIdOnce}}
     #[test]
     /* bhv: auth023 */
     fn an_explicitly_passed_empty_credential_is_refused_and_not_replaced_by_the_environment_value() {
@@ -392,9 +392,9 @@ mod {{module}} {
             assert!(!text.contains("{{firstEnvName}}"), "{}", text);
         });
     }
-{{/decidedScheme.schemeTestsBearer}}
+{{/bearerIdOnce}}
 
-{{#decidedScheme.schemeTestsBearer}}
+{{#bearerIdOnce}}
     #[tokio::test(flavor = "multi_thread")]
     /* bhv: langrust083 */
     async fn a_token_provider_is_called_for_every_request_not_once_at_construction() {
@@ -408,8 +408,8 @@ mod {{module}} {
             Some("Bearer from-provider")
         );
     }
-{{/decidedScheme.schemeTestsBearer}}
-{{/decidedScheme.schemeBearer}}
+{{/bearerIdOnce}}
+{{/isBearer}}
 }
-{{/decidedScheme.schemeTested}}
+{{/hasSchemeTests}}
 {{/decided.clientPerSchemeAuthEntries}}

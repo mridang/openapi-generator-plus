@@ -4,34 +4,34 @@
 package {{package}}
 
 import {{invokerPackage}}.ApiResult
-{{#decidedFile.fileHasBodySource}}
+{{#hasBodySource}}
 import {{invokerPackage}}.BodySource
-{{/decidedFile.fileHasBodySource}}
-{{#decidedFile.fileHasBinaryStream}}
+{{/hasBodySource}}
+{{#hasBinaryStream}}
 import {{invokerPackage}}.ByteStream
-{{/decidedFile.fileHasBinaryStream}}
-{{#decidedFile.fileHasJsonLinesStream}}
+{{/hasBinaryStream}}
+{{#hasJsonLinesStream}}
 import {{invokerPackage}}.JsonLinesStream
-{{/decidedFile.fileHasJsonLinesStream}}
-{{#decidedFile.fileHasPagedOps}}
+{{/hasJsonLinesStream}}
+{{#hasPagedOps}}
 import {{invokerPackage}}.Paginator
-{{/decidedFile.fileHasPagedOps}}
-{{#decidedFile.fileHasSseStream}}
+{{/hasPagedOps}}
+{{#hasSseStream}}
 import {{invokerPackage}}.SseStream
-{{/decidedFile.fileHasSseStream}}
-{{#decidedFile.fileHasEventStream}}
+{{/hasSseStream}}
+{{#hasEventStream}}
 import {{invokerPackage}}.StreamOptions
-{{/decidedFile.fileHasEventStream}}
+{{/hasEventStream}}
 {{#imports}}import {{import}}
 {{/imports}}
-{{#decidedFile.fileOptionsImports}}
+{{#optionsImports}}
 import {{package}}.options.{{optionsClassName}}
-{{/decidedFile.fileOptionsImports}}
+{{/optionsImports}}
 {{#operations}}
 {{#operation}}
-{{#vendorExtensions.decided.opSuccessVariants}}
+{{#vendorExtensions.op.successVariants}}
 {{{importLine}}}
-{{/vendorExtensions.decided.opSuccessVariants}}
+{{/vendorExtensions.op.successVariants}}
 {{/operation}}
 {{/operations}}
 
@@ -53,24 +53,24 @@ interface {{classname}}Interface {
     suspend fun {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{#argServer}}{{classname}}.{{/argServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String? = null{{/vendorExtensions.decidedCall.callSelectsContentType}}, streamOptions: StreamOptions? = null): {{{returnType}}}
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 {{^vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decided.opDeclaresServers}}
+{{#servers}}{{#-first}}
 
     /** Same as [{{operationId}}] but sends the request to the default server. */
-{{#vendorExtensions.decided.opDeprecated}}
+{{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    suspend fun {{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#decidedSlot.slotServer}}{{classname}}.{{/decidedSlot.slotServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.decided.opHasMultipleConsumes}}): {{{returnType}}}{{^vendorExtensions.decided.opReturns}}Unit{{/vendorExtensions.decided.opReturns}} {
-        {{#vendorExtensions.decided.opReturns}}return {{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, server = null{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}}){{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}{{operationId}}({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, server = null{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}}){{/vendorExtensions.decided.opReturns}}
+{{/isDeprecated}}
+    suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}} {
+        {{#returnType}}return {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}){{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}){{/returnType}}
     }
 
     /** Same as [{{operationId}}WithHttpInfo] but sends the request to the default server. */
-{{#vendorExtensions.decided.opDeprecated}}
+{{#isDeprecated}}
     @Deprecated("This operation is deprecated.")
-{{/vendorExtensions.decided.opDeprecated}}
-    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#decidedSlot.slotServer}}{{classname}}.{{/decidedSlot.slotServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.decided.opHasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}Unit{{/vendorExtensions.decided.opReturns}}> {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.decided.opSignatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, server = null{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.decided.opHasMultipleConsumes}})
+{{/isDeprecated}}
+    suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}: {{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}}{{#nullable}}? = null{{/nullable}}{{/vendorExtensions.op.signatureArgsNoServer}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String? = null{{/vendorExtensions.op.hasMultipleConsumes}}): ApiResult<{{{returnType}}}{{^returnType}}Unit{{/returnType}}> {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}} = {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, server = null{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType = requestContentType{{/vendorExtensions.op.hasMultipleConsumes}})
     }
-{{/vendorExtensions.decided.opDeclaresServers}}
+{{/-first}}{{/servers}}
 
     /** The `{{operationId}}` operation. */
 {{#vendorExtensions.decidedCall.callDeprecated}}

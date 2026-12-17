@@ -39,17 +39,7 @@ class SuccessResponsesTest {
                         row("200", "Pet", false, 0, true, false),
                         row("201", "Job", false, 1, false, false),
                         row("2XX", "Pet", true, 0, false, true)),
-                withoutViews(written.get("successResponses")));
-    }
-
-    private static List<Map<Object, Object>> withoutViews(@javax.annotation.Nullable Object rows) {
-        List<Map<Object, Object>> out = new java.util.ArrayList<>();
-        for (Object row : (List<?>) java.util.Objects.requireNonNull(rows)) {
-            Map<Object, Object> copy = new java.util.HashMap<>((Map<?, ?>) row);
-            copy.remove("decidedRow");
-            out.add(copy);
-        }
-        return out;
+                written.get("successResponses"));
     }
 
     @Test

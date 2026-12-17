@@ -279,24 +279,4 @@ class DecidedParameterTest {
                 () -> org.junit.jupiter.api.Assertions.assertTrue(
                         DecidedParameter.of(list, null, "Expand", false).valueList()));
     }
-
-    @Test
-    void readsTheFlagsOfTheParameter() {
-        CodegenParameter param = new CodegenParameter();
-        DecidedParameter view = DecidedParameter.of(param, "String", "Id", false);
-        assertFalse(view.paramPath());
-        assertFalse(view.paramPrimitive());
-        assertFalse(view.paramAllowsEmpty());
-        assertFalse(view.paramExploded());
-
-        param.isPathParam = true;
-        param.isPrimitiveType = true;
-        param.isAllowEmptyValue = true;
-        param.isExplode = true;
-
-        assertTrue(view.paramPath());
-        assertTrue(view.paramPrimitive());
-        assertTrue(view.paramAllowsEmpty());
-        assertTrue(view.paramExploded());
-    }
 }

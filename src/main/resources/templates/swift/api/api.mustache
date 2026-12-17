@@ -2,7 +2,7 @@
 import Foundation
 
 {{#operations}}
-{{#decidedOperations.operationsServerTypes}}
+{{#serverTypeDefs}}
 
 /// Protocol for per-operation server URLs for {{operationId}}.
 public protocol {{serverTypeName}} {
@@ -10,59 +10,59 @@ public protocol {{serverTypeName}} {
     func getUrl() -> String
 }
 {{#variants}}
-{{#serverVariables}}{{#decidedVariable.variableRestricted}}
+{{#serverVariables}}{{#hasEnumValues}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 public enum {{serverTypeName}}{{enumTypeName}}: String {
-{{#decidedVariable.variableMembers}}
+{{#enumValues}}
     case {{name}} = {{{literal}}}
-{{/decidedVariable.variableMembers}}
+{{/enumValues}}
 }
-{{/decidedVariable.variableRestricted}}{{/serverVariables}}
+{{/hasEnumValues}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
 /// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables}}
-    public let {{camelName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}
+    public let {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}
 {{/serverVariables}}
 
-    public init({{#serverVariables}}{{camelName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+    public init({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
 {{#serverVariables}}
         self.{{camelName}} = {{camelName}}
 {{/serverVariables}}
     }
 
     public func getUrl() -> String {
-{{#decidedServer.serverTemplated}}
+{{#serverVariables.0}}
         var url = "{{url}}"
 {{#serverVariables}}
-        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{#decidedVariable.variableRestricted}}{{camelName}}.rawValue{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}{{camelName}}{{/decidedVariable.variableRestricted}})
+        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{#hasEnumValues}}{{camelName}}.rawValue{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}})
 {{/serverVariables}}
         return url
-{{/decidedServer.serverTemplated}}
-{{^decidedServer.serverTemplated}}
+{{/serverVariables.0}}
+{{^serverVariables.0}}
         return "{{url}}"
-{{/decidedServer.serverTemplated}}
+{{/serverVariables.0}}
     }
 }
 {{/variants}}
-{{/decidedOperations.operationsServerTypes}}
+{{/serverTypeDefs}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#decidedOperations.operationsTagSummary}}
+{{#tagSummary}}
 /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/decidedOperations.operationsTagSummary}}
-{{#decidedOperations.operationsTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
 /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/decidedOperations.operationsTagDescription}}
-{{#decidedOperations.operationsTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
 /// {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/decidedOperations.operationsTagParent}}
-{{#decidedOperations.operationsTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
 /// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/decidedOperations.operationsTagExternalDocs}}
+{{/tagExternalDocs}}
 public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sendable {
     /// Creates a new `{{classname}}`.
     public override init(
@@ -90,16 +90,16 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#externalDocs}}
     /// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
-{{#vendorExtensions.decided.opTakesArguments}}
+{{#vendorExtensions.op.signatureArgs.0}}
     ///
     /// - Parameters:
 {{#allParams}}
-{{#vendorExtensions.decided.paramPath}}
+{{#isPathParam}}
     ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The {{paramName}} path parameter.{{/description}}
-{{/vendorExtensions.decided.paramPath}}
-{{#vendorExtensions.decided.paramBody}}
+{{/isPathParam}}
+{{#isBodyParam}}
     ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The request body.{{/description}}
-{{/vendorExtensions.decided.paramBody}}
+{{/isBodyParam}}
 {{/allParams}}
 {{#vendorExtensions.decided.opSignatureArgs}}
 {{#decidedSlot.slotOptions}}
@@ -115,7 +115,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opStreamOnly}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
 {{/vendorExtensions.decided.opStreamOnly}}
-{{/vendorExtensions.decided.opTakesArguments}}
+{{/vendorExtensions.op.signatureArgs.0}}
 {{>api/operation_doc_throws}}
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
@@ -149,13 +149,13 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
 {{/vendorExtensions.decided.opDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.decided.opTakesArguments}}, {{/vendorExtensions.decided.opTakesArguments}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}? = nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}? = nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}? = nil{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String? = nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
 {{#vendorExtensions.decided.opStreamsSse}}
         return try await invokeAPIForSse(
-            params, streamOptions: streamOptions,{{#decided.clientHasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/decided.clientHasSseTerminator}}
-            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.decided.opStreamsTuple}}TupleBox{{/vendorExtensions.decided.opStreamsTuple}}.self){{#vendorExtensions.decided.opStreamsTuple}}.value{{/vendorExtensions.decided.opStreamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+            params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
+            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
 {{/vendorExtensions.decided.opStreamsSse}}
 {{#vendorExtensions.decided.opStreamsJsonLines}}
         return try await invokeAPIForJsonLines(
@@ -163,7 +163,7 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#vendorExtensions.decided.opStreamRecordSeparated}}
             recordSeparated: true,
 {{/vendorExtensions.decided.opStreamRecordSeparated}}
-            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.decided.opStreamsTuple}}TupleBox{{/vendorExtensions.decided.opStreamsTuple}}.self){{#vendorExtensions.decided.opStreamsTuple}}.value{{/vendorExtensions.decided.opStreamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
+            decode: {{#vendorExtensions.decided.opStreamTyped}}{ try BaseApi.decodeStreamItem($0, as: {{{vendorExtensions.op.streamItem}}}{{#vendorExtensions.op.streamsTuple}}TupleBox{{/vendorExtensions.op.streamsTuple}}.self){{#vendorExtensions.op.streamsTuple}}.value{{/vendorExtensions.op.streamsTuple}} }{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}{ (text: String) -> String in text }{{/vendorExtensions.decided.opStreamTyped}})
 {{/vendorExtensions.decided.opStreamsJsonLines}}
     }
 {{/vendorExtensions.decided.opStreamOnly}}
@@ -238,14 +238,14 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
         return try await invokeAPIForStream(params)
 {{/vendorExtensions.decided.opStreamsBinary}}
 {{^vendorExtensions.decided.opStreamsBinary}}
-{{#vendorExtensions.decided.opReturnsTuple}}
+{{#vendorExtensions.op.returnsTuple}}
         let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
         return ApiResult(
             statusCode: boxed.statusCode, data: boxed.data?.value, rawBody: boxed.rawBody, headers: boxed.headers)
-{{/vendorExtensions.decided.opReturnsTuple}}
-{{^vendorExtensions.decided.opReturnsTuple}}
+{{/vendorExtensions.op.returnsTuple}}
+{{^vendorExtensions.op.returnsTuple}}
         return try await invokeAPIForResult(params, as: {{{.}}}.self)
-{{/vendorExtensions.decided.opReturnsTuple}}
+{{/vendorExtensions.op.returnsTuple}}
 {{/vendorExtensions.decided.opStreamsBinary}}
 {{/vendorExtensions.decided.opHasMultiple2xx}}
 {{/vendorExtensions.decided.opReturns}}

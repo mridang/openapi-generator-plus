@@ -4,9 +4,9 @@
 
 package {{invokerPackage}}
 
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 import {{modelPackage}}.{{classname}}
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 /**
  * Checks a request body against the validation keywords of its schema before it is sent, when
  * [Configuration.validateConstraints] is on.
@@ -30,12 +30,12 @@ internal object ConstraintValidator {
     /* The validator of each model by its exact class, so the lookup never matches a supertype. */
     private val validators: Map<kotlin.reflect.KClass<*>, (Any, String) -> Unit> =
         mapOf(
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
             {{classname}}::class to
                 checked(
                     ::validate{{classname}},
                 ),
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
         )
 
     /**
@@ -68,60 +68,60 @@ internal object ConstraintValidator {
     ) {
         items?.forEachIndexed { index, item -> validateModel(item, "$prefix$name[$index].") }
     }
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 
     private fun validate{{classname}}(
         model: {{classname}},
         prefix: String,
     ) {
-{{#vendorExtensions.decidedChecks.checkProperties}}
-{{#decidedCheck.checkList}}
-{{#decidedCheck.checkMinLength}}
+{{#vendorExtensions.constraintProps}}
+{{#checks}}
+{{#isMinLength}}
         minLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMinLength}}
-{{#decidedCheck.checkMaxLength}}
+{{/isMinLength}}
+{{#isMaxLength}}
         maxLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMaxLength}}
-{{#decidedCheck.checkPattern}}
+{{/isMaxLength}}
+{{#isPattern}}
         pattern(model.{{name}}, "{{#lambda.kotlinString}}{{{pattern}}}{{/lambda.kotlinString}}", prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkPattern}}
-{{#decidedCheck.checkMinimum}}
+{{/isPattern}}
+{{#isMinimum}}
         minimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMinimum}}
-{{#decidedCheck.checkMaximum}}
+{{/isMinimum}}
+{{#isMaximum}}
         maximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMaximum}}
-{{#decidedCheck.checkExclusiveMinimum}}
+{{/isMaximum}}
+{{#isExclusiveMinimum}}
         exclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkExclusiveMinimum}}
-{{#decidedCheck.checkExclusiveMaximum}}
+{{/isExclusiveMinimum}}
+{{#isExclusiveMaximum}}
         exclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkExclusiveMaximum}}
-{{#decidedCheck.checkMultipleOf}}
+{{/isExclusiveMaximum}}
+{{#isMultipleOf}}
         multipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMultipleOf}}
-{{#decidedCheck.checkMinItems}}
+{{/isMultipleOf}}
+{{#isMinItems}}
         minSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMinItems}}
-{{#decidedCheck.checkMaxItems}}
+{{/isMinItems}}
+{{#isMaxItems}}
         maxSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMaxItems}}
-{{#decidedCheck.checkMinProperties}}
+{{/isMaxItems}}
+{{#isMinProperties}}
         minEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMinProperties}}
-{{#decidedCheck.checkMaxProperties}}
+{{/isMinProperties}}
+{{#isMaxProperties}}
         maxEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
-{{/decidedCheck.checkMaxProperties}}
-{{/decidedCheck.checkList}}
-{{#decidedCheck.checkNested}}
+{{/isMaxProperties}}
+{{/checks}}
+{{#hasNestedModel}}
         validateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.")
-{{/decidedCheck.checkNested}}
-{{#decidedCheck.checkNestedItems}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
         validateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}")
-{{/decidedCheck.checkNestedItems}}
-{{/vendorExtensions.decidedChecks.checkProperties}}
+{{/hasNestedItemsModel}}
+{{/vendorExtensions.constraintProps}}
     }
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 
     private fun refused(
         prefix: String,

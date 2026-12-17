@@ -3,7 +3,7 @@
 defmodule {{moduleName}}.Errors.{{className}} do
   @moduledoc """
   Exception for a response whose body is a `{{moduleName}}.Models.{{schemaName}}`, declared under HTTP
-  {{#decidedScheme.errorStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decidedScheme.errorStatuses}}.
+  {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
 
   It specialises `{{moduleName}}.Errors.{{parentClassName}}`: the predicates of that error and of every error
   above it accept this one, and `typed_error_body/1` returns the decoded body.
@@ -56,9 +56,9 @@ defmodule {{moduleName}}.Errors.{{className}} do
 
   @doc false
   # The errors this one specialises, nearest first, for the predicates of the status errors.
-  @spec __ancestors__() :: [{{#decidedScheme.errorAncestors}}{{moduleName}}.Errors.{{.}}{{^-last}} | {{/-last}}{{/decidedScheme.errorAncestors}}, ...]
+  @spec __ancestors__() :: [{{#ancestorClassNames}}{{moduleName}}.Errors.{{.}}{{^-last}} | {{/-last}}{{/ancestorClassNames}}, ...]
   def __ancestors__ do
-    [{{#decidedScheme.errorAncestors}}{{moduleName}}.Errors.{{.}}{{^-last}}, {{/-last}}{{/decidedScheme.errorAncestors}}]
+    [{{#ancestorClassNames}}{{moduleName}}.Errors.{{.}}{{^-last}}, {{/-last}}{{/ancestorClassNames}}]
   end
 
   @doc """

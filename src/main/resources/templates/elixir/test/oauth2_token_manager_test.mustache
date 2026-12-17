@@ -1963,7 +1963,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert inspect(auth) =~ ~s(client_id: "device_client")
     end
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeTestsDevice}}
+{{#deviceTest}}
 
     @tag bhv: "authoauthtwodevice706"
     test "the generated device scheme wrapper passes the spec URLs and scopes in declared order" do
@@ -1973,7 +1973,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert auth.token_url == {{{deviceTokenUrlLiteral}}}
       assert auth.scopes == {{{deviceScopes}}}
     end
-{{/decidedScheme.schemeTestsDevice}}
+{{/deviceTest}}
 {{/decided.clientPerSchemeAuthEntries}}
   end
 {{/decided.clientHasOAuth2DeviceAuthorization}}

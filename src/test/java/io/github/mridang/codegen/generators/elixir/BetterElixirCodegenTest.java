@@ -161,6 +161,23 @@ class BetterElixirCodegenTest {
   }
 
   @Test
+  void reportsOnlyTheConstraintHelpersTheChecksCall() {
+    final Map<String, Object> view = new HashMap<>();
+    view.put("checks", List.of(Map.of("isMinLength", true), Map.of("isMultipleOf", true)));
+    final CodegenModel model = new CodegenModel();
+    model.vendorExtensions.put("constraintProps", List.of(view));
+
+    assertThat(BetterElixirCodegen.constraintHelperUse(List.of(model)))
+        .containsEntry("elixirConstraintHasPattern", false)
+        .containsEntry("elixirConstraintHasMultipleOf", true)
+        .containsEntry("elixirConstraintHasMinSize", true)
+        .containsEntry("elixirConstraintHasMaxSize", false);
+    assertThat(BetterElixirCodegen.constraintHelperUse(null))
+        .containsEntry("elixirConstraintHasPattern", false)
+        .containsEntry("elixirConstraintHasMinSize", false);
+  }
+
+  @Test
   void anArrayOfAnInlineEnumDefaultsToItsAtomList() {
     final io.swagger.v3.oas.models.media.StringSchema mode =
         new io.swagger.v3.oas.models.media.StringSchema();

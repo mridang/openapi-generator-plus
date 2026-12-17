@@ -1,3 +1,3 @@
 {{#vendorExtensions.decidedCall.callErrorResponses}}
-     * @throws {{{invokerPackage}}}.errors.{{#decidedRow.rowHasSchema}}{{{schemaClassName}}}{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}{{{statusClassName}}}{{/decidedRow.rowHasSchema}} on HTTP {{status}}{{#decidedRow.rowHasSchema}} with a `{{{schemaName}}}` body{{/decidedRow.rowHasSchema}}
+     * @throws {{{invokerPackage}}}.errors.{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a `{{{schemaName}}}` body{{/hasSchema}}
 {{/vendorExtensions.decidedCall.callErrorResponses}}

@@ -120,6 +120,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
+        objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -629,6 +630,55 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return toElixirStringLiteral(String.valueOf(value).trim());
     }
 
+    /**
+     * Says which private helpers of the constraint validator (D189) the checks call: the pattern
+     * matcher, the multipleOf test and the minimum and maximum length or size tests. The validator
+     * defines each only when it is called, since {@code mix compile --warnings-as-errors} fails on
+     * an unused private function.
+     *
+     * @param constraintModels the {@code constraintModels} additional property, a list of models
+     * @return the flags {@code elixirConstraintHasPattern}, {@code elixirConstraintHasMultipleOf},
+     *     {@code elixirConstraintHasMinSize} and {@code elixirConstraintHasMaxSize}
+     */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> constraintHelperUse(@Nullable Object constraintModels) {
+        boolean pattern = false;
+        boolean multipleOf = false;
+        boolean minSize = false;
+        boolean maxSize = false;
+        if (constraintModels instanceof List) {
+            for (final Object model : (List<Object>) constraintModels) {
+                final Object props = ((CodegenModel) model).vendorExtensions.get("constraintProps");
+                if (!(props instanceof List)) {
+                    continue;
+                }
+                for (final Object entry : (List<Object>) props) {
+                    final Object checks = ((Map<String, Object>) entry).get("checks");
+                    if (!(checks instanceof List)) {
+                        continue;
+                    }
+                    for (final Object check : (List<Object>) checks) {
+                        final Map<String, Object> c = (Map<String, Object>) check;
+                        pattern |= Boolean.TRUE.equals(c.get("isPattern"));
+                        multipleOf |= Boolean.TRUE.equals(c.get("isMultipleOf"));
+                        minSize |= Boolean.TRUE.equals(c.get("isMinLength"))
+                                || Boolean.TRUE.equals(c.get("isMinItems"))
+                                || Boolean.TRUE.equals(c.get("isMinProperties"));
+                        maxSize |= Boolean.TRUE.equals(c.get("isMaxLength"))
+                                || Boolean.TRUE.equals(c.get("isMaxItems"))
+                                || Boolean.TRUE.equals(c.get("isMaxProperties"));
+                    }
+                }
+            }
+        }
+        final Map<String, Object> flags = new HashMap<>();
+        flags.put("elixirConstraintHasPattern", pattern);
+        flags.put("elixirConstraintHasMultipleOf", multipleOf);
+        flags.put("elixirConstraintHasMinSize", minSize);
+        flags.put("elixirConstraintHasMaxSize", maxSize);
+        return flags;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getSourceFolder() {
@@ -655,7 +705,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
-            io.github.mridang.codegen.generators.files.DecidedViews.row(param);
             param.put("examples", toExampleDocs(p));
         }
 

@@ -3,11 +3,11 @@ name = "{{packageName}}"
 version = "{{packageVersion}}"
 edition = "2021"
 rust-version = "1.89"
-{{#decided.clientLicenseIsSpdx}}license = "{{licenseId}}"{{/decided.clientLicenseIsSpdx}}{{^decided.clientLicenseIsSpdx}}license-file = "LICENSE"{{/decided.clientLicenseIsSpdx}}
+{{#licenseIsSpdx}}license = "{{licenseId}}"{{/licenseIsSpdx}}{{^licenseIsSpdx}}license-file = "LICENSE"{{/licenseIsSpdx}}
 description = "{{#appDescription}}{{#lambda.doubleQuotedBody}}{{{appDescription}}}{{/lambda.doubleQuotedBody}}{{/appDescription}}{{^appDescription}}Generated API client for {{packageName}}{{/appDescription}}"
-{{#decided.clientHasAuthors}}
-authors = [{{#decided.clientAuthorsList}}"{{{name}}}"{{^-last}}, {{/-last}}{{/decided.clientAuthorsList}}]
-{{/decided.clientHasAuthors}}
+{{#hasAuthors}}
+authors = [{{#authorsList}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authorsList}}]
+{{/hasAuthors}}
 {{#repositoryUrl}}
 repository = "{{{repositoryUrl}}}"
 {{/repositoryUrl}}

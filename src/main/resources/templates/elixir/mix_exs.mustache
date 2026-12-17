@@ -10,12 +10,12 @@ defmodule {{moduleName}}.MixProject do
       deps: deps(),
       package: package(),
       docs: docs(),
-{{#decided.clientRepositoryUrlLiteral}}
+{{#repositoryUrlLiteral}}
       source_url: {{{.}}},
-{{/decided.clientRepositoryUrlLiteral}}
-{{#decided.clientHomepageUrlLiteral}}
+{{/repositoryUrlLiteral}}
+{{#homepageUrlLiteral}}
       homepage_url: {{{.}}},
-{{/decided.clientHomepageUrlLiteral}}
+{{/homepageUrlLiteral}}
       test_coverage: [tool: ExCoveralls],
       dialyzer: [
         plt_add_apps: [:mix, :ex_unit],
@@ -48,9 +48,9 @@ defmodule {{moduleName}}.MixProject do
   defp package do
     [
       description: {{#lambda.quotedLiteral}}{{{decidedClient.clientManifestDescription}}}{{/lambda.quotedLiteral}},
-      licenses: ["{{licenseId}}"]{{#decided.clientHasAuthors}},
-      maintainers: [{{#decided.clientAuthorList}}{{{literal}}}{{^-last}}, {{/-last}}{{/decided.clientAuthorList}}]{{/decided.clientHasAuthors}}{{#decided.clientHasPackageLinks}},
-      links: {{{packageLinksLiteral}}}{{/decided.clientHasPackageLinks}}
+      licenses: ["{{licenseId}}"]{{#hasAuthors}},
+      maintainers: [{{#authorList}}{{{literal}}}{{^-last}}, {{/-last}}{{/authorList}}]{{/hasAuthors}}{{#hasPackageLinks}},
+      links: {{{packageLinksLiteral}}}{{/hasPackageLinks}}
     ]
   end
 

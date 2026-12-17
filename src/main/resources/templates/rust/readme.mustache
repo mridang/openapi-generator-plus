@@ -5,10 +5,10 @@ Auto-generated Rust SDK client for the {{appName}} API.
 
 ## API information
 
-{{#decided.clientAppSummary}}
+{{#appSummary}}
 {{{appSummary}}}
 
-{{/decided.clientAppSummary}}
+{{/appSummary}}
 {{#infoContactName}}
 - **Contact:** {{{infoContactName}}}
 {{/infoContactName}}
@@ -143,9 +143,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientBinaryStreamOperation}}
 
@@ -186,9 +186,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientJsonLinesStreamOperation}}
 
@@ -221,9 +221,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramModel}}
+{{#isModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.decided.paramModel}}
+{{/isModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientSseStreamOperation}}
 
@@ -254,7 +254,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C, B>`, where `T` is the item type, `C` is the type of the cursor parameter and `B` is the type of the page body. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Call `items()` for a `Stream` of the items, or call `pages()` for a `Stream` of `Page<T, C, B>` values with `items()`, `next_cursor()` and `result()`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#decided.clientHasPagedOperation}}
+{{#hasPagedOperation}}
 
 ```rust file
 use futures_util::StreamExt as _;
@@ -287,7 +287,7 @@ async fn read_everything(
 }
 {{/decided.clientPagedOperation}}
 ```
-{{/decided.clientHasPagedOperation}}
+{{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `StreamExt::take`.
 
@@ -571,9 +571,9 @@ cargo deny check
 - Edition: `2021`
 - MSRV: `1.89`
 - License: {{licenseId}}
-{{#decided.clientHasAuthors}}
-- Authors: {{#decided.clientAuthorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/decided.clientAuthorsList}}
-{{/decided.clientHasAuthors}}
+{{#hasAuthors}}
+- Authors: {{#authorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/authorsList}}
+{{/hasAuthors}}
 {{#repositoryUrl}}
 - Repository: <{{{repositoryUrl}}}>
 {{/repositoryUrl}}

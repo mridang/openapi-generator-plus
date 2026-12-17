@@ -27,7 +27,7 @@ class DecidedClientTest {
       assertEquals(name, method.invoke(client), name);
       members++;
     }
-    assertEquals(61, members);
+    assertEquals(43, members);
   }
 
   @Test
@@ -55,26 +55,5 @@ class DecidedClientTest {
             .execute(data));
   }
 
-  @org.junit.jupiter.api.Test
-  void reportsOnlyTheValidationKeywordsTheModelsCheck() {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.vendorExtensions.put(
-        "constraintProps",
-        java.util.List.of(
-            java.util.Map.of(
-                "checks",
-                java.util.List.of(
-                    java.util.Map.of("keyword", "minLength"),
-                    java.util.Map.of("keyword", "multipleOf")))));
-    final java.util.Map<String, Object> data = new java.util.HashMap<>();
-    data.put("constraintModels", java.util.List.of(model));
-    final DecidedClient client = DecidedClient.of(data);
 
-    org.junit.jupiter.api.Assertions.assertFalse(client.clientChecksPattern());
-    org.junit.jupiter.api.Assertions.assertTrue(client.clientChecksMultipleOf());
-    org.junit.jupiter.api.Assertions.assertTrue(client.clientChecksMinSize());
-    org.junit.jupiter.api.Assertions.assertFalse(client.clientChecksMaxSize());
-    org.junit.jupiter.api.Assertions.assertFalse(
-        DecidedClient.of(new java.util.HashMap<>()).clientChecksPattern());
-  }
 }

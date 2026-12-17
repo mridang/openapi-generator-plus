@@ -33,58 +33,58 @@ defmodule {{moduleName}}.ConstraintValidator do
 
   # Checks the properties of the model in declaration order.
   defp check_{{classFilename}}(value, prefix) do
-{{#vendorExtensions.decidedChecks.checkProperties}}
+{{#vendorExtensions.constraintProps}}
     check_field(value.{{name}}, prefix <> "{{{vendorExtensions.wireLiteral}}}", fn field, path ->
-{{#decidedCheck.checkList}}
-{{#decidedCheck.checkMinLength}}
+{{#checks}}
+{{#isMinLength}}
       if shorter?(length(String.to_charlist(field)), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMinLength}}
-{{#decidedCheck.checkMaxLength}}
+{{/isMinLength}}
+{{#isMaxLength}}
       if longer?(length(String.to_charlist(field)), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMaxLength}}
-{{#decidedCheck.checkPattern}}
+{{/isMaxLength}}
+{{#isPattern}}
       if mismatch?("{{#lambda.elixirString}}{{{pattern}}}{{/lambda.elixirString}}", field), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkPattern}}
-{{#decidedCheck.checkMinimum}}
+{{/isPattern}}
+{{#isMinimum}}
       if field < {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMinimum}}
-{{#decidedCheck.checkMaximum}}
+{{/isMinimum}}
+{{#isMaximum}}
       if field > {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMaximum}}
-{{#decidedCheck.checkExclusiveMinimum}}
+{{/isMaximum}}
+{{#isExclusiveMinimum}}
       if field <= {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkExclusiveMinimum}}
-{{#decidedCheck.checkExclusiveMaximum}}
+{{/isExclusiveMinimum}}
+{{#isExclusiveMaximum}}
       if field >= {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkExclusiveMaximum}}
-{{#decidedCheck.checkMultipleOf}}
+{{/isExclusiveMaximum}}
+{{#isMultipleOf}}
       if not multiple_of?(field, {{limitDouble}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMultipleOf}}
-{{#decidedCheck.checkMinItems}}
+{{/isMultipleOf}}
+{{#isMinItems}}
       if shorter?(length(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMinItems}}
-{{#decidedCheck.checkMaxItems}}
+{{/isMinItems}}
+{{#isMaxItems}}
       if longer?(length(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMaxItems}}
-{{#decidedCheck.checkMinProperties}}
+{{/isMaxItems}}
+{{#isMinProperties}}
       if shorter?(map_size(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMinProperties}}
-{{#decidedCheck.checkMaxProperties}}
+{{/isMinProperties}}
+{{#isMaxProperties}}
       if longer?(map_size(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/decidedCheck.checkMaxProperties}}
-{{/decidedCheck.checkList}}
-{{#decidedCheck.checkNested}}
+{{/isMaxProperties}}
+{{/checks}}
+{{#hasNestedModel}}
       validate_value(field, path <> ".")
-{{/decidedCheck.checkNested}}
-{{#decidedCheck.checkNestedItems}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
       field
       |> Enum.with_index()
       |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
-{{/decidedCheck.checkNestedItems}}
+{{/hasNestedItemsModel}}
       :ok
     end)
 
-{{/vendorExtensions.decidedChecks.checkProperties}}
+{{/vendorExtensions.constraintProps}}
     :ok
   end
 {{/decided.clientConstraintModels}}
@@ -94,7 +94,7 @@ defmodule {{moduleName}}.ConstraintValidator do
   defp check_field(nil, _path, _checks), do: :ok
   defp check_field(field, path, checks), do: checks.(field, path)
 {{/decided.clientHasConstraintModels}}
-{{#decided.clientChecksPattern}}
+{{#elixirConstraintHasPattern}}
 
   # Whether a schema pattern finds no match in the text. A pattern the regular
   # expression engine cannot compile is not enforced.
@@ -104,25 +104,25 @@ defmodule {{moduleName}}.ConstraintValidator do
       {:error, _reason} -> false
     end
   end
-{{/decided.clientChecksPattern}}
-{{#decided.clientChecksMultipleOf}}
+{{/elixirConstraintHasPattern}}
+{{#elixirConstraintHasMultipleOf}}
 
   # Whether the value divided by the limit is a whole number, within 1e-9.
   defp multiple_of?(value, limit) do
     quotient = value / limit
     abs(quotient - round(quotient)) < 1.0e-9
   end
-{{/decided.clientChecksMultipleOf}}
-{{#decided.clientChecksMinSize}}
+{{/elixirConstraintHasMultipleOf}}
+{{#elixirConstraintHasMinSize}}
 
   # Whether a length or a size is below its minimum.
   defp shorter?(size, minimum), do: size < minimum
-{{/decided.clientChecksMinSize}}
-{{#decided.clientChecksMaxSize}}
+{{/elixirConstraintHasMinSize}}
+{{#elixirConstraintHasMaxSize}}
 
   # Whether a length or a size is above its maximum.
   defp longer?(size, maximum), do: size > maximum
-{{/decided.clientChecksMaxSize}}
+{{/elixirConstraintHasMaxSize}}
 {{#decided.clientHasConstraintModels}}
 
   @spec fail(String.t(), String.t()) :: no_return()

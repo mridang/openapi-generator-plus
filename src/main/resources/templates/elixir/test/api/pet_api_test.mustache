@@ -2227,9 +2227,9 @@ defmodule {{moduleName}}.Api.PetApiTest do
 
     Agent.stop(name)
   end
-{{#decided.clientPetGroup}}
+{{#petGroup}}
 {{>test/fake_group}}
-{{/decided.clientPetGroup}}
+{{/petGroup}}
 
   # Code under test: it takes the group module, never the generated one.
   defp look_up(group, api, pet_id), do: group.get_pet_by_id(api, pet_id)

@@ -18,23 +18,23 @@ defmodule {{moduleName}}.Servers do
 
 {{#decided.clientServerConfigs}}
   @doc ~S"""
-  Server {{serverIndex}}: {{{serverUrl}}}{{#decidedServer.serverText}}
+  Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
 
-  {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/decidedServer.serverText}}
+  {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
   """
   @spec server_{{serverIndex}}() :: {{moduleName}}.ServerConfiguration.t()
   def server_{{serverIndex}} do
     %{{moduleName}}.ServerConfiguration{
       url_template: {{#lambda.quotedLiteral}}{{{serverUrl}}}{{/lambda.quotedLiteral}},
-      description: {{#decidedServer.serverText}}{{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}}{{/decidedServer.serverText}}{{^decidedServer.serverText}}nil{{/decidedServer.serverText}},
-      variables: {{#decidedServer.serverTemplated}}%{
+      description: {{#serverDescription}}{{#lambda.quotedLiteral}}{{{serverDescription}}}{{/lambda.quotedLiteral}}{{/serverDescription}}{{^serverDescription}}nil{{/serverDescription}},
+      variables: {{#hasVariables}}%{
 {{#serverVariables}}        "{{{varName}}}" => %{{moduleName}}.ServerVariable{
           default_value: {{#lambda.quotedLiteral}}{{{varDefault}}}{{/lambda.quotedLiteral}},
-          description: {{#decidedVariable.variableText}}{{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}}{{/decidedVariable.variableText}}{{^decidedVariable.variableText}}nil{{/decidedVariable.variableText}},
-          enum_values: {{#decidedVariable.variableRestricted}}[{{#decidedVariable.variableChoices}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/decidedVariable.variableChoices}}]{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}[]{{/decidedVariable.variableRestricted}}
+          description: {{#varDescription}}{{#lambda.quotedLiteral}}{{{varDescription}}}{{/lambda.quotedLiteral}}{{/varDescription}}{{^varDescription}}nil{{/varDescription}},
+          enum_values: {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
         }{{^-last}},{{/-last}}
-{{/serverVariables}}      }{{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}%{}{{/decidedServer.serverTemplated}},
-      name: {{#decidedServer.serverGivenName}}{{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}}{{/decidedServer.serverGivenName}}{{^decidedServer.serverGivenName}}nil{{/decidedServer.serverGivenName}}
+{{/serverVariables}}      }{{/hasVariables}}{{^hasVariables}}%{}{{/hasVariables}},
+      name: {{#serverName}}{{#lambda.quotedLiteral}}{{{serverName}}}{{/lambda.quotedLiteral}}{{/serverName}}{{^serverName}}nil{{/serverName}}
     }
   end
 

@@ -2,9 +2,7 @@ package io.github.mridang.codegen.generators.files;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.samskivert.mustache.Mustache;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,37 +13,6 @@ import org.junit.jupiter.api.Test;
 class DecidedViewsTest {
 
     private final Map<String, Object> entry = new HashMap<>();
-
-    private String render(String template) {
-        return Mustache.compiler().defaultValue("").compile(template).execute(entry);
-    }
-
-    @Test
-    void aServerAnswersForItsEntry() {
-        DecidedViews.server(entry);
-        entry.put("serverDescription", "Production");
-        assertEquals(
-                "Production",
-                render("{{#decidedServer.serverText}}{{serverDescription}}{{/decidedServer.serverText}}"));
-        assertEquals("", render("{{#decidedServer.serverTemplated}}yes{{/decidedServer.serverTemplated}}"));
-    }
-
-    @Test
-    void aVariableAnswersForItsEntry() {
-        DecidedViews.variable(entry);
-        assertFalse(render("{{#decidedVariable.variableText}}yes{{/decidedVariable.variableText}}").contains("yes"));
-    }
-
-    @Test
-    void theImportsOfAModelAreReadFromItsExtensions() {
-        DecidedViews.imports(entry);
-        DecidedViews.Imports imports = (DecidedViews.Imports) Objects.requireNonNull(entry.get("decidedImports"));
-        assertNull(imports.importsModels());
-        entry.put("hasModelImportLines", true);
-        entry.put("modelImportLines", List.of("use crate::Pet;"));
-        assertEquals(true, imports.importsModels());
-        assertEquals(List.of("use crate::Pet;"), imports.importsModelLines());
-    }
 
     @Test
     void documentationTextIsSpelledAsProseAndValuesAsBlocks() {

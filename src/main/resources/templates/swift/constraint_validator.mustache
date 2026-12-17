@@ -214,34 +214,34 @@ extension Array: ConstraintValidated where Element: ConstraintValidated {
 extension {{classname}}: ConstraintValidated {
     /// The checks of each property with a keyword, by wire name, compiled once.
     private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
-{{#vendorExtensions.decidedChecks.checkProperties}}
-{{#decidedCheck.checkOwn}}
+{{#vendorExtensions.constraintProps}}
+{{#hasChecks}}
         ("{{{vendorExtensions.wireLiteral}}}", [
-{{#decidedCheck.checkList}}
+{{#checks}}
             ConstraintCheck(
-                .{{#decidedCheck.checkMinLength}}minLength{{/decidedCheck.checkMinLength}}{{#decidedCheck.checkMaxLength}}maxLength{{/decidedCheck.checkMaxLength}}{{#decidedCheck.checkPattern}}pattern{{/decidedCheck.checkPattern}}{{#decidedCheck.checkMinimum}}minimum{{/decidedCheck.checkMinimum}}{{#decidedCheck.checkMaximum}}maximum{{/decidedCheck.checkMaximum}}{{#decidedCheck.checkExclusiveMinimum}}exclusiveMinimum{{/decidedCheck.checkExclusiveMinimum}}{{#decidedCheck.checkExclusiveMaximum}}exclusiveMaximum{{/decidedCheck.checkExclusiveMaximum}}{{#decidedCheck.checkMultipleOf}}multipleOf{{/decidedCheck.checkMultipleOf}}{{#decidedCheck.checkMinItems}}minItems{{/decidedCheck.checkMinItems}}{{#decidedCheck.checkMaxItems}}maxItems{{/decidedCheck.checkMaxItems}}{{#decidedCheck.checkMinProperties}}minProperties{{/decidedCheck.checkMinProperties}}{{#decidedCheck.checkMaxProperties}}maxProperties{{/decidedCheck.checkMaxProperties}},
-                {{#decidedCheck.checkPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/decidedCheck.checkPattern}}{{#decidedCheck.checkIntegerLimit}}integerLimit: {{{integerLimit}}},{{/decidedCheck.checkIntegerLimit}}{{#decidedCheck.checkDoubleLimited}}limit: {{{decidedCheck.checkLimitText}}},{{/decidedCheck.checkDoubleLimited}}
+                .{{#isMinLength}}minLength{{/isMinLength}}{{#isMaxLength}}maxLength{{/isMaxLength}}{{#isPattern}}pattern{{/isPattern}}{{#isMinimum}}minimum{{/isMinimum}}{{#isMaximum}}maximum{{/isMaximum}}{{#isExclusiveMinimum}}exclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}exclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}multipleOf{{/isMultipleOf}}{{#isMinItems}}minItems{{/isMinItems}}{{#isMaxItems}}maxItems{{/isMaxItems}}{{#isMinProperties}}minProperties{{/isMinProperties}}{{#isMaxProperties}}maxProperties{{/isMaxProperties}},
+                {{#isPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/isPattern}}{{^isPattern}}{{#integerLimit}}integerLimit: {{{integerLimit}}},{{/integerLimit}}{{^integerLimit}}limit: {{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}{{/limitDouble}},{{/integerLimit}}{{/isPattern}}
                 rule: "{{#lambda.swiftString}}{{{message}}}{{/lambda.swiftString}}"),
-{{/decidedCheck.checkList}}
+{{/checks}}
         ]),
-{{/decidedCheck.checkOwn}}
-{{/vendorExtensions.decidedChecks.checkProperties}}
+{{/hasChecks}}
+{{/vendorExtensions.constraintProps}}
     ]
 
     func validateConstraints(path: String) throws {
-{{#vendorExtensions.decidedChecks.checkProperties}}
-{{#decidedCheck.checkOwn}}
+{{#vendorExtensions.constraintProps}}
+{{#hasChecks}}
         try ConstraintValidator.check(
             self.{{name}}, path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"),
             checks: Self.constraintChecks.first { $0.name == "{{{vendorExtensions.wireLiteral}}}" }?.checks ?? [])
-{{/decidedCheck.checkOwn}}
-{{#decidedCheck.checkNested}}
+{{/hasChecks}}
+{{#hasNestedModel}}
         try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/decidedCheck.checkNested}}
-{{#decidedCheck.checkNestedItems}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
         try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
-{{/decidedCheck.checkNestedItems}}
-{{/vendorExtensions.decidedChecks.checkProperties}}
+{{/hasNestedItemsModel}}
+{{/vendorExtensions.constraintProps}}
     }
 }
 {{/decided.clientConstraintModels}}

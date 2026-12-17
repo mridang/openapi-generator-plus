@@ -263,21 +263,21 @@ import Testing
     }
 
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeFirstApiKey}}
+{{#isFirstApiKeyScheme}}
     /* The first API-key scheme reads its key from the environment when none is passed, and a passed key wins. */
     // bhv: authapikey021
     @Test("{{className}} an API key is read from the environment when none is passed and a passed key wins")
     func test{{className}}AnAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins() async throws {
-        let fromEnvironment = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: nil, {{/decidedScheme.schemeEnvironment}}environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "env-key", {{/decidedScheme.schemeEnvironment}}])
+        let fromEnvironment = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-key", {{/envVars}}])
         let fromEnvironmentHeaders = await fromEnvironment.authHeaders()
         let emitted = Array(fromEnvironmentHeaders.values) + Array(fromEnvironment.queryParams().values) + Array(fromEnvironment.cookieParams().values)
         #expect(emitted == ["env-key"])
-        let explicit = try {{className}}(host: "https://api.example.com", {{#decidedScheme.schemeEnvironment}}{{field}}: "explicit-key", {{/decidedScheme.schemeEnvironment}}environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "env-key", {{/decidedScheme.schemeEnvironment}}])
+        let explicit = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: "explicit-key", {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-key", {{/envVars}}])
         let explicitHeaders = await explicit.authHeaders()
         let explicitEmitted = Array(explicitHeaders.values) + Array(explicit.queryParams().values) + Array(explicit.cookieParams().values)
         #expect(explicitEmitted == ["explicit-key"])
     }
-{{/decidedScheme.schemeFirstApiKey}}
+{{/isFirstApiKeyScheme}}
 {{/decided.clientPerSchemeAuthEntries}}
     private static func schemeWrapper(_ scheme: String, apiKey: String) throws -> ApiKeyAuthenticator {
         let host = "https://api.example.com"

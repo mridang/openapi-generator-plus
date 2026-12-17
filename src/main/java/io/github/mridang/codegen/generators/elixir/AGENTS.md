@@ -90,7 +90,7 @@ Rule: a `content: application/json` parameter in query, header, path or cookie g
 
 Rule: `pattern`, length, range, `multipleOf` and item-count keywords are not checked by the client; the model layer checks only that required properties are present and values have the declared type. The README section "Schema constraints" says so. Why: Elixir structs and typespecs carry no constraints, and the server owns validation. Where: `readme.mustache`. Test: README text only; no behaviour to test.
 
-Opt-in validation (D189): `Configuration.new(validate_constraints: true)` (struct field, default false); the validator is `{{moduleName}}.ConstraintValidator` in `constraint_validator.mustache` (`@moduledoc false`), called first in `BaseApi.invoke_api_for_result/12`; it matches the model struct exactly and raises `ArgumentError`; a pattern is compiled with `Regex.compile/2` (`"u"`) at check time and skipped when it does not compile. `files/DecidedClient` answers which validation keywords the models check, so an unused private helper is never emitted (`--warnings-as-errors`). Test: `test/api/store_api_test.mustache` (`bhv models 706` to `709`).
+Opt-in validation (D189): `Configuration.new(validate_constraints: true)` (struct field, default false); the validator is `{{moduleName}}.ConstraintValidator` in `constraint_validator.mustache` (`@moduledoc false`), called first in `BaseApi.invoke_api_for_result/12`; it matches the model struct exactly and raises `ArgumentError`; a pattern is compiled with `Regex.compile/2` (`"u"`) at check time and skipped when it does not compile. `BetterElixirCodegen.constraintHelperUse` sets the `elixirConstraintHas*` flags so an unused private helper is never emitted (`--warnings-as-errors`). Test: `test/api/store_api_test.mustache` (`bhv models 706` to `709`).
 
 ### uniqueItems order is unspecified (S6, 2026-11-16)
 
@@ -228,7 +228,7 @@ Rule: every API group has an interface and the client has one where the language
 - No per-field example or description in model docs; the `@moduledoc` carries the model description, named examples and the deprecated-field note.
 - Webhooks, callbacks, XML bodies, Link Objects and mutual TLS are out of scope (S11). OpenAPI 3.1 and 3.2 support is tracked in epics #96 and #49 with sub-issues; 3.2 documents load through the shared parser extension (D150).
 
-Which private helpers the validator file needs is read by `files/DecidedClient` from the checks the shared `ConstraintChecks` computed. It decides and rewrites no model.
+Model helper kept in `BetterElixirCodegen`: `constraintHelperUse` only reads the checks the shared `ConstraintChecks` computed, to tell the validator file which private helpers it needs. It decides and rewrites no model.
 
 ## Line length (the guard in AbstractBetterCodegen)
 

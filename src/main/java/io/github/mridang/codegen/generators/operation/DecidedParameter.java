@@ -328,46 +328,6 @@ public final class DecidedParameter {
         return decorator("optionsNullable");
     }
 
-    /** Whether the value is written through the base64 encoder: it is binary, or its items are. */
-    public boolean valueWireBase64() {
-        return valueBase64() || valueBase64Items();
-    }
-
-    /** Whether the value is written through the UUID encoder: it is a UUID, or its items are. */
-    public boolean valueWireUuid() {
-        return !valueWireBase64() && (parameter.isUuid || (parameter.items != null && parameter.items.isUuid));
-    }
-
-    /** Whether the value is written as it is. */
-    public boolean valueWirePlain() {
-        return !valueWireBase64() && !valueWireUuid();
-    }
-
-    /** Whether the parameter is the request body. */
-    public boolean paramBody() {
-        return parameter.isBodyParam;
-    }
-
-    /** Whether the parameter is part of the path. */
-    public boolean paramPath() {
-        return parameter.isPathParam;
-    }
-
-    /** Whether the parameter's type is a primitive of the language. */
-    public boolean paramPrimitive() {
-        return parameter.isPrimitiveType;
-    }
-
-    /** Whether the parameter may be sent with an empty value. */
-    public boolean paramAllowsEmpty() {
-        return parameter.isAllowEmptyValue;
-    }
-
-    /** Whether each element of the value is sent as a value of its own. */
-    public boolean paramExploded() {
-        return parameter.isExplode;
-    }
-
     @Nullable
     private Object decorator(String key) {
         final Object decorators = parameter.vendorExtensions.get("param");

@@ -8,52 +8,52 @@ use crate::api::base_api::BaseApi;
 use crate::api::base_api::InvokeApiParams;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-{{#decidedFile.fileHasBodySource}}
+{{#hasBodySource}}
 use crate::body_source::BodySource;
-{{/decidedFile.fileHasBodySource}}
-{{#decidedFile.fileHasPagedOps}}
-{{#decidedFile.fileHasCursorPagedOps}}
+{{/hasBodySource}}
+{{#hasPagedOps}}
+{{#hasCursorPagedOps}}
 use crate::paginator::CursorOf;
-{{/decidedFile.fileHasCursorPagedOps}}
-{{#decidedFile.fileHasMorePagedOps}}
+{{/hasCursorPagedOps}}
+{{#hasMorePagedOps}}
 use crate::paginator::MoreOf;
-{{/decidedFile.fileHasMorePagedOps}}
-{{#decidedFile.fileHasBodyPagedOps}}
+{{/hasMorePagedOps}}
+{{#hasBodyPagedOps}}
 use crate::paginator::UrlOf;
-{{/decidedFile.fileHasBodyPagedOps}}
+{{/hasBodyPagedOps}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-{{/decidedFile.fileHasPagedOps}}
+{{/hasPagedOps}}
 use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
-{{#decidedFile.fileHasBinaryStream}}
+{{#hasBinaryStream}}
 use crate::byte_stream::ByteStream;
-{{/decidedFile.fileHasBinaryStream}}
-{{#decidedFile.fileHasJsonLinesStream}}
+{{/hasBinaryStream}}
+{{#hasJsonLinesStream}}
 use crate::json_lines_stream::JsonLinesStream;
-{{/decidedFile.fileHasJsonLinesStream}}
-{{#decidedFile.fileHasSseStream}}
+{{/hasJsonLinesStream}}
+{{#hasSseStream}}
 use crate::sse_stream::SseStream;
-{{/decidedFile.fileHasSseStream}}
-{{#decidedFile.fileHasEventStream}}
+{{/hasSseStream}}
+{{#hasEventStream}}
 use crate::stream_options::StreamOptions;
-{{/decidedFile.fileHasEventStream}}
+{{/hasEventStream}}
 use crate::configuration::Configuration;
-{{#decidedFile.fileUsesModels}}
+{{#usesModels}}
 use crate::models::*;
-{{/decidedFile.fileUsesModels}}
-{{#decidedFile.fileUsesObjectSerializer}}
+{{/usesModels}}
+{{#usesObjectSerializer}}
 use crate::object_serializer;
-{{/decidedFile.fileUsesObjectSerializer}}
-{{#decidedFile.fileUsesValueSerializer}}
+{{/usesObjectSerializer}}
+{{#usesValueSerializer}}
 use crate::value_serializer;
-{{/decidedFile.fileUsesValueSerializer}}
+{{/usesValueSerializer}}
 use crate::api::options::*;
-{{#decidedFile.fileUsesSerializedValue}}
+{{#usesSerializedValue}}
 use crate::value_serializer::SerializedValue;
-{{/decidedFile.fileUsesSerializedValue}}
+{{/usesSerializedValue}}
 {{#operations}}
-{{#decidedOperations.operationsServerTypes}}
+{{#serverTypeDefs}}
 
 /// Per-operation server URL trait for {{operationId}}.
 pub trait {{serverTypeName}} {
@@ -61,26 +61,26 @@ pub trait {{serverTypeName}} {
     fn get_url(&self) -> String;
 }
 {{#variants}}
-{{#serverVariables}}{{#decidedVariable.variableRestricted}}
+{{#serverVariables}}{{#hasEnumValues}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 #[derive(Debug, Clone)]
 pub enum {{serverTypeName}}{{enumTypeName}} {
-{{#decidedVariable.variableMembers}}
+{{#enumValues}}
     {{name}},
-{{/decidedVariable.variableMembers}}
+{{/enumValues}}
 }
 
 impl {{serverTypeName}}{{enumTypeName}} {
     pub fn as_str(&self) -> &str {
         match self {
-{{#decidedVariable.variableMembers}}
+{{#enumValues}}
             Self::{{name}} => {{{literal}}},
-{{/decidedVariable.variableMembers}}
+{{/enumValues}}
         }
     }
 }
-{{/decidedVariable.variableRestricted}}{{/serverVariables}}
+{{/hasEnumValues}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
@@ -88,7 +88,7 @@ impl {{serverTypeName}}{{enumTypeName}} {
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
-    pub {{snakeName}}: {{#decidedVariable.variableRestricted}}{{serverTypeName}}{{enumTypeName}}{{/decidedVariable.variableRestricted}}{{^decidedVariable.variableRestricted}}String{{/decidedVariable.variableRestricted}},
+    pub {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}},
 {{/serverVariables}}
 }
 
@@ -112,21 +112,21 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
     }
 }
 {{/variants}}
-{{/decidedOperations.operationsServerTypes}}
+{{/serverTypeDefs}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#decidedOperations.operationsTagSummary}}
+{{#tagSummary}}
 /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/decidedOperations.operationsTagSummary}}
-{{#decidedOperations.operationsTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
 /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/decidedOperations.operationsTagDescription}}
-{{#decidedOperations.operationsTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
 /// It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
-{{/decidedOperations.operationsTagParent}}
-{{#decidedOperations.operationsTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
 /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/decidedOperations.operationsTagExternalDocs}}
+{{/tagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
     base: BaseApi,
@@ -292,7 +292,7 @@ impl {{classname}} {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
 {{#vendorExtensions.decided.opErrorResponses}}
-    /// * HTTP {{status}}: {{#decidedRow.rowHasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/decidedRow.rowHasSchema}}
+    /// * HTTP {{status}}: {{#hasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/hasSchema}}{{^hasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/hasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{/vendorExtensions.decided.opHasErrorResponses}}
 {{#allParams}}{{#vendorExtensions.decided.namedExamples}}    /// ### `{{paramName}}` — {{{decidedDoc.docSummary}}}
@@ -477,7 +477,7 @@ impl {{classname}} {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.decided.opSecurityAlternatives}}&[{{#decidedRow.rowSchemes}}"{{schemeId}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]);
+        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.decided.opSecurityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{^-last}}, {{/-last}}{{/schemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 {{/vendorExtensions.decided.opAuthMethods}}
 {{#pathParams}}
@@ -865,7 +865,7 @@ impl {{classname}} {
         }
 {{/required}}
 {{/headerParams}}
-{{#vendorExtensions.decided.opCookieParameters}}
+{{#hasCookieParams}}
         let mut cookie_parts: Vec<String> = Vec::new();
 {{#cookieParams}}
 {{#required}}
@@ -976,10 +976,10 @@ impl {{classname}} {
         if !cookie_parts.is_empty() {
             header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
         }
-{{/vendorExtensions.decided.opCookieParameters}}
+{{/hasCookieParams}}
 
 {{#vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opMultipart}}
+{{#isMultipart}}
         /* multipart/form-data. Each form param is mapped to a MultipartValue so
          * the API client's serialize_multipart_body owns the wire format:
          *   - file params (Vec<u8>)      -> Bytes (one file part; its part
@@ -1021,17 +1021,17 @@ impl {{classname}} {
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(opts.{{paramName}}.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramFile}}
 {{^vendorExtensions.decided.paramFile}}
-{{#vendorExtensions.decided.paramPrimitive}}
+{{#isPrimitiveType}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramPrimitive}}
-{{^vendorExtensions.decided.paramPrimitive}}
+{{/isPrimitiveType}}
+{{^isPrimitiveType}}
 {{#vendorExtensions.decided.paramEnumReference}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
 {{^vendorExtensions.decided.paramEnumReference}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(&opts.{{paramName}})?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
-{{/vendorExtensions.decided.paramPrimitive}}
+{{/isPrimitiveType}}
 {{/vendorExtensions.decided.paramFile}}
 {{/isArray}}
 {{/required}}
@@ -1050,17 +1050,17 @@ impl {{classname}} {
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(val.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramFile}}
 {{^vendorExtensions.decided.paramFile}}
-{{#vendorExtensions.decided.paramPrimitive}}
+{{#isPrimitiveType}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/vendorExtensions.decided.paramPrimitive}}
-{{^vendorExtensions.decided.paramPrimitive}}
+{{/isPrimitiveType}}
+{{^isPrimitiveType}}
 {{#vendorExtensions.decided.paramEnumReference}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
 {{^vendorExtensions.decided.paramEnumReference}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(val)?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
-{{/vendorExtensions.decided.paramPrimitive}}
+{{/isPrimitiveType}}
 {{/vendorExtensions.decided.paramFile}}
 {{/isArray}}
             }
@@ -1102,8 +1102,8 @@ impl {{classname}} {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{/vendorExtensions.decided.opMultipart}}
-{{^vendorExtensions.decided.opMultipart}}
+{{/isMultipart}}
+{{^isMultipart}}
         /* application/x-www-form-urlencoded. The body is an ordered list of
          * [key, value] pairs (spec-declaration order). Array values are emitted
          * as repeated keys by serialize_body; null/absent optional fields are
@@ -1153,7 +1153,7 @@ impl {{classname}} {
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/vendorExtensions.decided.opMultipart}}
+{{/isMultipart}}
 {{/vendorExtensions.decided.opFormFields}}
 {{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decided.opBodyParameter}}
@@ -1226,7 +1226,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.decided.opUploadsBodySource}}request_source{{/vendorExtensions.decided.opUploadsBodySource}}{{^vendorExtensions.decided.opUploadsBodySource}}{{#vendorExtensions.decided.opMultipart}}{{#vendorExtensions.decided.opHasMultipleConsumes}}request_source{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}None{{/vendorExtensions.decided.opHasMultipleConsumes}}{{/vendorExtensions.decided.opMultipart}}{{^vendorExtensions.decided.opMultipart}}None{{/vendorExtensions.decided.opMultipart}}{{/vendorExtensions.decided.opUploadsBodySource}},
+            source: {{#vendorExtensions.decided.opUploadsBodySource}}request_source{{/vendorExtensions.decided.opUploadsBodySource}}{{^vendorExtensions.decided.opUploadsBodySource}}{{#isMultipart}}{{#vendorExtensions.decided.opHasMultipleConsumes}}request_source{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}None{{/vendorExtensions.decided.opHasMultipleConsumes}}{{/isMultipart}}{{^isMultipart}}None{{/isMultipart}}{{/vendorExtensions.decided.opUploadsBodySource}},
             multipart,
             accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
             content_type: request_content_type,
@@ -1297,7 +1297,7 @@ impl {{classname}} {
                 None,
 {{/vendorExtensions.decided.opAuthMethods}}
                 stream_options,
-                {{#decided.clientHasSseTerminator}}Some("{{{sseTerminator}}}"){{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}None{{/decided.clientHasSseTerminator}},
+                {{#hasSseTerminator}}Some("{{{sseTerminator}}}"){{/hasSseTerminator}}{{^hasSseTerminator}}None{{/hasSseTerminator}},
                 {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}},
             )
             .await
@@ -1311,10 +1311,12 @@ impl {{classname}} {
          * operation does not declare falls back to the union's own decoding. */
         self.base
             .invoke_api_for_status_union::<{{{.}}}, _>(params, |status, body| match status {
-{{#vendorExtensions.decided.opSuccessResponses}}
-                {{#decidedRow.rowIsRange}}200..=299{{/decidedRow.rowIsRange}}{{^decidedRow.rowIsRange}}{{statusCode}}{{/decidedRow.rowIsRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
-                    .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{#vendorExtensions.op}}
+{{#successResponses}}
+                {{#isRange}}200..=299{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                    .map({{{successUnionType}}}::{{variantName}})),
+{{/successResponses}}
+{{/vendorExtensions.op}}
                 _ => object_serializer::deserialize::<{{{.}}}>(body),
             })
             .await
@@ -1386,7 +1388,7 @@ impl {{classname}} {
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{^vendorExtensions.decided.pagingUrlPaged}}
         Paginator::of_cursor(
-            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.decided.pagingCursorIsString}}.clone(){{/vendorExtensions.decided.pagingCursorIsString}}),
+            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.op.pagination.cursorIsString}}.clone(){{/vendorExtensions.op.pagination.cursorIsString}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}

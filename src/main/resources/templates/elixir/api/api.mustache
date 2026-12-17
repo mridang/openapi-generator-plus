@@ -1,7 +1,7 @@
 {{>api_info}}
 
 {{#operations}}
-{{#decidedOperations.operationsServerTypes}}
+{{#serverTypeDefs}}
 defmodule {{moduleName}}.Api.{{serverTypeName}} do
   @moduledoc "Server type for the {{operationId}} operation."
 
@@ -9,14 +9,14 @@ defmodule {{moduleName}}.Api.{{serverTypeName}} do
 end
 
 {{#variants}}
-{{#serverVariables}}{{#decidedVariable.variableRestricted}}
+{{#serverVariables}}{{#hasEnumValues}}
 defmodule {{moduleName}}.Api.{{serverTypeName}}.{{enumTypeName}} do
   @moduledoc "Valid values for {{name}} in {{serverTypeName}}."
-{{#decidedVariable.variableMembers}}
+{{#enumValues}}
   def {{nameLowercase}}, do: {{{literal}}}
-{{/decidedVariable.variableMembers}}
+{{/enumValues}}
 end
-{{/decidedVariable.variableRestricted}}{{/serverVariables}}
+{{/hasEnumValues}}{{/serverVariables}}
 
 defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
   {{#hasDescription}}
@@ -28,7 +28,7 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
 
   @behaviour {{moduleName}}.Api.{{serverTypeName}}
 
-  {{#decidedServer.serverTemplated}}
+  {{#hasVariables}}
   defstruct [{{#serverVariables}}:{{snakeName}}{{^-last}}, {{/-last}}{{/serverVariables}}]
 
   @type t :: %__MODULE__{
@@ -37,22 +37,22 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
   {{/serverVariables}}
         }
 
-  {{/decidedServer.serverTemplated}}
+  {{/hasVariables}}
   @impl true
-  def url({{#decidedServer.serverTemplated}}%__MODULE__{} = server{{/decidedServer.serverTemplated}}{{^decidedServer.serverTemplated}}_server{{/decidedServer.serverTemplated}}) do
-  {{#decidedServer.serverTemplated}}
+  def url({{#hasVariables}}%__MODULE__{} = server{{/hasVariables}}{{^hasVariables}}_server{{/hasVariables}}) do
+  {{#hasVariables}}
   {{#serverVariables}}
-  {{#decidedVariable.variableRestricted}}
+  {{#hasEnumValues}}
     # Like the global ServerConfiguration, refuse a value outside the variable's
     # enum: it would otherwise be spliced into the request host unchecked.
-    allowed_{{snakeName}} = [{{#decidedVariable.variableMembers}}{{{literal}}}{{^-last}}, {{/-last}}{{/decidedVariable.variableMembers}}]
+    allowed_{{snakeName}} = [{{#enumValues}}{{{literal}}}{{^-last}}, {{/-last}}{{/enumValues}}]
 
     if server.{{snakeName}} not in allowed_{{snakeName}} do
       raise ArgumentError,
             "Invalid value '#{server.{{snakeName}}}' for server variable '{{name}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
     end
 
-  {{/decidedVariable.variableRestricted}}
+  {{/hasEnumValues}}
   {{/serverVariables}}
     values = %{
   {{#serverVariables}}
@@ -65,14 +65,14 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
     Regex.replace(~r/\{([^{}]+)\}/, "{{url}}", fn placeholder, name ->
       Map.get(values, name, placeholder)
     end)
-  {{/decidedServer.serverTemplated}}
-  {{^decidedServer.serverTemplated}}
+  {{/hasVariables}}
+  {{^hasVariables}}
     "{{url}}"
-  {{/decidedServer.serverTemplated}}
+  {{/hasVariables}}
   end
 end
 {{/variants}}
-{{/decidedOperations.operationsServerTypes}}
+{{/serverTypeDefs}}
 
 defmodule {{moduleName}}.Api.{{classname}}Behaviour do
   @moduledoc """
@@ -112,22 +112,22 @@ end
 defmodule {{moduleName}}.Api.{{classname}} do
   @moduledoc ~S"""
   {{classname}} provides functions for the {{baseName}} API group.
-  {{#decidedOperations.operationsTagSummary}}
+  {{#tagSummary}}
 
   {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
-  {{/decidedOperations.operationsTagSummary}}
-  {{#decidedOperations.operationsTagDescription}}
+  {{/tagSummary}}
+  {{#tagDescription}}
 
   {{#lambda.singleLine}}{{{.}}}{{/lambda.singleLine}}
-  {{/decidedOperations.operationsTagDescription}}
-  {{#decidedOperations.operationsTagParent}}
+  {{/tagDescription}}
+  {{#tagParent}}
 
   {{#lambda.singleLine}}It belongs to the {{{.}}} API group.{{/lambda.singleLine}}
-  {{/decidedOperations.operationsTagParent}}
-  {{#decidedOperations.operationsTagExternalDocs}}
+  {{/tagParent}}
+  {{#tagExternalDocs}}
 
   See [{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}]({{{url}}})
-  {{/decidedOperations.operationsTagExternalDocs}}
+  {{/tagExternalDocs}}
   """
 
   @behaviour {{moduleName}}.Api.{{classname}}Behaviour
@@ -247,7 +247,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   gives the error of its status class, such as `{{moduleName}}.Errors.ClientException`.
   {{#vendorExtensions.decided.opErrorResponses}}
 
-    * HTTP {{status}}: `{{moduleName}}.Errors.{{#decidedRow.rowHasSchema}}{{{schemaClassName}}}{{/decidedRow.rowHasSchema}}{{^decidedRow.rowHasSchema}}{{{statusClassName}}}{{/decidedRow.rowHasSchema}}`{{#decidedRow.rowHasSchema}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{schemaName}}}`{{/decidedRow.rowHasSchema}}
+    * HTTP {{status}}: `{{moduleName}}.Errors.{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}`{{#hasSchema}}, whose `typed_error_body/1` is a `{{moduleName}}.Models.{{{schemaName}}}`{{/hasSchema}}
   {{/vendorExtensions.decided.opErrorResponses}}
   {{/vendorExtensions.decided.opHasErrorResponses}}
   {{#externalDocs}}
@@ -333,17 +333,17 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.decided.opStreamsAny}}, :idle_timeout{{/vendorExtensions.decided.opStreamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.decided.opOptionsArgOptional}}options{{/vendorExtensions.decided.opOptionsArgOptional}}{{^vendorExtensions.decided.opOptionsArgOptional}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsArgOptional}}, opts)
-{{#vendorExtensions.decided.opStreamsAny}}
+{{#vendorExtensions.op.streamsAny}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
     # call is made as a stream.
     call = Keyword.put(call, :stream, true)
-{{/vendorExtensions.decided.opStreamsAny}}
+{{/vendorExtensions.op.streamsAny}}
 
 {{#vendorExtensions.decided.opHasSecuritySchemes}}
     # The credential of the first scheme in this operation's own security
@@ -351,7 +351,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
 {{#vendorExtensions.decided.opHasAllOfGroup}}
-    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#decidedRow.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}])
+    auth = {{moduleName}}.Api.BaseApi.requirement_auth(api, [{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}])
 {{/vendorExtensions.decided.opHasAllOfGroup}}
 {{^vendorExtensions.decided.opHasAllOfGroup}}
     auth = {{moduleName}}.Api.BaseApi.scheme_auth(api, [{{#vendorExtensions.decided.opSecuritySchemeOrder}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}])
@@ -435,7 +435,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     path = "{{{path}}}"
 {{#pathParams}}
 {{=<% %>=}}
-    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.valueWireBase64%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/vendorExtensions.decided.valueWireBase64%><%#vendorExtensions.decided.valueWireUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/vendorExtensions.decided.valueWireUuid%><%#vendorExtensions.decided.valueWirePlain%><%paramName%><%/vendorExtensions.decided.valueWirePlain%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
+    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/items.isUuid%><%^items.isUuid%><%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -483,7 +483,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.valueWireBase64}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireBase64}}{{#vendorExtensions.decided.valueWireUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireUuid}}{{#vendorExtensions.decided.valueWirePlain}}options.{{paramName}}{{/vendorExtensions.decided.valueWirePlain}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       end
 {{/vendorExtensions.decided.queryRequiredNullable}}
@@ -497,7 +497,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.valueWireBase64}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireBase64}}{{#vendorExtensions.decided.valueWireUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireUuid}}{{#vendorExtensions.decided.valueWirePlain}}options.{{paramName}}{{/vendorExtensions.decided.valueWirePlain}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
@@ -505,10 +505,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
     query_params =
-      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.decided.paramExploded}} and options.{{paramName}} != []{{/vendorExtensions.decided.paramExploded}} do
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{#isExplode}} and options.{{paramName}} != []{{/isExplode}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.valueWireBase64}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireBase64}}{{#vendorExtensions.decided.valueWireUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireUuid}}{{#vendorExtensions.decided.valueWirePlain}}options.{{paramName}}{{/vendorExtensions.decided.valueWirePlain}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
@@ -519,12 +519,12 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#headerParams}}
     header_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
-        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.valueWireBase64}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireBase64}}{{#vendorExtensions.decided.valueWireUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireUuid}}{{#vendorExtensions.decided.valueWirePlain}}options.{{paramName}}{{/vendorExtensions.decided.valueWirePlain}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
       else
         header_params
       end
 {{/headerParams}}
-{{#vendorExtensions.decided.opCookieParameters}}
+{{#hasCookieParams}}
     cookie_parts = []
 {{#cookieParams}}
 {{=<% %>=}}
@@ -533,7 +533,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # applies the RFC 6265 cookie-octet check to every item, key and value.
     cookie_parts =
       if not is_nil(options) and not is_nil(options.<%paramName%>) do
-        case <%moduleName%>.ValueSerializer.cookie_pairs("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.valueWireBase64%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.valueWireBase64%><%#vendorExtensions.decided.valueWireUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/vendorExtensions.decided.valueWireUuid%><%#vendorExtensions.decided.valueWirePlain%>options.<%paramName%><%/vendorExtensions.decided.valueWirePlain%>, <%isExplode%>, "<%& dataType%>") do
+        case <%moduleName%>.ValueSerializer.cookie_pairs("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, <%isExplode%>, "<%& dataType%>") do
           "" -> cookie_parts
           pairs -> cookie_parts ++ [pairs]
         end
@@ -550,7 +550,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         # programmer error and would otherwise enable header injection; fail
         # closed with the identical ArgumentError the auth-cookie path raises.
         cookie_value =
-          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.valueWireBase64%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.valueWireBase64%><%#vendorExtensions.decided.valueWireUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/vendorExtensions.decided.valueWireUuid%><%#vendorExtensions.decided.valueWirePlain%>options.<%paramName%><%/vendorExtensions.decided.valueWirePlain%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
+          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
           |> to_string()
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
@@ -566,7 +566,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 <%={{ }}=%>
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
-{{/vendorExtensions.decided.opCookieParameters}}
+{{/hasCookieParams}}
 {{#vendorExtensions.decided.opFormFields}}
     request_body = []
 {{#formParams}}
@@ -682,13 +682,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
       {{#vendorExtensions.decided.opHasMultipleConsumes}}content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
-      {{#vendorExtensions.decided.opStreamsAny}}nil{{/vendorExtensions.decided.opStreamsAny}}{{^vendorExtensions.decided.opStreamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^decidedRow.rowIsLast}}, {{/decidedRow.rowIsLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#vendorExtensions.decided.opReturns}}"{{{.}}}"{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.decided.opStreamsAny}},
+      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^isLast}}, {{/isLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
       auth,
       Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
       {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
       %{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
-        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^decidedRow.rowIsLast}},{{/decidedRow.rowIsLast}}
+        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{^isLast}},{{/isLast}}
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
       }
       {{/vendorExtensions.decided.opHasErrorSchemaResponses}}
@@ -898,8 +898,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
       fn request_opts -> {{operationId}}_open(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, request_opts) end,
       opts,
       decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
-      terminator: {{#decided.clientHasSseTerminator}}"{{{sseTerminator}}}"{{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}nil{{/decided.clientHasSseTerminator}},
-      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.opFormFields}}true{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}false{{/vendorExtensions.decided.opFormFields}}{{/vendorExtensions.decided.opBodyParameter}},
+      terminator: {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
+      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/vendorExtensions.decided.opBodyParameter}},
       single_use_body: {{#vendorExtensions.decided.opBodyParameter}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       api_client: api.api_client
     )

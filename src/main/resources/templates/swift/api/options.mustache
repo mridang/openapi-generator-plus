@@ -10,7 +10,7 @@ public struct {{className}}: Sendable {
     @available(*, deprecated, message: "This parameter is deprecated.")
 {{/deprecated}}
 {{#required}}
-    public let {{name}}: {{{dataType}}}{{#decidedRow.rowRequiredNullable}}?{{/decidedRow.rowRequiredNullable}}
+    public let {{name}}: {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}}
 {{/required}}
 {{^required}}
     public let {{name}}: {{{dataType}}}?
@@ -30,7 +30,7 @@ public struct {{className}}: Sendable {
     /// only URL query characters and complete percent-encodings.
     public let rawQuery: String?
 
-    public init({{#params}}{{name}}: {{#required}}{{{dataType}}}{{#decidedRow.rowRequiredNullable}}?{{/decidedRow.rowRequiredNullable}}{{/required}}{{^required}}{{{dataType}}}? = nil{{/required}}, {{/params}}timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil) {
+    public init({{#params}}{{name}}: {{#required}}{{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}}{{/required}}{{^required}}{{{dataType}}}? = nil{{/required}}, {{/params}}timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil) {
 {{#params}}
         self.{{name}} = {{name}}
 {{/params}}
@@ -39,13 +39,13 @@ public struct {{className}}: Sendable {
         self.maxRetries = maxRetries
         self.rawQuery = rawQuery
     }
-{{#decidedFile.fileHasCursorCopy}}
+{{#hasCursorCopy}}
 
     /// Returns a copy of these options that continues the list at `cursor`: the
     /// same value for every other parameter and the same timeout, headers,
     /// retry count and raw query. A paged list uses it to send each page with its own cursor.
     public func withCursor(_ cursor: {{{cursorType}}}) -> {{className}} {
-        return {{className}}({{#params}}{{name}}: {{#decidedRow.rowIsCursor}}cursor{{/decidedRow.rowIsCursor}}{{^decidedRow.rowIsCursor}}{{name}}{{/decidedRow.rowIsCursor}}, {{/params}}timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery)
+        return {{className}}({{#params}}{{name}}: {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}{{name}}{{/isCursor}}, {{/params}}timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery)
     }
-{{/decidedFile.fileHasCursorCopy}}
+{{/hasCursorCopy}}
 }

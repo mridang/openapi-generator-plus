@@ -4,43 +4,43 @@ defmodule {{package}}.{{className}} do
   @moduledoc """
   Authenticator for the `{{{schemeName}}}` security scheme.
   Delegates to `#{inspect({{package}}.{{baseClass}})}`.
-{{#decidedScheme.schemeMarkedDeprecated}}
+{{#schemeDeprecated}}
 
   Deprecated: the API marks the security scheme '{{{schemeName}}}' as deprecated.
-{{/decidedScheme.schemeMarkedDeprecated}}
-{{#decidedScheme.schemeReadsEnvironment}}
+{{/schemeDeprecated}}
+{{#hasEnvVars}}
 
   Every credential not passed is read, once, when the authenticator is built, from the
   environment variable of this scheme (an empty variable counts as unset). A credential
   found in neither place raises `ArgumentError`, so the client fails when it is built and
   not on its first request.
 
-{{#decidedScheme.schemeEnvironment}}
+{{#envVars}}
     * `{{snakeField}}`: `{{envName}}`
-{{/decidedScheme.schemeEnvironment}}
-{{/decidedScheme.schemeReadsEnvironment}}
+{{/envVars}}
+{{/hasEnvVars}}
   """
 
-{{#decidedScheme.schemeMetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
   @doc """
   The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
   """
   @spec metadata_url() :: String.t()
   def metadata_url, do: {{{metadataUrlLiteral}}}
 
-{{/decidedScheme.schemeMetadataUrl}}
+{{/hasOAuth2MetadataUrl}}
   @doc """
   Creates an authenticator for the `{{{schemeName}}}` security scheme.
   """
-  def new({{#decidedScheme.schemeParameters}}{{name}}{{#decidedScheme.schemeCredential}} \\ nil{{/decidedScheme.schemeCredential}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeParameters}}) do
-{{#decidedScheme.schemeParameters}}
-{{#decidedScheme.schemeCredential}}
+  def new({{#constructorParams}}{{name}}{{#isCredential}} \\ nil{{/isCredential}}{{^-last}}, {{/-last}}{{/constructorParams}}) do
+{{#constructorParams}}
+{{#isCredential}}
     {{name}} = {{moduleName}}.Auth.BaseAuthenticator.credential({{name}}, "{{fieldSnake}}", "{{envName}}")
-{{/decidedScheme.schemeCredential}}
-{{/decidedScheme.schemeParameters}}
-{{#decidedScheme.schemeReadsEnvironment}}
+{{/isCredential}}
+{{/constructorParams}}
+{{#hasEnvVars}}
 
-{{/decidedScheme.schemeReadsEnvironment}}
-    {{package}}.{{baseClass}}.new({{#decidedScheme.schemeBaseArguments}}{{.}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeBaseArguments}})
+{{/hasEnvVars}}
+    {{package}}.{{baseClass}}.new({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
   end
 end

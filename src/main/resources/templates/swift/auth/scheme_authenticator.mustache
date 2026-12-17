@@ -4,7 +4,7 @@ import Foundation
 import {{{.}}}
 {{/imports}}
 
-{{#decidedScheme.schemeReadsEnvironment}}
+{{#hasEnvVars}}
 /// The `{{schemeName}}` security scheme.
 ///
 /// Each credential is the argument you pass, else the environment variable named
@@ -12,33 +12,33 @@ import {{{.}}}
 /// unset). A credential found in neither place throws
 /// ``ConfigurationException/invalidArgument(_:)`` there, before any request.
 ///
-{{#decidedScheme.schemeEnvironment}}
+{{#envVars}}
 /// - `{{field}}`: `{{envName}}`
-{{/decidedScheme.schemeEnvironment}}
-{{#decidedScheme.schemeMarkedDeprecated}}
+{{/envVars}}
+{{#schemeDeprecated}}
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/decidedScheme.schemeMarkedDeprecated}}
+{{/schemeDeprecated}}
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
-{{#decidedScheme.schemeMetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
     public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
-{{/decidedScheme.schemeMetadataUrl}}
+{{/hasOAuth2MetadataUrl}}
     /// Creates the authenticator from explicit credentials and the process environment.
-    {{#decidedScheme.schemeOverrides}}override {{/decidedScheme.schemeOverrides}}public convenience init({{{constructorSignature}}}) throws {
+    {{#needsOverride}}override {{/needsOverride}}public convenience init({{{constructorSignature}}}) throws {
         try self.init({{{forwardArguments}}}, environment: ProcessInfo.processInfo.environment)
     }
 
     /// The same over a given environment, so the lookup can be exercised without touching
     /// the process's own.
     init({{{environmentSignature}}}, environment: [String: String]) throws {
-{{#decidedScheme.schemeEnvironment}}
+{{#envVars}}
         let {{field}} = try BaseAuthenticator.credential({{field}}, name: "{{field}}", variable: "{{envName}}", environment: environment)
-{{/decidedScheme.schemeEnvironment}}
-        {{#decidedScheme.schemeFallible}}try {{/decidedScheme.schemeFallible}}super.init({{{superCall}}})
+{{/envVars}}
+        {{#fallible}}try {{/fallible}}super.init({{{superCall}}})
     }
-{{#decidedScheme.schemeBearer}}
+{{#isBearer}}
 
     /// Creates the authenticator with a token provider. The provider runs before every
     /// request and is used even when the environment variable holds a token: the
@@ -46,23 +46,23 @@ public final class {{className}}: {{baseClass}}, @unchecked Sendable {
     override public init(host: String, tokenProvider: @escaping @Sendable () async throws -> String) {
         super.init(host: host, tokenProvider: tokenProvider)
     }
-{{/decidedScheme.schemeBearer}}
+{{/isBearer}}
 }
-{{/decidedScheme.schemeReadsEnvironment}}
-{{^decidedScheme.schemeReadsEnvironment}}
-{{#decidedScheme.schemeMarkedDeprecated}}
+{{/hasEnvVars}}
+{{^hasEnvVars}}
+{{#schemeDeprecated}}
 /// The `{{schemeName}}` security scheme.
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/decidedScheme.schemeMarkedDeprecated}}
+{{/schemeDeprecated}}
 public final class {{className}}: {{baseClass}}, @unchecked Sendable {
-{{#decidedScheme.schemeMetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
     public static let metadataUrl = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
-{{/decidedScheme.schemeMetadataUrl}}
-    {{#decidedScheme.schemeOverrides}}override {{/decidedScheme.schemeOverrides}}public init({{{constructorSignature}}}){{#decidedScheme.schemeThrowing}} throws{{/decidedScheme.schemeThrowing}} {
-        {{#decidedScheme.schemeFallible}}try {{/decidedScheme.schemeFallible}}super.init({{{superCall}}})
+{{/hasOAuth2MetadataUrl}}
+    {{#needsOverride}}override {{/needsOverride}}public init({{{constructorSignature}}}){{#throwing}} throws{{/throwing}} {
+        {{#fallible}}try {{/fallible}}super.init({{{superCall}}})
     }
 }
-{{/decidedScheme.schemeReadsEnvironment}}
+{{/hasEnvVars}}

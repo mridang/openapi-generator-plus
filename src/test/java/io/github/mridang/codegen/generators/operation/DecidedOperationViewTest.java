@@ -150,13 +150,6 @@ class DecidedOperationViewTest {
         assertEquals("<</pets/{id}>>", view.withCodeSpelling(path -> "<<" + path + ">>").opUrlTemplate());
     }
 
-    @Test
-    void tellsAMultipartBody() {
-        assertFalse(view.opMultipart());
-        operation.isMultipart = true;
-        assertTrue(view.opMultipart());
-    }
-
     private Object read(String accessor) throws ReflectiveOperationException {
         return DecidedOperationView.class.getMethod(accessor).invoke(view);
     }

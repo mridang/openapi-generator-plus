@@ -3,13 +3,13 @@ val token = System.getenv("{{envTokenVariable}}")
 {{#decided.clientHasExampleOperation}}
 {{clientClassName}}.withToken(host, token).use { client ->
 {{#decided.clientExampleOperation}}
-{{#vendorExtensions.decided.opReturns}}
+{{#returnType}}
     val result = runBlocking { client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}() }
     println(result)
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/returnType}}
+{{^returnType}}
     runBlocking { client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}() }
-{{/vendorExtensions.decided.opReturns}}
+{{/returnType}}
 {{/decided.clientExampleOperation}}
 }
 {{/decided.clientHasExampleOperation}}

@@ -1,34 +1,34 @@
 {{>api_info}}
 
 use super::{{baseClass}};
-{{#decidedScheme.schemeLocated}}
+{{#needsApiKeyLocation}}
 use super::ApiKeyLocation;
-{{/decidedScheme.schemeLocated}}
+{{/needsApiKeyLocation}}
 
 /// Scheme-specific authenticator for the {{schemeName}} security scheme.
 ///
 /// Delegates to [`{{baseClass}}`].
-{{#decidedScheme.schemeMarkedDeprecated}}
+{{#schemeDeprecated}}
 ///
 /// Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/decidedScheme.schemeMarkedDeprecated}}
+{{/schemeDeprecated}}
 pub struct {{className}}({{baseClass}});
 
 impl {{className}} {
-{{#decidedScheme.schemeMetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
     /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
     pub const METADATA_URL: &'static str = {{{metadataUrlLiteral}}};
 
-{{/decidedScheme.schemeMetadataUrl}}
+{{/hasOAuth2MetadataUrl}}
     /// Creates an authenticator for the {{schemeName}} security scheme.
     ///
     /// Each credential is optional. A value passed here wins, even an empty one
     /// (the underlying authenticator then rejects it). Otherwise its environment
     /// variable is read, once, here, and an empty variable counts as unset.
-{{#decidedScheme.schemeEnvironmentParameters}}
+{{#envParams}}
     ///
     /// * `{{name}}`: environment variable `{{envName}}`.
-{{/decidedScheme.schemeEnvironmentParameters}}
+{{/envParams}}
     ///
     /// # Errors
     ///
@@ -36,22 +36,22 @@ impl {{className}} {
     /// naming the variable when a credential is neither passed nor set in the
     /// environment, or when the [`{{baseClass}}`] rejects a credential.
     pub fn new(
-{{#decidedScheme.schemeParameters}}
-        {{name}}: {{#decidedScheme.schemeCredential}}Option<&str>{{/decidedScheme.schemeCredential}}{{^decidedScheme.schemeCredential}}{{type}}{{/decidedScheme.schemeCredential}},
-{{/decidedScheme.schemeParameters}}
+{{#constructorParams}}
+        {{name}}: {{#isCredential}}Option<&str>{{/isCredential}}{{^isCredential}}{{type}}{{/isCredential}},
+{{/constructorParams}}
     ) -> Result<Self, crate::errors::configuration_exception::ConfigurationException> {
-{{#decidedScheme.schemeEnvironmentParameters}}
+{{#envParams}}
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();
-{{/decidedScheme.schemeEnvironmentParameters}}
-{{#decidedScheme.schemeFallible}}
-        Ok(Self({{baseClass}}::new({{#decidedScheme.schemeBaseArguments}}{{{.}}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeBaseArguments}})?))
-{{/decidedScheme.schemeFallible}}
-{{^decidedScheme.schemeFallible}}
-        Ok(Self({{baseClass}}::new({{#decidedScheme.schemeBaseArguments}}{{{.}}}{{^-last}}, {{/-last}}{{/decidedScheme.schemeBaseArguments}})))
-{{/decidedScheme.schemeFallible}}
+{{/envParams}}
+{{#fallible}}
+        Ok(Self({{baseClass}}::new({{#superArgs}}{{{.}}}{{^-last}}, {{/-last}}{{/superArgs}})?))
+{{/fallible}}
+{{^fallible}}
+        Ok(Self({{baseClass}}::new({{#superArgs}}{{{.}}}{{^-last}}, {{/-last}}{{/superArgs}})))
+{{/fallible}}
     }
-{{#decidedScheme.schemeBearer}}
+{{#isBearer}}
 
     /// Creates an authenticator for the {{schemeName}} security scheme whose token
     /// comes from `provider`, which is called for every request. The environment
@@ -59,7 +59,7 @@ impl {{className}} {
     pub fn with_token_provider(host: &str, provider: crate::auth::TokenProvider) -> Self {
         Self(BearerAuthenticator::with_token_provider(host, provider))
     }
-{{/decidedScheme.schemeBearer}}
+{{/isBearer}}
 }
 
 /// Prints the wrapper's own name around the wrapped authenticator's redacting

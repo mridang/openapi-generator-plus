@@ -4,9 +4,7 @@ import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
-import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.files.DecidedClient;
-import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -107,8 +105,7 @@ public final class ThinTemplateScanner {
             DecidedOperationView.class,
             DecidedArgumentSlot.class,
             DecidedCall.class,
-            DecidedClient.class,
-            DecidedViews.class));
+            DecidedClient.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);
@@ -136,12 +133,6 @@ public final class ThinTemplateScanner {
         if (!Modifier.isStatic(f.getModifiers())) {
           names.add(f.getName());
         }
-      }
-    }
-    /* A shape answers a template only through the accessors named for that purpose. */
-    for (final Method m : Shape.class.getMethods()) {
-      if (m.getName().startsWith("shape")) {
-        names.add(m.getName());
       }
     }
     return names;
@@ -209,8 +200,8 @@ public final class ThinTemplateScanner {
       path = path.substring("vendorExtensions.decidedCall.".length());
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
-    } else {
-      path = path.replaceFirst("^(vendorExtensions\\.)?decided(Slot|Server|Variable|Operations|Scheme|Check|Checks|File|Row|Client|Examples|Imports|Doc)\\.", "");
+    } else if (path.startsWith("decidedSlot.")) {
+      path = path.substring("decidedSlot.".length());
     }
     if (allowed.contains(name) || allowed.contains(path)) {
       return Optional.empty();

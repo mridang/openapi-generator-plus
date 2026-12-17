@@ -1,30 +1,30 @@
-{{#decidedFile.fileUsesUuid}}@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
-{{/decidedFile.fileUsesUuid}}
+{{#usesUuid}}@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
+{{/usesUuid}}
 package {{package}}
 
-{{#decidedFile.fileHasModelImports}}
-{{#decidedFile.fileModelImports}}
+{{#hasModelImports}}
+{{#modelImports}}
 import {{modelPackage}}.{{{.}}}
-{{/decidedFile.fileModelImports}}
-{{/decidedFile.fileHasModelImports}}
-{{#decidedFile.fileHasExtraImports}}
-{{#decidedFile.fileExtraImports}}
+{{/modelImports}}
+{{/hasModelImports}}
+{{#hasExtraImports}}
+{{#extraImports}}
 import {{{.}}}
-{{/decidedFile.fileExtraImports}}
-{{/decidedFile.fileHasExtraImports}}
+{{/extraImports}}
+{{/hasExtraImports}}
 
 /**
  * Options for the {{operationId}} operation.
  */
 class {{className}}(
-{{#decidedFile.fileRequiredParams}}
+{{#requiredParams}}
 {{#deprecated}}
 {{#description}}
     /**
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{#decidedRow.rowPluralExamples}}
+{{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/decidedRow.rowPluralExamples}}
+{{/pluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
@@ -35,32 +35,32 @@ class {{className}}(
     @Deprecated("This parameter is deprecated.")
 {{/deprecated}}
 {{^deprecated}}
-{{#decidedRow.rowHasPluralExamples}}
+{{#hasPluralExamples}}
     /**
 {{#description}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
-{{#decidedRow.rowPluralExamples}}
+{{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/decidedRow.rowPluralExamples}}
+{{/pluralExamples}}
      */
-{{/decidedRow.rowHasPluralExamples}}
-{{^decidedRow.rowHasPluralExamples}}
+{{/hasPluralExamples}}
+{{^hasPluralExamples}}
 {{#description}}
     /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
-{{/decidedRow.rowHasPluralExamples}}
+{{/hasPluralExamples}}
 {{/deprecated}}
-    val {{paramName}}: {{{dataType}}}{{#decidedRow.rowRequiredNullable}}?{{/decidedRow.rowRequiredNullable}},
-{{/decidedFile.fileRequiredParams}}
-{{#decidedFile.fileOptionalParams}}
+    val {{paramName}}: {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}},
+{{/requiredParams}}
+{{#optionalParams}}
 {{#deprecated}}
 {{#description}}
     /**
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{#decidedRow.rowPluralExamples}}
+{{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/decidedRow.rowPluralExamples}}
+{{/pluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
@@ -71,21 +71,21 @@ class {{className}}(
     @Deprecated("This parameter is deprecated.")
 {{/deprecated}}
 {{^deprecated}}
-{{#decidedRow.rowHasPluralExamples}}
+{{#hasPluralExamples}}
     /**
 {{#description}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
-{{#decidedRow.rowPluralExamples}}
+{{#pluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/decidedRow.rowPluralExamples}}
+{{/pluralExamples}}
      */
-{{/decidedRow.rowHasPluralExamples}}
-{{^decidedRow.rowHasPluralExamples}}
+{{/hasPluralExamples}}
+{{^hasPluralExamples}}
 {{#description}}
     /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
-{{/decidedRow.rowHasPluralExamples}}
+{{/hasPluralExamples}}
 {{/deprecated}}
 {{! defaulted-body-param: a schema default on an optional param must surface as
     the Kotlin parameter default ONLY for a body param, whose value the SDK
@@ -98,8 +98,8 @@ class {{className}}(
     a string body default is the bare token and must be quoted to form a valid
     String literal, while numeric/boolean/enum-reference defaults are already
     valid Kotlin expressions and are emitted verbatim. }}
-    val {{paramName}}: {{{dataType}}}? = {{#decidedRow.rowIsBodyParam}}{{#decidedRow.rowDefaultValue}}{{#isString}}"{{{defaultValue}}}"{{/isString}}{{^isString}}{{{defaultValue}}}{{/isString}}{{/decidedRow.rowDefaultValue}}{{^decidedRow.rowDefaultValue}}null{{/decidedRow.rowDefaultValue}}{{/decidedRow.rowIsBodyParam}}{{^decidedRow.rowIsBodyParam}}null{{/decidedRow.rowIsBodyParam}},
-{{/decidedFile.fileOptionalParams}}
+    val {{paramName}}: {{{dataType}}}? = {{#isBodyParam}}{{#defaultValue}}{{#isString}}"{{{defaultValue}}}"{{/isString}}{{^isString}}{{{defaultValue}}}{{/isString}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}{{/isBodyParam}}{{^isBodyParam}}null{{/isBodyParam}},
+{{/optionalParams}}
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
      * `TransportOptions.timeout`; null keeps the client's setting.
@@ -122,19 +122,19 @@ class {{className}}(
      * percent-encodings.
      */
     val rawQuery: String? = null,
-){{#decidedFile.fileHasCopy}} {
+){{#hasCopy}} {
     /**
      * Returns a copy of these options with the given values: every parameter, the timeout, the retry
      * count, the headers and the raw query keep the value they have here unless a new one is passed. A paged list
      * uses it to send each page with its own cursor and leaves the caller's options untouched.
      */
     internal fun copy(
-{{#decidedFile.fileRequiredParams}}
-        {{paramName}}: {{{dataType}}}{{#decidedRow.rowRequiredNullable}}?{{/decidedRow.rowRequiredNullable}} = this.{{paramName}},
-{{/decidedFile.fileRequiredParams}}
-{{#decidedFile.fileOptionalParams}}
+{{#requiredParams}}
+        {{paramName}}: {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} = this.{{paramName}},
+{{/requiredParams}}
+{{#optionalParams}}
         {{paramName}}: {{{dataType}}}? = this.{{paramName}},
-{{/decidedFile.fileOptionalParams}}
+{{/optionalParams}}
         timeout: Long? = this.timeout,
         headers: Map<String, String>? = this.headers,
         maxRetries: Int? = this.maxRetries,
@@ -149,4 +149,4 @@ class {{className}}(
             maxRetries = maxRetries,
             rawQuery = rawQuery,
         )
-}{{/decidedFile.fileHasCopy}}
+}{{/hasCopy}}

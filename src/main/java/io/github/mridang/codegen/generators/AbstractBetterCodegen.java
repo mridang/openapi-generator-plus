@@ -1074,7 +1074,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         objs.put("decided", clientView(objs));
         objs.put("decidedClient", clientView(objs));
-        DecidedViews.schemes(objs);
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1305,7 +1304,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> serverMap = new HashMap<>();
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
-            DecidedViews.server(serverMap);
             serverMap.put("serverDescription", server.getDescription());
             serverMap.put("serverDescriptionDoc",
                     server.getDescription() == null ? null : docProseText(server.getDescription()));
@@ -1329,7 +1327,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         server.getVariables().entrySet()) {
                     final ServerVariable sv = varEntry.getValue();
                     final Map<String, Object> varMap = new HashMap<>();
-                    DecidedViews.variable(varMap);
                     varMap.put("varName", varEntry.getKey());
                     varMap.put("varDefault", sv.getDefault());
                     varMap.put("varDescription", sv.getDescription());
@@ -6587,7 +6584,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             entry.put("summary", "Example");
             entry.put("description", "");
             entry.put("value", DocExamples.render(resolved.getExample()));
-            DecidedViews.examples(cp.vendorExtensions);
             cp.vendorExtensions.put("pluralExamples", new ArrayList<>(List.of(entry)));
         }
         if (resolved != null) {
@@ -7713,7 +7709,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
-        DecidedViews.file(objs);
         applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
         paginationDetector.capture(allModels);
@@ -8229,7 +8224,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             for (int i = 0; i < op.servers.size(); i++) {
                 final CodegenServer server = op.servers.get(i);
                 final Map<String, Object> variant = new HashMap<>();
-                DecidedViews.server(variant);
 
                 final String variantName =
                         CodeNames.serverVariantName(server.description, i, variantNames, plainTypeNames);
@@ -8256,7 +8250,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     for (final CodegenServerVariable v : server.variables) {
                         final Map<String, Object> varMap = new HashMap<>();
                         final String pascalName = NamingConvention.PASCAL_CASE.apply(v.name);
-                        DecidedViews.variable(varMap);
                         varMap.put("name", v.name);
                         varMap.put("camelName", NamingConvention.CAMEL_CASE.apply(v.name));
                         varMap.put("pascalName", pascalName);
@@ -8290,7 +8283,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
-                            DecidedViews.variable(serverEnum);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
                             serverEnums.add(serverEnum);
@@ -8308,7 +8300,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverTypeDefs.add(typeDef);
         }
 
-        DecidedViews.operations(operations);
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
     }
@@ -8907,8 +8898,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
-        DecidedViews.schemes(context);
-        DecidedViews.file(context);
         DecidedViews.docs(context, this::docProseText, this::docBlockText);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
@@ -10246,7 +10235,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
                 model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());
-                DecidedViews.imports(model.vendorExtensions);
                 model.vendorExtensions.put("modelImportLines", plan.modelLines());
                 model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
             }

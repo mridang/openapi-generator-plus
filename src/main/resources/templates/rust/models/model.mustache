@@ -12,12 +12,12 @@
     `Serialize`/`Deserialize` are named in full inside each `derive`, because
     which of the two is derived and which is hand-rolled differs per model
     shape and a fixed import line would be unused in some of them. }}
-{{#vendorExtensions.decidedImports.importsModels}}
-{{#vendorExtensions.decidedImports.importsModelLines}}
+{{#vendorExtensions.hasModelImportLines}}
+{{#vendorExtensions.modelImportLines}}
 {{{.}}}
-{{/vendorExtensions.decidedImports.importsModelLines}}
+{{/vendorExtensions.modelImportLines}}
 
-{{/vendorExtensions.decidedImports.importsModels}}
+{{/vendorExtensions.hasModelImportLines}}
 {{! A prefixItems tuple (D188, #85) is a native Rust tuple, not a struct: the
     public type is an alias to `(A, B, ...)`, one element per index in order, and
     serde reads and writes it as a JSON array of exactly that length. An inline
@@ -118,13 +118,13 @@ pub struct {{classname}} {
     /// received like any other field.
 {{/writeOnly}}
 {{/vendorExtensions.decided}}
-{{#vendorExtensions.decidedExamples.examplesNamed}}
+{{#vendorExtensions.pluralExamples}}
     /// ## {{{decidedDoc.docSummary}}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{{decidedDoc.docValue}}}
     /// ```
-{{/vendorExtensions.decidedExamples.examplesNamed}}
+{{/vendorExtensions.pluralExamples}}
 {{#vendorExtensions.decided}}
 {{#deprecated}}
     #[deprecated(note = "This property is deprecated.")]

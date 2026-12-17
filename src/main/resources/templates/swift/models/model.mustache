@@ -77,13 +77,13 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#example}}
     /// Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
-{{#vendorExtensions.decidedExamples.examplesNamed}}
+{{#vendorExtensions.pluralExamples}}
     /// ## {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
     /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     /// ```json
     /// {{{value}}}
     /// ```
-{{/vendorExtensions.decidedExamples.examplesNamed}}
+{{/vendorExtensions.pluralExamples}}
 {{#vendorExtensions.decided.notedReadOnly}}
     /// - Note: This property is read-only; it is still sent and received.
 {{/vendorExtensions.decided.notedReadOnly}}

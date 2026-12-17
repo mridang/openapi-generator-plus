@@ -100,7 +100,6 @@ public final class DecidedOptions {
         row.put("baseName", parameter.baseName);
         row.put("dataType", parameter.dataType);
         row.put("required", parameter.required);
-        io.github.mridang.codegen.generators.files.DecidedViews.row(row);
         row.put("requiredNullable", requiredNullable);
         row.put("deprecated", parameter.isDeprecated);
         if (parameter.description != null && !parameter.description.isEmpty()) {

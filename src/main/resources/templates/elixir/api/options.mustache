@@ -3,18 +3,18 @@
 defmodule {{moduleName}}.Api.Options.{{className}} do
   @moduledoc """
   Options for the `{{operationId}}` operation.
-{{#decidedFile.fileCallSettingsOnly}}
+{{#callSettingsOnly}}
 
   This operation has no query, header, form or cookie parameter, so the options carry
   only the per-call settings `timeout`, `headers`, `max_retries` and `raw_query`.
-{{/decidedFile.fileCallSettingsOnly}}
+{{/callSettingsOnly}}
 {{#params}}
-{{#decidedRow.rowExamples}}
+{{#examples}}
 
   ### `{{name}}` example — {{{summary}}}
 
       {{{value}}}
-{{/decidedRow.rowExamples}}
+{{/examples}}
 {{/params}}
   """
 

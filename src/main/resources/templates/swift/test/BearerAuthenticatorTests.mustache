@@ -225,14 +225,14 @@ import Testing
     @Test("reads the token from the environment when none is passed")
     func testReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeBearerEntry}}
+{{#isBearerScheme}}
         do {
-            let fromEnvironment = try {{className}}(host: "https://api.example.com", token: nil, environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "env-token"{{/decidedScheme.schemeEnvironment}}])
+            let fromEnvironment = try {{className}}(host: "https://api.example.com", token: nil, environment: [{{#envVars}}"{{envName}}": "env-token"{{/envVars}}])
             #expect(try await fromEnvironment.authHeaders() == ["Authorization": "Bearer env-token"])
-            let explicit = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "env-token"{{/decidedScheme.schemeEnvironment}}])
+            let explicit = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#envVars}}"{{envName}}": "env-token"{{/envVars}}])
             #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
-{{/decidedScheme.schemeBearerEntry}}
+{{/isBearerScheme}}
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
@@ -241,12 +241,12 @@ import Testing
     @Test("an explicit token wins over the environment")
     func testAnExplicitTokenWinsOverTheEnvironment() async throws {
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeBearerEntry}}
+{{#isBearerScheme}}
         do {
-            let auth = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "from-environment", {{/decidedScheme.schemeEnvironment}}])
+            let auth = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#envVars}}"{{envName}}": "from-environment", {{/envVars}}])
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
-{{/decidedScheme.schemeBearerEntry}}
+{{/isBearerScheme}}
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
@@ -267,31 +267,31 @@ import Testing
     @Test("reads the environment once when the authenticator is built")
     func testReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() async throws {
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeBearerEntry}}
+{{#isBearerScheme}}
         do {
-            var environment = [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "first", {{/decidedScheme.schemeEnvironment}}]
+            var environment = [{{#envVars}}"{{envName}}": "first", {{/envVars}}]
             let auth = try {{className}}(host: "https://api.example.com", token: nil, environment: environment)
-            environment = [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "second", {{/decidedScheme.schemeEnvironment}}]
+            environment = [{{#envVars}}"{{envName}}": "second", {{/envVars}}]
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer first"])
         }
-{{/decidedScheme.schemeBearerEntry}}
+{{/isBearerScheme}}
 {{/decided.clientPerSchemeAuthEntries}}
     }
 
 {{#decided.clientPerSchemeAuthEntries}}
-{{#decidedScheme.schemeBearerEntry}}
-{{#decidedScheme.schemeFirstBearer}}
+{{#isBearerScheme}}
+{{#isFirstBearerScheme}}
     /* The variable is read once at construction, under the behaviour id of the first bearer scheme. */
     // bhv: authbearer025
     @Test("{{className}} the environment variable is read once at construction")
     func test{{className}}TheEnvironmentVariableIsReadOnceAtConstruction() async throws {
-        var environment = [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "first", {{/decidedScheme.schemeEnvironment}}]
+        var environment = [{{#envVars}}"{{envName}}": "first", {{/envVars}}]
         let auth = try {{className}}(host: "https://api.example.com", token: nil, environment: environment)
-        environment = [{{#decidedScheme.schemeEnvironment}}"{{envName}}": "second", {{/decidedScheme.schemeEnvironment}}]
+        environment = [{{#envVars}}"{{envName}}": "second", {{/envVars}}]
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer first"])
     }
-{{/decidedScheme.schemeFirstBearer}}
-{{/decidedScheme.schemeBearerEntry}}
+{{/isFirstBearerScheme}}
+{{/isBearerScheme}}
 {{/decided.clientPerSchemeAuthEntries}}
     private static func schemeWrapper(_ scheme: String, token: String) throws -> BearerAuthenticator {
         let host = "https://api.example.com"

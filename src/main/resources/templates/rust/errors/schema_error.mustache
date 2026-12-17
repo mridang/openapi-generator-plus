@@ -5,19 +5,19 @@ use std::fmt;
 use std::sync::Arc;
 
 use crate::errors::api_exception::{ApiException, ApiErrorInfo};
-{{^decidedScheme.errorParentIsApi}}
+{{^parentIsApi}}
 use crate::errors::{{parentClassName}};
-{{/decidedScheme.errorParentIsApi}}
-{{#decidedScheme.errorParentUnderClient}}
+{{/parentIsApi}}
+{{#parentUnderClient}}
 use crate::errors::ClientException;
-{{/decidedScheme.errorParentUnderClient}}
-{{#decidedScheme.errorParentUnderServer}}
+{{/parentUnderClient}}
+{{#parentUnderServer}}
 use crate::errors::ServerException;
-{{/decidedScheme.errorParentUnderServer}}
+{{/parentUnderServer}}
 use crate::models::{{schemaName}};
 
 /// Error for a response whose body is a [`{{schemaName}}`], declared under HTTP
-/// {{#decidedScheme.errorStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decidedScheme.errorStatuses}}.
+/// {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
 ///
 /// It wraps the [`{{parentClassName}}`] of the status that arrived, so it is a
 /// {{parentClassName}} for every purpose that error serves: reach that error
@@ -62,11 +62,11 @@ impl {{className}} {
             Ok(None) => return ApiException::status_error(base),
             Err(cause) => return ApiException::status_error(base.with_cause(Arc::new(cause))),
         };
-        let status_error: Option<{{parentClassName}}> = {{#decidedScheme.errorParentIsApi}}Some(base.clone()){{/decidedScheme.errorParentIsApi}}{{#decidedScheme.errorParentIsClient}}ClientException::try_from(base.clone()).ok(){{/decidedScheme.errorParentIsClient}}{{#decidedScheme.errorParentIsServer}}ServerException::try_from(base.clone()).ok(){{/decidedScheme.errorParentIsServer}}{{#decidedScheme.errorParentUnderClient}}ClientException::try_from(base.clone())
+        let status_error: Option<{{parentClassName}}> = {{#parentIsApi}}Some(base.clone()){{/parentIsApi}}{{#parentIsClient}}ClientException::try_from(base.clone()).ok(){{/parentIsClient}}{{#parentIsServer}}ServerException::try_from(base.clone()).ok(){{/parentIsServer}}{{#parentUnderClient}}ClientException::try_from(base.clone())
             .ok()
-            .and_then(|client_error| {{parentClassName}}::try_from(client_error).ok()){{/decidedScheme.errorParentUnderClient}}{{#decidedScheme.errorParentUnderServer}}ServerException::try_from(base.clone())
+            .and_then(|client_error| {{parentClassName}}::try_from(client_error).ok()){{/parentUnderClient}}{{#parentUnderServer}}ServerException::try_from(base.clone())
             .ok()
-            .and_then(|server_error| {{parentClassName}}::try_from(server_error).ok()){{/decidedScheme.errorParentUnderServer}};
+            .and_then(|server_error| {{parentClassName}}::try_from(server_error).ok()){{/parentUnderServer}};
         match status_error {
             Some(status_error) => Box::new(Self {
                 status_error,
