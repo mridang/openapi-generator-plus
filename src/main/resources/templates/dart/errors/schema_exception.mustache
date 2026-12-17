@@ -3,21 +3,21 @@ import '../api_http_response.dart';
 import '../models/{{schemaFilename}}.dart';
 import '../object_serializer.dart';
 import 'api_exception.dart';
-{{^decided.clientParentIsApi}}
+{{^parentIsApi}}
 import '{{parentFilename}}.dart';
-{{/decided.clientParentIsApi}}
+{{/parentIsApi}}
 
 /// Exception for a response whose body is a [{{schemaName}}], declared under HTTP
-/// {{#decided.clientStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decided.clientStatuses}}.
+/// {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}.
 class {{className}} extends {{parentClassName}} {
   const {{className}}({
-{{#decided.clientParentIsFamily}}
+{{#parentIsFamily}}
     required super.statusCode,
     required super.message,
-{{/decided.clientParentIsFamily}}
-{{^decided.clientParentIsFamily}}
+{{/parentIsFamily}}
+{{^parentIsFamily}}
     super.message = '',
-{{/decided.clientParentIsFamily}}
+{{/parentIsFamily}}
     super.responseBody,
     super.responseHeaders,
     {{schemaName}}? errorBody,
@@ -57,13 +57,13 @@ class {{className}} extends {{parentClassName}} {
         throw const SerializationException('Error body is empty');
       }
       return {{className}}(
-{{#decided.clientParentIsFamily}}
+{{#parentIsFamily}}
         statusCode: statusCode,
         message: status.message,
-{{/decided.clientParentIsFamily}}
-{{^decided.clientParentIsFamily}}
+{{/parentIsFamily}}
+{{^parentIsFamily}}
         message: status.message,
-{{/decided.clientParentIsFamily}}
+{{/parentIsFamily}}
         responseBody: responseBody,
         responseHeaders: responseHeaders,
         errorBody: decoded,

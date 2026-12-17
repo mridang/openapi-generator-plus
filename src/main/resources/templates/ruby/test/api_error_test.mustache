@@ -848,8 +848,8 @@ describe {{moduleName}}::Errors::ApiException do
     _(from.call(502, {})).must_be_instance_of errors::BadGatewayException
     _(from.call(404, nil)).must_be_instance_of errors::NotFoundException
   end
-{{#decided.clientHasErrorSchemas}}
-{{#decided.clientErrorSchemas}}
+{{#hasErrorSchemas}}
+{{#errorSchemas}}
 {{#-first}}
 
   # bhv: errors204
@@ -863,6 +863,6 @@ describe {{moduleName}}::Errors::ApiException do
     _(err.cause).must_be_kind_of {{moduleName}}::Errors::SerializationException
   end
 {{/-first}}
-{{/decided.clientErrorSchemas}}
-{{/decided.clientHasErrorSchemas}}
+{{/errorSchemas}}
+{{/hasErrorSchemas}}
 end

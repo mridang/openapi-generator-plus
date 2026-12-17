@@ -310,7 +310,7 @@ test('a client built with no credential at all is refused', function (): void {
         ->toThrow(\InvalidArgumentException::class, 'at least one security scheme');
 })->group('lifecycle026');
 
-{{#decided.clientSchemeCredentials}}
+{{#schemeCredentials}}
 {{#-first}}
 test('takes one optional keyword credential per security scheme named after it', function (): void {
     $credential = new BearerAuthenticator('{{{basePath}}}', 'scheme-token');
@@ -329,7 +329,7 @@ test('takes one optional keyword credential per security scheme named after it',
 })->group('lifecycle015');
 
 {{/-first}}
-{{/decided.clientSchemeCredentials}}
+{{/schemeCredentials}}
 test('a caller supplied HTTP client is the one every request is sent through unchanged', function (): void {
     $factory = new Psr17Factory();
     $responses = [];
@@ -441,7 +441,7 @@ function newCapturingTransport(): array
     return [$transport, $seen];
 }
 
-{{#decided.clientBearerScheme}}
+{{#bearerScheme}}
 test('an explicit host and token win over the environment', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -492,9 +492,9 @@ test('a token passed to the client is preferred to the one in the environment', 
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('lifecycle032');
-{{/decided.clientBearerScheme}}
+{{/bearerScheme}}
 
-{{#decided.clientSchemeCredentials}}
+{{#schemeCredentials}}
 {{#-first}}
 test('the base URL comes from the default authenticator then the first scheme credential', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
@@ -517,7 +517,7 @@ test('the base URL comes from the default authenticator then the first scheme cr
 })->group('lifecycle030');
 
 {{/-first}}
-{{/decided.clientSchemeCredentials}}
+{{/schemeCredentials}}
 
 test('a credential that sends HTTP requests uses the clients transport', function (): void {
     $transport = new class implements ApiClient {
@@ -599,7 +599,7 @@ test('leaving the languages scoped disposal construct closes the client and its 
 {{/apiInfo}}
 })->group('lifecycle040');
 
-{{#decided.clientBearerScheme}}
+{{#bearerScheme}}
 test('an empty base URL or token environment value counts as unset and fails naming it', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -611,7 +611,7 @@ test('an empty base URL or token environment value counts as unset and fails nam
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('config025');
-{{/decided.clientBearerScheme}}
+{{/bearerScheme}}
 
 test('every API group has an interface listing its operations and the with http info variants', function (): void {
 {{#apiInfo}}
@@ -795,7 +795,7 @@ test('calling close on a client that is already closed does nothing and raises n
     expect($client->isClosed())->toBeTrue();
 })->group('misc203');
 
-{{#decided.clientBearerScheme}}
+{{#bearerScheme}}
 test('a client built without a required host or token fails at once with a missing credential error', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -819,7 +819,7 @@ test('when a credential is found nowhere the error names the variable that shoul
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('misc205');
-{{/decided.clientBearerScheme}}
+{{/bearerScheme}}
 
 {{#apiInfo}}
 {{#apis}}
@@ -835,7 +835,7 @@ test('a client built with only a default authenticator takes its host from that 
 {{/apis}}
 {{/apiInfo}}
 
-{{#decided.clientBearerScheme}}
+{{#bearerScheme}}
 test('a credential not passed to the constructor is read from the matching environment variable', function (): void {
     $name = '{{tokenEnv}}';
     $previous = getenv($name);
@@ -859,7 +859,7 @@ test('an environment variable set to an empty value is treated as unset by the i
         putenv($previous === false ? $name : $name . '=' . $previous);
     }
 })->group('misc208');
-{{/decided.clientBearerScheme}}
+{{/bearerScheme}}
 
 test('a client level credential that needs the HTTP transport receives the clients own transport', function (): void {
     $credential = new class('{{{basePath}}}', 'tok') extends BearerAuthenticator implements HttpAwareAuthenticator {
@@ -884,7 +884,7 @@ test('a client level credential that needs the HTTP transport receives the clien
 {{/apiInfo}}
 })->group('misc071');
 
-{{#decided.clientSchemeCredentials}}
+{{#schemeCredentials}}
 {{#-first}}
 test('each API group of a client holds the default and scheme credentials it was built with', function (): void {
     $default = new BearerAuthenticator('https://default.example.com', 'tok');
@@ -906,15 +906,15 @@ test('each API group of a client holds the default and scheme credentials it was
 {{/apiInfo}}
 })->group('misc072');
 {{/-first}}
-{{/decided.clientSchemeCredentials}}
+{{/schemeCredentials}}
 
-{{#decided.clientHasSchemeCredentials}}
+{{#hasSchemeCredentials}}
 test('the client provides a generated wrapper class for every security scheme the spec declares', function (): void {
-{{#decided.clientSchemeCredentials}}
+{{#schemeCredentials}}
     expect(class_exists('{{{escapedClassFqcn}}}'))->toBeTrue();
-{{/decided.clientSchemeCredentials}}
+{{/schemeCredentials}}
 })->group('misc073');
-{{/decided.clientHasSchemeCredentials}}
+{{/hasSchemeCredentials}}
 
 test('a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {
     $credential = new BearerAuthenticator('{{{basePath}}}', 'tok');

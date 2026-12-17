@@ -1,16 +1,16 @@
 {{>api_info}}
 
 namespace {{namespace}};
-{{#decided.clientHasModelImports}}
+{{#hasModelImports}}
 
-{{#decided.clientModelImports}}
+{{#modelImports}}
 use {{invokerPackage}}\Models\{{{.}}};
-{{/decided.clientModelImports}}
-{{/decided.clientHasModelImports}}
-{{#decided.clientHasAuthField}}
+{{/modelImports}}
+{{/hasModelImports}}
+{{#hasAuthField}}
 
 use {{authImport}};
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
 
 /**
  * Options for the {{operationId}} operation.
@@ -35,21 +35,21 @@ class {{className}}
      * @param \{{invokerPackage}}\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
-{{#decided.clientRequiredParams}}
+{{#requiredParams}}
 {{#deprecated}}
         /** @deprecated This parameter is deprecated. */
 {{/deprecated}}
         public readonly {{^untypedMixed}}{{#requiredNullable}}?{{/requiredNullable}}{{/untypedMixed}}{{phpType}} ${{paramName}},
-{{/decided.clientRequiredParams}}
-{{#decided.clientOptionalParams}}
+{{/requiredParams}}
+{{#optionalParams}}
 {{#deprecated}}
         /** @deprecated This parameter is deprecated. */
 {{/deprecated}}
         public readonly {{^untypedMixed}}?{{/untypedMixed}}{{phpType}} ${{paramName}} = null,
-{{/decided.clientOptionalParams}}
-{{#decided.clientHasAuthField}}
+{{/optionalParams}}
+{{#hasAuthField}}
         public readonly ?{{authFieldType}} $auth = null,
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,
@@ -72,7 +72,7 @@ class {{className}}
             );
         }
     }
-{{#decided.clientHasPageCursor}}
+{{#hasPageCursor}}
 
     /**
      * Returns a copy of these options with another value for the cursor parameter: the same value for
@@ -87,9 +87,9 @@ class {{className}}
 {{#params}}
             {{paramName}}: {{#isPageCursor}}$cursor{{/isPageCursor}}{{^isPageCursor}}$this->{{paramName}}{{/isPageCursor}},
 {{/params}}
-{{#decided.clientHasAuthField}}
+{{#hasAuthField}}
             auth: $this->auth,
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
             timeout: $this->timeout,
             headers: $this->headers,
             maxRetries: $this->maxRetries,
@@ -97,5 +97,5 @@ class {{className}}
             cancellationToken: $this->cancellationToken,
         );
     }
-{{/decided.clientHasPageCursor}}
+{{/hasPageCursor}}
 }

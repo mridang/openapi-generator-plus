@@ -353,20 +353,20 @@ void main() {
     });
   });
 
-{{#decided.clientHasCredentialEnvVars}}
+{{#hasCredentialEnvVars}}
   group('per-scheme authenticators', () {
     test('reads the token from the environment when none is passed', tags: ['authbearer010'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect(
         () => {{className}}(host: '{{{basePath}}}', environment: {{{environment}}}),
         returnsNormally,
         reason: '{{className}}',
       );
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
     test('a scheme reads its own credential variables from the environment', tags: ['authscheme001'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect(
         () => {{className}}(
           host: '{{{basePath}}}',
@@ -376,22 +376,22 @@ void main() {
               (e) => e.message, 'message', contains('{{firstVariable}}'))),
           reason: '{{className}}',
       );
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
     test('a bearer authenticator with no token names the environment variable it was missing', tags: ['langdart023'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect(
         () => {{className}}(host: '{{{basePath}}}', environment: const {}),
           throwsA(isA<ArgumentError>().having(
               (e) => e.message, 'message', contains('{{firstVariable}}'))),
           reason: '{{className}}',
       );
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
     test('a scheme authenticator fails at construction naming its variable when it is empty', tags: ['authscheme003'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect(
         () => {{className}}(
           host: '{{{basePath}}}',
@@ -401,21 +401,21 @@ void main() {
               (e) => e.message, 'message', contains('{{firstVariable}}'))),
           reason: '{{className}}',
       );
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
     test('the scheme name in each generated bearer authenticator test identifies the scheme', tags: ['langdart024'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect(
         {{className}}(host: '{{{basePath}}}', environment: {{{environment}}}).toString(),
         startsWith('{{className}}('),
         reason: '{{className}}',
       );
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
-{{#decided.clientCredentialSchemes}}
-{{#decided.clientHasAuthSchemeTest}}
+{{#credentialSchemes}}
+{{#hasAuthSchemeTest}}
     test('{{{authSchemeTestName}}}', tags: ['{{authSchemeTestId}}'], () {
       expect(
         () => {{className}}(
@@ -426,18 +426,18 @@ void main() {
             (e) => e.message, 'message', contains('{{emptyVariable}}'))),
       );
     });
-{{/decided.clientHasAuthSchemeTest}}
-{{/decided.clientCredentialSchemes}}
+{{/hasAuthSchemeTest}}
+{{/credentialSchemes}}
   });
-{{/decided.clientHasCredentialEnvVars}}
-{{#decided.clientMetadataUrlSchemes}}
+{{/hasCredentialEnvVars}}
+{{#metadataUrlSchemes}}
 
   group('per-scheme metadata url', () {
     test('a scheme that declares a metadata URL exposes it as a constant on its wrapper', tags: ['authscheme700'], () {
       expect({{className}}.metadataUrl, equals({{{metadataUrlLiteral}}}));
     });
   });
-{{/decided.clientMetadataUrlSchemes}}
+{{/metadataUrlSchemes}}
 
     test('an empty or unset environment variable counts as no value', tags: ['auth003'], () {
       final auth = BearerAuthenticator(

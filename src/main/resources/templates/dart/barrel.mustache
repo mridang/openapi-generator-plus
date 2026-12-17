@@ -28,9 +28,9 @@ export 'src/auth/bearer_authenticator.dart';
 export 'src/auth/digest_authenticator.dart';
 {{/decided.clientHasDigestAuth}}
 export 'src/auth/http_aware_authenticator.dart';
-{{#decided.clientHasClientAuthMethod}}
+{{#hasClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart';
-{{/decided.clientHasClientAuthMethod}}
+{{/hasClientAuthMethod}}
 {{#decided.clientHasOAuth2AuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
 {{/decided.clientHasOAuth2AuthorizationCode}}
@@ -46,18 +46,18 @@ export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
 {{#decided.clientHasOAuth2Password}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
 {{/decided.clientHasOAuth2Password}}
-{{#decided.clientHasOAuth2TokenManager}}
+{{#hasOAuth2TokenManager}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
-{{/decided.clientHasOAuth2TokenManager}}
+{{/hasOAuth2TokenManager}}
 {{#decided.clientHasOpenIdConnect}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
 {{/decided.clientHasOpenIdConnect}}
-{{#decided.clientPerSchemeAuthModules}}
+{{#perSchemeAuthModules}}
 export 'src/auth/{{module}}.dart';
-{{/decided.clientPerSchemeAuthModules}}
-{{#decided.clientPerSchemeOAuthModules}}
+{{/perSchemeAuthModules}}
+{{#perSchemeOAuthModules}}
 export 'src/auth/oauth/{{module}}.dart';
-{{/decided.clientPerSchemeOAuthModules}}
+{{/perSchemeOAuthModules}}
 export 'src/body_source.dart';
 export 'src/byte_stream.dart';
 export 'src/call_hook.dart';

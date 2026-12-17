@@ -17,9 +17,9 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 {{#decided.clientHasOAuth2DeviceAuthorization}}
 use {{invokerPackage}}\Auth\OAuth\DeviceAuthorization;
 use {{invokerPackage}}\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator;
-{{#decided.clientOauthDeviceAuthorizationScheme}}
+{{#oauthDeviceAuthorizationScheme}}
 use {{invokerPackage}}\Auth\OAuth\{{className}};
-{{/decided.clientOauthDeviceAuthorizationScheme}}
+{{/oauthDeviceAuthorizationScheme}}
 {{/decided.clientHasOAuth2DeviceAuthorization}}
 
 function makeOAuth2TokenManagerResponse(
@@ -1518,7 +1518,7 @@ test('before polling completes the authenticator refuses and afterwards sends th
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer device-token']);
     expect(print_r($authenticator, true))->not->toContain('device-token');
 })->group('authoauthtwodevice705');
-{{#decided.clientOauthDeviceAuthorizationScheme}}
+{{#oauthDeviceAuthorizationScheme}}
 
 test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', function (): void {
     $client = new MockTokenApiClient();
@@ -1534,5 +1534,5 @@ test('the generated device scheme wrapper passes the spec URLs and scopes in dec
     parse_str((string) $client->capturedRequests[0]['body'], $form);
     expect($form['scope'] ?? null)->toBe({{{scopeLiteral}}});
 })->group('authoauthtwodevice706');
-{{/decided.clientOauthDeviceAuthorizationScheme}}
+{{/oauthDeviceAuthorizationScheme}}
 {{/decided.clientHasOAuth2DeviceAuthorization}}

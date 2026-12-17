@@ -350,9 +350,9 @@ void main() {
     });
 
     test('the client provides a generated wrapper class for every security scheme the spec declares', tags: ['misc073'], () {
-{{#decided.clientCredentialSchemes}}
+{{#credentialSchemes}}
       expect({{className}}, isNotNull);
-{{/decided.clientCredentialSchemes}}
+{{/credentialSchemes}}
     });
 
     test('api groups are accessible', tags: ['lifecycle001'], () {

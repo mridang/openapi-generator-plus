@@ -1,7 +1,7 @@
 {{>api_info}}
-{{#decided.clientDartConstraintHasDecimal}}
+{{#dartConstraintHasDecimal}}
 import 'package:decimal/decimal.dart';
-{{/decided.clientDartConstraintHasDecimal}}
+{{/dartConstraintHasDecimal}}
 {{#decided.clientConstraintModels}}
 import 'models/{{classFilename}}.dart';
 {{/decided.clientConstraintModels}}
@@ -38,20 +38,20 @@ void _validateValue(Object? value, String prefix) {
 {{/decided.clientConstraintModels}}
 }
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.decidedChecks.validatedProperties}}
-{{#decided.propertyChecks}}
-{{#decided.checkPattern}}
+{{#vendorExtensions.constraintProps}}
+{{#checks}}
+{{#isPattern}}
 
-final RegExp? _{{decided.checkPatternName}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
-{{/decided.checkPattern}}
-{{/decided.propertyChecks}}
-{{/vendorExtensions.decidedChecks.validatedProperties}}
+final RegExp? _{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
+{{/isPattern}}
+{{/checks}}
+{{/vendorExtensions.constraintProps}}
 {{/decided.clientConstraintModels}}
 {{#decided.clientConstraintModels}}
 
 /// Checks the properties of a [{{classname}}] in declaration order.
 void _check{{classname}}({{classname}} value, String prefix) {
-{{#vendorExtensions.decidedChecks.validatedProperties}}
+{{#vendorExtensions.constraintProps}}
 {{#strict}}
   {
     final field = value.{{name}};
@@ -60,81 +60,81 @@ void _check{{classname}}({{classname}} value, String prefix) {
   if (value.{{name}} case final field?) {
 {{/strict}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
-{{#decided.propertyChecks}}
-{{#decided.checkMinLength}}
+{{#checks}}
+{{#isMinLength}}
     if (_shorter(field.runes.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMinLength}}
-{{#decided.checkMaxLength}}
+{{/isMinLength}}
+{{#isMaxLength}}
     if (_longer(field.runes.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMaxLength}}
-{{#decided.checkPattern}}
-    if (_mismatch(_{{decided.checkPatternName}}Pattern, field)) {
+{{/isMaxLength}}
+{{#isPattern}}
+    if (_mismatch(_{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern, field)) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkPattern}}
-{{#decided.checkMinimum}}
-    if (field < {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
+{{/isPattern}}
+{{#isMinimum}}
+    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMinimum}}
-{{#decided.checkMaximum}}
-    if (field > {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
+{{/isMinimum}}
+{{#isMaximum}}
+    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMaximum}}
-{{#decided.checkExclusiveMinimum}}
-    if (field <= {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
+{{/isMaximum}}
+{{#isExclusiveMinimum}}
+    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkExclusiveMinimum}}
-{{#decided.checkExclusiveMaximum}}
-    if (field >= {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
+{{/isExclusiveMinimum}}
+{{#isExclusiveMaximum}}
+    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkExclusiveMaximum}}
-{{#decided.checkMultipleOf}}
+{{/isExclusiveMaximum}}
+{{#isMultipleOf}}
     if (!_multipleOf(field, {{limitDouble}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMultipleOf}}
-{{#decided.checkMinItems}}
+{{/isMultipleOf}}
+{{#isMinItems}}
     if (_shorter(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMinItems}}
-{{#decided.checkMaxItems}}
+{{/isMinItems}}
+{{#isMaxItems}}
     if (_longer(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMaxItems}}
-{{#decided.checkMinProperties}}
+{{/isMaxItems}}
+{{#isMinProperties}}
     if (_shorter(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMinProperties}}
-{{#decided.checkMaxProperties}}
+{{/isMinProperties}}
+{{#isMaxProperties}}
     if (_longer(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/decided.checkMaxProperties}}
-{{/decided.propertyChecks}}
-{{#decided.propertyHoldsModel}}
+{{/isMaxProperties}}
+{{/checks}}
+{{#hasNestedModel}}
     _validateValue(field, '$path.');
-{{/decided.propertyHoldsModel}}
-{{#decided.propertyHoldsModels}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
     for (var i = 0; i < field.length; i++) {
       _validateValue(field[i], '$path[$i].');
     }
-{{/decided.propertyHoldsModels}}
+{{/hasNestedItemsModel}}
   }
-{{/vendorExtensions.decidedChecks.validatedProperties}}
+{{/vendorExtensions.constraintProps}}
 }
 {{/decided.clientConstraintModels}}
-{{#decided.clientDartConstraintHasPattern}}
+{{#dartConstraintHasPattern}}
 
 /// Compiles a schema pattern, or returns null when Dart's engine cannot
 /// compile it, in which case the pattern is not enforced.
@@ -150,27 +150,27 @@ RegExp? _compile(String source) {
 /// not compile never fails.
 bool _mismatch(RegExp? pattern, String text) =>
     pattern != null && !pattern.hasMatch(text);
-{{/decided.clientDartConstraintHasPattern}}
-{{#decided.clientDartConstraintHasMultipleOf}}
+{{/dartConstraintHasPattern}}
+{{#dartConstraintHasMultipleOf}}
 
 /// Whether [value] divided by [limit] is a whole number, within 1e-9.
 bool _multipleOf(num value, double limit) {
   final quotient = value / limit;
   return (quotient - quotient.roundToDouble()).abs() < 1e-9;
 }
-{{/decided.clientDartConstraintHasMultipleOf}}
+{{/dartConstraintHasMultipleOf}}
 
-{{#decided.clientDartConstraintHasMinSize}}
+{{#dartConstraintHasMinSize}}
 /// Whether a length or a size is below its minimum. A helper rather than an
 /// inline comparison, since a minimum of 1 would read as an emptiness check.
 bool _shorter(int size, int minimum) => size < minimum;
 
-{{/decided.clientDartConstraintHasMinSize}}
-{{#decided.clientDartConstraintHasMaxSize}}
+{{/dartConstraintHasMinSize}}
+{{#dartConstraintHasMaxSize}}
 /// Whether a length or a size is above its maximum.
 bool _longer(int size, int maximum) => size > maximum;
 
-{{/decided.clientDartConstraintHasMaxSize}}
+{{/dartConstraintHasMaxSize}}
 /// The path of the property [name] of the value at [prefix].
 String _at(String prefix, String name) => '$prefix$name';
 

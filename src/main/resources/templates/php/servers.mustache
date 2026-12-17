@@ -23,23 +23,23 @@ final class Servers
 {
 {{#decided.clientServerConfigs}}
     /**
-     * Server {{serverIndex}}: {{#lambda.docComment}}{{{serverUrl}}}{{/lambda.docComment}}{{#decided.serverDescribed}}
+     * Server {{serverIndex}}: {{#lambda.docComment}}{{{serverUrl}}}{{/lambda.docComment}}{{#serverDescription}}
      *
-     * {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/decided.serverDescribed}}
+     * {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
      */
     public static function server{{serverIndex}}(): ServerConfiguration
     {
         return new ServerConfiguration(
             urlTemplate: '{{#lambda.phpSingleQuoted}}{{{serverUrl}}}{{/lambda.phpSingleQuoted}}',
-            description: {{#decided.serverDescribed}}'{{#lambda.phpSingleQuoted}}{{{serverDescription}}}{{/lambda.phpSingleQuoted}}'{{/decided.serverDescribed}}{{^decided.serverDescribed}}null{{/decided.serverDescribed}},
-            variables: {{#decided.serverTemplated}}[
+            description: {{#serverDescription}}'{{#lambda.phpSingleQuoted}}{{{serverDescription}}}{{/lambda.phpSingleQuoted}}'{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+            variables: {{#hasVariables}}[
 {{#serverVariables}}                '{{#lambda.phpSingleQuoted}}{{{varName}}}{{/lambda.phpSingleQuoted}}' => new ServerVariable(
                     defaultValue: '{{#lambda.phpSingleQuoted}}{{{varDefault}}}{{/lambda.phpSingleQuoted}}',
-                    description: {{#decided.variableDescribed}}'{{#lambda.phpSingleQuoted}}{{{varDescription}}}{{/lambda.phpSingleQuoted}}'{{/decided.variableDescribed}}{{^decided.variableDescribed}}null{{/decided.variableDescribed}},
-                    enumValues: [{{#decided.variableAdmittedValues}}'{{#lambda.phpSingleQuoted}}{{{.}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/decided.variableAdmittedValues}}],
+                    description: {{#varDescription}}'{{#lambda.phpSingleQuoted}}{{{varDescription}}}{{/lambda.phpSingleQuoted}}'{{/varDescription}}{{^varDescription}}null{{/varDescription}},
+                    enumValues: {{#hasEnumValues}}[{{#varEnumValues}}'{{#lambda.phpSingleQuoted}}{{{.}}}{{/lambda.phpSingleQuoted}}'{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}},
                 ),
-{{/serverVariables}}            ]{{/decided.serverTemplated}}{{^decided.serverTemplated}}[]{{/decided.serverTemplated}},
-            name: {{#decided.serverNamed}}'{{#lambda.phpSingleQuoted}}{{{serverName}}}{{/lambda.phpSingleQuoted}}'{{/decided.serverNamed}}{{^decided.serverNamed}}null{{/decided.serverNamed}},
+{{/serverVariables}}            ]{{/hasVariables}}{{^hasVariables}}[]{{/hasVariables}},
+            name: {{#serverName}}'{{#lambda.phpSingleQuoted}}{{{serverName}}}{{/lambda.phpSingleQuoted}}'{{/serverName}}{{^serverName}}null{{/serverName}},
         );
     }
 

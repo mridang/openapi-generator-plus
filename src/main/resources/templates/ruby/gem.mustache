@@ -43,9 +43,9 @@ require '{{modulePath}}/errors/pagination_exception'
 require '{{modulePath}}/errors/serialization_exception'
 require '{{modulePath}}/errors/oauth2_server_exception'
 require '{{modulePath}}/errors/oauth2_token_exception'
-{{#decided.clientErrorSchemas}}
+{{#errorSchemas}}
 require '{{modulePath}}/errors/{{#lambda.rubySnake}}{{className}}{{/lambda.rubySnake}}'
-{{/decided.clientErrorSchemas}}
+{{/errorSchemas}}
 require '{{modulePath}}/version'
 require '{{modulePath}}/types'
 require '{{modulePath}}/configuration'
@@ -97,9 +97,9 @@ require '{{modulePath}}/auth/bearer_authenticator'
 require '{{modulePath}}/auth/api_key_location'
 require '{{modulePath}}/auth/api_key_authenticator'
 {{/decided.clientHasApiKeyAuth}}
-{{#decided.clientHasAnyOAuth2}}
+{{#hasAnyOAuth2}}
 require '{{modulePath}}/auth/oauth/oauth2_token_manager'
-{{/decided.clientHasAnyOAuth2}}
+{{/hasAnyOAuth2}}
 {{#decided.clientHasOAuth2ClientCredentials}}
 require '{{modulePath}}/auth/oauth/client_auth_method'
 require '{{modulePath}}/auth/oauth/oauth2_client_credentials_authenticator'
@@ -113,16 +113,16 @@ require '{{modulePath}}/auth/oauth/oauth2_password_authenticator'
 {{#decided.clientHasOAuth2AuthorizationCode}}
 require '{{modulePath}}/auth/oauth/oauth2_authorization_code_authenticator'
 {{/decided.clientHasOAuth2AuthorizationCode}}
-{{#decided.clientHasOAuth2Implicit}}
+{{#hasOAuth2Implicit}}
 require '{{modulePath}}/auth/oauth/oauth2_implicit_authenticator'
-{{/decided.clientHasOAuth2Implicit}}
+{{/hasOAuth2Implicit}}
 {{#decided.clientHasOAuth2DeviceAuthorization}}
 require '{{modulePath}}/auth/oauth/device_authorization'
 require '{{modulePath}}/auth/oauth/oauth2_device_authorization_authenticator'
 {{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasOpenIdConnect}}
+{{#hasOpenIdConnect}}
 require '{{modulePath}}/auth/oauth/openid_connect_authenticator'
-{{/decided.clientHasOpenIdConnect}}
+{{/hasOpenIdConnect}}
 require '{{modulePath}}/{{clientClassFile}}'
 
 # Models: tuples first, because a model's class body names the tuples it holds.
@@ -148,9 +148,9 @@ require '{{modulePath}}/api/{{{classFilename}}}'
 {{/apis}}
 {{/apiInfo}}
 
-{{#decided.clientHasAnyOptionsClasses}}
+{{#hasAnyOptionsClasses}}
 # Options
-{{#decided.clientOptionsRequires}}
+{{#optionsRequires}}
 require '{{.}}'
-{{/decided.clientOptionsRequires}}
-{{/decided.clientHasAnyOptionsClasses}}
+{{/optionsRequires}}
+{{/hasAnyOptionsClasses}}

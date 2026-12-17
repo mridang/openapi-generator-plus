@@ -12,9 +12,9 @@ use {{invokerPackage}}\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OAuth2PasswordAuthenticator;
 use {{invokerPackage}}\Auth\OAuth\OpenIdConnectAuthenticator;
-{{#decided.clientBasicScheme}}
+{{#basicScheme}}
 use {{invokerPackage}}\Auth\{{className}};
-{{/decided.clientBasicScheme}}
+{{/basicScheme}}
 
 test('valid credentials produce basic header', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret');
@@ -128,7 +128,7 @@ test('generated scheme wrapper emits a basic header and masks the password', fun
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authbasic002');
 
-{{#decided.clientBasicScheme}}
+{{#basicScheme}}
 /**
  * Runs $body with the user name and password environment variables of {{className}} set (null unsets one), then restores them.
  */
@@ -202,7 +202,7 @@ test('the base authenticator class reads no environment variable', function (): 
         }
         expect($message)->toBe('Basic auth credentials are required: pass a username and a password');
     });
-{{#decided.clientBearerScheme}}
+{{#bearerScheme}}
     $bearerName = '{{tokenEnv}}';
     $bearerPrevious = getenv($bearerName);
     putenv($bearerName . '=from-environment');
@@ -217,10 +217,10 @@ test('the base authenticator class reads no environment variable', function (): 
     } finally {
         putenv($bearerPrevious === false ? $bearerName : $bearerName . '=' . $bearerPrevious);
     }
-{{/decided.clientBearerScheme}}
+{{/bearerScheme}}
 })->group('langphp050');
 
-{{/decided.clientBasicScheme}}
+{{/basicScheme}}
 
 test('password is not leaked in default to string', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret-pass');

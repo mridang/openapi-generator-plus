@@ -1,14 +1,14 @@
 # {{appNameBase}} SDK
 
 Auto-generated PHP SDK client for the {{appName}} API.
-{{#decided.clientHasInfoBlock}}
+{{#hasInfoBlock}}
 
 ## API information
 
-{{#decided.clientAppSummary}}
+{{#appSummary}}
 {{{appSummary}}}
 
-{{/decided.clientAppSummary}}
+{{/appSummary}}
 {{#infoContactName}}
 - **Contact:** {{{infoContactName}}}
 {{/infoContactName}}
@@ -25,7 +25,7 @@ Auto-generated PHP SDK client for the {{appName}} API.
 - **Terms of service:** {{{infoTermsOfService}}}
 {{/infoTermsOfService}}
 
-{{/decided.clientHasInfoBlock}}
+{{/hasInfoBlock}}
 
 ## Requirements
 
@@ -62,7 +62,7 @@ vendor/bin/rector
 ## Installation
 
 ```bash
-composer require {{#decided.clientPackageName}}{{packageName}}{{/decided.clientPackageName}}{{^decided.clientPackageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/decided.clientPackageName}}
+composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}
 ```
 
 ## Usage
@@ -150,19 +150,19 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 ### Credentials
 
-{{#decided.clientHasSchemeCredentials}}
-The client takes one optional credential per security scheme, named after the scheme (`new {{clientClassName}}({{#decided.clientSchemeCredentials}}{{#-first}}{{param}}: $credential{{/-first}}{{/decided.clientSchemeCredentials}})`): {{#decided.clientSchemeCredentials}}`{{param}}`{{^-last}}, {{/-last}}{{/decided.clientSchemeCredentials}}. Each operation uses the scheme its security requirement names (the first alternative whose schemes are all configured; the schemes of one alternative are sent together) and sends no credential of another scheme. An operation has no per-call authenticator. The authenticator given first (`{{clientClassName}}::withToken()`) is used for a secured operation only when no scheme credential is configured.
+{{#hasSchemeCredentials}}
+The client takes one optional credential per security scheme, named after the scheme (`new {{clientClassName}}({{#schemeCredentials}}{{#-first}}{{param}}: $credential{{/-first}}{{/schemeCredentials}})`): {{#schemeCredentials}}`{{param}}`{{^-last}}, {{/-last}}{{/schemeCredentials}}. Each operation uses the scheme its security requirement names (the first alternative whose schemes are all configured; the schemes of one alternative are sent together) and sends no credential of another scheme. An operation has no per-call authenticator. The authenticator given first (`{{clientClassName}}::withToken()`) is used for a secured operation only when no scheme credential is configured.
 
-{{/decided.clientHasSchemeCredentials}}
+{{/hasSchemeCredentials}}
 
 The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `{{envVarPrefix}}_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
 
-{{#decided.clientCredentialSchemeEnvVars}}
+{{#credentialSchemeEnvVars}}
 - `{{className}}` reads `{{envName}}` for `{{field}}`.
-{{/decided.clientCredentialSchemeEnvVars}}
-{{^decided.clientCredentialSchemeEnvVars}}
+{{/credentialSchemeEnvVars}}
+{{^credentialSchemeEnvVars}}
 This API declares no basic, bearer, API key, OAuth 2 or OpenID Connect scheme, so no variable is read.
-{{/decided.clientCredentialSchemeEnvVars}}
+{{/credentialSchemeEnvVars}}
 
 An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`, the OAuth 2 authenticators and `OpenIdConnectAuthenticator` read no variable: only the generated authenticator of a scheme knows its name.
 {{#decided.clientHasOAuth2DeviceAuthorization}}
@@ -358,7 +358,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#decided.clientHasPagedOperation}}
+{{#hasPagedOperation}}
 
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
@@ -381,7 +381,7 @@ function listEverything({{clientClassName}} $client{{#vendorExtensions.decidedCa
 }
 {{/decided.clientPagedOperation}}
 ```
-{{/decided.clientHasPagedOperation}}
+{{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
 
@@ -498,13 +498,13 @@ vendor/bin/pest
 
 ## Package
 
-- Name: `{{#decided.clientPackageName}}{{packageName}}{{/decided.clientPackageName}}{{^decided.clientPackageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/decided.clientPackageName}}`
+- Name: `{{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}`
 - Namespace: `{{invokerPackage}}`
 - Version: `{{packageVersion}}`
 - License: {{licenseId}}
-{{#decided.clientAuthorsText}}
+{{#authorsText}}
 - Authors: {{{authorsText}}}
-{{/decided.clientAuthorsText}}
+{{/authorsText}}
 {{#repositoryUrl}}
 - Repository: {{{repositoryUrl}}}
 {{/repositoryUrl}}

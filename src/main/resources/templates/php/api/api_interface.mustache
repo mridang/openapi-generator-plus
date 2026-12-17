@@ -2,24 +2,24 @@
 namespace {{apiPackage}};
 
 use {{invokerPackage}}\ApiResult;
-{{#decidedGroup.clientHasBinaryStream}}
+{{#hasBinaryStream}}
 use {{invokerPackage}}\ByteStream;
-{{/decidedGroup.clientHasBinaryStream}}
-{{#decidedGroup.clientHasPagedOperation}}
+{{/hasBinaryStream}}
+{{#hasPagedOperation}}
 use {{invokerPackage}}\Paginator;
-{{/decidedGroup.clientHasPagedOperation}}
-{{#decidedGroup.clientHasSseStream}}
+{{/hasPagedOperation}}
+{{#hasSseStream}}
 use {{invokerPackage}}\SseStream;
-{{/decidedGroup.clientHasSseStream}}
-{{#decidedGroup.clientHasStreamMethod}}
+{{/hasSseStream}}
+{{#hasStreamMethod}}
 use {{invokerPackage}}\StreamOptions;
-{{/decidedGroup.clientHasStreamMethod}}
-{{#decidedGroup.clientOptionsImports}}
+{{/hasStreamMethod}}
+{{#optionsImports}}
 use {{invokerPackage}}\Api\Options\{{optionsClassName}};
-{{/decidedGroup.clientOptionsImports}}
-{{#decidedGroup.clientEnumParamImports}}
+{{/optionsImports}}
+{{#enumParamImports}}
 use {{invokerPackage}}\Models\{{.}};
-{{/decidedGroup.clientEnumParamImports}}
+{{/enumParamImports}}
 
 {{#operations}}
 /**
@@ -44,42 +44,42 @@ interface {{classname}}Interface
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{#vendorExtensions.decided.paramExamples}}
+{{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.decided.paramExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
 {{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#vendorExtensions.needsPhpDoc}}
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{#vendorExtensions.decided.paramExamples}}
+{{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.decided.paramExamples}}
+{{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decided.opAuthMethods}}
-{{^vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
+{{^hasAuthMethods}}
 {{#vendorExtensions.decidedCall.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{#vendorExtensions.decidedCall.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
@@ -133,14 +133,14 @@ interface {{classname}}Interface
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decided.opAuthMethods}}
-{{^vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
+{{^hasAuthMethods}}
 {{#vendorExtensions.decidedCall.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{#vendorExtensions.decidedCall.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
@@ -185,14 +185,14 @@ interface {{classname}}Interface
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{^vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#hasAuthMethods}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decided.opAuthMethods}}
-{{^vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
+{{^hasAuthMethods}}
 {{#vendorExtensions.decidedCall.callOptionsMinted}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
 {{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/hasAuthMethods}}
 {{/vendorExtensions.decidedCall.callHasOptions}}
 {{#vendorExtensions.decidedCall.callSelectsContentType}}
      * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})

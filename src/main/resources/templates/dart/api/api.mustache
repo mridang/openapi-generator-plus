@@ -15,18 +15,18 @@ import '../configuration.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
-{{#decidedGroup.clientErrorImports}}
+{{#errorImports}}
 import '../errors/{{classFilename}}.dart';
-{{/decidedGroup.clientErrorImports}}
+{{/errorImports}}
 {{#imports}}
 import '../models/{{filename}}.dart';
 {{/imports}}
-{{#decidedGroup.clientOptionsImports}}
+{{#optionsImports}}
 import 'options/{{optionsFileName}}.dart';
-{{/decidedGroup.clientOptionsImports}}
+{{/optionsImports}}
 
 {{#operations}}
-{{#decidedGroup.clientServerTypeDefs}}
+{{#serverTypeDefs}}
 
 /// Abstract base class for per-operation server URLs for {{operationId}}.
 abstract class {{serverTypeName}} {
@@ -34,26 +34,26 @@ abstract class {{serverTypeName}} {
   String getUrl();
 }
 {{#variants}}
-{{#serverVariables}}{{#decided.variableEnumerated}}
+{{#serverVariables}}{{#hasEnumValues}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 enum {{serverTypeName}}{{enumTypeName}} {
-{{#decided.variableMembers}}
+{{#enumValues}}
   {{{name}}}({{{literal}}}),
-{{/decided.variableMembers}}
+{{/enumValues}}
   ;
 
   final String value;
   const {{serverTypeName}}{{enumTypeName}}(this.value);
 }
-{{/decided.variableEnumerated}}{{/serverVariables}}
+{{/hasEnumValues}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-/// {{#decided.variantDescribed}}{{#lambda.dartDocLines}}{{{description}}}{{/lambda.dartDocLines}}{{/decided.variantDescribed}}{{^decided.variantDescribed}}Server variant for {{serverTypeName}}.{{/decided.variantDescribed}}
+/// {{#hasDescription}}{{#lambda.dartDocLines}}{{{description}}}{{/lambda.dartDocLines}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
-  final {{decided.variableType}} {{camelName}};
+  final {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}} {{camelName}};
 {{/serverVariables}}
 
   {{serverTypeName}}{{variantName}}({{#serverVariables}}this.{{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}});
@@ -62,27 +62,27 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   String getUrl() {
     var url = '{{#lambda.dartString}}{{{url}}}{{/lambda.dartString}}';
 {{#serverVariables}}
-    url = url.replaceAll('{' + '{{{name}}}' + '}', {{camelName}}{{decided.variableValueSuffix}});
+    url = url.replaceAll('{' + '{{{name}}}' + '}', {{#hasEnumValues}}{{camelName}}.value{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}});
 {{/serverVariables}}
     return url;
   }
 }
 {{/variants}}
-{{/decidedGroup.clientServerTypeDefs}}
+{{/serverTypeDefs}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#decidedGroup.clientTagSummary}}
+{{#tagSummary}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/decidedGroup.clientTagSummary}}
-{{#decidedGroup.clientTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/decidedGroup.clientTagDescription}}
-{{#decidedGroup.clientTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
 /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/decidedGroup.clientTagParent}}
-{{#decidedGroup.clientTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
 /// See <{{{url}}}> {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
-{{/decidedGroup.clientTagExternalDocs}}
+{{/tagExternalDocs}}
 /// The contract of [{{classname}}]: every operation of the {{baseName}} API group and its
 /// `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
 /// your own tests.
@@ -225,9 +225,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.streamItemIsModel}}
 {{/vendorExtensions.decided.opStreamTyped}}
 {{#vendorExtensions.decided.opStreamsSse}}
-{{#decidedGroup.clientHasSseTerminator}}
+{{#hasSseTerminator}}
       terminator: '{{{sseTerminator}}}',
-{{/decidedGroup.clientHasSseTerminator}}
+{{/hasSseTerminator}}
 {{/vendorExtensions.decided.opStreamsSse}}
       streamOptions: streamOptions,
     );

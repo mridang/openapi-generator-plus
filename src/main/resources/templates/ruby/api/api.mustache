@@ -6,7 +6,7 @@
 module {{moduleName}}
   module Api
 {{#operations}}
-{{#decidedGroup.clientServerTypeDefs}}
+{{#serverTypeDefs}}
 
     # Server type for the {{operationId}} operation.
     class {{serverTypeName}}
@@ -17,46 +17,46 @@ module {{moduleName}}
     end
 {{#variants}}
 {{#serverVariables}}
-{{#decided.variableEnumerated}}
+{{#hasEnumValues}}
 
     # Valid values for {{name}} in {{serverTypeName}}.
     module {{serverTypeName}}{{enumTypeName}}
-{{#decided.variableMembers}}
+{{#enumValues}}
       {{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}} = {{{literal}}}
-{{/decided.variableMembers}}
+{{/enumValues}}
     end
-{{/decided.variableEnumerated}}
+{{/hasEnumValues}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-{{#decided.variantDescribed}}
+{{#hasDescription}}
     # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/decided.variantDescribed}}
-{{^decided.variantDescribed}}
+{{/hasDescription}}
+{{^hasDescription}}
     # {{variantName}} server variant.
-{{/decided.variantDescribed}}
+{{/hasDescription}}
     class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
-{{#decided.serverTemplated}}
+{{#hasVariables}}
       attr_reader {{#serverVariables}}:{{snakeName}}{{^-last}}, {{/-last}}{{/serverVariables}}
 
       def initialize({{#serverVariables}}{{snakeName}}:{{^-last}}, {{/-last}}{{/serverVariables}})
         super()
 {{#serverVariables}}
-{{#decided.variableEnumerated}}
-        allowed = [{{#decided.variableMembers}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/decided.variableMembers}}]
+{{#hasEnumValues}}
+        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end
 
-{{/decided.variableEnumerated}}
+{{/hasEnumValues}}
         @{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
       end
 
-{{/decided.serverTemplated}}
+{{/hasVariables}}
       def url
-{{#decided.serverTemplated}}
+{{#hasVariables}}
         values = {
 {{#serverVariables}}
           '{{name}}' => @{{snakeName}}.to_s{{^-last}},{{/-last}}
@@ -64,28 +64,28 @@ module {{moduleName}}
         }
         # One pass: a placeholder that a substituted value introduces is never expanded again.
         '{{url}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
-{{/decided.serverTemplated}}
-{{^decided.serverTemplated}}
+{{/hasVariables}}
+{{^hasVariables}}
         '{{url}}'
-{{/decided.serverTemplated}}
+{{/hasVariables}}
       end
     end
 {{/variants}}
-{{/decidedGroup.clientServerTypeDefs}}
+{{/serverTypeDefs}}
 
     # {{classname}} provides methods for the {{baseName}} API group.
-{{#decidedGroup.clientTagSummary}}
+{{#tagSummary}}
     # {{#lambda.docCommentLine}}{{{tagSummary}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagSummary}}
-{{#decidedGroup.clientTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
     # {{#lambda.docCommentLine}}{{{tagDescription}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagDescription}}
-{{#decidedGroup.clientTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
     # {{#lambda.docCommentLine}}It belongs to the {{{tagParent}}} API group.{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagParent}}
-{{#decidedGroup.clientTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
     # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagExternalDocs}}
+{{/tagExternalDocs}}
     class {{classname}} < BaseApi
       def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
                      scheme_authenticators = {})
@@ -140,7 +140,7 @@ module {{moduleName}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{#vendorExtensions.decided.opResponseFile}}StringIO{{/vendorExtensions.decided.opResponseFile}}{{^vendorExtensions.decided.opResponseFile}}{{{returnType}}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/vendorExtensions.decided.opResponseFile}}]
+      # @return [{{#isResponseFile}}StringIO{{/isResponseFile}}{{^isResponseFile}}{{{returnType}}}{{^vendorExtensions.decidedCall.callReturns}}nil{{/vendorExtensions.decidedCall.callReturns}}{{/isResponseFile}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.decidedCall.callDeprecated}}

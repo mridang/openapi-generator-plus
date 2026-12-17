@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.php;
 
-import io.github.mridang.codegen.generators.files.DecidedServer;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -480,13 +479,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected io.github.mridang.codegen.generators.DecidedConstraints.Spelling constraintSpelling() {
-        return new io.github.mridang.codegen.generators.DecidedConstraints.Spelling(
-                name -> name, (model, property) -> property, text -> text, BetterPHPCodegen::phpRegex);
-    }
-
     /**
      * Registers the PHP-only lambdas: a regex delimiter wrapper and the
      * single-quoted string escaping.
@@ -503,12 +495,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         "phpSingleQuoted",
                         (fragment, writer) ->
                                 writer.write(PhpModelDescriptor.DESCRIPTOR.escapeString(fragment.execute())));
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String serverEnumValueSuffix() {
-        return "->value";
     }
 
     /**
@@ -1782,7 +1768,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                                 phpCases.add(phpCase);
                             }
                             ctx.put("enumValues", phpCases);
-                            DecidedServer.attachVariable(ctx, "", "", "");
                             writePhpClassFile(apiFileFolder(),
                                     serverTypeName + var.get("enumTypeName"),
                                     "api/server_variable_enum.mustache", ctx);

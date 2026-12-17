@@ -3,24 +3,24 @@
 {{#imports}}
 import { {{{className}}} } from '{{{path}}}{{importFileExtension}}';
 {{/imports}}
-{{#decided.clientTypeImports}}
+{{#typeImports}}
 import type { {{{className}}} } from '{{{path}}}{{importFileExtension}}';
-{{/decided.clientTypeImports}}
+{{/typeImports}}
 
 /**
  * Scheme-specific authenticator for the {{schemeName}} security scheme.
-{{#decided.clientSchemeDeprecated}}
+{{#schemeDeprecated}}
  *
  * Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/decided.clientSchemeDeprecated}}
+{{/schemeDeprecated}}
  */
 export class {{className}} extends {{baseClass}} {
-{{#decided.clientHasOAuth2MetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
   /** The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme. */
   static readonly METADATA_URL = {{{oauth2MetadataUrlLiteral}}};
 
-{{/decided.clientHasOAuth2MetadataUrl}}
-  constructor({{#decided.clientConstructorParams}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/decided.clientConstructorParams}}) {
-    super({{#decided.clientSuperArgs}}{{.}}{{^-last}}, {{/-last}}{{/decided.clientSuperArgs}});
+{{/hasOAuth2MetadataUrl}}
+  constructor({{#constructorParams}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/constructorParams}}) {
+    super({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}});
   }
 }

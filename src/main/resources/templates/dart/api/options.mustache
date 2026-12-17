@@ -2,20 +2,20 @@ import 'dart:typed_data';
 
 import '../../cancellation_token.dart';
 import '../../object_serializer.dart';
-{{#decided.clientHasBodySourceImport}}
+{{#hasBodySourceImport}}
 import '../../body_source.dart';
-{{/decided.clientHasBodySourceImport}}
+{{/hasBodySourceImport}}
 
-{{#decided.clientHasDartImports}}
-{{#decided.clientDartImports}}
+{{#hasDartImports}}
+{{#dartImports}}
 import '../../models/{{filename}}.dart';
-{{/decided.clientDartImports}}
+{{/dartImports}}
 
-{{/decided.clientHasDartImports}}
-{{#decided.clientHasAuthField}}
+{{/hasDartImports}}
+{{#hasAuthField}}
 import '{{authImport}}';
 
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
 /// Options for the {{operationId}} operation.
 class {{className}} {
 {{#params}}
@@ -40,13 +40,13 @@ class {{className}} {
 {{/required}}
 
 {{/params}}
-{{#decided.clientHasAuthField}}
+{{#hasAuthField}}
   /// Per-operation authenticator. When non-null it overrides the client's
   /// configured credentials for this call only; null falls back to the
   /// configured authenticator.
   final {{authFieldType}}? auth;
 
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
   final int? timeout;
@@ -81,16 +81,16 @@ class {{className}} {
     this.{{name}},
 {{/required}}
 {{/params}}
-{{#decided.clientHasAuthField}}
+{{#hasAuthField}}
     this.auth,
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
     this.timeout,
     this.headers,
     this.maxRetries,
     this.rawQuery,
     this.cancellationToken,
   });
-{{#decided.clientHasCursorCopy}}
+{{#hasCursorCopy}}
 
   /// Returns a copy of these options that continues the list at [cursor]: the
   /// same value for every other parameter and the same timeout, headers,
@@ -101,14 +101,14 @@ class {{className}} {
 {{#params}}
         {{name}}: {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}{{name}}{{/isCursor}},
 {{/params}}
-{{#decided.clientHasAuthField}}
+{{#hasAuthField}}
         auth: auth,
-{{/decided.clientHasAuthField}}
+{{/hasAuthField}}
         timeout: timeout,
         headers: headers,
         maxRetries: maxRetries,
         rawQuery: rawQuery,
         cancellationToken: cancellationToken,
       );
-{{/decided.clientHasCursorCopy}}
+{{/hasCursorCopy}}
 }

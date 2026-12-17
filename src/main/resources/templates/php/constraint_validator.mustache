@@ -39,25 +39,25 @@ final class ConstraintValidator
      *
      * @param mixed  $value  the value
      * @param string $prefix the path of the value in the body, empty at the root
-{{#decided.clientHasConstraintModels}}
+{{#hasConstraintModels}}
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
-{{/decided.clientHasConstraintModels}}
+{{/hasConstraintModels}}
      */
     public static function checkModel(mixed $value, string $prefix): void
     {
-{{^decided.clientConstraintModelsBySubtype}}
+{{^constraintModelsBySubtype}}
         /* The SDK declares no model with a check. The guard reads both parameters, so the
          * formatter keeps them and the call from validate() still matches the signature. */
         if ($value === null || $prefix === '') {
             return;
         }
-{{/decided.clientConstraintModelsBySubtype}}
-{{#decided.clientConstraintModelsBySubtype}}
+{{/constraintModelsBySubtype}}
+{{#constraintModelsBySubtype}}
         if ($value instanceof \{{modelPackage}}\{{{classname}}}) {
             self::check{{{classname}}}($value, $prefix);
             return;
         }
-{{/decided.clientConstraintModelsBySubtype}}
+{{/constraintModelsBySubtype}}
     }
 
     /**
@@ -109,7 +109,7 @@ final class ConstraintValidator
     {
         return @preg_match($regex, $value) !== 0;
     }
-{{#decided.clientConstraintModels}}
+{{#constraintModels}}
 
     /**
      * Check a value of the {{{classname}}} model.
@@ -120,108 +120,108 @@ final class ConstraintValidator
      */
     private static function check{{{classname}}}(\{{modelPackage}}\{{{classname}}} $value, string $prefix): void
     {
-{{#vendorExtensions.decidedChecks.validatedProperties}}
+{{#vendorExtensions.constraintProps}}
         $property = $value->{{{name}}};
 {{#admitsNull}}
         if ($property !== null) {
 {{/admitsNull}}
             $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
-{{#decided.propertyChecks}}
-{{#decided.checkMinLength}}
+{{#checks}}
+{{#isMinLength}}
             if (mb_strlen($property, 'UTF-8') < {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMinLength}}
-{{#decided.checkMaxLength}}
+{{/isMinLength}}
+{{#isMaxLength}}
             if (mb_strlen($property, 'UTF-8') > {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMaxLength}}
-{{#decided.checkPattern}}
-            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{{decided.checkPatternText}}}{{/lambda.phpSingleQuoted}}')) {
+{{/isMaxLength}}
+{{#isPattern}}
+            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{#lambda.phpRegex}}{{{pattern}}}{{/lambda.phpRegex}}{{/lambda.phpSingleQuoted}}')) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkPattern}}
-{{#decided.checkMinimum}}
-{{#decided.checkDecimal}}
+{{/isPattern}}
+{{#isMinimum}}
+{{#decimalNumber}}
             if ($property->isLessThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decided.checkDecimal}}
-{{^decided.checkDecimal}}
+{{/decimalNumber}}
+{{^decimalNumber}}
             if ($property < {{{limit}}}) {
-{{/decided.checkDecimal}}
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMinimum}}
-{{#decided.checkMaximum}}
-{{#decided.checkDecimal}}
+{{/isMinimum}}
+{{#isMaximum}}
+{{#decimalNumber}}
             if ($property->isGreaterThan(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decided.checkDecimal}}
-{{^decided.checkDecimal}}
+{{/decimalNumber}}
+{{^decimalNumber}}
             if ($property > {{{limit}}}) {
-{{/decided.checkDecimal}}
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMaximum}}
-{{#decided.checkExclusiveMinimum}}
-{{#decided.checkDecimal}}
+{{/isMaximum}}
+{{#isExclusiveMinimum}}
+{{#decimalNumber}}
             if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decided.checkDecimal}}
-{{^decided.checkDecimal}}
+{{/decimalNumber}}
+{{^decimalNumber}}
             if ($property <= {{{limit}}}) {
-{{/decided.checkDecimal}}
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkExclusiveMinimum}}
-{{#decided.checkExclusiveMaximum}}
-{{#decided.checkDecimal}}
+{{/isExclusiveMinimum}}
+{{#isExclusiveMaximum}}
+{{#decimalNumber}}
             if ($property->isGreaterThanOrEqualTo(\Brick\Math\BigDecimal::of('{{{limit}}}'))) {
-{{/decided.checkDecimal}}
-{{^decided.checkDecimal}}
+{{/decimalNumber}}
+{{^decimalNumber}}
             if ($property >= {{{limit}}}) {
-{{/decided.checkDecimal}}
+{{/decimalNumber}}
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkExclusiveMaximum}}
-{{#decided.checkMultipleOf}}
+{{/isExclusiveMaximum}}
+{{#isMultipleOf}}
             if (!self::isMultipleOf($property, {{{limit}}})) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMultipleOf}}
-{{#decided.checkMinItems}}
+{{/isMultipleOf}}
+{{#isMinItems}}
             if (count($property) < {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMinItems}}
-{{#decided.checkMaxItems}}
+{{/isMinItems}}
+{{#isMaxItems}}
             if (count($property) > {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMaxItems}}
-{{#decided.checkMinProperties}}
+{{/isMaxItems}}
+{{#isMinProperties}}
             if (count($property) < {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMinProperties}}
-{{#decided.checkMaxProperties}}
+{{/isMinProperties}}
+{{#isMaxProperties}}
             if (count($property) > {{{limit}}}) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
-{{/decided.checkMaxProperties}}
-{{/decided.propertyChecks}}
-{{#decided.propertyHoldsModel}}
+{{/isMaxProperties}}
+{{/checks}}
+{{#hasNestedModel}}
             self::check{{{nestedModel}}}($property, $path);
-{{/decided.propertyHoldsModel}}
-{{#decided.propertyHoldsModels}}
+{{/hasNestedModel}}
+{{#hasNestedItemsModel}}
             $index = 0;
             foreach ($property as $item) {
                 self::checkModel($item, $path . '[' . $index . ']');
                 ++$index;
             }
-{{/decided.propertyHoldsModels}}
+{{/hasNestedItemsModel}}
 {{#admitsNull}}
         }
 {{/admitsNull}}
-{{/vendorExtensions.decidedChecks.validatedProperties}}
+{{/vendorExtensions.constraintProps}}
     }
-{{/decided.clientConstraintModels}}
+{{/constraintModels}}
 }

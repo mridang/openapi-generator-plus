@@ -18,20 +18,20 @@ module {{moduleName}}
   #     url = ::{{moduleName}}::Servers::SERVER_1.url('environment' => 'staging')
   module Servers
 {{#decided.clientServerConfigs}}
-    # Server {{serverIndex}}: +{{{serverUrl}}}+{{#decided.serverDescribed}}
+    # Server {{serverIndex}}: +{{{serverUrl}}}+{{#serverDescription}}
     #
-    # {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/decided.serverDescribed}}
+    # {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
     SERVER_{{serverIndex}} = ServerConfiguration.new(
       url_template: '{{#lambda.rubyQuoted}}{{{serverUrl}}}{{/lambda.rubyQuoted}}',
-      description: {{#decided.serverDescribed}}'{{#lambda.rubyQuoted}}{{{serverDescription}}}{{/lambda.rubyQuoted}}'{{/decided.serverDescribed}}{{^decided.serverDescribed}}nil{{/decided.serverDescribed}},
-      variables: {{#decided.serverTemplated}}{
+      description: {{#serverDescription}}'{{#lambda.rubyQuoted}}{{{serverDescription}}}{{/lambda.rubyQuoted}}'{{/serverDescription}}{{^serverDescription}}nil{{/serverDescription}},
+      variables: {{#hasVariables}}{
 {{#serverVariables}}        '{{#lambda.rubyQuoted}}{{{varName}}}{{/lambda.rubyQuoted}}' => ServerVariable.new(
           default_value: '{{#lambda.rubyQuoted}}{{{varDefault}}}{{/lambda.rubyQuoted}}',
-          description: {{#decided.variableDescribed}}'{{#lambda.rubyQuoted}}{{{varDescription}}}{{/lambda.rubyQuoted}}'{{/decided.variableDescribed}}{{^decided.variableDescribed}}nil{{/decided.variableDescribed}},
-          enum_values: {{#decided.variableEnumerated}}%w[{{#decided.variableAdmittedValues}}{{{.}}}{{^-last}} {{/-last}}{{/decided.variableAdmittedValues}}]{{/decided.variableEnumerated}}{{^decided.variableEnumerated}}[]{{/decided.variableEnumerated}}
+          description: {{#varDescription}}'{{#lambda.rubyQuoted}}{{{varDescription}}}{{/lambda.rubyQuoted}}'{{/varDescription}}{{^varDescription}}nil{{/varDescription}},
+          enum_values: {{#hasEnumValues}}%w[{{#varEnumValues}}{{{.}}}{{^-last}} {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
         ){{^-last}},{{/-last}}
-{{/serverVariables}}      }{{/decided.serverTemplated}}{{^decided.serverTemplated}}{}{{/decided.serverTemplated}},
-      name: {{#decided.serverNamed}}'{{#lambda.rubyQuoted}}{{{serverName}}}{{/lambda.rubyQuoted}}'{{/decided.serverNamed}}{{^decided.serverNamed}}nil{{/decided.serverNamed}}
+{{/serverVariables}}      }{{/hasVariables}}{{^hasVariables}}{}{{/hasVariables}},
+      name: {{#serverName}}'{{#lambda.rubyQuoted}}{{{serverName}}}{{/lambda.rubyQuoted}}'{{/serverName}}{{^serverName}}nil{{/serverName}}
     ).freeze
 
 {{/decided.clientServerConfigs}}

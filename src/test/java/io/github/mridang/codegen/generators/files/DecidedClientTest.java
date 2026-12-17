@@ -21,29 +21,13 @@ class DecidedClientTest {
       if (!name.startsWith("client")) {
         continue;
       }
-      final String key = keyOf(name);
+      final String key = Character.toLowerCase(name.charAt(6)) + name.substring(7);
       assertNull(method.invoke(client), name);
       data.put(key, name);
       assertEquals(name, method.invoke(client), name);
       members++;
     }
-    assertEquals(146, members);
-  }
-
-  private static String keyOf(String name) {
-    return Character.toLowerCase(name.charAt(6)) + name.substring(7);
-  }
-
-  @Test
-  void theViewOfAGroupReadsTheOperationsThenTheGroupThenTheClient() {
-    final DecidedClient group =
-        DecidedClient.of(
-            Map.of("hasEnums", "client", "hasPagedOperation", "client", "hasSseStream", "client"),
-            Map.of("hasEnums", "operations"),
-            Map.of("hasEnums", "group", "hasPagedOperation", "group"));
-    assertEquals("operations", group.clientHasEnums());
-    assertEquals("group", group.clientHasPagedOperation());
-    assertEquals("client", group.clientHasSseStream());
+    assertEquals(43, members);
   }
 
   @Test

@@ -130,7 +130,6 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
-import io.github.mridang.codegen.generators.files.DecidedServer;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -1333,12 +1332,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                         varMap.put("varEnumValues", enumValues);
                                     },
                                     () -> varMap.put("hasEnumValues", false));
-                    DecidedServer.attachVariable(varMap, "", "", "");
                     varList.add(varMap);
                 }
                 serverMap.put("serverVariables", varList);
             }
-            DecidedServer.attach(serverMap);
             serverList.add(serverMap);
         }
         final boolean anyServerHasVariables =
@@ -7630,7 +7627,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
             if (ops != null) {
                 enrichOperationServers(ops, operations);
-                objs.put("decidedGroup", DecidedClient.of(additionalProperties, operations, objs));
                 generateOptionsFilesForOps(ops, objs);
                 // Gap BD: surface plural examples on parameters for docstrings
                 for (final CodegenOperation op : ops) {
@@ -8127,42 +8123,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
-                            DecidedServer.attachVariable(serverEnum, "", "", "");
                             serverEnums.add(serverEnum);
                         }
-                        DecidedServer.attachVariable(varMap, typeMapping.getOrDefault("string", "string"),
-                                typeDef.get("serverTypeName") + String.valueOf(varMap.get("enumTypeName")),
-                                serverEnumValueSuffix());
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
                 }
-                DecidedServer.attach(variant);
                 variants.add(variant);
             }
             typeDef.put("variants", variants);
             typeDef.put("serverEnums", serverEnums);
             typeDef.put("hasServerEnums", !serverEnums.isEmpty());
             typeDef.put("multipleVariants", variants.size() > 1);
-            DecidedServer.attach(typeDef);
             serverTypeDefs.add(typeDef);
         }
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
-    }
-
-    /**
-     * What a generated server variant appends to an enumerated server variable to read the text it
-     * substitutes into the URL. Empty where the enum value is the text.
-     */
-    protected String serverEnumValueSuffix() {
-        return "";
-    }
-
-    /** How this language spells the names and literals of its client-side validator. */
-    protected DecidedConstraints.Spelling constraintSpelling() {
-        return DecidedConstraints.Spelling.plain();
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
@@ -8756,9 +8733,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * apiTemplateFiles mechanism cannot produce per-operation files.
      */
     protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
-        if (context.get("decided") == null || context.get("decided") instanceof DecidedClient) {
-            context.put("decided", DecidedClient.of(context));
-        }
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
@@ -10018,7 +9992,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
-        constraintModels.forEach(model -> DecidedConstraints.attach(model, constraintSpelling()));
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

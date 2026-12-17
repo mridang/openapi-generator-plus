@@ -22,7 +22,7 @@ import { {{clientClassName}} } from '{{npmName}}';
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#decided.clientHasBearerAuth}}
+{{#hasBearerAuth}}
 {{#decided.clientHasSecuritySchemeDescriptions}}
 ### Security schemes
 
@@ -41,7 +41,7 @@ const authenticator = new BearerAuthenticator('https://api.example.com', 'your-t
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/decided.clientHasBearerAuth}}
+{{/hasBearerAuth}}
 {{#decided.clientHasBasicAuth}}
 ### Basic Auth
 
@@ -260,11 +260,11 @@ Every error the SDK raises derives from `{{errorPrefix}}Exception`. The error hi
   - `OAuth2TokenException` (the token endpoint answered 2xx with an unusable body)
 
 ```typescript file
-import { ApiException, ClientException, {{clientClassName}}, NotFoundException, ServerException, {{errorPrefix}}Exception{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{#vendorExtensions.decided.opBodyParameter}}{{#isModel}}, {{{dataType}}}{{/isModel}}{{/vendorExtensions.decided.opBodyParameter}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}} } from '{{npmName}}';
+import { ApiException, ClientException, {{clientClassName}}, NotFoundException, ServerException, {{errorPrefix}}Exception{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{#bodyParam}}{{#isModel}}, {{{dataType}}}{{/isModel}}{{/bodyParam}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}} } from '{{npmName}}';
 
-{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}async function {{nickname}}OrReport(client: {{clientClassName}}{{#pathParams}}, {{paramName}}: {{{dataType}}}{{/pathParams}}{{#vendorExtensions.decided.opBodyParameter}}, {{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opBodyParameter}}): Promise<void> {
+{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}async function {{nickname}}OrReport(client: {{clientClassName}}{{#pathParams}}, {{paramName}}: {{{dataType}}}{{/pathParams}}{{#bodyParam}}, {{paramName}}: {{{dataType}}}{{/bodyParam}}): Promise<void> {
   try {
-    const result = await client.{{clientPropertyName}}.{{nickname}}({{#pathParams}}{{paramName}}{{^-last}}, {{/-last}}{{/pathParams}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.opPathed}}, {{/vendorExtensions.decided.opPathed}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}});
+    const result = await client.{{clientPropertyName}}.{{nickname}}({{#pathParams}}{{paramName}}{{^-last}}, {{/-last}}{{/pathParams}}{{#bodyParam}}{{#hasPathParams}}, {{/hasPathParams}}{{paramName}}{{/bodyParam}});
     console.log(result);
   } catch (error) {
     if (error instanceof NotFoundException) {
@@ -387,7 +387,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator with `for await` for the items (or call `items()`), call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#decided.clientHasPagedOperation}}
+{{#hasPagedOperation}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
@@ -407,7 +407,7 @@ async function listEverything(
 }
 {{/decided.clientPagedOperation}}
 ```
-{{/decided.clientHasPagedOperation}}
+{{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break`.
 

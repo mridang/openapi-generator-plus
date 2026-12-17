@@ -7,6 +7,6 @@ export * from './{{classFilename}}{{importFileExtension}}';
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}
-{{#decided.clientHasAnyOptionsClasses}}
+{{#hasAnyOptionsClasses}}
 export * from './options/index{{importFileExtension}}';
-{{/decided.clientHasAnyOptionsClasses}}
+{{/hasAnyOptionsClasses}}

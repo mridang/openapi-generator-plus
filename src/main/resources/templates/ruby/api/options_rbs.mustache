@@ -19,9 +19,9 @@ module {{moduleName}}
         attr_reader max_retries: Integer?
         attr_reader raw_query: String?
         def initialize: ({{initializeSignature}}) -> void
-{{#decided.clientHasCopy}}
+{{#hasCopy}}
         def copy_with: (**untyped) -> {{className}}
-{{/decided.clientHasCopy}}
+{{/hasCopy}}
       end
     end
   end

@@ -4,23 +4,23 @@ import '{{{.}}}';
 {{/imports}}
 
 /// Authenticator for the `{{{schemeName}}}` security scheme.
-{{#decided.clientSchemeDeprecated}}
+{{#schemeDeprecated}}
 ///
 /// Deprecated: the API marks the security scheme '{{{schemeName}}}' as deprecated.
-{{/decided.clientSchemeDeprecated}}
+{{/schemeDeprecated}}
 class {{className}} extends {{baseClass}} {
-{{#decided.clientHasOAuth2MetadataUrl}}
+{{#hasOAuth2MetadataUrl}}
   /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
   static const String metadataUrl = {{{metadataUrlLiteral}}};
 
-{{/decided.clientHasOAuth2MetadataUrl}}
+{{/hasOAuth2MetadataUrl}}
   /// Creates an authenticator for the `{{{schemeName}}}` security scheme.
   {{className}}({
     {{{constructorSignature}}},
   }) : super(
          {{{superCall}}},
-{{#decided.clientEnvVars}}
+{{#envVars}}
          {{argName}}: '{{envName}}',
-{{/decided.clientEnvVars}}
+{{/envVars}}
        );
 }

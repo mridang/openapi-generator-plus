@@ -3,87 +3,87 @@
 import type { ApiClient, RequestOptions } from '../api-client{{importFileExtension}}';
 import { ApiException } from '../errors/api-exception{{importFileExtension}}';
 import type { ApiResult } from '../api-result{{importFileExtension}}';
-{{#decidedGroup.clientHasPagedOperation}}
+{{#hasPagedOperation}}
 import { Paginator } from '../paginator{{importFileExtension}}';
-{{/decidedGroup.clientHasPagedOperation}}
-{{#decidedGroup.clientHasBinaryUpload}}
+{{/hasPagedOperation}}
+{{#hasBinaryUpload}}
 import type { BodySource } from '../body-source{{importFileExtension}}';
-{{/decidedGroup.clientHasBinaryUpload}}
-{{#decidedGroup.clientHasBinaryStream}}
+{{/hasBinaryUpload}}
+{{#hasBinaryStream}}
 import type { ByteStream } from '../byte-stream{{importFileExtension}}';
-{{/decidedGroup.clientHasBinaryStream}}
-{{#decidedGroup.clientHasJsonLinesStream}}
+{{/hasBinaryStream}}
+{{#hasJsonLinesStream}}
 import type { JsonLinesStream } from '../json-lines-stream{{importFileExtension}}';
-{{/decidedGroup.clientHasJsonLinesStream}}
-{{#decidedGroup.clientHasSseStream}}
+{{/hasJsonLinesStream}}
+{{#hasSseStream}}
 import type { SseStream } from '../sse-stream{{importFileExtension}}';
-{{/decidedGroup.clientHasSseStream}}
-{{#decidedGroup.clientHasStreamOptions}}
+{{/hasSseStream}}
+{{#hasStreamOptions}}
 import type { StreamOptions } from '../stream-options{{importFileExtension}}';
-{{/decidedGroup.clientHasStreamOptions}}
+{{/hasStreamOptions}}
 import type { Authenticator } from '../auth/authenticator{{importFileExtension}}';
-{{#decidedGroup.clientHasAnySecurityNoneOp}}
+{{#hasAnySecurityNoneOp}}
 import { NO_AUTH } from '../auth/authenticator{{importFileExtension}}';
-{{/decidedGroup.clientHasAnySecurityNoneOp}}
+{{/hasAnySecurityNoneOp}}
 import { BaseApi } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
-{{#decidedGroup.clientUsesObjectSerializer}}
+{{#usesObjectSerializer}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
-{{/decidedGroup.clientUsesObjectSerializer}}
-{{#decidedGroup.clientUsesValueSerializer}}
+{{/usesObjectSerializer}}
+{{#usesValueSerializer}}
 import { ValueSerializer } from '../value-serializer{{importFileExtension}}';
-{{/decidedGroup.clientUsesValueSerializer}}
-{{#decidedGroup.clientHasDeepInputBody}}
+{{/usesValueSerializer}}
+{{#hasDeepInputBody}}
 import type { DeepInput } from '../deep-input{{importFileExtension}}';
-{{/decidedGroup.clientHasDeepInputBody}}
-{{#decidedGroup.clientHasTemporalImport}}
+{{/hasDeepInputBody}}
+{{#hasTemporalImport}}
 import type { Temporal } from 'temporal-polyfill';
-{{/decidedGroup.clientHasTemporalImport}}
-{{#decidedGroup.clientHasBrandImports}}
-import type { {{#decidedGroup.clientBrandImports}}{{.}}{{^-last}}, {{/-last}}{{/decidedGroup.clientBrandImports}} } from '../brand{{importFileExtension}}';
-{{/decidedGroup.clientHasBrandImports}}
+{{/hasTemporalImport}}
+{{#hasBrandImports}}
+import type { {{#brandImports}}{{.}}{{^-last}}, {{/-last}}{{/brandImports}} } from '../brand{{importFileExtension}}';
+{{/hasBrandImports}}
 {{#imports.0}}
 import { {{#imports}}{{className}}{{^-last}}, {{/-last}}{{/imports}} } from '../models/index{{importFileExtension}}';
 {{/imports.0}}
-{{#decidedGroup.clientErrorSchemaImports.0}}
-import { {{#decidedGroup.clientErrorSchemaImports}}{{className}}{{^-last}}, {{/-last}}{{/decidedGroup.clientErrorSchemaImports}} } from '../errors/index{{importFileExtension}}';
-{{/decidedGroup.clientErrorSchemaImports.0}}
-{{#decidedGroup.clientOptionsImports}}
+{{#errorSchemaImports.0}}
+import { {{#errorSchemaImports}}{{className}}{{^-last}}, {{/-last}}{{/errorSchemaImports}} } from '../errors/index{{importFileExtension}}';
+{{/errorSchemaImports.0}}
+{{#optionsImports}}
 import type { {{optionsClassName}} } from './options/{{optionsFileName}}{{importFileExtension}}';
-{{/decidedGroup.clientOptionsImports}}
+{{/optionsImports}}
 
 {{#operations}}
-{{#decidedGroup.clientServerTypeDefs}}
+{{#serverTypeDefs}}
 export abstract class {{serverTypeName}} {
   abstract getUrl(): string;
 }
-{{#decided.serverDeclaredEnums}}
+{{#serverEnums}}
 
 export const {{serverTypeName}}{{typeName}} = {
-{{#decided.variableMembers}}
+{{#enumValues}}
   {{name}}: {{{literal}}},
-{{/decided.variableMembers}}
+{{/enumValues}}
 } as const;
 export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeName}})[keyof typeof {{serverTypeName}}{{typeName}}];
-{{/decided.serverDeclaredEnums}}
+{{/serverEnums}}
 {{#variants}}
-{{#decided.variantDescribed}}
+{{#hasDescription}}
 /**
  * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
-{{/decided.variantDescribed}}
+{{/hasDescription}}
 export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
-  readonly {{camelName}}: {{decided.variableType}};
+  readonly {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}};
 {{/serverVariables}}
-  constructor({{#serverVariables}}{{camelName}}: {{decided.variableType}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+  constructor({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
     super();
 {{#serverVariables}}
-{{#decided.variableEnumerated}}
+{{#hasEnumValues}}
     if (!Object.values({{serverTypeName}}{{enumTypeName}}).includes({{camelName}})) {
       throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{name}}'`);
     }
-{{/decided.variableEnumerated}}
+{{/hasEnumValues}}
     this.{{camelName}} = {{camelName}};
 {{/serverVariables}}
   }
@@ -106,7 +106,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   }
 }
 {{/variants}}
-{{/decidedGroup.clientServerTypeDefs}}
+{{/serverTypeDefs}}
 /**
  * The contract of {@link {{classname}}}: every operation of the {{baseName}} API group and its
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in
@@ -141,18 +141,18 @@ export interface {{classname}}Interface {
 
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#decidedGroup.clientTagSummary}}
+{{#tagSummary}}
  * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagSummary}}
-{{#decidedGroup.clientTagDescription}}
+{{/tagSummary}}
+{{#tagDescription}}
  * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagDescription}}
-{{#decidedGroup.clientTagParent}}
+{{/tagDescription}}
+{{#tagParent}}
  * {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagParent}}
-{{#decidedGroup.clientTagExternalDocs}}
+{{/tagParent}}
+{{#tagExternalDocs}}
  * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/decidedGroup.clientTagExternalDocs}}
+{{/tagExternalDocs}}
  */
 export class {{classname}} extends BaseApi implements {{classname}}Interface {
   constructor(
@@ -181,13 +181,13 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -196,25 +196,25 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -226,7 +226,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
+   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
@@ -246,7 +246,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}}true{{/vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.paramBinary}}false{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
 {{#vendorExtensions.decided.opStreamsSse}}
-      {{#decidedGroup.clientHasSseTerminator}}'{{{sseTerminator}}}'{{/decidedGroup.clientHasSseTerminator}}{{^decidedGroup.clientHasSseTerminator}}null{{/decidedGroup.clientHasSseTerminator}},
+      {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
 {{/vendorExtensions.decided.opStreamsSse}}
 {{^vendorExtensions.decided.opStreamsSse}}
       {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
@@ -288,13 +288,13 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -303,25 +303,25 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param options options for query, header, form, and cookie parameters
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramDeprecated}} (deprecated){{/vendorExtensions.decided.paramDeprecated}}
+   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.namedExamples}}
@@ -335,7 +335,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decided.opReturns}}
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
+   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
@@ -371,7 +371,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
 {{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{{decided.errorRaises}}} on HTTP {{status}}{{#decided.errorTyped}} with a {{{schemaName}}} body{{/decided.errorTyped}}
+   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
 {{/vendorExtensions.decided.opErrorResponses}}
 {{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
@@ -585,7 +585,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
   {{/operation}}
 }
 {{/operations}}
-{{#decidedGroup.clientHasEnums}}
+{{#hasEnums}}
 
 {{#operations}}
 {{#operation}}
@@ -608,4 +608,4 @@ export type {{operationIdCamelCase}}{{enumName}} = (typeof {{operationIdCamelCas
 {{/vendorExtensions.op.declaresEnums}}
 {{/operation}}
 {{/operations}}
-{{/decidedGroup.clientHasEnums}}
+{{/hasEnums}}

@@ -1,5 +1,5 @@
-          {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}[{{#schemeIds}}'{{#lambda.rubyQuoted}}{{{schemeId}}}{{/lambda.rubyQuoted}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}'{{#lambda.rubyQuoted}}{{{schemeId}}}{{/lambda.rubyQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}::{{moduleName}}::Api::BaseApi::NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}nil{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
-          raw_body: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
+          {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}[{{#schemeIds}}'{{#lambda.rubyQuoted}}{{{schemeId}}}{{/lambda.rubyQuoted}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}'{{#lambda.rubyQuoted}}{{{schemeId}}}{{/lambda.rubyQuoted}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}::{{moduleName}}::Api::BaseApi::NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}nil{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
+          raw_body: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
 {{#vendorExtensions.decidedCall.callTypedErrors}}
           error_schemas: {
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
@@ -8,12 +8,12 @@
           },
 {{/vendorExtensions.decidedCall.callTypedErrors}}
           operation_id: '{{classname}}.{{operationId}}',
-          spec_operation_id: '{{#lambda.rubyQuoted}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.rubyQuoted}}',
+          spec_operation_id: '{{#lambda.rubyQuoted}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.rubyQuoted}}',
           url_template: '{{#lambda.rubyQuoted}}{{{path}}}{{/lambda.rubyQuoted}}',
           request_options: options{{#vendorExtensions.decidedCall.callStreamOnly}},
           item_type: {{#vendorExtensions.decidedCall.callStreamTyped}}'{{{vendorExtensions.op.streamItem}}}'{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}nil{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
-          terminator: {{#decidedGroup.clientHasSseTerminator}}'{{{sseTerminator}}}'{{/decidedGroup.clientHasSseTerminator}}{{^decidedGroup.clientHasSseTerminator}}nil{{/decidedGroup.clientHasSseTerminator}},
+          terminator: {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}nil{{/hasSseTerminator}},
 {{/vendorExtensions.decidedCall.callStreamsSse}}
           stream_options: stream_options{{#vendorExtensions.decidedCall.callStreamRecordSeparated}},
           record_separated: true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{/vendorExtensions.decidedCall.callStreamOnly}}

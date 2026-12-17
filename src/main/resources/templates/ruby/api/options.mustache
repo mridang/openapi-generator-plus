@@ -2,12 +2,12 @@
 
 {{>api_info}}
 
-{{#decided.clientHasModelRequires}}
-{{#decided.clientModelRequires}}
+{{#hasModelRequires}}
+{{#modelRequires}}
 {{{.}}}
-{{/decided.clientModelRequires}}
+{{/modelRequires}}
 
-{{/decided.clientHasModelRequires}}
+{{/hasModelRequires}}
 module {{moduleName}}
   module Api
     module Options
@@ -44,7 +44,7 @@ module {{moduleName}}
           @raw_query = raw_query
           freeze
         end
-{{#decided.clientHasCopy}}
+{{#hasCopy}}
 
         # Returns a copy of these options with the given members replaced: the
         # same value for every other parameter, the same timeout, retry count,
@@ -62,7 +62,7 @@ module {{moduleName}}
             **changes
           )
         end
-{{/decided.clientHasCopy}}
+{{/hasCopy}}
       end
     end
   end

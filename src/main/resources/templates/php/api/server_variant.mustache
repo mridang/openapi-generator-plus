@@ -2,21 +2,21 @@
 
 namespace {{apiPackage}};
 
-{{#decided.variantDescribed}}
+{{#hasDescription}}
 /**
  * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
-{{/decided.variantDescribed}}
+{{/hasDescription}}
 final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
 {
-{{#decided.serverTemplated}}
+{{#hasVariables}}
 {{#serverVariables}}
-    public readonly {{decided.variableType}} ${{camelName}};
+    public readonly {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}};
 {{/serverVariables}}
 
     public function __construct(
 {{#serverVariables}}
-        {{decided.variableType}} ${{camelName}},
+        {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}},
 {{/serverVariables}}
     ) {
 {{#serverVariables}}
@@ -24,22 +24,22 @@ final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
 {{/serverVariables}}
     }
 
-{{/decided.serverTemplated}}
+{{/hasVariables}}
     public function getUrl(): string
     {
-{{#decided.serverTemplated}}
+{{#hasVariables}}
         $url = '{{url}}';
 {{#serverVariables}}
 {{^-last}}
-        $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{decided.variableValueSuffix}}, $url);
+        $url = str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
 {{/-last}}
 {{#-last}}
-        return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{decided.variableValueSuffix}}, $url);
+        return str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
 {{/-last}}
 {{/serverVariables}}
-{{/decided.serverTemplated}}
-{{^decided.serverTemplated}}
+{{/hasVariables}}
+{{^hasVariables}}
         return '{{url}}';
-{{/decided.serverTemplated}}
+{{/hasVariables}}
     }
 }

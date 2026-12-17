@@ -94,7 +94,7 @@ DeviceAuthorization _deviceAuthorization({int expiresIn = 600, int interval = 5}
       expiresIn: expiresIn,
       interval: interval,
     );
-{{#decided.clientDeviceSchemes}}
+{{#deviceSchemes}}
 
 /// The generated device authorization wrapper, without the wait between polls.
 class _InstantDeviceScheme extends {{className}} {
@@ -103,7 +103,7 @@ class _InstantDeviceScheme extends {{className}} {
   @override
   Future<void> sleepBeforePoll(Duration delay) async {}
 }
-{{/decided.clientDeviceSchemes}}
+{{/deviceSchemes}}
 
 {{/decided.clientHasOAuth2DeviceAuthorization}}
 /// Slow fake that waits on a completer before responding, so that tests
@@ -1413,7 +1413,7 @@ void main() {
       expect(await auth.authHeadersAsync(), equals({'Authorization': 'Bearer device_tok'}));
       expect(auth.toString(), contains('clientId: device_client'));
     });
-{{#decided.clientDeviceSchemes}}
+{{#deviceSchemes}}
 
     test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', tags: ['authoauthtwodevice706'], () async {
       final client = _FakeApiClient()
@@ -1428,7 +1428,7 @@ void main() {
         equals('client_id=wrapper_id&scope=${Uri.encodeQueryComponent({{{scopesLiteral}}}.join(' '))}'),
       );
     });
-{{/decided.clientDeviceSchemes}}
+{{/deviceSchemes}}
   });
 {{/decided.clientHasOAuth2DeviceAuthorization}}
 }

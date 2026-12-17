@@ -1,4 +1,4 @@
-{{#decided.clientLicenseIsSpdx}}# SPDX-License-Identifier: {{licenseId}}{{/decided.clientLicenseIsSpdx}}{{^decided.clientLicenseIsSpdx}}# License: {{licenseId}}{{/decided.clientLicenseIsSpdx}}
+{{#licenseIsSpdx}}# SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}# License: {{licenseId}}{{/licenseIsSpdx}}
 name: {{packageName}}
 {{#appDescription}}
 description: "{{{.}}}"

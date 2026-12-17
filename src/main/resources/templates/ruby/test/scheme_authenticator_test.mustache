@@ -444,13 +444,13 @@ describe 'scheme authenticators' do
   end
 
 {{#schemeEnvironmentEntries}}
-{{#decided.clientMetadataUrlTest}}
+{{#metadataUrlTest}}
   # bhv: authscheme700
   it 'a scheme that declares a metadata URL exposes it as a constant on its wrapper' do
     _(scheme_class('{{className}}')::METADATA_URL).must_equal {{{metadataUrlLiteral}}}
   end
 
-{{/decided.clientMetadataUrlTest}}
+{{/metadataUrlTest}}
 {{/schemeEnvironmentEntries}}
   # bhv: authoauthtwoimplicit006
   it 'generated scheme wrapper uses its spec url and scopes' do

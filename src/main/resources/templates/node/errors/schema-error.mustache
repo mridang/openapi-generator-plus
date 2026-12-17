@@ -3,30 +3,30 @@
 import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiException } from './api-exception{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
-{{^decided.clientParentIsApi}}
+{{^parentIsApi}}
 import { {{parentClassName}} } from './{{parentKebabFilename}}{{importFileExtension}}';
-{{/decided.clientParentIsApi}}
+{{/parentIsApi}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
 import type { Clock } from '../clock{{importFileExtension}}';
 import { {{schemaName}} } from '../models/index{{importFileExtension}}';
 
 /**
  * Error for a response whose body is a {@link {{schemaName}}}, declared under HTTP
- * {{#decided.clientStatuses}}{{.}}{{^-last}}, {{/-last}}{{/decided.clientStatuses}}. Its `errorBody` is the decoded
+ * {{#statuses}}{{.}}{{^-last}}, {{/-last}}{{/statuses}}. Its `errorBody` is the decoded
  * {@link {{schemaName}}}.
  */
 export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
   constructor(
-{{#decided.clientParentIsFamily}}
+{{#parentIsFamily}}
     statusCode: number,
-{{/decided.clientParentIsFamily}}
+{{/parentIsFamily}}
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: {{schemaName}} | null = null,
     options?: ApiErrorOptions
   ) {
-    super({{#decided.clientParentIsFamily}}statusCode, {{/decided.clientParentIsFamily}}message, responseHeaders, responseBody, errorBody, options);
+    super({{#parentIsFamily}}statusCode, {{/parentIsFamily}}message, responseHeaders, responseBody, errorBody, options);
     this.name = '{{className}}';
   }
 
@@ -56,9 +56,9 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
         throw new TypeError('Error body is empty');
       }
       return new {{className}}(
-{{#decided.clientParentIsFamily}}
+{{#parentIsFamily}}
         statusCode,
-{{/decided.clientParentIsFamily}}
+{{/parentIsFamily}}
         `API returned status code ${statusCode}`,
         responseHeaders,
         responseBody,
