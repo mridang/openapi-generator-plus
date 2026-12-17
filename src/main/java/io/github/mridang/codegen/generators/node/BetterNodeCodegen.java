@@ -1492,8 +1492,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             out.append("(x: unknown) => x as ").append(element.dataType);
         }
         if (element.isEnumRef) {
-            out.append("(x: unknown) => ObjectSerializer.deserializeEnum<").append(element.dataType)
-                    .append(">(x, ").append(element.dataType).append(" as unknown as Record<string, unknown>)");
+            out.append(String.format(Locale.ROOT,
+                    "(x: unknown) => ObjectSerializer.deserializeEnum<%1$s>(x, %1$s as unknown as Record<string, unknown>)",
+                    element.dataType));
         }
         if (element.isEnum || element.isEnumRef) {
             return out.toString();
