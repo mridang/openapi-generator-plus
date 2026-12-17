@@ -12,6 +12,8 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -770,17 +772,38 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final CodegenParameter p = optionsParams.get(i);
             final Map<String, Object> param = options.rows().get(i);
             param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
+            completeOptionRow(param);
             hasAnyModelImports |= !decidedModels(p).isEmpty();
         }
 
         context.put("packageName", packageName);
-        context.put("hasModelImports", hasAnyModelImports);
+        context.put("csModelUsings", OptionalBlock.when(hasAnyModelImports));
         /* A C# Options object copies itself only to carry the next request value. */
-        context.put("hasCopy", context.get("hasCursorCopy"));
+        context.put("csCopies", OptionalBlock.when(Boolean.TRUE.equals(context.get("hasCursorCopy"))));
         if (Boolean.TRUE.equals(context.get("hasCursorCopy"))) {
             context.put("cursorType", context.get("cursorType") + "?");
         }
         return true;
+    }
+
+    /** Decides what the Options template prints for one property from the row of its parameter. */
+    static void completeOptionRow(Map<String, Object> param) {
+        final boolean required = Boolean.TRUE.equals(param.get("required"));
+        param.put("csDescriptions", CSharpXmlText.ifPresent(param.get("description")));
+        final List<CSharpXmlText> examples = new ArrayList<>();
+        final Object declared = param.get("pluralExamples");
+        if (declared instanceof List) {
+            for (final Object example : (List<?>) declared) {
+                final Map<?, ?> row = (Map<?, ?>) example;
+                examples.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+            }
+        }
+        param.put("csExamples", examples);
+        param.put("csDeprecations", OptionalBlock.when(Boolean.TRUE.equals(param.get("deprecated"))));
+        param.put("csModifier", required ? "required " : "");
+        param.put("csNullableMark", !required || Boolean.TRUE.equals(param.get("requiredNullable")) ? "?" : "");
+        param.put("csCopyValue", Boolean.TRUE.equals(param.get("isCursor"))
+                ? "cursor" : "this." + param.get("pascalParamName"));
     }
 
     /** {@inheritDoc} */
@@ -837,6 +860,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (ops == null) {
             return result;
         }
+        result.put("csOperationGroups", List.of(operations));
+        result.put("csOptionsUsings", OptionalBlock.when(hasItems(result.get("optionsImports"))));
+        for (int i = 0; i < ops.size(); i++) {
+            ops.get(i).vendorExtensions.put("csFollowed", OptionalBlock.when(i < ops.size() - 1));
+        }
         for (final CodegenOperation op : ops) {
             if (op.vendorExtensions == null) {
                 op.vendorExtensions = new HashMap<>();
@@ -863,6 +891,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     String.valueOf(additionalProperties.getOrDefault("sseTerminator", "")));
         }
         return result;
+    }
+
+    /** Whether a value of the template data is a list with at least one item. */
+    static boolean hasItems(@Nullable Object value) {
+        return value instanceof List && !((List<?>) value).isEmpty();
+    }
+
+    /** Gives the template of a response headers type the rows it prints. */
+    @Override
+    protected Map<String, String> responseHeadersFiles(
+            CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
+        final List<CSharpResponseHeader> rows = new ArrayList<>();
+        headers.headers().forEach(header -> rows.add(new CSharpResponseHeader(header)));
+        context.put("csHeaders", rows);
+        context.put("csParseErrors", OptionalBlock.when(headers.parsesValues()));
+        return super.responseHeadersFiles(op, headers, context);
     }
 
     @Override
@@ -1413,7 +1457,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : "options?.RawQuery";
         }
 
-        private String optionsType() {
+        /** The type of the Options object, nothing without one. */
+        public String optionsType() {
             for (final DecidedCall.Argument arg : call().callSignature()) {
                 if (arg.argOptions()) {
                     return String.valueOf(arg.get("dataType"));
@@ -1422,41 +1467,123 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return "";
         }
 
-        /** The opening of the paginator method: the brace, the null check and the Options of the first page. */
-        public String pageOpening() {
-            final StringBuilder out = new StringBuilder("{");
-            if (call().callOptionsRequired()) {
-                out.append("\n        ArgumentNullException.ThrowIfNull(options);");
-            }
-            if (!Boolean.TRUE.equals(paging("isUrlPaged"))) {
-                out.append("\n        ").append(optionsType()).append(" pageOptions = options")
-                        .append(call().callOptionsRequired() ? "" : " ?? new " + optionsType() + "()").append(';');
-            }
-            return out.toString();
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
         }
 
-        /** What the documentation of a counted list adds about its end. */
-        public String hasMoreDoc() {
-            return Boolean.TRUE.equals(paging("hasHasMore")) ? " or when its has_more flag is false" : "";
+        private boolean pages(String style) {
+            final Object paged = call().callPagination();
+            return paged instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) paged).get(style));
         }
 
-        /** The selector of whether a page has a successor. */
-        public String hasMoreArgument() {
-            return Boolean.TRUE.equals(paging("hasHasMore"))
-                    ? "page => page." + paging("hasMorePropertyName") + " != false"
-                    : "null";
+        /** The marker of a deprecated operation. */
+        public List<Boolean> deprecations() {
+            return when(call().callDeprecated());
         }
 
-        /** The selector of the items of a page that follows a Link header. */
-        public String linkItems() {
-            return Boolean.TRUE.equals(paging("itemsFromBody"))
-                    ? "page => page" : "page => page." + paging("itemsPropertyName");
+        /** The members of an operation that is only offered as a stream. */
+        public List<Boolean> streamOnlyMethods() {
+            return when(call().callStreamOnly());
         }
 
-        /** The selector of the next URL of a page. */
-        public String nextUrl() {
-            return "page => page." + paging("nextUrlPropertyName")
-                    + (Boolean.TRUE.equals(paging("nextUrlIsUri")) ? "?.ToString()" : "");
+        /** The members of an operation that answers with a whole response. */
+        public List<Boolean> bufferedMethods() {
+            return when(!call().callStreamOnly());
+        }
+
+        /** The words for a stream of server-sent events. */
+        public List<Boolean> sseStreams() {
+            return when(call().callStreamsSse());
+        }
+
+        /** The words for a stream of JSON Lines. */
+        public List<Boolean> jsonLinesStreams() {
+            return when(call().callStreamsJsonLines());
+        }
+
+        /** The paginator members of a paged operation. */
+        public List<Boolean> pagedMethods() {
+            return when(call().callPaged());
+        }
+
+        /** The text of a list that pages by token. */
+        public List<Boolean> tokenPages() {
+            return when(pages("isToken"));
+        }
+
+        /** The text of a list that pages by the id of an item. */
+        public List<Boolean> idPages() {
+            return when(pages("isId"));
+        }
+
+        /** The text of a list that pages by offset. */
+        public List<Boolean> offsetPages() {
+            return when(pages("isOffset"));
+        }
+
+        /** The text of a list that pages by page number. */
+        public List<Boolean> numberedPages() {
+            return when(pages("isPage"));
+        }
+
+        /** The text of a list that follows the Link header. */
+        public List<Boolean> linkPages() {
+            return when(pages("isLink"));
+        }
+
+        /** The text of a list that follows a URL in the body. */
+        public List<Boolean> nextUrlPages() {
+            return when(pages("isBody"));
+        }
+
+        /** The text for a method that takes an Options object. */
+        public List<Boolean> optionsArguments() {
+            return when(call().callSignature().stream().anyMatch(DecidedCall.Argument::argOptions));
+        }
+
+        /** The check of an Options object that must be passed. */
+        public List<Boolean> requiredOptions() {
+            return when(call().callOptionsRequired());
+        }
+
+        /** The default of an Options object that may be left out. */
+        public List<Boolean> optionalOptions() {
+            return when(!call().callOptionsRequired());
+        }
+
+        /** The Options object of the first page, for a list that sends a cursor in it. */
+        public List<Boolean> cursorOptions() {
+            return when(!Boolean.TRUE.equals(paging("isUrlPaged")));
+        }
+
+        /** The text for a list whose pages say whether more follow. */
+        public List<Boolean> hasMoreFlags() {
+            return when(Boolean.TRUE.equals(paging("hasHasMore")));
+        }
+
+        /** The text for a counted list whose pages do not say whether more follow. */
+        public List<Boolean> noHasMoreFlags() {
+            return when(!Boolean.TRUE.equals(paging("hasHasMore")));
+        }
+
+        /** The member access of a page whose items are a property of it. */
+        public List<Boolean> itemsMembers() {
+            return when(!Boolean.TRUE.equals(paging("itemsFromBody")));
+        }
+
+        /** The conversion of a next URL that is declared as a Uri. */
+        public List<Boolean> uriNextUrls() {
+            return when(Boolean.TRUE.equals(paging("nextUrlIsUri")));
+        }
+
+        /** The summary as documentation text. */
+        public List<CSharpXmlText> summaryTexts() {
+            return List.of(CSharpXmlText.of(op.summary));
+        }
+
+        /** The path template as the body of a string literal. */
+        public String pathLiteral() {
+            return escapeStringLiteralBody(op.path);
         }
     }
 
@@ -1475,6 +1602,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         ParameterText(CodegenParameter p, String call) {
             this.p = p;
             this.call = call;
+        }
+
+        /** The description as documentation text. */
+        public List<CSharpXmlText> descriptionTexts() {
+            return List.of(CSharpXmlText.of(p.description));
+        }
+
+        /** The marker of a deprecated parameter. */
+        public List<Boolean> deprecations() {
+            return OptionalBlock.when(p.isDeprecated);
         }
 
         private String missing() {

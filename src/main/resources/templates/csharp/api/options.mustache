@@ -1,7 +1,7 @@
 #nullable enable
-{{#hasModelImports}}
+{{#csModelUsings}}
 using {{packageName}}.Models;
-{{/hasModelImports}}
+{{/csModelUsings}}
 
 namespace {{packageName}}.Api.Options;
 
@@ -11,14 +11,13 @@ namespace {{packageName}}.Api.Options;
 public sealed class {{className}}
 {
 {{#params}}
-{{#required}}
-{{#description}}
-    /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
-{{/description}}
-{{#pluralExamples}}
-    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/pluralExamples}}
-{{#deprecated}}
+{{#csDescriptions}}
+    /// <summary>{{{open}}}{{{first}}}{{{close}}}</summary>
+{{/csDescriptions}}
+{{#csExamples}}
+    /// <example>{{{open}}}{{{first}}}: {{{second}}}{{{close}}}</example>
+{{/csExamples}}
+{{#csDeprecations}}
     {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
         generated PetApi reads this field internally to build the request, and
         the build/static-analysis specs compile with `dotnet build --warnaserror`,
@@ -29,30 +28,8 @@ public sealed class {{className}}
         self-consumption, placing C# in the doc-comment cohort
         (Go/Python/Ruby/Elixir). See AGENTS.md. }}
     /// <remarks>This parameter is deprecated.</remarks>
-{{/deprecated}}
-    public required {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} {{pascalParamName}} { get; init; }
-{{/required}}
-{{^required}}
-{{#description}}
-    /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
-{{/description}}
-{{#pluralExamples}}
-    /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/pluralExamples}}
-{{#deprecated}}
-    {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
-        generated PetApi reads this field internally to build the request, and
-        the build/static-analysis specs compile with `dotnet build --warnaserror`,
-        which escalates CS0618 ("use of obsolete member") to a hard ERROR —
-        .editorconfig's `CS0618.severity = none` does not override --warnaserror.
-        So [Obsolete] here breaks the build (verified). The doc note still
-        surfaces the deprecation in IntelliSense without breaking
-        self-consumption, placing C# in the doc-comment cohort
-        (Go/Python/Ruby/Elixir). See AGENTS.md. }}
-    /// <remarks>This parameter is deprecated.</remarks>
-{{/deprecated}}
-    public {{{dataType}}}? {{pascalParamName}} { get; init; }
-{{/required}}
+{{/csDeprecations}}
+    public {{csModifier}}{{{dataType}}}{{csNullableMark}} {{pascalParamName}} { get; init; }
 
 {{/params}}
     /// <summary>
@@ -88,7 +65,7 @@ public sealed class {{className}}
     /// and complete percent-encodings.
     /// </summary>
     public string? RawQuery { get; init; }
-{{#hasCopy}}
+{{#csCopies}}
 
     /// <summary>
     /// Returns a copy of these options that starts at another cursor: the same value for every
@@ -101,7 +78,7 @@ public sealed class {{className}}
         return new {{className}}
         {
 {{#params}}
-            {{pascalParamName}} = {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}this.{{pascalParamName}}{{/isCursor}},
+            {{pascalParamName}} = {{csCopyValue}},
 {{/params}}
             Timeout = this.Timeout,
             Headers = this.Headers,
@@ -109,5 +86,5 @@ public sealed class {{className}}
             RawQuery = this.RawQuery,
         };
     }
-{{/hasCopy}}
+{{/csCopies}}
 }

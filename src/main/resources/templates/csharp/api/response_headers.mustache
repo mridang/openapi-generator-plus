@@ -8,19 +8,19 @@ namespace {{packageName}}.Api.Options;
 public sealed class {{className}}
 {
     private {{className}}() { }
-{{#decided.headers}}
+{{#csHeaders}}
 
-{{#hasDescription}}
-    /// <summary>{{#lambda.escapeXml}}{{{description}}}{{/lambda.escapeXml}}</summary>
-{{/hasDescription}}
-{{^hasDescription}}
+{{#descriptions}}
+    /// <summary>{{{open}}}{{{first}}}{{{close}}}</summary>
+{{/descriptions}}
+{{#undescribed}}
     /// <summary>The {{{wireName}}} response header, or null when the response does not carry it.</summary>
-{{/hasDescription}}
-{{#hasExample}}
-    /// <example>{{#lambda.escapeXml}}Example: {{{example}}}{{/lambda.escapeXml}}</example>
-{{/hasExample}}
+{{/undescribed}}
+{{#examples}}
+    /// <example>{{{open}}}Example: {{{first}}}{{{close}}}</example>
+{{/examples}}
     public {{{fieldType}}}? {{fieldName}} { get; private init; }
-{{/decided.headers}}
+{{/csHeaders}}
 
     /// <summary>
     /// Reads the declared headers from the raw response headers, such as
@@ -36,25 +36,24 @@ public sealed class {{className}}
         ArgumentNullException.ThrowIfNull(headers);
         return new {{className}}
         {
-{{#decided.headers}}
-{{#isSetCookie}}
+{{#csHeaders}}
+{{#setCookieReads}}
             {{fieldName}} = headers.GetValues("{{{wireName}}}") is { Count: > 0 } header{{index}} ? [.. header{{index}}] : null,
-{{/isSetCookie}}
-{{^isSetCookie}}
-{{#isArray}}
+{{/setCookieReads}}
+{{#listReads}}
             {{fieldName}} = headers.GetValues("{{{wireName}}}") is { Count: > 0 } header{{index}}
-                ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{^isString}}.Select(item => {{#isInteger}}{{{itemType}}}.TryParse(item, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", item){{/isInteger}}{{#isLong}}{{{itemType}}}.TryParse(item, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", item){{/isLong}}{{#isNumber}}{{{itemType}}}.TryParse(item, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", item){{/isNumber}}{{#isBoolean}}item switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", item) }{{/isBoolean}}{{#isDateTime}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull(item) ?? throw Invalid("{{{wireName}}}", "date-time", item){{/isDateTime}}){{/isString}}]
-{{/isArray}}
-{{^isArray}}
-            {{fieldName}} = ResponseHeaders.FirstOf(headers.GetValues("{{{wireName}}}")) is string header{{index}}
-                ? {{#isString}}header{{index}}{{/isString}}{{^isString}}{{#isInteger}}{{{itemType}}}.TryParse(header{{index}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", header{{index}}){{/isInteger}}{{#isLong}}{{{itemType}}}.TryParse(header{{index}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", header{{index}}){{/isLong}}{{#isNumber}}{{{itemType}}}.TryParse(header{{index}}, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", header{{index}}){{/isNumber}}{{#isBoolean}}header{{index}} switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", header{{index}}) }{{/isBoolean}}{{#isDateTime}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull(header{{index}}) ?? throw Invalid("{{{wireName}}}", "date-time", header{{index}}){{/isDateTime}}{{/isString}}
-{{/isArray}}
+                ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{#parsedValues}}.Select(item => {{#integerParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", {{value}}){{/integerParses}}{{#longParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", {{value}}){{/longParses}}{{#numberParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", {{value}}){{/numberParses}}{{#booleanParses}}{{value}} switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", {{value}}) }{{/booleanParses}}{{#dateTimeParses}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull({{value}}) ?? throw Invalid("{{{wireName}}}", "date-time", {{value}}){{/dateTimeParses}}){{/parsedValues}}]
                 : null,
-{{/isSetCookie}}
-{{/decided.headers}}
+{{/listReads}}
+{{#valueReads}}
+            {{fieldName}} = ResponseHeaders.FirstOf(headers.GetValues("{{{wireName}}}")) is string header{{index}}
+                ? {{#textValues}}header{{index}}{{/textValues}}{{#parsedValues}}{{#integerParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "integer", {{value}}){{/integerParses}}{{#longParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "long", {{value}}){{/longParses}}{{#numberParses}}{{{itemType}}}.TryParse({{value}}, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out {{{itemType}}} header{{index}}Value) ? header{{index}}Value : throw Invalid("{{{wireName}}}", "number", {{value}}){{/numberParses}}{{#booleanParses}}{{value}} switch { "true" => true, "false" => false, _ => throw Invalid("{{{wireName}}}", "boolean", {{value}}) }{{/booleanParses}}{{#dateTimeParses}}{{packageName}}.ObjectSerializer.ParseDateTimeOrNull({{value}}) ?? throw Invalid("{{{wireName}}}", "date-time", {{value}}){{/dateTimeParses}}{{/parsedValues}}
+                : null,
+{{/valueReads}}
+{{/csHeaders}}
         };
     }
-{{#decided.parsesValues}}
+{{#csParseErrors}}
 
     /// <summary>The error raised for a header value that does not parse as its declared type.</summary>
     private static {{packageName}}.Errors.SerializationException Invalid(string name, string kind, string value)
@@ -63,5 +62,5 @@ public sealed class {{className}}
             "Response header '" + name + "' is not a valid " + kind + ": '" + value + "'"
         );
     }
-{{/decided.parsesValues}}
+{{/csParseErrors}}
 }

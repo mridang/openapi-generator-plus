@@ -1,13 +1,13 @@
 {{>api_info}}
 
 using {{packageName}}.Models;
-{{#optionsImports}}{{#-first}}
+{{#csOptionsUsings}}{{! keeps the line break }}
 using {{packageName}}.Api.Options;
-{{/-first}}{{/optionsImports}}
+{{/csOptionsUsings}}{{! keeps the line break }}
 
 namespace {{packageName}}.{{apiPackage}};
 
-{{#operations}}
+{{#csOperationGroups}}
 /// <summary>
 /// Contract of <see cref="{{classname}}"/>: every operation of the {{baseName}} API group and its
 /// <c>WithHttpInfo</c> variant. Depend on it instead of the class to substitute a hand-written
@@ -16,32 +16,32 @@ namespace {{packageName}}.{{apiPackage}};
 public interface I{{classname}}
 {
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-    /// <summary>The <c>{{operationId}}</c> operation as a stream of {{#vendorExtensions.decidedCall.callStreamsSse}}server-sent events{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.decidedCall.callStreamsJsonLines}}.</summary>
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.cs.streamOnlyMethods}}
+    /// <summary>The <c>{{operationId}}</c> operation as a stream of {{#vendorExtensions.cs.sseStreams}}server-sent events{{/vendorExtensions.cs.sseStreams}}{{#vendorExtensions.cs.jsonLinesStreams}}JSON Lines items{{/vendorExtensions.cs.jsonLinesStreams}}.</summary>
+{{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/vendorExtensions.cs.deprecations}}
     {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{{vendorExtensions.cs.mainParameters}}}CancellationToken cancellationToken = default);
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.cs.streamOnlyMethods}}
+{{#vendorExtensions.cs.bufferedMethods}}
     /// <summary>The <c>{{operationId}}</c> operation.</summary>
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/vendorExtensions.cs.deprecations}}
     {{builtin.Task}}{{{vendorExtensions.cs.taskResult}}} {{operationId}}Async({{{vendorExtensions.cs.parameters}}}CancellationToken cancellationToken = default);
 
     /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.cs.deprecations}}
     [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.decidedCall.callDeprecated}}
+{{/vendorExtensions.cs.deprecations}}
     {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.parameters}}}CancellationToken cancellationToken = default);
-{{#vendorExtensions.decidedCall.callPaged}}
+{{#vendorExtensions.cs.pagedMethods}}
 {{>api/operation_pages_interface}}
-{{/vendorExtensions.decidedCall.callPaged}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^-last}}
+{{/vendorExtensions.cs.pagedMethods}}
+{{/vendorExtensions.cs.bufferedMethods}}
+{{#vendorExtensions.csFollowed}}
 
-{{/-last}}
+{{/vendorExtensions.csFollowed}}
 {{/operation}}
 }
-{{/operations}}
+{{/csOperationGroups}}

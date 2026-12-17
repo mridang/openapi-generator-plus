@@ -442,12 +442,15 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
     final BetterCSharpCodegen.OperationText url = operationText(true, false);
 
-    assertEquals("{\n        ListThingsOptions pageOptions = options ?? new ListThingsOptions();",
-        cursor.pageOpening());
-    assertEquals("{", url.pageOpening());
-    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
-    assertEquals("page => page.Next", cursor.nextUrl());
-    assertEquals("page => page.Next?.ToString()", url.nextUrl());
+    assertEquals(List.of(true), cursor.cursorOptions());
+    assertEquals(List.of(true), cursor.optionalOptions());
+    assertEquals(List.of(), cursor.requiredOptions());
+    assertEquals("ListThingsOptions", cursor.optionsType());
+    assertEquals(List.of(), url.cursorOptions());
+    assertEquals(List.of(true), cursor.hasMoreFlags());
+    assertEquals(List.of(), cursor.noHasMoreFlags());
+    assertEquals(List.of(), cursor.uriNextUrls());
+    assertEquals(List.of(true), url.uriNextUrls());
     assertEquals("pageUrl == null ? options?.RawQuery : null", url.rawQueryArgument());
     assertEquals("options?.RawQuery", cursor.rawQueryArgument());
   }
@@ -610,4 +613,46 @@ class BetterCSharpCodegenTest {
         .contains("public abstract record Animal")
         .contains("    protected Animal() { }");
   }
+
+    @Test
+    void anOptionRowPrintsItsModifierNullabilityAndCopyValue() {
+        final java.util.Map<String, Object> required = new java.util.HashMap<>(java.util.Map.of(
+                "required", true, "pascalParamName", "Limit", "isCursor", true));
+        BetterCSharpCodegen.completeOptionRow(required);
+        org.junit.jupiter.api.Assertions.assertEquals("required ", required.get("csModifier"));
+        org.junit.jupiter.api.Assertions.assertEquals("", required.get("csNullableMark"));
+        org.junit.jupiter.api.Assertions.assertEquals("cursor", required.get("csCopyValue"));
+        final java.util.Map<String, Object> nullable = new java.util.HashMap<>(java.util.Map.of(
+                "required", true, "requiredNullable", true, "pascalParamName", "Limit"));
+        BetterCSharpCodegen.completeOptionRow(nullable);
+        org.junit.jupiter.api.Assertions.assertEquals("?", nullable.get("csNullableMark"));
+        org.junit.jupiter.api.Assertions.assertEquals("this.Limit", nullable.get("csCopyValue"));
+        final java.util.Map<String, Object> optional = new java.util.HashMap<>(java.util.Map.of("pascalParamName", "Limit"));
+        BetterCSharpCodegen.completeOptionRow(optional);
+        org.junit.jupiter.api.Assertions.assertEquals("", optional.get("csModifier"));
+        org.junit.jupiter.api.Assertions.assertEquals("?", optional.get("csNullableMark"));
+    }
+
+    @Test
+    void anOptionRowListsItsDocumentation() {
+        final java.util.Map<String, Object> row = new java.util.HashMap<>(java.util.Map.of(
+                "description", "a < b", "deprecated", true,
+                "pluralExamples", java.util.List.of(java.util.Map.of("summary", "one", "value", "1"))));
+        BetterCSharpCodegen.completeOptionRow(row);
+        org.junit.jupiter.api.Assertions.assertEquals(1, ((java.util.List<?>) java.util.Objects.requireNonNull(row.get("csDescriptions"))).size());
+        org.junit.jupiter.api.Assertions.assertEquals(1, ((java.util.List<?>) java.util.Objects.requireNonNull(row.get("csExamples"))).size());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(true), row.get("csDeprecations"));
+        final java.util.Map<String, Object> bare = new java.util.HashMap<>();
+        BetterCSharpCodegen.completeOptionRow(bare);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), bare.get("csDescriptions"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), bare.get("csExamples"));
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), bare.get("csDeprecations"));
+    }
+
+    @Test
+    void onlyAListWithItemsHasItems() {
+        org.junit.jupiter.api.Assertions.assertTrue(BetterCSharpCodegen.hasItems(java.util.List.of("a")));
+        org.junit.jupiter.api.Assertions.assertFalse(BetterCSharpCodegen.hasItems(java.util.List.of()));
+        org.junit.jupiter.api.Assertions.assertFalse(BetterCSharpCodegen.hasItems(null));
+    }
 }
