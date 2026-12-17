@@ -1272,9 +1272,7 @@ go/test/scheme_authenticator_test.mustache	section:isBearer	9
 go/test/scheme_authenticator_test.mustache	section:isOAuth	1
 go/test/scheme_authenticator_test.mustache	section:metadataUrlTest	1
 java/api/api.mustache	branch:-first	1
-java/api/api.mustache	branch:argOptions	6
 java/api/api.mustache	branch:notes	1
-java/api/api.mustache	branch:nullable	13
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callAnonymous	4
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	4
 java/api/api.mustache	branch:vendorExtensions.decidedCall.callCombinesSchemes	4
@@ -1317,8 +1315,6 @@ java/api/api.mustache	section:vendorExtensions.hasOptionalBodyOnly	1
 java/api/api.mustache	section:vendorExtensions.op.callArgsNullServer	3
 java/api/api.mustache	section:vendorExtensions.op.signatureArgsNoServer	2
 java/api/api_interface.mustache	branch:-first	1
-java/api/api_interface.mustache	branch:argOptions	6
-java/api/api_interface.mustache	branch:nullable	10
 java/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	1
 java/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callDeprecated	10
 java/api/api_interface.mustache	branch:vendorExtensions.decidedCall.callOptionsOptional	1
@@ -1372,11 +1368,8 @@ java/api/operation_doc_result_noserver.mustache	section:returnType	2
 java/api/operation_doc_result_noserver.mustache	section:vendorExtensions.op.responseSummaries	1
 java/api/operation_doc_throws.mustache	section:hasSchema	3
 java/api/operation_doc_throws.mustache	section:vendorExtensions.op.errorResponses	1
-java/api/operation_pages.mustache	branch:argOptions	15
-java/api/operation_pages.mustache	branch:nullable	2
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	4
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callOptionsOptional	1
-java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callOptionsRequired	2
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.hasHasMore	6
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isBody	1
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isId	2
@@ -1386,8 +1379,6 @@ java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagina
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.isToken	2
 java/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callPagination.itemsFromBody	2
 java/api/operation_pages.mustache	lambda:javadocDescription	2
-java/api/operation_pages_interface.mustache	branch:argOptions	2
-java/api/operation_pages_interface.mustache	branch:nullable	2
 java/api/operation_pages_interface.mustache	branch:vendorExtensions.decidedCall.callDeprecated	4
 java/api/operation_pages_interface.mustache	branch:vendorExtensions.decidedCall.callOptionsOptional	1
 java/api/operation_pages_interface.mustache	lambda:javadocDescription	2
@@ -1516,7 +1507,6 @@ java/pom.mustache	branch:generateExamples	2
 java/pom.mustache	branch:generateTests	4
 java/pom.mustache	branch:infoContactName	1
 java/readme.mustache	branch:-first	3
-java/readme.mustache	branch:argOptions	4
 java/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 java/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 java/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -1549,7 +1539,6 @@ java/servers.mustache	section:serverDescription	3
 java/servers.mustache	section:serverName	2
 java/servers.mustache	section:varDescription	2
 java/skills.mustache	branch:-first	7
-java/skills.mustache	branch:argOptions	6
 java/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 java/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 java/skills.mustache	branch:decided.clientHasBasicAuth	1

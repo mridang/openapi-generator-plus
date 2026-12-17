@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -648,6 +649,26 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             out.add(scheme);
         }
         return out;
+    }
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("nullableMark", "*", "")
+                .form("nullableMark", "*?", "@Nullable ")
+                .form("nullOptions", "*", "%{name}")
+                .form("nullOptions", "options", "null")
+                .form("pageOptions", "*", "%{name}")
+                .form("pageOptions", "options", "pageOptions")
+                .form("unlessOptions", "*", "%{name}")
+                .form("unlessOptions", "options", "")
+                .form("pageOptionsDeclaration", "*", "")
+                .form("pageOptionsDeclaration", "options",
+                        "        final %{type} pageOptions = options.copy();")
+                .form("pageOptionsDeclaration", "options?",
+                        "        final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
+                .form("optionsImport", "*", "")
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};\n");
     }
 
     /** Java ships an adapter on the OpenTelemetry API, an optional dependency of the SDK. */

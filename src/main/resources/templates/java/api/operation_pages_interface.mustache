@@ -16,7 +16,7 @@
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}});
+    {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}});
 {{#vendorExtensions.decidedCall.callOptionsOptional}}
 
     /**
@@ -34,7 +34,7 @@
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    default {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    default {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
+        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     }
 {{/vendorExtensions.decidedCall.callOptionsOptional}}

@@ -949,4 +949,37 @@ class BetterJavaCodegenTest {
                         "{@code {\"accept\":\"text\"}}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"text\"}", docText)));
     }
+
+    @org.junit.jupiter.api.Test
+    void signatureArgumentsAreWrittenPerSlot() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        codegen.setApiPackage("com.acme.api");
+        java.util.function.BiFunction<String, Boolean, Map<String, String>> write = (kind, optional) ->
+                new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                        .withSyntax(codegen.argumentSyntax())
+                        .withSignatureType(Map.of("paramName", "arg", "dataType", "T", "nullable", optional),
+                                java.util.function.UnaryOperator.identity())
+                        .slotText();
+        String importLine = "import com.acme.api.options.T;\n";
+        assertEquals(
+                Map.of("nullableMark", "", "nullOptions", "arg", "pageOptions", "arg", "unlessOptions", "arg",
+                        "pageOptionsDeclaration", "", "optionsImport", ""),
+                write.apply("path", false));
+        assertEquals(
+                Map.of("nullableMark", "@Nullable ", "nullOptions", "arg", "pageOptions", "arg",
+                        "unlessOptions", "arg", "pageOptionsDeclaration", "", "optionsImport", ""),
+                write.apply("body", true));
+        assertEquals(
+                Map.of("nullableMark", "", "nullOptions", "null", "pageOptions", "pageOptions", "unlessOptions", "",
+                        "pageOptionsDeclaration", "        final T pageOptions = options.copy();",
+                        "optionsImport", importLine),
+                write.apply("options", false));
+        assertEquals(
+                Map.of("nullableMark", "@Nullable ", "nullOptions", "null", "pageOptions", "pageOptions",
+                        "unlessOptions", "",
+                        "pageOptionsDeclaration",
+                        "        final T pageOptions = options == null ? new T() : options.copy();",
+                        "optionsImport", importLine),
+                write.apply("options", true));
+    }
 }

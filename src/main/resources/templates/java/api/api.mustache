@@ -192,7 +192,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable StreamOptions streamOptions) {
+    public {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable StreamOptions streamOptions) {
 {{>api/operation_prelude}}
         return {{#vendorExtensions.decidedCall.callStreamsSse}}invokeApiForSse{{/vendorExtensions.decidedCall.callStreamsSse}}{{^vendorExtensions.decidedCall.callStreamsSse}}invokeApiForJsonLines{{/vendorExtensions.decidedCall.callStreamsSse}}(
                 "{{operationId}}",
@@ -239,7 +239,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/isDeprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
         {{#returnType}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}{{^returnType}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/returnType}}
     }
 
@@ -248,7 +248,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/isDeprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
         return {{operationId}}WithHttpInfo({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});
     }
 {{/-first}}{{/servers}}
@@ -271,8 +271,8 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}
+    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
+        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});{{/vendorExtensions.decidedCall.callReturns}}
     }
 
     /**
@@ -291,8 +291,8 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     }
 {{/vendorExtensions.decidedCall.callOptionsOptional}}
 {{#vendorExtensions.hasOptionalBodyOnly}}
@@ -338,7 +338,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
+    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
         {{#vendorExtensions.decidedCall.callReturns}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}), "{{operationId}}");{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}});{{/vendorExtensions.decidedCall.callReturns}}
     }
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
@@ -366,7 +366,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
+    public {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
         {{#vendorExtensions.decidedCall.callReturns}}return requireBody({{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, requestContentType), "{{operationId}}");{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, requestContentType);{{/vendorExtensions.decidedCall.callReturns}}
     }
 
@@ -390,7 +390,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
         return {{operationId}}Internal({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, requestContentType);
     }
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
@@ -401,25 +401,25 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
         return {{operationId}}Internal({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, null);
     }
 
-    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Internal({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
+    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Internal({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}, @Nullable String requestContentType) {
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
 {{^vendorExtensions.decidedCall.callContentTypeChoice}}
 {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
         return {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null);
     }
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
-    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}@Nullable String pageUrl) {
+    private ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}@Nullable String pageUrl) {
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
     @Override
-    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
+    public ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
 {{>api/operation_prelude}}
