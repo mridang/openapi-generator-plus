@@ -1,4 +1,4 @@
-{{#vendorExtensions.op.operationExamples}}
+{{#vendorExtensions.decidedCall.callExamples}}
 {{#-first}}
      *
      * <p>{{{heading}}} example: {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
@@ -10,8 +10,8 @@
      * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/hasDescription}}
      * {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.op.operationExamples}}
-{{#vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decidedCall.callExamples}}
+{{#vendorExtensions.decidedCall.callExposedExtensions}}
 {{#-first}}
      *
      * <p>Extension {{#lambda.docComment}}{{{name}}}{{/lambda.docComment}}: {{#lambda.docComment}}{{{value}}}{{/lambda.docComment}}
@@ -19,4 +19,4 @@
 {{^-first}}
      * Extension {{#lambda.docComment}}{{{name}}}{{/lambda.docComment}}: {{#lambda.docComment}}{{{value}}}{{/lambda.docComment}}
 {{/-first}}
-{{/vendorExtensions.op.exposedExtensions}}
+{{/vendorExtensions.decidedCall.callExposedExtensions}}

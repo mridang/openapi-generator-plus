@@ -6301,12 +6301,39 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
         final DecidedCall call = DecidedCall.of(op, d);
         op.vendorExtensions.put("decidedCall", call);
-        // A server carries vendor extensions of its own, so a template inside {{#servers}} would
-        // otherwise not find the call.
+        mirrorDecidedCall(op, call);
+    }
+
+    /**
+     * Puts the decided call on the servers and parameters of the operation. Each carries vendor
+     * extensions of its own, so a template inside their loops would otherwise not find it.
+     */
+    private void mirrorDecidedCall(CodegenOperation op, DecidedCall call) {
         if (op.servers != null) {
             for (final CodegenServer s : op.servers) {
                 if (s != null) {
                     s.vendorExtensions.put("decidedCall", call);
+                }
+            }
+        }
+        final List<List<CodegenParameter>> lists = new ArrayList<>();
+        lists.add(op.allParams);
+        lists.add(op.queryParams);
+        lists.add(op.headerParams);
+        lists.add(op.formParams);
+        lists.add(op.cookieParams);
+        lists.add(op.pathParams);
+        lists.add(op.bodyParams);
+        if (op.bodyParam != null) {
+            lists.add(List.of(op.bodyParam));
+        }
+        for (final List<CodegenParameter> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenParameter p : list) {
+                if (p != null) {
+                    p.vendorExtensions.put("decidedCall", call);
                 }
             }
         }
@@ -8470,6 +8497,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         opDecorator.put("securitySchemeOrder", schemeOrder);
         opDecorator.put("hasSecuritySchemes", !schemeOrder.isEmpty());
         final List<Map<String, Object>> alternatives = securityRequirements.securityAlternatives(operation, openAPI);
+        DecidedClient.decideRows(additionalProperties, alternatives);
         opDecorator.put("securityAlternatives", alternatives);
         opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
         // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
@@ -8812,6 +8840,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
+        DecidedClient.decideRows(additionalProperties, options.rows());
         return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
     }
 
@@ -9847,6 +9876,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** Gives the decided field of every property the named examples that document it. */
+    private static void noteFieldExamples(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        final Object view = prop.vendorExtensions.get("decided");
+                        if (view instanceof DecidedModel.Field) {
+                            ((DecidedModel.Field) view).noteExamples(prop.vendorExtensions.get("pluralExamples"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */
     @SuppressWarnings("rawtypes")
     private static void composedVariantNames(final Map<String, Schema<?>> components, final Schema<?> schema,
@@ -10028,6 +10078,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
+        noteFieldExamples(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {

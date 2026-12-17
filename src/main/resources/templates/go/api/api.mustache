@@ -129,7 +129,7 @@ type {{classname}}Interface interface {
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error)
+	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.decidedCall.callReturnsByValue}}*{{/vendorExtensions.decidedCall.callReturnsByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error)
 	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}any{{/vendorExtensions.decided.opReturns}}], error)
 {{/vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opHasPagesMethod}}
@@ -178,7 +178,7 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 {{/vendorExtensions.decided.opHasOptionsParam}}
 {{/decidedSlot.slotOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
-// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.hasMultipleConsumes}} and WithRequestContentType{{/vendorExtensions.hasMultipleConsumes}}{{#vendorExtensions.decided.opStreamOnly}}, WithIdleTimeout and WithMaxEventBytes{{#vendorExtensions.decided.opStreamsSse}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.decided.opStreamsSse}}{{/vendorExtensions.decided.opStreamOnly}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.decidedCall.callSelectsContentType}} and WithRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decided.opStreamOnly}}, WithIdleTimeout and WithMaxEventBytes{{#vendorExtensions.decided.opStreamsSse}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.decided.opStreamsSse}}{{/vendorExtensions.decided.opStreamOnly}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
@@ -239,10 +239,10 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{ {{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}} },
-		contentType:  {{#vendorExtensions.hasMultipleConsumes}}requestContentTypeValue{{/vendorExtensions.hasMultipleConsumes}}{{^vendorExtensions.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.hasMultipleConsumes}},
+		contentType:  {{#vendorExtensions.decidedCall.callSelectsContentType}}requestContentTypeValue{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
 		auth:         {{^vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opSecurityNone}}noAuth{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}nil{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opAuthMethods}}nil{{/vendorExtensions.decided.opAuthMethods}},
 		schemes:      []string{ {{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
+		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#decided.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decided.rowSchemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
 {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
@@ -266,22 +266,22 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 }
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error) {
-{{#vendorExtensions.returnByValue}}
+func (a *{{classname}}) {{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{{dataType}}}{{/decidedSlot.slotServer}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{#vendorExtensions.decided.opReturns}}{{^vendorExtensions.decidedCall.callReturnsByValue}}*{{/vendorExtensions.decidedCall.callReturnsByValue}}{{{.}}}, {{/vendorExtensions.decided.opReturns}}error) {
+{{#vendorExtensions.decidedCall.callReturnsByValue}}
 	var empty {{{returnType}}}
-{{/vendorExtensions.returnByValue}}
+{{/vendorExtensions.decidedCall.callReturnsByValue}}
 	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 	if err != nil {
-		return {{#vendorExtensions.decided.opReturns}}{{#vendorExtensions.returnByValue}}empty{{/vendorExtensions.returnByValue}}{{^vendorExtensions.returnByValue}}nil{{/vendorExtensions.returnByValue}}, {{/vendorExtensions.decided.opReturns}}err
+		return {{#vendorExtensions.decided.opReturns}}{{#vendorExtensions.decidedCall.callReturnsByValue}}empty{{/vendorExtensions.decidedCall.callReturnsByValue}}{{^vendorExtensions.decidedCall.callReturnsByValue}}nil{{/vendorExtensions.decidedCall.callReturnsByValue}}, {{/vendorExtensions.decided.opReturns}}err
 	}
 {{#vendorExtensions.decided.opReturns}}
 	/* A body-returning operation that receives no decodable body must surface
 	 * a typed ApiException rather than hand back a silent nil / zero-value,
 	 * matching the throw-on-empty canonical of the other SDKs. */
 	if result.Data == nil {
-		return {{#vendorExtensions.returnByValue}}empty{{/vendorExtensions.returnByValue}}{{^vendorExtensions.returnByValue}}nil{{/vendorExtensions.returnByValue}}, newEmptyBodyError("{{operationId}}", result.StatusCode, result.RawBody, result.Headers)
+		return {{#vendorExtensions.decidedCall.callReturnsByValue}}empty{{/vendorExtensions.decidedCall.callReturnsByValue}}{{^vendorExtensions.decidedCall.callReturnsByValue}}nil{{/vendorExtensions.decidedCall.callReturnsByValue}}, newEmptyBodyError("{{operationId}}", result.StatusCode, result.RawBody, result.Headers)
 	}
-	return {{#vendorExtensions.returnByValue}}*{{/vendorExtensions.returnByValue}}result.Data, nil
+	return {{#vendorExtensions.decidedCall.callReturnsByValue}}*{{/vendorExtensions.decidedCall.callReturnsByValue}}result.Data, nil
 {{/vendorExtensions.decided.opReturns}}
 {{^vendorExtensions.decided.opReturns}}
 	_ = result
@@ -328,7 +328,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		headerParams: headerParams,
 		body:         requestBody,
 		accepts:      []string{ {{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}} },
-		contentType:  {{#vendorExtensions.hasMultipleConsumes}}requestContentTypeValue{{/vendorExtensions.hasMultipleConsumes}}{{^vendorExtensions.hasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.hasMultipleConsumes}},
+		contentType:  {{#vendorExtensions.decidedCall.callSelectsContentType}}requestContentTypeValue{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
 		returnType:   "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
 {{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decided.opBodyParameter}}
@@ -344,7 +344,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		    per-call override (or nil for no-override), unchanged. }}
 		auth:         {{^vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opSecurityNone}}noAuth{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}nil{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opAuthMethods}}{{#vendorExtensions.decided.opAuthMethods}}nil{{/vendorExtensions.decided.opAuthMethods}},
 		schemes:      []string{ {{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}} },
-		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
+		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#decided.rowSchemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/decided.rowSchemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
 {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
 		errorFactories: map[string]errorFactory{
 {{#vendorExtensions.decided.opErrorSchemaResponses}}

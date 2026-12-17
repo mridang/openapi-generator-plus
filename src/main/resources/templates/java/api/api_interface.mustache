@@ -71,16 +71,16 @@ public interface {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}
+    default {{{vendorExtensions.decidedCall.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+        {{#vendorExtensions.decidedCall.callReturns}}return {{operationId}}({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{operationId}}({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});{{/vendorExtensions.decidedCall.callReturns}}
     }
 
 {{>api/operation_doc_result_noserver}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}) {
-        return {{operationId}}WithHttpInfo({{#vendorExtensions.op.callArgsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.callArgsNullServer}});
+    default ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{#isServer}}{{classname}}.{{/isServer}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+        return {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callArgumentsNullServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callArgumentsNullServer}});
     }
 {{/-first}}{{/servers}}
 {{#vendorExtensions.decidedCall.callOptionsOptional}}

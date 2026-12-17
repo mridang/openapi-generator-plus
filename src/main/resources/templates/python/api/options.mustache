@@ -26,22 +26,22 @@ class {{className}}:
     """
 
 {{#requiredParams}}
-{{#vendorExtensions.pluralExamples}}
+{{#decided.rowPluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/vendorExtensions.pluralExamples}}
+{{/decided.rowPluralExamples}}
 {{#deprecated}}
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}
     {{paramName}}: {{#vendorExtensions.decided.queryRequiredNullable}}Optional[{{dataType}}]{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}{{dataType}}{{/vendorExtensions.decided.queryRequiredNullable}}
 {{/requiredParams}}
 {{#optionalParams}}
-{{#vendorExtensions.pluralExamples}}
+{{#decided.rowPluralExamples}}
     # Example for `{{{paramName}}}`: {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/vendorExtensions.pluralExamples}}
+{{/decided.rowPluralExamples}}
 {{#deprecated}}
     # .. deprecated:: This parameter is deprecated.
 {{/deprecated}}

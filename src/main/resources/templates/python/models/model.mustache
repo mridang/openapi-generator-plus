@@ -464,11 +464,11 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#example}}
     # Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
     # {{{summary}}}
     # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{#vendorExtensions.decided}}
 {{#deprecated}}
     # .. deprecated:: This property is deprecated.

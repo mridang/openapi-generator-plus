@@ -24,7 +24,7 @@ public final class {{className}} {
     @Deprecated
 {{/deprecated}}
 {{#required}}
-    {{#requiredNullable}}@Nullable {{/requiredNullable}}private final {{{dataType}}} {{paramName}};
+    {{#decided.rowRequiredNullable}}@Nullable {{/decided.rowRequiredNullable}}private final {{{dataType}}} {{paramName}};
 {{/required}}
 {{^required}}
     @Nullable private {{{dataType}}} {{paramName}};
@@ -42,14 +42,14 @@ public final class {{className}} {
      * @param {{paramName}} {{#description}}{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
 {{/requiredParams}}
      */
-    public {{className}}({{#requiredParams}}{{#requiredNullable}}@Nullable {{/requiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}}) {
+    public {{className}}({{#requiredParams}}{{#decided.rowRequiredNullable}}@Nullable {{/decided.rowRequiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}}) {
 {{#requiredParams}}
-{{#isMutableCollection}}
+{{#decided.rowMutableCollection}}
         this.{{paramName}} = {{copyFactory}}.copyOf({{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
+{{/decided.rowMutableCollection}}
+{{^decided.rowMutableCollection}}
         this.{{paramName}} = {{paramName}};
-{{/isMutableCollection}}
+{{/decided.rowMutableCollection}}
 {{/requiredParams}}
     }
 {{#params}}
@@ -63,9 +63,9 @@ public final class {{className}} {
 {{/description}}
      *
      * @param {{paramName}} {{#description}}{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
-{{#pluralExamples}}
+{{#decided.rowPluralExamples}}
      *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/pluralExamples}}
+{{/decided.rowPluralExamples}}
      * @return this options instance for chaining
 {{#deprecated}}
      * @deprecated This parameter is deprecated.
@@ -75,17 +75,17 @@ public final class {{className}} {
     @Deprecated
 {{/deprecated}}
     public {{className}} {{paramName}}({{{dataType}}} {{paramName}}) {
-{{#isMutableCollection}}
+{{#decided.rowMutableCollection}}
         this.{{paramName}} = {{paramName}} == null ? null : {{copyFactory}}.copyOf({{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
-{{#isByteArrayParam}}
+{{/decided.rowMutableCollection}}
+{{^decided.rowMutableCollection}}
+{{#decided.rowByteArray}}
         this.{{paramName}} = {{paramName}} == null ? null : {{paramName}}.clone();
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/decided.rowByteArray}}
+{{^decided.rowByteArray}}
         this.{{paramName}} = {{paramName}};
-{{/isByteArrayParam}}
-{{/isMutableCollection}}
+{{/decided.rowByteArray}}
+{{/decided.rowMutableCollection}}
         return this;
     }
 
@@ -111,35 +111,35 @@ public final class {{className}} {
      * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/description}}
      *
-     * @return the {@code {{baseName}}} parameter{{#requiredNullable}}, or {@code null}{{/requiredNullable}}
+     * @return the {@code {{baseName}}} parameter{{#decided.rowRequiredNullable}}, or {@code null}{{/decided.rowRequiredNullable}}
 {{#deprecated}}
      * @deprecated This parameter is deprecated.
 {{/deprecated}}
      */
-{{#requiredNullable}}
+{{#decided.rowRequiredNullable}}
     @Nullable
-{{/requiredNullable}}
+{{/decided.rowRequiredNullable}}
 {{/required}}
 {{#deprecated}}
     @Deprecated
 {{/deprecated}}
     public {{{dataType}}} {{getterName}}() {
-{{#isByteArrayParam}}
+{{#decided.rowByteArray}}
 {{#required}}
-{{#requiredNullable}}
+{{#decided.rowRequiredNullable}}
         return {{paramName}} == null ? null : {{paramName}}.clone();
-{{/requiredNullable}}
-{{^requiredNullable}}
+{{/decided.rowRequiredNullable}}
+{{^decided.rowRequiredNullable}}
         return {{paramName}}.clone();
-{{/requiredNullable}}
+{{/decided.rowRequiredNullable}}
 {{/required}}
 {{^required}}
         return {{paramName}} == null ? null : {{paramName}}.clone();
 {{/required}}
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/decided.rowByteArray}}
+{{^decided.rowByteArray}}
         return {{paramName}};
-{{/isByteArrayParam}}
+{{/decided.rowByteArray}}
     }
 {{/params}}
 {{#hasCopy}}
@@ -155,17 +155,17 @@ public final class {{className}} {
         {{className}} copy = new {{className}}({{#requiredParams}}{{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}});
 {{#params}}
 {{^required}}
-{{#isMutableCollection}}
+{{#decided.rowMutableCollection}}
         copy.{{paramName}} = this.{{paramName}} == null ? null : {{copyFactory}}.copyOf(this.{{paramName}});
-{{/isMutableCollection}}
-{{^isMutableCollection}}
-{{#isByteArrayParam}}
+{{/decided.rowMutableCollection}}
+{{^decided.rowMutableCollection}}
+{{#decided.rowByteArray}}
         copy.{{paramName}} = this.{{paramName}} == null ? null : this.{{paramName}}.clone();
-{{/isByteArrayParam}}
-{{^isByteArrayParam}}
+{{/decided.rowByteArray}}
+{{^decided.rowByteArray}}
         copy.{{paramName}} = this.{{paramName}};
-{{/isByteArrayParam}}
-{{/isMutableCollection}}
+{{/decided.rowByteArray}}
+{{/decided.rowMutableCollection}}
 {{/required}}
 {{/params}}
         copy.timeout = timeout;

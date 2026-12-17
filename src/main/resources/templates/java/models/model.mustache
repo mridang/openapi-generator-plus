@@ -731,10 +731,10 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    *
    * <p>Example: {@code {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}
   {{/example}}
-  {{#vendorExtensions.pluralExamples}}
+  {{#vendorExtensions.decided.namedExamples}}
    *
    * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-  {{/vendorExtensions.pluralExamples}}
+  {{/vendorExtensions.decided.namedExamples}}
   {{#vendorExtensions.decided.notedReadOnly}}
    *
    * <p>Read-only: the server sets this value. It is still sent and

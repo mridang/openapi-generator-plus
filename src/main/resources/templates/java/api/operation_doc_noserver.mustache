@@ -3,12 +3,12 @@
 {{#notes}}
      * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/notes}}
-{{#vendorExtensions.op.responseSummaries}}
+{{#vendorExtensions.decidedCall.callResponseSummaries}}
      * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
-{{/vendorExtensions.op.responseSummaries}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decidedCall.callSummarisesScopes}}
      * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
+{{/vendorExtensions.decidedCall.callSummarisesScopes}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}

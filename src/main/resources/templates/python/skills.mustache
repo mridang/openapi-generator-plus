@@ -400,7 +400,7 @@ from pathlib import Path
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 
-{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#hasParameters}}{{{parameters}}}, {{/hasParameters}}{{/binaryStreamExample}}target: Path) -> None:
+{{#decided.clientBinaryStreamOperation}}async def save_to(client: {{clientClassName}}, {{#binaryStreamExample}}{{#decided.rowTakesParameters}}{{{parameters}}}, {{/decided.rowTakesParameters}}{{/binaryStreamExample}}target: Path) -> None:
     stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#binaryStreamExample}}{{{arguments}}}{{/binaryStreamExample}})
     async with stream:
         print(stream.status_code)
@@ -427,7 +427,7 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/jsonLinesStreamExample}}
 
 
-{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/jsonLinesStreamExample}}) -> None:
+{{#decided.clientJsonLinesStreamOperation}}async def read_feed(client: {{clientClassName}}{{#jsonLinesStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/jsonLinesStreamExample}}) -> None:
     feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#jsonLinesStreamExample}}{{{arguments}}}{{/jsonLinesStreamExample}})
     async with feed:
         async for item in feed:
@@ -446,7 +446,7 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/sseStreamExample}}
 
 
-{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/sseStreamExample}}) -> None:
+{{#decided.clientSseStreamOperation}}async def watch_feed(client: {{clientClassName}}{{#sseStreamExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/sseStreamExample}}) -> None:
     feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#sseStreamExample}}{{{arguments}}}{{/sseStreamExample}})
     async with feed:
         async for event in feed:
@@ -460,7 +460,7 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator[T, C]`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator with `async for` for the items, or call `pages()` for `Page[T, C]` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#decided.clientHasPages}}
 
 ```python file
 from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
@@ -471,7 +471,7 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 {{/pagedExample}}
 
 
-{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#hasParameters}}, {{{parameters}}}{{/hasParameters}}{{/pagedExample}}) -> None:
+{{#decided.clientPagedOperation}}async def list_everything(client: {{clientClassName}}{{#pagedExample}}{{#decided.rowTakesParameters}}, {{{parameters}}}{{/decided.rowTakesParameters}}{{/pagedExample}}) -> None:
     paginator = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#pagedExample}}{{{arguments}}}{{/pagedExample}})
     async for item in paginator:
         print(item)
@@ -479,7 +479,7 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
         print(len(page.items), page.result.status_code)
 {{/decided.clientPagedOperation}}
 ```
-{{/hasPagedOperation}}
+{{/decided.clientHasPages}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `None` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break`.
 

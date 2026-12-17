@@ -428,7 +428,7 @@
 	var requestBody any
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.hasMultipleConsumes}}
+{{#vendorExtensions.decidedCall.callSelectsContentType}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the
 	 * declared types; when omitted it defaults to the first declared type,
@@ -506,5 +506,5 @@
 {{/formParams}}
 	}
 {{/vendorExtensions.decided.opFormFields}}
-{{/vendorExtensions.hasMultipleConsumes}}
+{{/vendorExtensions.decidedCall.callSelectsContentType}}
 

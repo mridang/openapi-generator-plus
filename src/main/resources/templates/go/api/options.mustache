@@ -75,7 +75,7 @@ type {{className}} struct {
 	// Deprecated: This parameter is deprecated.
 {{/deprecated}}
 {{#required}}
-	{{name}} {{#requiredNullable}}*{{/requiredNullable}}{{{dataType}}}
+	{{name}} {{#decided.rowRequiredNullable}}*{{/decided.rowRequiredNullable}}{{{dataType}}}
 {{/required}}
 {{^required}}
 {{#isReader}}

@@ -427,7 +427,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected void describeExampleOperation(Map<String, Object> objs, String name, CodegenOperation op) {
-        objs.put(name + "Example", binaryStreamExample(op));
+        final Map<String, Object> example = binaryStreamExample(op);
+        DecidedClient.decideRows(additionalProperties, List.of(example));
+        objs.put(name + "Example", example);
     }
 
     /**

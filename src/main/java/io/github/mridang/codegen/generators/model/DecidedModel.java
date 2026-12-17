@@ -698,6 +698,24 @@ public final class DecidedModel {
             return notedDeprecated;
         }
 
+        @Nullable
+        private Object namedExamples;
+
+        /**
+         * Records the named examples that document the property.
+         *
+         * @param examples the examples, or null when the document has none
+         */
+        public void noteExamples(@Nullable Object examples) {
+            this.namedExamples = examples;
+        }
+
+        /** The named examples that document the property, or null when it has none. */
+        @Nullable
+        public Object namedExamples() {
+            return namedExamples;
+        }
+
         /** True when the property's documentation says it is read-only. */
         public boolean notedReadOnly() {
             return notedReadOnly;

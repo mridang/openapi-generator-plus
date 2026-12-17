@@ -15,9 +15,9 @@ public sealed class {{className}}
 {{#description}}
     /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
 {{/description}}
-{{#pluralExamples}}
+{{#decided.rowPluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/pluralExamples}}
+{{/decided.rowPluralExamples}}
 {{#deprecated}}
     {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
         generated PetApi reads this field internally to build the request, and
@@ -30,15 +30,15 @@ public sealed class {{className}}
         (Go/Python/Ruby/Elixir). See AGENTS.md. }}
     /// <remarks>This parameter is deprecated.</remarks>
 {{/deprecated}}
-    public required {{{dataType}}}{{#requiredNullable}}?{{/requiredNullable}} {{pascalParamName}} { get; init; }
+    public required {{{dataType}}}{{#decided.rowRequiredNullable}}?{{/decided.rowRequiredNullable}} {{pascalParamName}} { get; init; }
 {{/required}}
 {{^required}}
 {{#description}}
     /// <summary>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</summary>
 {{/description}}
-{{#pluralExamples}}
+{{#decided.rowPluralExamples}}
     /// <example>{{#lambda.escapeXml}}{{{summary}}}: {{{value}}}{{/lambda.escapeXml}}</example>
-{{/pluralExamples}}
+{{/decided.rowPluralExamples}}
 {{#deprecated}}
     {{! FORCED: a doc-only <remarks> note, NOT the [Obsolete] attribute. The
         generated PetApi reads this field internally to build the request, and
@@ -101,7 +101,7 @@ public sealed class {{className}}
         return new {{className}}
         {
 {{#params}}
-            {{pascalParamName}} = {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}this.{{pascalParamName}}{{/isCursor}},
+            {{pascalParamName}} = {{#decided.rowCursor}}cursor{{/decided.rowCursor}}{{^decided.rowCursor}}this.{{pascalParamName}}{{/decided.rowCursor}},
 {{/params}}
             Timeout = this.Timeout,
             Headers = this.Headers,

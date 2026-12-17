@@ -1,12 +1,12 @@
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
      *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
      * @param {{paramName}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.paramRetired}} (deprecated){{/vendorExtensions.decided.paramRetired}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
      *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/vendorExtensions.decidedCall.callBody}}

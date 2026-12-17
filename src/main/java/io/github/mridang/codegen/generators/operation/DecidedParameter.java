@@ -217,6 +217,18 @@ public final class DecidedParameter {
         return DocText.Escape.RST_STAR.apply(Objects.requireNonNull(docText).singleLine(description));
     }
 
+    /** Whether the parameter is described by a media type and written as JSON. */
+    public boolean paramJsonContent() {
+        return parameter.vendorExtensions != null
+                && Boolean.TRUE.equals(parameter.vendorExtensions.get("contentJson"));
+    }
+
+    /** Whether an empty value of the parameter is refused before the request is built. */
+    public boolean paramGuardsEmpty() {
+        return parameter.vendorExtensions != null
+                && Boolean.TRUE.equals(parameter.vendorExtensions.get("guardsEmpty"));
+    }
+
     /** Whether the document marks the parameter deprecated. */
     public boolean paramRetired() {
         return parameter.isDeprecated;

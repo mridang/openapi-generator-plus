@@ -565,6 +565,11 @@ public class DecidedClient {
     return continued(docText().comment(text("tagParent")));
   }
 
+  /** Whether the client has an operation that returns pages. */
+  public boolean clientHasPages() {
+    return Boolean.TRUE.equals(data.get("hasPagedOperation"));
+  }
+
   /**
    * The view of one row of shared template data (a server, a server variable, a response), which
    * also answers everything the client view answers.
@@ -656,6 +661,47 @@ public class DecidedClient {
     public String rowDescriptionBlockComment() {
       return DocText.Escape.BLOCK_END.apply(
           ((DocText) Objects.requireNonNull(data().get("docText"))).line(field("serverDescription")));
+    }
+
+    private boolean is(String key) {
+      return Boolean.TRUE.equals(row.get(key));
+    }
+
+    /** The named examples of the field, or null when it has none. */
+    @Nullable
+    public Object rowPluralExamples() {
+      return row.get("pluralExamples");
+    }
+
+    /** Whether the field has to be given but may be given as null. */
+    public boolean rowRequiredNullable() {
+      return is("requiredNullable");
+    }
+
+    /** Whether the field holds bytes the class copies on the way in and out. */
+    public boolean rowByteArray() {
+      return is("isByteArrayParam");
+    }
+
+    /** Whether the field holds a collection the class copies on the way in and out. */
+    public boolean rowMutableCollection() {
+      return is("isMutableCollection");
+    }
+
+    /** Whether the field is the request value that selects the next page. */
+    public boolean rowCursor() {
+      return is("isCursor");
+    }
+
+    /** Whether the function of a documented example takes parameters. */
+    public boolean rowTakesParameters() {
+      return is("hasParameters");
+    }
+
+    /** The schemes that a security alternative combines. */
+    @Nullable
+    public Object rowSchemeIds() {
+      return row.get("schemeIds");
     }
 
     /** The description of the server, or null. */
