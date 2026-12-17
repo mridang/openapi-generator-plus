@@ -134,7 +134,7 @@ export class ConstraintValidator {
     return regex === null || regex.test(String(value));
   }
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
 /**
  * Check a value of the {{{classname}}} model.
@@ -226,11 +226,11 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
   }
 {{/vendorExtensions.constraintProps}}
 }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 /** The check of every model that has one, by model name. */
 const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
   {{#lambda.tsString}}{{{classname}}}{{/lambda.tsString}}: check{{{classname}}},
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 };

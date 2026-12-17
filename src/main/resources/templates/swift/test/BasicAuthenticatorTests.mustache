@@ -176,7 +176,7 @@ import Testing
     // bhv: authbasic001
     @Test("basic credentials are read from the environment when none are passed")
     func testBasicCredentialsAreReadFromTheEnvironmentWhenNoneArePassed() async throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
             let fromEnvironment = try {{className}}(host: "https://api.example.com", username: nil, password: nil, environment: [{{#envVars}}"{{envName}}": "env-{{field}}"{{^-last}}, {{/-last}}{{/envVars}}])
@@ -187,14 +187,14 @@ import Testing
             #expect(await explicit.authHeaders() == ["Authorization": "Basic \(explicitEncoded)"])
         }
 {{/isBasicScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     /* A credential passed by neither route, or an empty variable (unset), fails when the authenticator is built, before any request; the message names the missing credential by its variable. */
     // bhv: authbasic003
     @Test("missing or empty credentials fail at construction")
     func testMissingOrEmptyCredentialsFailAtConstruction() throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
             #expect(throws: ConfigurationException.self) {
@@ -205,14 +205,14 @@ import Testing
             }
         }
 {{/isBasicScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     /* An empty variable counts as unset: construction fails and the message names the missing credential by its variable. */
     // bhv: authbasic012
     @Test("an empty variable counts as unset")
     func testAnEmptyVariableCountsAsUnset() throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
             let error = #expect(throws: ConfigurationException.self) {
@@ -226,7 +226,7 @@ import Testing
             }
         }
 {{/isBasicScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
     /* Each HTTP basic wrapper emits the same Basic header as the base authenticator it extends. */
     @Test(arguments: ["AdminBasic", "PetStoreBasic"])
@@ -310,7 +310,7 @@ import Testing
     func testTheBasicAndBearerSchemeAuthenticatorsSendTheSameHeaderAsTheirBaseAuthenticators() async throws {
         let basicExpected = try await BasicAuthenticator(host: "https://api.example.com", username: "user", password: "pass").authHeaders()
         let bearerExpected = try await BearerAuthenticator(host: "https://api.example.com", token: "xyz").authHeaders()
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBasicScheme}}
         do {
             let wrapper = try {{className}}(host: "https://api.example.com", username: "user", password: "pass")
@@ -329,9 +329,9 @@ import Testing
             }
         }
 {{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
     // MARK: - HTTP Digest (D192)
 
@@ -439,5 +439,5 @@ import Testing
         #expect(String(describing: auth) == "DigestAuthenticator(host: https://api.example.com, username: alice, password: ***)")
         #expect(String(reflecting: auth) == String(describing: auth))
     }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 }

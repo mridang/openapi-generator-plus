@@ -224,7 +224,7 @@ import Testing
     // bhv: authbearer010
     @Test("reads the token from the environment when none is passed")
     func testReadsTheTokenFromTheEnvironmentWhenNoneIsPassed() async throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBearerScheme}}
         do {
             let fromEnvironment = try {{className}}(host: "https://api.example.com", token: nil, environment: [{{#envVars}}"{{envName}}": "env-token"{{/envVars}}])
@@ -233,21 +233,21 @@ import Testing
             #expect(try await explicit.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
 {{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     /* An explicit token wins over the environment, whatever the variable holds. */
     // bhv: authbearer018
     @Test("an explicit token wins over the environment")
     func testAnExplicitTokenWinsOverTheEnvironment() async throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBearerScheme}}
         do {
             let auth = try {{className}}(host: "https://api.example.com", token: "explicit-token", environment: [{{#envVars}}"{{envName}}": "from-environment", {{/envVars}}])
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
         }
 {{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
     /* The variable is read once, when the authenticator is built: a later change to
@@ -266,7 +266,7 @@ import Testing
     // bhv: lifecycle025
     @Test("reads the environment once when the authenticator is built")
     func testReadsTheEnvironmentOnceWhenTheAuthenticatorIsBuilt() async throws {
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBearerScheme}}
         do {
             var environment = [{{#envVars}}"{{envName}}": "first", {{/envVars}}]
@@ -275,10 +275,10 @@ import Testing
             #expect(try await auth.authHeaders() == ["Authorization": "Bearer first"])
         }
 {{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     }
 
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isBearerScheme}}
 {{#isFirstBearerScheme}}
     /* The variable is read once at construction, under the behaviour id of the first bearer scheme. */
@@ -292,7 +292,7 @@ import Testing
     }
 {{/isFirstBearerScheme}}
 {{/isBearerScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     private static func schemeWrapper(_ scheme: String, token: String) throws -> BearerAuthenticator {
         let host = "https://api.example.com"
         switch scheme {

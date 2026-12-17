@@ -983,8 +983,8 @@ import Testing
             errorSchemas: nil)
         #expect(without is NotFoundException)
     }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
     /* A body that does not match the declared schema never hides the real error. */
@@ -1013,8 +1013,8 @@ import Testing
         #expect(err.errorBody == nil)
     }
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
     // bhv: errors019
     @Test("is an exception subclass with status in its string form")

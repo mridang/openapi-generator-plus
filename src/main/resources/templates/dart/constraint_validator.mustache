@@ -2,9 +2,9 @@
 {{#dartConstraintHasDecimal}}
 import 'package:decimal/decimal.dart';
 {{/dartConstraintHasDecimal}}
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 import 'models/{{classFilename}}.dart';
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 /// Checks a request body against the validation keywords of its schema
 /// (minLength, maxLength, pattern, minimum, maximum, exclusiveMinimum,
@@ -16,7 +16,7 @@ import 'models/{{classFilename}}.dart';
 /// checked item by item; any other value that is not a model with
 /// constraints passes. Throws an [ArgumentError] naming the path and the rule
 /// of the first violation.
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 void validateRequestBody(Object body) {
   if (body is List<Object?>) {
     for (var i = 0; i < body.length; i++) {
@@ -30,14 +30,14 @@ void validateRequestBody(Object body) {
 /// Checks one value whose path starts with [prefix]. The type is matched
 /// exactly, so a model that extends another is checked by its own rules.
 void _validateValue(Object? value, String prefix) {
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
   if (value.runtimeType == {{classname}}) {
     _check{{classname}}(value as {{classname}}, prefix);
     return;
   }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isPattern}}
@@ -46,8 +46,8 @@ final RegExp? _{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.
 {{/isPattern}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
-{{#constraintModels}}
+{{/decided.clientConstraintModels}}
+{{#decided.clientConstraintModels}}
 
 /// Checks the properties of a [{{classname}}] in declaration order.
 void _check{{classname}}({{classname}} value, String prefix) {
@@ -133,7 +133,7 @@ void _check{{classname}}({{classname}} value, String prefix) {
   }
 {{/vendorExtensions.constraintProps}}
 }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 {{#dartConstraintHasPattern}}
 
 /// Compiles a schema pattern, or returns null when Dart's engine cannot
@@ -177,7 +177,7 @@ String _at(String prefix, String name) => '$prefix$name';
 /// Throws the argument error for a violation.
 Never _fail(String path, String message) =>
     throw ArgumentError('Invalid request body: $path $message');
-{{/hasConstraintModels}}
-{{^hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
+{{^decided.clientHasConstraintModels}}
 void validateRequestBody(Object body) {}
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}

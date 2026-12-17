@@ -12,9 +12,9 @@ import '../api_http_response.dart';
 import '../api_result.dart';
 import '../api_stream_response.dart';
 import '../auth/authenticator.dart';
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 import '../auth/digest_authenticator.dart';
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 import '../auth/http_aware_authenticator.dart';
 import '../body_source.dart';
 import '../byte_stream.dart';
@@ -358,7 +358,7 @@ class BaseApi {
             tokens);
         headers.addAll(authHeaders);
         authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
         /* HTTP Digest (D192): the answer to the remembered challenge, for
          * this method and request target, once the authenticator has one. */
         if (effectiveAuth is DigestAuthenticator) {
@@ -369,7 +369,7 @@ class BaseApi {
             authNames.add('authorization');
           }
         }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 
         final cookies = effectiveAuth.cookieParams();
         if (cookies.isNotEmpty) {
@@ -524,7 +524,7 @@ class BaseApi {
             } catch (_) {
               /* Fall through to the 401. */
             }
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
           } else if (response.statusCode == 401 &&
               !reauthenticated &&
               replayable &&
@@ -537,7 +537,7 @@ class BaseApi {
             if (challenge != null && effectiveAuth.acceptChallenge(challenge)) {
               continue;
             }
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
           } else if (replayable &&
               retries < maxRetriesLeft &&
               _isRetryableStatus(response.statusCode)) {
@@ -892,7 +892,7 @@ class BaseApi {
           ? ApiException.stripQuery(Uri.parse(url).path)
           : ApiException.stripQuery(url);
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
   /// The request target of [url]: its path and query, without the scheme, the
   /// host or a fragment.
   static String _requestTargetOf(String url) {
@@ -903,7 +903,7 @@ class BaseApi {
     return target.startsWith('/') ? target : '/$target';
   }
 
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
   /// Waits for [delay] before a retry. Overridable so a test does not have to
   /// wait for real time.
   Future<void> sleepBeforeRetry(Duration delay) => _clock.sleep(delay);

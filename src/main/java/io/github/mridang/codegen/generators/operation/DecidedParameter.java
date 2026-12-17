@@ -134,6 +134,124 @@ public final class DecidedParameter {
         return pathAllowReserved;
     }
 
+    /** Whether reserved characters of a form-urlencoded field stay literal (D164). */
+    public boolean formAllowReserved() {
+        return allowReserved && parameter.isFormParam;
+    }
+
+    /** Whether a form-urlencoded field is written with the style and explode of its Encoding Object (D165). */
+    public boolean formStyled() {
+        return parameter.isFormParam && flag(parameter, "formStyled");
+    }
+
+    /** Whether a multipart part declares a Content-Type or fixed part headers (D166). */
+    public boolean partEncoded() {
+        return parameter.isFormParam && flag(parameter, "partEncoded");
+    }
+
+    /** The Content-Type a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partContentType() {
+        return partEncoded() ? parameter.vendorExtensions.get("partContentType") : null;
+    }
+
+    /** The fixed headers a multipart part declares, or null when it declares none. */
+    @Nullable
+    public Object partHeaders() {
+        return partEncoded() ? parameter.vendorExtensions.get("partHeaders") : null;
+    }
+
+    /** The named examples of the parameter, or null when it has none. */
+    @Nullable
+    public Object namedExamples() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("pluralExamples");
+    }
+
+    /** Whether a missing value of the parameter is detected by comparing it with empty text. */
+    @Nullable
+    public Object emptyTextGuard() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("guardsEmpty");
+    }
+
+    /** Whether the Options object holding the parameter may be absent. */
+    @Nullable
+    public Object optionsMayBeAbsent() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("param");
+        return decorators instanceof java.util.Map ? ((java.util.Map<?, ?>) decorators).get("optionsNullable") : null;
+    }
+
+    /** Whether the parameter is a calendar date. */
+    public boolean paramDate() {
+        return parameter.isDate;
+    }
+
+    /** Whether the parameter is a UUID. */
+    public boolean paramUuid() {
+        return parameter.isUuid;
+    }
+
+    /** Whether the parameter is base64 text. */
+    public boolean paramByteArray() {
+        return parameter.isByteArray;
+    }
+
+    /** Whether the parameter is raw bytes. */
+    public boolean paramBinary() {
+        return parameter.isBinary;
+    }
+
+    /** Whether the parameter is a file. */
+    public boolean paramFile() {
+        return parameter.isFile;
+    }
+
+    /** Whether the parameter is a generated model. */
+    public boolean paramModel() {
+        return parameter.isModel;
+    }
+
+    /** Whether the parameter is a map. */
+    public boolean paramMap() {
+        return parameter.isMap;
+    }
+
+    /** Whether the parameter accepts null. */
+    public boolean paramNullable() {
+        return parameter.isNullable;
+    }
+
+    /** Whether the parameter is a named enum of the document. */
+    public boolean paramEnumReference() {
+        return parameter.isEnumRef;
+    }
+
+    /** How the values of an array parameter are joined, or null when the parameter declares no joining. */
+    @Nullable
+    public String paramCollectionFormat() {
+        return parameter.collectionFormat;
+    }
+
+    /** Whether the Options object holding the parameter must be passed. */
+    @Nullable
+    public Object paramOptionsRequired() {
+        Object decorators = parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("op");
+        return decorators instanceof java.util.Map
+                ? ((java.util.Map<?, ?>) decorators).get("optionsParamRequired")
+                : null;
+    }
+
+    /** Whether the Swift SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramSwiftContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("swiftContent");
+    }
+
+    /** Whether the Go SDK writes the parameter through the codec of the media type it declares. */
+    @Nullable
+    public Object paramGoContent() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("goContent");
+    }
+
     /** Whether the value is a list. A deepObject writes a list under its indexes: {@code name[0]}. */
     public boolean valueList() {
         return parameter.isArray;

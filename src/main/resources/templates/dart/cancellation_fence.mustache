@@ -1,13 +1,13 @@
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```dart file
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
   final cancellation = CancellationToken();
-  final pending = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^isOptions}}null, {{/isOptions}}{{#isOptions}}
+  final pending = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotOptions}}null, {{/decidedSlot.slotOptions}}{{#decidedSlot.slotOptions}}
     {{{dataType}}}(cancellationToken: cancellation),
-  {{/isOptions}}{{/vendorExtensions.op.signatureArgs}});
+  {{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}});
   cancellation.cancel();
   try {
     await pending;
@@ -16,5 +16,5 @@ Future<void> {{operationId}}Cancelled({{clientClassName}} client) async {
   }
 }
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}

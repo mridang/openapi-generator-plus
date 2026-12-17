@@ -85,7 +85,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
   /// Creates a new client from its credentials and transport options.
   ///
   /// Each security scheme of the API has one optional credential, named after
-  /// the scheme{{#clientSchemes}}{{#-first}} (`{{/-first}}{{paramName}}{{^-last}}`, `{{/-last}}{{#-last}}`){{/-last}}{{/clientSchemes}}. An operation uses the credential
+  /// the scheme{{#decided.clientClientSchemes}}{{#-first}} (`{{/-first}}{{paramName}}{{^-last}}`, `{{/-last}}{{#-last}}`){{/-last}}{{/decided.clientClientSchemes}}. An operation uses the credential
   /// of the scheme its spec requires, and there is no per-call override. When
   /// no scheme you configured matches, the operation uses [authenticator] if
   /// one is given and otherwise fails before a request is sent. The base URL
@@ -104,17 +104,17 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
   ///     (see [CallHook])
   factory {{clientClassName}}({
     Authenticator? authenticator,
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     Authenticator? {{paramName}},
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     TransportOptions? transportOptions,
     CallHook? callHook,
     Clock? clock,
   }) {
     final schemes = <String, Authenticator>{
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
       if ({{paramName}} != null) '{{schemeName}}': {{paramName}},
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     };
     final host = authenticator ?? (schemes.isEmpty ? null : schemes.values.first);
     if (host == null) {

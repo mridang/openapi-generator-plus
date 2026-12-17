@@ -262,7 +262,7 @@ import Testing
         #expect(!String(reflecting: auth).contains("debug-key-value"))
     }
 
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#isFirstApiKeyScheme}}
     /* The first API-key scheme reads its key from the environment when none is passed, and a passed key wins. */
     // bhv: authapikey021
@@ -278,7 +278,7 @@ import Testing
         #expect(explicitEmitted == ["explicit-key"])
     }
 {{/isFirstApiKeyScheme}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
     private static func schemeWrapper(_ scheme: String, apiKey: String) throws -> ApiKeyAuthenticator {
         let host = "https://api.example.com"
         switch scheme {

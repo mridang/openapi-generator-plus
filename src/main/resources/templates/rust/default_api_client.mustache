@@ -35,8 +35,8 @@ use bytes::Bytes;
 pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
     "authorization",
     "cookie",
-    "proxy-authorization",{{#apiKeyHeaderNames}}
-    "{{nameLower}}",{{/apiKeyHeaderNames}}
+    "proxy-authorization",{{#decided.clientApiKeyHeaderNames}}
+    "{{nameLower}}",{{/decided.clientApiKeyHeaderNames}}
 ];
 
 /// Default implementation of [`ApiClient`] using reqwest.
@@ -2799,7 +2799,7 @@ mod tests {
             assert_eq!(*n, n.to_lowercase(), "all entries must be lowercase: {}", n);
         }
     }
-{{#hasApiKeyHeaderNames}}
+{{#decided.clientHasApiKeyHeaderNames}}
 
     /* ── spec-declared API-key header names are sensitive ── */
 
@@ -2807,13 +2807,13 @@ mod tests {
     /* bhv: transport056 */
     fn sensitive_header_names_includes_api_key_header_names() {
         let names: Vec<&str> = SENSITIVE_HEADER_NAMES.to_vec();
-{{#apiKeyHeaderNames}}        assert!(
+{{#decided.clientApiKeyHeaderNames}}        assert!(
             names.contains(&"{{nameLower}}"),
             "expected spec apiKey header '{{nameLower}}' in {:?}",
             names
         );
-{{/apiKeyHeaderNames}}    }
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientApiKeyHeaderNames}}    }
+{{/decided.clientHasApiKeyHeaderNames}}
     #[test]
     /* bhv: misc095 */
     fn a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd() {

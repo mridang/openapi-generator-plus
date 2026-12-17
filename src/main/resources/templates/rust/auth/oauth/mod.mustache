@@ -1,45 +1,45 @@
 {{>api_info}}
 
-{{#hasAnyOAuth2}}
+{{#decided.clientHasAnyOAuth2}}
 mod oauth2_token_manager;
 pub use oauth2_token_manager::*;
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 
-{{#hasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
 mod oauth2_client_credentials_authenticator;
 pub use oauth2_client_credentials_authenticator::*;
-{{/hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2ClientCredentials}}
 
-{{#hasOAuth2Password}}
-{{^hasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2Password}}
+{{^decided.clientHasOAuth2ClientCredentials}}
 pub mod client_auth_method;
 pub use client_auth_method::*;
-{{/hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2ClientCredentials}}
 mod oauth2_password_authenticator;
 pub use oauth2_password_authenticator::*;
-{{/hasOAuth2Password}}
+{{/decided.clientHasOAuth2Password}}
 
-{{#hasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 mod oauth2_authorization_code_authenticator;
 pub use oauth2_authorization_code_authenticator::*;
-{{/hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
 
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 mod oauth2_implicit_authenticator;
 pub use oauth2_implicit_authenticator::*;
-{{/hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2Implicit}}
 
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 mod oauth2_device_authorization_authenticator;
 pub use oauth2_device_authorization_authenticator::*;
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 
-{{#hasOpenIdConnect}}
+{{#decided.clientHasOpenIdConnect}}
 mod openid_connect_authenticator;
 pub use openid_connect_authenticator::*;
-{{/hasOpenIdConnect}}
+{{/decided.clientHasOpenIdConnect}}
 
 {{! Per-scheme (named) OAuth authenticators generated from the spec's security
     schemes, e.g. machine_auth_client_credentials_authenticator. Rust needs an

@@ -11,15 +11,15 @@ use {{packageName}}::BodySource;
 {{#hasPagedOperation}}
 use {{packageName}}::Paginator;
 {{/hasPagedOperation}}
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 use {{packageName}}::ByteStream;
-{{/hasBinaryStreamOperation}}
-{{#hasJsonLinesStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 use {{packageName}}::JsonLinesStream;
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 use {{packageName}}::SseStream;
-{{/hasSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 {{#hasEventStreamOperation}}
 use {{packageName}}::StreamOptions;
 {{/hasEventStreamOperation}}
@@ -385,7 +385,7 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
     assert_eq!(status.as_u16(), 200);
 }
 
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 /* One optional credential per security scheme, each setter named after the scheme:
  * a client built with the credential of the first scheme is constructed. */
 #[test]
@@ -393,11 +393,11 @@ async fn closing_a_client_never_closes_a_transport_the_caller_supplied() {
 fn takes_one_optional_keyword_credential_per_security_scheme_named_after_it() {
     let host = "{{{basePath}}}";
     let credentials = {{packageName}}::Credentials::new()
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#-first}}
         .with_{{fieldName}}(BearerAuthenticator::new(host, "test-token").unwrap())
 {{/-first}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
         ;
     let client = {{clientClassName}}::with_credentials(host, credentials, None);
     let _ = &client;
@@ -407,10 +407,10 @@ fn takes_one_optional_keyword_credential_per_security_scheme_named_after_it() {
 /* bhv: misc073 */
 fn the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_spec_declares() {
     let host = "{{{basePath}}}";
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
     let _ = {{packageName}}::Credentials::new()
         .with_{{fieldName}}(BearerAuthenticator::new(host, "test-token").unwrap());
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
 }
 #[test]
 /* bhv: lifecycle039 */
@@ -477,7 +477,7 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
     });
 }
 
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 
 
 {{#apiInfo}}
@@ -525,13 +525,13 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     is_{{clientPropertyName}}_group(&client.{{clientPropertyName}});
     let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{classname}}Trait");
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.streamMethodName}}".to_string()));
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}".to_string()));
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}_with_http_info".to_string()));
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 {{/operations}}
 {{/apis}}

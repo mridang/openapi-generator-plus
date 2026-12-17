@@ -114,28 +114,28 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
  */
 export interface {{classname}}Interface {
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
   /** @deprecated This operation is deprecated. */
-{{/isDeprecated}}
-  {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<{{{returnType}}}>;
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+  {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}>;
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
   /** @deprecated This operation is deprecated. */
-{{/isDeprecated}}
-  {{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}>;
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+  {{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>;
+{{#vendorExtensions.decided.opDeprecated}}
   /** @deprecated This operation is deprecated. */
-{{/isDeprecated}}
-  {{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^returnType}}void{{/returnType}}>>;
-{{#vendorExtensions.op.hasPagesMethod}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+  {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>>;
+{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.decided.opDeprecated}}
   /** @deprecated This operation is deprecated. */
-{{/isDeprecated}}
-  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}};
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opDeprecated}}
+  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}};
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 }
 
@@ -164,7 +164,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
     super(apiClient, config, authenticator, schemeAuthenticators);
   }
   {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
 
   /**
 {{#summary}}
@@ -173,105 +173,105 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
    * {{&notes}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.opHasScopeSummary}}
    * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.decided.opResponseSummaries}}
    * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/cookieParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
-   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.op.contentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{#vendorExtensions.decided.opHasContentTypeSelector}}
+   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.decided.opContentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opContentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
+{{/vendorExtensions.decided.opHasContentTypeSelector}}
    * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.op.errorResponses}}
+{{#vendorExtensions.decided.opErrorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.op.errorResponses}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opErrorResponses}}
+{{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
    */
-  async {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<{{{returnType}}}> {
+  async {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}> {
 {{>api/operation_prelude}}
-    return await this.{{#vendorExtensions.op.streamsSse}}invokeApiForSse{{/vendorExtensions.op.streamsSse}}{{#vendorExtensions.op.streamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.op.streamsJsonLines}}<{{{vendorExtensions.op.streamItem}}}>(
+    return await this.{{#vendorExtensions.decided.opStreamsSse}}invokeApiForSse{{/vendorExtensions.decided.opStreamsSse}}{{#vendorExtensions.decided.opStreamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.decided.opStreamsJsonLines}}<{{{vendorExtensions.op.streamItem}}}>(
       '{{httpMethod}}',
       {{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
       queryParams,
       headerParams,
-      {{#hasFormParams}}{{#vendorExtensions.op.hasContentTypeSelector}}requestBody{{/vendorExtensions.op.hasContentTypeSelector}}{{^vendorExtensions.op.hasContentTypeSelector}}formBody{{/vendorExtensions.op.hasContentTypeSelector}}{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+      {{#vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opHasContentTypeSelector}}requestBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}formBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}null{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}},
       [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.op.hasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasContentTypeSelector}}{{^vendorExtensions.op.hasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasContentTypeSelector}},
-      {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}this.resolveRequirementAuth([{{#vendorExtensions.op.securityAlternatives}}[{{#schemeIds}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}]){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}this.resolveSchemeAuth([{{#vendorExtensions.op.securitySchemeOrder}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}]){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}NO_AUTH{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}undefined{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
-      {{#bodyParam}}{{#isBinary}}true{{/isBinary}}{{^isBinary}}false{{/isBinary}}{{/bodyParam}}{{^bodyParam}}false{{/bodyParam}},
-      {{#vendorExtensions.op.streamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.op.streamIsModel}}{{^vendorExtensions.op.streamIsModel}}{{#vendorExtensions.op.streamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}}{{/vendorExtensions.op.streamIsModel}},
-{{#vendorExtensions.op.streamsSse}}
+      {{#vendorExtensions.decided.opHasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}},
+      {{#vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opHasAllOfGroup}}this.resolveRequirementAuth([{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{^vendorExtensions.decided.opHasAllOfGroup}}this.resolveSchemeAuth([{{#vendorExtensions.decided.opSecuritySchemeOrder}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{/vendorExtensions.decided.opHasSecuritySchemes}}{{^vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opSecurityNone}}NO_AUTH{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}undefined{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opHasSecuritySchemes}},
+      {{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}}true{{/vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.paramBinary}}false{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
+      {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
+{{#vendorExtensions.decided.opStreamsSse}}
       {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
-{{/vendorExtensions.op.streamsSse}}
-{{^vendorExtensions.op.streamsSse}}
-      {{#vendorExtensions.op.streamRecordSeparated}}true{{/vendorExtensions.op.streamRecordSeparated}}{{^vendorExtensions.op.streamRecordSeparated}}false{{/vendorExtensions.op.streamRecordSeparated}},
-{{/vendorExtensions.op.streamsSse}}
+{{/vendorExtensions.decided.opStreamsSse}}
+{{^vendorExtensions.decided.opStreamsSse}}
+      {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
+{{/vendorExtensions.decided.opStreamsSse}}
       streamOptions,
-{{#vendorExtensions.op.hasErrorSchemaResponses}}
+{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
       {
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
         '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
           {{{schemaClassName}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
       },
-{{/vendorExtensions.op.hasErrorSchemaResponses}}
-{{^vendorExtensions.op.hasErrorSchemaResponses}}
+{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{^vendorExtensions.decided.opHasErrorSchemaResponses}}
       undefined,
-{{/vendorExtensions.op.hasErrorSchemaResponses}}
+{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
       '{{nickname}}',
-      {{#lambda.tsString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^hasFormParams}}{{#bodyParam}}{{#isModel}},
-      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/isModel}}{{#isArray}}{{#items.isModel}},
-      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/bodyParam}}{{/hasFormParams}}
+      {{#lambda.tsString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{operationIdOriginal}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.tsString}},
+      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramModel}},
+      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/vendorExtensions.decided.paramModel}}{{#isArray}}{{#items.isModel}},
+      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}}
     );
   }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
 
   /**
 {{#summary}}
@@ -280,73 +280,73 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
    * {{&notes}}
 {{/notes}}
-{{#vendorExtensions.op.hasScopeSummary}}
+{{#vendorExtensions.decided.opHasScopeSummary}}
    * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.op.hasScopeSummary}}
-{{#vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.decided.opResponseSummaries}}
    * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
-{{/vendorExtensions.op.responseSummaries}}
+{{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
-{{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.namedExamples}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.opHasOptionsParam}}
 {{#queryParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/queryParams}}
 {{#headerParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/headerParams}}
 {{#formParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/formParams}}
 {{#cookieParams}}
    * @param options.{{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.namedExamples}}
    * @example options.{{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/cookieParams}}
-{{#vendorExtensions.op.hasContentTypeSelector}}
-   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.op.contentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.contentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
-{{/vendorExtensions.op.hasContentTypeSelector}}
+{{#vendorExtensions.decided.opHasContentTypeSelector}}
+   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.decided.opContentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opContentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
+{{/vendorExtensions.decided.opHasContentTypeSelector}}
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-{{#returnType}}
+{{#vendorExtensions.decided.opReturns}}
    * @return {{{returnType}}}
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.op.errorResponses}}
+{{#vendorExtensions.decided.opErrorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.op.errorResponses}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opErrorResponses}}
+{{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
 {{#externalDocs}}
    * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
 {{/externalDocs}}
    */
-  async {{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<{{{returnType}}}{{^returnType}}void{{/returnType}}> {
-{{#returnType}}
-    const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}});
+  async {{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {
+{{#vendorExtensions.decided.opReturns}}
+    const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
      * typed ApiException, never a silently-cast `undefined`. */
@@ -360,63 +360,63 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       );
     }
     return {{nickname}}Result.data as {{{returnType}}};
-{{/returnType}}
-{{^returnType}}
-    await this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}});
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
+    await this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
+{{/vendorExtensions.decided.opReturns}}
   }
 
   /**
    * {{&summary}} (with HTTP info)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.op.errorResponses}}
+{{#vendorExtensions.decided.opErrorResponses}}
    * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.op.errorResponses}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opErrorResponses}}
+{{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
    */
-{{#vendorExtensions.op.pagination.isUrlPaged}}
-  async {{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^returnType}}void{{/returnType}}>> {
-    return await this.{{nickname}}Page({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}});
+{{#vendorExtensions.decided.pagingUrlPaged}}
+  async {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
+    return await this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
   }
 
   /* One page of the list: the first when pageUrl is not given, else the URL the Link header or the body named. */
-  private async {{nickname}}Page({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}, {{/vendorExtensions.op.requestWrapperFields}}pageUrl?: string): Promise<ApiResult<{{{returnType}}}{{^returnType}}void{{/returnType}}>> {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-{{^vendorExtensions.op.pagination.isUrlPaged}}
-  async {{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^returnType}}void{{/returnType}}>> {
-{{/vendorExtensions.op.pagination.isUrlPaged}}
+  private async {{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl?: string): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
+{{/vendorExtensions.decided.pagingUrlPaged}}
+{{^vendorExtensions.decided.pagingUrlPaged}}
+  async {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
+{{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.op.pagination.isUrlPaged}}
+{{#vendorExtensions.decided.pagingUrlPaged}}
     if (pageUrl !== undefined) {
       for (const name of Object.keys(queryParams)) {
         delete queryParams[name];
       }
     }
-{{/vendorExtensions.op.pagination.isUrlPaged}}
-    return await this.{{#vendorExtensions.op.streamsBinary}}invokeApiForStream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invokeApiForResult{{/vendorExtensions.op.streamsBinary}}(
+{{/vendorExtensions.decided.pagingUrlPaged}}
+    return await this.{{#vendorExtensions.decided.opStreamsBinary}}invokeApiForStream{{/vendorExtensions.decided.opStreamsBinary}}{{^vendorExtensions.decided.opStreamsBinary}}invokeApiForResult{{/vendorExtensions.decided.opStreamsBinary}}(
       '{{httpMethod}}',
-      {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl ?? {{/vendorExtensions.op.pagination.isUrlPaged}}{{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
+      {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl ?? {{/vendorExtensions.decided.pagingUrlPaged}}{{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
       queryParams,
       headerParams,
-      {{#hasFormParams}}{{#vendorExtensions.op.hasContentTypeSelector}}requestBody{{/vendorExtensions.op.hasContentTypeSelector}}{{^vendorExtensions.op.hasContentTypeSelector}}formBody{{/vendorExtensions.op.hasContentTypeSelector}}{{/hasFormParams}}{{^hasFormParams}}{{#bodyParam}}{{paramName}}{{/bodyParam}}{{^bodyParam}}null{{/bodyParam}}{{/hasFormParams}},
+      {{#vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opHasContentTypeSelector}}requestBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}formBody{{/vendorExtensions.decided.opHasContentTypeSelector}}{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{paramName}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}null{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}},
       [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-      {{#vendorExtensions.op.hasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasContentTypeSelector}}{{^vendorExtensions.op.hasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.op.hasContentTypeSelector}},
-{{^vendorExtensions.op.streamsBinary}}
-      {{#vendorExtensions.op.hasMultiple2xx}}(json: unknown, statusCode: number): {{{returnType}}} => {
-{{#vendorExtensions.op.successResponses}}
+      {{#vendorExtensions.decided.opHasContentTypeSelector}}requestContentType ?? '{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}}{{^vendorExtensions.decided.opHasContentTypeSelector}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decided.opHasContentTypeSelector}},
+{{^vendorExtensions.decided.opStreamsBinary}}
+      {{#vendorExtensions.decided.opHasMultiple2xx}}(json: unknown, statusCode: number): {{{returnType}}} => {
+{{#vendorExtensions.decided.opSuccessResponses}}
         if ({{#isRange}}statusCode >= 200 && statusCode < 300{{/isRange}}{{^isRange}}statusCode === {{statusCode}}{{/isRange}}) {
           return {{#wrapsReturn}}new {{wrapClass}}({{{decodeJson}}}){{/wrapsReturn}}{{^wrapsReturn}}{{{decodeJson}}}{{/wrapsReturn}};
         }
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.opSuccessResponses}}
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
-{{#vendorExtensions.op.successResponses}}
+{{#vendorExtensions.decided.opSuccessResponses}}
           (value: unknown) => {{#wrapsReturn}}new {{wrapClass}}({{{decodeWrappedValue}}}){{/wrapsReturn}}{{^wrapsReturn}}{{{decodeValue}}}{{/wrapsReturn}},
-{{/vendorExtensions.op.successResponses}}
+{{/vendorExtensions.decided.opSuccessResponses}}
         ];
         let lastError: unknown;
         for (const decode of candidates) {
@@ -428,34 +428,34 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
         }
         throw lastError;
       },
-{{/vendorExtensions.op.hasMultiple2xx}}
-      {{^vendorExtensions.op.hasMultiple2xx}}{{#returnType}}{{#isArray}}{{#returnProperty}}{{#uniqueItems}}(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, {{#items}}{{>deserialize_arg}}{{/items}})){{/uniqueItems}}{{^uniqueItems}}(json: unknown) => ObjectSerializer.deserializeArray(json, {{#items}}{{>deserialize_arg}}{{/items}}){{/uniqueItems}}{{/returnProperty}}{{/isArray}}{{#isMap}}(json: unknown) => ObjectSerializer.deserializeMap(json, {{#returnProperty}}{{#items}}{{>deserialize_arg}}{{/items}}{{/returnProperty}}){{/isMap}}{{^isArray}}{{^isMap}}{{#returnTypeIsPrimitive}}{{#returnProperty}}{{#isByteArray}}{{^isBinary}}(json: unknown) => ObjectSerializer.decodeBase64(json as string){{/isBinary}}{{#isBinary}}(json: unknown) => ObjectSerializer.toBinary(json){{/isBinary}}{{/isByteArray}}{{^isByteArray}}{{#isEnumRef}}(json: unknown) => ObjectSerializer.deserializeEnum<{{{returnType}}}>(json, {{{returnType}}} as unknown as Record<string, unknown>){{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.isDecimalLeaf}}(json: unknown) => ObjectSerializer.deserializeDecimal(json, {{#vendorExtensions.isStringDecimalLeaf}}true{{/vendorExtensions.isStringDecimalLeaf}}{{^vendorExtensions.isStringDecimalLeaf}}false{{/vendorExtensions.isStringDecimalLeaf}})!{{/vendorExtensions.isDecimalLeaf}}{{#vendorExtensions.isBigint}}(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint'){{/vendorExtensions.isBigint}}{{^vendorExtensions.isBigint}}{{^vendorExtensions.isDecimalLeaf}}(json: unknown) => json as {{{returnType}}}{{/vendorExtensions.isDecimalLeaf}}{{/vendorExtensions.isBigint}}{{/isEnumRef}}{{/isByteArray}}{{/returnProperty}}{{/returnTypeIsPrimitive}}{{^returnTypeIsPrimitive}}{{#returnProperty}}{{#isEnumRef}}(json: unknown) => ObjectSerializer.deserializeEnum<{{{returnType}}}>(json, {{{returnType}}} as unknown as Record<string, unknown>){{/isEnumRef}}{{^isEnumRef}}(json: unknown) => ObjectSerializer.deserialize(json, {{returnBaseType}})!{{/isEnumRef}}{{/returnProperty}}{{/returnTypeIsPrimitive}}{{/isMap}}{{/isArray}}{{/returnType}}{{^returnType}}null{{/returnType}},{{/vendorExtensions.op.hasMultiple2xx}}
-{{/vendorExtensions.op.streamsBinary}}
-      {{#vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.hasAllOfGroup}}this.resolveRequirementAuth([{{#vendorExtensions.op.securityAlternatives}}[{{#schemeIds}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.op.securityAlternatives}}]){{/vendorExtensions.op.hasAllOfGroup}}{{^vendorExtensions.op.hasAllOfGroup}}this.resolveSchemeAuth([{{#vendorExtensions.op.securitySchemeOrder}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.op.securitySchemeOrder}}]){{/vendorExtensions.op.hasAllOfGroup}}{{/vendorExtensions.op.hasSecuritySchemes}}{{^vendorExtensions.op.hasSecuritySchemes}}{{#vendorExtensions.op.securityNone}}NO_AUTH{{/vendorExtensions.op.securityNone}}{{^vendorExtensions.op.securityNone}}undefined{{/vendorExtensions.op.securityNone}}{{/vendorExtensions.op.hasSecuritySchemes}},
-      {{#bodyParam}}{{#isBinary}}true{{/isBinary}}{{^isBinary}}false{{/isBinary}}{{/bodyParam}}{{^bodyParam}}false{{/bodyParam}},
-{{^vendorExtensions.op.streamsBinary}}
-      {{#returnType}}'{{#returnProperty}}{{#isBinary}}binary{{/isBinary}}{{^isBinary}}{{#isFile}}binary{{/isFile}}{{^isFile}}{{#isByteArray}}model{{/isByteArray}}{{^isByteArray}}{{#isString}}{{^isEnumRef}}string{{/isEnumRef}}{{#isEnumRef}}model{{/isEnumRef}}{{/isString}}{{^isString}}model{{/isString}}{{/isByteArray}}{{/isFile}}{{/isBinary}}{{/returnProperty}}{{^returnProperty}}model{{/returnProperty}}'{{/returnType}}{{^returnType}}undefined{{/returnType}},
-{{/vendorExtensions.op.streamsBinary}}
+{{/vendorExtensions.decided.opHasMultiple2xx}}
+      {{^vendorExtensions.decided.opHasMultiple2xx}}{{#vendorExtensions.decided.opReturns}}{{#isArray}}{{#returnProperty}}{{#uniqueItems}}(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, {{#items}}{{>deserialize_arg}}{{/items}})){{/uniqueItems}}{{^uniqueItems}}(json: unknown) => ObjectSerializer.deserializeArray(json, {{#items}}{{>deserialize_arg}}{{/items}}){{/uniqueItems}}{{/returnProperty}}{{/isArray}}{{#isMap}}(json: unknown) => ObjectSerializer.deserializeMap(json, {{#returnProperty}}{{#items}}{{>deserialize_arg}}{{/items}}{{/returnProperty}}){{/isMap}}{{^isArray}}{{^isMap}}{{#returnTypeIsPrimitive}}{{#returnProperty}}{{#isByteArray}}{{^isBinary}}(json: unknown) => ObjectSerializer.decodeBase64(json as string){{/isBinary}}{{#isBinary}}(json: unknown) => ObjectSerializer.toBinary(json){{/isBinary}}{{/isByteArray}}{{^isByteArray}}{{#isEnumRef}}(json: unknown) => ObjectSerializer.deserializeEnum<{{{returnType}}}>(json, {{{returnType}}} as unknown as Record<string, unknown>){{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.isDecimalLeaf}}(json: unknown) => ObjectSerializer.deserializeDecimal(json, {{#vendorExtensions.isStringDecimalLeaf}}true{{/vendorExtensions.isStringDecimalLeaf}}{{^vendorExtensions.isStringDecimalLeaf}}false{{/vendorExtensions.isStringDecimalLeaf}})!{{/vendorExtensions.isDecimalLeaf}}{{#vendorExtensions.isBigint}}(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint'){{/vendorExtensions.isBigint}}{{^vendorExtensions.isBigint}}{{^vendorExtensions.isDecimalLeaf}}(json: unknown) => json as {{{returnType}}}{{/vendorExtensions.isDecimalLeaf}}{{/vendorExtensions.isBigint}}{{/isEnumRef}}{{/isByteArray}}{{/returnProperty}}{{/returnTypeIsPrimitive}}{{^returnTypeIsPrimitive}}{{#returnProperty}}{{#isEnumRef}}(json: unknown) => ObjectSerializer.deserializeEnum<{{{returnType}}}>(json, {{{returnType}}} as unknown as Record<string, unknown>){{/isEnumRef}}{{^isEnumRef}}(json: unknown) => ObjectSerializer.deserialize(json, {{returnBaseType}})!{{/isEnumRef}}{{/returnProperty}}{{/returnTypeIsPrimitive}}{{/isMap}}{{/isArray}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}null{{/vendorExtensions.decided.opReturns}},{{/vendorExtensions.decided.opHasMultiple2xx}}
+{{/vendorExtensions.decided.opStreamsBinary}}
+      {{#vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opHasAllOfGroup}}this.resolveRequirementAuth([{{#vendorExtensions.decided.opSecurityAlternatives}}[{{#schemeIds}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/schemeIds}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{^vendorExtensions.decided.opHasAllOfGroup}}this.resolveSchemeAuth([{{#vendorExtensions.decided.opSecuritySchemeOrder}}'{{{schemeId}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecuritySchemeOrder}}]){{/vendorExtensions.decided.opHasAllOfGroup}}{{/vendorExtensions.decided.opHasSecuritySchemes}}{{^vendorExtensions.decided.opHasSecuritySchemes}}{{#vendorExtensions.decided.opSecurityNone}}NO_AUTH{{/vendorExtensions.decided.opSecurityNone}}{{^vendorExtensions.decided.opSecurityNone}}undefined{{/vendorExtensions.decided.opSecurityNone}}{{/vendorExtensions.decided.opHasSecuritySchemes}},
+      {{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}}true{{/vendorExtensions.decided.paramBinary}}{{^vendorExtensions.decided.paramBinary}}false{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
+{{^vendorExtensions.decided.opStreamsBinary}}
+      {{#vendorExtensions.decided.opReturns}}'{{#returnProperty}}{{#isBinary}}binary{{/isBinary}}{{^isBinary}}{{#isFile}}binary{{/isFile}}{{^isFile}}{{#isByteArray}}model{{/isByteArray}}{{^isByteArray}}{{#isString}}{{^isEnumRef}}string{{/isEnumRef}}{{#isEnumRef}}model{{/isEnumRef}}{{/isString}}{{^isString}}model{{/isString}}{{/isByteArray}}{{/isFile}}{{/isBinary}}{{/returnProperty}}{{^returnProperty}}model{{/returnProperty}}'{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}undefined{{/vendorExtensions.decided.opReturns}},
+{{/vendorExtensions.decided.opStreamsBinary}}
       '{{nickname}}',
-      {{#vendorExtensions.op.pagination.isUrlPaged}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.op.pagination.isUrlPaged}}requestOptions,
-{{#vendorExtensions.op.hasErrorSchemaResponses}}
+      {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.decided.pagingUrlPaged}}requestOptions,
+{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
       {
-{{#vendorExtensions.op.errorSchemaResponses}}
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
         '{{{status}}}': (statusCode, responseHeaders, responseBody, request) =>
           {{{schemaClassName}}}.fromErrorResponse(statusCode, responseHeaders, responseBody, request){{^isLast}},{{/isLast}}
-{{/vendorExtensions.op.errorSchemaResponses}}
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
       },
-{{/vendorExtensions.op.hasErrorSchemaResponses}}
-{{^vendorExtensions.op.hasErrorSchemaResponses}}
+{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{^vendorExtensions.decided.opHasErrorSchemaResponses}}
       undefined,
-{{/vendorExtensions.op.hasErrorSchemaResponses}}
-      {{#lambda.tsString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^hasFormParams}}{{#bodyParam}}{{#isModel}},
-      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/isModel}}{{#isArray}}{{#items.isModel}},
-      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/bodyParam}}{{/hasFormParams}}
+{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
+      {{#lambda.tsString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{operationIdOriginal}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.tsString}},
+      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramModel}},
+      {{#lambda.tsString}}{{{baseType}}}{{/lambda.tsString}}{{/vendorExtensions.decided.paramModel}}{{#isArray}}{{#items.isModel}},
+      {{#lambda.tsString}}{{{items.complexType}}}{{/lambda.tsString}}{{/items.isModel}}{{/isArray}}{{/vendorExtensions.decided.opBodyParameter}}{{/vendorExtensions.decided.opFormFields}}
     );
   }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
   /**
 {{#summary}}
@@ -465,123 +465,123 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
    * or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link {{nickname}}WithHttpInfo}, with the same options on each page.
-{{#vendorExtensions.op.pagination.isToken}}
+{{#vendorExtensions.decided.pagingToken}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the
    * list starts, and the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}`
    * it returned.
-{{/vendorExtensions.op.pagination.isToken}}
-{{#vendorExtensions.op.pagination.isId}}
+{{/vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.decided.pagingId}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the
    * list starts, the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}`
    * it returned, and the list ends when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.op.pagination.isId}}
-{{#vendorExtensions.op.pagination.isOffset}}
+{{/vendorExtensions.decided.pagingId}}
+{{#vendorExtensions.decided.pagingOffset}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the
    * first item, and each page after one is requested at the offset past the items it received. The list
-   * ends on an empty page{{#vendorExtensions.op.pagination.hasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.op.pagination.hasHasMore}}.
-{{/vendorExtensions.op.pagination.isOffset}}
-{{#vendorExtensions.op.pagination.isPage}}
+   * ends on an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+{{/vendorExtensions.decided.pagingOffset}}
+{{#vendorExtensions.decided.pagingPage}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of
    * the first request, and each page after one is requested with the next page number. The list ends on
-   * an empty page{{#vendorExtensions.op.pagination.hasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.op.pagination.hasHasMore}}.
-{{/vendorExtensions.op.pagination.isPage}}
-{{#vendorExtensions.op.pagination.isLink}}
+   * an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
+{{/vendorExtensions.decided.pagingPage}}
+{{#vendorExtensions.decided.pagingLink}}
    * The page after each one is the `rel="next"` link of its `Link` header, followed only within
    * the origin of the client.
-{{/vendorExtensions.op.pagination.isLink}}
-{{#vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingLink}}
+{{#vendorExtensions.decided.pagingBody}}
    * The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}`
    * property, followed only within the origin of the client.
-{{/vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingBody}}
    *
 {{#pathParams}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}
 {{/pathParams}}
-{{#bodyParam}}
+{{#vendorExtensions.decided.opBodyParameter}}
    * @param {{paramName}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}{{vendorExtensions.requiredLabel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opHasOptionsParam}}
    * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.op.hasOptionsParam}}
+{{/vendorExtensions.decided.opHasOptionsParam}}
    * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
    * @returns the paginator over the items
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
    * @deprecated This operation is deprecated.
-{{/isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
    */
-  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.requestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
-{{#vendorExtensions.op.pagination.isToken}}
+  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{#vendorExtensions.decided.pagingToken}}
     return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}),
+      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isToken}}
-{{#vendorExtensions.op.pagination.isId}}
+{{/vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.decided.pagingId}}
     return Paginator.ofId<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}),
+      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isId}}
-{{#vendorExtensions.op.pagination.isOffset}}
+{{/vendorExtensions.decided.pagingId}}
+{{#vendorExtensions.decided.pagingOffset}}
     return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (offset) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: offset }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}),
+      (offset) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: offset }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.op.pagination.hasHasMore}}
+{{#vendorExtensions.decided.pagingHasHasMore}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.op.pagination.hasHasMore}}
-{{^vendorExtensions.op.pagination.hasHasMore}}
+{{/vendorExtensions.decided.pagingHasHasMore}}
+{{^vendorExtensions.decided.pagingHasHasMore}}
       undefined,
-{{/vendorExtensions.op.pagination.hasHasMore}}
+{{/vendorExtensions.decided.pagingHasHasMore}}
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isOffset}}
-{{#vendorExtensions.op.pagination.isPage}}
+{{/vendorExtensions.decided.pagingOffset}}
+{{#vendorExtensions.decided.pagingPage}}
     return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (pageNumber) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.op.requestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: pageNumber }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}),
+      (pageNumber) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: pageNumber }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.op.pagination.hasHasMore}}
+{{#vendorExtensions.decided.pagingHasHasMore}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.op.pagination.hasHasMore}}
-{{^vendorExtensions.op.pagination.hasHasMore}}
+{{/vendorExtensions.decided.pagingHasHasMore}}
+{{^vendorExtensions.decided.pagingHasHasMore}}
       undefined,
-{{/vendorExtensions.op.pagination.hasHasMore}}
+{{/vendorExtensions.decided.pagingHasHasMore}}
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isPage}}
-{{#vendorExtensions.op.pagination.isLink}}
+{{/vendorExtensions.decided.pagingPage}}
+{{#vendorExtensions.decided.pagingLink}}
     return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.op.requestWrapperFields}}{{name}}, {{/vendorExtensions.op.requestWrapperFields}}pageUrl),
-{{#vendorExtensions.op.pagination.itemsFromBody}}
+      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl),
+{{#vendorExtensions.decided.pagingItemsFromBody}}
       (page) => page,
-{{/vendorExtensions.op.pagination.itemsFromBody}}
-{{^vendorExtensions.op.pagination.itemsFromBody}}
+{{/vendorExtensions.decided.pagingItemsFromBody}}
+{{^vendorExtensions.decided.pagingItemsFromBody}}
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.op.pagination.itemsFromBody}}
+{{/vendorExtensions.decided.pagingItemsFromBody}}
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isLink}}
-{{#vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingLink}}
+{{#vendorExtensions.decided.pagingBody}}
     return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.op.requestWrapperFields}}{{name}}, {{/vendorExtensions.op.requestWrapperFields}}pageUrl),
+      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
     );
-{{/vendorExtensions.op.pagination.isBody}}
+{{/vendorExtensions.decided.pagingBody}}
   }
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
   {{/operation}}
 }
 {{/operations}}

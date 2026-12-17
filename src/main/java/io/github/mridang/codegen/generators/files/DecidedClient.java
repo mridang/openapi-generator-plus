@@ -208,4 +208,82 @@ public final class DecidedClient {
   public Object clientHasBinaryStreamOperation() {
     return data.get("hasBinaryStreamOperation");
   }
+
+  /** The decided value of {@code perSchemeAuthEntries}. */
+  @Nullable
+  public Object clientPerSchemeAuthEntries() {
+    return data.get("perSchemeAuthEntries");
+  }
+
+  /** The decided value of {@code schemeAuthTests}. */
+  @Nullable
+  public Object clientSchemeAuthTests() {
+    return data.get("schemeAuthTests");
+  }
+
+  /** The decided value of {@code hasOpenIdConnect}. */
+  @Nullable
+  public Object clientHasOpenIdConnect() {
+    return data.get("hasOpenIdConnect");
+  }
+
+  /** The decided value of {@code hasOAuth2Implicit}. */
+  @Nullable
+  public Object clientHasOAuth2Implicit() {
+    return data.get("hasOAuth2Implicit");
+  }
+
+  /** The decided value of {@code hasAnyOAuth2}. */
+  @Nullable
+  public Object clientHasAnyOAuth2() {
+    return data.get("hasAnyOAuth2");
+  }
+
+  /** The decided value of {@code errorSchemas}. */
+  @Nullable
+  public Object clientErrorSchemas() {
+    return data.get("errorSchemas");
+  }
+
+  /** The decided value of {@code hasErrorSchemas}. */
+  @Nullable
+  public Object clientHasErrorSchemas() {
+    return data.get("hasErrorSchemas");
+  }
+
+  /** The decided value of {@code constraintModels}. */
+  @Nullable
+  public Object clientConstraintModels() {
+    return data.get("constraintModels");
+  }
+
+  /** The decided value of {@code hasConstraintModels}. */
+  @Nullable
+  public Object clientHasConstraintModels() {
+    return data.get("hasConstraintModels");
+  }
+
+  /** The decided value of {@code hasServers}. */
+  @Nullable
+  public Object clientHasServers() {
+    return data.get("hasServers");
+  }
+
+  /** The decided value of {@code roundTripModels}. */
+  @Nullable
+  public Object clientRoundTripModels() {
+    return data.get("roundTripModels");
+  }
+
+  /** The decided value of {@code roundTripSchemaChunks}. */
+  @Nullable
+  public Object clientRoundTripSchemaChunks() {
+    return data.get("roundTripSchemaChunks");
+  }
+
+  /** The decided value of {@code hasInfoBlock}. */
+  @Nullable
+  public Object clientHasInfoBlock() {
+    return data.get("hasInfoBlock");
+  }
 }

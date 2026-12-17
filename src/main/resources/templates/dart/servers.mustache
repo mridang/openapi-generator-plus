@@ -20,7 +20,7 @@ import 'server_configuration.dart';
 ///   .server(server1, {'environment': 'staging'})
 ///   .build();
 /// ```
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
 
 /// Server {{serverIndex}}: `{{{serverUrl}}}`{{#serverDescription}}
 ///
@@ -37,15 +37,15 @@ const server{{serverIndex}} = ServerConfiguration(
 {{/serverVariables}}  }{{/hasVariables}}{{^hasVariables}}{}{{/hasVariables}},
   name: '{{#serverName}}{{#lambda.dartString}}{{{serverName}}}{{/lambda.dartString}}{{/serverName}}',
 );
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
 
 /// All server configurations in declaration order.
 ///
 /// The servers and this list are compile-time constants, so none of them can
 /// be modified by a caller.
 const allServers = <ServerConfiguration>[
-{{#serverConfigs}}  server{{serverIndex}},
-{{/serverConfigs}}];
+{{#decided.clientServerConfigs}}  server{{serverIndex}},
+{{/decided.clientServerConfigs}}];
 
 /// The server the specification gives the name [name] (OpenAPI 3.2 `name`).
 ///

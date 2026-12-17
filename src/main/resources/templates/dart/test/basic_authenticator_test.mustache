@@ -381,7 +381,7 @@ void main() {
           equals('passed-user:env-password'));
     });
   });
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 
   group('DigestAuthenticator', () {
     /* The example of RFC 7616 section 3.9.1. */
@@ -463,6 +463,6 @@ void main() {
       expect(shown, isNot(contains('Circle of Life')));
     });
   });
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 }
 {{/generateTests}}

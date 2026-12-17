@@ -1771,7 +1771,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert Enum.all?(seen, &(&1 in tokens))
     end
   end
-{{#hasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 
   describe "OAuth2DeviceAuthorizationAuthenticator" do
     alias {{moduleName}}.Auth.OAuth.DeviceAuthorization
@@ -1962,7 +1962,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert OAuth2DeviceAuthorizationAuthenticator.auth_headers(auth) == %{"Authorization" => "Bearer device_tok"}
       assert inspect(auth) =~ ~s(client_id: "device_client")
     end
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
 {{#deviceTest}}
 
     @tag bhv: "authoauthtwodevice706"
@@ -1974,8 +1974,8 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
       assert auth.scopes == {{{deviceScopes}}}
     end
 {{/deviceTest}}
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
   end
-{{/hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
 end
 {{/generateTests}}

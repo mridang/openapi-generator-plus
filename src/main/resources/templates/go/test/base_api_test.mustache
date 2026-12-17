@@ -25,9 +25,9 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 	"{{packageName}}/internal/digestseam"
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 	"{{packageName}}/pkg"
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/auth/oauth"
@@ -2590,7 +2590,7 @@ func TestBaseApi_ABearerAuthenticatorNeverReplays(t *testing.T) {
 	}
 }
 
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 // ── D192: a 401 with a Digest challenge is answered and replayed once ──
 
 // digestChallengeHeader is the RFC 7616 example challenge.
@@ -2682,7 +2682,7 @@ func TestBaseApi_ALaterRequestAnswersTheRememberedChallengeUpFrontWithTheNonceCo
 	}
 }
 
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 // ── F823: automatic retries with backoff ──
 
 // scriptedReply is one answer of a scriptedServer.

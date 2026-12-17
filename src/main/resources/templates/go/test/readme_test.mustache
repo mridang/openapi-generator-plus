@@ -199,11 +199,11 @@ func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCall
 			t.Errorf("expected the quickstart to contain %q", want)
 		}
 	}
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 	if !strings.Contains(quickstart, "client.{{exampleOperationApi}}.{{exampleOperation.operationId}}(") {
 		t.Errorf("expected the quickstart to call {{exampleOperation.operationId}}")
 	}
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 }
 
 // bhv: langswift087

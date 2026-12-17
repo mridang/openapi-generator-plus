@@ -573,8 +573,8 @@ void main() {
       expect(ApiException.fromResponse(404, ResponseHeaders.empty, '{}'),
           isA<NotFoundException>());
     });
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
     test('a body that does not match its declared error schema keeps the raw body and a cause', tags: ['errors204'], () {
@@ -593,8 +593,8 @@ void main() {
       expect(err.cause, isNotNull);
     });
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
   });
 
   group('ApiException rendering', () {

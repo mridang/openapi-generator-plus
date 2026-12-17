@@ -22,14 +22,14 @@ import (
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#hasSecuritySchemeDescriptions}}
+{{#decided.clientHasSecuritySchemeDescriptions}}
 ### Security schemes
 
-{{#securitySchemeDescriptions}}
+{{#decided.clientSecuritySchemeDescriptions}}
 - `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/securitySchemeDescriptions}}
+{{/decided.clientSecuritySchemeDescriptions}}
 
-{{/hasSecuritySchemeDescriptions}}
+{{/decided.clientHasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -48,7 +48,7 @@ func newClient() (*{{packageName}}.Client, error) {
 }
 ```
 
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 ### Basic Auth
 
 ```go file
@@ -66,8 +66,8 @@ func newClient() (*{{packageName}}.Client, error) {
 }
 ```
 
-{{/hasBasicAuth}}
-{{#hasApiKeyAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasApiKeyAuth}}
 ### API Key
 
 ```go file
@@ -85,8 +85,8 @@ func newClient() (*{{packageName}}.Client, error) {
 }
 ```
 
-{{/hasApiKeyAuth}}
-{{#hasOAuth2ClientCredentials}}
+{{/decided.clientHasApiKeyAuth}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```go file
@@ -102,8 +102,8 @@ func newClient() *{{packageName}}.Client {
 }
 ```
 
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```go file
@@ -121,8 +121,8 @@ func newClient() *{{packageName}}.Client {
 }
 ```
 
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2Password}}
 ### OAuth2 Password
 
 ```go file
@@ -139,8 +139,8 @@ func newClient() *{{packageName}}.Client {
 }
 ```
 
-{{/hasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2Password}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -161,8 +161,8 @@ func newClient() (*{{packageName}}.Client, error) {
 }
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```go file
@@ -179,8 +179,8 @@ func newClient() *{{packageName}}.Client {
 }
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -217,8 +217,8 @@ func newAuthenticator() {{packageName}}.Authenticator {
 }
 ```
 
-{{/hasAnyOAuth2}}
-{{#hasServers}}
+{{/decided.clientHasAnyOAuth2}}
+{{#decided.clientHasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated package exposes each as a `*ServerConfiguration` variable (e.g., `Server0`, `Server1`, ...) plus an `AllServers` slice. A server the spec gives a name is also found by that name with `ServerByName("name")`, which fails with `ErrUnknownServer` when no server has the name. Pass the desired server's URL to the client:
@@ -236,7 +236,7 @@ func newClient() (*{{packageName}}.Client, error) {
 }
 ```
 
-{{/hasServers}}
+{{/decided.clientHasServers}}
 
 ## Testing
 
@@ -310,17 +310,17 @@ import (
 	"{{packageName}}/pkg/models"
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/-first}}
 {{/operation}}
 )
 
-func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}} {
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}}
+func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
+	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	var notFound *{{packageName}}.NotFoundException
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
@@ -386,7 +386,7 @@ A 401 on an OAuth2 or OpenID Connect request calls `InvalidateAccessToken` on th
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `Close()` that aborts the connection instead of draining it, so close it when you stop early (`defer stream.Close()`). `ReadAll()` reads the rest into memory and leaves the stream closed.
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 
 ```go file
 import (
@@ -396,21 +396,21 @@ import (
 	"os"
 
 	"{{packageName}}/pkg"
-{{#binaryStreamOperation}}
-{{#bodyParam}}
+{{#decided.clientBinaryStreamOperation}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}, target string) error {
-	stream, err := client.{{#binaryStreamGroup}}{{baseName}}{{/binaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
+	stream, err := client.{{#decided.clientBinaryStreamGroup}}{{baseName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -425,15 +425,15 @@ func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#v
 	return err
 }
 ```
-{{/binaryStreamOperation}}
-{{/hasBinaryStreamOperation}}
+{{/decided.clientBinaryStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `IdleTimeout` (on `TransportOptionsBuilder`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.Close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `SendStreaming` fails a stream call with `ErrStreamingUnsupported` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodyFromBytes(bytes)`, `BodyFromFile(path)`, `BodyFromReadSeeker(stream)` or `BodyFromFactory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodyFromReader(stream)` (a reader that can seek is replayable). The body is sent as it is read: a known length (bytes, a file, or a length you pass with `WithLength`) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `BodyFromReader` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `*BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and the call options, and returns a `*JsonLinesStream[T]` of the schema type or a `*SseStream[T]` of `ServerSentEvent[T]` (`ID`, `Event`, `Data`, `Retry` and the `Raw` data text; `T` is the schema of the `data`, or a string). Range over its `All()` method, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `WithMaxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#hasJsonLinesStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 
 ```go file
 import (
@@ -441,21 +441,21 @@ import (
 	"fmt"
 
 	"{{packageName}}/pkg"
-{{#jsonLinesStreamOperation}}
-{{#bodyParam}}
+{{#decided.clientJsonLinesStreamOperation}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}) error {
-	feed, err := client.{{#jsonLinesStreamGroup}}{{baseName}}{{/jsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	feed, err := client.{{#decided.clientJsonLinesStreamGroup}}{{baseName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -469,9 +469,9 @@ func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{
 	return nil
 }
 ```
-{{/jsonLinesStreamOperation}}
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientJsonLinesStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 
 ```go file
 import (
@@ -479,21 +479,21 @@ import (
 	"fmt"
 
 	"{{packageName}}/pkg"
-{{#sseStreamOperation}}
-{{#bodyParam}}
+{{#decided.clientSseStreamOperation}}
+{{#vendorExtensions.decided.opBodyParameter}}
 {{#isModel}}
 	"{{packageName}}/pkg/models"
 {{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{/vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}) error {
-	feed, err := client.{{#sseStreamGroup}}{{baseName}}{{/sseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	feed, err := client.{{#decided.clientSseStreamGroup}}{{baseName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
@@ -507,8 +507,8 @@ func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}
 	return nil
 }
 ```
-{{/sseStreamOperation}}
-{{/hasSseStreamOperation}}
+{{/decided.clientSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `WithReconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `WithMaxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.Close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. The call options `WithIdleTimeout` and `WithLastEventID` also apply.
 
@@ -523,16 +523,16 @@ import (
 	"fmt"
 
 	"{{packageName}}/pkg"
-{{#pagedOperation}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#decided.clientPagedOperation}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 )
 
-func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}) error {
-	list := client.{{#pagedGroup}}{{baseName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}})
+func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+	list := client.{{#decided.clientPagedGroup}}{{baseName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	for item, err := range list.Items() {
 		if err != nil {
 			return err
@@ -548,7 +548,7 @@ func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassNa
 	return nil
 }
 ```
-{{/pagedOperation}}
+{{/decided.clientPagedOperation}}
 {{/hasPagedOperation}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is yielded from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent yields a `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: break out of the loop.
@@ -605,23 +605,23 @@ import (
 	"{{packageName}}/pkg/models"
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotOptions}}
 	opts "{{packageName}}/pkg/options"
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
+{{/decidedSlot.slotOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 {{/-first}}
 {{/operation}}
 )
 
-func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.op.signatureArgs}}, {{#isPath}}{{paramName}} {{{dataType}}}{{/isPath}}{{#isBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/isBody}}{{#isOptions}}options *opts.{{{dataType}}}{{/isOptions}}{{#isServer}}server {{packageName}}.{{{dataType}}}{{/isServer}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}} {
+func {{#operation}}{{#-first}}{{#lambda.camelcase}}{{operationId}}{{/lambda.camelcase}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.op.signatureArgs}}, {{paramName}}{{/vendorExtensions.op.signatureArgs}}){{/-first}}{{/operation}}
+	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}
@@ -645,12 +645,12 @@ Each operation has a `...WithHTTPInfo` variant returning `*ApiResult[T]` (`Statu
 `New{{clientClassName}}WithToken(host, accessToken, transportOptions)` resolves each credential once, when the client is built: the argument wins, then `{{envBaseUrlVariable}}` for the host and `{{envTokenVariable}}` for the token; an empty value counts as unset, and a credential that cannot be resolved returns `ErrMissingCredential`. `New{{clientClassName}}WithTokenProvider(host, provider, transportOptions)` takes a `func(ctx context.Context) (string, error)` that runs for every request.
 
 `New{{clientClassName}}WithCredentials(host, {{packageName}}.Credentials{...}, transportOptions)` takes one optional authenticator per security scheme, named after the scheme; each operation uses the credential of the scheme its spec requires and there is no per-call override. Each security scheme has its own authenticator constructor, which resolves a credential the same way: a value you pass wins, an empty string is read once from the scheme's variable (an empty variable counts as unset), and a credential found in neither place returns an error matching `auth.ErrMissingCredential` that names the variable. A Bearer scheme also has `New<Scheme>AuthenticatorWithProvider(host, provider)`, which reads no variable.
-{{#hasSecuritySchemeEnvVars}}
+{{#decided.clientHasSecuritySchemeEnvVars}}
 
-{{#securitySchemeEnvVars}}
+{{#decided.clientSecuritySchemeEnvVars}}
 - `{{envName}}`: the `{{field}}` of the `{{schemeId}}` scheme
-{{/securitySchemeEnvVars}}
-{{/hasSecuritySchemeEnvVars}}
+{{/decided.clientSecuritySchemeEnvVars}}
+{{/decided.clientHasSecuritySchemeEnvVars}}
 
 ### Per-call options
 

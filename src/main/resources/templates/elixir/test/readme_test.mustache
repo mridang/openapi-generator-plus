@@ -40,9 +40,9 @@ defmodule {{moduleName}}.ReadmeTest do
     quickstart = File.read!("examples/quickstart.ex")
 
     assert quickstart =~ "{{moduleName}}.{{clientClassName}}.with_token(host, token)"
-{{#hasExampleOperation}}
-    assert quickstart =~ "{{moduleName}}.Api.{{#exampleOperationGroup}}{{classname}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}(client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}})"
-{{/hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
+    assert quickstart =~ "{{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}})"
+{{/decided.clientHasExampleOperation}}
     assert quickstart =~ "{{moduleName}}.{{clientClassName}}.close(client)"
   end
 

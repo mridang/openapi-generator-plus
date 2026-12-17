@@ -23,14 +23,14 @@ import { {{clientClassName}} } from '{{npmName}}';
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
 {{#hasBearerAuth}}
-{{#hasSecuritySchemeDescriptions}}
+{{#decided.clientHasSecuritySchemeDescriptions}}
 ### Security schemes
 
-{{#securitySchemeDescriptions}}
+{{#decided.clientSecuritySchemeDescriptions}}
 - `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/securitySchemeDescriptions}}
+{{/decided.clientSecuritySchemeDescriptions}}
 
-{{/hasSecuritySchemeDescriptions}}
+{{/decided.clientHasSecuritySchemeDescriptions}}
 
 ### Bearer Token
 
@@ -42,7 +42,7 @@ const client = new {{clientClassName}}(authenticator);
 ```
 
 {{/hasBearerAuth}}
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 ### Basic Auth
 
 ```typescript statements
@@ -52,8 +52,8 @@ const authenticator = new BasicAuthenticator('https://api.example.com', 'usernam
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasBasicAuth}}
-{{#hasApiKeyAuth}}
+{{/decided.clientHasBasicAuth}}
+{{#decided.clientHasApiKeyAuth}}
 ### API Key
 
 ```typescript statements
@@ -63,8 +63,8 @@ const authenticator = new ApiKeyAuthenticator('https://api.example.com', 'key-na
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasApiKeyAuth}}
-{{#hasOAuth2ClientCredentials}}
+{{/decided.clientHasApiKeyAuth}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 ### OAuth2 Client Credentials
 
 ```typescript statements
@@ -75,8 +75,8 @@ const authenticator = new OAuth2ClientCredentialsAuthenticator(
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2AuthorizationCode}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 ### OAuth2 Authorization Code
 
 ```typescript statements
@@ -89,8 +89,8 @@ const authenticator = new OAuth2AuthorizationCodeAuthenticator(
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2Password}}
 ### OAuth2 Password
 
 ```typescript statements
@@ -102,8 +102,8 @@ const authenticator = new OAuth2PasswordAuthenticator(
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2Password}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -121,8 +121,8 @@ authenticator.setAccessToken('your-access-token');
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```typescript statements
@@ -134,8 +134,8 @@ const authenticator = new OpenIdConnectAuthenticator(
 const client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -158,7 +158,7 @@ The Authorization Code and OpenID Connect `buildAuthorizationUrl()` adds a PKCE 
 
 The token manager caches the access token in memory and refreshes it `60` seconds before its declared expiry. This safety margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. The margin is fixed; tune your authorization server's `expires_in` if it is too tight.
 
-{{#hasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 #### Client authentication method
 
 OAuth2 clients can transmit their `client_id` and `client_secret` to the token endpoint two ways (RFC 6749 §2.3.1):
@@ -175,10 +175,10 @@ const authenticator = new OAuth2ClientCredentialsAuthenticator(
   'https://api.example.com', 'client-id', 'client-secret', 'https://auth.example.com/token',
   [], ClientAuthMethod.Basic);
 ```
-{{/hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2ClientCredentials}}
 
-{{/hasAnyOAuth2}}
-{{#hasServers}}
+{{/decided.clientHasAnyOAuth2}}
+{{#decided.clientHasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `Servers` class exposes each as a `ServerConfiguration` static property (e.g., `Servers.SERVER_0`, `Servers.SERVER_1`, ...) plus a `Servers.ALL` array. A server the spec gives a name is also found by that name with `Servers.byName('name')`, which fails with `TypeError` when no server has the name. Pass the desired server's URL to the client:
@@ -189,7 +189,7 @@ import { {{clientClassName}}, Servers } from '{{npmName}}';
 const client = {{clientClassName}}.withToken(Servers.SERVER_0.getUrl(), 'your-token');
 ```
 
-{{/hasServers}}
+{{/decided.clientHasServers}}
 
 ## Testing
 
@@ -313,7 +313,7 @@ Set `clock` in the `{{clientClassName}}Options` argument, as `{ clock }`, to inj
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
-{{#hasBinaryStreamOperation}}
+{{#decided.clientHasBinaryStreamOperation}}
 
 ```typescript file
 import { createWriteStream } from 'node:fs';
@@ -323,9 +323,9 @@ import { {{clientClassName}} } from '{{npmName}}';
 async function saveTo(
   client: {{clientClassName}},
   path: string,
-  ...args: Parameters<{{clientClassName}}['{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}']['{{#binaryStreamOperation}}{{nickname}}{{/binaryStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}']['{{#decided.clientBinaryStreamOperation}}{{nickname}}{{/decided.clientBinaryStreamOperation}}']>
 ): Promise<void> {
-  const stream = await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{#binaryStreamOperation}}{{nickname}}{{/binaryStreamOperation}}(...args);
+  const stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{#decided.clientBinaryStreamOperation}}{{nickname}}{{/decided.clientBinaryStreamOperation}}(...args);
   try {
     console.log(stream.statusCode);
     await stream.pipeTo(Writable.toWeb(createWriteStream(path)));
@@ -334,23 +334,23 @@ async function saveTo(
   }
 }
 ```
-{{/hasBinaryStreamOperation}}
+{{/decided.clientHasBinaryStreamOperation}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `TypeError` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.ofFile(path)` or `BodySource.fromFactory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#hasJsonLinesStreamOperation}}
+{{#decided.clientHasJsonLinesStreamOperation}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function readFeed(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}']['{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/jsonLinesStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}']['{{#decided.clientJsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientJsonLinesStreamOperation}}']>
 ): Promise<void> {
-  const feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{#jsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/jsonLinesStreamOperation}}(...args);
+  const feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{#decided.clientJsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientJsonLinesStreamOperation}}(...args);
   try {
     for await (const item of feed) {
       console.log(item);
@@ -360,17 +360,17 @@ async function readFeed(
   }
 }
 ```
-{{/hasJsonLinesStreamOperation}}
-{{#hasSseStreamOperation}}
+{{/decided.clientHasJsonLinesStreamOperation}}
+{{#decided.clientHasSseStreamOperation}}
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
 
 async function readEvents(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}']['{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/sseStreamOperation}}']>
+  ...args: Parameters<{{clientClassName}}['{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}']['{{#decided.clientSseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientSseStreamOperation}}']>
 ): Promise<void> {
-  const feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{#sseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/sseStreamOperation}}(...args);
+  const feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{#decided.clientSseStreamOperation}}{{vendorExtensions.op.streamMethodName}}{{/decided.clientSseStreamOperation}}(...args);
   try {
     for await (const event of feed) {
       console.log(event.data);
@@ -380,7 +380,7 @@ async function readEvents(
   }
 }
 ```
-{{/hasSseStreamOperation}}
+{{/decided.clientHasSseStreamOperation}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
@@ -391,13 +391,13 @@ An operation that returns a list one page at a time has a `<operation>Pages` met
 
 ```typescript file
 import { {{clientClassName}} } from '{{npmName}}';
-{{#pagedOperation}}
+{{#decided.clientPagedOperation}}
 
 async function listEverything(
   client: {{clientClassName}},
-  ...args: Parameters<{{clientClassName}}['{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}']['{{vendorExtensions.op.pagesMethodName}}']>
+  ...args: Parameters<{{clientClassName}}['{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}']['{{vendorExtensions.op.pagesMethodName}}']>
 ): Promise<void> {
-  const list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(...args);
+  const list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(...args);
   for await (const item of list) {
     console.log(item);
   }
@@ -405,7 +405,7 @@ async function listEverything(
     console.log(`${page.items.length} items, status ${page.result.statusCode}`);
   }
 }
-{{/pagedOperation}}
+{{/decided.clientPagedOperation}}
 ```
 {{/hasPagedOperation}}
 
@@ -439,14 +439,14 @@ Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, 
 
 ### Credentials
 
-An authenticator without an explicit credential reads an environment variable once, when it is built (an empty variable is unset): `{{envTokenVariable}}` (`{{clientClassName}}.withToken`, `BearerAuthenticator`), `{{envVarPrefix}}_API_KEY` (`ApiKeyAuthenticator`), `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD` (`BasicAuthenticator`). The authenticator of a security scheme reads the variable named for that scheme:{{#perSchemeAuthEntries}}{{#envVarsText}} `{{className}}` reads {{{envVarsText}}};{{/envVarsText}}{{/perSchemeAuthEntries}} the OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A missing credential throws a `TypeError` when the authenticator is built. `BearerAuthenticator` and `withToken` also take a function returning the token (or a promise of it), called for every request.
+An authenticator without an explicit credential reads an environment variable once, when it is built (an empty variable is unset): `{{envTokenVariable}}` (`{{clientClassName}}.withToken`, `BearerAuthenticator`), `{{envVarPrefix}}_API_KEY` (`ApiKeyAuthenticator`), `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD` (`BasicAuthenticator`). The authenticator of a security scheme reads the variable named for that scheme:{{#decided.clientPerSchemeAuthEntries}}{{#envVarsText}} `{{className}}` reads {{{envVarsText}}};{{/envVarsText}}{{/decided.clientPerSchemeAuthEntries}} the OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A missing credential throws a `TypeError` when the authenticator is built. `BearerAuthenticator` and `withToken` also take a function returning the token (or a promise of it), called for every request.
 
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
 ### Credentials per security scheme
 
-`{{clientClassName}}` takes one optional credential for each security scheme, named after the scheme:{{#clientSchemes}} `{{paramName}}`{{^-last}},{{/-last}}{{/clientSchemes}}. Pass an object in place of the authenticator: `new {{clientClassName}}({ {{#clientSchemes}}{{#-first}}{{paramName}}{{/-first}}{{/clientSchemes}}: schemeAuthenticator })`. An operation uses the credential of the first scheme in its own security requirement that was given; there is no per-call override. An optional `authenticator` in the same object serves an operation no scheme credential matches, and an operation that needs no authentication never sends a credential. A client with no credential at all throws a `TypeError`.
+`{{clientClassName}}` takes one optional credential for each security scheme, named after the scheme:{{#decided.clientClientSchemes}} `{{paramName}}`{{^-last}},{{/-last}}{{/decided.clientClientSchemes}}. Pass an object in place of the authenticator: `new {{clientClassName}}({ {{#decided.clientClientSchemes}}{{#-first}}{{paramName}}{{/-first}}{{/decided.clientClientSchemes}}: schemeAuthenticator })`. An operation uses the credential of the first scheme in its own security requirement that was given; there is no per-call override. An optional `authenticator` in the same object serves an operation no scheme credential matches, and an operation that needs no authentication never sends a credential. A client with no credential at all throws a `TypeError`.
 
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 ### Cookie parameters
 
 A cookie parameter is sent raw when every character is an RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash); otherwise the call throws a `TypeError` before sending, so percent-encode the value first.
@@ -461,21 +461,21 @@ Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSigna
 
 An operation with optional parameters takes them before the signal: pass `undefined` to skip them.
 
-{{#hasExampleOperation}}
-{{#exampleOperation}}
+{{#decided.clientHasExampleOperation}}
+{{#decided.clientExampleOperation}}
 ```typescript file
 import { {{clientClassName}}, TransportOptions, type Authenticator } from '{{npmName}}';
 
 async function {{nickname}}Cancelled(client: {{clientClassName}}, authenticator: Authenticator): Promise<void> {
   const controller = new AbortController();
-  const perCall = client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}({{#vendorExtensions.op.requestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.op.requestWrapperFields}}{ signal: controller.signal });
+  const perCall = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{^-last}}undefined, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}{ signal: controller.signal });
   const cancellable = new {{clientClassName}}(authenticator, TransportOptions.builder().cancellationToken(controller.signal).build());
   controller.abort();
   await perCall;
 }
 ```
-{{/exampleOperation}}
-{{/hasExampleOperation}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
 
 ### Raw responses, timeouts and the request id
 

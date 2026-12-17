@@ -85,8 +85,8 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
     {{moduleName}}.Errors.PaginationException,
     {{moduleName}}.Errors.SerializationException,
     {{moduleName}}.Errors.OAuth2ServerException,
-    {{moduleName}}.Errors.OAuth2TokenException{{#errorSchemas}},
-    {{moduleName}}.Errors.{{className}}{{/errorSchemas}}
+    {{moduleName}}.Errors.OAuth2TokenException{{#decided.clientErrorSchemas}},
+    {{moduleName}}.Errors.{{className}}{{/decided.clientErrorSchemas}}
   ]
 
   @type t ::
@@ -119,8 +119,8 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
           | {{moduleName}}.Errors.PaginationException.t()
           | {{moduleName}}.Errors.SerializationException.t()
           | {{moduleName}}.Errors.OAuth2ServerException.t()
-          | {{moduleName}}.Errors.OAuth2TokenException.t(){{#errorSchemas}}
-          | {{moduleName}}.Errors.{{className}}.t(){{/errorSchemas}}
+          | {{moduleName}}.Errors.OAuth2TokenException.t(){{#decided.clientErrorSchemas}}
+          | {{moduleName}}.Errors.{{className}}.t(){{/decided.clientErrorSchemas}}
 
   @doc """
   Returns the canonical list of every exception module this SDK can

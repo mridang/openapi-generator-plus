@@ -1406,7 +1406,7 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesStaticTriple(t *testin
 	}
 }
 
-{{#hasApiKeyHeaderNames}}
+{{#decided.clientHasApiKeyHeaderNames}}
 // Gap 3.1: the spec-declared API-key header names harvested from the OpenAPI
 // securitySchemes (apiKey, in: header) must be present in the cross-origin
 // sensitive-header allowlist alongside the static trio.
@@ -1421,12 +1421,12 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		}
 		return false
 	}
-	{{#apiKeyHeaderNames}}
+	{{#decided.clientApiKeyHeaderNames}}
 	if !contains("{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
 			"{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}", sensitiveHeaderAllowlist)
 	}
-	{{/apiKeyHeaderNames}}
+	{{/decided.clientApiKeyHeaderNames}}
 }
 
 // Gap 3.1: a caller-provided, spec-declared API-key header must be stripped
@@ -1437,7 +1437,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 	t.Parallel()
 	// Use the first spec-declared API-key header for the assertion.
 	apiKeyHeader := []string{
-		{{#apiKeyHeaderNames}}"{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}", {{/apiKeyHeaderNames}}
+		{{#decided.clientApiKeyHeaderNames}}"{{#goStringLiteral}}{{{name}}}{{/goStringLiteral}}", {{/decided.clientApiKeyHeaderNames}}
 	}[0]
 
 	var receivedKey string
@@ -1470,7 +1470,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 			apiKeyHeader, receivedKey)
 	}
 }
-{{/hasApiKeyHeaderNames}}
+{{/decided.clientHasApiKeyHeaderNames}}
 
 // close-lifecycle-three-way: sending a request after Close() is a caller
 // mistake. It fails with the ErrClientClosed sentinel, not an SDK error, and

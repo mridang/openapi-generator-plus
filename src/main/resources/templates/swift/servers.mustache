@@ -19,7 +19,7 @@ import Foundation
 /// let url = try Servers.server1.url(variables: ["environment": "staging"])
 /// ```
 public enum Servers {
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
     /// Server {{serverIndex}}: `{{serverUrl}}`{{#serverDescription}}
     ///
     /// {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
@@ -36,11 +36,11 @@ public enum Servers {
         name: {{#lambda.quotedLiteral}}{{#serverName}}{{{serverName}}}{{/serverName}}{{/lambda.quotedLiteral}}
     )
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
     /// All server configurations in declaration order.
     public static let all: [ServerConfiguration] = [
-{{#serverConfigs}}        server{{serverIndex}}{{^-last}},{{/-last}}
-{{/serverConfigs}}    ]
+{{#decided.clientServerConfigs}}        server{{serverIndex}}{{^-last}},{{/-last}}
+{{/decided.clientServerConfigs}}    ]
 
     /// The server the specification gives the name `name` (OpenAPI 3.2 `name`).
     ///

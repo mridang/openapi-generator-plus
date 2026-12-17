@@ -1416,8 +1416,8 @@ func TestApiError_TheErrorFactoryOfAnOperationIsChosenByExactStatusThenRangeThen
 		}
 	}
 }
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
 // bhv: errors204
@@ -1443,9 +1443,9 @@ func TestApiError_ABodyThatDoesNotMatchItsDeclaredErrorSchemaKeepsTheRawBodyAndA
 	}
 }
 {{/-first}}
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 
-{{#errorSchemas}}{{#-first}}
+{{#decided.clientErrorSchemas}}{{#-first}}
 // bhv: langgo126
 func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T) {
 	t.Parallel()
@@ -1481,8 +1481,8 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 {{#-last}}
 }
 {{/-last}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
 // A carriage return, line feed or other control character in a response body appears escaped in the rendered message.
 // bhv: errors085

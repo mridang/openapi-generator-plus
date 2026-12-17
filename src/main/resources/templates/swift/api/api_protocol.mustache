@@ -8,71 +8,71 @@ import Foundation
 /// the optional parameters are provided by the extension below.
 public protocol {{classname}}Protocol: Sendable {
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+    func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}?{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: StreamOptions?) async throws -> {{{returnType}}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    func {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}) async throws{{#returnType}} -> {{{.}}}{{/returnType}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+    func {{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}?{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    func {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}>
-{{#vendorExtensions.op.hasPagesMethod}}
-{{#isDeprecated}}
+{{/vendorExtensions.decided.opDeprecated}}
+    func {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}?{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.decided.opHasMultipleConsumes}}) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}>
+{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{paramName}}: {{#isServer}}(any {{{dataType}}}){{/isServer}}{{^isServer}}{{{dataType}}}{{/isServer}}{{#isBody}}{{#nullable}}?{{/nullable}}{{/isBody}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{#isServer}}?{{/isServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.op.signatureArgs}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opDeprecated}}
+    func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}: {{#decidedSlot.slotServer}}(any {{{dataType}}}){{/decidedSlot.slotServer}}{{^decidedSlot.slotServer}}{{{dataType}}}{{/decidedSlot.slotServer}}{{#decidedSlot.slotBody}}{{#nullable}}?{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}}?{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}?{{/decidedSlot.slotServer}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSignatureArgs}}) -> {{{vendorExtensions.op.pagination.paginatorType}}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 }
 
 extension {{classname}}Protocol {
 {{#operation}}
-{{#vendorExtensions.op.streamOnly}}
+{{#vendorExtensions.decided.opStreamOnly}}
 
     /// The `{{vendorExtensions.op.streamMethodName}}` operation with every optional parameter left out.
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws -> {{{returnType}}} {
-        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: nil)
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}) async throws -> {{{returnType}}} {
+        try await self.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.decided.opHasMultipleConsumes}}{{#vendorExtensions.op.signatureArgs.0}}, {{/vendorExtensions.op.signatureArgs.0}}streamOptions: nil)
     }
-{{/vendorExtensions.op.streamOnly}}
-{{^vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opStreamOnly}}
+{{^vendorExtensions.decided.opStreamOnly}}
 
     /// The `{{operationId}}` operation with every optional parameter left out.
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws{{#returnType}} -> {{{.}}}{{/returnType}} {
-        try await self.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{operationId}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+        try await self.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.decided.opHasMultipleConsumes}})
     }
 
     /// The `{{operationId}}WithHTTPInfo` operation with every optional parameter left out.
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) async throws -> ApiResult<{{#returnType}}{{{.}}}{{/returnType}}{{^returnType}}Void{{/returnType}}> {
-        try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.op.hasMultipleConsumes}})
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}) async throws -> ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}Void{{/vendorExtensions.decided.opReturns}}> {
+        try await self.{{operationId}}WithHTTPInfo({{#vendorExtensions.decided.opSignatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, requestContentType: nil{{/vendorExtensions.decided.opHasMultipleConsumes}})
     }
-{{#vendorExtensions.op.hasPagesMethod}}
+{{#vendorExtensions.decided.opHasPagesMethod}}
 
     /// The `{{vendorExtensions.op.pagesMethodName}}` operation with every optional parameter left out.
-{{#isDeprecated}}
+{{#vendorExtensions.decided.opDeprecated}}
     @available(*, deprecated, message: "This operation is deprecated.")
-{{/isDeprecated}}
-    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.op.signatureArgsRequired}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
-        self.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.op.signatureArgs}})
+{{/vendorExtensions.decided.opDeprecated}}
+    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgsRequired}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{/vendorExtensions.decided.opSignatureArgsRequired}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+        self.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{#nullable}}nil{{/nullable}}{{^nullable}}{{paramName}}{{/nullable}}{{/vendorExtensions.decided.opSignatureArgs}})
     }
-{{/vendorExtensions.op.hasPagesMethod}}
-{{/vendorExtensions.op.streamOnly}}
+{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
 }
 {{/operations}}

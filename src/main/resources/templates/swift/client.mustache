@@ -58,7 +58,7 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             baseURL: authenticator.host(), authenticator: authenticator, schemes: [:],
             transportOptions: transportOptions, callHook: callHook)
     }
-{{#hasClientSchemes}}
+{{#decided.clientHasClientSchemes}}
 
     /// Creates a new client that holds one optional credential per security scheme
     /// the API declares, each named after its scheme.
@@ -71,9 +71,9 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
     ///
     /// - Parameters:
     ///   - host: API base URL.
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
     ///   - {{{paramName}}}: Credential for the `{{{schemeId}}}` security scheme (typically ``{{{className}}}``), or nil for none.
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
     ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
     ///     default transport settings when omitted.
     ///   - callHook: Hook called around every operation call (see ``CallHook``); none when omitted.
@@ -81,23 +81,23 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
     ///   be read or parsed.
     public convenience init(
         host: String,
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         {{{argName}}}: Authenticator? = nil,
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         transportOptions: TransportOptions? = nil,
         callHook: (any CallHook)? = nil
     ) throws {
         var schemes: [String: Authenticator] = [:]
-{{#clientSchemes}}
+{{#decided.clientClientSchemes}}
         if let credential = {{{argName}}} {
             schemes["{{{schemeId}}}"] = credential
         }
-{{/clientSchemes}}
+{{/decided.clientClientSchemes}}
         try self.init(
             baseURL: host, authenticator: nil, schemes: schemes, transportOptions: transportOptions,
             callHook: callHook)
     }
-{{/hasClientSchemes}}
+{{/decided.clientHasClientSchemes}}
 
     private init(
         baseURL: String,

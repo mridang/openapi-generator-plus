@@ -6028,9 +6028,9 @@ const (
 )
 
 var roundTripSchemas = []string{
-{{#roundTripSchemaChunks}}
+{{#decided.clientRoundTripSchemaChunks}}
 	"{{{chunk}}}",
-{{/roundTripSchemaChunks}}
+{{/decided.clientRoundTripSchemaChunks}}
 }
 
 // bhv: serialization850
@@ -6048,11 +6048,11 @@ func TestObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON
 		name  string
 		check func([]byte) (bool, error)
 	}{
-{{#roundTripModels}}
+{{#decided.clientRoundTripModels}}
 		{"{{classname}}", func(data []byte) (bool, error) {
 			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#isEnum}}*first == *second{{/isEnum}}{{^isEnum}}{{#model.vendorExtensions.decided.genericArity}}*first == *second{{/model.vendorExtensions.decided.genericArity}}{{^model.vendorExtensions.decided.genericArity}}first.Equal(second){{/model.vendorExtensions.decided.genericArity}}{{/isEnum}} })
 		}},
-{{/roundTripModels}}
+{{/decided.clientRoundTripModels}}
 	}
 	for _, model := range cases {
 		faker := &roundTripFaker{faker: gofakeit.New(roundTripSeed), schemas: schemas}

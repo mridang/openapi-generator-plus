@@ -6,18 +6,18 @@ guard let token = environment["{{envTokenVariable}}"] else {
     throw ConfigurationException.invalidArgument("{{envTokenVariable}} is not set")
 }
 let client = try {{clientClassName}}.withToken(host: host, accessToken: token)
-{{#hasExampleOperation}}
+{{#decided.clientHasExampleOperation}}
 defer { client.close() }
-{{#exampleOperation}}
-{{#returnType}}
-let result = try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
+{{#decided.clientExampleOperation}}
+{{#vendorExtensions.decided.opReturns}}
+let result = try await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}()
 print(result)
-{{/returnType}}
-{{^returnType}}
-try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}()
-{{/returnType}}
-{{/exampleOperation}}
-{{/hasExampleOperation}}
-{{^hasExampleOperation}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
+try await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}()
+{{/vendorExtensions.decided.opReturns}}
+{{/decided.clientExampleOperation}}
+{{/decided.clientHasExampleOperation}}
+{{^decided.clientHasExampleOperation}}
 client.close()
-{{/hasExampleOperation}}
+{{/decided.clientHasExampleOperation}}

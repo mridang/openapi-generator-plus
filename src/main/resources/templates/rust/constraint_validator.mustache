@@ -3,7 +3,7 @@
 /* The opt-in check of a request body against the validation keywords of its
  * schema (`Configuration::validate_constraints`). Crate-private: the API
  * modules call `validate_request_body` before they serialize a body. */
-{{^hasConstraintModels}}
+{{^decided.clientHasConstraintModels}}
 
 use crate::errors::configuration_exception::ConfigurationException;
 
@@ -12,8 +12,8 @@ use crate::errors::configuration_exception::ConfigurationException;
 pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationException> {
     Ok(())
 }
-{{/hasConstraintModels}}
-{{#hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -234,7 +234,7 @@ fn join(path: &str, name: &str) -> String {
         format!("{}.{}", path, name)
     }
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 {{#vendorExtensions.isTuple}}
 
 impl Validated for crate::models::{{classname}} {
@@ -276,14 +276,14 @@ impl Validated for crate::models::{{classname}} {
     }
 }
 {{/vendorExtensions.isTuple}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
 /// one, passes.
 pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
     if let Some(model) = body.downcast_ref::<crate::models::{{classname}}>() {
         return model.validate("");
     }
@@ -293,7 +293,7 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::{{classname}}>>() {
         return model.validate("");
     }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
     Ok(())
 }
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}

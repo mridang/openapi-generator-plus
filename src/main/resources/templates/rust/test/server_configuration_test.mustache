@@ -448,9 +448,9 @@ fn a_server_built_with_a_fixed_url_reports_exactly_that_url_unchanged() {
 /* bhv: misc156 */
 fn the_list_of_all_generated_servers_keeps_the_order_in_which_they_are_declared() {
     let all = {{packageName}}::servers::all_servers();
-    {{#serverConfigs}}
+    {{#decided.clientServerConfigs}}
     assert_eq!(all[{{serverIndex}}].url_template(), {{packageName}}::servers::server_{{serverIndex}}().url_template());
-    {{/serverConfigs}}
+    {{/decided.clientServerConfigs}}
 }
 fn server_from_template(template: &str, variables: Vec<(&str, ServerVariable)>) -> ServerConfiguration {
     let variables: HashMap<String, ServerVariable> =

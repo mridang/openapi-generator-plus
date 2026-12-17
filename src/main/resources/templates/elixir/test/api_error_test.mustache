@@ -544,8 +544,8 @@ defmodule {{moduleName}}.ApiErrorTest do
     assert %{{moduleName}}.Errors.BadGatewayException{} = from.(502, %{})
     assert %{{moduleName}}.Errors.NotFoundException{} = from.(404, %{"5XX" => RangeFactory})
   end
-{{#hasErrorSchemas}}
-{{#errorSchemas}}
+{{#decided.clientHasErrorSchemas}}
+{{#decided.clientErrorSchemas}}
 {{#-first}}
 
   @tag bhv: "errors204"
@@ -568,8 +568,8 @@ defmodule {{moduleName}}.ApiErrorTest do
     assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
   end
 {{/-first}}
-{{/errorSchemas}}
-{{/hasErrorSchemas}}
+{{/decided.clientErrorSchemas}}
+{{/decided.clientHasErrorSchemas}}
 
   describe "SDK error grouping" do
     @tag bhv: "errors025"

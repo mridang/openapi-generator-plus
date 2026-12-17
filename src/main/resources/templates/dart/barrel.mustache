@@ -14,44 +14,44 @@ export 'src/clock.dart';
 export 'src/api_http_response.dart';
 export 'src/api_result.dart';
 export 'src/api_stream_response.dart';
-{{#hasApiKeyAuth}}
+{{#decided.clientHasApiKeyAuth}}
 export 'src/auth/api_key_authenticator.dart';
 export 'src/auth/api_key_location.dart';
-{{/hasApiKeyAuth}}
+{{/decided.clientHasApiKeyAuth}}
 export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;
 export 'src/auth/base_authenticator.dart';
-{{#hasBasicAuth}}
+{{#decided.clientHasBasicAuth}}
 export 'src/auth/basic_authenticator.dart';
-{{/hasBasicAuth}}
+{{/decided.clientHasBasicAuth}}
 export 'src/auth/bearer_authenticator.dart';
-{{#hasDigestAuth}}
+{{#decided.clientHasDigestAuth}}
 export 'src/auth/digest_authenticator.dart';
-{{/hasDigestAuth}}
+{{/decided.clientHasDigestAuth}}
 export 'src/auth/http_aware_authenticator.dart';
 {{#hasClientAuthMethod}}
 export 'src/auth/oauth/client_auth_method.dart';
 {{/hasClientAuthMethod}}
-{{#hasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2AuthorizationCode}}
 export 'src/auth/oauth/oauth2_authorization_code_authenticator.dart';
-{{/hasOAuth2AuthorizationCode}}
-{{#hasOAuth2ClientCredentials}}
+{{/decided.clientHasOAuth2AuthorizationCode}}
+{{#decided.clientHasOAuth2ClientCredentials}}
 export 'src/auth/oauth/oauth2_client_credentials_authenticator.dart';
-{{/hasOAuth2ClientCredentials}}
-{{#hasOAuth2DeviceAuthorization}}
+{{/decided.clientHasOAuth2ClientCredentials}}
+{{#decided.clientHasOAuth2DeviceAuthorization}}
 export 'src/auth/oauth/oauth2_device_authorization_authenticator.dart';
-{{/hasOAuth2DeviceAuthorization}}
-{{#hasOAuth2Implicit}}
+{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{#decided.clientHasOAuth2Implicit}}
 export 'src/auth/oauth/oauth2_implicit_authenticator.dart';
-{{/hasOAuth2Implicit}}
-{{#hasOAuth2Password}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Password}}
 export 'src/auth/oauth/oauth2_password_authenticator.dart';
-{{/hasOAuth2Password}}
+{{/decided.clientHasOAuth2Password}}
 {{#hasOAuth2TokenManager}}
 export 'src/auth/oauth/oauth2_token_manager.dart';
 {{/hasOAuth2TokenManager}}
-{{#hasOpenIdConnect}}
+{{#decided.clientHasOpenIdConnect}}
 export 'src/auth/oauth/openid_connect_authenticator.dart';
-{{/hasOpenIdConnect}}
+{{/decided.clientHasOpenIdConnect}}
 {{#perSchemeAuthModules}}
 export 'src/auth/{{module}}.dart';
 {{/perSchemeAuthModules}}
@@ -99,9 +99,9 @@ export 'src/errors/too_many_requests_exception.dart';
 export 'src/errors/unauthorized_exception.dart';
 export 'src/errors/unprocessable_entity_exception.dart';
 export 'src/errors/unsupported_media_type_exception.dart';
-{{#errorSchemas}}
+{{#decided.clientErrorSchemas}}
 export 'src/errors/{{classFilename}}.dart';
-{{/errorSchemas}}
+{{/decided.clientErrorSchemas}}
 export 'src/iso8601_duration.dart';
 export 'src/json_lines_stream.dart';
 export 'src/object_serializer.dart' show Decimal, UuidValue;

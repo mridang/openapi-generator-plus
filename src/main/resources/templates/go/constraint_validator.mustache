@@ -3,7 +3,7 @@ package {{packageName}}
 
 import (
 	"errors"
-{{#hasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 	"fmt"
 	"math"
 	"reflect"
@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 
 	"{{packageName}}/pkg/models"
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
 )
 
 // ErrInvalidRequestBody is returned, before anything is sent, when the
@@ -20,7 +20,7 @@ import (
 // validation keyword of its schema. Match it with errors.Is; the message names
 // the path of the value and the rule it breaks.
 var ErrInvalidRequestBody = errors.New("invalid request body")
-{{^hasConstraintModels}}
+{{^decided.clientHasConstraintModels}}
 
 /* validateRequestBody checks a request body against the validation keywords of
  * its schema. The spec declares no model with such a keyword, so every body
@@ -28,8 +28,8 @@ var ErrInvalidRequestBody = errors.New("invalid request body")
 func validateRequestBody(_ any) error {
 	return nil
 }
-{{/hasConstraintModels}}
-{{#hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}
+{{#decided.clientHasConstraintModels}}
 
 /* constraintViolationError is the error of the first broken keyword. Its text
  * is the one message all the SDKs share, so it keeps the capital letter that
@@ -93,7 +93,7 @@ func constraintRegexp(pattern string) *regexp.Regexp {
 	constraintPatterns.Store(pattern, compiled)
 	return compiled
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 {{#vendorExtensions.constraintProps}}
 {{#hasChecks}}
 
@@ -104,7 +104,7 @@ var constraints{{classname}}{{name}} = []constraintCheck{
 }
 {{/hasChecks}}
 {{/vendorExtensions.constraintProps}}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 /* validateRequestBody checks a request body against the validation keywords of
  * its schema and of every model it holds, depth first in declaration order, and
@@ -118,7 +118,7 @@ func validateRequestBody(body any) error {
  * models is checked item by item, its index in brackets in the path. */
 func validateConstraintValue(value any, path string) error {
 	switch v := value.(type) {
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 	case models.{{classname}}:
 		return validate{{classname}}Constraints(&v, path)
 	case *models.{{classname}}:
@@ -133,7 +133,7 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 	}
 	return nil
 }
@@ -145,7 +145,7 @@ func joinConstraintPath(path, name string) string {
 	}
 	return path + "." + name
 }
-{{#constraintModels}}
+{{#decided.clientConstraintModels}}
 
 func validate{{classname}}Constraints(o *models.{{classname}}, path string) error {
 	if o == nil {
@@ -170,7 +170,7 @@ func validate{{classname}}Constraints(o *models.{{classname}}, path string) erro
 {{/vendorExtensions.constraintProps}}
 	return nil
 }
-{{/constraintModels}}
+{{/decided.clientConstraintModels}}
 
 /* checkConstraints runs the checks of one property on its value: a nil pointer
  * (an absent or null value) is not checked. Lengths count code points. */
@@ -256,4 +256,4 @@ func constraintNumber(rv reflect.Value) (float64, bool) {
 	}
 	return 0, false
 }
-{{/hasConstraintModels}}
+{{/decided.clientHasConstraintModels}}

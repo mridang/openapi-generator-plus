@@ -16,7 +16,7 @@ defmodule {{moduleName}}.Servers do
       url = {{moduleName}}.Servers.server_1() |> {{moduleName}}.ServerConfiguration.url(%{"environment" => "staging"})
   """
 
-{{#serverConfigs}}
+{{#decided.clientServerConfigs}}
   @doc ~S"""
   Server {{serverIndex}}: {{{serverUrl}}}{{#serverDescription}}
 
@@ -38,15 +38,15 @@ defmodule {{moduleName}}.Servers do
     }
   end
 
-{{/serverConfigs}}
+{{/decided.clientServerConfigs}}
   @doc """
   All server configurations in declaration order.
   """
   @spec all() :: [{{moduleName}}.ServerConfiguration.t()]
   def all do
     [
-{{#serverConfigs}}      server_{{serverIndex}}(){{^-last}},{{/-last}}
-{{/serverConfigs}}    ]
+{{#decided.clientServerConfigs}}      server_{{serverIndex}}(){{^-last}},{{/-last}}
+{{/decided.clientServerConfigs}}    ]
   end
 
   @doc """

@@ -388,7 +388,7 @@ import Testing
     // bhv: misc156
     @Test("the list of all generated servers keeps the order in which they are declared")
     func testTheListOfAllGeneratedServersKeepsTheOrderInWhichTheyAreDeclared() {
-        #expect(Servers.all.map(\.urlTemplate) == [{{#serverConfigs}}Servers.server{{serverIndex}}.urlTemplate{{^-last}}, {{/-last}}{{/serverConfigs}}])
+        #expect(Servers.all.map(\.urlTemplate) == [{{#decided.clientServerConfigs}}Servers.server{{serverIndex}}.urlTemplate{{^-last}}, {{/-last}}{{/decided.clientServerConfigs}}])
     }
 
     // bhv: misc157
