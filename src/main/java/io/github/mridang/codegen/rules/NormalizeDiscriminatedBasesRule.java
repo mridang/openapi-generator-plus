@@ -21,7 +21,8 @@ import org.slf4j.Logger;
  *
  * <p>A child of a base that keeps its discriminator may list an inherited optional property as
  * required. A subclass cannot narrow the type of an inherited member, so the property stays
- * optional in the child, as the base declares it.
+ * optional in the child, as the base declares it. The discriminator property itself is required
+ * in the base, as OpenAPI demands, because every child gives it a value and would otherwise narrow it.
  */
 public class NormalizeDiscriminatedBasesRule implements CustomNormalizationRule {
 
@@ -46,6 +47,9 @@ public class NormalizeDiscriminatedBasesRule implements CustomNormalizationRule 
                     base.setDiscriminator(null);
                 }
             }
+            if (isAllOfBase(base)) {
+                requireDiscriminatorProperty(base);
+            }
         }
         for (Schema<?> child : schemas.values()) {
             if (child == null || child.getAllOf() == null) {
@@ -61,6 +65,14 @@ public class NormalizeDiscriminatedBasesRule implements CustomNormalizationRule 
                     relax(member, optional);
                 }
             }
+        }
+    }
+
+    private static void requireDiscriminatorProperty(Schema<?> base) {
+        final String property = base.getDiscriminator().getPropertyName();
+        if (base.getProperties() != null && base.getProperties().containsKey(property)
+                && (base.getRequired() == null || !base.getRequired().contains(property))) {
+            base.addRequiredItem(property);
         }
     }
 

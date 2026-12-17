@@ -984,7 +984,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Decision.** Three shapes are rewritten before generation, for all twelve SDKs at once. A `$ref` whose pointer goes below a component, such as `#/components/schemas/Order/properties/status`, is replaced by a copy of its target (a target that refers to itself becomes a component schema of its own). A property whose name is the empty string is ignored with a warning, because no language can declare a member for it and several serialisation libraries read an empty wire name as "use the member's name". A discriminator of an `allOf` base that has no `mapping` and whose property is an enum is ignored with a warning, because without a mapping the discriminator values are the child schema names, which the enum does not hold; the children are then plain compositions of the base.
 
-**Consequences.** A child of an `allOf` base that keeps its discriminator may list an inherited optional property as required; the property stays optional in the child, because a subclass cannot narrow the type of an inherited member.
+**Consequences.** The discriminator property of an `allOf` base is required in the base, as OpenAPI demands, since every child gives it a value. A child of an `allOf` base that keeps its discriminator may list an inherited optional property as required; the property stays optional in the child, because a subclass cannot narrow the type of an inherited member.
 
 ## Under review
 

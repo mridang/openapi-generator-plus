@@ -58,6 +58,25 @@ class NormalizeDiscriminatedBasesRuleTest extends BaseRuleTest<NormalizeDiscrimi
     }
 
     @Test
+    @DisplayName("the discriminator property of a base is required, so no child narrows it")
+    void theDiscriminatorPropertyIsRequired() {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = parse("    Base:\n      type: object\n      properties:\n"
+                + "        kind: {type: string}\n      discriminator: {propertyName: kind}\n");
+
+        assertEquals(List.of("kind"), get(schemas, "Base").getRequired());
+    }
+
+    @SuppressWarnings("rawtypes")
+    private Map<String, Schema> parse(String schemas) {
+        final OpenAPI api = new OpenAPIV3Parser().readContents(
+                "openapi: 3.0.2\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n" + schemas,
+                null, null).getOpenAPI();
+        rule.apply(api, Map.of(), logger);
+        return api.getComponents().getSchemas();
+    }
+
+    @Test
     @DisplayName("an inherited optional property stays optional in a child of a discriminated base")
     void anInheritedOptionalPropertyStaysOptional() {
         final Schema<?> child = get(run("{type: string}", "      discriminator: {propertyName: type}\n"), "Weekly");
