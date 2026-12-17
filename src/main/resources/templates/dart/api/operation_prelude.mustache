@@ -150,83 +150,22 @@
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
 {{#isAllowEmptyValue}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-{{#required}}
-    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainStyledQuery}}};
-{{/required}}
-{{^required}}
-    if (options.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
-    }
-{{/required}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options != null && options.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedStyledQuery}}};
-    }
-{{/vendorExtensions.decided.paramOptionsRequired}}
+{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.styledQuery}}};{{{vendorExtensions.decided.paramText.guardClose}}}
 {{/isAllowEmptyValue}}
 {{^isAllowEmptyValue}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-{{#required}}
-{{#vendorExtensions.decided.queryDeepObject}}
-    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
-      queryParams[k] = v;
-    });
+{{{vendorExtensions.decided.paramText.guardOpen}}}{{#vendorExtensions.decided.queryDeepObject}}{{{vendorExtensions.decided.paramText.indent}}}    serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
+{{{vendorExtensions.decided.paramText.indent}}}      queryParams[k] = v;
+{{{vendorExtensions.decided.paramText.indent}}}    });
+{{/vendorExtensions.decided.queryDeepObject}}{{^vendorExtensions.decided.queryDeepObject}}{{{vendorExtensions.decided.paramText.queryLead}}}{{{vendorExtensions.decided.paramText.indent}}}    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.queryValue}}};
 {{/vendorExtensions.decided.queryDeepObject}}
-{{^vendorExtensions.decided.queryDeepObject}}
-{{{vendorExtensions.decided.paramText.queryLead}}}    queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.plainQueryValue}}};
-{{/vendorExtensions.decided.queryDeepObject}}
-
-{{/required}}
-{{^required}}
-    if (options.{{paramName}} != null) {
-{{#vendorExtensions.decided.queryDeepObject}}
-      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
-        queryParams[k] = v;
-      });
-{{/vendorExtensions.decided.queryDeepObject}}
-{{^vendorExtensions.decided.queryDeepObject}}
-{{{vendorExtensions.decided.paramText.queryLead}}}      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedQueryValue}}};
-{{/vendorExtensions.decided.queryDeepObject}}
-
-    }
-{{/required}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options != null && options.{{paramName}} != null) {
-{{#vendorExtensions.decided.queryDeepObject}}
-      serializeDeepObject('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.decided.paramText.deepObjectReader}}}(options.{{paramName}})).forEach((k, v) {
-        queryParams[k] = v;
-      });
-{{/vendorExtensions.decided.queryDeepObject}}
-{{^vendorExtensions.decided.queryDeepObject}}
-{{{vendorExtensions.decided.paramText.queryLead}}}      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.guardedQueryValue}}};
-{{/vendorExtensions.decided.queryDeepObject}}
-
-    }
-{{/vendorExtensions.decided.paramOptionsRequired}}
+{{{vendorExtensions.decided.paramText.guardClose}}}
 {{/isAllowEmptyValue}}
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{/queryParams}}
 
     final headerParams = <String, String>{};
 {{#headerParams}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-{{#required}}
-    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.requiredHeaderExpression}}};
-{{/required}}
-{{^required}}
-    if (options.{{paramName}} != null) {
-      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerExpression}}};
-    }
-{{/required}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options != null && options.{{paramName}} != null) {
-      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerExpression}}};
-    }
-{{/vendorExtensions.decided.paramOptionsRequired}}
+{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.headerValue}}};{{{vendorExtensions.decided.paramText.guardClose}}}
 {{/headerParams}}
 {{#hasCookieParams}}
     final cookieParts = <String>[];
@@ -238,21 +177,7 @@
        closed with the same ArgumentError so header injection is impossible;
        a single styled string becomes exactly `name=value`. */
 {{#cookieParams}}
-{{#vendorExtensions.decided.paramOptionsRequired}}
-{{#required}}
-    {{{vendorExtensions.decided.paramText.cookieStatement}}}
-{{/required}}
-{{^required}}
-    if (options.{{paramName}} != null) {
-      {{{vendorExtensions.decided.paramText.cookieStatement}}}
-    }
-{{/required}}
-{{/vendorExtensions.decided.paramOptionsRequired}}
-{{^vendorExtensions.decided.paramOptionsRequired}}
-    if (options != null && options.{{paramName}} != null) {
-      {{{vendorExtensions.decided.paramText.cookieStatement}}}
-    }
-{{/vendorExtensions.decided.paramOptionsRequired}}
+{{{vendorExtensions.decided.paramText.guardOpen}}}{{{vendorExtensions.decided.paramText.indent}}}    {{{vendorExtensions.decided.paramText.cookieStatement}}}{{{vendorExtensions.decided.paramText.guardClose}}}
 {{/cookieParams}}
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
@@ -276,28 +201,7 @@
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
 {{#formParams}}
-{{#required}}
-{{^vendorExtensions.decided.optionsMayBeAbsent}}
-    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formValue}}};
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{#vendorExtensions.decided.optionsMayBeAbsent}}
-    if (options != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formValue}}};
-    }
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{/required}}
-{{^required}}
-{{^vendorExtensions.decided.optionsMayBeAbsent}}
-    if (options.{{paramName}} != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.forcedFormValue}}};
-    }
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{#vendorExtensions.decided.optionsMayBeAbsent}}
-    if (options != null && options.{{paramName}} != null) {
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.forcedFormValue}}};
-    }
-{{/vendorExtensions.decided.optionsMayBeAbsent}}
-{{/required}}
+{{{vendorExtensions.decided.paramText.formGuardOpen}}}{{{vendorExtensions.decided.paramText.formIndent}}}    formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.decided.paramText.formAssignment}}};{{{vendorExtensions.decided.paramText.formGuardClose}}}
 {{/formParams}}
 {{#vendorExtensions.decided.opHasMultipleConsumes}}
     /* multi-content-type-binary-body: this operation declares more than one

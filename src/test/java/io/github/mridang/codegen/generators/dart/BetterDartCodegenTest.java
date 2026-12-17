@@ -786,12 +786,12 @@ class BetterDartCodegenTest {
   void parameterValueForms() {
     assertThat(parameterForms(p -> {}))
         .containsEntry("pathExpression", "serializeStyled('day', day, 'path','String', '', 'form', false).toString()")
-        .containsEntry("plainStyledQuery",
+        .containsEntry("styledQuery",
             "maybeAllowReserved(serializeStyled('day', options.day,'query', 'String', '', 'form', false), false)")
-        .containsEntry("headerExpression", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
+        .containsEntry("headerValue", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
         .containsEntry("cookieStatement",
             "cookieParts.add(cookiePairs('day', '${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}', false));")
-        .containsEntry("formValue", "options.day")
+        .containsEntry("formAssignment", "options.day")
         .containsEntry("deepObjectReader", "parameterObject")
         .containsEntry("queryLead", "\n");
     assertThat(parameterForms(p -> {
@@ -799,20 +799,28 @@ class BetterDartCodegenTest {
           p.items = new CodegenProperty();
           p.items.isDate = true;
         }))
-        .containsEntry("formValue", "stringifyDates(options.day)")
+        .containsEntry("formAssignment", "stringifyDates(options.day)")
         .containsEntry("deepObjectReader", "indexedObject");
     assertThat(parameterForms(p -> p.isDate = true))
-        .containsEntry("formValue", "stringifyDate(options.day)")
-        .containsEntry("forcedFormValue", "stringifyDate(options.day!)")
+        .containsEntry("formAssignment", "stringifyDate(options.day!)")
         .containsEntry("guardedStyledQuery",
             "maybeAllowReserved(serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'query', 'String', '', 'form', false), false)")
-        .containsEntry("requiredHeaderExpression",
+        .containsEntry("headerValue",
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
+    assertThat(parameterForms(p -> {
+          p.isDate = true;
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("headerValue",
             "'${serializeStyled('day', stringifyDate(options.day),'header', 'String', '', 'form', false)}'");
     assertThat(parameterForms(p -> {
           p.isDate = true;
+          p.required = true;
           p.isNullable = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
-        .containsEntry("requiredHeaderExpression",
+        .containsEntry("headerValue",
             "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
   }
 
@@ -821,8 +829,8 @@ class BetterDartCodegenTest {
   void parameterEncodingForms() {
     assertThat(parameterForms(p -> p.setContent(new LinkedHashMap<>(Map.of("application/json",
             new org.openapitools.codegen.CodegenMediaType(null, null, null))))))
-        .containsEntry("plainQueryValue", "serialize(options.day)")
-        .containsEntry("headerExpression", "serialize(options.day)")
+        .containsEntry("queryValue", "serialize(options.day)")
+        .containsEntry("headerValue", "serialize(options.day)")
         .containsEntry("pathExpression", "encodePathSegment(serialize(day))")
         .containsEntry("cookieStatement", "cookieParts.add(cookiePairs('day', encodeContentCookie(serialize(options.day)), false));")
         .containsEntry("queryLead", "");
@@ -833,19 +841,47 @@ class BetterDartCodegenTest {
           p.isFormParam = true;
           p.vendorExtensions.put("allowReserved", true);
         }))
-        .containsEntry("formValue", "maybeAllowReserved(options.day, true)");
+        .containsEntry("formAssignment", "maybeAllowReserved(options.day, true)");
     assertThat(parameterForms(p -> {
           p.isFormParam = true;
           p.vendorExtensions.put("formStyled", true);
         }))
-        .containsEntry("formValue",
+        .containsEntry("formAssignment",
             "maybeAllowReserved(serializeStyled('day', options.day, 'query', 'String', '', 'form', false), false)");
     assertThat(parameterForms(p -> {
           p.isFormParam = true;
           p.vendorExtensions.put("partEncoded", true);
           p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
         }))
-        .containsEntry("formValue", "encodedPart(options.day, null, const <String, String>{ r'X-A': r'1' })");
+        .containsEntry("formAssignment", "encodedPart(options.day, null, const <String, String>{ r'X-A': r'1' })");
+  }
+
+  @Test
+  @DisplayName("a parameter is guarded unless it is required and its Options object must be passed")
+  void parameterGuardForms() {
+    assertThat(parameterForms(p -> {
+          p.required = true;
+          p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
+        }))
+        .containsEntry("guardOpen", "")
+        .containsEntry("guardClose", "")
+        .containsEntry("indent", "");
+    assertThat(parameterForms(p -> p.vendorExtensions.put("op", Map.of("optionsParamRequired", true))))
+        .containsEntry("guardOpen", "    if (options.day != null) {\n")
+        .containsEntry("guardClose", "\n    }")
+        .containsEntry("indent", "  ");
+    assertThat(parameterForms(p -> p.required = true))
+        .containsEntry("guardOpen", "    if (options != null && options.day != null) {\n");
+    assertThat(parameterForms(p -> {
+          p.required = true;
+          p.vendorExtensions.put("param", Map.of("optionsNullable", true));
+        }))
+        .containsEntry("formGuardOpen", "    if (options != null) {\n")
+        .containsEntry("formAssignment", "options.day");
+    assertThat(parameterForms(p -> p.required = true))
+        .containsEntry("formGuardOpen", "")
+        .containsEntry("formGuardClose", "")
+        .containsEntry("formIndent", "");
   }
 
   private static Map<String, String> parameterForms(final java.util.function.Consumer<CodegenParameter> shape) {

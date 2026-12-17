@@ -1077,6 +1077,21 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartPlainQueryValue", decided.queryContent() ? content : plainStyled);
         out.put("dartGuardedQueryValue", decided.queryContent() ? content : guardedStyled);
         out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
+        final boolean unguarded = Boolean.TRUE.equals(decided.paramOptionsRequired()) && p.required;
+        final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
+        out.put("dartGuardOpen", guardOpen(unguarded, optionsAbsent, p.paramName));
+        out.put("dartGuardClose", unguarded ? "" : "\n    }");
+        out.put("dartIndent", unguarded ? "" : "  ");
+        out.put("dartStyledQuery", unguarded ? plainStyled : guardedStyled);
+        out.put("dartQueryValue", out.get(unguarded ? "dartPlainQueryValue" : "dartGuardedQueryValue"));
+        final boolean formAbsent = Boolean.TRUE.equals(decided.optionsMayBeAbsent());
+        final boolean formUnguarded = p.required && !formAbsent;
+        out.put("dartFormGuardOpen", p.required && formAbsent
+                ? "    if (options != null) {\n"
+                : guardOpen(formUnguarded, formAbsent, p.paramName));
+        out.put("dartFormGuardClose", formUnguarded ? "" : "\n    }");
+        out.put("dartFormIndent", formUnguarded ? "" : "  ");
+        out.put("dartFormAssignment", formValue(p, decided, wire, p.required ? plain : forced));
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
                 ? "encodePathSegment(serialize(" + p.paramName + "))"
@@ -1084,10 +1099,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ").toString()";
         out.put("dartPathExpression",
                 decided.pathAllowReserved() ? "allowReservedInPath(" + styledPath + ")" : styledPath);
-        out.put("dartHeaderExpression",
-                decided.queryContent() ? content : "'${" + styled(p, wire, guarded, "header") + "}'");
-        out.put("dartRequiredHeaderExpression",
-                decided.queryContent() ? content : "'${" + styled(p, wire, requiredHeader, "header") + "}'");
+        out.put("dartHeaderValue", decided.queryContent()
+                ? content
+                : "'${" + styled(p, wire, unguarded ? requiredHeader : guarded, "header") + "}'");
         final String cookieValue = decided.queryContent()
                 ? "encodeContentCookie(" + content + ")"
                 : "'${" + styled(p, wire, guarded, "cookie") + "}'";
@@ -1095,8 +1109,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 ? "cookieParts.addAll([cookiePairs(" + wire + ", " + guarded + ", " + p.isExplode
                         + ")].where((pair) => pair.isNotEmpty));"
                 : "cookieParts.add(cookiePairs(" + wire + ", " + cookieValue + ", false));");
-        out.put("dartFormValue", formValue(p, decided, wire, plain));
-        out.put("dartForcedFormValue", formValue(p, decided, wire, forced));
+    }
+
+    private static String guardOpen(final boolean unguarded, final boolean optionsAbsent, final String name) {
+        if (unguarded) {
+            return "";
+        }
+        return "    if (" + (optionsAbsent ? "options != null && " : "") + "options." + name + " != null) {\n";
     }
 
     private static String parameterValue(final CodegenParameter p, final String value, final String date) {
@@ -1150,9 +1169,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected PresenceSyntax parameterSyntax() {
         final PresenceSyntax syntax = new PresenceSyntax();
         for (final String form : List.of(
-                "plainStyledQuery", "guardedStyledQuery", "plainQueryValue", "guardedQueryValue",
-                "queryLead", "deepObjectReader", "pathExpression", "headerExpression", "requiredHeaderExpression",
-                "cookieStatement", "formValue", "forcedFormValue")) {
+                "guardOpen", "guardClose", "indent", "formGuardOpen", "formGuardClose", "formIndent",
+                "guardedStyledQuery", "styledQuery", "queryValue", "queryLead", "deepObjectReader",
+                "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
             syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
         }
         return syntax;
