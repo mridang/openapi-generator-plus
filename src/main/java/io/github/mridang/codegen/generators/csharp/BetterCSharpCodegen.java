@@ -18,6 +18,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -35,7 +36,10 @@ import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -856,6 +860,166 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             attachTemplateText(op);
         }
         return result;
+    }
+
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap entry : models.getModels()) {
+                final CodegenModel model = entry.getModel();
+                model.vendorExtensions.put("cs", new ModelText(model));
+                for (final CodegenProperty property : model.vars) {
+                    property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** The C# text of one model that depends on what was decided about it. */
+    public static final class ModelText {
+        private static final String DECODE_HOOK = "global::System.Text.Json.Serialization.IJsonOnDeserialized";
+
+        private final CodegenModel model;
+
+        ModelText(CodegenModel model) {
+            this.model = model;
+        }
+
+        private DecidedModel decided() {
+            return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
+        }
+
+        private boolean guardsAny() {
+            return model.vars.stream().anyMatch(property -> {
+                final DecidedModel.Field field = (DecidedModel.Field) property.vendorExtensions.get("decided");
+                return field != null && !field.inherited() && field.guarded();
+            });
+        }
+
+        /** The visibility of a constructor of the record. */
+        public String constructorVisibility() {
+            return decided().discriminatedBase() ? "protected " : "public ";
+        }
+
+        /** The modifier of the record declaration. */
+        public String recordModifier() {
+            return decided().discriminatedBase() ? "abstract " : "";
+        }
+
+        /** The base list of the record: its parent and the decode hook it implements. */
+        public String recordBases() {
+            final DecidedModel view = decided();
+            final String parent = view.parent();
+            final String inherited = parent == null || parent.isEmpty() ? "" : " : " + parent;
+            if (view.discriminatedBase()) {
+                return inherited + " : " + DECODE_HOOK;
+            }
+            if (view.composesBase() || !guardsAny()) {
+                return inherited;
+            }
+            return inherited + (inherited.isEmpty() ? " : " : ", ") + DECODE_HOOK;
+        }
+
+        /** The assignments of the defaults of inherited properties, each on a line of its own. */
+        public String inheritedDefaults() {
+            final DecidedModel view = decided();
+            if (!view.composesBase()) {
+                return "";
+            }
+            final StringBuilder out = new StringBuilder();
+            for (final DecidedModel.Field field : view.fields()) {
+                if (field.inherited() && field.defaultText() != null) {
+                    out.append("\n        this.").append(field.name()).append(" = ")
+                            .append(field.defaultText()).append(";\n");
+                }
+            }
+            return out.toString();
+        }
+
+        /** The parameterless constructor of an abstract base that composes no base itself. */
+        public String baseConstructor() {
+            final DecidedModel view = decided();
+            return view.discriminatedBase() && !view.composesBase()
+                    ? "\n    protected " + model.classname + "() { }\n" : "";
+        }
+
+        /** What an equality over no properties compares. */
+        public String emptyEquality() {
+            return model.vars.isEmpty() ? "true" : "";
+        }
+
+        /** What the equality summary adds for a record that keeps undeclared properties. */
+        public String equalitySummarySuffix() {
+            return decided().openProperties()
+                    ? "\n    /// (including the AdditionalProperties dictionary)" : "";
+        }
+
+        /** The separator before the undeclared properties in the string form. */
+        public String additionalSeparator() {
+            return decided().hasFields() ? ", " : "";
+        }
+    }
+
+    /** The C# text of one model property that depends on what was decided about it. */
+    public static final class PropertyText {
+        private final CodegenModel model;
+        private final CodegenProperty property;
+        private final String rootNamespace;
+
+        PropertyText(CodegenModel model, CodegenProperty property, String rootNamespace) {
+            this.model = model;
+            this.property = property;
+            this.rootNamespace = rootNamespace;
+        }
+
+        private DecidedModel.Field decided() {
+            return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
+        }
+
+        private String serializer() {
+            return "global::" + rootNamespace + ".ObjectSerializer.";
+        }
+
+        /** The check that refuses a null this property was decoded with, nothing when it takes none. */
+        public String decodeGuard() {
+            final DecidedModel.Field field = decided();
+            if (field.inherited() || !field.guarded()) {
+                return "";
+            }
+            return "        if (_" + field.camelName() + " is null)\n        {\n"
+                    + "            throw new System.Text.Json.JsonException(\"Required property '"
+                    + property.vendorExtensions.get("wireLiteral") + "' on " + model.classname
+                    + " was null\");\n        }\n";
+        }
+
+        /** The comparison of this property with the other record's. */
+        public String equality() {
+            final DecidedModel.Field field = decided();
+            final String arguments = "(this." + field.name() + ", other." + field.name() + ")";
+            return field.equality().content()
+                    ? serializer() + "StructuralEquals" + arguments
+                    : "EqualityComparer<" + field.typeText() + ">.Default.Equals" + arguments;
+        }
+
+        /** The statement that adds this property to the hash code. */
+        public String hash() {
+            final DecidedModel.Field field = decided();
+            final String value = "this." + field.name();
+            return "hash.Add(" + (field.equality().content()
+                    ? serializer() + "StructuralHashCode(" + value + ")" : value) + ");";
+        }
+
+        /** The statement that adds this property to the string form. */
+        public String describe() {
+            final DecidedModel.Field field = decided();
+            final String value = "this." + field.name();
+            return "sb.Append(\"" + (model.vars.indexOf(property) == 0 ? "" : ", ") + field.name()
+                    + "=\").Append(" + (field.redacted()
+                            ? value + " is null ? \"null\" : \"***\""
+                            : serializer() + "Describe(" + value + ")") + ");";
+        }
     }
 
     /** Gives the operation and each of its parameters the C# text the API templates print. */

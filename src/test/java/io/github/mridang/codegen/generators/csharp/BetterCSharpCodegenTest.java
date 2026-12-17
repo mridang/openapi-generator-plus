@@ -480,4 +480,34 @@ class BetterCSharpCodegenTest {
         "new ValueSerializer.EncodedPart(options.Note, \"text/csv\", [new(\"X-Part\", \"a\\\"b\")])",
         text.formValue());
   }
+
+  @Test
+  @DisplayName("a record prints the decode guard, equality, hash and string form of each property")
+  void modelPropertyText(@TempDir final Path tmp) throws IOException {
+    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: Probe, version: 1.0.0}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Login:",
+        "      type: object",
+        "      required: [name, secret]",
+        "      properties:",
+        "        name: {type: string}",
+        "        secret: {type: string, format: password}",
+        "        tags: {type: array, items: {type: string}}",
+        ""), tmp);
+
+    assertThat(text)
+        .contains("public record Login : global::System.Text.Json.Serialization.IJsonOnDeserialized")
+        .contains("throw new System.Text.Json.JsonException(\"Required property 'name' on Login was null\");")
+        .contains("EqualityComparer<string>.Default.Equals(this.Name, other.Name)")
+        .contains("ObjectSerializer.StructuralEquals(this.Tags, other.Tags)")
+        .contains("hash.Add(this.Name);")
+        .contains("ObjectSerializer.StructuralHashCode(this.Tags));")
+        .contains("sb.Append(\"Name=\").Append(")
+        .contains("sb.Append(\", Secret=\").Append(this.Secret is null ? \"null\" : \"***\");");
+  }
 }
