@@ -86,4 +86,63 @@ class SwiftOperationViewTest {
         assertEquals(", ", items.get(0).get("separator"));
         assertEquals("", items.get(1).get("separator"));
     }
+
+    @Test
+    void theAuthenticatorFollowsTheSecurityDecision() {
+        assertEquals(1, view.nilAuths().size());
+        decorators.put("securityNone", true);
+        assertEquals(1, view.noAuths().size());
+        assertEquals(0, view.nilAuths().size());
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
+        assertEquals(List.of("\"a\", \"b\""), view.schemeAuths());
+        decorators.put("hasAllOfGroup", true);
+        decorators.put("securityAlternatives", List.of(
+                Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                Map.of("schemeIds", List.of(Map.of("schemeId", "c")))));
+        assertEquals(List.of(), view.schemeAuths());
+        assertEquals(
+                List.of(Map.of("alternatives", List.of(
+                        Map.of("ids", "\"a\", \"b\"", "separator", ", "),
+                        Map.of("ids", "\"c\"", "separator", "")))),
+                view.requirementAuths());
+    }
+
+    @Test
+    void theRequestBodyIsOneOfFourForms() {
+        assertEquals(1, view.bodylessRequests().size());
+        operation.bodyParam = new org.openapitools.codegen.CodegenParameter();
+        operation.bodyParam.paramName = "pet";
+        assertEquals(List.of("pet"), view.bodyRequests());
+        assertEquals(0, view.bodylessRequests().size());
+        operation.formParams.add(new org.openapitools.codegen.CodegenParameter());
+        assertEquals(1, view.formRequests().size());
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(1, view.formOrBinaryRequests().size());
+        assertEquals(0, view.formRequests().size());
+    }
+
+    @Test
+    void aUrlPagedOperationRequestsThePageUrl() {
+        assertEquals(1, view.plainRequests().size());
+        decorators.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals(1, view.pageRequests().size());
+        assertEquals(0, view.plainRequests().size());
+    }
+
+    @Test
+    void thePathIsAVariableWhenItIsRewritten() {
+        assertEquals("let", view.pathKeyword());
+        operation.pathParams.add(new org.openapitools.codegen.CodegenParameter());
+        assertEquals("var", view.pathKeyword());
+    }
+
+    @Test
+    void onlyTheLastErrorSchemaHasNoComma() {
+        decorators.put("errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
+                Map.of("status", "404", "schemaClassName", "Missing", "isLast", true)));
+        assertEquals(",", view.errorSchemas().get(0).get("lineSeparator"));
+        assertEquals("", view.errorSchemas().get(1).get("lineSeparator"));
+    }
 }

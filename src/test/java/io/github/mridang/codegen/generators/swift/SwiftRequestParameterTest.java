@@ -1,0 +1,143 @@
+package io.github.mridang.codegen.generators.swift;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenParameter;
+
+class SwiftRequestParameterTest {
+
+    private static CodegenParameter parameter(boolean required, boolean optionsRequired) {
+        final CodegenParameter p = new CodegenParameter();
+        p.paramName = "id";
+        p.baseName = "the-id";
+        p.dataType = "String";
+        p.required = required;
+        p.vendorExtensions.put("wireLiteral", "the-id");
+        p.vendorExtensions.put("op", Map.of("optionsParamRequired", optionsRequired));
+        p.vendorExtensions.put("param", Map.of("optionsNullable", !optionsRequired));
+        return decide(p);
+    }
+
+    private static CodegenParameter decide(CodegenParameter p) {
+        p.vendorExtensions.put("decided", DecidedParameter.of(p, "String", "Id", false));
+        return p;
+    }
+
+    private static SwiftRequestParameter row(CodegenParameter p) {
+        return new SwiftRequestParameter(p, true);
+    }
+
+    @Test
+    void aRequiredValueIsCheckedOnlyWhenItsOptionsMustBePassed() {
+        final CodegenParameter p = parameter(true, true);
+        p.vendorExtensions.put("guardsEmpty", true);
+        decide(p);
+        assertEquals(0, new SwiftRequestParameter(p, false).emptyGuards().size());
+        assertEquals(1, row(p).emptyGuards().size());
+        p.isDate = true;
+        assertEquals(2, row(p).emptyGuards().size());
+    }
+
+    @Test
+    void aRequiredPathValueIsCheckedByItsType() {
+        final CodegenParameter p = parameter(true, true);
+        assertEquals(0, row(p).textPathGuards().size());
+        p.isString = true;
+        assertEquals(1, row(p).textPathGuards().size());
+        assertEquals(0, row(p).datePathGuards().size());
+        p.isString = false;
+        p.isDate = true;
+        assertEquals(1, row(p).datePathGuards().size());
+        assertEquals("date", row(p).schemaType());
+    }
+
+    @Test
+    void aValueIsSerializedAsADocumentOrByItsStyle() {
+        final CodegenParameter p = parameter(true, true);
+        assertEquals(1, row(p).styledValues().size());
+        p.vendorExtensions.put("swiftContent", true);
+        assertEquals(1, row(p).contentValues().size());
+        assertEquals(0, row(p).styledValues().size());
+    }
+
+    @Test
+    void aQueryIsBoundByWhetherItAndItsOptionsMayBeAbsent() {
+        assertEquals(1, row(parameter(true, true)).requiredQueries().size());
+        assertEquals(1, row(parameter(false, true)).optionalQueries().size());
+        assertEquals(1, row(parameter(false, false)).absentOptionsQueries().size());
+        assertEquals(0, row(parameter(false, false)).optionalQueries().size());
+    }
+
+    @Test
+    void aQueryTakesOneStatement() {
+        final CodegenParameter p = parameter(true, true);
+        assertEquals(1, row(p).styledQueries().size());
+        p.isAllowEmptyValue = true;
+        assertEquals(1, row(p).emptyValueQueries().size());
+        assertEquals(0, row(p).styledQueries().size());
+        assertEquals(0, row(p).deepObjectQueries().size());
+        assertEquals(0, row(p).contentQueries().size());
+    }
+
+    @Test
+    void aHeaderIsWrittenDirectlyOnlyWhenItIsAlwaysThere() {
+        final SwiftRequestParameter direct = row(parameter(true, true));
+        assertEquals(1, direct.directWrites().size());
+        assertEquals("options.id", direct.value());
+        assertEquals("", direct.indent());
+        final SwiftRequestParameter optional = row(parameter(false, true));
+        assertEquals(1, optional.optionalWrites().size());
+        assertEquals("val", optional.value());
+        assertEquals("    ", optional.indent());
+        assertEquals(1, row(parameter(false, false)).absentOptionsWrites().size());
+    }
+
+    @Test
+    void aCookieIsWrittenAsPairsForItsStyleAndCheckedOtherwise() {
+        final CodegenParameter p = parameter(true, true);
+        assertEquals(1, row(p).styledCookies().size());
+        assertEquals(1, row(p).valueCookies().size());
+        p.vendorExtensions.put("cookieStyle", true);
+        decide(p);
+        assertEquals(1, row(p).pairCookies().size());
+        assertEquals(0, row(p).valueCookies().size());
+    }
+
+    @Test
+    void aFormFieldIsUnwrappedByWhetherItAndItsOptionsMayBeAbsent() {
+        assertEquals(1, row(parameter(true, true)).directFields().size());
+        assertEquals(1, row(parameter(true, false)).requiredAbsentFields().size());
+        assertEquals(1, row(parameter(false, true)).optionalFields().size());
+        assertEquals(1, row(parameter(false, false)).optionalAbsentFields().size());
+        assertEquals("options.id", row(parameter(true, true)).formValue());
+        assertEquals("val", row(parameter(false, true)).formValue());
+    }
+
+    @Test
+    void anEncodedPartCarriesItsContentTypeAndHeaders() {
+        final CodegenParameter p = parameter(true, false);
+        p.isFormParam = true;
+        assertEquals(0, row(p).encodedParts().size());
+        assertEquals(1, row(p).untypedParts().size());
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partContentType", "text/csv");
+        p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        decide(p);
+        assertEquals(1, row(p).encodedParts().size());
+        assertEquals(List.of("text/csv"), row(p).partContentTypes());
+        assertEquals("X-A", row(p).partHeaders().get(0).get("name"));
+    }
+
+    @Test
+    void aFormFieldHasOneValueForm() {
+        final CodegenParameter p = parameter(true, true);
+        assertEquals(1, row(p).plainFields().size());
+        p.isDate = true;
+        assertEquals(1, row(p).dateFields().size());
+        assertEquals(0, row(p).plainFields().size());
+    }
+}

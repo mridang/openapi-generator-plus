@@ -1,0 +1,20 @@
+{{#pairCookies}}
+        {{indent}}let {{{name}}}CookiePairs = try ValueSerializer.cookiePairs("{{{wire}}}", value: {{{value}}}, explode: {{explode}})
+        {{indent}}if !{{{name}}}CookiePairs.isEmpty {
+        {{indent}}    cookieParts.append({{{name}}}CookiePairs)
+        {{indent}}}
+{{/pairCookies}}
+{{#contentCookies}}
+        {{indent}}let {{{name}}}CookieValue = ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize({{{value}}}))
+{{/contentCookies}}
+{{#styledCookies}}
+        {{indent}}let {{{name}}}CookieValue = "\({{>api/styled_cookie_value}} ?? "")"
+{{/styledCookies}}
+{{#valueCookies}}
+        {{indent}}if !BaseApi.isValidCookieValue({{{name}}}CookieValue) {
+        {{indent}}    throw ConfigurationException.invalidArgument(
+        {{indent}}        "Cookie value for '{{{wire}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+        {{indent}}    )
+        {{indent}}}
+        {{indent}}cookieParts.append("{{{wire}}}=\({{{name}}}CookieValue)")
+{{/valueCookies}}

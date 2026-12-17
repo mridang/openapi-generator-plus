@@ -226,249 +226,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
-                RequestText.decide(op, String.valueOf(operations.get("classname")));
                 OperationText.decide(op);
                 op.vendorExtensions.put("swiftView", new SwiftOperationView(op));
             }
         }
         return result;
-    }
-
-    /**
-     * How the parameters of one operation are written into its request, as the texts
-     * {@code operation_prelude.mustache} prints. Each parameter carries {@code swiftGuard} (the
-     * check that refuses a missing required value, empty when there is none) and, outside the
-     * path, {@code swiftWrite} (the statements that add it to the request); a path parameter
-     * carries {@code swiftPathValue}, the expression that replaces its placeholder.
-     */
-    static final class RequestText {
-        private static final String BODY = "        ";
-        private static final String NESTED = "            ";
-        private static final String CLOSE = BODY + "}\n";
-
-        private RequestText() {}
-
-        static void decide(CodegenOperation op, String classname) {
-            final Object decorator = op.vendorExtensions.get("op");
-            final boolean optionsRequired = decorator instanceof Map
-                    && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("optionsParamRequired"));
-            final String operation = classname + "." + op.operationId;
-            for (final CodegenParameter p : op.pathParams) {
-                p.vendorExtensions.put("swiftGuard", pathGuard(p, operation));
-                p.vendorExtensions.put("swiftPathValue", pathValue(p));
-            }
-            for (final CodegenParameter p : op.queryParams) {
-                p.vendorExtensions.put("swiftGuard", guard(p, optionsRequired, operation));
-                p.vendorExtensions.put("swiftWrite", query(p));
-            }
-            for (final CodegenParameter p : op.headerParams) {
-                p.vendorExtensions.put("swiftGuard", guard(p, optionsRequired, operation));
-                p.vendorExtensions.put("swiftWrite", leading(header(p)));
-            }
-            for (final CodegenParameter p : op.formParams) {
-                p.vendorExtensions.put("swiftGuard", guard(p, optionsRequired, operation));
-                p.vendorExtensions.put("swiftWrite", leading(form(p)));
-            }
-            for (final CodegenParameter p : op.cookieParams) {
-                p.vendorExtensions.put("swiftGuard", guard(p, optionsRequired, operation));
-                p.vendorExtensions.put("swiftWrite", leading(cookie(p)));
-            }
-        }
-
-        /* A text appended to the end of a template line starts on a new line instead of ending one. */
-        private static String leading(String lines) {
-            return "\n" + lines.substring(0, lines.length() - 1);
-        }
-
-        private static DecidedParameter decided(CodegenParameter p) {
-            return (DecidedParameter) Objects.requireNonNull(p.vendorExtensions.get("decided"));
-        }
-
-        private static String wire(CodegenParameter p) {
-            return Objects.toString(p.vendorExtensions.get("wireLiteral"), "");
-        }
-
-        private static boolean content(CodegenParameter p) {
-            return Boolean.TRUE.equals(p.vendorExtensions.get("swiftContent"));
-        }
-
-        private static String schemaType(CodegenParameter p) {
-            return p.isDate ? "date" : p.dataType;
-        }
-
-        private static String styled(
-                CodegenParameter p, String value, String location, String type, boolean joined) {
-            return "ValueSerializer.serializeStyled(\"" + wire(p) + "\", value: " + value
-                    + ", location: \"" + location + "\", schemaType: \"" + type
-                    + "\", collectionFormat: \"" + (joined ? Objects.toString(p.collectionFormat, "") : "")
-                    + "\", style: \"" + Objects.toString(p.style, "") + "\", explode: " + p.isExplode + ")";
-        }
-
-        static String pathGuard(CodegenParameter p, String operation) {
-            if (!p.required) {
-                return "";
-            }
-            final String head = BODY + "try ValueSerializer.requirePathParam(\"" + p.paramName + "\", "
-                    + p.paramName;
-            final String tail = ", operation: \"" + operation + "\")\n";
-            return (p.isString ? head + ", style: \"" + Objects.toString(p.style, "") + "\"" + tail : "")
-                    + (p.isDate ? head + tail : "");
-        }
-
-        static String guard(CodegenParameter p, boolean optionsRequired, String operation) {
-            if (!optionsRequired || !p.required) {
-                return "";
-            }
-            final String condition = decided(p).queryRequiredNullable()
-                    ? "options." + p.paramName + "?.isEmpty != true"
-                    : "!options." + p.paramName + ".isEmpty";
-            final String text = BODY + "guard " + condition + " else {\n" + NESTED
-                    + "throw ConfigurationException.invalidArgument(\"Missing the required parameter '"
-                    + p.paramName + "' when calling " + operation + "\")\n" + CLOSE;
-            return (Boolean.TRUE.equals(decided(p).emptyTextGuard()) ? text : "") + (p.isDate ? text : "");
-        }
-
-        static String pathValue(CodegenParameter p) {
-            final String value = content(p)
-                    ? "ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize(" + p.paramName + "))"
-                    : "\"\\(" + styled(p, p.paramName, "path", schemaType(p), true) + " ?? \"\")\"";
-            return decided(p).pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" + value + ")" : value;
-        }
-
-        static String query(CodegenParameter p) {
-            final DecidedParameter d = decided(p);
-            final String key = "queryParams[\"" + wire(p) + "\"] = ";
-            final String reserved = ", allowReserved: " + d.allowReserved() + ")";
-            if (d.queryRequiredNullable()) {
-                return BODY + "if let val = options." + p.paramName + " {\n"
-                        + NESTED + key + "ValueSerializer.maybeAllowReserved("
-                        + styled(p, "val", "query", p.dataType, true) + reserved + "\n"
-                        + BODY + "} else {\n"
-                        + NESTED + key + "ValueSerializer.allowEmptyQuery(\"\")\n" + CLOSE;
-            }
-            final String open;
-            if (!Boolean.TRUE.equals(d.paramOptionsRequired())) {
-                open = BODY + "if let options = options, let val = options." + p.paramName + " {\n";
-            } else if (p.required) {
-                open = BODY + "do {\n" + NESTED + "let val = options." + p.paramName + "\n";
-            } else {
-                open = BODY + "if let val = options." + p.paramName + " {\n";
-            }
-            final String styledValue =
-                    "ValueSerializer.maybeAllowReserved(" + styled(p, "val", "query", schemaType(p), true) + reserved;
-            final String statement;
-            if (p.isAllowEmptyValue) {
-                statement = NESTED + key + "ValueSerializer.allowEmptyQuery(" + styledValue + ")\n";
-            } else if (d.queryDeepObject()) {
-                statement = NESTED + "for (k, v) in try ValueSerializer.serializeDeepObjectValue(\"" + wire(p)
-                        + "\", value: val) {\n" + NESTED + "    queryParams[k] = v\n" + NESTED + "}\n";
-            } else if (d.queryContent()) {
-                statement = NESTED + "/* Serialize through ObjectSerializer so a Date-bearing content param\n"
-                        + NESTED + " * emits RFC 3339 via the shared date-strategy encoder, matching every\n"
-                        + NESTED + " * other serialization path (a bare JSONEncoder would default to\n"
-                        + NESTED + " * .deferredToDate and emit epoch-seconds doubles instead). */\n"
-                        + NESTED + key + "try ObjectSerializer.serialize(val)\n";
-            } else {
-                statement = NESTED + key + styledValue + "\n";
-            }
-            return open + statement + CLOSE;
-        }
-
-        static String header(CodegenParameter p) {
-            final boolean optionsRequired = Boolean.TRUE.equals(decided(p).paramOptionsRequired());
-            final boolean direct = optionsRequired && p.required;
-            final String value = direct ? "options." + p.paramName : "val";
-            final String expression = content(p)
-                    ? "try ObjectSerializer.serialize(" + value + ")"
-                    : "try ValueSerializer.headerValue(" + styled(p, value, "header", schemaType(p), false) + ")";
-            final String statement = "headerParams[\"" + wire(p) + "\"] = " + expression + "\n";
-            if (direct) {
-                return BODY + statement;
-            }
-            return open(p, optionsRequired) + NESTED + statement + CLOSE;
-        }
-
-        private static String open(CodegenParameter p, boolean optionsRequired) {
-            return BODY + "if let " + (optionsRequired ? "" : "options = options, let ")
-                    + "val = options." + p.paramName + " {\n";
-        }
-
-        static String cookie(CodegenParameter p) {
-            final boolean optionsRequired = Boolean.TRUE.equals(decided(p).paramOptionsRequired());
-            final boolean direct = optionsRequired && p.required;
-            final String value = direct ? "options." + p.paramName : "val";
-            final String indent = direct ? BODY : NESTED;
-            final String statements;
-            if (decided(p).cookieStyle()) {
-                final String pairs = p.paramName + "CookiePairs";
-                statements = indent + "let " + pairs + " = try ValueSerializer.cookiePairs(\"" + wire(p)
-                        + "\", value: " + value + ", explode: " + p.isExplode + ")\n"
-                        + indent + "if !" + pairs + ".isEmpty {\n"
-                        + indent + "    cookieParts.append(" + pairs + ")\n"
-                        + indent + "}\n";
-            } else {
-                final String name = p.paramName + "CookieValue";
-                final String expression = content(p)
-                        ? "ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(" + value + "))"
-                        : "\"\\(" + styled(p, value, "cookie", schemaType(p), false) + " ?? \"\")\"";
-                statements = indent + "let " + name + " = " + expression + "\n"
-                        + indent + "if !BaseApi.isValidCookieValue(" + name + ") {\n"
-                        + indent + "    throw ConfigurationException.invalidArgument(\n"
-                        + indent + "        \"Cookie value for '" + wire(p)
-                        + "' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value"
-                        + " before passing it\"\n"
-                        + indent + "    )\n"
-                        + indent + "}\n"
-                        + indent + "cookieParts.append(\"" + wire(p) + "=\\(" + name + ")\")\n";
-            }
-            return direct ? statements : open(p, optionsRequired) + statements + CLOSE;
-        }
-
-        static String form(CodegenParameter p) {
-            final boolean mayBeAbsent = Boolean.TRUE.equals(decided(p).optionsMayBeAbsent());
-            final String value = p.required ? "options." + p.paramName : "val";
-            final String statement =
-                    "formBody[\"" + wire(p) + "\"] = " + formValue(p, value) + "\n";
-            if (p.required && !mayBeAbsent) {
-                return BODY + statement;
-            }
-            if (p.required) {
-                return BODY + "if let options = options {\n" + NESTED + statement + CLOSE;
-            }
-            return open(p, !mayBeAbsent) + NESTED + statement + CLOSE;
-        }
-
-        private static String formValue(CodegenParameter p, String value) {
-            final DecidedParameter d = decided(p);
-            String expression;
-            if (d.formStyled()) {
-                expression = styled(p, value, "query", schemaType(p), false);
-            } else if (p.isDate) {
-                expression = "ValueSerializer.calendarDateValue(" + value + ", schemaType: \"date\")";
-            } else {
-                expression = value;
-            }
-            if (d.formAllowReserved()) {
-                expression = "ValueSerializer.maybeAllowReserved(" + expression + ", allowReserved: true)";
-            }
-            if (!d.partEncoded()) {
-                return expression;
-            }
-            final Object contentType = d.partContentType();
-            final Object headers = d.partHeaders();
-            final String headerList = headers instanceof List
-                    ? ((List<?>) headers).stream()
-                            .map(header -> (Map<?, ?>) header)
-                            .map(header -> "(name: \"" + header.get("name") + "\", value: \"" + header.get("value")
-                                    + "\")")
-                            .collect(Collectors.joining(", "))
-                    : "";
-            return "ValueSerializer.encodedPart(" + expression + ", contentType: "
-                    + (contentType == null || Boolean.FALSE.equals(contentType) || "".equals(contentType)
-                            ? "nil"
-                            : "\"" + contentType + "\"")
-                    + ", headers: [" + headerList + "])";
-        }
     }
 
     /**
@@ -492,9 +254,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             ext.put("swiftContentTypeParameterWithDefault", selects ? ", requestContentType: String? = nil" : "");
             ext.put("swiftContentTypeArgument", selects ? ", requestContentType: requestContentType" : "");
             ext.put("swiftContentTypeNil", selects ? ", requestContentType: nil" : "");
-            ext.put("swiftContentType", selects
-                    ? "effectiveRequestContentType"
-                    : "\"" + Objects.toString(d.get("effectiveConsumes"), "") + "\"");
 
             final Object required = d.get("signatureArgsRequired");
             final List<Map<String, Object>> arguments =
@@ -518,32 +277,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final Object pagination = d.get("pagination");
             final boolean urlPaged =
                     pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("isUrlPaged"));
-            ext.put("swiftRequestPath", urlPaged ? "pageURL ?? path" : "path");
-            ext.put("swiftRequestQuery", urlPaged ? "pageURL == nil ? queryParams : [:]" : "queryParams");
-            ext.put("swiftRawQueryGuard", urlPaged ? "pageURL != nil ? nil : " : "");
 
-            ext.put("swiftOperationId",
-                    op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
-                            ? op.operationId
-                            : op.operationIdOriginal);
-            ext.put("swiftAuth", auth(d));
-            ext.put("swiftRawBody", op.bodyParam != null && op.bodyParam.isBinary
-                    ? ",\n            rawBody: true"
-                    : "");
 
             final boolean hasServers = op.servers != null && !op.servers.isEmpty();
-            ext.put("swiftPathKeyword", op.pathParams.isEmpty() && !hasServers ? "let" : "var");
-            ext.put("swiftServerOverride", hasServers
-                    ? "        if let server = server {\n"
-                            + "            let serverUrl = server.getUrl()\n"
-                            + "            if serverUrl.hasPrefix(\"http://\") || serverUrl.hasPrefix(\"https://\") {\n"
-                            + "                path = serverUrl + path\n"
-                            + "            }\n"
-                            + "        }\n"
-                    : "");
-            ext.put("swiftQueryKeyword", op.queryParams.isEmpty() ? "let" : "var");
-            ext.put("swiftHeaderKeyword", op.headerParams.isEmpty() && op.cookieParams.isEmpty() ? "let" : "var");
-            ext.put("swiftRequestBody", requestBody(op, d, selects, optionsRequired));
             ext.put("swiftLinkItems",
                     pagination instanceof Map && truthy(((Map<?, ?>) pagination).get("itemsFromBody"))
                             ? "{ $0 }"
@@ -567,55 +303,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                     && !Boolean.FALSE.equals(value)
                     && !"".equals(value)
                     && !(value instanceof List && ((List<?>) value).isEmpty());
-        }
-
-        static String auth(Map<String, Object> d) {
-            if (!truthy(d.get("hasSecuritySchemes"))) {
-                return truthy(d.get("securityNone")) ? "BaseApi.noAuthSentinel" : "nil";
-            }
-            if (truthy(d.get("hasAllOfGroup"))) {
-                return "requirementAuthenticator([" + rows(d.get("securityAlternatives")).stream()
-                        .map(alternative -> "[" + schemeIds(alternative.get("schemeIds")) + "]")
-                        .collect(Collectors.joining(", ")) + "])";
-            }
-            return "schemeAuthenticator([" + schemeIds(d.get("securitySchemeOrder")) + "])";
-        }
-
-        @SuppressWarnings("unchecked")
-        private static List<Map<String, Object>> rows(@Nullable Object value) {
-            return value instanceof List ? (List<Map<String, Object>>) value : List.of();
-        }
-
-        private static String schemeIds(@Nullable Object value) {
-            return rows(value).stream()
-                    .map(row -> "\"" + row.get("schemeId") + "\"")
-                    .collect(Collectors.joining(", "));
-        }
-
-        static String requestBody(CodegenOperation op, Map<String, Object> d, boolean selects, boolean optionsRequired) {
-            if (!op.getHasFormParams()) {
-                return "        let requestBody: Any? = " + (op.bodyParam == null ? "nil" : op.bodyParam.paramName);
-            }
-            if (!selects) {
-                return "        let requestBody: Any? = formBody";
-            }
-            final String binary = op.formParams.stream()
-                    .filter(p -> p.isBinary)
-                    .map(p -> (Boolean.TRUE.equals(((DecidedParameter) Objects.requireNonNull(
-                                    p.vendorExtensions.get("decided"))).optionsMayBeAbsent())
-                            ? "options?." : "options.") + p.paramName)
-                    .collect(Collectors.joining());
-            return "        /* This operation accepts multipart/form-data alongside a raw binary\n"
-                    + "         * content-type (e.g. application/octet-stream). When the caller\n"
-                    + "         * selects multipart, send the assembled form fields as a multipart\n"
-                    + "         * envelope; otherwise the selected content-type carries the single\n"
-                    + "         * binary part's bytes directly, with no multipart framing. */\n"
-                    + "        let requestBody: Any?\n"
-                    + "        if effectiveRequestContentType == \"multipart/form-data\" {\n"
-                    + "            requestBody = formBody\n"
-                    + "        } else {\n"
-                    + "            requestBody = " + binary + "\n"
-                    + "        }";
         }
     }
 

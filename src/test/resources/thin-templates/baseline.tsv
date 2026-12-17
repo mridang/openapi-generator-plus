@@ -3006,15 +3006,6 @@ swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingLink	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingOffset	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingPage	2
 swift/api/operation_pages.mustache	branch:vendorExtensions.decided.pagingToken	2
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opErrorSchemaResponses	1
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opFormFields	1
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasErrorSchemaResponses	1
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMediaRangeConsumes	2
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	1
-swift/api/operation_prelude.mustache	branch:vendorExtensions.decided.opMediaRangePrefixes	1
-swift/api/operation_prelude.mustache	section:hasCookieParams	1
-swift/api/operation_prelude.mustache	section:isLast	1
-swift/api/operation_prelude.mustache	section:vendorExtensions.op.hasOptionsObject	1
 swift/auth/scheme_authenticator.mustache	section:fallible	2
 swift/auth/scheme_authenticator.mustache	section:hasEnvVars	2
 swift/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	2
