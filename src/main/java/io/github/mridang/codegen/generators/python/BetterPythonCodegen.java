@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.python;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
@@ -1174,6 +1175,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
         entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
         entry.put("flow", oauthFlow(spec.baseClass()));
+        entry.put("decided", DecidedClient.scheme(additionalProperties, entry, spec, perSchemeAuthEntries));
         perSchemeAuthEntries.add(entry);
     }
 

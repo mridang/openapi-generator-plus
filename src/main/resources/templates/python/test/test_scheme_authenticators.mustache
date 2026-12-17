@@ -8,16 +8,16 @@ import pytest
 
 # (module, class name, [(parameter, environment variable)], bearer, basic, api key)
 SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
     (
         '{{module}}',
         '{{className}}',
-        [{{#envParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/envParams}}],
-        {{#isBearer}}True{{/isBearer}}{{^isBearer}}False{{/isBearer}},
-        {{#isBasic}}True{{/isBasic}}{{^isBasic}}False{{/isBasic}},
-        {{#isApiKey}}True{{/isApiKey}}{{^isApiKey}}False{{/isApiKey}},
+        [{{#decided.schemeEnvParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/decided.schemeEnvParams}}],
+        {{#decided.schemeBearer}}True{{/decided.schemeBearer}}{{^decided.schemeBearer}}False{{/decided.schemeBearer}},
+        {{#decided.schemeBasic}}True{{/decided.schemeBasic}}{{^decided.schemeBasic}}False{{/decided.schemeBasic}},
+        {{#decided.schemeApiKey}}True{{/decided.schemeApiKey}}{{^decided.schemeApiKey}}False{{/decided.schemeApiKey}},
     ),
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
 ]
 HOST = 'https://api.example.com'
 
@@ -119,9 +119,9 @@ def test_an_empty_environment_variable_for_the_sso_auth_scheme_counts_as_unset(
 
 # (module, class name, declared oauth2MetadataUrl) for each scheme that declares one
 METADATA_URL_SCHEMES: List[Tuple[str, str, str]] = [
-{{#oauth2MetadataUrlSchemes}}
+{{#decided.clientMetadataUrlSchemes}}
     ('{{module}}', '{{className}}', "{{{oauth2MetadataUrlLiteral}}}"),
-{{/oauth2MetadataUrlSchemes}}
+{{/decided.clientMetadataUrlSchemes}}
 ]
 
 
@@ -419,14 +419,14 @@ class TestApiKeySchemeAuthenticator:
 
 # (module, class name, [(parameter, environment variable)]) for each OAuth flow wrapper, by flow
 FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
-{{#perSchemeAuthEntries}}
+{{#decided.clientPerSchemeAuthEntries}}
     (
         '{{flow}}',
         '{{module}}',
         '{{className}}',
-        [{{#envParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/envParams}}],
+        [{{#decided.schemeEnvParams}}('{{name}}', '{{envName}}'){{^-last}}, {{/-last}}{{/decided.schemeEnvParams}}],
     ),
-{{/perSchemeAuthEntries}}
+{{/decided.clientPerSchemeAuthEntries}}
 ]
 
 

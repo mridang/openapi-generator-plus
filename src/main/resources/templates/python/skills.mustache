@@ -128,7 +128,7 @@ def make_client() -> {{clientClassName}}:
 ```
 
 {{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -145,8 +145,8 @@ def make_client() -> {{clientClassName}}:
     return {{clientClassName}}(authenticator)
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```python file
@@ -161,8 +161,8 @@ def make_client() -> {{clientClassName}}:
     return {{clientClassName}}(authenticator)
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -197,7 +197,7 @@ def make_authenticator() -> OAuth2ClientCredentialsAuthenticator:
         client_auth_method=ClientAuthMethod.BASIC)
 ```
 
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 
 {{#decided.clientHasSecuritySchemeEnvVars}}
 ### Credentials from the environment

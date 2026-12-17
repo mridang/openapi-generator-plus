@@ -1,6 +1,16 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.auth.SchemeKind;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -11,11 +21,11 @@ import javax.annotation.Nullable;
  * <p>The view reads the data of the template being rendered when the template asks, so what a
  * language adds or rewrites after the shared decisions were made is what the template sees.
  */
-public final class DecidedClient {
+public class DecidedClient {
 
   private final Map<String, Object> data;
 
-  private DecidedClient(Map<String, Object> data) {
+  DecidedClient(Map<String, Object> data) {
     this.data = data;
   }
 
@@ -27,6 +37,32 @@ public final class DecidedClient {
    */
   public static DecidedClient of(Map<String, Object> data) {
     return new DecidedClient(data);
+  }
+
+  /**
+   * The view of one generated file of several: what the file's own data decides first, and the data
+   * of the client for everything else.
+   *
+   * @param file the data of the file
+   * @param root the data of the client
+   * @return the view
+   */
+  public static DecidedClient of(Map<String, Object> file, Map<String, Object> root) {
+    return new DecidedClient(
+        new AbstractMap<String, Object>() {
+          @Override
+          @Nullable
+          public Object get(Object key) {
+            return file.containsKey(key) ? file.get(key) : root.get(key);
+          }
+
+          @Override
+          public Set<Map.Entry<String, Object>> entrySet() {
+            final Map<String, Object> merged = new HashMap<>(root);
+            merged.putAll(file);
+            return merged.entrySet();
+          }
+        });
   }
 
   /** The decided value of {@code clientSchemes}. */
@@ -285,5 +321,291 @@ public final class DecidedClient {
   @Nullable
   public Object clientHasInfoBlock() {
     return data.get("hasInfoBlock");
+  }
+
+  /** Whether any security scheme takes a bearer token. */
+  public boolean clientBearerAuth() {
+    return Boolean.TRUE.equals(data.get("hasBearerAuth"));
+  }
+
+  /** Whether any security scheme gets its token from an OAuth2 or OpenID Connect provider. */
+  public boolean clientTokenSchemes() {
+    return Boolean.TRUE.equals(data.get("hasAnyOAuth2"))
+        || Boolean.TRUE.equals(data.get("hasOpenIdConnect"));
+  }
+
+  /** Whether an operation of the file being rendered is sent without authentication. */
+  public boolean clientAnonymousOperations() {
+    return Boolean.TRUE.equals(data.get("hasAnySecurityNoneOp"));
+  }
+
+  /** The authenticators that declare an OAuth2 metadata URL, as their tests list them. */
+  @Nullable
+  public Object clientMetadataUrlSchemes() {
+    return data.get("oauth2MetadataUrlSchemes");
+  }
+
+  /** The authenticators of a device authorization flow, as their tests list them. */
+  @Nullable
+  public Object clientDeviceAuthorizationSchemes() {
+    return data.get("deviceAuthorizationSchemes");
+  }
+
+  /** The field each security scheme fills in the credentials of the client. */
+  @Nullable
+  public Object clientCredentialSchemes() {
+    return data.get("credentialSchemes");
+  }
+
+  /**
+   * The view of one security scheme's authenticator, which also answers everything the client view
+   * answers, so a template inside a loop over schemes still reads {@code decided.client*}.
+   *
+   * @param root the template data of the client
+   * @param entry the template data of the authenticator
+   * @param spec the authenticator as the shared generator decided it
+   * @param earlier the entries listed before this one, each carrying its own view
+   * @return the view
+   */
+  public static Scheme scheme(
+      Map<String, Object> root,
+      Map<String, Object> entry,
+      SchemeAuthSpec spec,
+      List<Map<String, Object>> earlier) {
+    final List<SchemeKind> before = new ArrayList<>();
+    for (final Map<String, Object> other : earlier) {
+      before.add(((Scheme) Objects.requireNonNull(other.get("decided"))).spec.kind());
+    }
+    return new Scheme(root, entry, spec, before);
+  }
+
+  /**
+   * One authenticator: its kind, its place among the authenticators listed with it and the values
+   * its language spelled for it.
+   */
+  public static class Scheme extends DecidedClient {
+
+    private final Map<String, Object> entry;
+    private final SchemeAuthSpec spec;
+    private final List<SchemeKind> before;
+
+    Scheme(
+        Map<String, Object> root,
+        Map<String, Object> entry,
+        SchemeAuthSpec spec,
+        List<SchemeKind> before) {
+      super(root);
+      this.entry = entry;
+      this.spec = spec;
+      this.before = List.copyOf(before);
+    }
+
+    private boolean is(SchemeKind kind) {
+      return spec.kind() == kind;
+    }
+
+    private boolean firstOf(SchemeKind kind) {
+      return is(kind) && !before.contains(kind);
+    }
+
+    private boolean keyIn(String location) {
+      return location.equals(Objects.toString(spec.keyIn(), "header").toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether the scheme is HTTP basic. */
+    public boolean schemeBasic() {
+      return is(SchemeKind.BASIC);
+    }
+
+    /** Whether the scheme is a bearer token. */
+    public boolean schemeBearer() {
+      return is(SchemeKind.BEARER);
+    }
+
+    /** Whether the scheme is HTTP digest. */
+    public boolean schemeDigest() {
+      return is(SchemeKind.DIGEST);
+    }
+
+    /** Whether the scheme is an API key. */
+    public boolean schemeApiKey() {
+      return is(SchemeKind.API_KEY);
+    }
+
+    /** Whether the authenticator is one of the OAuth2 or OpenID Connect ones. */
+    public boolean schemeOAuth() {
+      return spec.isOAuth();
+    }
+
+    /** Whether the authenticator runs the password flow. */
+    public boolean schemePasswordFlow() {
+      return is(SchemeKind.PASSWORD);
+    }
+
+    /** Whether the authenticator runs the client credentials flow. */
+    public boolean schemeClientCredentialsFlow() {
+      return is(SchemeKind.CLIENT_CREDENTIALS);
+    }
+
+    /** Whether the authenticator runs the authorization code flow. */
+    public boolean schemeAuthorizationCodeFlow() {
+      return is(SchemeKind.AUTHORIZATION_CODE);
+    }
+
+    /** Whether the authenticator runs the implicit flow. */
+    public boolean schemeImplicitFlow() {
+      return is(SchemeKind.IMPLICIT);
+    }
+
+    /** Whether an API key of this scheme travels in a header. */
+    public boolean schemeHeaderKey() {
+      return keyIn("header");
+    }
+
+    /** Whether an API key of this scheme travels in the query string. */
+    public boolean schemeQueryKey() {
+      return keyIn("query");
+    }
+
+    /** Whether an API key of this scheme travels in a cookie. */
+    public boolean schemeCookieKey() {
+      return keyIn("cookie");
+    }
+
+    /** Whether constructing the authenticator can reject its credentials. */
+    public boolean schemeFallible() {
+      return spec.kind().validatesCredentials();
+    }
+
+    /** Whether this is the first basic authenticator of its list. */
+    public boolean schemeFirstBasic() {
+      return firstOf(SchemeKind.BASIC);
+    }
+
+    /** Whether this is the first bearer authenticator of its list. */
+    public boolean schemeFirstBearer() {
+      return firstOf(SchemeKind.BEARER);
+    }
+
+    /** Whether this is the first API key authenticator of its list. */
+    public boolean schemeFirstApiKey() {
+      return firstOf(SchemeKind.API_KEY);
+    }
+
+    /**
+     * Whether this is the first authenticator of its list that is not the first basic one, which
+     * has tests of its own.
+     */
+    public boolean schemeFirstEnvironment() {
+      final List<SchemeKind> all = new ArrayList<>(before);
+      all.add(spec.kind());
+      int first = 0;
+      if (all.get(0) == SchemeKind.BASIC) {
+        first = 1;
+      }
+      return all.size() - 1 == first;
+    }
+
+    /** Whether the document marks the scheme deprecated. */
+    public boolean schemeRetired() {
+      return Boolean.TRUE.equals(entry.get("schemeDeprecated"));
+    }
+
+    /** Whether the scheme declares an OAuth2 metadata URL. */
+    public boolean schemeDeclaresMetadataUrl() {
+      return Boolean.TRUE.equals(entry.get("hasOAuth2MetadataUrl"));
+    }
+
+    /** Whether this authenticator's tests are the ones that read the metadata URL. */
+    public boolean schemeTestsMetadataUrl() {
+      return Boolean.TRUE.equals(entry.get("metadataUrlTest"));
+    }
+
+    /** The id of the test that rejects a bad environment variable, when this one has it. */
+    @Nullable
+    public Object schemeFailureId() {
+      return entry.get("failsId");
+    }
+
+    /** The id of the test that names an empty or unset variable, when this one has it. */
+    @Nullable
+    public Object schemeNamingFailureId() {
+      return entry.get("failsNamingId");
+    }
+
+    /** Whether this authenticator's tests include the empty variable behaviour. */
+    public boolean schemeTestsEmptyVariable() {
+      return Boolean.TRUE.equals(entry.get("hasEmptyVariableBhv"));
+    }
+
+    /** Whether any credential of the authenticator is read from the environment. */
+    public boolean schemeReadsEnvironment() {
+      return Boolean.TRUE.equals(entry.get("hasEnvVars"));
+    }
+
+    /** The environment variables of the authenticator, in argument order. */
+    public List<Map<String, Object>> schemeEnvVars() {
+      return credentials("envVars");
+    }
+
+    /** The constructor parameters of the authenticator. */
+    public List<Map<String, Object>> schemeConstructorParams() {
+      return credentials("constructorParams");
+    }
+
+    /** The credential arguments of the authenticator. */
+    public List<Map<String, Object>> schemeCredentialParams() {
+      return credentials("credentialParams");
+    }
+
+    /** The constructor parameters that fall back to an environment variable. */
+    public List<Map<String, Object>> schemeEnvParams() {
+      return credentials("envParams");
+    }
+
+    /** The arguments passed to the runtime authenticator, as written. */
+    @Nullable
+    public Object schemeSuperArgs() {
+      return entry.get("superArgs");
+    }
+
+    private List<Map<String, Object>> credentials(String key) {
+      final List<Map<String, Object>> views = new ArrayList<>();
+      final Object items = entry.get(key);
+      for (final Object item : items instanceof List ? (List<?>) items : List.of()) {
+        final Map<String, Object> view = new LinkedHashMap<>();
+        for (final Map.Entry<?, ?> field : ((Map<?, ?>) item).entrySet()) {
+          view.put((String) field.getKey(), field.getValue());
+        }
+        view.put("decided", new Credential(this, view));
+        views.add(view);
+      }
+      return views;
+    }
+  }
+
+  /** One credential of an authenticator. It also answers what its authenticator answers. */
+  public static final class Credential extends Scheme {
+
+    private final Map<String, Object> credential;
+
+    Credential(Scheme owner, Map<String, Object> credential) {
+      super(owner.data(), owner.entry, owner.spec, owner.before);
+      this.credential = credential;
+    }
+
+    /** Whether the credential can be left out and read from an environment variable. */
+    public boolean credentialFromEnvironment() {
+      return Boolean.TRUE.equals(credential.get("hasEnv"));
+    }
+
+    /** Whether the credential is a URI in the generated language. */
+    public boolean credentialUri() {
+      return Boolean.TRUE.equals(credential.get("isUri"));
+    }
+  }
+
+  final Map<String, Object> data() {
+    return data;
   }
 }

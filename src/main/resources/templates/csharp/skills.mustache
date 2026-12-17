@@ -99,7 +99,7 @@ var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 ```
 
 {{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -113,8 +113,8 @@ authenticator.SetAccessToken("your-access-token");
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```csharp statements
@@ -127,8 +127,8 @@ var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 await authenticator.ExchangeCodeAsync("authorization-code");
 ```
 
-{{/hasOpenIdConnect}}
-{{#hasAnyOAuth2}}
+{{/decided.clientHasOpenIdConnect}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -160,7 +160,7 @@ var authenticator = new OAuth2ClientCredentialsAuthenticator(
     new {{builtin.Uri}}("https://auth.example.com/token"), [], clientAuthMethod: ClientAuthMethod.Basic);
 ```
 
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 {{#hasServers}}
 ## Servers
 

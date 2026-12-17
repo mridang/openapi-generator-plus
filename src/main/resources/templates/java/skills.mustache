@@ -136,7 +136,7 @@ var client = new {{clientClassName}}(authenticator);
 ```
 
 {{/decided.clientHasOAuth2Password}}
-{{#hasOAuth2Implicit}}
+{{#decided.clientHasOAuth2Implicit}}
 ### OAuth2 Implicit
 
 The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
@@ -152,8 +152,8 @@ authenticator.setAccessToken("your-access-token");
 var client = new {{clientClassName}}(authenticator);
 ```
 
-{{/hasOAuth2Implicit}}
-{{#hasOpenIdConnect}}
+{{/decided.clientHasOAuth2Implicit}}
+{{#decided.clientHasOpenIdConnect}}
 ### OpenID Connect
 
 ```java statements
@@ -168,7 +168,7 @@ var client = new {{clientClassName}}(authenticator);
 authenticator.exchangeCode("authorization-code");
 ```
 
-{{/hasOpenIdConnect}}
+{{/decided.clientHasOpenIdConnect}}
 {{#decided.clientHasClientSchemes}}
 ### Credentials per security scheme
 
@@ -191,7 +191,7 @@ The authenticator generated for a security scheme (in the `auth` package, named 
 The base `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` never read the environment; A rotating token comes from a callback instead: `new BearerAuthenticator(host, tokenProvider)`.
 
 {{/decided.clientHasSecuritySchemeEnvVars}}
-{{#hasAnyOAuth2}}
+{{#decided.clientHasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -228,7 +228,7 @@ var authenticator = new OAuth2ClientCredentialsAuthenticator(
     "https://auth.example.com/token", java.util.List.of(), ClientAuthMethod.BASIC);
 ```
 
-{{/hasAnyOAuth2}}
+{{/decided.clientHasAnyOAuth2}}
 {{#hasServers}}
 ## Servers
 

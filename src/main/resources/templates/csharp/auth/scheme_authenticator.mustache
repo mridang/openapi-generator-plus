@@ -11,34 +11,34 @@ namespace {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespa
 /// environment variable; an empty variable counts as unset, and a credential that is
 /// neither passed nor set fails the constructor with <see cref="InvalidOperationException"/>.
 /// <list type="bullet">
-{{#envVars}}
+{{#decided.schemeEnvVars}}
 /// <item><description><c>{{envName}}</c> for <c>{{field}}</c></description></item>
-{{/envVars}}
+{{/decided.schemeEnvVars}}
 /// </list>
-{{#schemeDeprecated}}
+{{#decided.schemeRetired}}
 /// <para>Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.</para>
-{{/schemeDeprecated}}
+{{/decided.schemeRetired}}
 /// </summary>
 public sealed class {{className}} : {{baseClass}}
 {
-{{#hasOAuth2MetadataUrl}}
+{{#decided.schemeDeclaresMetadataUrl}}
     /// <summary>The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.</summary>
     public const string MetadataUrl = "{{{oauth2MetadataUrlLiteral}}}";
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.schemeDeclaresMetadataUrl}}
     /// <summary>Creates the authenticator, reading each credential left null from the environment.</summary>
     /// <param name="host">API base URL.</param>
-{{#credentialParams}}
+{{#decided.schemeCredentialParams}}
     /// <param name="{{name}}">The {{name}}, or null to read <c>{{envName}}</c>.</param>
-{{/credentialParams}}
-    public {{className}}(string host{{#credentialParams}}, {{#isUri}}{{builtin.Uri}}{{/isUri}}{{^isUri}}string{{/isUri}}? {{name}} = null{{/credentialParams}})
+{{/decided.schemeCredentialParams}}
+    public {{className}}(string host{{#decided.schemeCredentialParams}}, {{#decided.credentialUri}}{{builtin.Uri}}{{/decided.credentialUri}}{{^decided.credentialUri}}string{{/decided.credentialUri}}? {{name}} = null{{/decided.schemeCredentialParams}})
         : base({{{superCall}}}) { }
-{{#isBearer}}
+{{#decided.schemeBearer}}
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token; it wins over the environment.</param>
     public {{className}}(string host, Func<CancellationToken, {{builtin.Task}}<string>> tokenProvider)
         : base(host, tokenProvider) { }
-{{/isBearer}}
+{{/decided.schemeBearer}}
 }

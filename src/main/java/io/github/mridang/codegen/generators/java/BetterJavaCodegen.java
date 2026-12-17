@@ -1020,8 +1020,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             constructorParams.add(param);
         }
         ctx.put("constructorParams", constructorParams);
-        ctx.put("isBearerWrapper", spec.kind() == SchemeKind.BEARER);
-        ctx.put("isDigestWrapper", spec.kind() == SchemeKind.DIGEST);
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());

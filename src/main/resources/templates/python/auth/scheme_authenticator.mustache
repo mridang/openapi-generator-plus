@@ -1,6 +1,6 @@
 {{>api_info}}
 
-from typing import {{#isBearer}}Callable, {{/isBearer}}{{#hasOAuth2MetadataUrl}}ClassVar, {{/hasOAuth2MetadataUrl}}Optional
+from typing import {{#decided.schemeBearer}}Callable, {{/decided.schemeBearer}}{{#decided.schemeDeclaresMetadataUrl}}ClassVar, {{/decided.schemeDeclaresMetadataUrl}}Optional
 
 {{#imports}}
 from {{module}} import {{classNames}}
@@ -15,53 +15,53 @@ class {{className}}({{baseClass}}):
     read once when the authenticator is built (an empty variable counts as
     unset). A credential found in neither place raises ``ValueError`` here, not
     on the first request.
-{{#constructorParams}}
-{{#hasEnv}}
+{{#decided.schemeConstructorParams}}
+{{#decided.credentialFromEnvironment}}
 
     ``{{name}}``: ``{{envName}}``
-{{/hasEnv}}
-{{/constructorParams}}
-{{#isBearer}}
+{{/decided.credentialFromEnvironment}}
+{{/decided.schemeConstructorParams}}
+{{#decided.schemeBearer}}
 
     Instead of a static ``token`` you can pass ``token_provider``, a callable
     that returns the current token and runs for every request; it replaces the
     environment variable, and giving both raises ``ValueError``.
-{{/isBearer}}
-{{#schemeDeprecated}}
+{{/decided.schemeBearer}}
+{{#decided.schemeRetired}}
 
     Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decided.schemeRetired}}
     """
-{{#hasOAuth2MetadataUrl}}
+{{#decided.schemeDeclaresMetadataUrl}}
 
     METADATA_URL: ClassVar[str] = "{{{oauth2MetadataUrlLiteral}}}"
     """The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme."""
-{{/hasOAuth2MetadataUrl}}
+{{/decided.schemeDeclaresMetadataUrl}}
 
     def __init__(
         self,
-{{#constructorParams}}
-{{#hasEnv}}
+{{#decided.schemeConstructorParams}}
+{{#decided.credentialFromEnvironment}}
         {{name}}: Optional[{{type}}] = None,
-{{/hasEnv}}
-{{^hasEnv}}
+{{/decided.credentialFromEnvironment}}
+{{^decided.credentialFromEnvironment}}
         {{name}}: {{type}},
-{{/hasEnv}}
-{{/constructorParams}}
-{{#isBearer}}
+{{/decided.credentialFromEnvironment}}
+{{/decided.schemeConstructorParams}}
+{{#decided.schemeBearer}}
         token_provider: Optional[Callable[[], str]] = None,
-{{/isBearer}}
+{{/decided.schemeBearer}}
     ) -> None:
-{{#isBearer}}
+{{#decided.schemeBearer}}
         if token_provider is not None:
             if token is not None:
                 raise ValueError('Give a bearer token or a token provider, not both')
             super().__init__(host, token_provider=token_provider)
             return
-{{/isBearer}}
-{{#constructorParams}}
-{{#hasEnv}}
+{{/decided.schemeBearer}}
+{{#decided.schemeConstructorParams}}
+{{#decided.credentialFromEnvironment}}
         {{name}} = resolve_credential({{name}}, '{{envName}}', '{{name}}')
-{{/hasEnv}}
-{{/constructorParams}}
-        super().__init__({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
+{{/decided.credentialFromEnvironment}}
+{{/decided.schemeConstructorParams}}
+        super().__init__({{#decided.schemeSuperArgs}}{{.}}{{^-last}}, {{/-last}}{{/decided.schemeSuperArgs}})

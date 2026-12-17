@@ -6,18 +6,18 @@ package {{package}}
 import {{.}}
 {{/imports}}
 
-{{#schemeDeprecated}}
+{{#decided.schemeRetired}}
 // {{className}} authenticates the {{schemeName}} security scheme. Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/schemeDeprecated}}
+{{/decided.schemeRetired}}
 type {{className}} struct {
 	*{{baseClass}}
 }
 
-{{#hasOAuth2MetadataUrl}}
+{{#decided.schemeDeclaresMetadataUrl}}
 // {{className}}MetadataURL is the OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
 const {{className}}MetadataURL = {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}}
 
-{{/hasOAuth2MetadataUrl}}
+{{/decided.schemeDeclaresMetadataUrl}}
 // String prints the wrapper's own name with the {{baseClass}}'s redacted fields,
 // instead of the promoted method naming the base type. The value receiver keeps
 // a dereferenced wrapper redacted too.
@@ -34,46 +34,46 @@ func (a {{className}}) GoString() string {
 //
 // A credential you pass wins. An empty one is read once, here, from its
 // environment variable, and an empty variable counts as unset:
-{{#envVars}}
+{{#decided.schemeEnvVars}}
 //   - {{envName}} for {{field}}
-{{/envVars}}
+{{/decided.schemeEnvVars}}
 //
 // A credential found in neither place returns an error that matches
-// ErrMissingCredential{{#isBearer}} and ErrInvalidBearerToken{{/isBearer}}, naming the variable.
-{{#fallible}}
+// ErrMissingCredential{{#decided.schemeBearer}} and ErrInvalidBearerToken{{/decided.schemeBearer}}, naming the variable.
+{{#decided.schemeFallible}}
 // Any other error comes from the {{baseClass}} constructor, when a credential is
 // invalid. Match it with errors.Is.
-{{/fallible}}
-func New{{className}}({{#constructorParams}}{{name}} {{type}}{{^-last}}, {{/-last}}{{/constructorParams}}) (*{{className}}, error) {
-{{#hasEnvVars}}
+{{/decided.schemeFallible}}
+func New{{className}}({{#decided.schemeConstructorParams}}{{name}} {{type}}{{^-last}}, {{/-last}}{{/decided.schemeConstructorParams}}) (*{{className}}, error) {
+{{#decided.schemeReadsEnvironment}}
 	var err error
-{{/hasEnvVars}}
-{{#constructorParams}}
+{{/decided.schemeReadsEnvironment}}
+{{#decided.schemeConstructorParams}}
 {{#envName}}
 	if {{name}}, err = {{{credentialResolver}}}({{name}}, "{{envName}}", "{{name}}"); err != nil {
-{{#isBearer}}
+{{#decided.schemeBearer}}
 		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
-{{/isBearer}}
-{{^isBearer}}
+{{/decided.schemeBearer}}
+{{^decided.schemeBearer}}
 		return nil, err
-{{/isBearer}}
+{{/decided.schemeBearer}}
 	}
 {{/envName}}
-{{/constructorParams}}
-{{#fallible}}
-	inner, err := New{{baseClass}}({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
+{{/decided.schemeConstructorParams}}
+{{#decided.schemeFallible}}
+	inner, err := New{{baseClass}}({{#decided.schemeSuperArgs}}{{.}}{{^-last}}, {{/-last}}{{/decided.schemeSuperArgs}})
 	if err != nil {
 		return nil, err
 	}
-{{/fallible}}
-{{^fallible}}
-	inner := New{{baseClass}}({{#superArgs}}{{.}}{{^-last}}, {{/-last}}{{/superArgs}})
-{{/fallible}}
+{{/decided.schemeFallible}}
+{{^decided.schemeFallible}}
+	inner := New{{baseClass}}({{#decided.schemeSuperArgs}}{{.}}{{^-last}}, {{/-last}}{{/decided.schemeSuperArgs}})
+{{/decided.schemeFallible}}
 	return &{{className}}{
 		{{baseClass}}: inner,
 	}, nil
 }
-{{#isBearer}}
+{{#decided.schemeBearer}}
 
 // New{{className}}WithProvider creates the authenticator with a token that
 // provider returns for every request, so a token that rotates is always
@@ -87,4 +87,4 @@ func New{{className}}WithProvider(host string, provider TokenProvider) (*{{class
 		{{baseClass}}: inner,
 	}, nil
 }
-{{/isBearer}}
+{{/decided.schemeBearer}}

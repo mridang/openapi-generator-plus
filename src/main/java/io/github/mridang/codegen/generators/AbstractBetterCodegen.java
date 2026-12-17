@@ -1837,6 +1837,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (metadataUrl != null) {
             ctx.put("oauth2MetadataUrl", metadataUrl);
         }
+        ctx.put("decided", DecidedClient.scheme(additionalProperties, ctx, spec, List.of()));
         return ctx;
     }
 
@@ -7625,6 +7626,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             objs.put("hasAnyAuthMethods", anyOpHasAuth);
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
+            objs.getOperations().put("decided", DecidedClient.of(objs, additionalProperties));
             if (ops != null) {
                 enrichOperationServers(ops, operations);
                 generateOptionsFilesForOps(ops, objs);
