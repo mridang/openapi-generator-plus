@@ -3098,7 +3098,7 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
         :raises NotImplementedModelException: on HTTP 501 with a ``NotImplemented`` body
-        :raises NetworkModelException: on HTTP 503 with a ``Network`` body
+        :raises ResponseTooLargeModelException: on HTTP 503 with a ``ResponseTooLarge`` body
 
         Request body example: A ticket that refers to an external schema URL.
         The first line of the description and its second line.
@@ -3134,7 +3134,7 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
         :raises NotImplementedModelException: on HTTP 501 with a ``NotImplemented`` body
-        :raises NetworkModelException: on HTTP 503 with a ``Network`` body
+        :raises ResponseTooLargeModelException: on HTTP 503 with a ``ResponseTooLarge`` body
         """
         if submit_ticket is None:
             raise ValueError(
@@ -3176,7 +3176,7 @@ class StoreApi(BaseApi):
             error_schemas={
                 "403": _errors.AccessRefusalException.from_error_response,
                 "501": _errors.NotImplementedModelException.from_error_response,
-                "503": _errors.NetworkModelException.from_error_response,
+                "503": _errors.ResponseTooLargeModelException.from_error_response,
             },
         )
 

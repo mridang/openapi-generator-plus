@@ -2068,7 +2068,7 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.AccessRefusalException on HTTP 403 with a `AccessRefusal` body
      * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a `NotImplemented` body
-     * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a `Network` body
+     * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a `ResponseTooLarge` body
      */
     override suspend fun submitTicket(
         submitTicket: SubmitTicket,
@@ -2136,7 +2136,7 @@ class StoreApi :
                         },
                     "503" to
                         com.example.petstore.errors.ErrorFactory { method, requestPath, status, headers, body ->
-                            com.example.petstore.errors.NetworkModelException
+                            com.example.petstore.errors.ResponseTooLargeModelException
                                 .fromErrorResponse(method, requestPath, status, headers, body)
                         },
                 ),

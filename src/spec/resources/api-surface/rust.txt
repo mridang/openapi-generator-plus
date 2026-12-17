@@ -291,6 +291,7 @@ enum petstore::models::TaggedModesEnum
 enum petstore::models::Tally
 enum petstore::models::TextEntryTypeEnum
 enum petstore::models::TicketMood
+enum petstore::models::TicketProof
 enum petstore::models::TicketSettingsPace
 enum petstore::models::TicketTempo
 enum petstore::models::Tier
@@ -1065,6 +1066,7 @@ field petstore::models::NativeValues::ledger: Option<rust_decimal::Decimal>
 field petstore::models::NativeValues::since: Option<chrono::NaiveDate>
 field petstore::models::NativeValues::wait: Option<chrono::TimeDelta>
 field petstore::models::NestedMapHolder::scopes: Option<HashMap<String, HashMap<String, petstore::models::Tag>>>
+field petstore::models::NotImplemented::reason: Option<String>
 field petstore::models::Note::text: Option<String>
 field petstore::models::NullableBalance::balance: Option<rust_decimal::Decimal>
 field petstore::models::NullableContainers::aliases: Option<HashMap<String, String>>
@@ -1186,6 +1188,7 @@ field petstore::models::ReservationReceipt::treatment: Option<petstore::models::
 field petstore::models::ReservedWordFields::default: String
 field petstore::models::ReservedWordRequired::event: String
 field petstore::models::ReservedWordRequired::type: String
+field petstore::models::ResponseTooLarge::reason: Option<String>
 field petstore::models::Roster::additional_properties: HashMap<String, petstore::models::Category>
 field petstore::models::Roster::label: Option<String>
 field petstore::models::Sensors::additional_properties: HashMap<String, i32>
@@ -1247,8 +1250,11 @@ field petstore::models::TextChoice::text: Option<String>
 field petstore::models::TextEntry::text: String
 field petstore::models::TextEntry::type: petstore::models::TextEntryTypeEnum
 field petstore::models::Thread::topic: Option<String>
+field petstore::models::TicketKeyProof::method: String
+field petstore::models::TicketKeyProof::signature: String
 field petstore::models::TicketSettings::options: Option<petstore::models::SubmitTicketOptionsModel>
 field petstore::models::TicketSettings::pace: Option<petstore::models::TicketSettingsPace>
+field petstore::models::TicketSettings::proof: Option<petstore::models::TicketProof>
 field petstore::models::TicketSettings::server: Option<petstore::models::GetStagingPetInfoServerModel>
 field petstore::models::Token::token: Option<String>
 field petstore::models::TracingConfiguration2::team_key: Option<String>
@@ -2286,6 +2292,8 @@ fn petstore::api::options::SubmitTicketOptions::new() -> Self
 fn petstore::api::options::SubmitTicketOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SubmitTicketOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SubmitTicketOptions::x_ticket_channel(self, String) -> Self
+fn petstore::api::options::SubmitTicketResponseHeaders::from_headers(&petstore::ResponseHeaders) -> Result<Self, petstore::errors::SerializationException>
+fn petstore::api::options::SubmitTicketResponseHeaders::set_cookie(&self) -> Option<&[String]>
 fn petstore::api::options::TakeLockOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::TakeLockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::TakeLockOptions::new() -> Self
@@ -2468,6 +2476,9 @@ fn petstore::errors::NetworkException::api_error(&self) -> &petstore::errors::Ap
 fn petstore::errors::NetworkTimeoutException::network_error(&self) -> &petstore::errors::NetworkException
 fn petstore::errors::NotFoundException::client_error(&self) -> &petstore::errors::ClientException
 fn petstore::errors::NotImplementedException::server_error(&self) -> &petstore::errors::ServerException
+fn petstore::errors::NotImplementedModelException::error_body(&self) -> &petstore::models::NotImplemented
+fn petstore::errors::NotImplementedModelException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::NotImplementedModelException::status_error(&self) -> &petstore::errors::NotImplementedException
 fn petstore::errors::OAuth2ServerException::code(&self) -> Option<&str>
 fn petstore::errors::OAuth2ServerException::description(&self) -> Option<&str>
 fn petstore::errors::OAuth2ServerException::new(u16, Option<String>, Option<String>, Option<String>, String) -> Self
@@ -2492,6 +2503,9 @@ fn petstore::errors::ResponseTooLargeException::api_error(&self) -> &petstore::e
 fn petstore::errors::ResponseTooLargeException::is_retryable(&self) -> bool
 fn petstore::errors::ResponseTooLargeException::limit(&self) -> u64
 fn petstore::errors::ResponseTooLargeException::new(u16, petstore::ResponseHeaders, u64) -> Self
+fn petstore::errors::ResponseTooLargeModelException::error_body(&self) -> &petstore::models::ResponseTooLarge
+fn petstore::errors::ResponseTooLargeModelException::from_error_response(u16, &petstore::ResponseHeaders, &str, Option<&str>, Option<&str>) -> Box<dyn Error + Send + Sync>
+fn petstore::errors::ResponseTooLargeModelException::status_error(&self) -> &petstore::errors::ServiceUnavailableException
 fn petstore::errors::SerializationException::cause(&self) -> Option<&dyn Error + Send + Sync>
 fn petstore::errors::SerializationException::message(&self) -> &str
 fn petstore::errors::SerializationException::new(String, Option<Box<dyn Error + Send + Sync>>) -> Self
@@ -2787,6 +2801,8 @@ fn petstore::models::NativeValues::with_since(self, chrono::NaiveDate) -> Self
 fn petstore::models::NativeValues::with_wait(self, chrono::TimeDelta) -> Self
 fn petstore::models::NestedMapHolder::new() -> Self
 fn petstore::models::NestedMapHolder::with_scopes(self, HashMap<String, HashMap<String, petstore::models::Tag>>) -> Self
+fn petstore::models::NotImplemented::new() -> Self
+fn petstore::models::NotImplemented::with_reason(self, String) -> Self
 fn petstore::models::Note::new() -> Self
 fn petstore::models::Note::with_text(self, String) -> Self
 fn petstore::models::NullableBalance::new(Option<rust_decimal::Decimal>) -> Self
@@ -2946,6 +2962,8 @@ fn petstore::models::ReservedWordFields::with_default(self, String) -> Self
 fn petstore::models::ReservedWordRequired::new(String, String) -> Self
 fn petstore::models::ReservedWordRequired::with_event(self, String) -> Self
 fn petstore::models::ReservedWordRequired::with_type(self, String) -> Self
+fn petstore::models::ResponseTooLarge::new() -> Self
+fn petstore::models::ResponseTooLarge::with_reason(self, String) -> Self
 fn petstore::models::Roster::new() -> Self
 fn petstore::models::Roster::with_additional_properties(self, HashMap<String, petstore::models::Category>) -> Self
 fn petstore::models::Roster::with_label(self, String) -> Self
@@ -3034,10 +3052,13 @@ fn petstore::models::TextEntry::with_text(self, String) -> Self
 fn petstore::models::TextEntry::with_type(self, petstore::models::TextEntryTypeEnum) -> Self
 fn petstore::models::Thread::new() -> Self
 fn petstore::models::Thread::with_topic(self, String) -> Self
+fn petstore::models::TicketKeyProof::new(String) -> Self
+fn petstore::models::TicketKeyProof::with_signature(self, String) -> Self
 fn petstore::models::TicketMood::all_values() -> Vec<petstore::models::TicketMood>
 fn petstore::models::TicketSettings::new() -> Self
 fn petstore::models::TicketSettings::with_options(self, petstore::models::SubmitTicketOptionsModel) -> Self
 fn petstore::models::TicketSettings::with_pace(self, petstore::models::TicketSettingsPace) -> Self
+fn petstore::models::TicketSettings::with_proof(self, petstore::models::TicketProof) -> Self
 fn petstore::models::TicketSettings::with_server(self, petstore::models::GetStagingPetInfoServerModel) -> Self
 fn petstore::models::TicketTempo::all_values() -> Vec<petstore::models::TicketTempo>
 fn petstore::models::Tier::all_values() -> Vec<petstore::models::Tier>
@@ -3254,6 +3275,7 @@ impl Clone for petstore::api::options::SetPetPreferencesOptions
 impl Clone for petstore::api::options::SubmitAllowanceOptions
 impl Clone for petstore::api::options::SubmitTicket0Options
 impl Clone for petstore::api::options::SubmitTicketOptions
+impl Clone for petstore::api::options::SubmitTicketResponseHeaders
 impl Clone for petstore::api::options::TakeLockOptions
 impl Clone for petstore::api::options::TicketsSettingsOptions
 impl Clone for petstore::api::options::TraceMemoOptions
@@ -3293,6 +3315,7 @@ impl Clone for petstore::errors::NetworkException
 impl Clone for petstore::errors::NetworkTimeoutException
 impl Clone for petstore::errors::NotFoundException
 impl Clone for petstore::errors::NotImplementedException
+impl Clone for petstore::errors::NotImplementedModelException
 impl Clone for petstore::errors::OAuth2AuthorizationCodeException
 impl Clone for petstore::errors::PaginationException
 impl Clone for petstore::errors::PayloadTooLargeException
@@ -3301,6 +3324,7 @@ impl Clone for petstore::errors::ProjectNotFoundException
 impl Clone for petstore::errors::RejectedRequestException
 impl Clone for petstore::errors::RequestTimeoutException
 impl Clone for petstore::errors::ResponseTooLargeException
+impl Clone for petstore::errors::ResponseTooLargeModelException
 impl Clone for petstore::errors::ServerException
 impl Clone for petstore::errors::ServiceUnavailableException
 impl Clone for petstore::errors::StateConflictException
@@ -3404,6 +3428,7 @@ impl Clone for petstore::models::ModelResult
 impl Clone for petstore::models::Moments
 impl Clone for petstore::models::NativeValues
 impl Clone for petstore::models::NestedMapHolder
+impl Clone for petstore::models::NotImplemented
 impl Clone for petstore::models::Note
 impl Clone for petstore::models::NullableBalance
 impl Clone for petstore::models::NullableContainers
@@ -3460,6 +3485,7 @@ impl Clone for petstore::models::ReservationReceipt
 impl Clone for petstore::models::ReserveStockResponse
 impl Clone for petstore::models::ReservedWordFields
 impl Clone for petstore::models::ReservedWordRequired
+impl Clone for petstore::models::ResponseTooLarge
 impl Clone for petstore::models::RetentionLength
 impl Clone for petstore::models::Roster
 impl Clone for petstore::models::Sensors
@@ -3500,7 +3526,9 @@ impl Clone for petstore::models::TextChoice
 impl Clone for petstore::models::TextEntry
 impl Clone for petstore::models::TextEntryTypeEnum
 impl Clone for petstore::models::Thread
+impl Clone for petstore::models::TicketKeyProof
 impl Clone for petstore::models::TicketMood
+impl Clone for petstore::models::TicketProof
 impl Clone for petstore::models::TicketSettings
 impl Clone for petstore::models::TicketSettingsPace
 impl Clone for petstore::models::TicketTempo
@@ -3665,6 +3693,7 @@ impl Debug for petstore::api::options::SetPetPreferencesOptions
 impl Debug for petstore::api::options::SubmitAllowanceOptions
 impl Debug for petstore::api::options::SubmitTicket0Options
 impl Debug for petstore::api::options::SubmitTicketOptions
+impl Debug for petstore::api::options::SubmitTicketResponseHeaders
 impl Debug for petstore::api::options::TakeLockOptions
 impl Debug for petstore::api::options::TicketsSettingsOptions
 impl Debug for petstore::api::options::TraceMemoOptions
@@ -3737,6 +3766,7 @@ impl Debug for petstore::errors::NetworkException
 impl Debug for petstore::errors::NetworkTimeoutException
 impl Debug for petstore::errors::NotFoundException
 impl Debug for petstore::errors::NotImplementedException
+impl Debug for petstore::errors::NotImplementedModelException
 impl Debug for petstore::errors::OAuth2AuthorizationCodeException
 impl Debug for petstore::errors::OAuth2ServerException
 impl Debug for petstore::errors::OAuth2TokenException
@@ -3747,6 +3777,7 @@ impl Debug for petstore::errors::ProjectNotFoundException
 impl Debug for petstore::errors::RejectedRequestException
 impl Debug for petstore::errors::RequestTimeoutException
 impl Debug for petstore::errors::ResponseTooLargeException
+impl Debug for petstore::errors::ResponseTooLargeModelException
 impl Debug for petstore::errors::SerializationException
 impl Debug for petstore::errors::ServerException
 impl Debug for petstore::errors::ServiceUnavailableException
@@ -3851,6 +3882,7 @@ impl Debug for petstore::models::ModelResult
 impl Debug for petstore::models::Moments
 impl Debug for petstore::models::NativeValues
 impl Debug for petstore::models::NestedMapHolder
+impl Debug for petstore::models::NotImplemented
 impl Debug for petstore::models::Note
 impl Debug for petstore::models::NullableBalance
 impl Debug for petstore::models::NullableContainers
@@ -3907,6 +3939,7 @@ impl Debug for petstore::models::ReservationReceipt
 impl Debug for petstore::models::ReserveStockResponse
 impl Debug for petstore::models::ReservedWordFields
 impl Debug for petstore::models::ReservedWordRequired
+impl Debug for petstore::models::ResponseTooLarge
 impl Debug for petstore::models::RetentionLength
 impl Debug for petstore::models::Roster
 impl Debug for petstore::models::Sensors
@@ -3947,7 +3980,9 @@ impl Debug for petstore::models::TextChoice
 impl Debug for petstore::models::TextEntry
 impl Debug for petstore::models::TextEntryTypeEnum
 impl Debug for petstore::models::Thread
+impl Debug for petstore::models::TicketKeyProof
 impl Debug for petstore::models::TicketMood
+impl Debug for petstore::models::TicketProof
 impl Debug for petstore::models::TicketSettings
 impl Debug for petstore::models::TicketSettingsPace
 impl Debug for petstore::models::TicketTempo
@@ -4079,6 +4114,7 @@ impl Default for petstore::api::options::SetPetAvatarThumbnailOptions
 impl Default for petstore::api::options::SubmitAllowanceOptions
 impl Default for petstore::api::options::SubmitTicket0Options
 impl Default for petstore::api::options::SubmitTicketOptions
+impl Default for petstore::api::options::SubmitTicketResponseHeaders
 impl Default for petstore::api::options::TakeLockOptions
 impl Default for petstore::api::options::TicketsSettingsOptions
 impl Default for petstore::api::options::TraceMemoOptions
@@ -4177,6 +4213,7 @@ impl Default for petstore::models::ModelResult
 impl Default for petstore::models::Moments
 impl Default for petstore::models::NativeValues
 impl Default for petstore::models::NestedMapHolder
+impl Default for petstore::models::NotImplemented
 impl Default for petstore::models::Note
 impl Default for petstore::models::NullableBalance
 impl Default for petstore::models::NullableContainers
@@ -4227,6 +4264,7 @@ impl Default for petstore::models::Reservation
 impl Default for petstore::models::ReservationReceipt
 impl Default for petstore::models::ReservedWordFields
 impl Default for petstore::models::ReservedWordRequired
+impl Default for petstore::models::ResponseTooLarge
 impl Default for petstore::models::Roster
 impl Default for petstore::models::Sensors
 impl Default for petstore::models::Separator
@@ -4262,6 +4300,7 @@ impl Default for petstore::models::TextChoice
 impl Default for petstore::models::TextEntry
 impl Default for petstore::models::TextEntryTypeEnum
 impl Default for petstore::models::Thread
+impl Default for petstore::models::TicketKeyProof
 impl Default for petstore::models::TicketMood
 impl Default for petstore::models::TicketSettings
 impl Default for petstore::models::TicketTempo
@@ -4331,6 +4370,7 @@ impl Display for petstore::errors::NetworkException
 impl Display for petstore::errors::NetworkTimeoutException
 impl Display for petstore::errors::NotFoundException
 impl Display for petstore::errors::NotImplementedException
+impl Display for petstore::errors::NotImplementedModelException
 impl Display for petstore::errors::OAuth2AuthorizationCodeException
 impl Display for petstore::errors::OAuth2ServerException
 impl Display for petstore::errors::OAuth2TokenException
@@ -4341,6 +4381,7 @@ impl Display for petstore::errors::ProjectNotFoundException
 impl Display for petstore::errors::RejectedRequestException
 impl Display for petstore::errors::RequestTimeoutException
 impl Display for petstore::errors::ResponseTooLargeException
+impl Display for petstore::errors::ResponseTooLargeModelException
 impl Display for petstore::errors::SerializationException
 impl Display for petstore::errors::ServerException
 impl Display for petstore::errors::ServiceUnavailableException
@@ -4468,6 +4509,7 @@ impl Eq for petstore::models::Memo
 impl Eq for petstore::models::Model2faSettingsValueValue
 impl Eq for petstore::models::ModelResult
 impl Eq for petstore::models::NativeValues
+impl Eq for petstore::models::NotImplemented
 impl Eq for petstore::models::Note
 impl Eq for petstore::models::NullableBalance
 impl Eq for petstore::models::NumberChoice
@@ -4504,6 +4546,7 @@ impl Eq for petstore::models::ReservationReceipt
 impl Eq for petstore::models::ReserveStockResponse
 impl Eq for petstore::models::ReservedWordFields
 impl Eq for petstore::models::ReservedWordRequired
+impl Eq for petstore::models::ResponseTooLarge
 impl Eq for petstore::models::RetentionLength
 impl Eq for petstore::models::Separator
 impl Eq for petstore::models::SetPetAvatarRequest
@@ -4534,8 +4577,8 @@ impl Eq for petstore::models::TextChoice
 impl Eq for petstore::models::TextEntry
 impl Eq for petstore::models::TextEntryTypeEnum
 impl Eq for petstore::models::Thread
+impl Eq for petstore::models::TicketKeyProof
 impl Eq for petstore::models::TicketMood
-impl Eq for petstore::models::TicketSettings
 impl Eq for petstore::models::TicketSettingsPace
 impl Eq for petstore::models::TicketTempo
 impl Eq for petstore::models::Tier
@@ -4582,6 +4625,7 @@ impl Error for petstore::errors::NetworkException
 impl Error for petstore::errors::NetworkTimeoutException
 impl Error for petstore::errors::NotFoundException
 impl Error for petstore::errors::NotImplementedException
+impl Error for petstore::errors::NotImplementedModelException
 impl Error for petstore::errors::OAuth2AuthorizationCodeException
 impl Error for petstore::errors::OAuth2ServerException
 impl Error for petstore::errors::OAuth2TokenException
@@ -4592,6 +4636,7 @@ impl Error for petstore::errors::ProjectNotFoundException
 impl Error for petstore::errors::RejectedRequestException
 impl Error for petstore::errors::RequestTimeoutException
 impl Error for petstore::errors::ResponseTooLargeException
+impl Error for petstore::errors::ResponseTooLargeModelException
 impl Error for petstore::errors::SerializationException
 impl Error for petstore::errors::ServerException
 impl Error for petstore::errors::ServiceUnavailableException
@@ -4634,6 +4679,7 @@ impl From<petstore::errors::NetworkException> for petstore::errors::StreamExcept
 impl From<petstore::errors::NetworkTimeoutException> for petstore::errors::Error
 impl From<petstore::errors::NotFoundException> for petstore::errors::Error
 impl From<petstore::errors::NotImplementedException> for petstore::errors::Error
+impl From<petstore::errors::NotImplementedModelException> for petstore::errors::Error
 impl From<petstore::errors::OAuth2AuthorizationCodeException> for petstore::errors::Error
 impl From<petstore::errors::OAuth2ServerException> for petstore::errors::Error
 impl From<petstore::errors::OAuth2TokenException> for petstore::errors::Error
@@ -4644,6 +4690,7 @@ impl From<petstore::errors::ProjectNotFoundException> for petstore::errors::Erro
 impl From<petstore::errors::RejectedRequestException> for petstore::errors::Error
 impl From<petstore::errors::RequestTimeoutException> for petstore::errors::Error
 impl From<petstore::errors::ResponseTooLargeException> for petstore::errors::Error
+impl From<petstore::errors::ResponseTooLargeModelException> for petstore::errors::Error
 impl From<petstore::errors::SerializationException> for petstore::errors::Error
 impl From<petstore::errors::ServerException> for petstore::errors::Error
 impl From<petstore::errors::ServiceUnavailableException> for petstore::errors::Error
@@ -4729,6 +4776,7 @@ impl Hash for petstore::models::Memo
 impl Hash for petstore::models::Model2faSettingsValueValue
 impl Hash for petstore::models::ModelResult
 impl Hash for petstore::models::NativeValues
+impl Hash for petstore::models::NotImplemented
 impl Hash for petstore::models::Note
 impl Hash for petstore::models::NullableBalance
 impl Hash for petstore::models::NumberChoice
@@ -4765,6 +4813,7 @@ impl Hash for petstore::models::ReservationReceipt
 impl Hash for petstore::models::ReserveStockResponse
 impl Hash for petstore::models::ReservedWordFields
 impl Hash for petstore::models::ReservedWordRequired
+impl Hash for petstore::models::ResponseTooLarge
 impl Hash for petstore::models::RetentionLength
 impl Hash for petstore::models::Separator
 impl Hash for petstore::models::SetPetAvatarRequest
@@ -4795,8 +4844,8 @@ impl Hash for petstore::models::TextChoice
 impl Hash for petstore::models::TextEntry
 impl Hash for petstore::models::TextEntryTypeEnum
 impl Hash for petstore::models::Thread
+impl Hash for petstore::models::TicketKeyProof
 impl Hash for petstore::models::TicketMood
-impl Hash for petstore::models::TicketSettings
 impl Hash for petstore::models::TicketSettingsPace
 impl Hash for petstore::models::TicketTempo
 impl Hash for petstore::models::Tier
@@ -4833,6 +4882,7 @@ impl PartialEq for petstore::api::options::HeadMemoResponseHeaders
 impl PartialEq for petstore::api::options::ListPetFeedResponseHeaders
 impl PartialEq for petstore::api::options::OptionsMemoResponseHeaders
 impl PartialEq for petstore::api::options::PatchMemoResponseHeaders
+impl PartialEq for petstore::api::options::SubmitTicketResponseHeaders
 impl PartialEq for petstore::auth::ApiKeyLocation
 impl PartialEq for petstore::auth::oauth::ClientAuthMethod
 impl PartialEq for petstore::auth::oauth::DeviceAuthorization
@@ -4934,6 +4984,7 @@ impl PartialEq for petstore::models::ModelResult
 impl PartialEq for petstore::models::Moments
 impl PartialEq for petstore::models::NativeValues
 impl PartialEq for petstore::models::NestedMapHolder
+impl PartialEq for petstore::models::NotImplemented
 impl PartialEq for petstore::models::Note
 impl PartialEq for petstore::models::NullableBalance
 impl PartialEq for petstore::models::NullableContainers
@@ -4990,6 +5041,7 @@ impl PartialEq for petstore::models::ReservationReceipt
 impl PartialEq for petstore::models::ReserveStockResponse
 impl PartialEq for petstore::models::ReservedWordFields
 impl PartialEq for petstore::models::ReservedWordRequired
+impl PartialEq for petstore::models::ResponseTooLarge
 impl PartialEq for petstore::models::RetentionLength
 impl PartialEq for petstore::models::Roster
 impl PartialEq for petstore::models::Sensors
@@ -5030,7 +5082,9 @@ impl PartialEq for petstore::models::TextChoice
 impl PartialEq for petstore::models::TextEntry
 impl PartialEq for petstore::models::TextEntryTypeEnum
 impl PartialEq for petstore::models::Thread
+impl PartialEq for petstore::models::TicketKeyProof
 impl PartialEq for petstore::models::TicketMood
+impl PartialEq for petstore::models::TicketProof
 impl PartialEq for petstore::models::TicketSettings
 impl PartialEq for petstore::models::TicketSettingsPace
 impl PartialEq for petstore::models::TicketTempo
@@ -5070,6 +5124,7 @@ impl StructuralPartialEq for petstore::api::options::HeadMemoResponseHeaders
 impl StructuralPartialEq for petstore::api::options::ListPetFeedResponseHeaders
 impl StructuralPartialEq for petstore::api::options::OptionsMemoResponseHeaders
 impl StructuralPartialEq for petstore::api::options::PatchMemoResponseHeaders
+impl StructuralPartialEq for petstore::api::options::SubmitTicketResponseHeaders
 impl StructuralPartialEq for petstore::auth::ApiKeyLocation
 impl StructuralPartialEq for petstore::auth::oauth::ClientAuthMethod
 impl StructuralPartialEq for petstore::auth::oauth::DeviceAuthorization
@@ -5171,6 +5226,7 @@ impl StructuralPartialEq for petstore::models::ModelResult
 impl StructuralPartialEq for petstore::models::Moments
 impl StructuralPartialEq for petstore::models::NativeValues
 impl StructuralPartialEq for petstore::models::NestedMapHolder
+impl StructuralPartialEq for petstore::models::NotImplemented
 impl StructuralPartialEq for petstore::models::Note
 impl StructuralPartialEq for petstore::models::NullableBalance
 impl StructuralPartialEq for petstore::models::NullableContainers
@@ -5227,6 +5283,7 @@ impl StructuralPartialEq for petstore::models::ReservationReceipt
 impl StructuralPartialEq for petstore::models::ReserveStockResponse
 impl StructuralPartialEq for petstore::models::ReservedWordFields
 impl StructuralPartialEq for petstore::models::ReservedWordRequired
+impl StructuralPartialEq for petstore::models::ResponseTooLarge
 impl StructuralPartialEq for petstore::models::RetentionLength
 impl StructuralPartialEq for petstore::models::Roster
 impl StructuralPartialEq for petstore::models::Sensors
@@ -5267,7 +5324,9 @@ impl StructuralPartialEq for petstore::models::TextChoice
 impl StructuralPartialEq for petstore::models::TextEntry
 impl StructuralPartialEq for petstore::models::TextEntryTypeEnum
 impl StructuralPartialEq for petstore::models::Thread
+impl StructuralPartialEq for petstore::models::TicketKeyProof
 impl StructuralPartialEq for petstore::models::TicketMood
+impl StructuralPartialEq for petstore::models::TicketProof
 impl StructuralPartialEq for petstore::models::TicketSettings
 impl StructuralPartialEq for petstore::models::TicketSettingsPace
 impl StructuralPartialEq for petstore::models::TicketTempo
@@ -5422,12 +5481,14 @@ impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkException
 impl petstore::errors::ApiErrorInfo for petstore::errors::NetworkTimeoutException
 impl petstore::errors::ApiErrorInfo for petstore::errors::NotFoundException
 impl petstore::errors::ApiErrorInfo for petstore::errors::NotImplementedException
+impl petstore::errors::ApiErrorInfo for petstore::errors::NotImplementedModelException
 impl petstore::errors::ApiErrorInfo for petstore::errors::PayloadTooLargeException
 impl petstore::errors::ApiErrorInfo for petstore::errors::PaymentRequiredException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ProjectNotFoundException
 impl petstore::errors::ApiErrorInfo for petstore::errors::RejectedRequestException
 impl petstore::errors::ApiErrorInfo for petstore::errors::RequestTimeoutException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ResponseTooLargeException
+impl petstore::errors::ApiErrorInfo for petstore::errors::ResponseTooLargeModelException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ServerException
 impl petstore::errors::ApiErrorInfo for petstore::errors::ServiceUnavailableException
 impl petstore::errors::ApiErrorInfo for petstore::errors::StateConflictException
@@ -5457,6 +5518,7 @@ impl petstore::errors::OpenAPIException for petstore::errors::NetworkException
 impl petstore::errors::OpenAPIException for petstore::errors::NetworkTimeoutException
 impl petstore::errors::OpenAPIException for petstore::errors::NotFoundException
 impl petstore::errors::OpenAPIException for petstore::errors::NotImplementedException
+impl petstore::errors::OpenAPIException for petstore::errors::NotImplementedModelException
 impl petstore::errors::OpenAPIException for petstore::errors::OAuth2ServerException
 impl petstore::errors::OpenAPIException for petstore::errors::OAuth2TokenException
 impl petstore::errors::OpenAPIException for petstore::errors::PaginationException
@@ -5466,6 +5528,7 @@ impl petstore::errors::OpenAPIException for petstore::errors::ProjectNotFoundExc
 impl petstore::errors::OpenAPIException for petstore::errors::RejectedRequestException
 impl petstore::errors::OpenAPIException for petstore::errors::RequestTimeoutException
 impl petstore::errors::OpenAPIException for petstore::errors::ResponseTooLargeException
+impl petstore::errors::OpenAPIException for petstore::errors::ResponseTooLargeModelException
 impl petstore::errors::OpenAPIException for petstore::errors::SerializationException
 impl petstore::errors::OpenAPIException for petstore::errors::ServerException
 impl petstore::errors::OpenAPIException for petstore::errors::ServiceUnavailableException
@@ -5572,6 +5635,7 @@ impl serde::Serialize for petstore::models::ModelResult
 impl serde::Serialize for petstore::models::Moments
 impl serde::Serialize for petstore::models::NativeValues
 impl serde::Serialize for petstore::models::NestedMapHolder
+impl serde::Serialize for petstore::models::NotImplemented
 impl serde::Serialize for petstore::models::Note
 impl serde::Serialize for petstore::models::NullableBalance
 impl serde::Serialize for petstore::models::NullableContainers
@@ -5628,6 +5692,7 @@ impl serde::Serialize for petstore::models::ReservationReceipt
 impl serde::Serialize for petstore::models::ReserveStockResponse
 impl serde::Serialize for petstore::models::ReservedWordFields
 impl serde::Serialize for petstore::models::ReservedWordRequired
+impl serde::Serialize for petstore::models::ResponseTooLarge
 impl serde::Serialize for petstore::models::RetentionLength
 impl serde::Serialize for petstore::models::Roster
 impl serde::Serialize for petstore::models::Sensors
@@ -5668,7 +5733,9 @@ impl serde::Serialize for petstore::models::TextChoice
 impl serde::Serialize for petstore::models::TextEntry
 impl serde::Serialize for petstore::models::TextEntryTypeEnum
 impl serde::Serialize for petstore::models::Thread
+impl serde::Serialize for petstore::models::TicketKeyProof
 impl serde::Serialize for petstore::models::TicketMood
+impl serde::Serialize for petstore::models::TicketProof
 impl serde::Serialize for petstore::models::TicketSettings
 impl serde::Serialize for petstore::models::TicketSettingsPace
 impl serde::Serialize for petstore::models::TicketTempo
@@ -5796,6 +5863,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ModelResult
 impl<'de> serde::Deserialize<'de> for petstore::models::Moments
 impl<'de> serde::Deserialize<'de> for petstore::models::NativeValues
 impl<'de> serde::Deserialize<'de> for petstore::models::NestedMapHolder
+impl<'de> serde::Deserialize<'de> for petstore::models::NotImplemented
 impl<'de> serde::Deserialize<'de> for petstore::models::Note
 impl<'de> serde::Deserialize<'de> for petstore::models::NullableBalance
 impl<'de> serde::Deserialize<'de> for petstore::models::NullableContainers
@@ -5852,6 +5920,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ReservationReceipt
 impl<'de> serde::Deserialize<'de> for petstore::models::ReserveStockResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::ReservedWordFields
 impl<'de> serde::Deserialize<'de> for petstore::models::ReservedWordRequired
+impl<'de> serde::Deserialize<'de> for petstore::models::ResponseTooLarge
 impl<'de> serde::Deserialize<'de> for petstore::models::RetentionLength
 impl<'de> serde::Deserialize<'de> for petstore::models::Roster
 impl<'de> serde::Deserialize<'de> for petstore::models::Sensors
@@ -5892,7 +5961,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::TextChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::TextEntry
 impl<'de> serde::Deserialize<'de> for petstore::models::TextEntryTypeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Thread
+impl<'de> serde::Deserialize<'de> for petstore::models::TicketKeyProof
 impl<'de> serde::Deserialize<'de> for petstore::models::TicketMood
+impl<'de> serde::Deserialize<'de> for petstore::models::TicketProof
 impl<'de> serde::Deserialize<'de> for petstore::models::TicketSettings
 impl<'de> serde::Deserialize<'de> for petstore::models::TicketSettingsPace
 impl<'de> serde::Deserialize<'de> for petstore::models::TicketTempo
@@ -6005,6 +6076,7 @@ mod petstore::network_exception
 mod petstore::network_timeout_exception
 mod petstore::not_found_exception
 mod petstore::not_implemented_exception
+mod petstore::not_implemented_model_exception
 mod petstore::oauth2_authorization_code_exception
 mod petstore::oauth2_server_exception
 mod petstore::oauth2_token_exception
@@ -6020,6 +6092,7 @@ mod petstore::proto_duration::option
 mod petstore::rejected_request_exception
 mod petstore::request_timeout_exception
 mod petstore::response_too_large_exception
+mod petstore::response_too_large_model_exception
 mod petstore::serialization_exception
 mod petstore::server_configuration
 mod petstore::server_exception
@@ -6176,6 +6249,7 @@ struct petstore::api::options::SetPetPreferencesOptions
 struct petstore::api::options::SubmitAllowanceOptions
 struct petstore::api::options::SubmitTicket0Options
 struct petstore::api::options::SubmitTicketOptions
+struct petstore::api::options::SubmitTicketResponseHeaders
 struct petstore::api::options::TakeLockOptions
 struct petstore::api::options::TicketsSettingsOptions
 struct petstore::api::options::TraceMemoOptions
@@ -6242,6 +6316,7 @@ struct petstore::errors::NetworkException
 struct petstore::errors::NetworkTimeoutException
 struct petstore::errors::NotFoundException
 struct petstore::errors::NotImplementedException
+struct petstore::errors::NotImplementedModelException
 struct petstore::errors::OAuth2ServerException
 struct petstore::errors::OAuth2TokenException
 struct petstore::errors::PaginationException
@@ -6251,6 +6326,7 @@ struct petstore::errors::ProjectNotFoundException
 struct petstore::errors::RejectedRequestException
 struct petstore::errors::RequestTimeoutException
 struct petstore::errors::ResponseTooLargeException
+struct petstore::errors::ResponseTooLargeModelException
 struct petstore::errors::SerializationException
 struct petstore::errors::ServerException
 struct petstore::errors::ServiceUnavailableException
@@ -6325,6 +6401,7 @@ struct petstore::models::ModelResult
 struct petstore::models::Moments
 struct petstore::models::NativeValues
 struct petstore::models::NestedMapHolder
+struct petstore::models::NotImplemented
 struct petstore::models::Note
 struct petstore::models::NullableBalance
 struct petstore::models::NullableContainers
@@ -6369,6 +6446,7 @@ struct petstore::models::Reservation
 struct petstore::models::ReservationReceipt
 struct petstore::models::ReservedWordFields
 struct petstore::models::ReservedWordRequired
+struct petstore::models::ResponseTooLarge
 struct petstore::models::Roster
 struct petstore::models::Sensors
 struct petstore::models::SetPetAvatarRequest
@@ -6396,6 +6474,7 @@ struct petstore::models::Task
 struct petstore::models::TextChoice
 struct petstore::models::TextEntry
 struct petstore::models::Thread
+struct petstore::models::TicketKeyProof
 struct petstore::models::TicketSettings
 struct petstore::models::Token
 struct petstore::models::TracingConfiguration2
@@ -6532,6 +6611,7 @@ variant petstore::errors::Error::Network(Box<petstore::errors::NetworkException>
 variant petstore::errors::Error::NetworkTimeout(Box<petstore::errors::NetworkTimeoutException>)
 variant petstore::errors::Error::NotFound(Box<petstore::errors::NotFoundException>)
 variant petstore::errors::Error::NotImplemented(Box<petstore::errors::NotImplementedException>)
+variant petstore::errors::Error::NotImplementedModelException(Box<petstore::errors::NotImplementedModelException>)
 variant petstore::errors::Error::OAuth2AuthorizationCode(Box<petstore::errors::OAuth2AuthorizationCodeException>)
 variant petstore::errors::Error::OAuth2Server(Box<petstore::errors::OAuth2ServerException>)
 variant petstore::errors::Error::OAuth2Token(Box<petstore::errors::OAuth2TokenException>)
@@ -6543,6 +6623,7 @@ variant petstore::errors::Error::ProjectNotFoundException(Box<petstore::errors::
 variant petstore::errors::Error::RejectedRequestException(Box<petstore::errors::RejectedRequestException>)
 variant petstore::errors::Error::RequestTimeout(Box<petstore::errors::RequestTimeoutException>)
 variant petstore::errors::Error::ResponseTooLarge(Box<petstore::errors::ResponseTooLargeException>)
+variant petstore::errors::Error::ResponseTooLargeModelException(Box<petstore::errors::ResponseTooLargeModelException>)
 variant petstore::errors::Error::Serialization(Box<petstore::errors::SerializationException>)
 variant petstore::errors::Error::Server(Box<petstore::errors::ServerException>)
 variant petstore::errors::Error::ServiceUnavailable(Box<petstore::errors::ServiceUnavailableException>)
@@ -6692,6 +6773,8 @@ variant petstore::models::Tally::StdCollectionsHashMapStringI32(HashMap<String, 
 variant petstore::models::TextEntryTypeEnum::Entry
 variant petstore::models::TicketMood::Calm
 variant petstore::models::TicketMood::Urgent
+variant petstore::models::TicketProof::CrateJsonValueJsonValue(petstore::JsonValue)
+variant petstore::models::TicketProof::TicketKeyProof(petstore::models::TicketKeyProof)
 variant petstore::models::TicketSettingsPace::TicketMood(petstore::models::TicketMood)
 variant petstore::models::TicketSettingsPace::TicketTempo(petstore::models::TicketTempo)
 variant petstore::models::TicketTempo::Number1 = 1

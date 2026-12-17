@@ -1,5 +1,5 @@
 module Petstore::Client::Models
-  class Network < Dry::Struct
+  class ResponseTooLarge < Dry::Struct
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -8,7 +8,7 @@ module Petstore::Client::Models
     PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
     def inspect: () -> String
     def to_s: () -> String
-    def with: (**untyped) -> Network
-    attr_reader code: String?
+    def with: (**untyped) -> ResponseTooLarge
+    attr_reader reason: String?
   end
 end

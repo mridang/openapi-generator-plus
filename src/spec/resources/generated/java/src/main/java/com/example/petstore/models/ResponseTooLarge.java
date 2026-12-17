@@ -13,26 +13,26 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Network. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Network.Builder.class)
-public class Network {
+/** ResponseTooLarge. */
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ResponseTooLarge.Builder.class)
+public class ResponseTooLarge {
 
-  /** The {@code code} property. */
-  @JsonProperty("code")
+  /** The {@code reason} property. */
+  @JsonProperty("reason")
   @Nullable
-  public final String code;
+  public final String reason;
 
   /** Creates an instance with every property at its default. */
-  public Network() {
+  public ResponseTooLarge() {
     this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
-  private Network(Builder builder) {
+  private ResponseTooLarge(Builder builder) {
     builder.requireNullableProperties();
-    this.code = builder.code;
+    this.reason = builder.reason;
   }
 
   /**
@@ -52,11 +52,11 @@ public class Network {
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
-    builder.code = this.code;
+    builder.reason = this.reason;
     return builder;
   }
 
-  /** Builds Network instances; it is also what deserialization populates. */
+  /** Builds ResponseTooLarge instances; it is also what deserialization populates. */
   @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
   @com.fasterxml.jackson.annotation.JsonAutoDetect(
       fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
@@ -65,19 +65,19 @@ public class Network {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String code;
+    @Nullable private String reason;
 
     private Builder() {}
 
     /**
-     * Sets the "code" property.
+     * Sets the "reason" property.
      *
-     * @param code the new value
+     * @param reason the new value
      * @return this builder
      */
-    @JsonProperty("code")
-    public Builder code(@Nullable String code) {
-      this.code = code;
+    @JsonProperty("reason")
+    public Builder reason(@Nullable String reason) {
+      this.reason = reason;
       return this;
     }
 
@@ -91,8 +91,8 @@ public class Network {
      * @throws NullPointerException if a required property is not set
      * @throws IllegalArgumentException if a required nullable property was never set
      */
-    public Network build() {
-      return new Network(this);
+    public ResponseTooLarge build() {
+      return new ResponseTooLarge(this);
     }
   }
 
@@ -106,22 +106,22 @@ public class Network {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof Network other)) {
+    if (!(o instanceof ResponseTooLarge other)) {
       return false;
     }
-    return java.util.Objects.equals(this.code, other.code);
+    return java.util.Objects.equals(this.reason, other.reason);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(code);
+    return java.util.Objects.hash(reason);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
-    sb.append("code=").append(code);
+    sb.append("reason=").append(reason);
     sb.append("}");
     return sb.toString();
   }

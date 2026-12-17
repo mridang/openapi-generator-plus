@@ -26,7 +26,7 @@ export class NotImplemented {
    * them to tell a plain request-body literal shaped like a model (its keys
    * keep their order) from a map (its keys are written in ascending order).
    */
-  static readonly __propertyNames: ReadonlySet<string> = new Set(["code"]);
+  static readonly __propertyNames: ReadonlySet<string> = new Set(["reason"]);
 
   /**
    * The `type: string` decimal fields: a Decimal under one of these names is
@@ -48,8 +48,8 @@ export class NotImplemented {
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
-  @Expose({ name: "code" })
-  readonly code?: string;
+  @Expose({ name: "reason" })
+  readonly reason?: string;
 
   constructor(data?: Partial<NotImplemented>) {
     Object.assign(
@@ -73,8 +73,8 @@ export class NotImplemented {
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
-    if (this.code != null && typeof this.code !== "string") {
-      throw new TypeError(`code must be a string, got ${typeof this.code}`);
+    if (this.reason != null && typeof this.reason !== "string") {
+      throw new TypeError(`reason must be a string, got ${typeof this.reason}`);
     }
   }
 
@@ -108,7 +108,10 @@ export class NotImplemented {
       return false;
     }
     if (
-      !NotImplemented.__deepEquals(this.code, (other as NotImplemented).code)
+      !NotImplemented.__deepEquals(
+        this.reason,
+        (other as NotImplemented).reason,
+      )
     ) {
       return false;
     }

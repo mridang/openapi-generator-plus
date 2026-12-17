@@ -15,18 +15,18 @@ import (
 	"encoding/json"
 )
 
-// Network is a model class generated from the OpenAPI schema.
-type Network struct {
-	Code *string `json:"code,omitempty"`
+// ResponseTooLarge is a model class generated from the OpenAPI schema.
+type ResponseTooLarge struct {
+	Reason *string `json:"reason,omitempty"`
 }
 
-// Equal reports whether this Network is value-equal to other.
+// Equal reports whether this ResponseTooLarge is value-equal to other.
 //
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
 // field shape, matching the equality semantics of the other SDKs.
-func (o *Network) Equal(other *Network) bool {
+func (o *ResponseTooLarge) Equal(other *ResponseTooLarge) bool {
 	if o == nil || other == nil {
 		return o == other
 	}
@@ -40,34 +40,34 @@ func (o *Network) Equal(other *Network) bool {
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
-func (o Network) String() string {
+func (o ResponseTooLarge) String() string {
 	data, err := json.Marshal(o)
 	if err != nil {
-		return "Network{<unprintable>}"
+		return "ResponseTooLarge{<unprintable>}"
 	}
 	return string(data)
 }
 
-// WithCode returns a copy of the model with Code replaced; the receiver is unchanged.
-func (o Network) WithCode(value string) Network {
-	o.Code = &value
+// WithReason returns a copy of the model with Reason replaced; the receiver is unchanged.
+func (o ResponseTooLarge) WithReason(value string) ResponseTooLarge {
+	o.Reason = &value
 	return o
 }
 
-// WithoutCode returns a copy of the model with Code left unset; the receiver is unchanged.
-func (o Network) WithoutCode() Network {
-	o.Code = nil
+// WithoutReason returns a copy of the model with Reason left unset; the receiver is unchanged.
+func (o ResponseTooLarge) WithoutReason() ResponseTooLarge {
+	o.Reason = nil
 	return o
 }
 
-// NewNetwork creates a new Network instance.
-func NewNetwork() *Network {
-	return &Network{}
+// NewResponseTooLarge creates a new ResponseTooLarge instance.
+func NewResponseTooLarge() *ResponseTooLarge {
+	return &ResponseTooLarge{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
-func (o Network) MarshalJSON() ([]byte, error) {
-	type Alias Network
+func (o ResponseTooLarge) MarshalJSON() ([]byte, error) {
+	type Alias ResponseTooLarge
 	return marshalJSON((Alias)(o))
 }
 
@@ -78,14 +78,14 @@ func (o Network) MarshalJSON() ([]byte, error) {
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *Network) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "Network")
+func (o *ResponseTooLarge) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "ResponseTooLarge")
 	if err != nil {
 		return err
 	}
-	var out Network
-	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+	var out ResponseTooLarge
+	if value, ok := members["reason"]; ok {
+		if err := unmarshalValue(value, &out.Reason); err != nil {
 			return err
 		}
 	}

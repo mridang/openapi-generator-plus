@@ -13,35 +13,35 @@ package errors
 
 import "petstore/pkg/models"
 
-// NetworkModelException is the error for a response whose body is a Network, declared under HTTP
+// ResponseTooLargeModelException is the error for a response whose body is a ResponseTooLarge, declared under HTTP
 // 503. It embeds ServiceUnavailableException, so errors.As matches it
 // at its own type and at every type above it, and every accessor of ServiceUnavailableException is
 // available on it.
-type NetworkModelException struct {
+type ResponseTooLargeModelException struct {
 	ServiceUnavailableException
-	body *models.Network
+	body *models.ResponseTooLarge
 }
 
-// Body returns the response body decoded as Network.
-func (e *NetworkModelException) Body() *models.Network {
+// Body returns the response body decoded as ResponseTooLarge.
+func (e *ResponseTooLargeModelException) Body() *models.ResponseTooLarge {
 	return e.body
 }
 
 // Unwrap returns the ServiceUnavailableException this error is a kind of, so errors.As reaches
 // every level above it.
-func (e *NetworkModelException) Unwrap() error {
+func (e *ResponseTooLargeModelException) Unwrap() error {
 	return &e.ServiceUnavailableException
 }
 
-// NewNetworkModelExceptionFromResponse builds the error for a response whose body is declared as a
-// Network. A body that is empty or does not match the schema gives the plain status
+// NewResponseTooLargeModelExceptionFromResponse builds the error for a response whose body is declared as a
+// ResponseTooLarge. A body that is empty or does not match the schema gives the plain status
 // error with the raw body and the decoding failure as its cause, so the real failure is
 // never masked. The method and path of the request are recorded, the path without its query.
-func NewNetworkModelExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
+func NewResponseTooLargeModelExceptionFromResponse(method, path string, statusCode int, headers ResponseHeaders, body string) error {
 	if body == "" {
 		return statusFallback(method, path, statusCode, headers, body, nil)
 	}
-	var decoded models.Network
+	var decoded models.ResponseTooLarge
 	if err := unmarshalErrorBody([]byte(body), &decoded); err != nil {
 		return statusFallback(method, path, statusCode, headers, body, err)
 	}
@@ -50,7 +50,7 @@ func NewNetworkModelExceptionFromResponse(method, path string, statusCode int, h
 		return statusFallback(method, path, statusCode, headers, body, nil)
 	}
 	parent.errorBody = &decoded
-	typed := &NetworkModelException{ServiceUnavailableException: *parent, body: &decoded}
+	typed := &ResponseTooLargeModelException{ServiceUnavailableException: *parent, body: &decoded}
 	typed.AttachRequest(method, path)
 	return typed
 }

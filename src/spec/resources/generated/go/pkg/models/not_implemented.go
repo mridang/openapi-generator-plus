@@ -17,7 +17,7 @@ import (
 
 // NotImplemented is a model class generated from the OpenAPI schema.
 type NotImplemented struct {
-	Code *string `json:"code,omitempty"`
+	Reason *string `json:"reason,omitempty"`
 }
 
 // Equal reports whether this NotImplemented is value-equal to other.
@@ -48,15 +48,15 @@ func (o NotImplemented) String() string {
 	return string(data)
 }
 
-// WithCode returns a copy of the model with Code replaced; the receiver is unchanged.
-func (o NotImplemented) WithCode(value string) NotImplemented {
-	o.Code = &value
+// WithReason returns a copy of the model with Reason replaced; the receiver is unchanged.
+func (o NotImplemented) WithReason(value string) NotImplemented {
+	o.Reason = &value
 	return o
 }
 
-// WithoutCode returns a copy of the model with Code left unset; the receiver is unchanged.
-func (o NotImplemented) WithoutCode() NotImplemented {
-	o.Code = nil
+// WithoutReason returns a copy of the model with Reason left unset; the receiver is unchanged.
+func (o NotImplemented) WithoutReason() NotImplemented {
+	o.Reason = nil
 	return o
 }
 
@@ -84,8 +84,8 @@ func (o *NotImplemented) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	var out NotImplemented
-	if value, ok := members["code"]; ok {
-		if err := unmarshalValue(value, &out.Code); err != nil {
+	if value, ok := members["reason"]; ok {
+		if err := unmarshalValue(value, &out.Reason); err != nil {
 			return err
 		}
 	}

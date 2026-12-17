@@ -11,22 +11,22 @@ import Foundation
 
 /// NotImplemented is a model class generated from the OpenAPI schema.
 public struct NotImplemented: Codable, Sendable, Equatable, Hashable {
-  public let code: String?
+  public let reason: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
-    case code = "code"
+    case reason = "reason"
   }
 
   /// Creates a new NotImplemented instance.
-  public init(code: String? = nil) {
-    self.code = code
+  public init(reason: String? = nil) {
+    self.reason = reason
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(code: String?? = .none) -> NotImplemented {
-    return NotImplemented(code: code ?? self.code)
+  public func copy(reason: String?? = .none) -> NotImplemented {
+    return NotImplemented(reason: reason ?? self.reason)
   }
 
   /// Decodes this instance from the given decoder.
@@ -41,7 +41,7 @@ public struct NotImplemented: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.code = try container.decodeIfPresent(String.self, forKey: .code)
+    self.reason = try container.decodeIfPresent(String.self, forKey: .reason)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -52,6 +52,6 @@ public struct NotImplemented: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(self.code), forKey: .code)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.reason), forKey: .reason)
   }
 }

@@ -3391,8 +3391,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public SubmitTicket submitTicket(SubmitTicket submitTicket) {
@@ -3413,8 +3413,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(SubmitTicket submitTicket) {
@@ -3435,8 +3435,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public SubmitTicket submitTicket(
@@ -3458,8 +3458,8 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   @Override
   public ApiResult<SubmitTicket> submitTicketWithHttpInfo(
@@ -3517,7 +3517,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
             java.util.Map.entry(
                 "503",
                 (com.example.petstore.errors.ErrorFactory)
-                    com.example.petstore.errors.NetworkModelException::fromErrorResponse)),
+                    com.example.petstore.errors.ResponseTooLargeModelException::fromErrorResponse)),
         "submitTicket",
         "/store/tickets",
         callRawQuery);

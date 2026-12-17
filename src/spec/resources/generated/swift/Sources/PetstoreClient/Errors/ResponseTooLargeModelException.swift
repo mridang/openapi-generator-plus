@@ -9,15 +9,15 @@
 
 import Foundation
 
-/// Error for a response that declares the ``Network`` schema: it is a
+/// Error for a response that declares the ``ResponseTooLarge`` schema: it is a
 /// ``ServiceUnavailableException`` and carries the decoded body as ``typedErrorBody``.
-public class NetworkModelException: ServiceUnavailableException, @unchecked Sendable {
+public class ResponseTooLargeModelException: ServiceUnavailableException, @unchecked Sendable {
   /// Creates the error. The status is fixed by the parent type.
   public init(
     message: String = "",
     responseBody: String? = nil,
     responseHeaders: ResponseHeaders? = nil,
-    errorBody: Network? = nil,
+    errorBody: ResponseTooLarge? = nil,
     underlyingError: Error? = nil,
     requestMethod: String? = nil,
     requestPath: String? = nil
@@ -33,13 +33,13 @@ public class NetworkModelException: ServiceUnavailableException, @unchecked Send
     )
   }
 
-  /// The response body decoded as ``Network``, or nil when there is none.
-  public var typedErrorBody: Network? {
-    return errorBody as? Network
+  /// The response body decoded as ``ResponseTooLarge``, or nil when there is none.
+  public var typedErrorBody: ResponseTooLarge? {
+    return errorBody as? ResponseTooLarge
   }
 
   /// Builds the error for a response of an operation that declares the
-  /// ``Network`` schema. A body that does not match the schema never
+  /// ``ResponseTooLarge`` schema. A body that does not match the schema never
   /// hides the real error: the status error is returned with the raw body and
   /// the decoding failure as its ``ApiException/underlyingError``.
   public static func fromErrorResponse(
@@ -56,10 +56,10 @@ public class NetworkModelException: ServiceUnavailableException, @unchecked Send
       return status
     }
     do {
-      guard let decoded = try ObjectSerializer.deserialize(body, as: Network.self) else {
+      guard let decoded = try ObjectSerializer.deserialize(body, as: ResponseTooLarge.self) else {
         throw SerializationException(message: "Error body is empty")
       }
-      return NetworkModelException(
+      return ResponseTooLargeModelException(
         message: status.message,
         responseBody: body,
         responseHeaders: headers,

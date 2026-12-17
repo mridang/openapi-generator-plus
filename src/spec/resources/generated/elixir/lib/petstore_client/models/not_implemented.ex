@@ -15,18 +15,18 @@ defmodule PetstoreClient.Models.NotImplemented do
   """
 
   @type t :: %__MODULE__{
-          code: String.t() | nil
+          reason: String.t() | nil
         }
 
   defstruct [
-    :code
+    :reason
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
   @spec attribute_map() :: %{atom() => String.t()}
   def attribute_map do
     %{
-      code: "code"
+      reason: "reason"
     }
   end
 
@@ -40,7 +40,7 @@ defmodule PetstoreClient.Models.NotImplemented do
   @spec json_key_order() :: [String.t()]
   def json_key_order do
     [
-      "code"
+      "reason"
     ]
   end
 
@@ -89,7 +89,7 @@ defmodule PetstoreClient.Models.NotImplemented do
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
-      code: "String.t()"
+      reason: "String.t()"
     }
   end
 end

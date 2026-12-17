@@ -12,21 +12,21 @@
 /// NotImplemented is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct NotImplemented {
-    #[serde(rename = "code", skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
+    #[serde(rename = "reason", skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 
 impl NotImplemented {
     /// Creates a new NotImplemented instance with required parameters.
     pub fn new() -> Self {
-        Self { code: None }
+        Self { reason: None }
     }
 
-    /// Returns this value with `code` replaced, every other field kept.
+    /// Returns this value with `reason` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_code(mut self, code: String) -> Self {
-        self.code = Some(code);
+    pub fn with_reason(mut self, reason: String) -> Self {
+        self.reason = Some(reason);
         self
     }
 }

@@ -3917,7 +3917,7 @@ impl StoreApi {
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 403: [`AccessRefusalException`](crate::errors::AccessRefusalException), a ForbiddenException with a [`AccessRefusal`](crate::models::AccessRefusal) body
     /// * HTTP 501: [`NotImplementedModelException`](crate::errors::NotImplementedModelException), a NotImplementedException with a [`NotImplemented`](crate::models::NotImplemented) body
-    /// * HTTP 503: [`NetworkModelException`](crate::errors::NetworkModelException), a ServiceUnavailableException with a [`Network`](crate::models::Network) body
+    /// * HTTP 503: [`ResponseTooLargeModelException`](crate::errors::ResponseTooLargeModelException), a ServiceUnavailableException with a [`ResponseTooLarge`](crate::models::ResponseTooLarge) body
     ///
     /// Request body example: A ticket that refers to an external schema URL.
     /// The first line of the description and its second line.
@@ -4031,7 +4031,7 @@ impl StoreApi {
                 ),
                 (
                     "503",
-                    crate::errors::NetworkModelException::from_error_response
+                    crate::errors::ResponseTooLargeModelException::from_error_response
                         as crate::errors::api_exception::ErrorFactory,
                 ),
             ],

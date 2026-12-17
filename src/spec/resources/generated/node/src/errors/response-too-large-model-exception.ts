@@ -13,27 +13,27 @@ import type { ApiErrorOptions } from "./api-exception.js";
 import { ServiceUnavailableException } from "./service-unavailable-exception.js";
 import { ObjectSerializer } from "../object-serializer.js";
 import type { Clock } from "../clock.js";
-import { Network } from "../models/index.js";
+import { ResponseTooLarge } from "../models/index.js";
 
 /**
- * Error for a response whose body is a {@link Network}, declared under HTTP
+ * Error for a response whose body is a {@link ResponseTooLarge}, declared under HTTP
  * 503. Its `errorBody` is the decoded
- * {@link Network}.
+ * {@link ResponseTooLarge}.
  */
-export class NetworkModelException extends ServiceUnavailableException<Network> {
+export class ResponseTooLargeModelException extends ServiceUnavailableException<ResponseTooLarge> {
   constructor(
     message: string = "",
     responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
-    errorBody: Network | null = null,
+    errorBody: ResponseTooLarge | null = null,
     options?: ApiErrorOptions,
   ) {
     super(message, responseHeaders, responseBody, errorBody, options);
-    this.name = "NetworkModelException";
+    this.name = "ResponseTooLargeModelException";
   }
 
   /**
-   * Builds the error for a response, decoding the body as {@link Network}. A body
+   * Builds the error for a response, decoding the body as {@link ResponseTooLarge}. A body
    * that does not match the schema yields the status error with the raw body and the
    * decoding failure as its `cause`.
    *
@@ -64,12 +64,12 @@ export class NetworkModelException extends ServiceUnavailableException<Network> 
     try {
       const decoded = ObjectSerializer.deserialize(
         ObjectSerializer.parseJson(responseBody),
-        Network,
+        ResponseTooLarge,
       );
       if (decoded == null) {
         throw new TypeError("Error body is empty");
       }
-      return new NetworkModelException(
+      return new ResponseTooLargeModelException(
         `API returned status code ${statusCode}`,
         responseHeaders,
         responseBody,

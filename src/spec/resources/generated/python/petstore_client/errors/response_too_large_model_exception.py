@@ -15,11 +15,11 @@ from petstore_client.errors.service_unavailable_exception import (
 from petstore_client.api_http_response import ResponseHeaders
 from petstore_client.errors import ApiException
 from petstore_client.errors.serialization_exception import SerializationException
-from petstore_client.models.network import Network
+from petstore_client.models.response_too_large import ResponseTooLarge
 
 
-class NetworkModelException(ServiceUnavailableException):
-    """Exception for a response whose body is a ``Network``, declared under HTTP
+class ResponseTooLargeModelException(ServiceUnavailableException):
+    """Exception for a response whose body is a ``ResponseTooLarge``, declared under HTTP
     503."""
 
     def __init__(
@@ -27,7 +27,7 @@ class NetworkModelException(ServiceUnavailableException):
         message: Optional[str] = None,
         response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
-        error_body: Optional[Network] = None,
+        error_body: Optional[ResponseTooLarge] = None,
         cause: Optional[BaseException] = None,
         request_method: Optional[str] = None,
         request_path: Optional[str] = None,
@@ -43,9 +43,9 @@ class NetworkModelException(ServiceUnavailableException):
         )
 
     @property
-    def error_body(self) -> Optional[Network]:
-        """The response body decoded as ``Network``, or ``None`` if not available."""
-        return cast(Optional[Network], super().error_body)
+    def error_body(self) -> Optional[ResponseTooLarge]:
+        """The response body decoded as ``ResponseTooLarge``, or ``None`` if not available."""
+        return cast(Optional[ResponseTooLarge], super().error_body)
 
     @staticmethod
     def from_error_response(
@@ -55,7 +55,7 @@ class NetworkModelException(ServiceUnavailableException):
         request_method: Optional[str] = None,
         request_path: Optional[str] = None,
     ) -> ApiException:
-        """Build the exception for a response, decoding the body as ``Network``.
+        """Build the exception for a response, decoding the body as ``ResponseTooLarge``.
 
         A body that does not match the schema yields the status exception with
         the raw body and the decoding failure as its cause.
@@ -66,12 +66,12 @@ class NetworkModelException(ServiceUnavailableException):
         if not body:
             return status
         try:
-            decoded = ApiException._decode_error_body(body, Network)
+            decoded = ApiException._decode_error_body(body, ResponseTooLarge)
         except SerializationException as error:
             return ApiException._status_fallback(
                 status_code, headers, body, request_method, request_path, error
             )
-        return NetworkModelException(
+        return ResponseTooLargeModelException(
             message=status.message,
             response_headers=status.response_headers,
             response_body=body,

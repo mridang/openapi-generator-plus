@@ -9,7 +9,7 @@
 
 import { Expose } from "class-transformer";
 
-export class Network {
+export class ResponseTooLarge {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -26,7 +26,7 @@ export class Network {
    * them to tell a plain request-body literal shaped like a model (its keys
    * keep their order) from a map (its keys are written in ascending order).
    */
-  static readonly __propertyNames: ReadonlySet<string> = new Set(["code"]);
+  static readonly __propertyNames: ReadonlySet<string> = new Set(["reason"]);
 
   /**
    * The `type: string` decimal fields: a Decimal under one of these names is
@@ -48,10 +48,10 @@ export class Network {
    */
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
-  @Expose({ name: "code" })
-  readonly code?: string;
+  @Expose({ name: "reason" })
+  readonly reason?: string;
 
-  constructor(data?: Partial<Network>) {
+  constructor(data?: Partial<ResponseTooLarge>) {
     Object.assign(
       this,
       Object.fromEntries(
@@ -73,22 +73,22 @@ export class Network {
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
-    if (this.code != null && typeof this.code !== "string") {
-      throw new TypeError(`code must be a string, got ${typeof this.code}`);
+    if (this.reason != null && typeof this.reason !== "string") {
+      throw new TypeError(`reason must be a string, got ${typeof this.reason}`);
     }
   }
 
   /**
-   * A copy of this Network with the given fields replaced. The fields are
+   * A copy of this ResponseTooLarge with the given fields replaced. The fields are
    * read-only, so a changed model is a new one: this instance is never changed.
    * The copy is built through the constructor, which validates nothing, like
    * any other instance built by hand.
    *
    * @param patch the fields to replace; the others keep their value
-   * @returns the new Network
+   * @returns the new ResponseTooLarge
    */
-  with(patch: Partial<Network>): Network {
-    const copy = new Network({ ...this, ...patch });
+  with(patch: Partial<ResponseTooLarge>): ResponseTooLarge {
+    const copy = new ResponseTooLarge({ ...this, ...patch });
     return copy;
   }
 
@@ -104,10 +104,15 @@ export class Network {
     if (this === other) {
       return true;
     }
-    if (!(other instanceof Network)) {
+    if (!(other instanceof ResponseTooLarge)) {
       return false;
     }
-    if (!Network.__deepEquals(this.code, (other as Network).code)) {
+    if (
+      !ResponseTooLarge.__deepEquals(
+        this.reason,
+        (other as ResponseTooLarge).reason,
+      )
+    ) {
       return false;
     }
     return true;
@@ -156,21 +161,23 @@ export class Network {
       if (a.length !== b.length) {
         return false;
       }
-      return a.every((v, i) => Network.__deepEquals(v, b[i], decimal));
+      return a.every((v, i) => ResponseTooLarge.__deepEquals(v, b[i], decimal));
     }
     if (a instanceof Set && b instanceof Set) {
       if (a.size !== b.size) {
         return false;
       }
       const bvals = [...b];
-      return [...a].every((v) => bvals.some((w) => Network.__deepEquals(v, w)));
+      return [...a].every((v) =>
+        bvals.some((w) => ResponseTooLarge.__deepEquals(v, w)),
+      );
     }
     if (a instanceof Map && b instanceof Map) {
       if (a.size !== b.size) {
         return false;
       }
       for (const [k, v] of a) {
-        if (!b.has(k) || !Network.__deepEquals(v, b.get(k))) {
+        if (!b.has(k) || !ResponseTooLarge.__deepEquals(v, b.get(k))) {
           return false;
         }
       }
@@ -187,7 +194,7 @@ export class Network {
       return ak.every(
         (k) =>
           Object.prototype.hasOwnProperty.call(br, k) &&
-          Network.__deepEquals(ar[k], br[k]),
+          ResponseTooLarge.__deepEquals(ar[k], br[k]),
       );
     }
     return false;

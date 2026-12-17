@@ -3266,11 +3266,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/not_implemented'
         '503':
-          description: The ticket system cannot be reached
+          description: The answer of the ticket system is too large
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/network'
+                $ref: '#/components/schemas/response_too_large'
 
   # Differs from `submitTicket` only in case, so one of the two method names is numbered.
   /store/tickets/resubmissions:
@@ -3598,12 +3598,12 @@ components:
     not_implemented:
       type: object
       properties:
-        code:
+        reason:
           type: string
-    network:
+    response_too_large:
       type: object
       properties:
-        code:
+        reason:
           type: string
     AccessRefusal:
       type: object

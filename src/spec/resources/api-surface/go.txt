@@ -257,12 +257,14 @@ field petstore/pkg/errors.NetworkException.ApiException petstore/pkg/errors.ApiE
 field petstore/pkg/errors.NetworkTimeoutException.NetworkException petstore/pkg/errors.NetworkException embedded
 field petstore/pkg/errors.NotFoundException.ClientException petstore/pkg/errors.ClientException embedded
 field petstore/pkg/errors.NotImplementedException.ServerException petstore/pkg/errors.ServerException embedded
+field petstore/pkg/errors.NotImplementedModelException.NotImplementedException petstore/pkg/errors.NotImplementedException embedded
 field petstore/pkg/errors.PayloadTooLargeException.ClientException petstore/pkg/errors.ClientException embedded
 field petstore/pkg/errors.PaymentRequiredException.ClientException petstore/pkg/errors.ClientException embedded
 field petstore/pkg/errors.ProjectNotFoundException.NotFoundException petstore/pkg/errors.NotFoundException embedded
 field petstore/pkg/errors.RejectedRequestException.ClientException petstore/pkg/errors.ClientException embedded
 field petstore/pkg/errors.RequestTimeoutException.ClientException petstore/pkg/errors.ClientException embedded
 field petstore/pkg/errors.ResponseTooLargeException.ApiException petstore/pkg/errors.ApiException embedded
+field petstore/pkg/errors.ResponseTooLargeModelException.ServiceUnavailableException petstore/pkg/errors.ServiceUnavailableException embedded
 field petstore/pkg/errors.ServerException.ApiException petstore/pkg/errors.ApiException embedded
 field petstore/pkg/errors.ServiceUnavailableException.ServerException petstore/pkg/errors.ServerException embedded
 field petstore/pkg/errors.StateConflictException.ClientException petstore/pkg/errors.ClientException embedded
@@ -476,6 +478,7 @@ field petstore/pkg/models.NativeValues.Ledger *github.com/shopspring/decimal.Dec
 field petstore/pkg/models.NativeValues.Since *cloud.google.com/go/civil.Date `json:"since,omitempty"`
 field petstore/pkg/models.NativeValues.Wait *time.Duration `json:"wait,omitempty"`
 field petstore/pkg/models.NestedMapHolder.Scopes *map[string]map[string]petstore/pkg/models.Tag `json:"scopes,omitempty"`
+field petstore/pkg/models.NotImplemented.Reason *string `json:"reason,omitempty"`
 field petstore/pkg/models.Note.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.NullableBalance.Balance *github.com/shopspring/decimal.Decimal `json:"balance"`
 field petstore/pkg/models.NullableContainers.Aliases *map[string]string `json:"aliases,omitempty"`
@@ -589,6 +592,7 @@ field petstore/pkg/models.ReservationReceipt.Treatment *petstore/pkg/models.Trea
 field petstore/pkg/models.ReservedWordFields.Default string `json:"default"`
 field petstore/pkg/models.ReservedWordRequired.Event string `json:"event"`
 field petstore/pkg/models.ReservedWordRequired.Type string `json:"type"`
+field petstore/pkg/models.ResponseTooLarge.Reason *string `json:"reason,omitempty"`
 field petstore/pkg/models.Result.Ok *bool `json:"ok,omitempty"`
 field petstore/pkg/models.Roster.AdditionalProperties map[string]petstore/pkg/models.Category `json:"-"`
 field petstore/pkg/models.Roster.Label *string `json:"label,omitempty"`
@@ -649,8 +653,11 @@ field petstore/pkg/models.TextChoice.Text *string `json:"text,omitempty"`
 field petstore/pkg/models.TextEntry.Text string `json:"text"`
 field petstore/pkg/models.TextEntry.Type petstore/pkg/models.TextEntryTypeEnum `json:"type"`
 field petstore/pkg/models.Thread.Topic *string `json:"topic,omitempty"`
+field petstore/pkg/models.TicketKeyProof.Method string `json:"method"`
+field petstore/pkg/models.TicketKeyProof.Signature string `json:"signature"`
 field petstore/pkg/models.TicketSettings.Options *petstore/pkg/models.SubmitTicketOptionsModel `json:"options,omitempty"`
 field petstore/pkg/models.TicketSettings.Pace *petstore/pkg/models.TicketSettingsPace `json:"pace,omitempty"`
+field petstore/pkg/models.TicketSettings.Proof *petstore/pkg/models.TicketProof `json:"proof,omitempty"`
 field petstore/pkg/models.TicketSettings.Server *petstore/pkg/models.GetStagingPetInfoServerModel `json:"server,omitempty"`
 field petstore/pkg/models.Token.Token *string `json:"token,omitempty"`
 field petstore/pkg/models.TracingConfiguration2.TeamKey *string `json:"teamKey,omitempty"`
@@ -914,6 +921,7 @@ func petstore/pkg/errors.NewApiException(int, string, string, petstore/pkg/error
 func petstore/pkg/errors.NewMemberNotFoundExceptionFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewNetworkException(string, error) *petstore/pkg/errors.NetworkException
 func petstore/pkg/errors.NewNetworkTimeoutException(string, error) *petstore/pkg/errors.NetworkTimeoutException
+func petstore/pkg/errors.NewNotImplementedModelExceptionFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewOAuth2ServerException(int, string, string, string, string) *petstore/pkg/errors.OAuth2ServerException
 func petstore/pkg/errors.NewOAuth2TokenException(string) *petstore/pkg/errors.OAuth2TokenException
 func petstore/pkg/errors.NewPaginationException(string, string) *petstore/pkg/errors.PaginationException
@@ -921,6 +929,7 @@ func petstore/pkg/errors.NewProjectNotFoundExceptionFromResponse(string, string,
 func petstore/pkg/errors.NewRejectedRequestExceptionFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewResponseHeaders(map[string][]string) petstore/pkg/errors.ResponseHeaders
 func petstore/pkg/errors.NewResponseTooLargeException(int, petstore/pkg/errors.ResponseHeaders, int64) *petstore/pkg/errors.ResponseTooLargeException
+func petstore/pkg/errors.NewResponseTooLargeModelExceptionFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewSerializationException(string, error) *petstore/pkg/errors.SerializationException
 func petstore/pkg/errors.NewStateConflictExceptionFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/errors.NewStreamException(string, error) *petstore/pkg/errors.StreamException
@@ -1060,6 +1069,7 @@ func petstore/pkg/models.NewModelDefault() *petstore/pkg/models.ModelDefault
 func petstore/pkg/models.NewMoments() *petstore/pkg/models.Moments
 func petstore/pkg/models.NewNativeValues() *petstore/pkg/models.NativeValues
 func petstore/pkg/models.NewNestedMapHolder() *petstore/pkg/models.NestedMapHolder
+func petstore/pkg/models.NewNotImplemented() *petstore/pkg/models.NotImplemented
 func petstore/pkg/models.NewNote() *petstore/pkg/models.Note
 func petstore/pkg/models.NewNullableBalance(*github.com/shopspring/decimal.Decimal) *petstore/pkg/models.NullableBalance
 func petstore/pkg/models.NewNullableContainers(*map[string]string, map[string]int64) *petstore/pkg/models.NullableContainers
@@ -1127,6 +1137,7 @@ func petstore/pkg/models.NewReserveStockResponseFromReservation(petstore/pkg/mod
 func petstore/pkg/models.NewReserveStockResponseFromReservationReceipt(petstore/pkg/models.ReservationReceipt) petstore/pkg/models.ReserveStockResponse
 func petstore/pkg/models.NewReservedWordFields(string) *petstore/pkg/models.ReservedWordFields
 func petstore/pkg/models.NewReservedWordRequired(string, string) *petstore/pkg/models.ReservedWordRequired
+func petstore/pkg/models.NewResponseTooLarge() *petstore/pkg/models.ResponseTooLarge
 func petstore/pkg/models.NewResult() *petstore/pkg/models.Result
 func petstore/pkg/models.NewRetentionLength(any) petstore/pkg/models.RetentionLength
 func petstore/pkg/models.NewRetentionLengthFromString(string) petstore/pkg/models.RetentionLength
@@ -1172,6 +1183,10 @@ func petstore/pkg/models.NewTask() *petstore/pkg/models.Task
 func petstore/pkg/models.NewTextChoice() *petstore/pkg/models.TextChoice
 func petstore/pkg/models.NewTextEntry(petstore/pkg/models.TextEntryTypeEnum, string) *petstore/pkg/models.TextEntry
 func petstore/pkg/models.NewThread() *petstore/pkg/models.Thread
+func petstore/pkg/models.NewTicketKeyProof(string) *petstore/pkg/models.TicketKeyProof
+func petstore/pkg/models.NewTicketProof(any) petstore/pkg/models.TicketProof
+func petstore/pkg/models.NewTicketProofFromAny(any) petstore/pkg/models.TicketProof
+func petstore/pkg/models.NewTicketProofFromTicketKeyProof(petstore/pkg/models.TicketKeyProof) petstore/pkg/models.TicketProof
 func petstore/pkg/models.NewTicketSettings() *petstore/pkg/models.TicketSettings
 func petstore/pkg/models.NewTicketSettingsPace(any) petstore/pkg/models.TicketSettingsPace
 func petstore/pkg/models.NewTicketSettingsPaceFromTicketMood(petstore/pkg/models.TicketMood) petstore/pkg/models.TicketSettingsPace
@@ -1217,6 +1232,7 @@ func petstore/pkg/options.NewHeadMemoResponseHeadersFrom(petstore/pkg/errors.Res
 func petstore/pkg/options.NewListPetFeedResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.ListPetFeedResponseHeaders, error)
 func petstore/pkg/options.NewOptionsMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.OptionsMemoResponseHeaders, error)
 func petstore/pkg/options.NewPatchMemoResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.PatchMemoResponseHeaders, error)
+func petstore/pkg/options.NewSubmitTicketResponseHeadersFrom(petstore/pkg/errors.ResponseHeaders) (*petstore/pkg/options.SubmitTicketResponseHeaders, error)
 func petstore/pkg/otelhook.New(...petstore/pkg/otelhook.Option) *petstore/pkg/otelhook.Hook
 func petstore/pkg/otelhook.WithMeterProvider(go.opentelemetry.io/otel/metric.MeterProvider) petstore/pkg/otelhook.Option
 func petstore/pkg/otelhook.WithPropagator(go.opentelemetry.io/otel/propagation.TextMapPropagator) petstore/pkg/otelhook.Option
@@ -1624,6 +1640,8 @@ method (*petstore/pkg/errors.ClientException).As(any) bool
 method (*petstore/pkg/errors.MemberNotFoundException).Body() *petstore/pkg/models.MemberNotFound
 method (*petstore/pkg/errors.MemberNotFoundException).Unwrap() error
 method (*petstore/pkg/errors.NetworkException).As(any) bool
+method (*petstore/pkg/errors.NotImplementedModelException).Body() *petstore/pkg/models.NotImplemented
+method (*petstore/pkg/errors.NotImplementedModelException).Unwrap() error
 method (*petstore/pkg/errors.OAuth2ServerException).Code() string
 method (*petstore/pkg/errors.OAuth2ServerException).Description() string
 method (*petstore/pkg/errors.OAuth2ServerException).Error() string
@@ -1642,6 +1660,8 @@ method (*petstore/pkg/errors.RejectedRequestException).Unwrap() error
 method (*petstore/pkg/errors.ResponseTooLargeException).As(any) bool
 method (*petstore/pkg/errors.ResponseTooLargeException).IsRetryable() bool
 method (*petstore/pkg/errors.ResponseTooLargeException).Limit() int64
+method (*petstore/pkg/errors.ResponseTooLargeModelException).Body() *petstore/pkg/models.ResponseTooLarge
+method (*petstore/pkg/errors.ResponseTooLargeModelException).Unwrap() error
 method (*petstore/pkg/errors.SerializationException).AttachResponse(int, petstore/pkg/errors.ResponseHeaders, string, string, string)
 method (*petstore/pkg/errors.SerializationException).Cause() error
 method (*petstore/pkg/errors.SerializationException).Error() string
@@ -1824,6 +1844,8 @@ method (*petstore/pkg/models.NativeValues).Equal(*petstore/pkg/models.NativeValu
 method (*petstore/pkg/models.NativeValues).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NestedMapHolder).Equal(*petstore/pkg/models.NestedMapHolder) bool
 method (*petstore/pkg/models.NestedMapHolder).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.NotImplemented).Equal(*petstore/pkg/models.NotImplemented) bool
+method (*petstore/pkg/models.NotImplemented).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Note).Equal(*petstore/pkg/models.Note) bool
 method (*petstore/pkg/models.Note).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NullableBalance).Equal(*petstore/pkg/models.NullableBalance) bool
@@ -1929,6 +1951,8 @@ method (*petstore/pkg/models.ReservedWordFields).Equal(*petstore/pkg/models.Rese
 method (*petstore/pkg/models.ReservedWordFields).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ReservedWordRequired).Equal(*petstore/pkg/models.ReservedWordRequired) bool
 method (*petstore/pkg/models.ReservedWordRequired).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.ResponseTooLarge).Equal(*petstore/pkg/models.ResponseTooLarge) bool
+method (*petstore/pkg/models.ResponseTooLarge).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Result).Equal(*petstore/pkg/models.Result) bool
 method (*petstore/pkg/models.Result).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.RetentionLength).Equal(*petstore/pkg/models.RetentionLength) bool
@@ -2004,7 +2028,11 @@ method (*petstore/pkg/models.TextEntry).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TextEntryTypeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Thread).Equal(*petstore/pkg/models.Thread) bool
 method (*petstore/pkg/models.Thread).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketKeyProof).Equal(*petstore/pkg/models.TicketKeyProof) bool
+method (*petstore/pkg/models.TicketKeyProof).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TicketMood).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TicketProof).Equal(*petstore/pkg/models.TicketProof) bool
+method (*petstore/pkg/models.TicketProof).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TicketSettings).Equal(*petstore/pkg/models.TicketSettings) bool
 method (*petstore/pkg/models.TicketSettings).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TicketSettingsPace).Equal(*petstore/pkg/models.TicketSettingsPace) bool
@@ -2068,6 +2096,7 @@ method (*petstore/pkg/options.PatchMemoResponseHeaders).XArchived() *bool
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XExpiresAt() *petstore/pkg/models.DateTime
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XLabels() []string
 method (*petstore/pkg/options.PatchMemoResponseHeaders).XRevision() *int32
+method (*petstore/pkg/options.SubmitTicketResponseHeaders).SetCookie() *string
 method (*petstore/pkg/otelhook.Hook).Start(context.Context, petstore/pkg.CallInfo, map[string]string) (petstore/pkg.CallObserver, error)
 method (*petstore/pkg/tuple.Tuple2).UnmarshalJSON([]byte) error
 method (*petstore/pkg/tuple.Tuple3).UnmarshalJSON([]byte) error
@@ -2779,6 +2808,10 @@ method (petstore/pkg/models.NestedMapHolder).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.NestedMapHolder).String() string
 method (petstore/pkg/models.NestedMapHolder).WithScopes(map[string]map[string]petstore/pkg/models.Tag) petstore/pkg/models.NestedMapHolder
 method (petstore/pkg/models.NestedMapHolder).WithoutScopes() petstore/pkg/models.NestedMapHolder
+method (petstore/pkg/models.NotImplemented).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.NotImplemented).String() string
+method (petstore/pkg/models.NotImplemented).WithReason(string) petstore/pkg/models.NotImplemented
+method (petstore/pkg/models.NotImplemented).WithoutReason() petstore/pkg/models.NotImplemented
 method (petstore/pkg/models.Note).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Note).String() string
 method (petstore/pkg/models.Note).WithText(string) petstore/pkg/models.Note
@@ -3141,6 +3174,10 @@ method (petstore/pkg/models.ReservedWordRequired).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReservedWordRequired).String() string
 method (petstore/pkg/models.ReservedWordRequired).WithEvent(string) petstore/pkg/models.ReservedWordRequired
 method (petstore/pkg/models.ReservedWordRequired).WithType(string) petstore/pkg/models.ReservedWordRequired
+method (petstore/pkg/models.ResponseTooLarge).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.ResponseTooLarge).String() string
+method (petstore/pkg/models.ResponseTooLarge).WithReason(string) petstore/pkg/models.ResponseTooLarge
+method (petstore/pkg/models.ResponseTooLarge).WithoutReason() petstore/pkg/models.ResponseTooLarge
 method (petstore/pkg/models.Result).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Result).String() string
 method (petstore/pkg/models.Result).WithOk(bool) petstore/pkg/models.Result
@@ -3364,16 +3401,28 @@ method (petstore/pkg/models.Thread).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Thread).String() string
 method (petstore/pkg/models.Thread).WithTopic(string) petstore/pkg/models.Thread
 method (petstore/pkg/models.Thread).WithoutTopic() petstore/pkg/models.Thread
+method (petstore/pkg/models.TicketKeyProof).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.TicketKeyProof).String() string
+method (petstore/pkg/models.TicketKeyProof).WithMethod(string) petstore/pkg/models.TicketKeyProof
+method (petstore/pkg/models.TicketKeyProof).WithSignature(string) petstore/pkg/models.TicketKeyProof
 method (petstore/pkg/models.TicketMood).IsValid() bool
 method (petstore/pkg/models.TicketMood).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TicketMood).String() string
+method (petstore/pkg/models.TicketProof).ActualInstance() any
+method (petstore/pkg/models.TicketProof).AsAny() (any, bool)
+method (petstore/pkg/models.TicketProof).AsTicketKeyProof() (petstore/pkg/models.TicketKeyProof, bool)
+method (petstore/pkg/models.TicketProof).IsAny() bool
+method (petstore/pkg/models.TicketProof).IsTicketKeyProof() bool
+method (petstore/pkg/models.TicketProof).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TicketSettings).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TicketSettings).String() string
 method (petstore/pkg/models.TicketSettings).WithOptions(petstore/pkg/models.SubmitTicketOptionsModel) petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettings).WithPace(petstore/pkg/models.TicketSettingsPace) petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithProof(petstore/pkg/models.TicketProof) petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettings).WithServer(petstore/pkg/models.GetStagingPetInfoServerModel) petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettings).WithoutOptions() petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettings).WithoutPace() petstore/pkg/models.TicketSettings
+method (petstore/pkg/models.TicketSettings).WithoutProof() petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettings).WithoutServer() petstore/pkg/models.TicketSettings
 method (petstore/pkg/models.TicketSettingsPace).ActualInstance() any
 method (petstore/pkg/models.TicketSettingsPace).AsTicketMood() (petstore/pkg/models.TicketMood, bool)
@@ -3860,6 +3909,7 @@ type petstore/pkg.NetworkTimeoutException = petstore/pkg/errors.NetworkTimeoutEx
 type petstore/pkg.NoCursor struct
 type petstore/pkg.NotFoundException = petstore/pkg/errors.NotFoundException
 type petstore/pkg.NotImplementedException = petstore/pkg/errors.NotImplementedException
+type petstore/pkg.NotImplementedModelException = petstore/pkg/errors.NotImplementedModelException
 type petstore/pkg.OAuth2ServerException = petstore/pkg/errors.OAuth2ServerException
 type petstore/pkg.OAuth2TokenException = petstore/pkg/errors.OAuth2TokenException
 type petstore/pkg.OpenAPIException = petstore/pkg/errors.OpenAPIException
@@ -3879,6 +3929,7 @@ type petstore/pkg.RequestOptions struct
 type petstore/pkg.RequestTimeoutException = petstore/pkg/errors.RequestTimeoutException
 type petstore/pkg.ResponseHeaders = petstore/pkg/errors.ResponseHeaders
 type petstore/pkg.ResponseTooLargeException = petstore/pkg/errors.ResponseTooLargeException
+type petstore/pkg.ResponseTooLargeModelException = petstore/pkg/errors.ResponseTooLargeModelException
 type petstore/pkg.SerializationException = petstore/pkg/errors.SerializationException
 type petstore/pkg.ServerConfiguration struct
 type petstore/pkg.ServerException = petstore/pkg/errors.ServerException
@@ -3965,6 +4016,7 @@ type petstore/pkg/errors.NetworkException struct
 type petstore/pkg/errors.NetworkTimeoutException struct
 type petstore/pkg/errors.NotFoundException struct
 type petstore/pkg/errors.NotImplementedException struct
+type petstore/pkg/errors.NotImplementedModelException struct
 type petstore/pkg/errors.OAuth2ServerException struct
 type petstore/pkg/errors.OAuth2TokenException struct
 type petstore/pkg/errors.OpenAPIException has unexported methods
@@ -3977,6 +4029,7 @@ type petstore/pkg/errors.RejectedRequestException struct
 type petstore/pkg/errors.RequestTimeoutException struct
 type petstore/pkg/errors.ResponseHeaders struct
 type petstore/pkg/errors.ResponseTooLargeException struct
+type petstore/pkg/errors.ResponseTooLargeModelException struct
 type petstore/pkg/errors.SerializationException struct
 type petstore/pkg/errors.ServerException struct
 type petstore/pkg/errors.ServiceUnavailableException struct
@@ -4083,6 +4136,7 @@ type petstore/pkg/models.ModelDefault struct
 type petstore/pkg/models.Moments struct
 type petstore/pkg/models.NativeValues struct
 type petstore/pkg/models.NestedMapHolder struct
+type petstore/pkg/models.NotImplemented struct
 type petstore/pkg/models.Note struct
 type petstore/pkg/models.NullableBalance struct
 type petstore/pkg/models.NullableContainers struct
@@ -4139,6 +4193,7 @@ type petstore/pkg/models.ReservationReceipt struct
 type petstore/pkg/models.ReserveStockResponse struct
 type petstore/pkg/models.ReservedWordFields struct
 type petstore/pkg/models.ReservedWordRequired struct
+type petstore/pkg/models.ResponseTooLarge struct
 type petstore/pkg/models.Result struct
 type petstore/pkg/models.RetentionLength struct
 type petstore/pkg/models.Roster struct
@@ -4181,7 +4236,9 @@ type petstore/pkg/models.TextChoice struct
 type petstore/pkg/models.TextEntry struct
 type petstore/pkg/models.TextEntryTypeEnum string
 type petstore/pkg/models.Thread struct
+type petstore/pkg/models.TicketKeyProof struct
 type petstore/pkg/models.TicketMood string
+type petstore/pkg/models.TicketProof struct
 type petstore/pkg/models.TicketSettings struct
 type petstore/pkg/models.TicketSettingsPace struct
 type petstore/pkg/models.TicketTempo int
@@ -4255,6 +4312,7 @@ type petstore/pkg/options.SearchPetsByOwnerOptions struct
 type petstore/pkg/options.SearchStoreOptions struct
 type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.SubmitTicketOptions struct
+type petstore/pkg/options.SubmitTicketResponseHeaders struct
 type petstore/pkg/options.UploadPetCertificateOptions struct
 type petstore/pkg/options.UploadPetDocumentDocumentType string
 type petstore/pkg/options.UploadPetDocumentOptions struct
@@ -4294,9 +4352,11 @@ var petstore/pkg.FromResponse func(statusCode int, headers petstore/pkg/errors.R
 var petstore/pkg.FromResponseWith func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string, factories map[string]petstore/pkg/errors.ErrorFactory) error
 var petstore/pkg.NewAccessRefusalExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewMemberNotFoundExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
+var petstore/pkg.NewNotImplementedModelExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewProjectNotFoundExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewRejectedRequestExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewResponseHeaders func(header map[string][]string) petstore/pkg/errors.ResponseHeaders
+var petstore/pkg.NewResponseTooLargeModelExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewStateConflictExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewUnexpectedFailureExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error
 var petstore/pkg.NewUpstreamFailureExceptionFromResponse func(method string, path string, statusCode int, headers petstore/pkg/errors.ResponseHeaders, body string) error

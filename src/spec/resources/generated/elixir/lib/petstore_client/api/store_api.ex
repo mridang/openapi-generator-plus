@@ -5588,7 +5588,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * HTTP 501: `PetstoreClient.Errors.NotImplementedModelException`, whose `typed_error_body/1` is a `PetstoreClient.Models.NotImplemented`
 
-    * HTTP 503: `PetstoreClient.Errors.NetworkModelException`, whose `typed_error_body/1` is a `PetstoreClient.Models.Network`
+    * HTTP 503: `PetstoreClient.Errors.ResponseTooLargeModelException`, whose `typed_error_body/1` is a `PetstoreClient.Models.ResponseTooLarge`
 
   """
   @spec submit_ticket(
@@ -5722,7 +5722,7 @@ defmodule PetstoreClient.Api.StoreApi do
       %{
         "403" => PetstoreClient.Errors.AccessRefusalException,
         "501" => PetstoreClient.Errors.NotImplementedModelException,
-        "503" => PetstoreClient.Errors.NetworkModelException
+        "503" => PetstoreClient.Errors.ResponseTooLargeModelException
       }
     )
   end

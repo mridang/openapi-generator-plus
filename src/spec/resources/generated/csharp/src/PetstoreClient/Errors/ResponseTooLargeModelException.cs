@@ -13,45 +13,45 @@ using PetstoreClient.Models;
 namespace PetstoreClient.Errors;
 
 /// <summary>
-/// Exception for a response whose body is a <see cref="Network"/>, declared under HTTP
+/// Exception for a response whose body is a <see cref="ResponseTooLarge"/>, declared under HTTP
 /// 503.
 /// </summary>
-public class NetworkModelException : ServiceUnavailableException
+public class ResponseTooLargeModelException : ServiceUnavailableException
 {
-    /// <summary>Initializes a new instance of the <see cref="NetworkModelException"/> class.</summary>
-    public NetworkModelException() { }
+    /// <summary>Initializes a new instance of the <see cref="ResponseTooLargeModelException"/> class.</summary>
+    public ResponseTooLargeModelException() { }
 
-    /// <summary>Initializes a new instance of the <see cref="NetworkModelException"/> class with a message.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ResponseTooLargeModelException"/> class with a message.</summary>
     /// <param name="message">The error message.</param>
-    public NetworkModelException(string message)
+    public ResponseTooLargeModelException(string message)
         : base(message) { }
 
-    /// <summary>Initializes a new instance of the <see cref="NetworkModelException"/> class with a message and a cause.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ResponseTooLargeModelException"/> class with a message and a cause.</summary>
     /// <param name="message">The error message.</param>
     /// <param name="innerException">The underlying failure.</param>
-    public NetworkModelException(string message, Exception innerException)
+    public ResponseTooLargeModelException(string message, Exception innerException)
         : base(message, innerException) { }
 
-    /// <summary>Initializes a new instance of the <see cref="NetworkModelException"/> class from a response.</summary>
+    /// <summary>Initializes a new instance of the <see cref="ResponseTooLargeModelException"/> class from a response.</summary>
     /// <param name="message">The error message.</param>
     /// <param name="responseHeaders">The HTTP response headers, if available.</param>
     /// <param name="responseBody">The raw HTTP response body, if available.</param>
-    /// <param name="errorBody">The response body decoded as <see cref="Network"/>, if available.</param>
-    public NetworkModelException(
+    /// <param name="errorBody">The response body decoded as <see cref="ResponseTooLarge"/>, if available.</param>
+    public ResponseTooLargeModelException(
         string message,
         ResponseHeaders? responseHeaders = null,
         string? responseBody = null,
-        Network? errorBody = null
+        ResponseTooLarge? errorBody = null
     )
         : base(message, responseHeaders, responseBody, errorBody) { }
 
     /// <summary>
-    /// The response body decoded as <see cref="Network"/>, or null when it is not available.
+    /// The response body decoded as <see cref="ResponseTooLarge"/>, or null when it is not available.
     /// </summary>
-    public override Network? ErrorBody => base.ErrorBody as Network;
+    public override ResponseTooLarge? ErrorBody => base.ErrorBody as ResponseTooLarge;
 
     /// <summary>
-    /// Builds the exception for a response, decoding the body as <see cref="Network"/>. A body
+    /// Builds the exception for a response, decoding the body as <see cref="ResponseTooLarge"/>. A body
     /// that does not match the schema yields the status exception with the raw body and the
     /// decoding failure as its inner exception.
     /// </summary>
@@ -82,8 +82,8 @@ public class NetworkModelException : ServiceUnavailableException
         }
         try
         {
-            Network decoded = ApiException.DecodeErrorBody<Network>(responseBody);
-            return new NetworkModelException(
+            ResponseTooLarge decoded = ApiException.DecodeErrorBody<ResponseTooLarge>(responseBody);
+            return new ResponseTooLargeModelException(
                 status.Message,
                 status.ResponseHeaders,
                 responseBody,

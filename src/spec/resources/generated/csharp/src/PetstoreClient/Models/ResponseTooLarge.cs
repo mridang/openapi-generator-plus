@@ -12,25 +12,25 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record Network
+public record ResponseTooLarge
 {
-    [JsonPropertyName("code")]
-    public string? Code { get; init; }
+    [JsonPropertyName("reason")]
+    public string? Reason { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(Network? other)
+    public virtual bool Equals(ResponseTooLarge? other)
     {
         return other is not null
             && (
                 ReferenceEquals(this, other)
-                || EqualityComparer<string?>.Default.Equals(this.Code, other.Code)
+                || EqualityComparer<string?>.Default.Equals(this.Reason, other.Reason)
             );
     }
 
     public override int GetHashCode()
     {
         HashCode hash = default;
-        hash.Add(this.Code);
+        hash.Add(this.Reason);
         return hash.ToHashCode();
     }
 
@@ -39,7 +39,7 @@ public record Network
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Code=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Code));
+        sb.Append("Reason=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reason));
         sb.Append('}');
         return sb.ToString();
     }

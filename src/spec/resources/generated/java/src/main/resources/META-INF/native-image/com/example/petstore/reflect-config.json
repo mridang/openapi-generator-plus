@@ -842,15 +842,6 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.Network",
-    "allDeclaredConstructors": true,
-    "allDeclaredFields": true,
-    "allDeclaredMethods": true,
-    "allPublicConstructors": true,
-    "allPublicFields": true,
-    "allPublicMethods": true
-  },
-  {
     "name": "com.example.petstore.models.NotImplemented",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -1350,6 +1341,15 @@
   },
   {
     "name": "com.example.petstore.models.ReservedWordRequired",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.ResponseTooLarge",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

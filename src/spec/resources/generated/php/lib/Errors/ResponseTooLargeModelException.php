@@ -17,18 +17,18 @@ declare(strict_types=1);
 namespace PetstoreClient\Errors;
 
 use PetstoreClient\ResponseHeaders;
-use PetstoreClient\Models\Network;
+use PetstoreClient\Models\ResponseTooLarge;
 use Throwable;
 
 /**
- * Exception for a response whose body is a {@see Network}, declared under HTTP
+ * Exception for a response whose body is a {@see ResponseTooLarge}, declared under HTTP
  * 503.
  */
-class NetworkModelException extends ServiceUnavailableException
+class ResponseTooLargeModelException extends ServiceUnavailableException
 {
     /**
      * @param ResponseHeaders|null $responseHeaders HTTP response headers
-     * @param Network|null $errorBody the response body decoded as {@see Network}
+     * @param ResponseTooLarge|null $errorBody the response body decoded as {@see ResponseTooLarge}
      * @param string|null $requestMethod HTTP method of the failed request
      * @param string|null $requestPath path (or URL) of the failed request; the query string is dropped
      */
@@ -36,7 +36,7 @@ class NetworkModelException extends ServiceUnavailableException
         string $message = "",
         ?ResponseHeaders $responseHeaders = null,
         ?string $responseBody = null,
-        ?Network $errorBody = null,
+        ?ResponseTooLarge $errorBody = null,
         ?Throwable $previous = null,
         ?string $requestMethod = null,
         ?string $requestPath = null
@@ -53,17 +53,17 @@ class NetworkModelException extends ServiceUnavailableException
     }
 
     /**
-     * Gets the response body decoded as {@see Network}.
+     * Gets the response body decoded as {@see ResponseTooLarge}.
      */
-    public function getErrorBody(): ?Network
+    public function getErrorBody(): ?ResponseTooLarge
     {
         $errorBody = parent::getErrorBody();
 
-        return $errorBody instanceof Network ? $errorBody : null;
+        return $errorBody instanceof ResponseTooLarge ? $errorBody : null;
     }
 
     /**
-     * Builds the exception for a response, decoding the body as {@see Network}. A body
+     * Builds the exception for a response, decoding the body as {@see ResponseTooLarge}. A body
      * that does not match the schema yields the exception of the status with the raw body and the
      * decoding failure as its cause.
      *
@@ -89,7 +89,7 @@ class NetworkModelException extends ServiceUnavailableException
             return $status;
         }
         try {
-            $decoded = ApiException::decodeErrorBody($responseBody, Network::class);
+            $decoded = ApiException::decodeErrorBody($responseBody, ResponseTooLarge::class);
         } catch (SerializationException $e) {
             return ApiException::statusFallback(
                 $statusCode,

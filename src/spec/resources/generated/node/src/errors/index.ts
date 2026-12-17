@@ -53,4 +53,4 @@ export { UpstreamFailureException } from "./upstream-failure-exception.js";
 export { StateConflictException } from "./state-conflict-exception.js";
 export { AccessRefusalException } from "./access-refusal-exception.js";
 export { NotImplementedModelException } from "./not-implemented-model-exception.js";
-export { NetworkModelException } from "./network-model-exception.js";
+export { ResponseTooLargeModelException } from "./response-too-large-model-exception.js";

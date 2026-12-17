@@ -16,12 +16,12 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class Network(ApiModel):
+class ResponseTooLarge(ApiModel):
     """
-    Network
+    ResponseTooLarge
     """
 
-    code: Optional[StrictStr] = Field(default=None, alias="code")
+    reason: Optional[StrictStr] = Field(default=None, alias="reason")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -37,4 +37,4 @@ class Network(ApiModel):
         return hash_model(self)
 
 
-Network.model_rebuild(raise_errors=False)
+ResponseTooLarge.model_rebuild(raise_errors=False)

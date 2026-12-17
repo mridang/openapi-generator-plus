@@ -11,14 +11,14 @@ import '../object_serializer.dart';
 
 /// NotImplemented is a model class generated from the OpenAPI schema.
 class NotImplemented {
-  final String? code;
+  final String? reason;
 
-  const NotImplemented({this.code});
+  const NotImplemented({this.reason});
 
   /// Creates a [NotImplemented] from a JSON map.
   factory NotImplemented.fromJson(Map<String, dynamic> json) {
     try {
-      return NotImplemented(code: json['code'] as String?);
+      return NotImplemented(reason: json['reason'] as String?);
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for NotImplemented: $e', e);
     }
@@ -27,8 +27,8 @@ class NotImplemented {
   /// Converts this [NotImplemented] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (code != null) {
-      json['code'] = code;
+    if (reason != null) {
+      json['reason'] = reason;
     }
     return json;
   }
@@ -38,8 +38,8 @@ class NotImplemented {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  NotImplemented copyWith({Object? code = copyUnset}) {
-    return NotImplemented(code: copyField<String>(code, this.code));
+  NotImplemented copyWith({Object? reason = copyUnset}) {
+    return NotImplemented(reason: copyField<String>(reason, this.reason));
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +49,7 @@ class NotImplemented {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is NotImplemented && code == other.code;
+    return other is NotImplemented && reason == other.reason;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -58,12 +58,12 @@ class NotImplemented {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([code]);
+  int get hashCode => Object.hashAll([reason]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'NotImplemented(code: $code)';
+  String toString() => 'NotImplemented(reason: $reason)';
 }

@@ -443,7 +443,9 @@ from petstore_client.errors.access_refusal_exception import AccessRefusalExcepti
 from petstore_client.errors.not_implemented_model_exception import (
     NotImplementedModelException,
 )
-from petstore_client.errors.network_model_exception import NetworkModelException
+from petstore_client.errors.response_too_large_model_exception import (
+    ResponseTooLargeModelException,
+)
 
 __all__ = [
     "OpenAPIException",
@@ -486,5 +488,5 @@ __all__ = [
     "StateConflictException",
     "AccessRefusalException",
     "NotImplementedModelException",
-    "NetworkModelException",
+    "ResponseTooLargeModelException",
 ]

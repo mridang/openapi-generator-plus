@@ -23,7 +23,7 @@ module Petstore::Client
     class NotImplemented < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
-        code: 'code'
+        reason: 'reason'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -33,7 +33,7 @@ module Petstore::Client
       # so decoding checks the value against the allowed ones and fails on an
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
-        code: 'String'
+        reason: 'String'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -105,7 +105,7 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      attribute :code, Types::Any.optional.meta(omittable: true)
+      attribute :reason, Types::Any.optional.meta(omittable: true)
     end
   end
 end

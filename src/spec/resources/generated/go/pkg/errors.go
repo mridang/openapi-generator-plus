@@ -99,8 +99,8 @@ type (
 	AccessRefusalException = errors_pkg.AccessRefusalException
 	// NotImplementedModelException is the error for a response whose body is a NotImplemented.
 	NotImplementedModelException = errors_pkg.NotImplementedModelException
-	// NetworkModelException is the error for a response whose body is a Network.
-	NetworkModelException = errors_pkg.NetworkModelException
+	// ResponseTooLargeModelException is the error for a response whose body is a ResponseTooLarge.
+	ResponseTooLargeModelException = errors_pkg.ResponseTooLargeModelException
 )
 
 // The factories of the error schemas the operations declare, one per schema.
@@ -121,8 +121,8 @@ var (
 	NewAccessRefusalExceptionFromResponse = errors_pkg.NewAccessRefusalExceptionFromResponse
 	// NewNotImplementedModelExceptionFromResponse builds a NotImplementedModelException from a response, or the status error when the body does not match.
 	NewNotImplementedModelExceptionFromResponse = errors_pkg.NewNotImplementedModelExceptionFromResponse
-	// NewNetworkModelExceptionFromResponse builds a NetworkModelException from a response, or the status error when the body does not match.
-	NewNetworkModelExceptionFromResponse = errors_pkg.NewNetworkModelExceptionFromResponse
+	// NewResponseTooLargeModelExceptionFromResponse builds a ResponseTooLargeModelException from a response, or the status error when the body does not match.
+	NewResponseTooLargeModelExceptionFromResponse = errors_pkg.NewResponseTooLargeModelExceptionFromResponse
 )
 
 // FromResponseWith is FromResponse for an operation that declares error

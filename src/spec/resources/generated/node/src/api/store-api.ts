@@ -49,7 +49,7 @@ import {
 import {
   AccessRefusalException,
   NotImplementedModelException,
-  NetworkModelException,
+  ResponseTooLargeModelException,
 } from "../errors/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
@@ -2860,7 +2860,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
-   * @throws NetworkModelException on HTTP 503 with a Network body
+   * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
    */
   async submitTicket(
     submitTicket: DeepInput<SubmitTicket>,
@@ -2893,7 +2893,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
    * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
-   * @throws NetworkModelException on HTTP 503 with a Network body
+   * @throws ResponseTooLargeModelException on HTTP 503 with a ResponseTooLarge body
    */
   async submitTicketWithHttpInfo(
     submitTicket: DeepInput<SubmitTicket>,
@@ -2949,7 +2949,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
             request,
           ),
         "503": (statusCode, responseHeaders, responseBody, request) =>
-          NetworkModelException.fromErrorResponse(
+          ResponseTooLargeModelException.fromErrorResponse(
             statusCode,
             responseHeaders,
             responseBody,

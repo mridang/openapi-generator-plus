@@ -494,6 +494,10 @@ class PetstoreClient\Models\SubmitTicketOptionsModel implements Ds\Hashable, Str
 class PetstoreClient\Models\TicketSettings implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\TicketSettingsPace implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusal implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\NotImplemented implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\ResponseTooLarge implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\TicketKeyProof implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\TicketProof implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusalError implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\JournalEntry implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\LinesEntry implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections

@@ -11,11 +11,11 @@
 package com.example.petstore.errors;
 
 import com.example.petstore.ApiHttpResponse;
-import com.example.petstore.models.Network;
+import com.example.petstore.models.ResponseTooLarge;
 import javax.annotation.Nullable;
 
-/** Exception for a response whose body is a {@link Network}, declared under HTTP 503. */
-public class NetworkModelException extends ServiceUnavailableException {
+/** Exception for a response whose body is a {@link ResponseTooLarge}, declared under HTTP 503. */
+public class ResponseTooLargeModelException extends ServiceUnavailableException {
   @java.io.Serial private static final long serialVersionUID = 1L;
 
   /**
@@ -24,16 +24,16 @@ public class NetworkModelException extends ServiceUnavailableException {
    * @param message the error message
    * @param responseHeaders the HTTP response headers, if available
    * @param responseBody the raw HTTP response body, if available
-   * @param errorBody the response body decoded as {@link Network}, if available
+   * @param errorBody the response body decoded as {@link ResponseTooLarge}, if available
    * @param cause the underlying failure, if any
    * @param requestMethod the HTTP method of the request, if known
    * @param requestPath the path of the request, if known; a query string is stripped
    */
-  public NetworkModelException(
+  public ResponseTooLargeModelException(
       String message,
       @Nullable ApiHttpResponse.ResponseHeaders responseHeaders,
       @Nullable String responseBody,
-      @Nullable Network errorBody,
+      @Nullable ResponseTooLarge errorBody,
       @Nullable Throwable cause,
       @Nullable String requestMethod,
       @Nullable String requestPath) {
@@ -41,20 +41,20 @@ public class NetworkModelException extends ServiceUnavailableException {
   }
 
   /**
-   * Get the response body decoded as {@link Network}.
+   * Get the response body decoded as {@link ResponseTooLarge}.
    *
    * @return the decoded error body, or null if not available
    */
   @Override
   @Nullable
-  public Network getErrorBody() {
-    return (Network) super.getErrorBody();
+  public ResponseTooLarge getErrorBody() {
+    return (ResponseTooLarge) super.getErrorBody();
   }
 
   /**
-   * Builds the exception for a response, decoding the body as {@link Network}. A body that does not
-   * match the schema yields the status exception with the raw body and the decoding failure as its
-   * cause.
+   * Builds the exception for a response, decoding the body as {@link ResponseTooLarge}. A body that
+   * does not match the schema yields the status exception with the raw body and the decoding
+   * failure as its cause.
    *
    * @param requestMethod the HTTP method of the request
    * @param requestPath the path or URL of the request
@@ -80,8 +80,8 @@ public class NetworkModelException extends ServiceUnavailableException {
       message = "API returned status code " + statusCode;
     }
     try {
-      Network decoded = ApiException.decodeErrorBody(responseBody, Network.class);
-      return new NetworkModelException(
+      ResponseTooLarge decoded = ApiException.decodeErrorBody(responseBody, ResponseTooLarge.class);
+      return new ResponseTooLargeModelException(
           message, responseHeaders, responseBody, decoded, null, requestMethod, requestPath);
     } catch (SerializationException e) {
       return ApiException.statusFallback(

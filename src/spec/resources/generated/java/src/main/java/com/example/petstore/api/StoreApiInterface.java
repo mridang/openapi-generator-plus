@@ -1744,8 +1744,8 @@ public interface StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   default SubmitTicket submitTicket(SubmitTicket submitTicket) {
     return submitTicket(submitTicket, null);
@@ -1765,8 +1765,8 @@ public interface StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   default ApiResult<SubmitTicket> submitTicketWithHttpInfo(SubmitTicket submitTicket) {
     return submitTicketWithHttpInfo(submitTicket, null);
@@ -1786,8 +1786,8 @@ public interface StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   SubmitTicket submitTicket(SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);
 
@@ -1805,8 +1805,8 @@ public interface StoreApiInterface {
    *     AccessRefusal} body
    * @throws com.example.petstore.errors.NotImplementedModelException on HTTP 501 with a {@code
    *     NotImplemented} body
-   * @throws com.example.petstore.errors.NetworkModelException on HTTP 503 with a {@code Network}
-   *     body
+   * @throws com.example.petstore.errors.ResponseTooLargeModelException on HTTP 503 with a {@code
+   *     ResponseTooLarge} body
    */
   ApiResult<SubmitTicket> submitTicketWithHttpInfo(
       SubmitTicket submitTicket, @Nullable SubmitTicketOptions options);

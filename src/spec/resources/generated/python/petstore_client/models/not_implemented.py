@@ -21,7 +21,7 @@ class NotImplemented(ApiModel):
     NotImplemented
     """
 
-    code: Optional[StrictStr] = Field(default=None, alias="code")
+    reason: Optional[StrictStr] = Field(default=None, alias="reason")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

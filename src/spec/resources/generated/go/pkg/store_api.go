@@ -4546,7 +4546,7 @@ func (a *StoreApi) SubmitAllowanceWithHTTPInfo(ctx context.Context, allowance Al
 // Declared errors:
 //   - HTTP 403: *AccessRefusalException, whose Body is a AccessRefusal
 //   - HTTP 501: *NotImplementedModelException, whose Body is a NotImplemented
-//   - HTTP 503: *NetworkModelException, whose Body is a Network
+//   - HTTP 503: *ResponseTooLargeModelException, whose Body is a ResponseTooLarge
 //
 // POST /store/tickets
 func (a *StoreApi) SubmitTicket(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*SubmitTicket, error) {
@@ -4612,7 +4612,7 @@ func (a *StoreApi) SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket Su
 		errorFactories: map[string]errorFactory{
 			"403": NewAccessRefusalExceptionFromResponse,
 			"501": NewNotImplementedModelExceptionFromResponse,
-			"503": NewNetworkModelExceptionFromResponse,
+			"503": NewResponseTooLargeModelExceptionFromResponse,
 		},
 	})
 	if err != nil {

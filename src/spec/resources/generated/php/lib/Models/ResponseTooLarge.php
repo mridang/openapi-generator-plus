@@ -18,26 +18,26 @@ namespace PetstoreClient\Models;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-class Network implements \Ds\Hashable, \Stringable
+class ResponseTooLarge implements \Ds\Hashable, \Stringable
 {
-    #[SerializedName('code')]
-    public readonly ?string $code;
+    #[SerializedName('reason')]
+    public readonly ?string $reason;
 
     /**
      */
     public function __construct(
-        ?string $code = null,
+        ?string $reason = null,
     ) {
-        $this->code = $code;
+        $this->reason = $reason;
     }
 
     /**
-     * Returns a copy of this model with code replaced. This model is not changed.
+     * Returns a copy of this model with reason replaced. This model is not changed.
      */
-    public function withCode(?string $code): self
+    public function withReason(?string $reason): self
     {
         return new self(
-            code: $code,
+            reason: $reason,
         );
     }
 

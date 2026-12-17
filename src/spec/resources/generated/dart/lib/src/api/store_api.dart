@@ -18,7 +18,7 @@ import '../value_serializer.dart';
 import '../errors/api_exception.dart';
 import '../errors/access_refusal_exception.dart';
 import '../errors/not_implemented_model_exception.dart';
-import '../errors/network_model_exception.dart';
+import '../errors/response_too_large_model_exception.dart';
 import '../models/account.dart';
 import '../models/allowance.dart';
 import '../models/api_response.dart';
@@ -2923,7 +2923,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// ```
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
   /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
-  /// Throws `NetworkModelException` on HTTP 503 with a `Network` body.
+  /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
   @override
   Future<SubmitTicket> submitTicket(
     SubmitTicket submitTicket,
@@ -2950,7 +2950,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// Performs the submitTicket operation and returns the full API result.
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
   /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
-  /// Throws `NetworkModelException` on HTTP 503 with a `Network` body.
+  /// Throws `ResponseTooLargeModelException` on HTTP 503 with a `ResponseTooLarge` body.
   @override
   Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
     SubmitTicket submitTicket,
@@ -2989,7 +2989,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       errorSchemas: const {
         '403': AccessRefusalException.fromErrorResponse,
         '501': NotImplementedModelException.fromErrorResponse,
-        '503': NetworkModelException.fromErrorResponse,
+        '503': ResponseTooLargeModelException.fromErrorResponse,
       },
       deserialize: (body) =>
           deserialize(body, SubmitTicket.fromJson) as SubmitTicket,

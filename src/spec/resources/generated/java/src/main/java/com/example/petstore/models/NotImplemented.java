@@ -17,10 +17,10 @@ import javax.annotation.Nullable;
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = NotImplemented.Builder.class)
 public class NotImplemented {
 
-  /** The {@code code} property. */
-  @JsonProperty("code")
+  /** The {@code reason} property. */
+  @JsonProperty("reason")
   @Nullable
-  public final String code;
+  public final String reason;
 
   /** Creates an instance with every property at its default. */
   public NotImplemented() {
@@ -32,7 +32,7 @@ public class NotImplemented {
    * unmodifiable one, so the instance never shares a list with its caller. */
   private NotImplemented(Builder builder) {
     builder.requireNullableProperties();
-    this.code = builder.code;
+    this.reason = builder.reason;
   }
 
   /**
@@ -52,7 +52,7 @@ public class NotImplemented {
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
-    builder.code = this.code;
+    builder.reason = this.reason;
     return builder;
   }
 
@@ -65,19 +65,19 @@ public class NotImplemented {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String code;
+    @Nullable private String reason;
 
     private Builder() {}
 
     /**
-     * Sets the "code" property.
+     * Sets the "reason" property.
      *
-     * @param code the new value
+     * @param reason the new value
      * @return this builder
      */
-    @JsonProperty("code")
-    public Builder code(@Nullable String code) {
-      this.code = code;
+    @JsonProperty("reason")
+    public Builder reason(@Nullable String reason) {
+      this.reason = reason;
       return this;
     }
 
@@ -109,19 +109,19 @@ public class NotImplemented {
     if (!(o instanceof NotImplemented other)) {
       return false;
     }
-    return java.util.Objects.equals(this.code, other.code);
+    return java.util.Objects.equals(this.reason, other.reason);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(code);
+    return java.util.Objects.hash(reason);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
-    sb.append("code=").append(code);
+    sb.append("reason=").append(reason);
     sb.append("}");
     return sb.toString();
   }

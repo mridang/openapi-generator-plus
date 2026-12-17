@@ -9,6 +9,6 @@ module Petstore::Client::Models
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> NotImplemented
-    attr_reader code: String?
+    attr_reader reason: String?
   end
 end

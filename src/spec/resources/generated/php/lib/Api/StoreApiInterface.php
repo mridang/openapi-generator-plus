@@ -703,7 +703,7 @@ interface StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @throws \PetstoreClient\Errors\NetworkModelException on HTTP 503 with a {@see \PetstoreClient\Models\Network} body
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket;
@@ -718,7 +718,7 @@ interface StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @throws \PetstoreClient\Errors\NetworkModelException on HTTP 503 with a {@see \PetstoreClient\Models\Network} body
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult;

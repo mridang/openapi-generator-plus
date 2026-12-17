@@ -9,37 +9,37 @@
 
 import '../object_serializer.dart';
 
-/// Network is a model class generated from the OpenAPI schema.
-class Network {
-  final String? code;
+/// ResponseTooLarge is a model class generated from the OpenAPI schema.
+class ResponseTooLarge {
+  final String? reason;
 
-  const Network({this.code});
+  const ResponseTooLarge({this.reason});
 
-  /// Creates a [Network] from a JSON map.
-  factory Network.fromJson(Map<String, dynamic> json) {
+  /// Creates a [ResponseTooLarge] from a JSON map.
+  factory ResponseTooLarge.fromJson(Map<String, dynamic> json) {
     try {
-      return Network(code: json['code'] as String?);
+      return ResponseTooLarge(reason: json['reason'] as String?);
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for Network: $e', e);
+      throw SerializationException('Invalid value for ResponseTooLarge: $e', e);
     }
   }
 
-  /// Converts this [Network] to a JSON map.
+  /// Converts this [ResponseTooLarge] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    if (code != null) {
-      json['code'] = code;
+    if (reason != null) {
+      json['reason'] = reason;
     }
     return json;
   }
 
-  /// Returns a copy of this [Network] with the given fields replaced.
+  /// Returns a copy of this [ResponseTooLarge] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Network copyWith({Object? code = copyUnset}) {
-    return Network(code: copyField<String>(code, this.code));
+  ResponseTooLarge copyWith({Object? reason = copyUnset}) {
+    return ResponseTooLarge(reason: copyField<String>(reason, this.reason));
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +49,7 @@ class Network {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Network && code == other.code;
+    return other is ResponseTooLarge && reason == other.reason;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -58,12 +58,12 @@ class Network {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([code]);
+  int get hashCode => Object.hashAll([reason]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Network(code: $code)';
+  String toString() => 'ResponseTooLarge(reason: $reason)';
 }

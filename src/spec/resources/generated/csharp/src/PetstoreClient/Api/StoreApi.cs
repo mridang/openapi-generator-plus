@@ -3398,7 +3398,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
     /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
-    /// <exception cref="NetworkModelException">Thrown on HTTP 503 with a <see cref="Network"/> body.</exception>
+    /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
     public async global::System.Threading.Tasks.Task<SubmitTicket> SubmitTicketAsync(
         SubmitTicket submitTicket,
         SubmitTicketOptions? options = null,
@@ -3448,7 +3448,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="AccessRefusalException">Thrown on HTTP 403 with a <see cref="AccessRefusal"/> body.</exception>
     /// <exception cref="NotImplementedModelException">Thrown on HTTP 501 with a <see cref="NotImplemented"/> body.</exception>
-    /// <exception cref="NetworkModelException">Thrown on HTTP 503 with a <see cref="Network"/> body.</exception>
+    /// <exception cref="ResponseTooLargeModelException">Thrown on HTTP 503 with a <see cref="ResponseTooLarge"/> body.</exception>
     public async global::System.Threading.Tasks.Task<
         ApiResult<SubmitTicket>
     > SubmitTicketWithHttpInfoAsync(
@@ -3496,7 +3496,7 @@ public class StoreApi : BaseApi, IStoreApi
                 {
                     ["403"] = AccessRefusalException.FromErrorResponse,
                     ["501"] = NotImplementedModelException.FromErrorResponse,
-                    ["503"] = NetworkModelException.FromErrorResponse,
+                    ["503"] = ResponseTooLargeModelException.FromErrorResponse,
                 }
             )
             .ConfigureAwait(false);

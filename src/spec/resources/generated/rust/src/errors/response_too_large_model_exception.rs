@@ -16,9 +16,9 @@ use std::sync::Arc;
 use crate::errors::api_exception::{ApiErrorInfo, ApiException};
 use crate::errors::ServerException;
 use crate::errors::ServiceUnavailableException;
-use crate::models::Network;
+use crate::models::ResponseTooLarge;
 
-/// Error for a response whose body is a [`Network`], declared under HTTP
+/// Error for a response whose body is a [`ResponseTooLarge`], declared under HTTP
 /// 503.
 ///
 /// It wraps the [`ServiceUnavailableException`] of the status that arrived, so it is a
@@ -26,23 +26,23 @@ use crate::models::Network;
 /// with [`status_error`](Self::status_error), or read the facts every error of an
 /// HTTP response offers through [`ApiErrorInfo`].
 #[derive(Debug, Clone)]
-pub struct NetworkModelException {
+pub struct ResponseTooLargeModelException {
     status_error: ServiceUnavailableException,
-    error_body: Network,
+    error_body: ResponseTooLarge,
 }
 
-impl NetworkModelException {
+impl ResponseTooLargeModelException {
     /// Returns the underlying [`ServiceUnavailableException`].
     pub fn status_error(&self) -> &ServiceUnavailableException {
         &self.status_error
     }
 
-    /// Returns the response body decoded as [`Network`].
-    pub fn error_body(&self) -> &Network {
+    /// Returns the response body decoded as [`ResponseTooLarge`].
+    pub fn error_body(&self) -> &ResponseTooLarge {
         &self.error_body
     }
 
-    /// Builds the error for a response, decoding the body as [`Network`].
+    /// Builds the error for a response, decoding the body as [`ResponseTooLarge`].
     ///
     /// A body that does not match the schema, and an empty body, never hide the
     /// real error: the result is then the error of the status, as
@@ -60,11 +60,12 @@ impl NetworkModelException {
         if body.is_empty() {
             return ApiException::status_error(base);
         }
-        let error_body = match crate::object_serializer::deserialize::<Network>(body.as_bytes()) {
-            Ok(Some(decoded)) => decoded,
-            Ok(None) => return ApiException::status_error(base),
-            Err(cause) => return ApiException::status_error(base.with_cause(Arc::new(cause))),
-        };
+        let error_body =
+            match crate::object_serializer::deserialize::<ResponseTooLarge>(body.as_bytes()) {
+                Ok(Some(decoded)) => decoded,
+                Ok(None) => return ApiException::status_error(base),
+                Err(cause) => return ApiException::status_error(base.with_cause(Arc::new(cause))),
+            };
         let status_error: Option<ServiceUnavailableException> =
             ServerException::try_from(base.clone())
                 .ok()
@@ -79,19 +80,19 @@ impl NetworkModelException {
     }
 }
 
-impl ApiErrorInfo for NetworkModelException {
+impl ApiErrorInfo for ResponseTooLargeModelException {
     fn api_error(&self) -> &ApiException {
         ApiErrorInfo::api_error(&self.status_error)
     }
 }
 
-impl fmt::Display for NetworkModelException {
+impl fmt::Display for ResponseTooLargeModelException {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(&self.status_error, f)
     }
 }
 
-impl std::error::Error for NetworkModelException {
+impl std::error::Error for ResponseTooLargeModelException {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         Some(&self.status_error)
     }

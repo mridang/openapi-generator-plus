@@ -19,11 +19,11 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Network.
-    class Network < Dry::Struct
+    # Model class for ResponseTooLarge.
+    class ResponseTooLarge < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
-        code: 'code'
+        reason: 'reason'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -33,7 +33,7 @@ module Petstore::Client
       # so decoding checks the value against the allowed ones and fails on an
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
-        code: 'String'
+        reason: 'String'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -90,12 +90,12 @@ module Petstore::Client
       # this is how a value is modified: the receiver stays as it was.
       #
       # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [Network] the copy
+      # @return [ResponseTooLarge] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
         known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for Network: #{unknown.join(', ')}" unless unknown.empty?
+        raise ArgumentError, "Unknown attribute for ResponseTooLarge: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end
@@ -105,7 +105,7 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      attribute :code, Types::Any.optional.meta(omittable: true)
+      attribute :reason, Types::Any.optional.meta(omittable: true)
     end
   end
 end

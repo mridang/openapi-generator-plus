@@ -3099,7 +3099,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @throws \PetstoreClient\Errors\NetworkModelException on HTTP 503 with a {@see \PetstoreClient\Models\Network} body
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicket(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): \PetstoreClient\Models\SubmitTicket
@@ -3135,7 +3135,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\NotImplementedModelException on HTTP 501 with a {@see \PetstoreClient\Models\NotImplemented} body
      * phpcs:ignore Generic.Files.LineLength.TooLong
-     * @throws \PetstoreClient\Errors\NetworkModelException on HTTP 503 with a {@see \PetstoreClient\Models\Network} body
+     * @throws \PetstoreClient\Errors\ResponseTooLargeModelException on HTTP 503 with a {@see \PetstoreClient\Models\ResponseTooLarge} body
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function submitTicketWithHttpInfo(\PetstoreClient\Models\SubmitTicket $submitTicket, ?SubmitTicketOptions $options = null): ApiResult
@@ -3188,7 +3188,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
             errorSchemas: [
                 '403' => \PetstoreClient\Errors\AccessRefusalException::fromErrorResponse(...),
                 '501' => \PetstoreClient\Errors\NotImplementedModelException::fromErrorResponse(...),
-                '503' => \PetstoreClient\Errors\NetworkModelException::fromErrorResponse(...),
+                '503' => \PetstoreClient\Errors\ResponseTooLargeModelException::fromErrorResponse(...),
             ],
             operationId: 'submitTicket',
             urlTemplate: '/store/tickets',

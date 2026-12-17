@@ -18,10 +18,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-data class Network(
+data class ResponseTooLarge(
     /**
-     * The `code` property.
+     * The `reason` property.
      */
-    @SerialName("code")
-    val code: String? = null,
+    @SerialName("reason")
+    val reason: String? = null,
 )

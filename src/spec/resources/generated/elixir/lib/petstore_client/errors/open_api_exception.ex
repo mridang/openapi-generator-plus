@@ -102,7 +102,7 @@ defmodule PetstoreClient.Errors.OpenAPIException do
     PetstoreClient.Errors.StateConflictException,
     PetstoreClient.Errors.AccessRefusalException,
     PetstoreClient.Errors.NotImplementedModelException,
-    PetstoreClient.Errors.NetworkModelException
+    PetstoreClient.Errors.ResponseTooLargeModelException
   ]
 
   @type t ::
@@ -144,7 +144,7 @@ defmodule PetstoreClient.Errors.OpenAPIException do
           | PetstoreClient.Errors.StateConflictException.t()
           | PetstoreClient.Errors.AccessRefusalException.t()
           | PetstoreClient.Errors.NotImplementedModelException.t()
-          | PetstoreClient.Errors.NetworkModelException.t()
+          | PetstoreClient.Errors.ResponseTooLargeModelException.t()
 
   @doc """
   Returns the canonical list of every exception module this SDK can

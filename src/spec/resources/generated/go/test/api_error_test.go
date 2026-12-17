@@ -1681,11 +1681,11 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 			t.Error("expected errors.As to reach the OpenAPIException root")
 		}
 	})
-	t.Run("NetworkModelException", func(t *testing.T) {
-		got := apierrors.NewNetworkModelExceptionFromResponse("GET", "/x?q=1", 503, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
-		typed, ok := got.(*apierrors.NetworkModelException)
+	t.Run("ResponseTooLargeModelException", func(t *testing.T) {
+		got := apierrors.NewResponseTooLargeModelExceptionFromResponse("GET", "/x?q=1", 503, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
+		typed, ok := got.(*apierrors.ResponseTooLargeModelException)
 		if !ok {
-			t.Fatalf("expected *NetworkModelException, got %T", got)
+			t.Fatalf("expected *ResponseTooLargeModelException, got %T", got)
 		}
 		if typed.Body() == nil {
 			t.Error("expected the decoded body")

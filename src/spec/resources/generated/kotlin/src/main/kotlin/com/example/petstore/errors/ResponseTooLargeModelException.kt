@@ -11,36 +11,36 @@ package com.example.petstore.errors
 
 import com.example.petstore.ObjectSerializer
 import com.example.petstore.ResponseHeaders
-import com.example.petstore.models.Network
+import com.example.petstore.models.ResponseTooLarge
 
 /**
- * Exception for a response whose body is a [Network], declared under HTTP
+ * Exception for a response whose body is a [ResponseTooLarge], declared under HTTP
  * 503.
  *
  * @param message the error message
  * @param responseHeaders the HTTP response headers, if available
  * @param responseBody the raw HTTP response body, if available
- * @param errorBody the response body decoded as [Network], if available
+ * @param errorBody the response body decoded as [ResponseTooLarge], if available
  * @param cause the underlying failure, if any
  * @param requestMethod the HTTP method of the request that failed, if known
  * @param requestPath the path of the request that failed, without its query string, if known
  */
-open class NetworkModelException(
+open class ResponseTooLargeModelException(
     message: String = "",
     responseHeaders: ResponseHeaders? = null,
     responseBody: String? = null,
-    errorBody: Network? = null,
+    errorBody: ResponseTooLarge? = null,
     cause: Throwable? = null,
     requestMethod: String? = null,
     requestPath: String? = null,
 ) : ServiceUnavailableException(message, responseHeaders, responseBody, errorBody, cause, requestMethod, requestPath) {
-    /** The response body decoded as [Network], or null if it is not available. */
-    override val errorBody: Network?
-        get() = super.errorBody as Network?
+    /** The response body decoded as [ResponseTooLarge], or null if it is not available. */
+    override val errorBody: ResponseTooLarge?
+        get() = super.errorBody as ResponseTooLarge?
 
     companion object {
         /**
-         * Builds the exception for a response, decoding the body as [Network]. A body that
+         * Builds the exception for a response, decoding the body as [ResponseTooLarge]. A body that
          * does not match the schema yields the status exception with the raw body and the
          * decoding failure as its cause.
          *
@@ -66,9 +66,9 @@ open class NetworkModelException(
             val message = status.message ?: "API returned status code $statusCode"
             return try {
                 val decoded =
-                    ObjectSerializer().deserialize<Network>(responseBody)
+                    ObjectSerializer().deserialize<ResponseTooLarge>(responseBody)
                         ?: throw SerializationException("Error body is empty")
-                NetworkModelException(
+                ResponseTooLargeModelException(
                     message,
                     responseHeaders,
                     responseBody,
