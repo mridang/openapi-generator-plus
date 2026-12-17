@@ -1187,6 +1187,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
+        context.put("rustOptions", new RustOptionsView(options, docText()));
         context.put("packageName", packageName);
         /* The glob import of the models is written only when a field resolves through it. */
         context.put("hasModelParams", optionsParams.stream().anyMatch(p -> !decidedModels(p).isEmpty()));
@@ -1561,6 +1562,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (responseHeadersModules.contains(module)) {
             return Map.of();
         }
+        context.put("rustHeaders", new RustHeadersView(headers, docText()));
         return Map.of("api/response_headers.mustache",
                 Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }

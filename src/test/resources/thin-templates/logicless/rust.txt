@@ -1,7 +1,11 @@
 # Rust templates that are finished: logicless, and kept that way by TemplatesStayThinTest.
 # `template <path>` marks a file finished (its partials must be finished too).
 # `loop <name>` names a section those templates may open; it must be a list that Java prepared.
+template rust/api/options.mustache
 template rust/api/options_mod.mustache
+template rust/api/options_new_all_required.mustache
+template rust/api/options_new_some_required.mustache
+template rust/api/response_headers.mustache
 template rust/api_client.mustache
 template rust/api_info.mustache
 template rust/api_response.mustache
@@ -106,6 +110,37 @@ template rust/transport_options.mustache
 template rust/utils/form_url_encode.mustache
 template rust/utils/mod.mustache
 template rust/value_serializer.mustache
+loop asOption
+loop asValue
+loop cookieLines
+loop deprecations
+loop described
+loop descriptions
+loop examples
 loop exports
+loop finite
+loop fromStr
+loop listGetters
+loop parsedLists
+loop parsedScalars
+loop plainTexts
 loop rustFile.appNameComments
 loop rustFile.descriptionComments
+loop rustHeaders.headers
+loop rustHeaders.parseErrors
+loop rustOptions.allRequired
+loop rustOptions.bodySourceImports
+loop rustOptions.fields
+loop rustOptions.modelImports
+loop rustOptions.optionalFields
+loop rustOptions.requiredFields
+loop rustOptions.someRequired
+loop rustOptions.withDefault
+loop rustOptions.withoutDefault
+loop startsEmpty
+loop takenByConstructor
+loop textGetters
+loop textLists
+loop trueOrFalse
+loop undescribed
+loop valueGetters
