@@ -111,13 +111,15 @@ class PythonOperationViewTest {
     @Test
     void theBodyIsAnOptionalBlockAndAnArgument() {
         assertEquals(List.of(), view().bodies());
-        assertEquals("None", view().bodyArgument());
+        assertEquals(List.of(true), view().noBody());
+        assertEquals(List.of(), view().bodyNames());
         assertEquals(NO, view().rawBodies());
         op.bodyParam = new CodegenParameter();
         op.bodyParam.paramName = "pet";
         op.bodyParam.isBinary = true;
         assertEquals(List.of(op.bodyParam), view().bodies());
-        assertEquals("pet", view().bodyArgument());
+        assertEquals(List.of("pet"), view().bodyNames());
+        assertEquals(List.of(), view().noBody());
         assertEquals(YES, view().rawBodies());
     }
 

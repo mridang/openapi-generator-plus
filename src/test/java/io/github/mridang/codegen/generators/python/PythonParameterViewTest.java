@@ -83,8 +83,9 @@ class PythonParameterViewTest {
         assertEquals(NO, view.pathReserved());
         assertEquals(YES, view.noCollectionFormat());
         assertEquals(NO, view.collectionFormats());
-        assertEquals("False", view.allowReserved());
-        assertEquals("False", view.formAllowReserved());
+        assertEquals(List.of(true), view.reservedEncoded());
+        assertEquals(List.of(), view.formReservedAllowed());
+        assertEquals(List.of(true), view.formReservedEncoded());
         assertEquals(YES, view.cookieValue());
         assertEquals(NO, view.cookieStyle());
         assertEquals(YES, view.formField());

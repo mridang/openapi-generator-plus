@@ -177,8 +177,12 @@ public final class PythonOperationView {
     }
 
     /** What is sent as the body of a call without form fields. */
-    public String bodyArgument() {
-        return operation.bodyParam == null ? "None" : operation.bodyParam.paramName;
+    public List<String> bodyNames() {
+        return OptionalBlock.of(operation.bodyParam == null ? null : operation.bodyParam.paramName);
+    }
+
+    public List<Boolean> noBody() {
+        return OptionalBlock.when(operation.bodyParam == null);
     }
 
     /** The link to the external documentation, as no item or one. */

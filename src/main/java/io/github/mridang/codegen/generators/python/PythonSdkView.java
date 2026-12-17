@@ -210,8 +210,8 @@ public final class PythonSdkView {
         for (final Object item : list("serverConfigs")) {
             final Map<String, Object> row = copy(item);
             row.put("pyUrl", literal.apply(String.valueOf(row.get("serverUrl"))));
-            row.put("pyDescription", literalOrNone(row.get("serverDescription")));
-            row.put("pyName", literalOrNone(row.get("serverName")));
+            optional(row, "pyDescription", row.get("serverDescription"));
+            optional(row, "pyName", row.get("serverName"));
             row.put("pyDescribed", OptionalBlock.when(PythonParameterView.present(row.get("serverDescription"))));
             final boolean variables = PythonParameterView.present(row.get("hasVariables"));
             row.put("pyWithVariables", OptionalBlock.when(variables));
@@ -230,7 +230,7 @@ public final class PythonSdkView {
     private Map<String, Object> serverVariable(Object item) {
         final Map<String, Object> row = copy(item);
         row.put("pyDefault", literal.apply(String.valueOf(row.get("varDefault"))));
-        row.put("pyDescription", literalOrNone(row.get("varDescription")));
+        optional(row, "pyDescription", row.get("varDescription"));
         final List<Map<String, String>> values = new ArrayList<>();
         final Object declared = row.get("varEnumValues");
         final List<?> items = PythonParameterView.present(row.get("hasEnumValues")) && declared instanceof List
@@ -245,8 +245,11 @@ public final class PythonSdkView {
         return row;
     }
 
-    private String literalOrNone(@Nullable Object value) {
-        return value != null && PythonParameterView.present(value) ? literal.apply(value.toString()) : "None";
+    /** Puts the literal of a value under {@code key}, and whether there is none under {@code keyMissing}. */
+    private void optional(Map<String, Object> row, String key, @Nullable Object value) {
+        final boolean present = value != null && PythonParameterView.present(value);
+        row.put(key, OptionalBlock.of(present ? literal.apply(String.valueOf(value)) : null));
+        row.put(key + "Missing", OptionalBlock.when(!present));
     }
 
     private static Map<String, Object> copy(Object item) {
@@ -295,17 +298,20 @@ public final class PythonSdkView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Object item : list("perSchemeAuthEntries")) {
             final Map<String, Object> row = copy(item);
-            row.put("pyBearer", bool(row.get("isBearer")));
-            row.put("pyBasic", bool(row.get("isBasic")));
-            row.put("pyApiKey", bool(row.get("isApiKey")));
+            flag(row, "pyBearer", row.get("isBearer"));
+            flag(row, "pyBasic", row.get("isBasic"));
+            flag(row, "pyApiKey", row.get("isApiKey"));
             row.put("pyEnvParams", PythonOperationView.separated(row.get("envParams"), ", "));
             out.add(row);
         }
         return out;
     }
 
-    private static String bool(@Nullable Object value) {
-        return PythonParameterView.present(value) ? "True" : "False";
+    /** Puts whether a flag is set under {@code key}, and whether it is not under {@code keyOff}. */
+    private static void flag(Map<String, Object> row, String key, @Nullable Object value) {
+        final boolean set = PythonParameterView.present(value);
+        row.put(key, OptionalBlock.when(set));
+        row.put(key + "Off", OptionalBlock.when(!set));
     }
 
     /** The API groups of the client, each with its operations as {@code pyOperations}. */
@@ -352,7 +358,7 @@ public final class PythonSdkView {
         row.put("pyUnscoped", OptionalBlock.when(!scoped));
         final Object view = operation.vendorExtensions.get("op");
         final Object settingsOnly = view instanceof Map ? ((Map<?, ?>) view).get("optionsCallSettingsOnly") : null;
-        row.put("pyCallSettingsOnly", bool(settingsOnly));
+        flag(row, "pyCallSettingsOnly", settingsOnly);
         return row;
     }
 
@@ -390,15 +396,17 @@ public final class PythonSdkView {
         return url("recursionLimit");
     }
 
-    /** The exported model names, each with the line break that separates it from the next. */
-    public List<Map<String, String>> modelExports() {
+    /** The exported model names, each marked when another one follows it. */
+    public List<Map<String, Object>> modelExports() {
         final List<?> models = list("models");
-        final List<Map<String, String>> out = new ArrayList<>();
+        final List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < models.size(); i++) {
-            final Object model = ((Map<?, ?>) models.get(i)).get("model");
+            final CodegenModel model = (CodegenModel) ((Map<?, ?>) models.get(i)).get("model");
             out.add(Map.of(
-                    "classname", ((CodegenModel) java.util.Objects.requireNonNull(model)).classname,
-                    "separator", i == models.size() - 1 ? "" : "\n    "));
+                    "classname",
+                    java.util.Objects.requireNonNull(model).classname,
+                    "pyMore",
+                    OptionalBlock.when(i < models.size() - 1)));
         }
         return out;
     }

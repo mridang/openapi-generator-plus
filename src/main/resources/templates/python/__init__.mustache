@@ -58,7 +58,8 @@ __all__ = [
     'OAuth2ServerException',
     'OAuth2TokenException',
     {{#pySdk.httpSignatures}}'HttpSigningConfiguration',
-    {{/pySdk.httpSignatures}}{{#pySdk.modelExports}}'{{classname}}',{{{separator}}}{{/pySdk.modelExports}}
+    {{/pySdk.httpSignatures}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
+    {{/pyMore}}{{/pySdk.modelExports}}
 ]
 
 # import apis into sdk package

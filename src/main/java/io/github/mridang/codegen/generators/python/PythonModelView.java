@@ -79,11 +79,15 @@ public final class PythonModelView {
         return when(DecidedModel::notedDeprecated);
     }
 
-    /** The class the model extends. */
-    public String baseClass() {
+    /** The class the model extends, as no item when it extends the SDK's own base. */
+    public List<String> parents() {
         final Object view = model.vendorExtensions.get("decided");
         final String parent = view instanceof DecidedModel ? ((DecidedModel) view).parent() : null;
-        return parent == null || parent.isEmpty() ? "ApiModel" : parent;
+        return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
+    }
+
+    public List<Boolean> noParent() {
+        return OptionalBlock.when(parents().isEmpty());
     }
 
     /** The wire name of the property that tells the variants of the model apart. */
@@ -200,12 +204,17 @@ public final class PythonModelView {
         return when(d -> !d.openProperties());
     }
 
-    /** The type of one additional property. */
-    public String additionalType() {
+    /** The declared type of one additional property, as no item when any value is admitted. */
+    public List<String> additionalTypes() {
         final Object view = model.vendorExtensions.get("decided");
-        return view instanceof DecidedModel && ((DecidedModel) view).typedAdditionalProperties()
-                ? String.valueOf(((DecidedModel) view).additionalPropertiesType())
-                : "Any";
+        return OptionalBlock.of(
+                view instanceof DecidedModel && ((DecidedModel) view).typedAdditionalProperties()
+                        ? String.valueOf(((DecidedModel) view).additionalPropertiesType())
+                        : null);
+    }
+
+    public List<Boolean> untypedAdditional() {
+        return OptionalBlock.when(additionalTypes().isEmpty());
     }
 
     public List<Boolean> nullWriters() {

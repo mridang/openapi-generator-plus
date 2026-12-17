@@ -586,7 +586,7 @@ class TestEveryOperationTakesOptions:
             '{{classname}}',
             '{{operationId}}{{#pyStreamOnly}}_stream{{/pyStreamOnly}}',
             '{{vendorExtensions.op.optionsClassName}}',
-            {{pyCallSettingsOnly}},
+            {{#pyCallSettingsOnly}}True{{/pyCallSettingsOnly}}{{#pyCallSettingsOnlyOff}}False{{/pyCallSettingsOnlyOff}},
         ),
 {{/pyOperations}}
 {{/pySdk.groups}}

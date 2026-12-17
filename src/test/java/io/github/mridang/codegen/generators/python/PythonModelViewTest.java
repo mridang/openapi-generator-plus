@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -12,6 +13,8 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.ExternalDocumentation;
+import io.swagger.v3.oas.models.media.ComposedSchema;
+import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -90,8 +93,9 @@ class PythonModelViewTest {
 
     @Test
     void aModelWithoutAParentExtendsTheSdkBase() {
-        assertEquals("ApiModel", objectModel().baseClass());
-        assertEquals("ApiModel", view(new CodegenModel()).baseClass());
+        assertEquals(YES, objectModel().noParent());
+        assertEquals(List.of(), objectModel().parents());
+        assertEquals(YES, view(new CodegenModel()).noParent());
     }
 
     @Test
@@ -118,7 +122,7 @@ class PythonModelViewTest {
         assertEquals(NO, view.discriminatedBases());
         assertEquals(NO, view.nullWriters());
         assertEquals(NO, view.closed());
-        assertEquals("Any", view.additionalType());
+        assertEquals(YES, view.untypedAdditional());
     }
 
     @Test
@@ -127,5 +131,83 @@ class PythonModelViewTest {
         assertEquals(List.of(), view.decidedModels());
         assertEquals(List.of(), view.members());
         assertEquals(NO, view.classFiles());
+    }
+
+    private static PythonModelView in(String name, Map<String, Schema<?>> components) {
+        final CodegenModel model = new CodegenModel();
+        model.vendorExtensions.put(
+                "decided",
+                Objects.requireNonNull(
+                        SharedModelGenerator.generate(components, java()).models().get(ModelId.of(name))));
+        return view(model);
+    }
+
+    @Test
+    void anAnyOfIsWrittenAsAnInclusiveUnion() {
+        final ComposedSchema schema = new ComposedSchema();
+        schema.setAnyOf(List.of(string(null), primitive("integer", null)));
+        assertEquals(YES, of(schema).inclusiveUnions());
+    }
+
+    @Test
+    void aUnionWithADiscriminatorIsDecodedByItsMapping() {
+        final Map<String, Schema<?>> properties = Map.of("kind", string(null));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Cat", object(properties, "kind"));
+        components.put("Dog", object(properties, "kind"));
+        final Schema<?> union = oneOf("kind", ref("Cat"), ref("Dog"));
+        union.getDiscriminator().setMapping(Map.of("cat", "#/components/schemas/Cat"));
+        components.put("Thing", union);
+        final PythonModelView view = in("Thing", components);
+        assertEquals(YES, view.mappedUnions());
+        assertEquals(NO, view.validatedUnions());
+        assertEquals("kind", view.discriminatorName());
+    }
+
+    @Test
+    void aSubtypeNamesItsParent() {
+        final Map<String, Schema<?>> properties = Map.of("kind", string(null));
+        final Schema<?> base = object(properties, "kind");
+        base.setDiscriminator(new Discriminator().propertyName("kind"));
+        final ComposedSchema child = new ComposedSchema();
+        child.setAllOf(List.of(ref("Animal"), object(Map.of("legs", string(null)))));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Animal", base);
+        components.put("Dog", child);
+        assertEquals(YES, in("Animal", components).discriminatedBases());
+        assertEquals(List.of("Animal"), in("Dog", components).parents());
+        assertEquals(NO, in("Dog", components).noParent());
+    }
+
+    @Test
+    void typedAdditionalPropertiesOpenTheModel() {
+        final Schema<?> schema = object(Map.of("name", string(null)));
+        schema.setAdditionalProperties(string(null));
+        final PythonModelView view = of(schema);
+        assertEquals(YES, view.openProperties());
+        assertEquals(NO, view.declaredProperties());
+        assertEquals(List.of("String"), view.additionalTypes());
+        assertEquals(NO, view.untypedAdditional());
+    }
+
+    @Test
+    void aSchemaThatForbidsAdditionalPropertiesIsClosed() {
+        final Schema<?> schema = object(Map.of("name", string(null)));
+        final Schema<?> forbidden = new io.swagger.v3.oas.models.media.JsonSchema();
+        forbidden.setBooleanSchemaValue(false);
+        schema.setUnevaluatedProperties(forbidden);
+        assertEquals(YES, of(schema).closed());
+    }
+
+    @Test
+    void aDeprecatedModelPrintsItsNotice() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Thing", object(Map.of("name", string(null))));
+        final DecidedModel decided = Objects.requireNonNull(
+                SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Thing")));
+        decided.note(true, List.of());
+        final CodegenModel model = new CodegenModel();
+        model.vendorExtensions.put("decided", decided);
+        assertEquals(YES, view(model).deprecations());
     }
 }

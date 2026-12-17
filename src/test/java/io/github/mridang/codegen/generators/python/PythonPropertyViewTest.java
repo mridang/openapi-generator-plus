@@ -121,4 +121,39 @@ class PythonPropertyViewTest {
         assertEquals(1, view().inlineEnums().size());
         assertEquals(level.typeName(), view().inlineEnums().get(0).get("typeName"));
     }
+
+    private static DecidedModel.Field fieldOf(Schema<?> schema) {
+        final Map<String, Schema<?>> properties = new LinkedHashMap<>();
+        properties.put("name", schema);
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(properties));
+        return Objects.requireNonNull(
+                        SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet")))
+                .fields()
+                .get(0);
+    }
+
+    @Test
+    void aReadOnlyField() {
+        final Schema<?> schema = string(null);
+        schema.setReadOnly(true);
+        assertEquals(YES, with(fieldOf(schema)).readOnlyOnly());
+        assertEquals(NO, view().writeOnlyOnly());
+        assertEquals(NO, view().readAndWriteOnly());
+    }
+
+    @Test
+    void aWriteOnlyField() {
+        final Schema<?> schema = string(null);
+        schema.setWriteOnly(true);
+        assertEquals(YES, with(fieldOf(schema)).writeOnlyOnly());
+        assertEquals(NO, view().readOnlyOnly());
+    }
+
+    @Test
+    void aDeprecatedField() {
+        final Schema<?> schema = string(null);
+        schema.setDeprecated(true);
+        assertEquals(YES, with(fieldOf(schema)).deprecations());
+    }
 }

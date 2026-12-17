@@ -162,8 +162,8 @@ class PythonSdkViewTest {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "https://x")));
         final Map<String, Object> server = view.servers().get(0);
         assertEquals("'https://x'", server.get("pyUrl"));
-        assertEquals("None", server.get("pyDescription"));
-        assertEquals("None", server.get("pyName"));
+        assertEquals(YES, server.get("pyDescriptionMissing"));
+        assertEquals(YES, server.get("pyNameMissing"));
         assertEquals(NO, server.get("pyDescribed"));
         assertEquals(NO, server.get("pyWithVariables"));
         assertEquals(YES, server.get("pyWithoutVariables"));
@@ -185,11 +185,11 @@ class PythonSdkViewTest {
                         "varEnumValues", List.of("dev", "prod"))))));
         assertEquals(YES, view.serverVariables());
         final Map<String, Object> server = view.servers().get(0);
-        assertEquals("'main'", server.get("pyName"));
+        assertEquals(List.of("'main'"), server.get("pyName"));
         assertEquals(YES, server.get("pyDescribed"));
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) server.get("pyVariables")).get(0);
         assertEquals("'dev'", variable.get("pyDefault"));
-        assertEquals("'the env'", variable.get("pyDescription"));
+        assertEquals(List.of("'the env'"), variable.get("pyDescription"));
         assertEquals(
                 List.of(Map.of("literal", "'dev'", "separator", " "), Map.of("literal", "'prod'", "separator", "")),
                 variable.get("pyEnumValues"));
@@ -217,9 +217,9 @@ class PythonSdkViewTest {
         data.put("perSchemeAuthEntries", List.of(Map.of(
                 "isBearer", true, "envParams", List.of(Map.of("name", "a"), Map.of("name", "b")))));
         final Map<String, Object> row = view.schemeEntries().get(0);
-        assertEquals("True", row.get("pyBearer"));
-        assertEquals("False", row.get("pyBasic"));
-        assertEquals("False", row.get("pyApiKey"));
+        assertEquals(YES, row.get("pyBearer"));
+        assertEquals(YES, row.get("pyBasicOff"));
+        assertEquals(YES, row.get("pyApiKeyOff"));
         assertEquals(2, ((List<?>) row.get("pyEnvParams")).size());
     }
 
@@ -239,7 +239,7 @@ class PythonSdkViewTest {
         assertEquals("PetApi", first.get("classname"));
         final Map<?, ?> call = (Map<?, ?>) ((List<?>) first.get("pyOperations")).get(0);
         assertEquals("list_pets", call.get("operationId"));
-        assertEquals("True", call.get("pyCallSettingsOnly"));
+        assertEquals(YES, call.get("pyCallSettingsOnly"));
         assertEquals(NO, call.get("pyStreamOnly"));
         assertEquals(YES, call.get("pyNotStreamOnly"));
         assertEquals(NO, call.get("pyScoped"));
@@ -280,8 +280,8 @@ class PythonSdkViewTest {
         data.put("models", List.of(Map.of("model", pet), Map.of("model", pair)));
         assertEquals(
                 List.of(
-                        Map.of("classname", "Pet", "separator", "\n    "),
-                        Map.of("classname", "Pair", "separator", "")),
+                        Map.of("classname", "Pet", "pyMore", YES),
+                        Map.of("classname", "Pair", "pyMore", NO)),
                 view.modelExports());
         data.put("roundTripModels", data.get("models"));
         assertEquals(List.of("Pet"), view.roundTripNames());

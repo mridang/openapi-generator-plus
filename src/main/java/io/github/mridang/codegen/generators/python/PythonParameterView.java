@@ -125,14 +125,22 @@ public final class PythonParameterView {
         return when(!decided(d -> present(d.valueCollectionFormat())));
     }
 
-    /** Whether reserved characters stay literal, as a Python boolean. */
-    public String allowReserved() {
-        return decided(DecidedParameter::allowReserved) ? "True" : "False";
+    /** Whether reserved characters stay literal. */
+    public List<Boolean> reservedAllowed() {
+        return when(decided(DecidedParameter::allowReserved));
     }
 
-    /** Whether reserved characters of the form field stay literal, as a Python boolean. */
-    public String formAllowReserved() {
-        return decided(d -> present(d.valueFormAllowReserved())) ? "True" : "False";
+    public List<Boolean> reservedEncoded() {
+        return when(!decided(DecidedParameter::allowReserved));
+    }
+
+    /** Whether reserved characters of the form field stay literal. */
+    public List<Boolean> formReservedAllowed() {
+        return when(decided(d -> present(d.valueFormAllowReserved())));
+    }
+
+    public List<Boolean> formReservedEncoded() {
+        return when(!decided(d -> present(d.valueFormAllowReserved())));
     }
 
     public List<Boolean> cookieStyle() {
