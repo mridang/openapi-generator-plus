@@ -959,4 +959,18 @@ class BetterKotlinCodegenTest {
             org.junit.jupiter.api.Assertions.assertEquals("\"a\\$\"", check.get("checkArgument"));
         }
     }
+
+    @org.junit.jupiter.api.Test
+    void anOptionIsReadThroughTheNullabilityOfTheOptionsObject() {
+        for (final boolean required : new boolean[] {true, false}) {
+            final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+            final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+            param.paramName = "limit";
+            op.queryParams.add(param);
+            op.vendorExtensions.put("op", Map.of("optionsParamRequired", required));
+            BetterKotlinCodegen.spellOptionReads(op);
+            assertEquals(required ? "options.limit" : "options?.limit", param.vendorExtensions.get("optionProbe"));
+            assertEquals(required ? "options.limit" : "options!!.limit", param.vendorExtensions.get("optionRead"));
+        }
+    }
 }

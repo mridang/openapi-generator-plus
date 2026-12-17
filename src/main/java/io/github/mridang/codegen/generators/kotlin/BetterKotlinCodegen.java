@@ -1226,6 +1226,26 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * Gives every parameter of the operation the two expressions that read it from the options
+     * object: the one that tests it for null and the one that uses its value. An options object
+     * that may be absent is read through {@code ?.} and, once tested, through {@code !!.}.
+     *
+     * @param op the operation, after its decorators were populated
+     */
+    static void spellOptionReads(CodegenOperation op) {
+        final Object decorators = op.vendorExtensions.get("op");
+        final boolean required = decorators instanceof Map
+                && Boolean.TRUE.equals(((Map<?, ?>) decorators).get("optionsParamRequired"));
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("optionProbe", "options" + (required ? "." : "?.") + param.paramName);
+                param.vendorExtensions.put("optionRead", "options" + (required ? "." : "!!.") + param.paramName);
+            }
+        }
+    }
+
+    /**
      * Puts the per-operation server before the optional-parameters object in
      * every operation signature: required parameters, then server, then the
      * options object. Adding security (which adds the options object) never
@@ -1257,6 +1277,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     continue;
                 }
                 printStreamReturn(op, decidedOperation(op).stream());
+                spellOptionReads(op);
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);

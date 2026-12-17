@@ -108,18 +108,18 @@
 {{#queryParams}}
 {{#vendorExtensions.decided.queryDeepObject}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if ({{{vendorExtensions.optionProbe}}} != null) {
 {{/required}}
-            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}))
+            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}))
 {{^required}}
         }
 {{/required}}
 {{/vendorExtensions.decided.queryDeepObject}}
 {{#vendorExtensions.decided.queryContent}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if ({{{vendorExtensions.optionProbe}}} != null) {
 {{/required}}
-            queryParams["{{{vendorExtensions.wireLiteral}}}"] = objectSerializer.serialize(options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = objectSerializer.serialize({{{vendorExtensions.optionRead}}})
 {{^required}}
         }
 {{/required}}
@@ -140,9 +140,9 @@
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if ({{{vendorExtensions.optionProbe}}} != null) {
 {{/required}}
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, "query", "{{{dataType}}}", {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}}, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
 {{^required}}
         }
 {{/required}}
@@ -151,13 +151,13 @@
         val headerParams = mutableMapOf<String, String>()
 {{#headerParams}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if ({{{vendorExtensions.optionProbe}}} != null) {
 {{/required}}
 {{#vendorExtensions.decided.queryContent}}
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header") as String
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, "header") as String
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
-            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
 {{/vendorExtensions.decided.queryContent}}
 {{^required}}
         }
@@ -170,10 +170,10 @@
         run {
 {{/required}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if ({{{vendorExtensions.optionProbe}}} != null) {
 {{/required}}
 {{#vendorExtensions.decided.cookieStyle}}
-            val {{paramName}}Pairs = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, {{isExplode}})
+            val {{paramName}}Pairs = ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, {{isExplode}})
             if ({{paramName}}Pairs.isNotEmpty()) {
                 cookieParts.add({{paramName}}Pairs)
             }
@@ -186,10 +186,10 @@
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "{{{vendorExtensions.wireLiteral}}}"
 {{#vendorExtensions.decided.queryContent}}
-            val cookieValue = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie") as String
+            val cookieValue = ValueSerializer.serializeContent("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, "cookie") as String
 {{/vendorExtensions.decided.queryContent}}
 {{^vendorExtensions.decided.queryContent}}
-            val cookieValue = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
+            val cookieValue = ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionRead}}}, "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}) as String
 {{/vendorExtensions.decided.queryContent}}
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"

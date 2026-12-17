@@ -709,7 +709,6 @@ kotlin/api/api_interface.mustache	section:vendorExtensions.op.successVariants	1
 kotlin/api/operation_doc_throws.mustache	section:hasSchema	3
 kotlin/api/operation_prelude.mustache	section:hasCookieParams	1
 kotlin/api/operation_prelude.mustache	section:hasFormParams	1
-kotlin/api/operation_prelude.mustache	section:vendorExtensions.op.optionsParamRequired	13
 kotlin/api/options.mustache	section:defaultValue	2
 kotlin/api/options.mustache	section:extraImports	1
 kotlin/api/options.mustache	section:hasCopy	1
