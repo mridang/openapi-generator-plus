@@ -1,31 +1,31 @@
 module {{moduleName}}
   module Api
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypes}}
     class {{serverTypeName}}
       def url: () -> String
     end
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#decided.variableEnumerated}}
     module {{serverTypeName}}{{enumTypeName}}
-{{#enumValues}}
+{{#decided.variableMembers}}
       {{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}: String
-{{/enumValues}}
+{{/decided.variableMembers}}
     end
-{{/hasEnumValues}}{{/serverVariables}}
+{{/decided.variableEnumerated}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
     class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
-{{#hasVariables}}
+{{#decided.serverTemplated}}
 {{#serverVariables}}
       attr_reader {{snakeName}}: String
 {{/serverVariables}}
       def initialize: ({{#serverVariables}}{{snakeName}}: String{{^-last}}, {{/-last}}{{/serverVariables}}) -> void
-{{/hasVariables}}
+{{/decided.serverTemplated}}
       def url: () -> String
     end
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypes}}
     interface _{{classname}}Interface
 {{#operation}}
 {{#vendorExtensions.decidedCall.callStreamOnly}}

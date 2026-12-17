@@ -5,6 +5,7 @@ import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
 import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.files.DecidedServer;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -105,7 +106,8 @@ public final class ThinTemplateScanner {
             DecidedOperationView.class,
             DecidedArgumentSlot.class,
             DecidedCall.class,
-            DecidedClient.class));
+            DecidedClient.class,
+            DecidedServer.class));
     final Set<Class<?>> seen = new HashSet<>();
     while (!todo.isEmpty()) {
       final Class<?> c = todo.remove(todo.size() - 1);

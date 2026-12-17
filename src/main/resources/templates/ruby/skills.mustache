@@ -202,7 +202,7 @@ authenticator = {{moduleName}}::Auth::OAuth::OAuth2ClientCredentialsAuthenticato
 ```
 
 {{/hasAnyOAuth2}}
-{{#hasServers}}
+{{#decided.clientHasServers}}
 ## Servers
 
 If the OpenAPI spec defines multiple servers, the generated `{{moduleName}}::Servers` module exposes each as a `ServerConfiguration` constant (e.g., `SERVER_0`, `SERVER_1`, ...) plus an `ALL` array. A server the spec gives a name is also found by that name with `Servers.by_name('name')`, which fails with `ArgumentError` when no server has the name. Pass the desired server's URL to the client:
@@ -213,7 +213,7 @@ require '{{gemName}}'
 client = {{moduleName}}::{{clientClassName}}.with_token({{moduleName}}::Servers::SERVER_0.url, 'your-token')
 ```
 
-{{/hasServers}}
+{{/decided.clientHasServers}}
 
 ## Testing
 

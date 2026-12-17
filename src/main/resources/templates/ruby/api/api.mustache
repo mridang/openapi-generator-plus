@@ -6,7 +6,7 @@
 module {{moduleName}}
   module Api
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypes}}
 
     # Server type for the {{operationId}} operation.
     class {{serverTypeName}}
@@ -17,46 +17,46 @@ module {{moduleName}}
     end
 {{#variants}}
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#decided.variableEnumerated}}
 
     # Valid values for {{name}} in {{serverTypeName}}.
     module {{serverTypeName}}{{enumTypeName}}
-{{#enumValues}}
+{{#decided.variableMembers}}
       {{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}} = {{{literal}}}
-{{/enumValues}}
+{{/decided.variableMembers}}
     end
-{{/hasEnumValues}}
+{{/decided.variableEnumerated}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-{{#hasDescription}}
+{{#decided.variantDescribed}}
     # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/hasDescription}}
-{{^hasDescription}}
+{{/decided.variantDescribed}}
+{{^decided.variantDescribed}}
     # {{variantName}} server variant.
-{{/hasDescription}}
+{{/decided.variantDescribed}}
     class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
-{{#hasVariables}}
+{{#decided.serverTemplated}}
       attr_reader {{#serverVariables}}:{{snakeName}}{{^-last}}, {{/-last}}{{/serverVariables}}
 
       def initialize({{#serverVariables}}{{snakeName}}:{{^-last}}, {{/-last}}{{/serverVariables}})
         super()
 {{#serverVariables}}
-{{#hasEnumValues}}
-        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/enumValues}}]
+{{#decided.variableEnumerated}}
+        allowed = [{{#decided.variableMembers}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/decided.variableMembers}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end
 
-{{/hasEnumValues}}
+{{/decided.variableEnumerated}}
         @{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
       end
 
-{{/hasVariables}}
+{{/decided.serverTemplated}}
       def url
-{{#hasVariables}}
+{{#decided.serverTemplated}}
         values = {
 {{#serverVariables}}
           '{{name}}' => @{{snakeName}}.to_s{{^-last}},{{/-last}}
@@ -64,14 +64,14 @@ module {{moduleName}}
         }
         # One pass: a placeholder that a substituted value introduces is never expanded again.
         '{{url}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
-{{/hasVariables}}
-{{^hasVariables}}
+{{/decided.serverTemplated}}
+{{^decided.serverTemplated}}
         '{{url}}'
-{{/hasVariables}}
+{{/decided.serverTemplated}}
       end
     end
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypes}}
 
     # {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}

@@ -22,20 +22,20 @@ import 'server_configuration.dart';
 /// ```
 {{#decided.clientServerConfigs}}
 
-/// Server {{serverIndex}}: `{{{serverUrl}}}`{{#serverDescription}}
+/// Server {{serverIndex}}: `{{{serverUrl}}}`{{#decided.serverDescribed}}
 ///
-/// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
+/// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/decided.serverDescribed}}
 const server{{serverIndex}} = ServerConfiguration(
   urlTemplate: '{{#lambda.dartString}}{{{serverUrl}}}{{/lambda.dartString}}',
-  description: '{{#serverDescription}}{{#lambda.dartString}}{{{serverDescription}}}{{/lambda.dartString}}{{/serverDescription}}',
-  variables: {{#hasVariables}}{
+  description: '{{#decided.serverDescribed}}{{#lambda.dartString}}{{{serverDescription}}}{{/lambda.dartString}}{{/decided.serverDescribed}}',
+  variables: {{#decided.serverTemplated}}{
 {{#serverVariables}}    '{{#lambda.dartString}}{{{varName}}}{{/lambda.dartString}}': ServerVariable(
       defaultValue: '{{#lambda.dartString}}{{{varDefault}}}{{/lambda.dartString}}',
-      description: '{{#varDescription}}{{#lambda.dartString}}{{{varDescription}}}{{/lambda.dartString}}{{/varDescription}}',
-      enumValues: {{#hasEnumValues}}[{{#varEnumValues}}'{{#lambda.dartString}}{{{.}}}{{/lambda.dartString}}'{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}},
+      description: '{{#decided.variableDescribed}}{{#lambda.dartString}}{{{varDescription}}}{{/lambda.dartString}}{{/decided.variableDescribed}}',
+      enumValues: [{{#decided.variableAdmittedValues}}'{{#lambda.dartString}}{{{.}}}{{/lambda.dartString}}'{{^-last}}, {{/-last}}{{/decided.variableAdmittedValues}}],
     ),
-{{/serverVariables}}  }{{/hasVariables}}{{^hasVariables}}{}{{/hasVariables}},
-  name: '{{#serverName}}{{#lambda.dartString}}{{{serverName}}}{{/lambda.dartString}}{{/serverName}}',
+{{/serverVariables}}  }{{/decided.serverTemplated}}{{^decided.serverTemplated}}{}{{/decided.serverTemplated}},
+  name: '{{#decided.serverNamed}}{{#lambda.dartString}}{{{serverName}}}{{/lambda.dartString}}{{/decided.serverNamed}}',
 );
 {{/decided.clientServerConfigs}}
 

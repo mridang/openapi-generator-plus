@@ -15,8 +15,11 @@ public final class DecidedClient {
 
   private final Map<String, Object> data;
 
-  private DecidedClient(Map<String, Object> data) {
+  private final Map<String, Object> operations;
+
+  private DecidedClient(Map<String, Object> data, Map<String, Object> operations) {
     this.data = data;
+    this.operations = operations;
   }
 
   /**
@@ -26,7 +29,30 @@ public final class DecidedClient {
    * @return the view
    */
   public static DecidedClient of(Map<String, Object> data) {
-    return new DecidedClient(data);
+    return new DecidedClient(data, Map.of());
+  }
+
+  /**
+   * The view of the data the templates of one API group are rendered with.
+   *
+   * @param data the template data of the client
+   * @param operations the data of the group's operations
+   * @return the view
+   */
+  public static DecidedClient of(Map<String, Object> data, Map<String, Object> operations) {
+    return new DecidedClient(data, operations);
+  }
+
+  /** The server types of the group's operations that declare their own servers. */
+  @Nullable
+  public Object clientServerTypes() {
+    return operations.get("serverTypeDefs");
+  }
+
+  /** Whether any server of the document has a variable in its URL. */
+  @Nullable
+  public Object clientHasServerVariables() {
+    return data.get("hasAnyServerVariables");
   }
 
   /** The decided value of {@code clientSchemes}. */

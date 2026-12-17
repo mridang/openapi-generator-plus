@@ -7,7 +7,7 @@ namespace {{apiPackage}};
  */
 enum {{serverTypeName}}{{enumTypeName}}: string
 {
-{{#enumValues}}
+{{#decided.variableMembers}}
     case {{name}} = {{{literal}}};
-{{/enumValues}}
+{{/decided.variableMembers}}
 }

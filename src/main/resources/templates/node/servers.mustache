@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyServerVariables}} } from './server-configuration{{importFileExtension}}';
+import { ServerConfiguration{{#decided.clientHasServerVariables}}, ServerVariable{{/decided.clientHasServerVariables}} } from './server-configuration{{importFileExtension}}';
 
 /**
  * Generated server configurations from the OpenAPI specification.
@@ -24,18 +24,18 @@ import { ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyS
 export class Servers {
 {{#decided.clientServerConfigs}}
   /**
-   * Server {{serverIndex}}: {{serverUrl}}{{#serverDescription}}
+   * Server {{serverIndex}}: {{serverUrl}}{{#decided.serverDescribed}}
    *
-   * {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
+   * {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/decided.serverDescribed}}
    */
-{{#hasVariables}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
+{{#decided.serverTemplated}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
     '{{{serverUrl}}}',
-    {{#serverDescription}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+    {{#decided.serverDescribed}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/decided.serverDescribed}}{{^decided.serverDescribed}}null{{/decided.serverDescribed}},
     {
-{{#serverVariables}}      '{{varName}}': new ServerVariable({{#lambda.tsString}}{{{varDefault}}}{{/lambda.tsString}}, {{#varDescription}}{{#lambda.tsString}}{{{varDescription}}}{{/lambda.tsString}}{{/varDescription}}{{^varDescription}}null{{/varDescription}}, {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.tsString}}{{{.}}}{{/lambda.tsString}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}){{^-last}},{{/-last}}
+{{#serverVariables}}      '{{varName}}': new ServerVariable({{#lambda.tsString}}{{{varDefault}}}{{/lambda.tsString}}, {{#decided.variableDescribed}}{{#lambda.tsString}}{{{varDescription}}}{{/lambda.tsString}}{{/decided.variableDescribed}}{{^decided.variableDescribed}}null{{/decided.variableDescribed}}, [{{#decided.variableAdmittedValues}}{{#lambda.tsString}}{{{.}}}{{/lambda.tsString}}{{^-last}}, {{/-last}}{{/decided.variableAdmittedValues}}]){{^-last}},{{/-last}}
 {{/serverVariables}}    },
-    {{#serverName}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/serverName}}{{^serverName}}null{{/serverName}}
-  );{{/hasVariables}}{{^hasVariables}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrl}}}', {{#serverDescription}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}}, {}, {{#serverName}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/serverName}}{{^serverName}}null{{/serverName}});{{/hasVariables}}
+    {{#decided.serverNamed}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/decided.serverNamed}}{{^decided.serverNamed}}null{{/decided.serverNamed}}
+  );{{/decided.serverTemplated}}{{^decided.serverTemplated}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrl}}}', {{#decided.serverDescribed}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/decided.serverDescribed}}{{^decided.serverDescribed}}null{{/decided.serverDescribed}}, {}, {{#decided.serverNamed}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/decided.serverNamed}}{{^decided.serverNamed}}null{{/decided.serverNamed}});{{/decided.serverTemplated}}
 
 {{/decided.clientServerConfigs}}
   /** All server configurations in declaration order. */

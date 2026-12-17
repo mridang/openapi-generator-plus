@@ -53,37 +53,37 @@ import type { {{optionsClassName}} } from './options/{{optionsFileName}}{{import
 {{/optionsImports}}
 
 {{#operations}}
-{{#serverTypeDefs}}
+{{#decided.clientServerTypes}}
 export abstract class {{serverTypeName}} {
   abstract getUrl(): string;
 }
-{{#serverEnums}}
+{{#decided.serverDeclaredEnums}}
 
 export const {{serverTypeName}}{{typeName}} = {
-{{#enumValues}}
+{{#decided.variableMembers}}
   {{name}}: {{{literal}}},
-{{/enumValues}}
+{{/decided.variableMembers}}
 } as const;
 export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeName}})[keyof typeof {{serverTypeName}}{{typeName}}];
-{{/serverEnums}}
+{{/decided.serverDeclaredEnums}}
 {{#variants}}
-{{#hasDescription}}
+{{#decided.variantDescribed}}
 /**
  * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
-{{/hasDescription}}
+{{/decided.variantDescribed}}
 export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
-  readonly {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}};
+  readonly {{camelName}}: {{decided.variableType}};
 {{/serverVariables}}
-  constructor({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+  constructor({{#serverVariables}}{{camelName}}: {{decided.variableType}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
     super();
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#decided.variableEnumerated}}
     if (!Object.values({{serverTypeName}}{{enumTypeName}}).includes({{camelName}})) {
       throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{name}}'`);
     }
-{{/hasEnumValues}}
+{{/decided.variableEnumerated}}
     this.{{camelName}} = {{camelName}};
 {{/serverVariables}}
   }
@@ -106,7 +106,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   }
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/decided.clientServerTypes}}
 /**
  * The contract of {@link {{classname}}}: every operation of the {{baseName}} API group and its
  * `WithHttpInfo` variant. Depend on it instead of the class to substitute a hand-written fake in

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.php;
 
+import io.github.mridang.codegen.generators.files.DecidedServer;
 import io.github.mridang.codegen.generators.files.LineLengthDirectives;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
@@ -495,6 +496,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         "phpSingleQuoted",
                         (fragment, writer) ->
                                 writer.write(PhpModelDescriptor.DESCRIPTOR.escapeString(fragment.execute())));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String serverEnumValueSuffix() {
+        return "->value";
     }
 
     /**
@@ -1768,6 +1775,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                                 phpCases.add(phpCase);
                             }
                             ctx.put("enumValues", phpCases);
+                            DecidedServer.attachVariable(ctx, "", "", "");
                             writePhpClassFile(apiFileFolder(),
                                     serverTypeName + var.get("enumTypeName"),
                                     "api/server_variable_enum.mustache", ctx);
