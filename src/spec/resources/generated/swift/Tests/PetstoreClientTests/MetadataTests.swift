@@ -631,7 +631,7 @@ import Testing
       "AttachPetFilesRequest", "Audit", "AuditShelvesResponse", "Availability", "BinaryVault",
       "Blobs", "Bucket", "Car", "Category", "Circle", "ClientErrorModel", "Color",
       "ConflictErrorModel", "ConstChildA", "ConstChildB", "ConstUnion", "CountShelvesResponse",
-      "Counters", "Coverage", "DecimalContainers", "DefaultedUnionHolder", "Defaults",
+      "Counters", "Coverage", "CrewRoster", "DecimalContainers", "DefaultedUnionHolder", "Defaults",
       "DefaultsMeasure", "Department", "DocumentShapes", "DryFood", "EdgeCases", "Employee",
       "EnumFlags", "Environment", "File", "File2", "FormatDefaults", "Freeform", "FulfilmentState",
       "GeoPoint", "GetStagingPetInfoServerModel", "GetWorkspaceWindowParameter", "IdOrCode",

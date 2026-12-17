@@ -185,7 +185,7 @@ module Petstore::Client
       end
 
       # Signers, each a list of the fields to collect.
-      # @example [["email"],["email"]]
+      # @example [[email], [email]]
       attribute :signers, Types::Any.optional.meta(omittable: true)
       attribute :mode, Types::Any.optional.meta(omittable: true)
       # A regular expression used for validation.

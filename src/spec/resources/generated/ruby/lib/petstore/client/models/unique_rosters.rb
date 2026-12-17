@@ -33,7 +33,7 @@ module Petstore::Client
       # so decoding checks the value against the allowed ones and fails on an
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
-        rosters: 'Set<Roster>'
+        rosters: 'Set<CrewRoster>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form

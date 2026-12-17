@@ -68,6 +68,8 @@ mod counters;
 pub use counters::*;
 mod coverage;
 pub use coverage::*;
+mod crew_roster;
+pub use crew_roster::*;
 mod decimal_containers;
 pub use decimal_containers::*;
 mod default;

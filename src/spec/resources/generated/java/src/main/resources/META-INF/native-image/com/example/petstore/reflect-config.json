@@ -369,6 +369,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.CrewRoster",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.DecimalContainers",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

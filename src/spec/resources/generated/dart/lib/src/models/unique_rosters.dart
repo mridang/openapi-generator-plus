@@ -11,11 +11,11 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-import 'roster.dart';
+import 'crew_roster.dart';
 
 /// UniqueRosters is a model class generated from the OpenAPI schema.
 class UniqueRosters {
-  final Set<Roster>? rosters;
+  final Set<CrewRoster>? rosters;
 
   const UniqueRosters({this.rosters});
 
@@ -26,7 +26,7 @@ class UniqueRosters {
         rosters: json['rosters'] != null
             ? deserializeArray(
                 json['rosters'] as List,
-                (Object? e) => Roster.fromJson(e as Map<String, dynamic>),
+                (Object? e) => CrewRoster.fromJson(e as Map<String, dynamic>),
               ).toSet()
             : null,
       );
@@ -54,7 +54,7 @@ class UniqueRosters {
   /// passing `null` explicitly.
   UniqueRosters copyWith({Object? rosters = copyUnset}) {
     return UniqueRosters(
-      rosters: copyField<Set<Roster>>(rosters, this.rosters),
+      rosters: copyField<Set<CrewRoster>>(rosters, this.rosters),
     );
   }
 

@@ -15,7 +15,7 @@ namespace PetstoreClient.Models;
 public record UniqueRosters
 {
     [JsonPropertyName("rosters")]
-    public HashSet<Roster>? Rosters { get; init; }
+    public HashSet<CrewRoster>? Rosters { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(UniqueRosters? other)

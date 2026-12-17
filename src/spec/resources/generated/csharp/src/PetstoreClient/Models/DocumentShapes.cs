@@ -189,7 +189,7 @@ public record DocumentShapes
     /// <summary>
     /// Signers, each a list of the fields to collect.
     /// </summary>
-    /// <example>[["email"],["email"]]</example>
+    /// <example>[[email], [email]]</example>
     [JsonPropertyName("signers")]
     public List<List<SignersEnum>>? Signers { get; init; }
 

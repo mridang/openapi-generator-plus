@@ -21,7 +21,7 @@ public class UniqueRosters {
   /** The {@code rosters} property. */
   @JsonProperty("rosters")
   @Nullable
-  public final Set<Roster> rosters;
+  public final Set<CrewRoster> rosters;
 
   /** Creates an instance with every property at its default. */
   public UniqueRosters() {
@@ -69,7 +69,7 @@ public class UniqueRosters {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private Set<Roster> rosters;
+    @Nullable private Set<CrewRoster> rosters;
 
     private Builder() {}
 
@@ -80,7 +80,7 @@ public class UniqueRosters {
      * @return this builder
      */
     @JsonProperty("rosters")
-    public Builder rosters(@Nullable Set<Roster> rosters) {
+    public Builder rosters(@Nullable Set<CrewRoster> rosters) {
       this.rosters =
           rosters == null
               ? null

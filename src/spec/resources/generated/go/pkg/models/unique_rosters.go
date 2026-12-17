@@ -17,7 +17,7 @@ import (
 
 // UniqueRosters is a model class generated from the OpenAPI schema.
 type UniqueRosters struct {
-	Rosters *Set[Roster] `json:"rosters,omitempty"`
+	Rosters *Set[CrewRoster] `json:"rosters,omitempty"`
 }
 
 // Equal reports whether this UniqueRosters is value-equal to other.
@@ -49,7 +49,7 @@ func (o UniqueRosters) String() string {
 }
 
 // WithRosters returns a copy of the model with Rosters replaced; the receiver is unchanged.
-func (o UniqueRosters) WithRosters(value Set[Roster]) UniqueRosters {
+func (o UniqueRosters) WithRosters(value Set[CrewRoster]) UniqueRosters {
 	o.Rosters = &value
 	return o
 }

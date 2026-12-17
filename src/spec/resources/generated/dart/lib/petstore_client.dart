@@ -148,6 +148,7 @@ export 'src/models/const_union.dart';
 export 'src/models/count_shelves_response.dart';
 export 'src/models/counters.dart';
 export 'src/models/coverage.dart';
+export 'src/models/crew_roster.dart';
 export 'src/models/decimal_containers.dart';
 export 'src/models/defaulted_union_holder.dart';
 export 'src/models/defaults.dart';

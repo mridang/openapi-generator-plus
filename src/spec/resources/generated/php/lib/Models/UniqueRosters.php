@@ -20,12 +20,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class UniqueRosters implements \Ds\Hashable, \Stringable
 {
-    /** @var \Ds\Set<\PetstoreClient\Models\Roster>|null */
+    /** @var \Ds\Set<\PetstoreClient\Models\CrewRoster>|null */
     #[SerializedName('rosters')]
     public readonly ?\Ds\Set $rosters;
 
     /**
-     * @param \Ds\Set<\PetstoreClient\Models\Roster>|null $rosters
+     * @param \Ds\Set<\PetstoreClient\Models\CrewRoster>|null $rosters
      */
     public function __construct(
         ?\Ds\Set $rosters = null,
@@ -36,7 +36,7 @@ class UniqueRosters implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with rosters replaced. This model is not changed.
      *
-     * @param \Ds\Set<\PetstoreClient\Models\Roster>|null $rosters
+     * @param \Ds\Set<\PetstoreClient\Models\CrewRoster>|null $rosters
      */
     public function withRosters(?\Ds\Set $rosters): self
     {

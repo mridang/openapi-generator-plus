@@ -201,7 +201,7 @@ func (v DocumentShapesDirectionEnum) MarshalJSON() ([]byte, error) {
 
 type DocumentShapes struct {
 	/* Signers Signers, each a list of the fields to collect. */
-	// Example: [["email"],["email"]]
+	// Example: [[email], [email]]
 	Signers *[][]DocumentShapesSignersEnum `json:"signers,omitempty"`
 	Mode    *DocumentShapesModeEnum        `json:"mode,omitempty"`
 	/* Validation A regular expression used for validation. */

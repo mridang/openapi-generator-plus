@@ -23,5 +23,5 @@ data class UniqueRosters(
      * The `rosters` property.
      */
     @SerialName("rosters")
-    val rosters: Set<Roster>? = null,
+    val rosters: Set<CrewRoster>? = null,
 )

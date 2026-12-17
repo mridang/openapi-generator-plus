@@ -178,7 +178,7 @@ public class DocumentShapes {
   /**
    * Signers, each a list of the fields to collect.
    *
-   * <p>Example: {@code [["email"],["email"]]}
+   * <p>Example: {@code [[email], [email]]}
    */
   @JsonProperty("signers")
   @Nullable

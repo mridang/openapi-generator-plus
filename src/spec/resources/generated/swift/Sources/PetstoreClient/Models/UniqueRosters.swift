@@ -11,21 +11,21 @@ import Foundation
 
 /// UniqueRosters is a model class generated from the OpenAPI schema.
 public struct UniqueRosters: Codable, Sendable, Equatable, Hashable {
-  public let rosters: Set<Roster>?
+  public let rosters: Set<CrewRoster>?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case rosters = "rosters"
   }
 
   /// Creates a new UniqueRosters instance.
-  public init(rosters: Set<Roster>? = nil) {
+  public init(rosters: Set<CrewRoster>? = nil) {
     self.rosters = rosters
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(rosters: Set<Roster>?? = .none) -> UniqueRosters {
+  public func copy(rosters: Set<CrewRoster>?? = .none) -> UniqueRosters {
     return UniqueRosters(rosters: rosters ?? self.rosters)
   }
 
@@ -41,7 +41,7 @@ public struct UniqueRosters: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.rosters = try container.decodeIfPresent(Set<Roster>.self, forKey: .rosters)
+    self.rosters = try container.decodeIfPresent(Set<CrewRoster>.self, forKey: .rosters)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

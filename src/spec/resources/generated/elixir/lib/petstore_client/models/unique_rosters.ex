@@ -15,7 +15,7 @@ defmodule PetstoreClient.Models.UniqueRosters do
   """
 
   @type t :: %__MODULE__{
-          rosters: MapSet.t(PetstoreClient.Models.Roster.t()) | nil
+          rosters: MapSet.t(PetstoreClient.Models.CrewRoster.t()) | nil
         }
 
   defstruct [
@@ -89,7 +89,7 @@ defmodule PetstoreClient.Models.UniqueRosters do
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
-      rosters: "MapSet.t(Roster)"
+      rosters: "MapSet.t(CrewRoster)"
     }
   end
 end

@@ -41,6 +41,7 @@ export * from "./const-union.js";
 export * from "./count-shelves-response.js";
 export * from "./counters.js";
 export * from "./coverage.js";
+export * from "./crew-roster.js";
 export * from "./decimal-containers.js";
 export * from "./defaulted-union-holder.js";
 export * from "./defaults.js";

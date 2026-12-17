@@ -4375,8 +4375,8 @@ components:
           type: array
           uniqueItems: true
           items:
-            $ref: '#/components/schemas/Roster'
-    Roster:
+            $ref: '#/components/schemas/CrewRoster'
+    CrewRoster:
       type: object
       required: [names]
       properties:

@@ -46,6 +46,7 @@
         <type fullname="PetstoreClient.Models.CountShelvesResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
         <type fullname="PetstoreClient.Models.Coverage" preserve="all" />
+        <type fullname="PetstoreClient.Models.CrewRoster" preserve="all" />
         <type fullname="PetstoreClient.Models.DecimalContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.DefaultedUnionHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />

@@ -21,7 +21,7 @@ class UniqueRosters(ApiModel):
     UniqueRosters
     """
 
-    rosters: Optional[Set[Roster]] = Field(default=None, alias="rosters")
+    rosters: Optional[Set[CrewRoster]] = Field(default=None, alias="rosters")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -37,6 +37,6 @@ class UniqueRosters(ApiModel):
         return hash_model(self)
 
 
-from petstore_client.models.roster import Roster
+from petstore_client.models.crew_roster import CrewRoster
 
 UniqueRosters.model_rebuild(raise_errors=False)

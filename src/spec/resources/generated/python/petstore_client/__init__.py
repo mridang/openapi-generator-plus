@@ -111,6 +111,7 @@ __all__ = [
     "CountShelvesResponse",
     "Counters",
     "Coverage",
+    "CrewRoster",
     "DecimalContainers",
     "Default",
     "DefaultedUnionHolder",
@@ -462,6 +463,9 @@ from petstore_client.models.counters import (
 )
 from petstore_client.models.coverage import (
     Coverage as Coverage,
+)
+from petstore_client.models.crew_roster import (
+    CrewRoster as CrewRoster,
 )
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
