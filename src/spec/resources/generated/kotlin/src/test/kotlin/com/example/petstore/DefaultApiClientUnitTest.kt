@@ -3585,15 +3585,11 @@ class DefaultApiClientUnitTest {
             // request, connect and socket — so every one of them must classify
             // as NetworkTimeoutException. A connect or socket expiry surfacing
             // as a plain NetworkException would let the same expired deadline
-            // report under two different types. A read that times out closes the
-            // body channel, so the expiry can also arrive as the cause of an
-            // IOException.
+            // report under two different types.
             listOf<Throwable>(
                 io.ktor.client.network.sockets
                     .ConnectTimeoutException("http://localhost/slow", null),
                 java.net.SocketTimeoutException("socket timed out"),
-                java.io.IOException("channel closed", java.net.SocketTimeoutException("socket timed out")),
-                java.io.IOException("channel closed", java.io.IOException(java.net.SocketTimeoutException("socket timed out"))),
             ).forEach { expired ->
                 val engine = FakeEngine { _ -> throw expired }
                 val client = HttpClient(engine) { followRedirects = false }
@@ -3606,6 +3602,23 @@ class DefaultApiClientUnitTest {
                 assertInstanceOf(com.example.petstore.errors.NetworkException::class.java, ex)
                 assertEquals(0, ex.statusCode)
                 assertSame(expired, ex.cause, "the expired deadline must be kept as the cause")
+            }
+            // A read that times out closes the body channel, so the expiry can also arrive as
+            // the cause of an IOException. Coroutines may copy that IOException on its way out.
+            val timedOut = java.net.SocketTimeoutException("socket timed out")
+            listOf(
+                java.io.IOException("channel closed", timedOut),
+                java.io.IOException("channel closed", java.io.IOException(timedOut)),
+            ).forEach { closed ->
+                val client = HttpClient(FakeEngine { _ -> throw closed }) { followRedirects = false }
+                val ex =
+                    assertThrowsExactly(com.example.petstore.errors.NetworkTimeoutException::class.java) {
+                        runBlocking {
+                            DefaultApiClient(client).sendRequest("GET", "http://localhost/slow", emptyMap(), null)
+                        }
+                    }
+                assertEquals(0, ex.statusCode)
+                assertTrue(generateSequence(ex.cause) { it.cause }.any { it === timedOut }, "the expired deadline must be kept in the cause chain")
             }
         }
 
