@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -53,6 +54,35 @@ public final class LogiclessTemplates {
       }
     }
     return problems;
+  }
+
+  /**
+   * The templates that no language's list marks finished.
+   *
+   * @param lists the directory of the per-language lists
+   * @param templates the templates directory
+   * @return the unmarked templates, relative to the templates directory and sorted
+   * @throws IOException when a list or the templates directory cannot be read
+   */
+  public static List<String> unfinished(Path lists, Path templates) throws IOException {
+    final Set<String> finished = new HashSet<>();
+    try (Stream<Path> found = Files.list(lists)) {
+      for (final Path file : found.filter(p -> p.toString().endsWith(".txt")).collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (line.startsWith("template ")) {
+            finished.add(line.substring(9).trim());
+          }
+        }
+      }
+    }
+    try (Stream<Path> found = Files.walk(templates)) {
+      return found
+          .filter(p -> p.toString().endsWith(".mustache"))
+          .map(p -> templates.relativize(p).toString().replace('\\', '/'))
+          .filter(path -> !finished.contains(path))
+          .sorted()
+          .collect(Collectors.toList());
+    }
   }
 
   /**

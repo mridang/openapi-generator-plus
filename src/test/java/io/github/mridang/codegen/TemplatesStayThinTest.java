@@ -61,6 +61,17 @@ public class TemplatesStayThinTest {
             + String.join("\n  ", problems));
   }
 
+  @Test
+  void everyTemplateIsMarkedFinished() throws IOException {
+    final List<String> unfinished =
+        LogiclessTemplates.unfinished(Paths.get("src/test/resources/thin-templates/logicless"), TEMPLATES_DIR);
+    assertTrue(
+        unfinished.isEmpty(),
+        "Every template is logicless. Add a `template <path>` line for each new file to"
+            + " src/test/resources/thin-templates/logicless/<lang>.txt:\n  "
+            + String.join("\n  ", unfinished));
+  }
+
   private static void printSummary(
       Map<String, Map<String, Integer>> baseline, Map<String, Map<String, Integer>> current) {
     final Map<String, Integer> was = ThinBaseline.totalsByLanguage(baseline);

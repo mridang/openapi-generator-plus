@@ -2,9 +2,13 @@ package io.github.mridang.codegen.generators.helpers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class LogiclessTemplatesTest {
 
@@ -39,6 +43,18 @@ class LogiclessTemplatesTest {
   @Test
   void anUnfinishedPartialFails() {
     assertEquals(List.of("x/a.mustache: partial {{>other}} is not marked finished"), check("{{>other}}"));
+  }
+
+  @Test
+  void aTemplateThatNoListMarksFinishedIsReported(@TempDir Path dir) throws IOException {
+    final Path lists = Files.createDirectory(dir.resolve("lists"));
+    final Path templates = dir.resolve("templates");
+    Files.createDirectories(templates.resolve("x/api"));
+    Files.writeString(lists.resolve("x.txt"), "template x/done.mustache\nloop rows\n");
+    Files.writeString(templates.resolve("x/done.mustache"), "");
+    Files.writeString(templates.resolve("x/api/fresh.mustache"), "");
+    Files.writeString(templates.resolve("x/AGENTS.md"), "");
+    assertEquals(List.of("x/api/fresh.mustache"), LogiclessTemplates.unfinished(lists, templates));
   }
 
   @Test
