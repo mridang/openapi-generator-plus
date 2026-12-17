@@ -777,17 +777,24 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /** Puts the RBS spelling of every type the signature file of the operation writes beside the type. */
     @SuppressWarnings("unchecked")
     private void spellSignatureTypes(final CodegenOperation op) {
-        op.vendorExtensions.put("rbsReturnType", toRbsApiType(Objects.requireNonNullElse(op.returnType, "")));
+        final String returnType = toRbsApiType(Objects.requireNonNullElse(op.returnType, ""));
+        op.vendorExtensions.put("rbsReturnType", returnType);
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> decided = (Map<String, Object>) decorators;
+        final String module = "::" + additionalProperties.get("moduleName") + "::";
+        op.vendorExtensions.put("rbsMethodReturn", rbsReturn(op, decided, module, returnType, "void"));
+        op.vendorExtensions.put("rbsResultType", rbsReturn(op, decided, module, returnType, "nil"));
+        op.vendorExtensions.put("rbsContentTypeParameter",
+                op.vendorExtensions.get("hasMultipleConsumes") == null ? "" : ", ?request_content_type: String?");
+        op.vendorExtensions.put("rbsServerParameter",
+                op.servers == null || op.servers.isEmpty() ? "" : ", ?server: " + decided.get("serverClassName") + "?");
         final Object arguments = decided.get("signatureArgsNoServer");
         if (arguments instanceof List) {
             for (final Map<String, Object> argument : (List<Map<String, Object>>) arguments) {
-                argument.put("rbsType",
-                        toRbsApiType(String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""))));
+                argument.put("rbsParameter", rbsParameter(argument));
             }
         }
         final Object pagination = decided.get("pagination");
@@ -795,9 +802,49 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             final Map<String, Object> paging = (Map<String, Object>) pagination;
             paging.put("rbsItemType",
                     toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("itemType"), ""))));
-            paging.put("rbsCursorType",
-                    toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("cursorType"), ""))));
+            paging.put("rbsPagerCursor", rbsPagerCursor(paging));
         }
+    }
+
+    /** One argument of a signature as the signature file declares it. */
+    String rbsParameter(final Map<String, Object> argument) {
+        final String dataType = String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""));
+        final Object name = argument.get("paramName");
+        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
+        if (Boolean.TRUE.equals(argument.get("isOptions"))) {
+            return optional ? "?Options::" + dataType + "? options" : "Options::" + dataType + " options";
+        }
+        if (Boolean.TRUE.equals(argument.get("isBody"))) {
+            return toRbsApiType(dataType) + (optional ? "? " : " ") + name;
+        }
+        return Boolean.TRUE.equals(argument.get("isPath")) ? toRbsApiType(dataType) + " " + name : "";
+    }
+
+    /** What a method of the operation returns in the signature file; {@code nothing} when it returns no value. */
+    static String rbsReturn(
+            final CodegenOperation op,
+            final Map<String, Object> decorators,
+            final String module,
+            final String returnType,
+            final String nothing) {
+        if (Boolean.TRUE.equals(decorators.get("streamsBinary"))) {
+            return module + "ByteStream";
+        }
+        if (op.isResponseFile) {
+            return "::StringIO";
+        }
+        return op.returnType == null || op.returnType.isEmpty() ? nothing : returnType;
+    }
+
+    /** The cursor type of the paginator an operation returns: what its next page is asked for by. */
+    String rbsPagerCursor(final Map<String, Object> paging) {
+        if (Boolean.TRUE.equals(paging.get("isToken")) || Boolean.TRUE.equals(paging.get("isId"))) {
+            return toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("cursorType"), "")));
+        }
+        if (Boolean.TRUE.equals(paging.get("isOffset")) || Boolean.TRUE.equals(paging.get("isPage"))) {
+            return "Integer";
+        }
+        return Boolean.TRUE.equals(paging.get("isUrlPaged")) ? "nil" : "";
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */

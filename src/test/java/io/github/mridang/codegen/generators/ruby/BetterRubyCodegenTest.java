@@ -591,4 +591,45 @@ class BetterRubyCodegenTest {
         assertTrue(text.contains("model.with("));
         assertFalse(text.contains("requiredVars"));
     }
+
+    @Test
+    void aSignatureArgumentIsDeclaredByItsSlotAndWhetherItMayBeLeftOut() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("String id", codegen.rbsParameter(
+                Map.of("isPath", true, "dataType", "String", "paramName", "id")));
+        assertEquals("String? body", codegen.rbsParameter(
+                Map.of("isBody", true, "dataType", "String", "paramName", "body", "nullable", true)));
+        assertEquals("String body", codegen.rbsParameter(
+                Map.of("isBody", true, "dataType", "String", "paramName", "body", "nullable", false)));
+        assertEquals("?Options::ListOptions? options", codegen.rbsParameter(
+                Map.of("isOptions", true, "dataType", "ListOptions", "nullable", true)));
+        assertEquals("Options::ListOptions options", codegen.rbsParameter(
+                Map.of("isOptions", true, "dataType", "ListOptions", "nullable", false)));
+        assertEquals("", codegen.rbsParameter(Map.of("isServer", true)));
+    }
+
+    @Test
+    void theSignatureReturnIsTheStreamTheFileTheTypeOrNothing() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        assertEquals("void", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "", "void"));
+        op.returnType = "";
+        assertEquals("nil", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "", "nil"));
+        op.returnType = "Pet";
+        assertEquals("::Sdk::Pet", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "::Sdk::Pet", "nil"));
+        op.isResponseFile = true;
+        assertEquals("::StringIO", BetterRubyCodegen.rbsReturn(op, Map.of(), "::Sdk::", "File", "nil"));
+        assertEquals("::Sdk::ByteStream",
+                BetterRubyCodegen.rbsReturn(op, Map.of("streamsBinary", true), "::Sdk::", "File", "nil"));
+    }
+
+    @Test
+    void thePaginatorCursorFollowsTheWayTheOperationPages() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("String", codegen.rbsPagerCursor(Map.of("isToken", true, "cursorType", "String")));
+        assertEquals("String", codegen.rbsPagerCursor(Map.of("isId", true, "cursorType", "String")));
+        assertEquals("Integer", codegen.rbsPagerCursor(Map.of("isOffset", true)));
+        assertEquals("Integer", codegen.rbsPagerCursor(Map.of("isPage", true)));
+        assertEquals("nil", codegen.rbsPagerCursor(Map.of("isUrlPaged", true)));
+        assertEquals("", codegen.rbsPagerCursor(Map.of()));
+    }
 }
