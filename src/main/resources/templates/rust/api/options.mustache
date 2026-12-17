@@ -1,11 +1,11 @@
 {{! The glob is emitted only when a parameter is actually model-typed, so an
     options struct made entirely of primitives carries no unused import. }}
-{{#hasModelParams}}
+{{#rustOptions.modelImports}}
 use crate::models::*;
-{{/hasModelParams}}
-{{#hasBodySourceParams}}
+{{/rustOptions.modelImports}}
+{{#rustOptions.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/hasBodySourceParams}}
+{{/rustOptions.bodySourceImports}}
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -18,39 +18,34 @@ use std::time::Duration;
     constructor that forces the caller to supply every required field, matching
     the required-param enforcement the other SDKs provide. Structs with only
     optional fields keep the cheap Default derive and a no-arg new(). }}
-{{#hasRequiredParams}}
+{{#rustOptions.withoutDefault}}
 #[derive(Debug, Clone)]
-{{/hasRequiredParams}}
-{{^hasRequiredParams}}
+{{/rustOptions.withoutDefault}}
+{{#rustOptions.withDefault}}
 #[derive(Debug, Clone, Default)]
-{{/hasRequiredParams}}
+{{/rustOptions.withDefault}}
 pub struct {{className}} {
-{{#params}}
-{{#description}}
-    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{#pluralExamples}}
+{{#rustOptions.fields}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
+{{#examples}}
     /// ## {{{decidedDoc.docSummary}}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+    /// {{{descriptionDoc}}}
     /// ```json
     /// {{{decidedDoc.docValue}}}
     /// ```
-{{/pluralExamples}}
-{{#deprecated}}
+{{/examples}}
+{{#deprecations}}
     #[deprecated]
-{{/deprecated}}
-{{#required}}
-{{#requiredNullable}}
+{{/deprecations}}
+{{#asOption}}
     pub {{name}}: Option<{{{dataType}}}>,
-{{/requiredNullable}}
-{{^requiredNullable}}
+{{/asOption}}
+{{#asValue}}
     pub {{name}}: {{{dataType}}},
-{{/requiredNullable}}
-{{/required}}
-{{^required}}
-    pub {{name}}: Option<{{{dataType}}}>,
-{{/required}}
-{{/params}}
+{{/asValue}}
+{{/rustOptions.fields}}
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationException::InvalidTimeout` before anything is sent.
     pub timeout: Option<Duration>,
@@ -68,55 +63,29 @@ pub struct {{className}} {
 }
 
 impl {{className}} {
-{{#hasRequiredParams}}
-    /// Creates a new {{className}}, requiring every required parameter up front.
-    ///
-{{#hasOptionalParams}}
-    /// Required fields are taken as constructor arguments so they cannot be
-    /// silently omitted; optional fields start as `None` and are populated via
-    /// the chained setters below.
-{{/hasOptionalParams}}
-{{^hasOptionalParams}}
-    /// Every field of this struct is required and is taken as a constructor
-    /// argument so it cannot be silently omitted. The per-call timeout, retry
-    /// budget and headers start unset and have chained setters below.
-{{/hasOptionalParams}}
-    pub fn new({{#params}}{{#required}}{{name}}: {{#requiredNullable}}Option<{{/requiredNullable}}{{{dataType}}}{{#requiredNullable}}>{{/requiredNullable}}, {{/required}}{{/params}}) -> Self {
-        Self {
-{{#params}}
-{{#required}}
-            {{name}},
-{{/required}}
-{{^required}}
-            {{name}}: None,
-{{/required}}
-{{/params}}
-            timeout: None,
-            max_retries: None,
-            headers: HashMap::new(),
-            raw_query: None,
-        }
-    }
-{{/hasRequiredParams}}
-{{^hasRequiredParams}}
+{{#rustOptions.someRequired}}
+{{>api/options_new_some_required}}
+{{/rustOptions.someRequired}}
+{{#rustOptions.allRequired}}
+{{>api/options_new_all_required}}
+{{/rustOptions.allRequired}}
+{{#rustOptions.withDefault}}
     /// Creates a new {{className}} with default values.
     pub fn new() -> Self {
         Self::default()
     }
-{{/hasRequiredParams}}
-{{#params}}
-{{^required}}
+{{/rustOptions.withDefault}}
+{{#rustOptions.optionalFields}}
 
     /// Sets the {{name}} field.
-{{#deprecated}}
+{{#deprecations}}
     #[deprecated]
-{{/deprecated}}
+{{/deprecations}}
     pub fn {{name}}(mut self, {{name}}: {{{dataType}}}) -> Self {
         self.{{name}} = Some({{name}});
         self
     }
-{{/required}}
-{{/params}}
+{{/rustOptions.optionalFields}}
 
     /// Sets the end-to-end timeout of this call, replacing the client's.
     pub fn timeout(mut self, timeout: Duration) -> Self {

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -55,6 +56,7 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.model.OperationsMap;
 import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
@@ -200,6 +202,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "rustFile", new RustFileView(additionalProperties, docText(), this::headerCommentText));
 
         /* The environment-variable prefix of the credentials the client reads once at
          * construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). */
@@ -611,8 +615,38 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             result.put("hasJsonLinesStream", anyJsonLines);
             result.put("hasEventStream", anyEventStream || anyJsonLines);
             sanitizeServerEnumNames(operations.get("serverTypeDefs"));
+            attachViews(apiOps == null ? List.of() : apiOps);
+            result.put("rustApi", new RustApiView(result, operations, additionalProperties, docText()));
         }
         return result;
+    }
+
+    @Override
+    public Map<String, org.openapitools.codegen.model.ModelsMap> postProcessAllModels(
+            Map<String, org.openapitools.codegen.model.ModelsMap> objs) {
+        final Map<String, org.openapitools.codegen.model.ModelsMap> result = super.postProcessAllModels(objs);
+        for (final org.openapitools.codegen.model.ModelsMap models : result.values()) {
+            for (final org.openapitools.codegen.model.ModelMap entry : models.getModels()) {
+                final org.openapitools.codegen.CodegenModel model = entry.getModel();
+                model.vendorExtensions.put("rust", new RustModelView(model, docText()));
+                for (final org.openapitools.codegen.CodegenProperty property : model.vars) {
+                    property.vendorExtensions.put("rust", new RustFieldView(property, docText()));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** Gives every operation and each of its parameters the view the logicless API template reads. */
+    private void attachViews(List<CodegenOperation> operations) {
+        for (final CodegenOperation op : operations) {
+            op.vendorExtensions.put("rust", new RustOperationView(op, docText()));
+            final List<CodegenParameter> parameters = allParameters(op);
+            parameters.addAll(op.allParams);
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("rust", new RustParameterView(parameter));
+            }
+        }
     }
 
     /**
@@ -1053,9 +1087,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
+        ctx.put("rust", new RustSchemeView(ctx));
         final String stem =
                 spec.fileStem();
         final Map<String, Object> entry = new HashMap<>();
+        entry.put("rust", new RustSchemeView(entry));
         entry.put("className", ctx.get("className"));
         entry.put("schemeId", spec.schemeName());
         entry.put("fieldName", NamingConvention.SNAKE_CASE.apply(spec.schemeName()));
@@ -1086,42 +1122,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
         entry.put("firstParam", envParams.isEmpty() ? "" : envParams.get(0).get("name"));
-        final List<String> explicitArgs = new ArrayList<>();
-        final List<String> bareArgs = new ArrayList<>();
-        for (final Map<String, String> param : credentialParams) {
-            final String name = param.get("name");
-            if ("true".equals(param.get("isCredential"))) {
-                explicitArgs.add("Some(\"explicit-" + name + "\")");
-                bareArgs.add("None");
-            } else if ("host".equals(name)) {
-                explicitArgs.add("\"https://api.example.com\"");
-                bareArgs.add("\"https://api.example.com\"");
-            } else {
-                explicitArgs.add("\"https://app.example.com/callback\"");
-                bareArgs.add("\"https://app.example.com/callback\"");
-            }
-        }
-        entry.put("explicitArgs", String.join(", ", explicitArgs));
-        entry.put("bareArgs", String.join(", ", bareArgs));
+        entry.put("credentialParams", credentialParams);
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
         final boolean mixedOnce = envParams.size() >= 2 && claimFirstScheme("mixed_fields", spec);
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
-            final List<String> mixedArgs = new ArrayList<>();
-            boolean firstDone = false;
-            for (final Map<String, String> param : credentialParams) {
-                final String name = param.get("name");
-                if ("true".equals(param.get("isCredential"))) {
-                    mixedArgs.add(firstDone ? "None" : "Some(\"explicit-" + name + "\")");
-                    firstDone = true;
-                } else if ("host".equals(name)) {
-                    mixedArgs.add("\"https://api.example.com\"");
-                } else {
-                    mixedArgs.add("\"https://app.example.com/callback\"");
-                }
-            }
-            entry.put("mixedArgs", String.join(", ", mixedArgs));
             entry.put("restEnvParams", new ArrayList<>(envParams.subList(1, envParams.size())));
             entry.put("secondEnvName", envParams.get(1).get("envName"));
         }
@@ -1185,6 +1191,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
 
+        context.put("rustOptions", new RustOptionsView(options, docText()));
         context.put("packageName", packageName);
         /* The glob import of the models is written only when a field resolves through it. */
         context.put("hasModelParams", optionsParams.stream().anyMatch(p -> !decidedModels(p).isEmpty()));
@@ -1316,10 +1323,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     row.put(
                             "snakeName",
                             NamingConvention.SNAKE_CASE.apply(Objects.requireNonNull((String) row.get("className"))));
+                    row.put("rust", new RustSchemaErrorView(row));
                 }
             }
         }
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("rustClient", new RustClientView(data, docText(), text -> {
+            final String literal = toDoubleQuotedLiteral(text);
+            return literal.substring(1, literal.length() - 1);
+        }));
         data.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
@@ -1333,8 +1345,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @Override
     protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
-        view.put("paginatorType", "Paginator<" + paged.itemType() + ", "
-                + (paged.urlPaged() ? "()" : paged.cursorType()) + ", " + op.returnType + ">");
+        view.put("paginatorItem", paged.itemType());
+        view.put("paginatorCursor", paged.cursorType());
     }
 
     @Override
@@ -1495,15 +1507,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                              * crate-internal) is declared but not re-exported:
                              * a glob that re-exports nothing is a rustc
                              * warning, not a no-op. */
-                            .map(name -> Map.<String, Object>of(
-                                    "name", name,
-                                    "reexport", exportsPublicItems(dir.resolve(name + ".rs"))))
+                            .map(name -> RustClientView.moduleRow(
+                                    name, exportsPublicItems(dir.resolve(name + ".rs"))))
                             .collect(Collectors.toList());
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);
-            ctx.put("hasOptions",
-                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options")));
+            ctx.put("optionModules", OptionalBlock.when(
+                    dir.endsWith("api") && Files.isDirectory(dir.resolve("options"))));
 
             writeFile(dir.resolve("mod.rs").toString(),
                     renderOptionsTemplate("module_index.mustache", ctx));
@@ -1559,6 +1570,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (responseHeadersModules.contains(module)) {
             return Map.of();
         }
+        context.put("rustHeaders", new RustHeadersView(headers, docText()));
         return Map.of("api/response_headers.mustache",
                 Path.of(getOutputDir(), "src", "api", "options", module + ".rs").toString());
     }

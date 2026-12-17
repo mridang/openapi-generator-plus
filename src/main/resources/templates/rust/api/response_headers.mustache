@@ -5,24 +5,24 @@ use crate::errors::SerializationException;
 /// read in their declared types.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct {{className}} {
-{{#decided.headers}}
-{{#hasDescription}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
-{{^hasDescription}}
+{{#rustHeaders.headers}}
+{{#described}}
+    /// {{{descriptionDoc}}}
+{{/described}}
+{{#undescribed}}
     /// The `{{wireName}}` response header.
-{{/hasDescription}}
-{{#hasExample}}
+{{/undescribed}}
+{{#examples}}
     /// Example:
     /// ```json
-    /// {{{headerExampleDoc}}}
+    /// {{{.}}}
     /// ```
-{{/hasExample}}
+{{/examples}}
     {{varName}}: Option<{{{fieldType}}}>,
-{{/decided.headers}}
+{{/rustHeaders.headers}}
 }
 
-{{#decided.declaresParsedKinds}}
+{{#rustHeaders.parseErrors}}
 /// The error for a header value that does not parse as its declared type.
 fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     SerializationException::new(
@@ -31,7 +31,7 @@ fn invalid(name: &str, kind: &str, value: &str) -> SerializationException {
     )
 }
 
-{{/decided.declaresParsedKinds}}
+{{/rustHeaders.parseErrors}}
 impl {{className}} {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A
@@ -40,18 +40,16 @@ impl {{className}} {
     /// line by line, since a cookie may contain a comma.
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
-{{#decided.headers}}
-{{#isSetCookie}}
+{{#rustHeaders.headers}}
+{{#cookieLines}}
             {{varName}}: Some(headers.get_all("{{{wireName}}}")).filter(|lines| !lines.is_empty()),
-{{/isSetCookie}}
-{{^isSetCookie}}
-{{#isArray}}
-{{#isString}}
+{{/cookieLines}}
+{{#textLists}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .map(|raw| raw.split(',').map(|item| item.trim().to_string()).collect()),
-{{/isString}}
-{{^isString}}
+{{/textLists}}
+{{#parsedLists}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .as_deref()
@@ -59,103 +57,85 @@ impl {{className}} {
                     raw.split(',')
                         .map(|item| {
                             let item = item.trim();
-{{#isInteger}}
+{{#fromStr}}
                             item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isInteger}}
-{{#isLong}}
-                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isLong}}
-{{#isNumber}}
+{{/fromStr}}
+{{#finite}}
                             item.parse::<{{{itemDataType}}}>()
                                 .ok()
                                 .filter(|value| value.is_finite())
                                 .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isNumber}}
-{{#isDateTime}}
-                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isDateTime}}
-{{#isBoolean}}
+{{/finite}}
+{{#trueOrFalse}}
                             match item {
                                 "true" => Ok(true),
                                 "false" => Ok(false),
                                 _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
                             }
-{{/isBoolean}}
+{{/trueOrFalse}}
                         })
                         .collect::<Result<{{{fieldType}}}, SerializationException>>()
                 })
                 .transpose()?,
-{{/isString}}
-{{/isArray}}
-{{^isArray}}
-{{#isString}}
+{{/parsedLists}}
+{{#plainTexts}}
             {{varName}}: headers.get("{{{wireName}}}"),
-{{/isString}}
-{{^isString}}
+{{/plainTexts}}
+{{#parsedScalars}}
             {{varName}}: headers
                 .get("{{{wireName}}}")
                 .as_deref()
                 .map(|item| {
-{{#isInteger}}
+{{#fromStr}}
                     item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isInteger}}
-{{#isLong}}
-                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isLong}}
-{{#isNumber}}
+{{/fromStr}}
+{{#finite}}
                     item.parse::<{{{itemDataType}}}>()
                         .ok()
                         .filter(|value| value.is_finite())
                         .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isNumber}}
-{{#isDateTime}}
-                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
-{{/isDateTime}}
-{{#isBoolean}}
+{{/finite}}
+{{#trueOrFalse}}
                     match item {
                         "true" => Ok(true),
                         "false" => Ok(false),
                         _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
                     }
-{{/isBoolean}}
+{{/trueOrFalse}}
                 })
                 .transpose()?,
-{{/isString}}
-{{/isArray}}
-{{/isSetCookie}}
-{{/decided.headers}}
+{{/parsedScalars}}
+{{/rustHeaders.headers}}
         })
     }
-{{#decided.headers}}
+{{#rustHeaders.headers}}
 
-{{#hasDescription}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
-{{^hasDescription}}
+{{#described}}
+    /// {{{descriptionDoc}}}
+{{/described}}
+{{#undescribed}}
     /// The `{{wireName}}` response header.
-{{/hasDescription}}
-{{#hasExample}}
+{{/undescribed}}
+{{#examples}}
     /// Example:
     /// ```json
-    /// {{{headerExampleDoc}}}
+    /// {{{.}}}
     /// ```
-{{/hasExample}}
-{{#isArray}}
+{{/examples}}
+{{#listGetters}}
     pub fn {{varName}}(&self) -> Option<&[{{{itemType}}}]> {
         self.{{varName}}.as_deref()
     }
-{{/isArray}}
-{{^isArray}}
-{{#isString}}
+{{/listGetters}}
+{{#textGetters}}
     pub fn {{varName}}(&self) -> Option<&str> {
         self.{{varName}}.as_deref()
     }
-{{/isString}}
-{{^isString}}
+{{/textGetters}}
+{{#valueGetters}}
     pub fn {{varName}}(&self) -> Option<{{{fieldType}}}> {
         self.{{varName}}
     }
-{{/isString}}
-{{/isArray}}
-{{/decided.headers}}
+{{/valueGetters}}
+{{/rustHeaders.headers}}
 }

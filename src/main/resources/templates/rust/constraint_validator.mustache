@@ -3,7 +3,7 @@
 /* The opt-in check of a request body against the validation keywords of its
  * schema (`Configuration::validate_constraints`). Crate-private: the API
  * modules call `validate_request_body` before they serialize a body. */
-{{^decided.clientHasConstraintModels}}
+{{#rustClient.unconstrained}}
 
 use crate::errors::configuration_exception::ConfigurationException;
 
@@ -12,8 +12,8 @@ use crate::errors::configuration_exception::ConfigurationException;
 pub(crate) fn validate_request_body(_body: &dyn std::any::Any) -> Result<(), ConfigurationException> {
     Ok(())
 }
-{{/decided.clientHasConstraintModels}}
-{{#decided.clientHasConstraintModels}}
+{{/rustClient.unconstrained}}
+{{#rustClient.constrained}}
 
 use std::any::Any;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -234,8 +234,8 @@ fn join(path: &str, name: &str) -> String {
         format!("{}.{}", path, name)
     }
 }
-{{#decided.clientConstraintModels}}
-{{#vendorExtensions.isTuple}}
+{{#rustClient.constraintModels}}
+{{#tupleModel}}
 
 impl Validated for crate::models::{{classname}} {
     /// A tuple has no named properties, so the element positions are not
@@ -244,46 +244,46 @@ impl Validated for crate::models::{{classname}} {
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
-{{^vendorExtensions.isTuple}}
+{{/tupleModel}}
+{{#named}}
 
 impl Validated for crate::models::{{classname}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
-{{#vendorExtensions.constraintProps}}
-{{#hasChecks}}
+{{#properties}}
+{{#checked}}
         {
             const CHECKS: &[Check] = &[
 {{#checks}}
                 Check {
                     kind: Kind::{{checkKind}},
                     limit: {{{checkLimit}}},
-                    pattern: "{{#lambda.rustString}}{{{checkPattern}}}{{/lambda.rustString}}",
-                    rule: "{{#lambda.rustString}}{{{message}}}{{/lambda.rustString}}",
+                    pattern: "{{{patternInString}}}",
+                    rule: "{{{ruleInString}}}",
                 },
 {{/checks}}
             ];
             check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS)?;
         }
-{{/hasChecks}}
-{{#hasNestedModel}}
+{{/checked}}
+{{#nested}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/nested}}
+{{#nestedItems}}
         self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{/nestedItems}}
+{{/properties}}
         Ok(())
     }
 }
-{{/vendorExtensions.isTuple}}
-{{/decided.clientConstraintModels}}
+{{/named}}
+{{/rustClient.constraintModels}}
 
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
 /// one, passes.
 pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
-{{#decided.clientConstraintModels}}
+{{#rustClient.constraintModels}}
     if let Some(model) = body.downcast_ref::<crate::models::{{classname}}>() {
         return model.validate("");
     }
@@ -293,7 +293,7 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
     if let Some(model) = body.downcast_ref::<Option<crate::models::{{classname}}>>() {
         return model.validate("");
     }
-{{/decided.clientConstraintModels}}
+{{/rustClient.constraintModels}}
     Ok(())
 }
-{{/decided.clientHasConstraintModels}}
+{{/rustClient.constrained}}

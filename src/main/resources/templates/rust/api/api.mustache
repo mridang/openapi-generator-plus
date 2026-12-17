@@ -8,52 +8,52 @@ use crate::api::base_api::BaseApi;
 use crate::api::base_api::InvokeApiParams;
 use crate::api_client::ApiClient;
 use crate::api_client::MultipartValue;
-{{#hasBodySource}}
+{{#rustApi.bodySourceImports}}
 use crate::body_source::BodySource;
-{{/hasBodySource}}
-{{#hasPagedOps}}
-{{#hasCursorPagedOps}}
+{{/rustApi.bodySourceImports}}
+{{#rustApi.cursorImports}}
 use crate::paginator::CursorOf;
-{{/hasCursorPagedOps}}
-{{#hasMorePagedOps}}
+{{/rustApi.cursorImports}}
+{{#rustApi.moreImports}}
 use crate::paginator::MoreOf;
-{{/hasMorePagedOps}}
-{{#hasBodyPagedOps}}
+{{/rustApi.moreImports}}
+{{#rustApi.urlImports}}
 use crate::paginator::UrlOf;
-{{/hasBodyPagedOps}}
+{{/rustApi.urlImports}}
+{{#rustApi.pagedImports}}
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-{{/hasPagedOps}}
+{{/rustApi.pagedImports}}
 use crate::errors::api_exception::ApiException;
 use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
-{{#hasBinaryStream}}
+{{#rustApi.binaryStreamImports}}
 use crate::byte_stream::ByteStream;
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/rustApi.binaryStreamImports}}
+{{#rustApi.jsonLinesImports}}
 use crate::json_lines_stream::JsonLinesStream;
-{{/hasJsonLinesStream}}
-{{#hasSseStream}}
+{{/rustApi.jsonLinesImports}}
+{{#rustApi.sseImports}}
 use crate::sse_stream::SseStream;
-{{/hasSseStream}}
-{{#hasEventStream}}
+{{/rustApi.sseImports}}
+{{#rustApi.streamOptionsImports}}
 use crate::stream_options::StreamOptions;
-{{/hasEventStream}}
+{{/rustApi.streamOptionsImports}}
 use crate::configuration::Configuration;
-{{#usesModels}}
+{{#rustApi.modelImports}}
 use crate::models::*;
-{{/usesModels}}
-{{#usesObjectSerializer}}
+{{/rustApi.modelImports}}
+{{#rustApi.objectSerializerImports}}
 use crate::object_serializer;
-{{/usesObjectSerializer}}
-{{#usesValueSerializer}}
+{{/rustApi.objectSerializerImports}}
+{{#rustApi.valueSerializerImports}}
 use crate::value_serializer;
-{{/usesValueSerializer}}
+{{/rustApi.valueSerializerImports}}
 use crate::api::options::*;
-{{#usesSerializedValue}}
+{{#rustApi.serializedValueImports}}
 use crate::value_serializer::SerializedValue;
-{{/usesSerializedValue}}
-{{#operations}}
-{{#serverTypeDefs}}
+{{/rustApi.serializedValueImports}}
+{{#rustApi.groups}}
+{{#rustApi.serverTypes}}
 
 /// Per-operation server URL trait for {{operationId}}.
 pub trait {{serverTypeName}} {
@@ -61,7 +61,7 @@ pub trait {{serverTypeName}} {
     fn get_url(&self) -> String;
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#enumerated}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 #[derive(Debug, Clone)]
@@ -80,53 +80,53 @@ impl {{serverTypeName}}{{enumTypeName}} {
         }
     }
 }
-{{/hasEnumValues}}{{/serverVariables}}
+{{/enumerated}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-/// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
+/// {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Server variant for {{serverTypeName}}.{{/undescribed}}
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
-    pub {{snakeName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}},
+    pub {{snakeName}}: {{#enumerated}}{{serverTypeName}}{{enumTypeName}}{{/enumerated}}{{#freeText}}String{{/freeText}},
 {{/serverVariables}}
 }
 
 impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
     fn get_url(&self) -> String {
-{{#serverVariables}}{{#-first}}
+{{#serverVariables}}{{#opening}}
         crate::server_configuration::expand_placeholders(
             "{{url}}",
             &[
-{{/-first}}{{/serverVariables}}
+{{/opening}}{{/serverVariables}}
 {{#serverVariables}}
                 ("{{name}}", self.{{snakeName}}.as_str()),
 {{/serverVariables}}
-{{#serverVariables}}{{#-last}}
+{{#serverVariables}}{{#closing}}
             ],
         )
-{{/-last}}{{/serverVariables}}
-{{^serverVariables}}
+{{/closing}}{{/serverVariables}}
+{{#fixed}}
         "{{url}}".to_string()
-{{/serverVariables}}
+{{/fixed}}
     }
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/rustApi.serverTypes}}
 
 /// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
-/// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagSummary}}
-{{#tagDescription}}
-/// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/tagDescription}}
-{{#tagParent}}
-/// It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
-{{/tagParent}}
-{{#tagExternalDocs}}
-/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{#rustApi.tagSummaries}}
+/// {{{.}}}
+{{/rustApi.tagSummaries}}
+{{#rustApi.tagDescriptions}}
+/// {{{.}}}
+{{/rustApi.tagDescriptions}}
+{{#rustApi.tagParents}}
+/// It belongs to the {{{.}}} API group.
+{{/rustApi.tagParents}}
+{{#rustApi.tagExternalDocs}}
+/// See <{{url}}> {{{descriptionLine}}}
+{{/rustApi.tagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
     base: BaseApi,
@@ -168,158 +168,153 @@ impl {{classname}} {
         self
     }
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.rust.streamOnly}}
 
-{{#summary}}
+{{#vendorExtensions.rust.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
-{{/summary}}
-{{#notes}}
-    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
+{{/vendorExtensions.rust.summaries}}
+{{#vendorExtensions.rust.notes}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.notes}}
+{{#vendorExtensions.rust.scopeNotes}}
     /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decided.opResponseSummaries}}
+{{/vendorExtensions.rust.scopeNotes}}
+{{#vendorExtensions.rust.responseSummaries}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.responseSummaries}}
     ///
     /// The response is returned as a stream that is read as it arrives; the call
     /// returns once the response headers have arrived, and a status that is not a
     /// success raises the usual typed error. There is no buffered form of this
     /// operation.
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
-{{#externalDocs}}
-    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-{{#allParams}}
-{{#description}}
-    /// * `{{paramName}}`: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{/allParams}}
+{{/vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.externalDocs}}
+    /// See <{{url}}> {{{descriptionLine}}}
+{{/vendorExtensions.rust.externalDocs}}
+{{#vendorExtensions.rust.parameterDocs}}
+    /// * `{{paramName}}`: {{{descriptionDoc}}}
+{{/vendorExtensions.rust.parameterDocs}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.optionsDoc}}}{{/vendorExtensions.decided.opSignatureArgs}}    /// * `stream_options`: the stream settings, or `None` for the defaults.
-{{#vendorExtensions.decided.opHasOperationExamples}}
+{{#vendorExtensions.rust.exampleBreaks}}
     ///
-{{/vendorExtensions.decided.opHasOperationExamples}}
-{{#vendorExtensions.decided.opOperationExamples}}
+{{/vendorExtensions.rust.exampleBreaks}}
+{{#vendorExtensions.rust.operationExamples}}
     /// {{heading}} example: {{{decidedDoc.docSummary}}}
-{{#hasDescription}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
     /// ```json
     /// {{{decidedDoc.docValue}}}
     /// ```
-{{/vendorExtensions.decided.opOperationExamples}}
-{{#vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.rust.operationExamples}}
+{{#vendorExtensions.rust.extensionBreaks}}
     ///
-{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.rust.extensionBreaks}}
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, crate::Error> {
         self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.singleConsumes}}
             None,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.singleConsumes}}
             stream_options,
         )
         .await
         .map_err(crate::Error::from)
     }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.buffered}}
 
-{{#summary}}
+{{#vendorExtensions.rust.summaries}}
     /// {{{vendorExtensions.decided.opSummaryDoc}}}
-{{/summary}}
-{{#notes}}
-    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
+{{/vendorExtensions.rust.summaries}}
+{{#vendorExtensions.rust.notes}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.notes}}
+{{#vendorExtensions.rust.scopeNotes}}
     /// {{{vendorExtensions.decided.opScopesNoteDoc}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decided.opResponseSummaries}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.scopeNotes}}
+{{#vendorExtensions.rust.responseSummaries}}
+    /// {{{.}}}
+{{/vendorExtensions.rust.responseSummaries}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
-{{#externalDocs}}
-    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-{{#allParams}}
-{{#description}}
-    /// * `{{paramName}}`: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/description}}
-{{/allParams}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.deprecations}}
+{{#vendorExtensions.rust.externalDocs}}
+    /// See <{{url}}> {{{descriptionLine}}}
+{{/vendorExtensions.rust.externalDocs}}
+{{#vendorExtensions.rust.parameterDocs}}
+    /// * `{{paramName}}`: {{{descriptionDoc}}}
+{{/vendorExtensions.rust.parameterDocs}}
+{{#vendorExtensions.rust.multipleConsumes}}
     /// * `request_content_type`: the request Content-Type to send, one of
-    ///   {{#consumes}}`{{{mediaType}}}`{{^-last}}, {{/-last}}{{/consumes}}; `None` sends the first declared one. Only the header changes:
+    ///   {{#vendorExtensions.rust.consumes}}`{{{mediaType}}}`{{{separator}}}{{/vendorExtensions.rust.consumes}}; `None` sends the first declared one. Only the header changes:
     ///   the caller supplies a body the server accepts for the chosen type.
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}    /// * `options`: Options for query, header, form, and cookie parameters.
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opHasErrorResponses}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.optionsSlots}}
+    /// * `options`: Options for query, header, form, and cookie parameters.
+{{/vendorExtensions.rust.optionsSlots}}
+{{#vendorExtensions.rust.errorSection}}
     /// # Errors
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
-{{#vendorExtensions.decided.opErrorResponses}}
-    /// * HTTP {{status}}: {{#hasSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/hasSchema}}{{^hasSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/hasSchema}}
-{{/vendorExtensions.decided.opErrorResponses}}
-{{/vendorExtensions.decided.opHasErrorResponses}}
-{{#allParams}}{{#vendorExtensions.decided.namedExamples}}    /// ### `{{paramName}}` — {{{decidedDoc.docSummary}}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+{{#vendorExtensions.rust.errorResponses}}
+    /// * HTTP {{status}}: {{#withSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/withSchema}}{{#withoutSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/withoutSchema}}
+{{/vendorExtensions.rust.errorResponses}}
+{{/vendorExtensions.rust.errorSection}}
+{{#vendorExtensions.rust.parameterExamples}}
+    /// ### `{{paramName}}` — {{{decidedDoc.docSummary}}}
+    /// {{{descriptionDoc}}}
     /// ```json
     /// {{{decidedDoc.docValue}}}
     /// ```
-{{/vendorExtensions.decided.namedExamples}}
-{{/allParams}}
-{{#vendorExtensions.decided.opHasOperationExamples}}
+{{/vendorExtensions.rust.parameterExamples}}
+{{#vendorExtensions.rust.exampleBreaks}}
     ///
-{{/vendorExtensions.decided.opHasOperationExamples}}
-{{#vendorExtensions.decided.opOperationExamples}}
+{{/vendorExtensions.rust.exampleBreaks}}
+{{#vendorExtensions.rust.operationExamples}}
     /// {{heading}} example: {{{decidedDoc.docSummary}}}
-{{#hasDescription}}
-    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{/hasDescription}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
     /// ```json
     /// {{{decidedDoc.docValue}}}
     /// ```
-{{/vendorExtensions.decided.opOperationExamples}}
-{{#vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.rust.operationExamples}}
+{{#vendorExtensions.rust.extensionBreaks}}
     ///
-{{/vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.rust.extensionBreaks}}
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
     pub async fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error> {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error> {
         let result = self.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         ).await?;
-{{#vendorExtensions.decided.opReturns}}
+{{#vendorExtensions.rust.returnsValue}}
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body must surface the SDK's typed ApiException
          * (not a silent null / zero value), matching the other SDKs. */
@@ -335,50 +330,50 @@ impl {{classname}} {
                 Some(raw_body),
             ))),
         }
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.rust.returnsValue}}
+{{#vendorExtensions.rust.returnsNothing}}
         let _ = result;
         Ok(())
-{{/vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.rust.returnsNothing}}
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     pub async fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, crate::Error> {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * {{{vendorExtensions.op.effectiveConsumesComment}}}, is the default
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
          * when the caller passes no `request_content_type`. */
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.singleConsumes}}
          * and this operation declares no alternative to select. */
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.singleConsumes}}
         self.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.singleConsumes}}
             None,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.rust.singleConsumes}}
+{{#vendorExtensions.rust.urlPaged}}
             None,
-{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.rust.urlPaged}}
         )
         .await
         .map_err(crate::Error::from)
     }
 
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.buffered}}
 
     /// Shared implementation for the {{operationId}} operation. The request
     /// Content-Type the caller chose, if any, is checked here; without one the
@@ -388,27 +383,27 @@ impl {{classname}} {
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
         request_content_type: Option<&str>,
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{#vendorExtensions.rust.urlPaged}}
         page_url: Option<&str>,
-{{/vendorExtensions.decided.pagingUrlPaged}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.urlPaged}}
+{{#vendorExtensions.rust.streamOnly}}
         stream_options: Option<&StreamOptions>,
     ) -> Result<{{{returnType}}}, Box<dyn std::error::Error + Send + Sync>> {
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-    ) -> Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, Box<dyn std::error::Error + Send + Sync>> {
-{{/vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.buffered}}
+    ) -> Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, Box<dyn std::error::Error + Send + Sync>> {
+{{/vendorExtensions.rust.buffered}}
+{{#vendorExtensions.rust.multipleConsumes}}
         /* Reject an unrecognised request content-type client-side so a typo
          * never rides the wire as an undeclared Content-Type (matching
          * java/elixir and the other SDKs). Only an explicit selection is
          * checked; without one the default below is sent. */
         if let Some(request_content_type) = request_content_type {
-        const DECLARED_CONSUMES: &[&str] = &[{{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}}];
-{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
+        const DECLARED_CONSUMES: &[&str] = &[{{#vendorExtensions.rust.consumes}}"{{{mediaType}}}"{{{separator}}}{{/vendorExtensions.rust.consumes}}];
+{{#vendorExtensions.rust.exactConsumes}}
         if !DECLARED_CONSUMES.contains(&request_content_type) {
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
-{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.rust.exactConsumes}}
+{{#vendorExtensions.rust.mediaRangeConsumes}}
         /* D216: a concrete type inside a declared media range is accepted; a
          * range itself is never sent as a Content-Type. */
         let chosen = request_content_type.split(';').next().unwrap_or("").trim().to_lowercase();
@@ -418,11 +413,11 @@ impl {{classname}} {
             && !chosen.contains('*')
             && !chosen.contains(' ');
         let in_declared_range =
-            chosen_concrete && [{{#vendorExtensions.decided.opMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}}].iter().any(|prefix| chosen.starts_with(prefix));
+            chosen_concrete && [{{#vendorExtensions.rust.mediaRangePrefixes}}"{{prefix}}"{{{separator}}}{{/vendorExtensions.rust.mediaRangePrefixes}}].iter().any(|prefix| chosen.starts_with(prefix));
         if request_content_type.contains('*')
             || (!DECLARED_CONSUMES.contains(&request_content_type) && !in_declared_range)
         {
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.rust.mediaRangeConsumes}}
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
                     "Unsupported request content-type '{}' for {{operationId}}; declared types are [{}]",
@@ -432,19 +427,18 @@ impl {{classname}} {
             ));
         }
         }
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         let request_content_type = request_content_type.unwrap_or("{{vendorExtensions.op.effectiveConsumes}}");
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#vendorExtensions.rust.authenticated}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
-        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.decided.opSecurityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{^-last}}, {{/-last}}{{/schemes}}]{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opSecurityAlternatives}}]);
+        let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/vendorExtensions.rust.authenticated}}
 {{#pathParams}}
-{{#required}}
-{{#vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.rust.requiredString}}
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
         }
@@ -453,95 +447,90 @@ impl {{classname}} {
         if {{paramName}} == "." || {{paramName}} == ".." {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
+{{/vendorExtensions.rust.requiredString}}
 {{/pathParams}}
 
         let mut path = "{{{path}}}".to_string();
 {{#pathParams}}
-{{=<% %>=}}
-<%#vendorExtensions.decided.queryContent%>
+{{#vendorExtensions.rust.content}}
         /* content: application/json parameter: the SDK's own serializer produces
          * the JSON text (failures surface as the SDK SerializationException), which is
          * then percent-encoded once as a path segment. */
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-            "<%& vendorExtensions.wireLiteral%>",
-            Some(&object_serializer::serialize(&<%paramName%>)?),
+            "{{{vendorExtensions.wireLiteral}}}",
+            Some(&object_serializer::serialize(&{{paramName}})?),
             None,
             "path",
-            "<%dataType%>",
+            "{{dataType}}",
             "",
             "simple",
             false,
         ) {
-            path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &v);
+            path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &v);
         }
-<%/vendorExtensions.decided.queryContent%>
-<%^vendorExtensions.decided.queryContent%>
-<%#isArray%>
-        let items: Vec<String> = <%paramName%>.iter().map(|i| object_serializer::to_path_value(i)).collect();
-<%/isArray%>
+{{/vendorExtensions.rust.content}}
+{{#vendorExtensions.rust.styled}}
+{{#vendorExtensions.rust.array}}
+        let items: Vec<String> = {{paramName}}.iter().map(|i| object_serializer::to_path_value(i)).collect();
+{{/vendorExtensions.rust.array}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
-            "<%& vendorExtensions.wireLiteral%>",
-            <%#isArray%>None<%/isArray%><%^isArray%>Some(&object_serializer::stringify_param(&<%paramName%>, "<%style%>", <%isExplode%>)?)<%/isArray%>,
-            <%#isArray%>Some(&items)<%/isArray%><%^isArray%>None<%/isArray%>,
+            "{{{vendorExtensions.wireLiteral}}}",
+            {{#vendorExtensions.rust.array}}None{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param(&{{paramName}}, "{{style}}", {{isExplode}})?){{/vendorExtensions.rust.single}},
+            {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}},
             "path",
-            "<%dataType%>",
+            "{{dataType}}",
             "",
-            "<%style%>",
-            <%isExplode%>,
+            "{{style}}",
+            {{isExplode}},
         ) {
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
              * (a space would become %2520, a slash %252F). */
-<%#vendorExtensions.decided.pathAllowReserved%>
+{{#vendorExtensions.rust.pathAllowReserved}}
             /* allowReserved: the reserved characters go into the path literally. */
-            path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &value_serializer::allow_reserved_in_path(&v));
-<%/vendorExtensions.decided.pathAllowReserved%>
-<%^vendorExtensions.decided.pathAllowReserved%>
-            path = path.replace("{<%& vendorExtensions.wireLiteral%>}", &v);
-<%/vendorExtensions.decided.pathAllowReserved%>
+            path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &value_serializer::allow_reserved_in_path(&v));
+{{/vendorExtensions.rust.pathAllowReserved}}
+{{#vendorExtensions.rust.pathEncoded}}
+            path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &v);
+{{/vendorExtensions.rust.pathEncoded}}
         }
-<%/vendorExtensions.decided.queryContent%>
-<%={{ }}=%>
+{{/vendorExtensions.rust.styled}}
 {{/pathParams}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.rust.serverOverride}}
         if let Some(s) = server {
             let server_url = s.get_url();
             if server_url.starts_with("http://") || server_url.starts_with("https://") {
                 path = format!("{}{}", server_url, path);
             }
         }
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.rust.serverOverride}}
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
 {{#queryParams}}
-{{#vendorExtensions.decided.queryStyledAllowEmpty}}
-{{#required}}
+{{#vendorExtensions.rust.queryStyledAllowEmpty}}
+{{#vendorExtensions.rust.required}}
         /* Required query parameter (allowEmptyValue): a missing Options is a
          * programming error and is rejected up front. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/required}}
-{{#isArray}}
+{{/vendorExtensions.rust.optional}}
+{{#vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
+{{/vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.array}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.single}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.rust.collectionFormat}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
 {{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
@@ -556,9 +545,8 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                }
 {{{vendorExtensions.decided.paramText.valueIndent}}}            }
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.decided.queryStyledAllowEmpty}}
-{{#vendorExtensions.decided.queryDeepObject}}
-{{#required}}
+{{/vendorExtensions.rust.queryStyledAllowEmpty}}
+{{#vendorExtensions.rust.requiredDeepObject}}
         /* Required deepObject query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
@@ -566,8 +554,8 @@ impl {{classname}} {
         for (k, v) in object_serializer::deep_object_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}})? {
             query_params.push((k, v, false));
         }
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.requiredDeepObject}}
+{{#vendorExtensions.rust.optionalDeepObject}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
                 for (k, v) in object_serializer::deep_object_pairs("{{{vendorExtensions.wireLiteral}}}", val)? {
@@ -575,25 +563,22 @@ impl {{classname}} {
                 }
             }
         }
-{{/required}}
-{{/vendorExtensions.decided.queryDeepObject}}
-{{#vendorExtensions.decided.queryContent}}
-{{#required}}
+{{/vendorExtensions.rust.optionalDeepObject}}
+{{#vendorExtensions.rust.requiredQueryContent}}
         /* Required content query parameter: a missing Options is rejected. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
         query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), value_serializer::serialize_query_content(&opts.{{paramName}})?, false));
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.requiredQueryContent}}
+{{#vendorExtensions.rust.optionalQueryContent}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
                 query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), value_serializer::serialize_query_content(val)?, false));
             }
         }
-{{/required}}
-{{/vendorExtensions.decided.queryContent}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
+{{/vendorExtensions.rust.optionalQueryContent}}
+{{#vendorExtensions.rust.queryRequiredNullable}}
         /* Required nullable query parameter: a missing Options is a programming
          * error and is rejected up front; a None value is sent as the key with
          * an empty value so the required key is always on the wire. */
@@ -603,33 +588,33 @@ impl {{classname}} {
         match opts.{{paramName}} {
             None => query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), String::new(), false)),
             Some(ref val) => {
-{{#vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.rust.stringTyped}}
                 /* A required string must not be empty, even when nullable. */
                 if val.is_empty() {
                     return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
                 }
-{{/vendorExtensions.decided.stringTyped}}
-{{#isArray}}
+{{/vendorExtensions.rust.stringTyped}}
+{{#vendorExtensions.rust.array}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-{{^isArray}}
+{{/vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.single}}
                 let object_pairs = object_serializer::object_query_pairs(val, "{{style}}", {{isExplode}})?;
-{{/isArray}}
-{{#isArray}}
+{{/vendorExtensions.rust.single}}
+{{#vendorExtensions.rust.array}}
                 let object_pairs: Option<Vec<(String, String)>> = None;
-{{/isArray}}
+{{/vendorExtensions.rust.array}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#isArray}}None,
-                    Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
-                    None,{{/isArray}}
+                    {{#vendorExtensions.rust.array}}None,
+                    Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param(val, "{{style}}", {{isExplode}})?),
+                    None,{{/vendorExtensions.rust.single}}
                     "query",
                     "{{{dataType}}}",
-                    "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+                    "{{{vendorExtensions.rust.collectionFormat}}}",
                     "{{style}}",
                     {{isExplode}},
                 ) {
@@ -646,48 +631,48 @@ impl {{classname}} {
                 }
             }
         }
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.queryStyled}}
-{{#required}}
+{{/vendorExtensions.rust.queryRequiredNullable}}
+{{#vendorExtensions.rust.queryStyled}}
+{{#vendorExtensions.rust.required}}
         /* Required query parameter: the caller must supply it via Options. A
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.rust.stringTyped}}
         /* A required string must not be empty: an empty string is not a present
          * value for a required parameter, so reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.decided.stringTyped}}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.stringTyped}}
+{{/vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/required}}
-{{#isArray}}
+{{/vendorExtensions.rust.optional}}
+{{#vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-{{^isArray}}
+{{/vendorExtensions.rust.array}}
+{{#vendorExtensions.rust.single}}
 {{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
-{{/isArray}}
-{{#isArray}}
+{{/vendorExtensions.rust.single}}
+{{#vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs: Option<Vec<(String, String)>> = None;
-{{/isArray}}
+{{/vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
 {{{vendorExtensions.decided.paramText.valueIndent}}}            }
 {{{vendorExtensions.decided.paramText.valueIndent}}}        } else if let Some(serialized) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.array}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.single}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}",
+{{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.rust.collectionFormat}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{style}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{isExplode}},
 {{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
@@ -702,41 +687,39 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                }
 {{{vendorExtensions.decided.paramText.valueIndent}}}            }
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.decided.queryStyled}}
+{{/vendorExtensions.rust.queryStyled}}
 {{/queryParams}}
 
         let mut header_params: HashMap<String, String> = HashMap::new();
 {{#headerParams}}
-{{#required}}
+{{#vendorExtensions.rust.required}}
         /* Required header parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{^vendorExtensions.decided.queryContent}}
-{{#vendorExtensions.decided.stringTyped}}
+{{/vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.requiredStyledString}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.decided.stringTyped}}
-{{/vendorExtensions.decided.queryContent}}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.requiredStyledString}}
+{{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{/required}}
-{{#vendorExtensions.decided.queryContent}}
+{{/vendorExtensions.rust.optional}}
+{{#vendorExtensions.rust.content}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?);{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.decided.queryContent}}
-{{^vendorExtensions.decided.queryContent}}
-{{#isArray}}
+{{/vendorExtensions.rust.content}}
+{{#vendorExtensions.rust.styled}}
+{{#vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        let items: Vec<String> = {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
+{{/vendorExtensions.rust.array}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#isArray}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/isArray}}{{^isArray}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
-{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/isArray}}
+{{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.array}}None,
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.single}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "",
@@ -745,34 +728,34 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        ) {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            header_params.insert("{{{vendorExtensions.wireLiteral}}}".to_string(), v);
 {{{vendorExtensions.decided.paramText.valueIndent}}}        }{{{vendorExtensions.decided.paramText.valueClose}}}
-{{/vendorExtensions.decided.queryContent}}
+{{/vendorExtensions.rust.styled}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.rust.cookies}}
         let mut cookie_parts: Vec<String> = Vec::new();
 {{#cookieParams}}
-{{#required}}
+{{#vendorExtensions.rust.required}}
         /* Required cookie parameter: a missing Options is a programming error. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}")))
         })?;
-{{#vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.rust.stringTyped}}
         /* A required string must not be empty: reject it like the other SDKs. */
         if opts.{{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
         }
-{{/vendorExtensions.decided.stringTyped}}
-{{#vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.rust.stringTyped}}
+{{#vendorExtensions.rust.cookieStyle}}
         /* OpenAPI 3.2 `style: cookie`: cookie_pairs writes the whole fragment
          * and rejects anything outside the RFC 6265 cookie-octet set. */
         let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(&opts.{{paramName}}), {{isExplode}})?;
         if !v.is_empty() {
             cookie_parts.push(v);
         }
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.rust.cookieStyle}}
+{{#vendorExtensions.rust.cookieSerialized}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.decided.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.decided.queryContent}},
+            {{#vendorExtensions.rust.content}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.rust.content}}{{#vendorExtensions.rust.styled}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.rust.styled}},
             None,
             "cookie",
             "{{{dataType}}}",
@@ -804,22 +787,22 @@ impl {{classname}} {
             }
             cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
         }
-{{/vendorExtensions.decided.cookieStyle}}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.cookieSerialized}}
+{{/vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.optional}}
         if let Some(opts) = options {
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.decided.cookieStyle}}
+{{#vendorExtensions.rust.cookieStyle}}
                 /* OpenAPI 3.2 `style: cookie`: see the required branch. */
                 let v = value_serializer::cookie_pairs("{{{vendorExtensions.wireLiteral}}}", Some(val), {{isExplode}})?;
                 if !v.is_empty() {
                     cookie_parts.push(v);
                 }
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.rust.cookieStyle}}
+{{#vendorExtensions.rust.cookieSerialized}}
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
-                    {{#vendorExtensions.decided.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}Some(&object_serializer::stringify(val)){{/vendorExtensions.decided.queryContent}},
+                    {{#vendorExtensions.rust.content}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?)){{/vendorExtensions.rust.content}}{{#vendorExtensions.rust.styled}}Some(&object_serializer::stringify(val)){{/vendorExtensions.rust.styled}},
                     None,
                     "cookie",
                     "{{{dataType}}}",
@@ -850,18 +833,17 @@ impl {{classname}} {
                     }
                     cookie_parts.push(format!("{{{vendorExtensions.wireLiteral}}}={}", v));
                 }
-{{/vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.rust.cookieSerialized}}
             }
         }
-{{/required}}
+{{/vendorExtensions.rust.optional}}
 {{/cookieParams}}
         if !cookie_parts.is_empty() {
             header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
         }
-{{/hasCookieParams}}
+{{/vendorExtensions.rust.cookies}}
 
-{{#vendorExtensions.decided.opFormFields}}
-{{#isMultipart}}
+{{#vendorExtensions.rust.multipartBody}}
         /* multipart/form-data. Each form param is mapped to a MultipartValue so
          * the API client's serialize_multipart_body owns the wire format:
          *   - file params (Vec<u8>)      -> Bytes (one file part; its part
@@ -876,7 +858,7 @@ impl {{classname}} {
          * in place of the Content-Type it would choose (D166).
          * Field names are emitted as UTF-8 by the client (non-ASCII preserved). */
         let mut multipart: Vec<(String, MultipartValue)> = Vec::new();
-{{#vendorExtensions.decided.opRequiredMultipartBody}}
+{{#vendorExtensions.rust.requiredMultipartBody}}
         /* Required multipart request body: the parts come from the Options
          * struct, so a missing Options would emit a body-less request. Reject it
          * up front (matching the required path/query/header param validation)
@@ -884,17 +866,17 @@ impl {{classname}} {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{vendorExtensions.op.firstRequiredFormParam}}")))
         })?;
-{{/vendorExtensions.decided.opRequiredMultipartBody}}
-{{^vendorExtensions.decided.opRequiredMultipartBody}}
+{{/vendorExtensions.rust.requiredMultipartBody}}
+{{#vendorExtensions.rust.optionalMultipartBody}}
         if let Some(opts) = options {
-{{/vendorExtensions.decided.opRequiredMultipartBody}}
+{{/vendorExtensions.rust.optionalMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}{{#isArray}}{{#items.isFile}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/items.isFile}}{{^items.isFile}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/items.isFile}}{{/isArray}}{{^isArray}}{{#vendorExtensions.decided.paramFile}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.decided.paramFile}}{{^vendorExtensions.decided.paramFile}}{{#isPrimitiveType}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/isPrimitiveType}}{{^isPrimitiveType}}{{#vendorExtensions.decided.paramEnumReference}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.decided.paramEnumReference}}{{^vendorExtensions.decided.paramEnumReference}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.decided.paramEnumReference}}{{/isPrimitiveType}}{{/vendorExtensions.decided.paramFile}}{{/isArray}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.rust.encoded}}MultipartValue::encoded({{/vendorExtensions.rust.encoded}}{{#vendorExtensions.rust.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.fileListPart}}{{#vendorExtensions.rust.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.textListPart}}{{#vendorExtensions.rust.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.filePart}}{{#vendorExtensions.rust.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.textPart}}{{#vendorExtensions.rust.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.jsonPart}}{{#vendorExtensions.rust.encoded}}, {{#vendorExtensions.rust.partContentTypes}}Some("{{{.}}}"){{/vendorExtensions.rust.partContentTypes}}{{#vendorExtensions.rust.noPartContentType}}None{{/vendorExtensions.rust.noPartContentType}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.encoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
-{{^vendorExtensions.decided.opRequiredMultipartBody}}
+{{#vendorExtensions.rust.optionalMultipartBody}}
         }
-{{/vendorExtensions.decided.opRequiredMultipartBody}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.optionalMultipartBody}}
+{{#vendorExtensions.rust.multipleConsumes}}
         /* multi-content-type-multipart-or-raw: this operation also declares a
          * non-multipart binary request content-type (e.g.
          * application/octet-stream). When the caller selected that type the
@@ -911,24 +893,18 @@ impl {{classname}} {
             /* A non-multipart binary content-type was selected: stream the single
              * required file part as the raw body and drop the multipart map so the
              * bytes are sent verbatim with the chosen Content-Type. */
-{{#formParams}}
-{{#required}}
-{{^isArray}}
-{{#vendorExtensions.decided.paramFile}}
+{{#vendorExtensions.rust.rawFileParts}}
             request_source = Some(opts.{{paramName}}.clone());
             multipart = None;
-{{/vendorExtensions.decided.paramFile}}
-{{/isArray}}
-{{/required}}
-{{/formParams}}
+{{/vendorExtensions.rust.rawFileParts}}
         }
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.singleConsumes}}
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{/isMultipart}}
-{{^isMultipart}}
+{{/vendorExtensions.rust.singleConsumes}}
+{{/vendorExtensions.rust.multipartBody}}
+{{#vendorExtensions.rust.urlencodedBody}}
         /* application/x-www-form-urlencoded. The body is an ordered list of
          * [key, value] pairs (spec-declaration order). Array values are emitted
          * as repeated keys by serialize_body; null/absent optional fields are
@@ -938,52 +914,48 @@ impl {{classname}} {
         let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
         if let Some(opts) = options {
 {{#formParams}}
-{{#required}}
-{{#vendorExtensions.decided.stringTyped}}
+{{#vendorExtensions.rust.requiredString}}
             if opts.{{paramName}}.is_empty() {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.wireLiteral}}}"))));
             }
-{{/vendorExtensions.decided.stringTyped}}
-{{#vendorExtensions.decided.formStyled}}
+{{/vendorExtensions.rust.requiredString}}
+{{#vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.formStyled}}
             /* D165: the Encoding Object declares style/explode, so the field is
              * styled like a query parameter and the result goes in as text. */
-{{#isArray}}
+{{#vendorExtensions.rust.array}}
             let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
+{{/vendorExtensions.rust.array}}
+            for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
                 form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
-{{/vendorExtensions.decided.formStyled}}
-{{^vendorExtensions.decided.formStyled}}
+{{/vendorExtensions.rust.formStyled}}
+{{#vendorExtensions.rust.formPlain}}
             form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{vendorExtensions.decided.formAllowReserved}}));
-{{/vendorExtensions.decided.formStyled}}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.rust.formPlain}}
+{{/vendorExtensions.rust.required}}
+{{#vendorExtensions.rust.optional}}
             if let Some(ref val) = opts.{{paramName}} {
-{{#vendorExtensions.decided.formStyled}}
+{{#vendorExtensions.rust.formStyled}}
                 /* D165: styled like a query parameter, see the required branch. */
-{{#isArray}}
+{{#vendorExtensions.rust.array}}
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
-{{/isArray}}
-                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
+{{/vendorExtensions.rust.array}}
+                for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#vendorExtensions.rust.array}}Some(&items){{/vendorExtensions.rust.array}}{{#vendorExtensions.rust.single}}None{{/vendorExtensions.rust.single}}, "{{style}}", {{isExplode}})? {
                     form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
-{{/vendorExtensions.decided.formStyled}}
-{{^vendorExtensions.decided.formStyled}}
+{{/vendorExtensions.rust.formStyled}}
+{{#vendorExtensions.rust.formPlain}}
                 form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{vendorExtensions.decided.formAllowReserved}}));
-{{/vendorExtensions.decided.formStyled}}
+{{/vendorExtensions.rust.formPlain}}
             }
-{{/required}}
+{{/vendorExtensions.rust.optional}}
 {{/formParams}}
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/isMultipart}}
-{{/vendorExtensions.decided.opFormFields}}
-{{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramBinary}}
-{{^required}}
+{{/vendorExtensions.rust.urlencodedBody}}
+{{#vendorExtensions.rust.optionalBinaryBody}}
         /* Optional binary (`type: string, format: binary`) request body. The
          * parameter is `Option<BodySource>`; when present the body is sent as it
          * is read, UNCHANGED and never buffered — no JSON / base64 / byte-array
@@ -993,8 +965,8 @@ impl {{classname}} {
         let request_source: Option<BodySource> = {{paramName}};
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/required}}
-{{#required}}
+{{/vendorExtensions.rust.optionalBinaryBody}}
+{{#vendorExtensions.rust.requiredBinaryBody}}
         /* Binary (`type: string, format: binary`) request body. The parameter is
          * a `BodySource`: a body of bytes, a file or a stream that is sent as it
          * is read and must reach the wire UNCHANGED — JSON-serializing it would
@@ -1005,10 +977,8 @@ impl {{classname}} {
         let request_source: Option<BodySource> = Some({{paramName}});
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/required}}
-{{/vendorExtensions.decided.paramBinary}}
-{{^vendorExtensions.decided.paramBinary}}
-{{^required}}
+{{/vendorExtensions.rust.requiredBinaryBody}}
+{{#vendorExtensions.rust.optionalSerializedBody}}
         /* Optional (not-`required`) request body. The parameter is
          * `Option<{{{dataType}}}>`; when the caller passes `None` we send NO
          * body at all (and invoke_api drops the Content-Type) rather than
@@ -1020,285 +990,263 @@ impl {{classname}} {
             request_body = Some(object_serializer::serialize(body)?.into_bytes());
         }
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/required}}
-{{#required}}
+{{/vendorExtensions.rust.optionalSerializedBody}}
+{{#vendorExtensions.rust.requiredSerializedBody}}
         self.base.validate_request_body(&{{paramName}})?;
         let request_body = Some(object_serializer::serialize(&{{paramName}})?.into_bytes());
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/required}}
-{{/vendorExtensions.decided.paramBinary}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{^vendorExtensions.decided.opBodyParameter}}
+{{/vendorExtensions.rust.requiredSerializedBody}}
+{{#vendorExtensions.rust.noBody}}
         let request_body: Option<Vec<u8>> = None;
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/vendorExtensions.decided.opFormFields}}
+{{/vendorExtensions.rust.noBody}}
 
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{#vendorExtensions.rust.urlPaged}}
         /* A page after the first is the URL the Link header or the body named: it replaces
          * the path, and its own query replaces the query of the operation. */
         if let Some(url) = page_url {
             path = url.to_string();
             query_params.clear();
         }
-{{/vendorExtensions.decided.pagingUrlPaged}}
-        let {{#vendorExtensions.decided.pagingUrlPaged}}mut {{/vendorExtensions.decided.pagingUrlPaged}}params = InvokeApiParams {
+{{/vendorExtensions.rust.urlPaged}}
+        let {{#vendorExtensions.rust.urlPaged}}mut {{/vendorExtensions.rust.urlPaged}}params = InvokeApiParams {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
             path: &path,
-            operation_id: "{{#lambda.rustString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.rustString}}",
-            url_template: "{{#lambda.rustString}}{{{path}}}{{/lambda.rustString}}",
+            operation_id: "{{{vendorExtensions.rust.operationIdInString}}}",
+            url_template: "{{{vendorExtensions.rust.pathInString}}}",
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.decided.opUploadsBodySource}}request_source{{/vendorExtensions.decided.opUploadsBodySource}}{{^vendorExtensions.decided.opUploadsBodySource}}{{#isMultipart}}{{#vendorExtensions.decided.opHasMultipleConsumes}}request_source{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}None{{/vendorExtensions.decided.opHasMultipleConsumes}}{{/isMultipart}}{{^isMultipart}}None{{/isMultipart}}{{/vendorExtensions.decided.opUploadsBodySource}},
+            source: {{#vendorExtensions.rust.streamedSource}}request_source{{/vendorExtensions.rust.streamedSource}}{{#vendorExtensions.rust.noSource}}None{{/vendorExtensions.rust.noSource}},
             multipart,
-            accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
+            accepts: vec![{{#vendorExtensions.rust.produces}}"{{mediaType}}"{{{separator}}}{{/vendorExtensions.rust.produces}}],
             content_type: request_content_type,
-            return_type: "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
+            return_type: "{{{vendorExtensions.rust.returnTypeName}}}",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-{{#vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{#vendorExtensions.rust.errorSchemas}}
             error_schemas: &[
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
                 ("{{{status}}}", crate::errors::{{{schemaClassName}}}::from_error_response as crate::errors::api_exception::ErrorFactory),
 {{/vendorExtensions.decided.opErrorSchemaResponses}}
             ],
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-{{^vendorExtensions.decided.opHasErrorSchemaResponses}}
+{{/vendorExtensions.rust.errorSchemas}}
+{{#vendorExtensions.rust.noErrorSchemas}}
             error_schemas: &[],
-{{/vendorExtensions.decided.opHasErrorSchemaResponses}}
-{{#vendorExtensions.decided.opAuthMethods}}
+{{/vendorExtensions.rust.noErrorSchemas}}
+{{#vendorExtensions.rust.authenticated}}
             /* Secured operation: pass the resolved per-call authenticator (or
              * None for no override, which lets BaseApi fall back to the
              * client-level authenticator). */
             auth,
-{{/vendorExtensions.decided.opAuthMethods}}
-{{^vendorExtensions.decided.opAuthMethods}}
-{{#vendorExtensions.decided.opSecurityNone}}
+{{/vendorExtensions.rust.authenticated}}
+{{#vendorExtensions.rust.securityNone}}
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
              * sentinel — NOT None — so BaseApi suppresses auth entirely rather
              * than falling back to the client-level authenticator, which would
              * leak the client credential on reflect-style endpoints. */
             auth: Some(crate::api::base_api::no_auth_sentinel()),
-{{/vendorExtensions.decided.opSecurityNone}}
-{{^vendorExtensions.decided.opSecurityNone}}
+{{/vendorExtensions.rust.securityNone}}
+{{#vendorExtensions.rust.securityInherited}}
             /* This operation inherits the global security requirement; pass
              * None so BaseApi falls back to the client-level authenticator. */
             auth: None,
-{{/vendorExtensions.decided.opSecurityNone}}
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/vendorExtensions.rust.securityInherited}}
         };
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{#vendorExtensions.rust.urlPaged}}
         /* The URL a Link header or a body named already holds the whole query. */
         if page_url.is_some() {
             params.call.raw_query = None;
         }
-{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.rust.urlPaged}}
 
-{{#vendorExtensions.decided.opStreamsBinary}}
+{{#vendorExtensions.rust.streamsBinary}}
         /* A binary response is returned as a stream, not read yet; the call
          * returns once the response headers have arrived. */
         self.base.invoke_api_for_stream(params).await
-{{/vendorExtensions.decided.opStreamsBinary}}
-{{#vendorExtensions.decided.opStreamsJsonLines}}
+{{/vendorExtensions.rust.streamsBinary}}
+{{#vendorExtensions.rust.streamsJsonLines}}
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
-{{/vendorExtensions.decided.opStreamsJsonLines}}
-{{#vendorExtensions.decided.opStreamsSse}}
+{{/vendorExtensions.rust.streamsJsonLines}}
+{{#vendorExtensions.rust.streamsSse}}
         /* An event stream is returned as a stream of events that reconnects when
          * the connection is lost; the call returns once the response headers of
          * the first connection have arrived. */
         self.base
             .invoke_api_for_sse::<{{{vendorExtensions.op.streamItem}}}>(
                 params,
-{{#vendorExtensions.decided.opAuthMethods}}
+{{#vendorExtensions.rust.authenticated}}
                 credential.clone(),
-{{/vendorExtensions.decided.opAuthMethods}}
-{{^vendorExtensions.decided.opAuthMethods}}
+{{/vendorExtensions.rust.authenticated}}
+{{#vendorExtensions.rust.unauthenticated}}
                 None,
-{{/vendorExtensions.decided.opAuthMethods}}
+{{/vendorExtensions.rust.unauthenticated}}
                 stream_options,
-                {{#hasSseTerminator}}Some("{{{sseTerminator}}}"){{/hasSseTerminator}}{{^hasSseTerminator}}None{{/hasSseTerminator}},
-                {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}},
+                {{#rustApi.terminators}}Some("{{{.}}}"){{/rustApi.terminators}}{{#rustApi.noTerminator}}None{{/rustApi.noTerminator}},
+                {{#vendorExtensions.rust.rawItems}}true{{/vendorExtensions.rust.rawItems}}{{#vendorExtensions.rust.typedItems}}false{{/vendorExtensions.rust.typedItems}},
             )
             .await
-{{/vendorExtensions.decided.opStreamsSse}}
-{{^vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamsBinary}}
-{{#vendorExtensions.decided.opReturns}}
-{{#vendorExtensions.decided.opHasMultiple2xx}}
+{{/vendorExtensions.rust.streamsSse}}
+{{#vendorExtensions.rust.statusUnionResult}}
         /* Several 2xx responses with different schemas: the body is decoded as
          * the variant the ACTUAL status code declares. A 2xx status the
          * operation does not declare falls back to the union's own decoding. */
         self.base
-            .invoke_api_for_status_union::<{{{.}}}, _>(params, |status, body| match status {
-{{#vendorExtensions.op}}
-{{#successResponses}}
-                {{#isRange}}200..=299{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
-                    .map({{{successUnionType}}}::{{variantName}})),
-{{/successResponses}}
-{{/vendorExtensions.op}}
-                _ => object_serializer::deserialize::<{{{.}}}>(body),
+            .invoke_api_for_status_union::<{{{returnType}}}, _>(params, |status, body| match status {
+{{#vendorExtensions.rust.statusArms}}
+                {{#range}}200..=299{{/range}}{{#exact}}{{statusCode}}{{/exact}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
+                    .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
+{{/vendorExtensions.rust.statusArms}}
+                _ => object_serializer::deserialize::<{{{vendorExtensions.decided.opReturns}}}>(body),
             })
             .await
-{{/vendorExtensions.decided.opHasMultiple2xx}}
-{{^vendorExtensions.decided.opHasMultiple2xx}}
-        self.base.invoke_api_for_result::<{{{.}}}>(params).await
-{{/vendorExtensions.decided.opHasMultiple2xx}}
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.rust.statusUnionResult}}
+{{#vendorExtensions.rust.plainResult}}
+        self.base.invoke_api_for_result::<{{{returnType}}}>(params).await
+{{/vendorExtensions.rust.plainResult}}
+{{#vendorExtensions.rust.emptyResult}}
         self.base.invoke_api_for_empty_result(params).await
-{{/vendorExtensions.decided.opReturns}}
-{{/vendorExtensions.decided.opStreamsBinary}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.emptyResult}}
     }
 
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.rust.pagesMethod}}
     /// Lists the items of {{operationId}} as a lazy [`Paginator`] instead of one page.
     ///
     /// No request is sent until you first poll the items or the pages, and each
     /// next page is requested only when you ask for more. Every page is an
     /// ordinary call of [`{{operationId}}_with_http_info`](Self::{{operationId}}_with_http_info),
     /// with the same options on each page.
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.rust.pagingToken}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
     /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.rust.pagingToken}}
+{{#vendorExtensions.rust.pagingId}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
     /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
     /// The list ends when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.rust.pagingId}}
+{{#vendorExtensions.rust.pagingOffset}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the offset where the list starts,
-    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{#vendorExtensions.rust.hasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.hasMore}}.
+{{/vendorExtensions.rust.pagingOffset}}
+{{#vendorExtensions.rust.pagingPage}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the page where the list starts,
-    /// and the page after each one is the page after the one just read. The list ends on an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+    /// and the page after each one is the page after the one just read. The list ends on an empty page{{#vendorExtensions.rust.hasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.hasMore}}.
+{{/vendorExtensions.rust.pagingPage}}
+{{#vendorExtensions.rust.pagingLink}}
     /// The page after each one is the `rel="next"` link of its `Link` header,
     /// followed only within the origin of the client.
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.rust.pagingLink}}
+{{#vendorExtensions.rust.pagingBody}}
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
-{{/vendorExtensions.decided.pagingBody}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.pagingBody}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
         let api = self.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.baseOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.cursorPaged}}
         Paginator::of_cursor(
-            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.op.pagination.cursorIsString}}.clone(){{/vendorExtensions.op.pagination.cursorIsString}}),
+            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.rust.clonedCursor}}.clone(){{/vendorExtensions.rust.clonedCursor}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
                 let request_content_type = request_content_type.clone();
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
                 let mut page_options = base_options.clone();
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-{{^vendorExtensions.decided.opOptionsParamRequired}}
+{{#vendorExtensions.rust.optionalOptionsSlots}}
                 if page_options.is_some() || cursor.is_some() {
                     page_options.get_or_insert_with({{{dataType}}}::new).{{vendorExtensions.op.pagination.requestParamName}} = cursor;
                 }
-{{/vendorExtensions.decided.opOptionsParamRequired}}
-{{#vendorExtensions.decided.opOptionsParamRequired}}
+{{/vendorExtensions.rust.optionalOptionsSlots}}
+{{#vendorExtensions.rust.requiredOptionsSlots}}
                 if let Some(page_options) = page_options.as_mut() {
                     page_options.{{vendorExtensions.op.pagination.requestParamName}} = cursor;
                 }
-{{/vendorExtensions.decided.opOptionsParamRequired}}
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
+{{/vendorExtensions.rust.requiredOptionsSlots}}
                 Box::pin(async move {
                     api.{{operationId}}_with_http_info({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
                         request_content_type.as_deref(),
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
                     )
                     .await
                 })
             },
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.rust.pagingToken}}
             |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.rust.pagingToken}}
+{{#vendorExtensions.rust.pagingId}}
             |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.rust.pagingId}}
+{{#vendorExtensions.rust.pagingOffset}}
             |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(0) + count as {{{vendorExtensions.op.pagination.cursorType}}}) },
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+{{/vendorExtensions.rust.pagingOffset}}
+{{#vendorExtensions.rust.pagingPage}}
             |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(1) + 1) },
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingToken}}
-            |_: &{{{returnType}}}| true,
-{{/vendorExtensions.decided.pagingToken}}
-{{^vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingHasHasMore}}
+{{/vendorExtensions.rust.pagingPage}}
+{{#vendorExtensions.rust.readsHasMore}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.hasMorePropertyName}}.more_of(),
-{{/vendorExtensions.decided.pagingHasHasMore}}
-{{^vendorExtensions.decided.pagingHasHasMore}}
+{{/vendorExtensions.rust.readsHasMore}}
+{{#vendorExtensions.rust.alwaysMore}}
             |_: &{{{returnType}}}| true,
-{{/vendorExtensions.decided.pagingHasHasMore}}
-{{/vendorExtensions.decided.pagingToken}}
-            "{{#lambda.rustString}}{{{path}}}{{/lambda.rustString}}".to_string(),
+{{/vendorExtensions.rust.alwaysMore}}
+            "{{{vendorExtensions.rust.pathInString}}}".to_string(),
         )
-{{/vendorExtensions.decided.pagingUrlPaged}}
-{{#vendorExtensions.decided.pagingUrlPaged}}
-        Paginator::{{#vendorExtensions.decided.pagingLink}}of_link{{/vendorExtensions.decided.pagingLink}}{{#vendorExtensions.decided.pagingBody}}of_next_url{{/vendorExtensions.decided.pagingBody}}(
+{{/vendorExtensions.rust.cursorPaged}}
+{{#vendorExtensions.rust.urlPaged}}
+        Paginator::{{#vendorExtensions.rust.pagingLink}}of_link{{/vendorExtensions.rust.pagingLink}}{{#vendorExtensions.rust.pagingBody}}of_next_url{{/vendorExtensions.rust.pagingBody}}(
             self.base.base_url().to_string(),
             move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.cloneLine}}}{{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
                 let request_content_type = request_content_type.clone();
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
 {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageOptionsLine}}}{{/vendorExtensions.decided.opSignatureArgs}}                Box::pin(async move {
                     api.{{operationId}}_invoke({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardPage}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
                         request_content_type.as_deref(),
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{^vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
+{{#vendorExtensions.rust.singleConsumes}}
                         None,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.singleConsumes}}
                         page_url.as_deref(),
                     )
                     .await
                     .map_err(crate::Error::from)
                 })
             },
-{{#vendorExtensions.decided.pagingItemsFromBody}}
+{{#vendorExtensions.rust.itemsFromBody}}
             |page: &{{{returnType}}}| page.items_of(),
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{^vendorExtensions.decided.pagingItemsFromBody}}
+{{/vendorExtensions.rust.itemsFromBody}}
+{{#vendorExtensions.rust.itemsFromProperty}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.rust.itemsFromProperty}}
+{{#vendorExtensions.rust.pagingBody}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}.url_of(),
-{{/vendorExtensions.decided.pagingBody}}
-            "{{#lambda.rustString}}{{{path}}}{{/lambda.rustString}}".to_string(),
+{{/vendorExtensions.rust.pagingBody}}
+            "{{{vendorExtensions.rust.pathInString}}}".to_string(),
         )
-{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.rust.urlPaged}}
     }
-{{/vendorExtensions.decided.opHasPagesMethod}}
+{{/vendorExtensions.rust.pagesMethod}}
 {{/operation}}
 }
 
@@ -1308,140 +1256,140 @@ impl {{classname}} {
 /// per-operation server traits are not.
 pub trait {{classname}}Trait {
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>>;
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.buffered}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> impl Future<Output = Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error>>;
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error>>;
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, crate::Error>>;
-{{#vendorExtensions.decided.opHasPagesMethod}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error>>;
+{{#vendorExtensions.rust.pagesMethod}}
+{{#vendorExtensions.rust.deprecations}}
     #[deprecated]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}};
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}>;
+{{/vendorExtensions.rust.pagesMethod}}
+{{/vendorExtensions.rust.buffered}}
 {{/operation}}
 }
 
 impl {{classname}}Trait for {{classname}} {
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<{{{returnType}}}, crate::Error>> {
         {{classname}}::{{vendorExtensions.op.streamMethodName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
             stream_options,
         )
     }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.streamOnly}}
+{{#vendorExtensions.rust.buffered}}
+{{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> impl Future<Output = Result<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}, crate::Error>> {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> impl Future<Output = Result<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}, crate::Error>> {
         {{classname}}::{{operationId}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         )
     }
 
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{operationId}}_with_http_info(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}(){{/vendorExtensions.decided.opReturns}}>, crate::Error>> {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> impl Future<Output = Result<ApiResult<{{#vendorExtensions.rust.resultTypes}}{{{.}}}{{/vendorExtensions.rust.resultTypes}}{{#vendorExtensions.rust.returnsNothing}}(){{/vendorExtensions.rust.returnsNothing}}>, crate::Error>> {
         {{classname}}::{{operationId}}_with_http_info(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         )
     }
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.rust.pagesMethod}}
 
-{{#vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.rust.deprecations}}
     #[allow(deprecated)]
-{{/vendorExtensions.decided.opDeprecated}}
+{{/vendorExtensions.rust.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
         request_content_type: Option<&str>,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-    ) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{/vendorExtensions.rust.multipleConsumes}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{#vendorExtensions.rust.urlPaged}}(){{/vendorExtensions.rust.urlPaged}}{{#vendorExtensions.rust.cursorPaged}}{{{vendorExtensions.op.pagination.paginatorCursor}}}{{/vendorExtensions.rust.cursorPaged}}, {{{returnType}}}> {
         {{classname}}::{{vendorExtensions.op.pagesMethodName}}(
             self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.forwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
+{{#vendorExtensions.rust.multipleConsumes}}
             request_content_type,
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
+{{/vendorExtensions.rust.multipleConsumes}}
         )
     }
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.rust.pagesMethod}}
+{{/vendorExtensions.rust.buffered}}
 {{/operation}}
 }
-{{/operations}}
+{{/rustApi.groups}}
