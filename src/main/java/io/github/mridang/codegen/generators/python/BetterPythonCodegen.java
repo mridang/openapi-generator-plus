@@ -12,9 +12,6 @@ import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.PresenceSyntax;
-import io.github.mridang.codegen.generators.operation.DecidedCall;
-import io.github.mridang.codegen.generators.operation.DecidedParameter;
-import java.util.stream.Stream;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -268,7 +265,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             if (marked != null) {
                 for (final CodegenOperation op : marked) {
                     printStreamReturn(op, decidedOperation(op).stream());
-                    spellCall(op);
                 }
                 /* The types the signatures print, after every pass that rewrites them. */
                 final List<String> signatureTypes = new ArrayList<>();
@@ -311,114 +307,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
         }
         return processed;
-    }
-
-    /** Gives an operation and its parameters the Python text of what was decided about them. */
-    @SuppressWarnings("unchecked")
-    static void spellCall(final CodegenOperation op) {
-        final DecidedCall call = (DecidedCall) Objects.requireNonNull(op.vendorExtensions.get("decidedCall"));
-        op.vendorExtensions.put("pythonAuthenticator", authenticatorExpression(call));
-        op.vendorExtensions.put("pythonContentType", contentTypeExpression(op, call));
-        op.vendorExtensions.put("pythonInvoker", invokerName(call));
-        op.vendorExtensions.put("pythonStreamItems", call.callStreamsSse() ? "server-sent events" : "JSON Lines items");
-        final Object pagination = call.callPagination();
-        if (pagination instanceof Map) {
-            spellPagination((Map<String, Object>) pagination);
-        }
-        Stream.of(op.allParams, op.queryParams, op.formParams)
-                .flatMap(List::stream)
-                .filter(parameter -> parameter.vendorExtensions.get("decided") instanceof DecidedParameter)
-                .forEach(parameter -> spellParameter(
-                        parameter, (DecidedParameter) parameter.vendorExtensions.get("decided")));
-    }
-
-    private static String authenticatorExpression(final DecidedCall call) {
-        if (call.callAnonymous()) {
-            return "NO_AUTH";
-        }
-        if (!call.callNamesSchemes()) {
-            return "None";
-        }
-        if (call.callCombinesSchemes()) {
-            return "self._requirement_authenticator(" + schemeMaps(call.callSecurityAlternatives())
-                    .map(alternative -> schemeMaps(alternative.get("schemeIds"))
-                            .map(scheme -> "\"" + scheme.get("schemeLiteral") + "\",")
-                            .collect(Collectors.joining(" ", "(", ")")))
-                    .collect(Collectors.joining(", ")) + ")";
-        }
-        return schemeMaps(call.callSchemeOrder())
-                .map(scheme -> "\"" + scheme.get("schemeLiteral") + "\"")
-                .collect(Collectors.joining(", ", "self._scheme_authenticator(", ")"));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Stream<Map<String, Object>> schemeMaps(@Nullable final Object list) {
-        return list instanceof List ? ((List<Map<String, Object>>) list).stream() : Stream.empty();
-    }
-
-    private static String contentTypeExpression(final CodegenOperation op, final DecidedCall call) {
-        if (Boolean.TRUE.equals(call.callContentTypeChoice())) {
-            return "content_type";
-        }
-        final Object decorators = op.vendorExtensions.get("op");
-        final Object consumes = decorators instanceof Map ? ((Map<?, ?>) decorators).get("effectiveConsumes") : null;
-        return "'" + Objects.toString(consumes, "") + "'";
-    }
-
-    private static String invokerName(final DecidedCall call) {
-        if (call.callStreamsSse()) {
-            return "sse";
-        }
-        if (call.callStreamsJsonLines()) {
-            return "json_lines";
-        }
-        return call.callStreamsBinary() ? "stream" : "result";
-    }
-
-    static void spellPagination(final Map<String, Object> pagination) {
-        String cursor = "None";
-        if (Boolean.TRUE.equals(pagination.get("isToken")) || Boolean.TRUE.equals(pagination.get("isId"))) {
-            cursor = String.valueOf(pagination.get("cursorType"));
-        } else if (Boolean.TRUE.equals(pagination.get("isOffset")) || Boolean.TRUE.equals(pagination.get("isPage"))) {
-            cursor = "int";
-        }
-        pagination.put("pythonCursorType", cursor);
-        final Object hasMore = pagination.get("hasMorePropertyName");
-        pagination.put("pythonHasMoreArgument", hasMore == null ? "None" : "lambda page: page." + hasMore);
-    }
-
-    static void spellParameter(final CodegenParameter parameter, final DecidedParameter decided) {
-        parameter.vendorExtensions.put("pythonAllowReserved", pythonBoolean(decided.allowReserved()));
-        parameter.vendorExtensions.put(
-                "pythonFormAllowReserved", pythonBoolean(Boolean.TRUE.equals(decided.valueFormAllowReserved())));
-        parameter.vendorExtensions.put("pythonCollectionFormat", quotedOrNone(decided.valueCollectionFormat()));
-        String value = "options." + parameter.paramName;
-        if (Boolean.TRUE.equals(decided.valueFormAllowReserved())) {
-            value = "ValueSerializer.maybe_allow_reserved(" + value + ", True)";
-        }
-        if (Boolean.TRUE.equals(decided.valuePartEncoded())) {
-            final String headers = schemeMaps(decided.valuePartHeaders())
-                    .map(header -> "'" + header.get("name") + "': '" + header.get("value") + "'")
-                    .collect(Collectors.joining(", "));
-            value = "ValueSerializer.encoded_part(" + value + ", " + quotedOrNone(decided.valuePartContentType())
-                    + ", { " + headers + " })";
-        }
-        parameter.vendorExtensions.put("pythonFormValue", value);
-    }
-
-    private static String pythonBoolean(final boolean value) {
-        return value ? "True" : "False";
-    }
-
-    private static String quotedOrNone(@Nullable final Object value) {
-        return value == null || value.toString().isEmpty() ? "None" : "'" + value + "'";
-    }
-
-    @Override
-    protected PresenceSyntax parameterSyntax() {
-        return new PresenceSyntax()
-                .form("formGuard", "required", "if options is not None:")
-                .form("formGuard", "optional", "if options is not None and options.%{name} is not None:");
     }
 
     /**
@@ -1101,59 +989,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
-    public Map<String, Object> postProcessSupportingFileData(final Map<String, Object> objs) {
-        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
-        final Object models = data.get("models");
-        if (models instanceof List) {
-            for (final Object entry : (List<?>) models) {
-                spellExample(((ModelMap) entry).getModel(), packageName);
-            }
-        }
-        return data;
-    }
-
-    /** Gives a model the text of the SKILLS.md example that builds it from its required properties. */
-    static void spellExample(final CodegenModel model, final String packageNameOf) {
-        final List<CodegenProperty> required = model.requiredVars;
-        model.vendorExtensions.put("pythonExampleImports", required.stream()
-                .filter(property -> property.isModel)
-                .map(property -> "\nfrom " + packageNameOf + ".models import " + property.dataType)
-                .collect(Collectors.joining()));
-        model.vendorExtensions.put("pythonExampleValue", model.classname + "(" + required.stream()
-                .map(property -> property.name + "=" + exampleValue(property, true))
-                .collect(Collectors.joining(", ")) + ")");
-        model.vendorExtensions.put("pythonExamplePrint",
-                required.isEmpty() ? "" : "\n    print(model." + required.get(0).name + ")");
-    }
-
-    private static String exampleValue(final CodegenProperty property, final boolean fillModel) {
-        if (property.isString) {
-            return "\"example\"";
-        }
-        if (property.isInteger || property.isLong) {
-            return "1";
-        }
-        if (property.isBoolean) {
-            return "True";
-        }
-        if (property.isArray) {
-            return "[]";
-        }
-        if (property.isMap) {
-            return "{}";
-        }
-        if (!property.isModel) {
-            return "None";
-        }
-        if (!fillModel) {
-            return property.dataType + "()";
-        }
-        return property.dataType + "(" + property.getRequiredVars().stream()
-                .map(nested -> nested.name + "=" + exampleValue(nested, false))
-                .collect(Collectors.joining(", ")) + ")";
-    }
-
-    @Override
     protected String runtimePackage() {
         return packageName;
     }
@@ -1659,6 +1494,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return DocText.Escape.RST.apply(docText().singleLine(text));
     }
 
+
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .form("formGuard", "required", "if options is not None:")
+                .form("formGuard", "optional", "if options is not None and options.%{name} is not None:");
+    }
 
     @Override
     protected ArgumentSyntax argumentSyntax() {

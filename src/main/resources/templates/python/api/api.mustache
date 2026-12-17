@@ -107,7 +107,7 @@ class {{classname}}Protocol(Protocol):
         self,
 {{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
     ) -> {{{returnType}}}:
-        """The ``{{operationId}}_stream`` operation: its {{vendorExtensions.pythonStreamItems}} as a stream."""
+        """The ``{{operationId}}_stream`` operation: its {{#vendorExtensions.decidedCall.callStreamsSse}}server-sent events{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}JSON Lines items{{/vendorExtensions.decidedCall.callStreamsJsonLines}} as a stream."""
         ...
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 {{#vendorExtensions.decidedCall.callPaged}}
@@ -180,15 +180,15 @@ class {{classname}}(BaseApi):
         from .. import errors as _errors
 
 {{/vendorExtensions.decidedCall.callTypedErrors}}
-        return await self._invoke_api_for_{{vendorExtensions.pythonInvoker}}(
+        return await self._invoke_api_for_{{#vendorExtensions.decidedCall.callStreamsSse}}sse{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}json_lines{{/vendorExtensions.decidedCall.callStreamsJsonLines}}(
             '{{httpMethod}}',
             path,
             query_params,
             header_params,
             body,
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{{vendorExtensions.pythonContentType}}},
-            {{{vendorExtensions.pythonAuthenticator}}},
+            {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
 {{#isBinary}}
             raw_body=True,
@@ -382,18 +382,18 @@ class {{classname}}(BaseApi):
         from .. import errors as _errors
 
 {{/vendorExtensions.decidedCall.callTypedErrors}}
-        return await self._invoke_api_for_{{vendorExtensions.pythonInvoker}}(
+        return await self._invoke_api_for_{{#vendorExtensions.decidedCall.callStreamsBinary}}stream{{/vendorExtensions.decidedCall.callStreamsBinary}}{{^vendorExtensions.decidedCall.callStreamsBinary}}result{{/vendorExtensions.decidedCall.callStreamsBinary}}(
             '{{httpMethod}}',
             path,
             query_params,
             header_params,
             body,
             [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
-            {{{vendorExtensions.pythonContentType}}},
+            {{#vendorExtensions.decidedCall.callContentTypeChoice}}content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{^vendorExtensions.decidedCall.callContentTypeChoice}}'{{vendorExtensions.op.effectiveConsumes}}'{{/vendorExtensions.decidedCall.callContentTypeChoice}},
 {{^vendorExtensions.decidedCall.callStreamsBinary}}
             {{#vendorExtensions.decidedCall.callReturns}}'{{{returnType}}}'{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}None{{/vendorExtensions.decidedCall.callReturns}},
 {{/vendorExtensions.decidedCall.callStreamsBinary}}
-            {{{vendorExtensions.pythonAuthenticator}}},
+            {{#vendorExtensions.decidedCall.callAnonymous}}NO_AUTH{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}{{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}self._requirement_authenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{^-last}} {{/-last}}{{/schemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}self._scheme_authenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{{schemeLiteral}}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}None{{/vendorExtensions.decidedCall.callNamesSchemes}}{{/vendorExtensions.decidedCall.callAnonymous}},
 {{#vendorExtensions.decidedCall.callBody}}
 {{#isBinary}}
             raw_body=True,

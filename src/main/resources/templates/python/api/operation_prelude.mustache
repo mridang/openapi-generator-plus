@@ -83,15 +83,15 @@
         if options is not None and options.{{paramName}} is None:
             query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
         else:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.pythonCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{vendorExtensions.pythonAllowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}None{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.pythonCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{vendorExtensions.pythonAllowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}None{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.pythonCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{vendorExtensions.pythonAllowReserved}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{#vendorExtensions.decided.valueCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}None{{/vendorExtensions.decided.valueCollectionFormat}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.allowReserved}}True{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}False{{/vendorExtensions.decided.allowReserved}})))
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
         header_params: Dict[str, str] = {}
@@ -146,11 +146,11 @@
 {{#vendorExtensions.decided.valueFormStyled}}
         if options is not None and options.{{paramName}} is not None:
             # The Encoding Object sets style or explode: the field is written with the query rules.
-            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{vendorExtensions.pythonFormAllowReserved}})))
+            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{#vendorExtensions.decided.valueFormAllowReserved}}True{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}False{{/vendorExtensions.decided.valueFormAllowReserved}})))
 {{/vendorExtensions.decided.valueFormStyled}}
 {{^vendorExtensions.decided.valueFormStyled}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.pythonFormValue}}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.valuePartEncoded}}ValueSerializer.encoded_part({{/vendorExtensions.decided.valuePartEncoded}}{{#vendorExtensions.decided.valueFormAllowReserved}}ValueSerializer.maybe_allow_reserved(options.{{paramName}}, True){{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}options.{{paramName}}{{/vendorExtensions.decided.valueFormAllowReserved}}{{#vendorExtensions.decided.valuePartEncoded}}, {{#vendorExtensions.decided.valuePartContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}None{{/vendorExtensions.decided.valuePartContentType}}, { {{#vendorExtensions.decided.valuePartHeaders}}'{{name}}': '{{{value}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}} }){{/vendorExtensions.decided.valuePartEncoded}}
 {{/vendorExtensions.decided.valueFormStyled}}
 {{/formParams}}
 {{/hasFormParams}}

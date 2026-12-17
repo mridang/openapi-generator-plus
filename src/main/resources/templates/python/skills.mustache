@@ -557,11 +557,13 @@ Pagination covers the token cursor, id cursor, offset, page number, `Link` heade
 Models are generated as pydantic models in `{{packageName}}.models`.
 
 ```python file
-{{#models}}{{#model}}{{#-first}}from {{packageName}}.models.{{classFilename}} import {{classname}}{{{vendorExtensions.pythonExampleImports}}}
+{{#models}}{{#model}}{{#-first}}from {{packageName}}.models.{{classFilename}} import {{classname}}{{#requiredVars}}{{#isModel}}
+from {{packageName}}.models import {{dataType}}{{/isModel}}{{/requiredVars}}
 
 
 def build() -> {{classname}}:
-    model = {{{vendorExtensions.pythonExampleValue}}}{{{vendorExtensions.pythonExamplePrint}}}
+    model = {{classname}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}({{#requiredVars}}{{name}}={{#isString}}"example"{{/isString}}{{^isString}}{{#isInteger}}1{{/isInteger}}{{^isInteger}}{{#isLong}}1{{/isLong}}{{^isLong}}{{#isBoolean}}True{{/isBoolean}}{{^isBoolean}}{{#isArray}}[]{{/isArray}}{{^isArray}}{{#isMap}}{}{{/isMap}}{{^isMap}}{{#isModel}}{{dataType}}(){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{/isModel}}{{^isModel}}None{{/isModel}}{{/isMap}}{{/isArray}}{{/isBoolean}}{{/isLong}}{{/isInteger}}{{/isString}}{{^-last}}, {{/-last}}{{/requiredVars}}){{#requiredVars}}{{#-first}}
+    print(model.{{name}}){{/-first}}{{/requiredVars}}
     return model{{/-first}}{{/model}}{{/models}}
 ```
 
