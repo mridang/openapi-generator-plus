@@ -22,6 +22,9 @@ import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
+import com.samskivert.mustache.Escapers;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -2284,6 +2287,109 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return rows.toString();
     }
 
+    /** Puts the documentation comments of a model and of its properties on them, as the template prints them. */
+    private void writeDocBlocks(CodegenModel model) {
+        final Object view = model.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedModel)) {
+            return;
+        }
+        final DocText text = docText();
+        final boolean deprecated = ((DecidedModel) view).notedDeprecated();
+        final ExternalDocumentation docs = model.externalDocumentation;
+        model.vendorExtensions.put("nodeEnumDoc", schemaDocBlock(text, model.description, null, deprecated));
+        model.vendorExtensions.put("nodeSchemaDoc", schemaDocBlock(text, model.description, docs, deprecated));
+        model.vendorExtensions.put("nodeTupleDoc", schemaDocBlock(text, model.description, null, false));
+        for (final CodegenProperty property : model.vars) {
+            final Object field = property.vendorExtensions.get("decided");
+            if (field instanceof DecidedModel.Field) {
+                property.vendorExtensions.put("nodePropertyDoc",
+                        propertyDocBlock(text, property, ((DecidedModel.Field) field).notedDeprecated(),
+                                ((DecidedModel.Field) field).notedReadOnly(),
+                                ((DecidedModel.Field) field).notedWriteOnly()));
+            }
+        }
+    }
+
+    /** The documentation comment above a schema's declaration, empty when there is nothing to say. */
+    static String schemaDocBlock(DocText text, @Nullable String description, @Nullable ExternalDocumentation docs,
+            boolean deprecated) {
+        final List<String> body = new ArrayList<>();
+        if (description != null) {
+            // Without a deprecation note the comment prints the external documentation object here (kept as is).
+            body.add(" * " + text.comment(!deprecated && docs != null ? docs.toString() : description));
+        }
+        if (deprecated) {
+            if (description != null) {
+                body.add(" *");
+            }
+            body.add(" * @deprecated This schema is deprecated.");
+        } else if (description != null && docs != null) {
+            body.add(" *");
+        }
+        if (docs != null) {
+            body.add(" * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
+                    + text.line(docs.getDescription() == null ? "" : docs.getDescription()));
+        }
+        return body.isEmpty() ? "" : "/**\n" + String.join("\n", body) + "\n */\n";
+    }
+
+    /**
+     * The documentation above a property: one comment holding every tag when the property is described,
+     * otherwise a one-line comment per tag, or only the deprecation note of a deprecated property.
+     */
+    static String propertyDocBlock(DocText text, CodegenProperty property, boolean deprecated, boolean readOnly,
+            boolean writeOnly) {
+        final boolean described = property.description != null;
+        if (!described && deprecated) {
+            return "  /** @deprecated This property is deprecated. */\n";
+        }
+        final List<String> constraints = new ArrayList<>();
+        if (property.pattern != null) {
+            constraints.add("@pattern " + text.line(property.pattern));
+        }
+        addTag(constraints, text, "minLength", property.getMinLength());
+        addTag(constraints, text, "maxLength", property.getMaxLength());
+        addTag(constraints, text, "minimum", property.getMinimum());
+        addTag(constraints, text, "maximum", property.getMaximum());
+        addTag(constraints, text, "multipleOf", property.getMultipleOf());
+        addTag(constraints, text, "minItems", property.getMinItems());
+        addTag(constraints, text, "maxItems", property.getMaxItems());
+        final List<String> examples = new ArrayList<>();
+        if (property.example != null) {
+            examples.add("@example " + text.comment(property.example));
+        }
+        final Object named = property.vendorExtensions.get("pluralExamples");
+        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) example;
+            examples.add("@example " + text.line(entry.get("summary") + " - " + entry.get("value")));
+        }
+        final List<String> tags = new ArrayList<>(described ? examples : constraints);
+        tags.addAll(described ? constraints : examples);
+        if (readOnly) {
+            tags.add("@readonly");
+        }
+        if (writeOnly) {
+            tags.add("@writeOnly");
+        }
+        final StringBuilder out = new StringBuilder();
+        if (!described) {
+            tags.forEach(tag -> out.append("  /** ").append(tag).append(" */\n"));
+            return out.toString();
+        }
+        if (deprecated) {
+            tags.add("@deprecated This property is deprecated.");
+        }
+        out.append("  /**\n   * ").append(text.comment(property.description)).append('\n');
+        tags.forEach(tag -> out.append("   * ").append(tag).append('\n'));
+        return out.append("   */\n").toString();
+    }
+
+    private static void addTag(List<String> tags, DocText text, String name, @Nullable Object value) {
+        if (value != null) {
+            tags.add("@" + name + " " + text.comment(value.toString()));
+        }
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -2297,6 +2403,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
+                writeDocBlocks(modelMap.getModel());
                 final Object libraries = extensions.get("libraryImportLines");
                 final Object models = extensions.get("modelImportLines");
                 if (libraries == null || models == null) {

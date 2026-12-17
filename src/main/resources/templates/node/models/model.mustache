@@ -7,23 +7,7 @@
 {{/vendorExtensions.importBlock}}
 {{#vendorExtensions.decided.enumeration}}
 
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-export const {{classname}} = {
+{{{vendorExtensions.nodeEnumDoc}}}export const {{classname}} = {
 {{#vendorExtensions.decided.members}}
   {{#doc}}
   /** {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}} */
@@ -36,43 +20,8 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/vendorExtensions.decided.enumeration}}
 {{^vendorExtensions.decided.enumeration}}
 {{#vendorExtensions.decided.exclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
 {{#vendorExtensions.decided.aliasUnion}}
-export type {{classname}} = {{#vendorExtensions.decided.aliasTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.aliasTypes}};
+{{{vendorExtensions.nodeSchemaDoc}}}export type {{classname}} = {{#vendorExtensions.decided.aliasTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.aliasTypes}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
  * recursive map value). A type alias has no class to decode into, so the constant below only names it. */
 export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.decided.aliasTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.decided.aliasTypes}}];
@@ -82,7 +31,7 @@ export const {{classname}} = {
 } as unknown as new () => {{classname}};
 {{/vendorExtensions.decided.aliasUnion}}
 {{^vendorExtensions.decided.aliasUnion}}
-export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+{{{vendorExtensions.nodeSchemaDoc}}}export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 {{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
     ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
@@ -185,42 +134,7 @@ export class {{classname}} {
 {{/vendorExtensions.decided.exclusiveUnion}}
 {{^vendorExtensions.decided.exclusiveUnion}}
 {{#vendorExtensions.decided.inclusiveUnion}}
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
+{{{vendorExtensions.nodeSchemaDoc}}}export type {{classname}}{{vendorExtensions.decided.aliasSuffix}} = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -388,12 +302,7 @@ export class {{classname}} {
 {{^vendorExtensions.decided.inclusiveUnion}}
 {{#vendorExtensions.decided.positional}}
 
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/description}}
-export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}];
+{{{vendorExtensions.nodeTupleDoc}}}export type {{classname}} = [{{#vars}}{{{vendorExtensions.decided.typeText}}}{{^-last}}, {{/-last}}{{/vars}}];
 /* What ObjectSerializer.deserialize takes to decode the tuple: a tuple has no class. */
 export const {{classname}} = {
   TUPLE_ITEMS: [{{#vars}}'{{{vendorExtensions.decided.typeText}}}'{{^-last}}, {{/-last}}{{/vars}}],
@@ -407,42 +316,7 @@ export const {{classname}} = {
 {{/vendorExtensions.decided.positional}}
 {{^vendorExtensions.decided.positional}}
 
-{{#vendorExtensions.decided.notedDeprecated}}
-/**
-{{#description}}
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
-{{/description}}
- * @deprecated This schema is deprecated.
-{{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
- */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#description}}
-{{#externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- *
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{^externalDocumentation}}
-/**
- * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{^description}}
-{{#externalDocumentation}}
-/**
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
- */
-{{/externalDocumentation}}
-{{/description}}
-{{/vendorExtensions.decided.notedDeprecated}}
-export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{/vendorExtensions.decided.parent}} {
+{{{vendorExtensions.nodeSchemaDoc}}}export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{/vendorExtensions.decided.parent}} {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -544,94 +418,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 
 {{#vars}}
 {{#vendorExtensions.decided.redeclared}}
-{{#description}}
-  /**
-   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{#example}}
-   * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-   * @example {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.pluralExamples}}
-{{#pattern}}
-   * @pattern {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/pattern}}
-{{#minLength}}
-   * @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minLength}}
-{{#maxLength}}
-   * @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maxLength}}
-{{#minimum}}
-   * @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minimum}}
-{{#maximum}}
-   * @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maximum}}
-{{#multipleOf}}
-   * @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/multipleOf}}
-{{#minItems}}
-   * @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/minItems}}
-{{#maxItems}}
-   * @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/maxItems}}
-{{#vendorExtensions.decided.notedReadOnly}}
-   * @readonly
-{{/vendorExtensions.decided.notedReadOnly}}
-{{#vendorExtensions.decided.notedWriteOnly}}
-   * @writeOnly
-{{/vendorExtensions.decided.notedWriteOnly}}
-{{#vendorExtensions.decided.notedDeprecated}}
-   * @deprecated This property is deprecated.
-{{/vendorExtensions.decided.notedDeprecated}}
-   */
-{{/description}}
-{{^description}}
-{{#vendorExtensions.decided.notedDeprecated}}
-  /** @deprecated This property is deprecated. */
-{{/vendorExtensions.decided.notedDeprecated}}
-{{^vendorExtensions.decided.notedDeprecated}}
-{{#pattern}}
-  /** @pattern {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}} */
-{{/pattern}}
-{{#minLength}}
-  /** @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minLength}}
-{{#maxLength}}
-  /** @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maxLength}}
-{{#minimum}}
-  /** @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minimum}}
-{{#maximum}}
-  /** @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maximum}}
-{{#multipleOf}}
-  /** @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/multipleOf}}
-{{#minItems}}
-  /** @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/minItems}}
-{{#maxItems}}
-  /** @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/maxItems}}
-{{#example}}
-  /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/example}}
-{{#vendorExtensions.pluralExamples}}
-  /** @example {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}} */
-{{/vendorExtensions.pluralExamples}}
-{{#vendorExtensions.decided.notedReadOnly}}
-  /** @readonly */
-{{/vendorExtensions.decided.notedReadOnly}}
-{{#vendorExtensions.decided.notedWriteOnly}}
-  /** @writeOnly */
-{{/vendorExtensions.decided.notedWriteOnly}}
-{{/vendorExtensions.decided.notedDeprecated}}
-{{/description}}
-  @Expose({ name: '{{{vendorExtensions.wireLiteral}}}' })
+{{{vendorExtensions.nodePropertyDoc}}}  @Expose({ name: '{{{vendorExtensions.wireLiteral}}}' })
 {{#vendorExtensions.decided}}
 {{#shape}}
 {{#decimalNumber}}

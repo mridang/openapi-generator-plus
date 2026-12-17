@@ -2037,10 +2037,8 @@ node/index.mustache	section:perSchemeAuthExports	1
 node/makefile.mustache	branch:generateExamples	2
 node/models/model.mustache	branch:dateTime	2
 node/models/model.mustache	branch:defaultText	2
-node/models/model.mustache	branch:description	14
 node/models/model.mustache	branch:doc	1
 node/models/model.mustache	branch:enumeration	1
-node/models/model.mustache	branch:externalDocumentation	12
 node/models/model.mustache	branch:hasClass	1
 node/models/model.mustache	branch:last	2
 node/models/model.mustache	branch:nullable	2
@@ -2058,9 +2056,6 @@ node/models/model.mustache	branch:vendorExtensions.decided.exclusiveUnion	2
 node/models/model.mustache	branch:vendorExtensions.decided.hasNotedRequired	1
 node/models/model.mustache	branch:vendorExtensions.decided.hasPassword	1
 node/models/model.mustache	branch:vendorExtensions.decided.inclusiveUnion	2
-node/models/model.mustache	branch:vendorExtensions.decided.notedDeprecated	11
-node/models/model.mustache	branch:vendorExtensions.decided.notedReadOnly	2
-node/models/model.mustache	branch:vendorExtensions.decided.notedWriteOnly	2
 node/models/model.mustache	branch:vendorExtensions.decided.openProperties	6
 node/models/model.mustache	branch:vendorExtensions.decided.parent	3
 node/models/model.mustache	branch:vendorExtensions.decided.positional	2
@@ -2101,14 +2096,6 @@ node/models/model.mustache	section:item.unionAlias	4
 node/models/model.mustache	section:item.variantTypes	2
 node/models/model.mustache	section:list	5
 node/models/model.mustache	section:map	2
-node/models/model.mustache	section:maxItems	2
-node/models/model.mustache	section:maxLength	2
-node/models/model.mustache	section:maximum	2
-node/models/model.mustache	section:minItems	2
-node/models/model.mustache	section:minLength	2
-node/models/model.mustache	section:minimum	2
-node/models/model.mustache	section:multipleOf	2
-node/models/model.mustache	section:pattern	2
 node/models/model.mustache	section:text	1
 node/models/model.mustache	section:time	2
 node/models/model.mustache	section:unformattedInteger	1
@@ -2122,7 +2109,6 @@ node/models/model.mustache	section:vendorExtensions.decided	5
 node/models/model.mustache	section:vendorExtensions.decidedEnum	2
 node/models/model.mustache	section:vendorExtensions.discriminatorDefault	2
 node/models/model.mustache	section:vendorExtensions.importBlock	1
-node/models/model.mustache	section:vendorExtensions.pluralExamples	2
 node/package.mustache	branch:appDescription	2
 node/package.mustache	branch:appName	2
 node/package.mustache	branch:generateTests	1
