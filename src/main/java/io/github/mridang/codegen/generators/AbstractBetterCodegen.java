@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
@@ -6996,7 +6997,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
                 param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
-                .withDocLine(this::docLineText));
+                .withDocLine(this::docLineText)
+                .withSyntax(parameterSyntax()));
 
         // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
@@ -7269,6 +7271,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected ArgumentSyntax argumentSyntax() {
         return new ArgumentSyntax();
+    }
+
+    /**
+     * How this language writes a parameter where the text depends on whether it may be absent or
+     * null. Templates read a form as {@code {{{vendorExtensions.decided.paramText.<form>}}}}.
+     *
+     * @return the forms this language declares, none by default
+     */
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax();
+    }
+
+    /**
+     * How this language writes a model property where the text depends on whether it may be absent
+     * or null. Templates read a form as {@code {{{fieldText.<form>}}}} in a loop over decided
+     * fields, and as {@code {{{vendorExtensions.presence.fieldText.<form>}}}} in a loop over properties.
+     *
+     * @return the forms this language declares, none by default
+     */
+    protected PresenceSyntax fieldSyntax() {
+        return new PresenceSyntax();
     }
 
     /** A decided argument under the keys the templates read it by. */
@@ -10183,6 +10206,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 model.vendorExtensions.put("decided", view);
                 view.spellDocs(this::docLineText);
+                view.spellPresence(fieldSyntax());
                 view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
                 if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
                     model.vendorExtensions.put(
@@ -10191,6 +10215,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (model.vars != null) {
                     model.vars.forEach(
                             var -> DecidedViews.docs(var.vendorExtensions, this::docProseText, this::docBlockText));
+                }
+                final PresenceSyntax fieldForms = fieldSyntax();
+                for (final List<CodegenProperty> properties : Arrays.asList(model.vars, model.allVars,
+                        model.requiredVars, model.optionalVars, model.readWriteVars, model.parentVars)) {
+                    if (properties != null) {
+                        properties.forEach(property -> property.vendorExtensions.put(
+                                DecidedProperty.KEY, new DecidedProperty(property, fieldForms)));
+                    }
                 }
                 model.vendorExtensions.put("classSnakeName", NamingConvention.SNAKE_CASE.apply(model.classname));
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();

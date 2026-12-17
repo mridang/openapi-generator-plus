@@ -45,6 +45,8 @@ public final class DecidedParameter {
     }
 
     private final CodegenParameter parameter;
+    private io.github.mridang.codegen.generators.PresenceSyntax syntax =
+            new io.github.mridang.codegen.generators.PresenceSyntax();
     private final Query query;
     private final boolean stringTyped;
     private final String getterName;
@@ -79,6 +81,42 @@ public final class DecidedParameter {
 
     private static boolean flag(CodegenParameter parameter, String key) {
         return parameter.vendorExtensions != null && Boolean.TRUE.equals(parameter.vendorExtensions.get(key));
+    }
+
+    /**
+     * Gives the parameter the forms the language writes by presence.
+     *
+     * @param forms the language's presence syntax
+     * @return this parameter
+     */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "the syntax is the language's declaration and is only read")
+    public DecidedParameter withSyntax(io.github.mridang.codegen.generators.PresenceSyntax forms) {
+        this.syntax = forms;
+        return this;
+    }
+
+    /** The parameter in each form the language declares by presence, by form name. */
+    public Map<String, String> paramText() {
+        return syntax.write(parameter.required, parameter.isNullable, Boolean.TRUE.equals(valueOptionsNullable()),
+                this::placeholder);
+    }
+
+    @Nullable
+    private Object placeholder(String key) {
+        if (key.startsWith("ext:")) {
+            return parameter.vendorExtensions.get(key.substring(4));
+        }
+        switch (key) {
+            case "name":
+                return parameter.paramName;
+            case "type":
+                return parameter.dataType;
+            case "wire":
+                return parameter.baseName;
+            default:
+                return null;
+        }
     }
 
     /** How the parameter is written when it is a query parameter. */

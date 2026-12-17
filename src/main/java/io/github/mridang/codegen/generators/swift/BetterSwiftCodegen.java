@@ -965,4 +965,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .form("parameterWithDefault", "*?", "%{name}: %{type}? = nil")
                 .form("parameterWithDefault", "server", "%{name}: (any %{type})? = nil");
     }
+
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax fieldSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .form("decodeSuffix", "required", "")
+                .form("decodeSuffix", "requiredNullable", "Nullable")
+                .form("decodeSuffix", "optional", "IfPresent");
+    }
 }

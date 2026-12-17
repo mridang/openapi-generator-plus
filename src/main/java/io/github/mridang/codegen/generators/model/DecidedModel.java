@@ -481,6 +481,7 @@ public final class DecidedModel {
             this.bareName = other.bareName;
             this.optionalDefault = other.optionalDefault;
             this.docSpelling = other.docSpelling;
+            this.syntax = other.syntax;
             return this;
         }
 
@@ -985,6 +986,24 @@ public final class DecidedModel {
         }
 
         private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+        private io.github.mridang.codegen.generators.PresenceSyntax syntax =
+                new io.github.mridang.codegen.generators.PresenceSyntax();
+
+        /** The field in each form the language declares by presence, by form name. */
+        public Map<String, String> fieldText() {
+            return syntax.write(required, nullable, false, key -> {
+                switch (key) {
+                    case "name":
+                        return name;
+                    case "type":
+                        return typeText;
+                    case "wire":
+                        return wireName;
+                    default:
+                        return null;
+                }
+            });
+        }
 
         /** The description of the field as the language writes it in one line of documentation. */
         @Nullable
@@ -1927,6 +1946,21 @@ public final class DecidedModel {
         }
         members().forEach(member -> member.docSpelling = spelling);
         nestedEnums().forEach(nested -> nested.spellDocs(spelling));
+    }
+
+    /**
+     * Gives the fields of the model and of its nested enums the forms the language writes by presence.
+     *
+     * @param forms the language's presence syntax
+     */
+    public void spellPresence(io.github.mridang.codegen.generators.PresenceSyntax forms) {
+        for (final Field field : fields()) {
+            field.syntax = forms;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellPresence(forms);
+            }
+        }
+        nestedEnums().forEach(nested -> nested.spellPresence(forms));
     }
 
     @Nullable

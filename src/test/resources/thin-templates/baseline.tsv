@@ -12,7 +12,7 @@ csharp/api/api.mustache	branch:headerParams	2
 csharp/api/api.mustache	branch:nullable	7
 csharp/api/api.mustache	branch:produces	1
 csharp/api/api.mustache	branch:queryParams	2
-csharp/api/api.mustache	branch:required	16
+csharp/api/api.mustache	branch:required	4
 csharp/api/api.mustache	branch:vendorExtensions.decided.allowReserved	6
 csharp/api/api.mustache	branch:vendorExtensions.decided.cookieStyle	2
 csharp/api/api.mustache	branch:vendorExtensions.decided.pathAllowReserved	2
@@ -24,7 +24,6 @@ csharp/api/api.mustache	branch:vendorExtensions.decided.queryStyledAllowEmpty	1
 csharp/api/api.mustache	branch:vendorExtensions.decided.valueCollectionFormat	6
 csharp/api/api.mustache	branch:vendorExtensions.decided.valueFormAllowReserved	8
 csharp/api/api.mustache	branch:vendorExtensions.decided.valueFormStyled	4
-csharp/api/api.mustache	branch:vendorExtensions.decided.valueOptionsNullable	8
 csharp/api/api.mustache	branch:vendorExtensions.decided.valuePartContentType	4
 csharp/api/api.mustache	branch:vendorExtensions.decided.valuePartEncoded	4
 csharp/api/api.mustache	branch:vendorExtensions.decided.valuePartHeaders	2
@@ -68,7 +67,7 @@ csharp/api/api.mustache	section:isDeprecated	4
 csharp/api/api.mustache	section:isLast	2
 csharp/api/api.mustache	section:isMap	2
 csharp/api/api.mustache	section:isRange	2
-csharp/api/api.mustache	section:required	10
+csharp/api/api.mustache	section:required	6
 csharp/api/api.mustache	section:tagDescription	1
 csharp/api/api.mustache	section:tagExternalDocs	1
 csharp/api/api.mustache	section:tagParent	1
@@ -294,12 +293,11 @@ csharp/usage_statements.mustache	section:returnType	2
 dart/abstract_api_client.mustache	branch:decided.clientApiKeyHeaderNames	1
 dart/abstract_api_client.mustache	section:nameLower	1
 dart/analysis_options.mustache	branch:generateTests	1
-dart/api/api.mustache	branch:decidedSlot.slotOptions	18
+dart/api/api.mustache	branch:decidedSlot.slotOptions	4
 dart/api/api.mustache	branch:description	2
 dart/api/api.mustache	branch:externalDocs	2
 dart/api/api.mustache	branch:isArray	8
 dart/api/api.mustache	branch:notes	2
-dart/api/api.mustache	branch:nullable	7
 dart/api/api.mustache	branch:summary	2
 dart/api/api.mustache	branch:vendorExtensions.decided.namedExamples	2
 dart/api/api.mustache	branch:vendorExtensions.decided.opAuthMethods	4
@@ -312,11 +310,11 @@ dart/api/api.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	12
 dart/api/api.mustache	branch:vendorExtensions.decided.opHasOptionsParam	4
 dart/api/api.mustache	branch:vendorExtensions.decided.opHasPagesMethod	2
 dart/api/api.mustache	branch:vendorExtensions.decided.opIdAsWritten	4
-dart/api/api.mustache	branch:vendorExtensions.decided.opOptionsParamRequired	17
+dart/api/api.mustache	branch:vendorExtensions.decided.opOptionsParamRequired	10
 dart/api/api.mustache	branch:vendorExtensions.decided.opResponseSummaries	2
 dart/api/api.mustache	branch:vendorExtensions.decided.opReturns	16
 dart/api/api.mustache	branch:vendorExtensions.decided.opSecurityNone	4
-dart/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	13
+dart/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	12
 dart/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	4
 dart/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	1
 dart/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	1
@@ -990,12 +988,9 @@ elixir/test/value_serializer_test.mustache	branch:generateTests	1
 elixir/usage_statements.mustache	branch:decided.clientExampleOperation	1
 elixir/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 go/api/api.mustache	branch:-first	1
-go/api/api.mustache	branch:decidedSlot.slotBody	8
 go/api/api.mustache	branch:decidedSlot.slotOptions	1
-go/api/api.mustache	branch:decidedSlot.slotPath	8
 go/api/api.mustache	branch:description	2
 go/api/api.mustache	branch:externalDocs	1
-go/api/api.mustache	branch:nullable	8
 go/api/api.mustache	branch:summary	1
 go/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 go/api/api.mustache	branch:vendorExtensions.decided.opAuthMethods	4
@@ -1016,7 +1011,7 @@ go/api/api.mustache	branch:vendorExtensions.decided.opOperationExamples	1
 go/api/api.mustache	branch:vendorExtensions.decided.opReturns	16
 go/api/api.mustache	branch:vendorExtensions.decided.opSecurityAlternatives	2
 go/api/api.mustache	branch:vendorExtensions.decided.opSecurityNone	4
-go/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	9
+go/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	1
 go/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	8
 go/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	2
 go/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	6
@@ -1029,7 +1024,7 @@ go/api/api.mustache	branch:vendorExtensions.decided.paramBinary	1
 go/api/api.mustache	section:defaultValue	1
 go/api/api.mustache	section:goStringLiteral	6
 go/api/api.mustache	section:hasDescription	1
-go/api/api.mustache	section:hasEnumValues	5
+go/api/api.mustache	section:hasEnumValues	3
 go/api/api.mustache	section:hasSchema	2
 go/api/api.mustache	section:hasSseTerminator	2
 go/api/api.mustache	section:isRange	2
@@ -1307,7 +1302,7 @@ java/api/api.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	4
 java/api/api.mustache	lambda:javadocDescription	15
 java/api/api.mustache	section:hasBodyReturn	1
 java/api/api.mustache	section:hasDescription	2
-java/api/api.mustache	section:hasEnumValues	5
+java/api/api.mustache	section:hasEnumValues	1
 java/api/api.mustache	section:hasFormParams	4
 java/api/api.mustache	section:hasSseTerminator	2
 java/api/api.mustache	section:isDeprecated	2
@@ -1549,7 +1544,6 @@ java/readme.mustache	section:hasPagedOperation	1
 java/readme.mustache	section:isModel	3
 java/servers.mustache	branch:decided.clientServerConfigs	2
 java/servers.mustache	lambda:javadocDescription	1
-java/servers.mustache	section:hasEnumValues	2
 java/servers.mustache	section:hasVariables	2
 java/servers.mustache	section:serverDescription	3
 java/servers.mustache	section:serverName	2
@@ -1634,7 +1628,7 @@ kotlin/api/api.mustache	section:hasAnySecurityNoneOp	1
 kotlin/api/api.mustache	section:hasBinaryStream	1
 kotlin/api/api.mustache	section:hasBodySource	1
 kotlin/api/api.mustache	section:hasDescription	1
-kotlin/api/api.mustache	section:hasEnumValues	5
+kotlin/api/api.mustache	section:hasEnumValues	1
 kotlin/api/api.mustache	section:hasEventStream	1
 kotlin/api/api.mustache	section:hasFormParams	4
 kotlin/api/api.mustache	section:hasJsonLinesStream	1
@@ -1835,7 +1829,6 @@ kotlin/readme.mustache	section:hasInfoBlock	1
 kotlin/readme.mustache	section:hasPagedOperation	1
 kotlin/readme.mustache	section:isModel	3
 kotlin/servers.mustache	branch:decided.clientServerConfigs	2
-kotlin/servers.mustache	section:hasEnumValues	2
 kotlin/servers.mustache	section:hasVariables	2
 kotlin/servers.mustache	section:serverDescription	3
 kotlin/servers.mustache	section:serverName	2
@@ -2689,7 +2682,7 @@ python/api/api.mustache	branch:vendorExtensions.decidedCall.callSuccessResponses
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	4
 python/api/api.mustache	section:hasAnySecurityNoneOp	1
 python/api/api.mustache	section:hasDescription	1
-python/api/api.mustache	section:hasEnumValues	5
+python/api/api.mustache	section:hasEnumValues	1
 python/api/api.mustache	section:hasServerTypeDefs	1
 python/api/api.mustache	section:hasSseTerminator	1
 python/api/api.mustache	section:isBinary	2
@@ -3604,13 +3597,11 @@ rust/usage_statements.mustache	branch:decidedSlot.slotOptions	1
 rust/usage_statements.mustache	branch:decidedSlot.slotServer	1
 rust/usage_statements.mustache	branch:vendorExtensions.decided.opReturns	2
 rust/usage_statements.mustache	branch:vendorExtensions.decided.opSignatureArgs	2
-swift/api/api.mustache	branch:decidedSlot.slotBody	4
-swift/api/api.mustache	branch:decidedSlot.slotOptions	5
-swift/api/api.mustache	branch:decidedSlot.slotServer	13
+swift/api/api.mustache	branch:decidedSlot.slotOptions	1
+swift/api/api.mustache	branch:decidedSlot.slotServer	1
 swift/api/api.mustache	branch:description	4
 swift/api/api.mustache	branch:externalDocs	1
 swift/api/api.mustache	branch:hasDescription	1
-swift/api/api.mustache	branch:nullable	4
 swift/api/api.mustache	branch:tuple	4
 swift/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opDeprecated	3
@@ -3621,9 +3612,8 @@ swift/api/api.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	5
 swift/api/api.mustache	branch:vendorExtensions.decided.opHasOperationExamples	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opOperationExamples	1
-swift/api/api.mustache	branch:vendorExtensions.decided.opOptionsParamRequired	4
 swift/api/api.mustache	branch:vendorExtensions.decided.opReturns	9
-swift/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	7
+swift/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	6
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	3
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	4
@@ -3633,7 +3623,7 @@ swift/api/api.mustache	branch:vendorExtensions.decided.opStreamsSse	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opSuccessResponses	2
 swift/api/api.mustache	branch:vendorExtensions.decided.pagingUrlPaged	1
 swift/api/api.mustache	section:hasDescription	2
-swift/api/api.mustache	section:hasEnumValues	7
+swift/api/api.mustache	section:hasEnumValues	1
 swift/api/api.mustache	section:hasSseTerminator	1
 swift/api/api.mustache	section:isBodyParam	1
 swift/api/api.mustache	section:isPathParam	1
@@ -3753,8 +3743,8 @@ swift/models/decode_field.mustache	section:checkedNumber	2
 swift/models/decode_field.mustache	section:decimalString	1
 swift/models/decode_field.mustache	section:defaultText	10
 swift/models/decode_field.mustache	section:holdsTemporal	2
-swift/models/decode_field.mustache	section:nullable	7
-swift/models/decode_field.mustache	section:required	12
+swift/models/decode_field.mustache	section:nullable	5
+swift/models/decode_field.mustache	section:required	8
 swift/models/decode_field.mustache	section:shape	1
 swift/models/decode_field.mustache	section:shape.decimalString	1
 swift/models/decode_field.mustache	section:shape.list	2
@@ -3849,7 +3839,6 @@ swift/readme.mustache	section:appSummary	1
 swift/readme.mustache	section:authors	1
 swift/readme.mustache	section:hasPagedOperation	1
 swift/servers.mustache	branch:decided.clientServerConfigs	2
-swift/servers.mustache	section:hasEnumValues	2
 swift/servers.mustache	section:hasVariables	2
 swift/servers.mustache	section:serverDescription	2
 swift/servers.mustache	section:serverName	1

@@ -1056,4 +1056,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .literal(modelDescriptor()::stringLiteral);
     }
 
+
+    @Override
+    protected io.github.mridang.codegen.generators.PresenceSyntax parameterSyntax() {
+        return new io.github.mridang.codegen.generators.PresenceSyntax()
+                .options("guard", "", "options != null && ")
+                .form("optionPresent", "required", "%{guard}(object?) options.%{ext:pascalName} is not null")
+                .form("optionPresent", "optional", "%{guard}options.%{ext:pascalName} is not null");
+    }
 }
