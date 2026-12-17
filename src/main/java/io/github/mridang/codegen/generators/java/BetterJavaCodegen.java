@@ -657,19 +657,14 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Registers the {@code javadocDescription} lambda. An OpenAPI description is
-     * free prose and may contain angle brackets; javadoc and checkstyle both
-     * read those as HTML, and an unclosed tag makes the whole doc comment
-     * unparseable.
+     * Registers the Java lambdas: inline code in a doc comment and string literal escaping. Prose
+     * in a doc comment goes through the shared {@code docComment} lambda.
      */
     @Override
     protected com.google.common.collect.ImmutableMap.Builder<
                     String, com.samskivert.mustache.Mustache.Lambda>
             addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put(
-                        "javadocDescription",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())))
                 .put(
                         "javadocCode",
                         (fragment, writer) -> writer.write(javadocCode(fragment.execute(), docText())))

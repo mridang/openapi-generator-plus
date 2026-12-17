@@ -39,7 +39,7 @@ public final class {{className}} {
      * Creates an options instance with the required parameters.
      *
 {{#requiredParams}}
-     * @param {{paramName}} {{#description}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
+     * @param {{paramName}} {{#description}}{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
 {{/requiredParams}}
      */
     public {{className}}({{#requiredParams}}{{#requiredNullable}}@Nullable {{/requiredNullable}}{{{dataType}}} {{paramName}}{{^-last}}, {{/-last}}{{/requiredParams}}) {
@@ -59,12 +59,12 @@ public final class {{className}} {
      * Sets the {@code {{baseName}}} parameter.
 {{#description}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/description}}
      *
-     * @param {{paramName}} {{#description}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
+     * @param {{paramName}} {{#description}}{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}{{/description}}{{^description}}the {@code {{baseName}}} parameter{{/description}}
 {{#pluralExamples}}
-     *     Example — {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+     *     Example — {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
 {{/pluralExamples}}
      * @return this options instance for chaining
 {{#deprecated}}
@@ -93,7 +93,7 @@ public final class {{className}} {
      * Returns the {@code {{baseName}}} parameter.
 {{#description}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/description}}
      *
      * @return the {@code {{baseName}}} parameter, or {@code null} if unset
@@ -108,7 +108,7 @@ public final class {{className}} {
      * Returns the {@code {{baseName}}} parameter.
 {{#description}}
      *
-     * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * <p>{{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/description}}
      *
      * @return the {@code {{baseName}}} parameter{{#requiredNullable}}, or {@code null}{{/requiredNullable}}

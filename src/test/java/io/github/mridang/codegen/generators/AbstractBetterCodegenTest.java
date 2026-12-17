@@ -3064,7 +3064,7 @@ class AbstractBetterCodegenTest {
             Set.of(
                     "docComment", "singleLine", "pyDocstring", "doubleQuotedBody", "rubyQuoted",
                     "quotedLiteral", "tsComment", "rubyComment", "dartDocLines", "goLineComment",
-                    "goBlockComment", "escapeXml", "elixirComment", "javadocDescription",
+                    "goBlockComment", "escapeXml", "elixirComment",
                     "phpdocDescription", "kdoc", "kotlinString", "kotlinDollar", "kotlinChunked",
                     "javaString", "stringLiteral", "tsString", "dartString", "rustString",
                     "swiftString", "phpSingleQuoted", "elixirString", "goStringLiteral",
