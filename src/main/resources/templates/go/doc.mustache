@@ -1,8 +1,8 @@
 {{>api_info}}
 
-// Package {{packageName}} is the Go client for {{#appName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/appName}}{{^appName}}the API{{/appName}}.
-{{#appDescriptionProse}}
+// Package {{packageName}} is the Go client for {{#goClient.appNames}}{{{.}}}{{/goClient.appNames}}{{#goClient.unnamed}}the API{{/goClient.unnamed}}.
+{{#goClient.descriptions}}
 //
-// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/appDescriptionProse}}
+// {{{.}}}
+{{/goClient.descriptions}}
 package {{packageName}}

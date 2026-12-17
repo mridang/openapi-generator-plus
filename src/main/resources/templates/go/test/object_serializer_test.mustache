@@ -6048,11 +6048,11 @@ func TestObjectSerializer_EveryModelRoundTripsRandomSchemaValidValuesThroughJSON
 		name  string
 		check func([]byte) (bool, error)
 	}{
-{{#decided.clientRoundTripModels}}
+{{#goClient.roundTripModels}}
 		{"{{classname}}", func(data []byte) (bool, error) {
-			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#decided.rowComparesByOperator}}*first == *second{{/decided.rowComparesByOperator}}{{^decided.rowComparesByOperator}}first.Equal(second){{/decided.rowComparesByOperator}} })
+			return roundTripMatches(data, func(first, second *models.{{classname}}) bool { return {{#operatorComparisons}}*first == *second{{/operatorComparisons}}{{#equalComparisons}}first.Equal(second){{/equalComparisons}} })
 		}},
-{{/decided.clientRoundTripModels}}
+{{/goClient.roundTripModels}}
 	}
 	for _, model := range cases {
 		faker := &roundTripFaker{faker: gofakeit.New(roundTripSeed), schemas: schemas}

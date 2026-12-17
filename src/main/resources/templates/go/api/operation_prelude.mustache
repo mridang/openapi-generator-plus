@@ -8,7 +8,7 @@
 	}
 {{#pathParams}}
 	if err := requirePathParam("{{paramName}}", {{paramName}}); err != nil {
-		return nil, fmt.Errorf("%w when calling {{classname}}.{{operationId}}", err)
+		return nil, fmt.Errorf("%w when calling {{operations.classname}}.{{operationId}}", err)
 	}
 {{/pathParams}}
 {{! query/header/form/cookie params live on
@@ -21,15 +21,31 @@
     param produced duplicate, unreachable guards when an operation had two or
     more required non-string params of the same kind. The per-field presence
     checks below run after it, so they can safely dereference `options`. }}
-{{#vendorExtensions.hasRequiredOptionsParam}}
+{{#vendorExtensions.go.requiredOptions}}
 	if options == nil {
-		return nil, fmt.Errorf("%w: options are required when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter)
+		return nil, fmt.Errorf("%w: options are required when calling {{operations.classname}}.{{operationId}}", ErrMissingRequiredParameter)
 	}
-{{/vendorExtensions.hasRequiredOptionsParam}}
-{{{vendorExtensions.goRequiredGuards}}}
+{{/vendorExtensions.go.requiredOptions}}
+{{#vendorExtensions.go.requiredGuards}}
+{{#nullableTexts}}
+	if options.{{{field}}} != nil && *options.{{{field}}} == "" {
+{{/nullableTexts}}
+{{#texts}}
+	if options.{{{field}}} == "" {
+{{/texts}}
+{{#files}}
+	if options.{{{field}}} == nil {
+{{/files}}
+{{#arrays}}
+	if len(options.{{{field}}}) == 0 {
+{{/arrays}}
+		return nil, fmt.Errorf("%w '%s' when calling {{{operations.classname}}}.{{{operationId}}}", ErrMissingRequiredParameter, "{{{paramName}}}")
+	}
+{{/vendorExtensions.go.requiredGuards}}
+
 	path := "{{{path}}}"
 {{#pathParams}}
-{{#vendorExtensions.decided.paramGoContent}}
+{{#vendorExtensions.go.contentValues}}
 	/* A parameter declared with content (not schema) is encoded through the
 	 * SDK's own object serializer, exactly like a request body. */
 	{
@@ -39,9 +55,8 @@
 		}
 		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", encodePathSegment(string(contentBytes)))
 	}
-{{/vendorExtensions.decided.paramGoContent}}
-{{^vendorExtensions.decided.paramGoContent}}
-{{#vendorExtensions.decided.paramDate}}
+{{/vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.datePaths}}
 	/* A date is formatted as YYYY-MM-DD first and then styled like any other
 	 * path value, so a matrix or label style on a date parameter applies too. */
 	{
@@ -49,10 +64,10 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.go.reservedPaths}}allowReservedInPath({{/vendorExtensions.go.reservedPaths}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.go.reservedPaths}}){{/vendorExtensions.go.reservedPaths}})
 	}
-{{/vendorExtensions.decided.paramDate}}
-{{^vendorExtensions.decided.paramDate}}
+{{/vendorExtensions.go.datePaths}}
+{{#vendorExtensions.go.styledPaths}}
 	/* Path params route through serializeStyled so OAS path styles
 	 * (simple/matrix/label) and arrays are applied, and each value is
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
@@ -62,25 +77,22 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.go.reservedPaths}}allowReservedInPath({{/vendorExtensions.go.reservedPaths}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.go.reservedPaths}}){{/vendorExtensions.go.reservedPaths}})
 	}
-{{/vendorExtensions.decided.paramDate}}
-{{/vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.styledPaths}}
 {{/pathParams}}
-{{#servers}}
-{{#-first}}
+{{#vendorExtensions.go.serverOverrides}}
 	if server != nil {
 		serverUrl := server.GetUrl()
 		if strings.HasPrefix(serverUrl, "http://") || strings.HasPrefix(serverUrl, "https://") {
 			path = serverUrl + path
 		}
 	}
-{{/-first}}
-{{/servers}}
+{{/vendorExtensions.go.serverOverrides}}
 
 	queryParams := make(map[string]any)
 {{#queryParams}}
-{{#vendorExtensions.decided.queryStyledAllowEmpty}}
+{{#vendorExtensions.go.allowEmptyQueries}}
 	/* allowEmptyValue means the server tolerates an empty value WHEN the client
 	 * sends the key; it does not require the SDK to always send the key. When the
 	 * caller omits the optional value, the key is omitted entirely (matching the
@@ -88,16 +100,16 @@
 	 * caller still flows through serializeStyled and emits the bare "key=". */
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
 			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
-{{/vendorExtensions.decided.queryStyledAllowEmpty}}
-{{#vendorExtensions.decided.queryDeepObject}}
-	{{^vendorExtensions.decided.valueAlwaysSet}}if options != nil && options.{{nameInPascalCase}} != nil {{/vendorExtensions.decided.valueAlwaysSet}}{
+{{/vendorExtensions.go.allowEmptyQueries}}
+{{#vendorExtensions.go.deepObjectQueries}}
+	{{#vendorExtensions.go.presenceTests}}if options != nil && options.{{nameInPascalCase}} != nil {{/vendorExtensions.go.presenceTests}}{
 		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
 		if err != nil {
 			return nil, err
@@ -106,8 +118,8 @@
 			queryParams[k] = v
 		}
 	}
-{{/vendorExtensions.decided.queryDeepObject}}
-{{#vendorExtensions.decided.queryContent}}
+{{/vendorExtensions.go.deepObjectQueries}}
+{{#vendorExtensions.go.contentQueries}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		/* The same serializer as request bodies (no HTML escaping, canonical
 		 * date-times, wire names); a failure is returned as a
@@ -118,8 +130,8 @@
 		}
 		queryParams["{{{vendorExtensions.wireLiteral}}}"] = string(jsonBytes)
 	}
-{{/vendorExtensions.decided.queryContent}}
-{{#vendorExtensions.decided.queryRequiredNullable}}
+{{/vendorExtensions.go.contentQueries}}
+{{#vendorExtensions.go.requiredNullableQueries}}
 	/* Required nullable query param: the Options field is a pointer. A nil
 	 * pointer is sent as the key with an empty value; a typed nil pointer must
 	 * not reach serializeStyled inside an any, so it is tested here. */
@@ -127,44 +139,41 @@
 		queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
 	} else {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
 			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.decided.queryStyled}}
-{{#required}}
+{{/vendorExtensions.go.requiredNullableQueries}}
+{{#vendorExtensions.go.requiredStyledQueries}}
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
 		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 	}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.go.requiredStyledQueries}}
+{{#vendorExtensions.go.optionalStyledQueries}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
 			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
-{{/required}}
-{{/vendorExtensions.decided.queryStyled}}
+{{/vendorExtensions.go.optionalStyledQueries}}
 {{/queryParams}}
 
 	headerParams := make(map[string]string)
 {{#headerParams}}
-{{#vendorExtensions.decided.paramGoContent}}
-{{#required}}
+{{#vendorExtensions.go.requiredContentValues}}
 	/* Required content header param: encoded by the SDK's own serializer. */
 	{
 		contentBytes, err := serialize(options.{{nameInPascalCase}})
@@ -173,8 +182,8 @@
 		}
 		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
 	}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.go.requiredContentValues}}
+{{#vendorExtensions.go.optionalContentValues}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		contentBytes, err := serialize(options.{{nameInPascalCase}})
 		if err != nil {
@@ -182,10 +191,8 @@
 		}
 		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
 	}
-{{/required}}
-{{/vendorExtensions.decided.paramGoContent}}
-{{^vendorExtensions.decided.paramGoContent}}
-{{#required}}
+{{/vendorExtensions.go.optionalContentValues}}
+{{#vendorExtensions.go.requiredStyledValues}}
 	/* Required header param: non-pointer Options field, always present. */
 	{
 		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
@@ -194,8 +201,8 @@
 		}
 		headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
 	}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.go.requiredStyledValues}}
+{{#vendorExtensions.go.optionalStyledValues}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
 			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
@@ -205,14 +212,13 @@
 			headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
 		}
 	}
-{{/required}}
-{{/vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.optionalStyledValues}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.go.cookies}}
 	var cookieParts []string
 {{#cookieParams}}
-{{#required}}
-{{#vendorExtensions.decided.cookieStyle}}
+{{#vendorExtensions.go.requiredValues}}
+{{#vendorExtensions.go.cookiePairs}}
 	/* A style: cookie parameter (OAS 3.2) is written as its own
 	 * name=value pairs by cookiePairs, which applies the same RFC 6265
 	 * cookie-octet check to every item, key and value. */
@@ -225,8 +231,8 @@
 			cookieParts = append(cookieParts, pairs)
 		}
 	}
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.go.cookiePairs}}
+{{#vendorExtensions.go.cookieValues}}
 	/* Required cookie param: non-pointer Options field, always present.
 	 * The serialized value is routed through isValidCookieValue (the same
 	 * RFC 6265 cookie-octet check the auth-cookie path in base_api applies)
@@ -236,7 +242,7 @@
 	 * how this function reports every other invalid-parameter condition. */
 	{
 		var cookieValue string
-{{#vendorExtensions.decided.paramGoContent}}
+{{#vendorExtensions.go.contentValues}}
 		{
 			contentBytes, cerr := serialize(options.{{nameInPascalCase}})
 			if cerr != nil {
@@ -244,8 +250,8 @@
 			}
 			cookieValue = encodeContentCookieValue(contentBytes)
 		}
-{{/vendorExtensions.decided.paramGoContent}}
-{{^vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.styledValues}}
 		{
 			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
@@ -253,17 +259,17 @@
 			}
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
-{{/vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.styledValues}}
 		if !isValidCookieValue(cookieValue) {
 			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 	}
-{{/vendorExtensions.decided.cookieStyle}}
-{{/required}}
-{{^required}}
+{{/vendorExtensions.go.cookieValues}}
+{{/vendorExtensions.go.requiredValues}}
+{{#vendorExtensions.go.optionalValues}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
-{{#vendorExtensions.decided.cookieStyle}}
+{{#vendorExtensions.go.cookiePairs}}
 		/* A style: cookie parameter (OAS 3.2) is written as its own
 		 * name=value pairs by cookiePairs, which applies the same RFC 6265
 		 * cookie-octet check to every item, key and value. */
@@ -276,13 +282,13 @@
 				cookieParts = append(cookieParts, pairs)
 			}
 		}
-{{/vendorExtensions.decided.cookieStyle}}
-{{^vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.go.cookiePairs}}
+{{#vendorExtensions.go.cookieValues}}
 		/* Optional cookie param: same RFC 6265 validation as the required
 		 * branch above. Fail closed by returning an error so a CR/LF or
 		 * control-char value cannot be injected into the Cookie header. */
 		var cookieValue string
-{{#vendorExtensions.decided.paramGoContent}}
+{{#vendorExtensions.go.contentValues}}
 		{
 			contentBytes, cerr := serialize(options.{{nameInPascalCase}})
 			if cerr != nil {
@@ -290,8 +296,8 @@
 			}
 			cookieValue = encodeContentCookieValue(contentBytes)
 		}
-{{/vendorExtensions.decided.paramGoContent}}
-{{^vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.contentValues}}
+{{#vendorExtensions.go.styledValues}}
 		{
 			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
@@ -299,26 +305,25 @@
 			}
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
-{{/vendorExtensions.decided.paramGoContent}}
+{{/vendorExtensions.go.styledValues}}
 		if !isValidCookieValue(cookieValue) {
 			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
-{{/vendorExtensions.decided.cookieStyle}}
+{{/vendorExtensions.go.cookieValues}}
 	}
-{{/required}}
+{{/vendorExtensions.go.optionalValues}}
 {{/cookieParams}}
 	if len(cookieParts) > 0 {
 		headerParams["Cookie"] = strings.Join(cookieParts, "; ")
 	}
-{{/hasCookieParams}}
+{{/vendorExtensions.go.cookies}}
 
-{{#vendorExtensions.decided.opFormFields}}
+{{#vendorExtensions.go.formBodies}}
 	formBody := make(map[string]any)
 	if options != nil {
 {{#formParams}}
-{{#required}}
-{{#vendorExtensions.decided.formStyled}}
+{{#vendorExtensions.go.requiredStyledFields}}
 		{
 			/* The field's Encoding Object declares style or explode: the value is
 			 * styled exactly as a query parameter, and the form encoder writes the
@@ -329,20 +334,18 @@
 			}
 			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
 		}
-{{/vendorExtensions.decided.formStyled}}
-{{^vendorExtensions.decided.formStyled}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
-{{/vendorExtensions.decided.formStyled}}
-{{/required}}
-{{^required}}
-{{#vendorExtensions.decided.paramFile}}
+{{/vendorExtensions.go.requiredStyledFields}}
+{{#vendorExtensions.go.requiredPlainFields}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
+{{/vendorExtensions.go.requiredPlainFields}}
+{{#vendorExtensions.go.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
 		}
-{{/vendorExtensions.decided.paramFile}}
-{{^vendorExtensions.decided.paramFile}}
+{{/vendorExtensions.go.optionalFileFields}}
+{{#vendorExtensions.go.optionalValueFields}}
 		if options.{{nameInPascalCase}} != nil {
-{{#vendorExtensions.decided.formStyled}}
+{{#vendorExtensions.go.styledFields}}
 			{
 				/* The field's Encoding Object declares style or explode: the value is
 				 * styled exactly as a query parameter, and the form encoder writes the
@@ -353,21 +356,23 @@
 				}
 				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
 			}
-{{/vendorExtensions.decided.formStyled}}
-{{^vendorExtensions.decided.formStyled}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormDerefValue}}}
-{{/vendorExtensions.decided.formStyled}}
+{{/vendorExtensions.go.styledFields}}
+{{#vendorExtensions.go.plainFields}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}*options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
+{{/vendorExtensions.go.plainFields}}
 		}
-{{/vendorExtensions.decided.paramFile}}
-{{/required}}
+{{/vendorExtensions.go.optionalValueFields}}
 {{/formParams}}
 	}
 	var requestBody any = formBody
-{{/vendorExtensions.decided.opFormFields}}
-{{^vendorExtensions.decided.opFormFields}}
-{{{vendorExtensions.goBodyDecl}}}
-{{/vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.hasMultipleConsumes}}
+{{/vendorExtensions.go.formBodies}}
+{{#vendorExtensions.go.absentBodies}}
+	var requestBody any
+{{/vendorExtensions.go.absentBodies}}
+{{#vendorExtensions.go.argumentBodies}}
+	var requestBody any = {{{.}}}
+{{/vendorExtensions.go.argumentBodies}}
+{{#vendorExtensions.go.contentTypeSelections}}
 	/* This operation declares more than one request Content-Type. The optional
 	 * WithRequestContentType call option lets the caller choose among the
 	 * declared types; when omitted it defaults to the first declared type,
@@ -380,12 +385,12 @@
 	 * supply a body the selected content-type accepts; a binary body is sent
 	 * byte-for-byte under any selected type, application/json included. The declared types are,
 	 * in order:
-{{#consumes}}
+{{#vendorExtensions.go.consumes}}
 	 *   - {{{mediaTypeDoc}}}
-{{/consumes}}
+{{/vendorExtensions.go.consumes}}
 	 */
-	declaredConsumes := []string{ {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} }
-{{^vendorExtensions.decided.opHasMediaRangeConsumes}}
+	declaredConsumes := []string{ {{#vendorExtensions.go.consumes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.go.consumes}} }
+{{#vendorExtensions.go.exactSelections}}
 	requestContentTypeValue := declaredConsumes[0]
 	if settings.contentType != nil {
 		matched := false
@@ -396,8 +401,8 @@
 				break
 			}
 		}
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
-{{#vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.go.exactSelections}}
+{{#vendorExtensions.go.mediaRangeSelections}}
 	requestContentTypeValue := "{{vendorExtensions.op.effectiveConsumes}}"
 	if settings.contentType != nil {
 		/* D216: a concrete type inside a declared media range is accepted; a
@@ -413,7 +418,7 @@
 					matched = true
 				}
 			}
-			for _, prefix := range []string{ {{#vendorExtensions.decided.opMediaRangePrefixes}}"{{prefix}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opMediaRangePrefixes}} } {
+			for _, prefix := range []string{ {{#vendorExtensions.go.mediaRangePrefixes}}"{{prefix}}"{{separator}}{{/vendorExtensions.go.mediaRangePrefixes}} } {
 				if chosenConcrete && strings.HasPrefix(chosen, prefix) {
 					matched = true
 				}
@@ -422,14 +427,14 @@
 		if matched {
 			requestContentTypeValue = *settings.contentType
 		}
-{{/vendorExtensions.decided.opHasMediaRangeConsumes}}
+{{/vendorExtensions.go.mediaRangeSelections}}
 		if !matched {
 			return nil, fmt.Errorf(
 				"unsupported request content-type %q for {{operationId}}; declared types are %s",
 				*settings.contentType, bracketedList(declaredConsumes))
 		}
 	}
-{{#hasFormParams}}
+{{#vendorExtensions.go.rawFileSelections}}
 	/* When a multipart/form-data operation ALSO declares a raw binary request
 	 * Content-Type (e.g. application/octet-stream), selecting that type must put
 	 * the single binary part's RAW BYTES on the wire — not the multipart form
@@ -439,11 +444,11 @@
 	 * under the chosen Content-Type. */
 	if !strings.HasPrefix(requestContentTypeValue, "multipart/") {
 {{#formParams}}
-{{#vendorExtensions.decided.paramFile}}
+{{#vendorExtensions.go.files}}
 		requestBody = options.{{nameInPascalCase}}
-{{/vendorExtensions.decided.paramFile}}
+{{/vendorExtensions.go.files}}
 {{/formParams}}
 	}
-{{/hasFormParams}}
-{{/vendorExtensions.hasMultipleConsumes}}
+{{/vendorExtensions.go.rawFileSelections}}
+{{/vendorExtensions.go.contentTypeSelections}}
 

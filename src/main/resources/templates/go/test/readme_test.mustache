@@ -156,19 +156,13 @@ func TestReadme_TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShow
 	if end := strings.Index(section[4:], "\n### "); end >= 0 {
 		section = section[:end+4]
 	}
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#goClient.firstApiGroups}}
 	for _, name := range []string{"{{classname}}Interface", "{{clientClassName}}"} {
 		if !strings.Contains(section, name) {
 			t.Errorf("expected the section to name %s", name)
 		}
 	}
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/goClient.firstApiGroups}}
 }
 
 // goFences returns the body lines of every fence of text whose info string starts with go,
@@ -199,11 +193,11 @@ func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCall
 			t.Errorf("expected the quickstart to contain %q", want)
 		}
 	}
-{{#decided.clientHasExampleOperation}}
+{{#goClient.exampleCalls}}
 	if !strings.Contains(quickstart, "client.{{exampleOperationApi}}.{{exampleOperation.operationId}}(") {
 		t.Errorf("expected the quickstart to call {{exampleOperation.operationId}}")
 	}
-{{/decided.clientHasExampleOperation}}
+{{/goClient.exampleCalls}}
 }
 
 // bhv: langswift087

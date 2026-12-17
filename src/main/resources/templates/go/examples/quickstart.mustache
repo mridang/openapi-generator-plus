@@ -4,10 +4,10 @@
 package main
 
 import (
-{{#decided.clientHasExampleOperation}}
+{{#goClient.exampleCalls}}
 	"context"
 	"fmt"
-{{/decided.clientHasExampleOperation}}
+{{/goClient.exampleCalls}}
 	"log"
 	"os"
 
@@ -22,14 +22,13 @@ func main() {
 
 func run() error {
 	{{>usage_statements}}
-{{#decided.clientHasExampleOperation}}
+{{#goClient.exampleOperations}}
 
-	{{#decided.clientExampleOperation}}{{{vendorExtensions.goExampleAssign}}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{{decidedSlot.slotText.nilArgument}}}{{/vendorExtensions.decided.opSignatureArgs}})
+	{{#vendorExtensions.go.valueResults}}result, err :={{/vendorExtensions.go.valueResults}}{{#vendorExtensions.go.voidResults}}err ={{/vendorExtensions.go.voidResults}} client.{{exampleOperationApi}}.{{operationId}}(context.Background(){{#vendorExtensions.decided.opSignatureArgs}}, {{{decidedSlot.slotText.nilArgument}}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
 	}
-	{{{vendorExtensions.goExamplePrint}}}
-	{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+	{{#vendorExtensions.go.valueResults}}fmt.Println(result){{/vendorExtensions.go.valueResults}}{{#vendorExtensions.go.voidResults}}fmt.Println("done"){{/vendorExtensions.go.voidResults}}
+{{/goClient.exampleOperations}}
 	return nil
 }
