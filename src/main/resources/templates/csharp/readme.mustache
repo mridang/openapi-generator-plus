@@ -309,7 +309,7 @@ using {{packageName}}.Api.Options;
 
 public static class Download
 {
-    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{{exampleParameters}}}, string target)
+    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#exampleArguments}}, {{>api/declared_argument}}{{/exampleArguments}}, string target)
     {
         await using ByteStream stream = await client.{{group}}.{{operationId}}Async({{{arguments}}});
         Console.WriteLine(stream.StatusCode);
@@ -338,7 +338,7 @@ using {{packageName}}.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{exampleParameters}}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#exampleArguments}}, {{>api/declared_argument}}{{/exampleArguments}})
     {
         await using JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{group}}.{{operationId}}StreamAsync({{{arguments}}});
         await foreach ({{{vendorExtensions.op.streamItem}}} item in feed)
@@ -362,7 +362,7 @@ using {{packageName}}.Api.Options;
 
 public static class SseFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{exampleParameters}}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#exampleArguments}}, {{>api/declared_argument}}{{/exampleArguments}})
     {
         await using SseStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{group}}.{{operationId}}StreamAsync({{{arguments}}});
         await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItem}}}> item in feed)
@@ -392,7 +392,7 @@ using {{packageName}}.Api.Options;
 
 public static class ListEverything
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{exampleParameters}}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#exampleArguments}}, {{>api/declared_argument}}{{/exampleArguments}})
     {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{group}}.{{operationId}}PagesAsync({{{arguments}}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)

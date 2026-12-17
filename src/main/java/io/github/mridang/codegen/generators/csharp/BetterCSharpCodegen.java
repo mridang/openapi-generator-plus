@@ -932,12 +932,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 variant.put("csWithoutVariables", OptionalBlock.when(!variables));
                 final Object url = variant.get("url");
                 variant.put("csUrlLiteral", escapeStringLiteralBody(url == null ? "" : String.valueOf(url)));
-                final List<String> parameters = new ArrayList<>();
+                final List<Map<String, String>> parameters = new ArrayList<>();
                 final Object declared = variant.get("serverVariables");
                 if (declared instanceof List) {
                     for (final Object item : (List<?>) declared) {
                         final Map<String, Object> variable = (Map<String, Object>) item;
-                        parameters.add(variable.get("variableType") + " " + variable.get("camelName"));
+                        parameters.add(Map.of("separator", parameters.isEmpty() ? "" : ", ",
+                                "type", String.valueOf(variable.get("variableType")),
+                                "name", String.valueOf(variable.get("camelName"))));
                         variable.put("csEnums", OptionalBlock.when(Boolean.TRUE.equals(variable.get("hasEnumValues"))));
                         final Object values = variable.get("enumValues");
                         if (values instanceof List) {
@@ -952,7 +954,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         }
                     }
                 }
-                variant.put("csParameters", String.join(", ", parameters));
+                variant.put("csParameters", parameters);
             }
         }
     }
@@ -995,6 +997,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
                 final CodegenModel model = entry.getModel();
+                entry.put("csModel", List.of(model));
                 model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine));
                 for (final CodegenProperty property : model.vars) {
                     property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
@@ -1020,16 +1023,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         private static List<Boolean> when(boolean printed) {
             return OptionalBlock.when(printed);
-        }
-
-        /** The visibility of a constructor of the record. */
-        public String constructorVisibility() {
-            return decided().discriminatedBase() ? "protected " : "public ";
-        }
-
-        /** The modifier of the record declaration. */
-        public String recordModifier() {
-            return decided().discriminatedBase() ? "abstract " : "";
         }
 
         /** The documentation of the schema, when it has a description. */
@@ -1179,10 +1172,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         /** The parameters of the constructor that takes every required value. */
-        public String requiredParameters() {
-            final List<String> out = new ArrayList<>();
-            decided().notedRequired().forEach(field -> out.add(field.typeText() + " " + field.argName()));
-            return String.join(", ", out);
+        public List<Map<String, String>> requiredParameters() {
+            final List<Map<String, String>> out = new ArrayList<>();
+            for (final DecidedModel.Field field : decided().notedRequired()) {
+                out.add(Map.of("separator", out.isEmpty() ? "" : ", ",
+                        "type", field.typeText(), "name", field.argName()));
+            }
+            return out;
         }
 
         /** The inherited properties a constructor assigns their default. */
@@ -1504,81 +1500,70 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((Map<?, ?>) op.vendorExtensions.get("op"));
         }
 
-        private String declared(DecidedCall.Argument arg, boolean withDefault) {
+        private static String separator(List<?> before) {
+            return before.isEmpty() ? "" : ", ";
+        }
+
+        private static Map<String, Object> declared(
+                DecidedCall.Argument arg, boolean withDefault, String separator) {
             final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
             final Object type = arg.get("dataType");
-            return (type == null ? "" : type) + (optional ? "?" : "") + " " + arg.get("paramName")
-                    + (optional && withDefault ? " = null" : "");
+            return Map.of("separator", separator,
+                    "type", type == null ? "" : String.valueOf(type),
+                    "name", String.valueOf(arg.get("paramName")),
+                    "nullables", OptionalBlock.when(optional),
+                    "nullDefaults", OptionalBlock.when(optional && withDefault));
         }
 
-        private String declaredArguments() {
-            final List<String> out = new ArrayList<>();
+        /** The parameters of the method, as the caller passes them. */
+        public List<Map<String, Object>> arguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedCall.Argument arg : call().callSignature()) {
-                out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired()));
+                out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired(), separator(out)));
             }
-            return String.join(", ", out);
+            return out;
         }
 
-        private String selector() {
-            return call().callSelectsContentType() ? ", string? requestContentType = null" : "";
-        }
-
-        private String comma() {
-            return call().callCommaBeforeCancellation() ? ", " : "";
-        }
-
-        /** The parameters before the cancellation token, with the separating comma. */
-        public String parameters() {
-            return declaredArguments() + selector() + comma();
-        }
-
-        /** The parameters of the method the API class declares for the response or the stream. */
-        public String mainParameters() {
-            return parameters() + (call().callStreamOnly() ? "StreamOptions? streamOptions = null, " : "");
-        }
-
-        /** The parameters of a URL-paged method, which takes no content-type selector. */
-        public String urlPagedParameters() {
-            return declaredArguments() + comma();
-        }
-
-        /** The parameters of the private page method, each followed by a comma. */
-        public String pageParameters() {
-            final StringBuilder out = new StringBuilder();
-            call().callSignature().forEach(arg -> out.append(declared(arg, false)).append(", "));
-            return out.toString();
+        /** The parameters of the private page method, none of them with a default. */
+        public List<Map<String, Object>> pageArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            call().callSignature().forEach(arg -> out.add(declared(arg, false, "")));
+            return out;
         }
 
         /** The parameters of the paginator method; an optional body has no default. */
-        public String paginatorParameters() {
-            final List<String> out = new ArrayList<>();
+        public List<Map<String, Object>> paginatorArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
             for (final DecidedCall.Argument arg : call().callSignature()) {
-                out.add(declared(arg, !arg.argBody()));
+                out.add(declared(arg, !arg.argBody(), separator(out)));
             }
-            return String.join(", ", out) + comma();
+            return out;
         }
 
-        /** The arguments forwarded to the response method, before the cancellation token. */
-        public String forwarded() {
-            final List<String> out = new ArrayList<>();
-            call().callSignature().forEach(arg -> out.add(String.valueOf(arg.get("paramName"))));
-            return String.join(", ", out)
-                    + (call().callSelectsContentType() ? ", requestContentType" : "") + comma();
+        /** The parameters of an example method, without the server selector. */
+        public List<Map<String, Object>> exampleArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            call().callSignatureNoServer().forEach(arg -> out.add(declared(arg, false, "")));
+            return out;
         }
 
-        /** The arguments of one page request, the Options object replaced by the one at the cursor. */
-        public String cursorArguments() {
-            final List<String> out = new ArrayList<>();
-            call().callSignature().forEach(arg -> out.add(arg.argOptions()
-                    ? "pageOptions.WithCursor(pageCursor)" : String.valueOf(arg.get("paramName"))));
-            return String.join(", ", out) + comma();
+        /** The comma between the arguments and the cancellation token, when one is needed. */
+        public List<Boolean> commas() {
+            return when(call().callCommaBeforeCancellation());
         }
 
-        /** The declared parameters of an example method, each after a comma, without the server selector. */
-        public String exampleParameters() {
-            final StringBuilder out = new StringBuilder();
-            call().callSignatureNoServer().forEach(arg -> out.append(", ").append(declared(arg, false)));
-            return out.toString();
+        /**
+         * The arguments forwarded to another method: each by name, and the Options object marked,
+         * since a page request replaces it with the one at the cursor.
+         */
+        public List<Map<String, Object>> forwardedArguments() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final DecidedCall.Argument arg : call().callSignature()) {
+                out.add(Map.of("separator", separator(out), "name", String.valueOf(arg.get("paramName")),
+                        "plains", OptionalBlock.when(!arg.argOptions()),
+                        "cursors", OptionalBlock.when(arg.argOptions())));
+            }
+            return out;
         }
 
         /** One row per error response the operation declares, as its documentation names it. */
@@ -1595,9 +1580,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
-        /** The {@code <T>} after {@code Task}, nothing for an operation without a body. */
-        public String taskResult() {
-            return call().callReturns() ? "<" + op.returnType + ">" : "";
+        /** The type argument of the {@code Task}, when the operation returns a body. */
+        public List<String> taskResults() {
+            return OptionalBlock.of(call().callReturns() ? op.returnType : null);
         }
 
         private boolean hasOptions() {
@@ -1637,17 +1622,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return mediaTypes(op.consumes, "\"");
         }
 
-        /** The return type and name of the response or stream method. */
-        public String mainResult() {
-            return call().callStreamOnly() ? String.valueOf(op.returnType)
-                    : "ApiResult<" + call().callReturnOrObject() + ">";
-        }
-
-        /** The name suffix of the response or stream method. */
-        public String mainSuffix() {
-            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
-        }
-
         /** The dispatch of an operation that answers with a stream of bytes. */
         public List<Boolean> binaryInvokes() {
             return when(call().callStreamsBinary());
@@ -1668,25 +1642,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return when(!call().callStreamsAny());
         }
 
-        /** The argument that carries the request body. */
-        public String bodyArgument() {
-            if (op.getHasFormParams()) {
-                return "formBody";
-            }
-            return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+        /** The name of the body argument of an operation that sends a body as it is. */
+        public List<String> bodyNames() {
+            return OptionalBlock.of(!op.getHasFormParams() && op.bodyParam != null ? op.bodyParam.paramName : null);
         }
 
-        /** The argument that carries the accepted response types. */
-        public String acceptArgument() {
-            return op.produces == null || op.produces.isEmpty() ? "[]" : op.operationId + "Accepts";
+        /** The body argument of an operation that sends nothing. */
+        public List<Boolean> noBodies() {
+            return when(!op.getHasFormParams() && op.bodyParam == null);
         }
 
-        /** The argument that carries the request content type. */
-        public String contentTypeArgument() {
-            if (call().callSelectsContentType()) {
-                return "effectiveRequestContentType";
-            }
-            return "\"" + decorators().get("effectiveConsumes") + "\"";
+        /** The accept argument of an operation that declares no response types. */
+        public List<Boolean> noAccepts() {
+            return when(op.produces == null || op.produces.isEmpty());
+        }
+
+        /** The request content type of an operation that offers no choice of one. */
+        public List<String> fixedContentTypes() {
+            return call().callSelectsContentType()
+                    ? List.of() : List.of(String.valueOf(decorators().get("effectiveConsumes")));
         }
 
         /** The argument line that carries the response type. */

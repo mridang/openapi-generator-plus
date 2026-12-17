@@ -178,8 +178,8 @@ final class CSharpSupportingText {
         row.put("modelUsings", OptionalBlock.when(usesModels));
         row.put("optionsUsings", options);
         row.put("arguments", String.join(", ", arguments));
-        row.put("exampleParameters", text instanceof BetterCSharpCodegen.OperationText
-                ? ((BetterCSharpCodegen.OperationText) text).exampleParameters() : "");
+        row.put("exampleArguments", text instanceof BetterCSharpCodegen.OperationText
+                ? ((BetterCSharpCodegen.OperationText) text).exampleArguments() : List.of());
         return row;
     }
 
@@ -298,13 +298,13 @@ final class CSharpSupportingText {
 
     private void putServers(Map<String, Object> out) {
         final List<Map<String, Object>> servers = new ArrayList<>();
-        final List<String> names = new ArrayList<>();
         for (final Object entry : rows(lookup.apply("serverConfigs"))) {
             final Map<?, ?> server = (Map<?, ?>) entry;
             final Map<String, Object> row = new HashMap<>();
             final Object url = server.get("serverUrl");
             final Object description = server.get("serverDescription");
             row.put("serverIndex", server.get("serverIndex"));
+            row.put("separator", servers.isEmpty() ? "" : ", ");
             row.put("urlTexts", List.of(CSharpXmlText.of(url)));
             row.put("descriptionTexts", CSharpXmlText.ifPresent(description));
             row.put("urlLiteral", literal.apply(url == null ? "" : String.valueOf(url)));
@@ -328,20 +328,18 @@ final class CSharpSupportingText {
             }
             row.put("serverVariables", declared);
             servers.add(row);
-            names.add("Server" + server.get("serverIndex"));
         }
         out.put("csServers", servers);
-        out.put("csServerNames", String.join(", ", names));
     }
 
     private List<Map<String, Object>> tupleTypes() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Object entry : rows(lookup.apply("tupleTypes"))) {
             final DecidedTuple tuple = (DecidedTuple) entry;
-            final List<String> names = new ArrayList<>();
+            final List<Map<String, Object>> names = new ArrayList<>();
             final List<String> samples = new ArrayList<>();
             tuple.items().forEach(item -> {
-                names.add("item" + item.number());
+                names.add(Map.of("separator", names.isEmpty() ? "" : ", ", "number", item.number()));
                 samples.add(item.sample());
             });
             final Map<String, Object> row = new HashMap<>();
@@ -349,8 +347,8 @@ final class CSharpSupportingText {
             row.put("typeText", tuple.typeText());
             row.put("arity", tuple.arity());
             row.put("items", tuple.items());
-            final List<Map<String, String>> printed = List.of(Map.of(
-                    "names", String.join(", ", names), "samples", String.join(", ", samples)));
+            final List<Map<String, Object>> printed = List.of(Map.of(
+                    "names", names, "samples", String.join(", ", samples)));
             row.put("singles", tuple.single() ? printed : List.of());
             row.put("multiples", tuple.single() ? List.of() : printed);
             out.add(row);

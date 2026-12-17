@@ -90,7 +90,6 @@ class CSharpSupportingTextTest {
         Map.of("serverIndex", 1, "serverUrl", "https://{r}", "serverDescription", "regional",
             "serverName", "eu", "hasVariables", true,
             "serverVariables", List.of(Map.of("varName", "r", "varDefault", "eu"))))));
-    assertEquals("Server0, Server1", out.get("csServerNames"));
     final List<?> servers = (List<?>) Objects.requireNonNull(out.get("csServers"));
     final Map<?, ?> plain = (Map<?, ?>) servers.get(0);
     assertEquals(List.of(true), plain.get("plains"));
@@ -98,6 +97,8 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(), plain.get("nameLiterals"));
     final Map<?, ?> templated = (Map<?, ?>) servers.get(1);
     assertEquals(List.of(true), templated.get("templated"));
+    assertEquals("", plain.get("separator"));
+    assertEquals(", ", templated.get("separator"));
     assertEquals(List.of("<regional>"), templated.get("descriptionLiterals"));
     assertEquals(List.of("<eu>"), templated.get("nameLiterals"));
     final Map<?, ?> variable =
@@ -204,5 +205,29 @@ class CSharpSupportingTextTest {
     assertEquals(List.of(Map.of("classname", "Pet", "name", "Name")), complete(data).get("csFirstModels"));
     model.isEnum = true;
     assertEquals(List.of(), complete(data).get("csFirstModels"));
+  }
+
+  @Test
+  @DisplayName("a documented call lists its arguments and asks for the usings it needs")
+  void callRows() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Upload";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("signatureArgsNoServer", List.of(
+        new HashMap<>(Map.of("paramName", "id", "dataType", "string")),
+        new HashMap<>(Map.of("paramName", "options", "dataType", "UploadOptions", "isOptions", true))));
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    final Map<String, Object> row = CSharpSupportingText.callRow(op, "Files", true);
+    assertEquals("id, options", row.get("arguments"));
+    assertEquals("Files", row.get("group"));
+    assertEquals(List.of(true), row.get("modelUsings"));
+    assertEquals(List.of(true), row.get("optionsUsings"));
+
+    final Map<String, Object> data = new HashMap<>(Map.of("hasBinaryStreamOperation", true,
+        "binaryStreamOperation", op, "binaryStreamGroup", Map.of("clientPropertyName", "Files")));
+    assertEquals(1, ((List<?>) Objects.requireNonNull(complete(data).get("csBinaryExamples"))).size());
+    data.put("hasBinaryStreamOperation", false);
+    assertEquals(List.of(), complete(data).get("csBinaryExamples"));
   }
 }

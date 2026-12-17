@@ -1605,12 +1605,12 @@ internal sealed class {{typeName}}TupleConverter : JsonConverter<{{{typeText}}}>
         {{#items}}
         {{{typeText}}} item{{number}} = ReadElement<{{{typeText}}}>(root[{{index}}], options);
         {{/items}}
-        return {{#singles}}new ValueTuple<{{{typeText}}}>(item1){{/singles}}{{#multiples}}({{{names}}}){{/multiples}};
+        return {{#singles}}new ValueTuple<{{{typeText}}}>(item1){{/singles}}{{#multiples}}({{#names}}{{{separator}}}item{{number}}{{/names}}){{/multiples}};
     }
 
     public override void Write(Utf8JsonWriter writer, {{{typeText}}} value, JsonSerializerOptions options)
     {
-        {{#singles}}var item1 = value.Item1;{{/singles}}{{#multiples}}var ({{{names}}}) = value;{{/multiples}}
+        {{#singles}}var item1 = value.Item1;{{/singles}}{{#multiples}}var ({{#names}}{{{separator}}}item{{number}}{{/names}}) = value;{{/multiples}}
         writer.WriteStartArray();
         {{#items}}
         JsonSerializer.Serialize(writer, item{{number}}, options);

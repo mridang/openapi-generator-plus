@@ -44,7 +44,7 @@ public static class Servers
     /// <summary>
     /// All server configurations in declaration order.
     /// </summary>
-    public static readonly IReadOnlyList<ServerConfiguration> All = [{{{csServerNames}}}];
+    public static readonly IReadOnlyList<ServerConfiguration> All = [{{#csServers}}{{{separator}}}Server{{serverIndex}}{{/csServers}}];
 
     /// <summary>
     /// The server the specification gives the name <paramref name="name"/> (OpenAPI 3.2 <c>name</c>).

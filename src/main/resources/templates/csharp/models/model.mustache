@@ -1,7 +1,7 @@
 {{>api_info}}
 
 {{#models}}
-{{#model}}
+{{#csModel}}
 {{#vendorExtensions.cs.enumerations}}
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -418,7 +418,7 @@ namespace {{packageName}}.Models;
 {{#vendorExtensions.cs.bases}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.cs.bases}}
-public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}{{#vendorExtensions.cs.decodeHooks}}{{{.}}}global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.cs.decodeHooks}}
+public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}{{#vendorExtensions.cs.decodeHooks}}{{{.}}}global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.cs.decodeHooks}}
 {
 {{#vendorExtensions.cs.bases}}
 {{>allof_base_converter}}{{/vendorExtensions.cs.bases}}    /// <summary>
@@ -431,7 +431,7 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [System.Text.Json.Serialization.JsonConstructor]
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}()
     {
 {{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
         this.{{name}} = {{{defaultText}}};
@@ -446,7 +446,7 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}({{{vendorExtensions.cs.requiredParameters}}})
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}({{#vendorExtensions.cs.requiredParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/vendorExtensions.cs.requiredParameters}})
     {
         {{#vendorExtensions.decided.notedRequired}}
         this.{{name}} = {{argName}};
@@ -579,13 +579,13 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
 {{#vendorExtensions.cs.bases}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.cs.bases}}
-public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}
+public {{#vendorExtensions.cs.bases}}abstract {{/vendorExtensions.cs.bases}}record {{classname}}{{#vendorExtensions.cs.parents}} : {{{.}}}{{/vendorExtensions.cs.parents}}
 {
 {{#vendorExtensions.cs.bases}}
 {{>allof_base_converter}}{{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.baseConstructors}}
     protected {{classname}}() { }
 {{/vendorExtensions.cs.baseConstructors}}{{#vendorExtensions.cs.composed}}
-    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
+    {{#vendorExtensions.cs.bases}}protected {{/vendorExtensions.cs.bases}}{{#vendorExtensions.cs.unbased}}public {{/vendorExtensions.cs.unbased}}{{classname}}()
     {
 {{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
         this.{{name}} = {{{defaultText}}};
@@ -672,5 +672,5 @@ public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExte
 }
 {{/vendorExtensions.cs.plainRecords}}
 {{/vendorExtensions.cs.objects}}
-{{/model}}
+{{/csModel}}
 {{/models}}
