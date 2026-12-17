@@ -20,7 +20,7 @@ module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
     # What the step waits for
-    class DossierRecordAllOfGate < Dry::Struct
+    class DossierStepGate < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         condition: 'condition'
@@ -90,12 +90,12 @@ module Petstore::Client
       # this is how a value is modified: the receiver stays as it was.
       #
       # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [DossierRecordAllOfGate] the copy
+      # @return [DossierStepGate] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
         known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for DossierRecordAllOfGate: #{unknown.join(', ')}" unless unknown.empty?
+        raise ArgumentError, "Unknown attribute for DossierStepGate: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end

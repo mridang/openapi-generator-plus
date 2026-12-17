@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-data class DossierRecordAllOfSteps(
+data class DossierStep(
     /**
      * What the step produces
      */
@@ -28,7 +28,7 @@ data class DossierRecordAllOfSteps(
      * The `gate` property.
      */
     @SerialName("gate")
-    val gate: DossierRecordAllOfGate? = null,
+    val gate: DossierStepGate? = null,
     /**
      * What the step does
      */

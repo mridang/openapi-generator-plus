@@ -17,9 +17,9 @@ declare(strict_types=1);
 namespace PetstoreClient\Models;
 
 /**
- * Allowed values of the effect property of DossierRecordAllOfSteps.
+ * Allowed values of the effect property of DossierStep.
  */
-enum DossierRecordAllOfStepsEffectEnum: string
+enum DossierStepEffectEnum: string
 {
     case ATTACH = 'attach';
     case DETACH = 'detach';

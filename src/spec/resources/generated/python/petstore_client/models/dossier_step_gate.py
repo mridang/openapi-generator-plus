@@ -16,7 +16,7 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class DossierRecordAllOfGate(ApiModel):
+class DossierStepGate(ApiModel):
     """
     What the step waits for
     """
@@ -37,4 +37,4 @@ class DossierRecordAllOfGate(ApiModel):
         return hash_model(self)
 
 
-DossierRecordAllOfGate.model_rebuild(raise_errors=False)
+DossierStepGate.model_rebuild(raise_errors=False)

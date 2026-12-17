@@ -15,18 +15,18 @@ import (
 	"encoding/json"
 )
 
-// DossierRecordAllOfGate What the step waits for
-type DossierRecordAllOfGate struct {
+// DossierStepGate What the step waits for
+type DossierStepGate struct {
 	Condition *string `json:"condition,omitempty"`
 }
 
-// Equal reports whether this DossierRecordAllOfGate is value-equal to other.
+// Equal reports whether this DossierStepGate is value-equal to other.
 //
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
 // field shape, matching the equality semantics of the other SDKs.
-func (o *DossierRecordAllOfGate) Equal(other *DossierRecordAllOfGate) bool {
+func (o *DossierStepGate) Equal(other *DossierStepGate) bool {
 	if o == nil || other == nil {
 		return o == other
 	}
@@ -40,34 +40,34 @@ func (o *DossierRecordAllOfGate) Equal(other *DossierRecordAllOfGate) bool {
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
-func (o DossierRecordAllOfGate) String() string {
+func (o DossierStepGate) String() string {
 	data, err := json.Marshal(o)
 	if err != nil {
-		return "DossierRecordAllOfGate{<unprintable>}"
+		return "DossierStepGate{<unprintable>}"
 	}
 	return string(data)
 }
 
 // WithCondition returns a copy of the model with Condition replaced; the receiver is unchanged.
-func (o DossierRecordAllOfGate) WithCondition(value string) DossierRecordAllOfGate {
+func (o DossierStepGate) WithCondition(value string) DossierStepGate {
 	o.Condition = &value
 	return o
 }
 
 // WithoutCondition returns a copy of the model with Condition left unset; the receiver is unchanged.
-func (o DossierRecordAllOfGate) WithoutCondition() DossierRecordAllOfGate {
+func (o DossierStepGate) WithoutCondition() DossierStepGate {
 	o.Condition = nil
 	return o
 }
 
-// NewDossierRecordAllOfGate creates a new DossierRecordAllOfGate instance.
-func NewDossierRecordAllOfGate() *DossierRecordAllOfGate {
-	return &DossierRecordAllOfGate{}
+// NewDossierStepGate creates a new DossierStepGate instance.
+func NewDossierStepGate() *DossierStepGate {
+	return &DossierStepGate{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
-func (o DossierRecordAllOfGate) MarshalJSON() ([]byte, error) {
-	type Alias DossierRecordAllOfGate
+func (o DossierStepGate) MarshalJSON() ([]byte, error) {
+	type Alias DossierStepGate
 	return marshalJSON((Alias)(o))
 }
 
@@ -78,12 +78,12 @@ func (o DossierRecordAllOfGate) MarshalJSON() ([]byte, error) {
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *DossierRecordAllOfGate) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "DossierRecordAllOfGate")
+func (o *DossierStepGate) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "DossierStepGate")
 	if err != nil {
 		return err
 	}
-	var out DossierRecordAllOfGate
+	var out DossierStepGate
 	if value, ok := members["condition"]; ok {
 		if err := unmarshalValue(value, &out.Condition); err != nil {
 			return err

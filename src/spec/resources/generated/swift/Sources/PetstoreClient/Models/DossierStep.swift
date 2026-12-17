@@ -9,10 +9,9 @@
 
 import Foundation
 
-/// DossierRecordAllOfSteps is a model class generated from the OpenAPI schema.
-/// Typed enum for DossierRecordAllOfSteps.effect.
-public enum DossierRecordAllOfStepsEffectEnum: String, Codable, Sendable, CaseIterable,
-  CustomStringConvertible
+/// DossierStep is a model class generated from the OpenAPI schema.
+/// Typed enum for DossierStep.effect.
+public enum DossierStepEffectEnum: String, Codable, Sendable, CaseIterable, CustomStringConvertible
 {
   case attach = "attach"
   case detach = "detach"
@@ -24,12 +23,12 @@ public enum DossierRecordAllOfStepsEffectEnum: String, Codable, Sendable, CaseIt
   }
 }
 
-public struct DossierRecordAllOfSteps: Codable, Sendable, Equatable, Hashable {
+public struct DossierStep: Codable, Sendable, Equatable, Hashable {
   /// What the step produces
   public let outputs: [String]?
-  public let gate: DossierRecordAllOfGate?
+  public let gate: DossierStepGate?
   /// What the step does
-  public let effect: DossierRecordAllOfStepsEffectEnum?
+  public let effect: DossierStepEffectEnum?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case outputs = "outputs"
@@ -37,10 +36,9 @@ public struct DossierRecordAllOfSteps: Codable, Sendable, Equatable, Hashable {
     case effect = "effect"
   }
 
-  /// Creates a new DossierRecordAllOfSteps instance.
+  /// Creates a new DossierStep instance.
   public init(
-    outputs: [String]? = nil, gate: DossierRecordAllOfGate? = nil,
-    effect: DossierRecordAllOfStepsEffectEnum? = nil
+    outputs: [String]? = nil, gate: DossierStepGate? = nil, effect: DossierStepEffectEnum? = nil
   ) {
     self.outputs = outputs
     self.gate = gate
@@ -51,10 +49,10 @@ public struct DossierRecordAllOfSteps: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    outputs: [String]?? = .none, gate: DossierRecordAllOfGate?? = .none,
-    effect: DossierRecordAllOfStepsEffectEnum?? = .none
-  ) -> DossierRecordAllOfSteps {
-    return DossierRecordAllOfSteps(
+    outputs: [String]?? = .none, gate: DossierStepGate?? = .none,
+    effect: DossierStepEffectEnum?? = .none
+  ) -> DossierStep {
+    return DossierStep(
       outputs: outputs ?? self.outputs, gate: gate ?? self.gate, effect: effect ?? self.effect)
   }
 
@@ -71,9 +69,8 @@ public struct DossierRecordAllOfSteps: Codable, Sendable, Equatable, Hashable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.outputs = try container.decodeIfPresent([String].self, forKey: .outputs)
-    self.gate = try container.decodeIfPresent(DossierRecordAllOfGate.self, forKey: .gate)
-    self.effect = try container.decodeIfPresent(
-      DossierRecordAllOfStepsEffectEnum.self, forKey: .effect)
+    self.gate = try container.decodeIfPresent(DossierStepGate.self, forKey: .gate)
+    self.effect = try container.decodeIfPresent(DossierStepEffectEnum.self, forKey: .effect)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

@@ -27,7 +27,7 @@ class DossierRecord(ApiModel):
         alias="annotations",
         description="Free-form annotations of the dossier",
     )
-    steps: Optional[List[DossierRecordAllOfSteps]] = Field(default=None, alias="steps")
+    steps: Optional[List[DossierStep]] = Field(default=None, alias="steps")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -43,6 +43,6 @@ class DossierRecord(ApiModel):
         return hash_model(self)
 
 
-from petstore_client.models.dossier_record_all_of_steps import DossierRecordAllOfSteps
+from petstore_client.models.dossier_step import DossierStep
 
 DossierRecord.model_rebuild(raise_errors=False)

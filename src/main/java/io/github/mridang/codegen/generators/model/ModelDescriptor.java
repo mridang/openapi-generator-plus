@@ -4320,6 +4320,7 @@ public final class ModelDescriptor {
             } else if (contentEquality.containsValue(ContentEquality.IDENTITY)) {
                 for (EqualityRole role : EqualityRole.values()) {
                     if (role != EqualityRole.FIELD_EQUALS && role != EqualityRole.FIELD_HASH
+                            && role != EqualityRole.SHADOWED_FIELD
                             && role != EqualityRole.STRUCTURAL_EQUALS && role != EqualityRole.STRUCTURAL_HASH) {
                         requireText(equalityPatterns.get(role), "equality pattern " + role);
                     }

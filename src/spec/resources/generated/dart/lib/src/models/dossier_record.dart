@@ -11,7 +11,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-import 'dossier_record_all_of_steps.dart';
+import 'dossier_step.dart';
 
 /// DossierRecord is a model class generated from the OpenAPI schema.
 class DossierRecord {
@@ -20,7 +20,7 @@ class DossierRecord {
   /// Free-form annotations of the dossier
   final Map<String, String>? annotations;
 
-  final List<DossierRecordAllOfSteps>? steps;
+  final List<DossierStep>? steps;
 
   const DossierRecord({this.value, this.annotations, this.steps});
 
@@ -34,8 +34,7 @@ class DossierRecord {
         steps: json['steps'] != null
             ? deserializeArray(
                 json['steps'] as List,
-                (Object? e) =>
-                    DossierRecordAllOfSteps.fromJson(e as Map<String, dynamic>),
+                (Object? e) => DossierStep.fromJson(e as Map<String, dynamic>),
               )
             : null,
       );
@@ -75,7 +74,7 @@ class DossierRecord {
         annotations,
         this.annotations,
       ),
-      steps: copyField<List<DossierRecordAllOfSteps>>(steps, this.steps),
+      steps: copyField<List<DossierStep>>(steps, this.steps),
     );
   }
 

@@ -11,6 +11,6 @@ module Petstore::Client::Models
     def with: (**untyped) -> DossierRecord
     attr_reader value: BigDecimal?
     attr_reader annotations: Hash[String, String]?
-    attr_reader steps: Array[DossierRecordAllOfSteps]?
+    attr_reader steps: Array[DossierStep]?
   end
 end

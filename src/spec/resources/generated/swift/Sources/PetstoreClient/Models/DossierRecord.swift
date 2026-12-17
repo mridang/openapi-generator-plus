@@ -14,7 +14,7 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   public let value: Double?
   /// Free-form annotations of the dossier
   public let annotations: [String: String]?
-  public let steps: [DossierRecordAllOfSteps]?
+  public let steps: [DossierStep]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case value = "value"
@@ -24,8 +24,7 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new DossierRecord instance.
   public init(
-    value: Double? = nil, annotations: [String: String]? = nil,
-    steps: [DossierRecordAllOfSteps]? = nil
+    value: Double? = nil, annotations: [String: String]? = nil, steps: [DossierStep]? = nil
   ) {
     self.value = value
     self.annotations = annotations
@@ -36,8 +35,7 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    value: Double?? = .none, annotations: [String: String]?? = .none,
-    steps: [DossierRecordAllOfSteps]?? = .none
+    value: Double?? = .none, annotations: [String: String]?? = .none, steps: [DossierStep]?? = .none
   ) -> DossierRecord {
     return DossierRecord(
       value: value ?? self.value, annotations: annotations ?? self.annotations,
@@ -58,7 +56,7 @@ public struct DossierRecord: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.value = try container.decodeIfPresent(Double.self, forKey: .value)
     self.annotations = try container.decodeIfPresent([String: String].self, forKey: .annotations)
-    self.steps = try container.decodeIfPresent([DossierRecordAllOfSteps].self, forKey: .steps)
+    self.steps = try container.decodeIfPresent([DossierStep].self, forKey: .steps)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.

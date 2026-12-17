@@ -16,26 +16,26 @@ import (
 	"fmt"
 )
 
-// DossierRecordAllOfSteps is a model class generated from the OpenAPI schema.
-// DossierRecordAllOfStepsEffectEnum is the typed enum for DossierRecordAllOfSteps.Effect.
-type DossierRecordAllOfStepsEffectEnum string
+// DossierStep is a model class generated from the OpenAPI schema.
+// DossierStepEffectEnum is the typed enum for DossierStep.Effect.
+type DossierStepEffectEnum string
 
 const (
-	DossierRecordAllOfStepsEffectEnumAttach DossierRecordAllOfStepsEffectEnum = "attach"
-	DossierRecordAllOfStepsEffectEnumDetach DossierRecordAllOfStepsEffectEnum = "detach"
+	DossierStepEffectEnumAttach DossierStepEffectEnum = "attach"
+	DossierStepEffectEnumDetach DossierStepEffectEnum = "detach"
 )
 
-// AllDossierRecordAllOfStepsEffectEnumValues returns all allowed values.
-func AllDossierRecordAllOfStepsEffectEnumValues() []DossierRecordAllOfStepsEffectEnum {
-	return []DossierRecordAllOfStepsEffectEnum{
-		DossierRecordAllOfStepsEffectEnumAttach,
-		DossierRecordAllOfStepsEffectEnumDetach,
+// AllDossierStepEffectEnumValues returns all allowed values.
+func AllDossierStepEffectEnumValues() []DossierStepEffectEnum {
+	return []DossierStepEffectEnum{
+		DossierStepEffectEnumAttach,
+		DossierStepEffectEnumDetach,
 	}
 }
 
 // IsValid reports whether the value is one of the allowed values.
-func (v DossierRecordAllOfStepsEffectEnum) IsValid() bool {
-	for _, allowed := range AllDossierRecordAllOfStepsEffectEnumValues() {
+func (v DossierStepEffectEnum) IsValid() bool {
+	for _, allowed := range AllDossierStepEffectEnumValues() {
 		if allowed == v {
 			return true
 		}
@@ -45,53 +45,53 @@ func (v DossierRecordAllOfStepsEffectEnum) IsValid() bool {
 
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
-func (v DossierRecordAllOfStepsEffectEnum) String() string {
+func (v DossierStepEffectEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON validates the value is one of the declared
 // enum members at deserialise time.
-func (v *DossierRecordAllOfStepsEffectEnum) UnmarshalJSON(data []byte) error {
+func (v *DossierStepEffectEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
-	candidate := DossierRecordAllOfStepsEffectEnum(raw)
-	for _, allowed := range AllDossierRecordAllOfStepsEffectEnumValues() {
+	candidate := DossierStepEffectEnum(raw)
+	for _, allowed := range AllDossierStepEffectEnumValues() {
 		if allowed == candidate {
 			*v = candidate
 			return nil
 		}
 	}
-	return fmt.Errorf("unexpected value %v for enum DossierRecordAllOfStepsEffectEnum", raw)
+	return fmt.Errorf("unexpected value %v for enum DossierStepEffectEnum", raw)
 }
 
 // MarshalJSON enforces the same membership on the way out, so a value outside
 // the declared members is rejected instead of being sent.
-func (v DossierRecordAllOfStepsEffectEnum) MarshalJSON() ([]byte, error) {
-	for _, allowed := range AllDossierRecordAllOfStepsEffectEnumValues() {
+func (v DossierStepEffectEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllDossierStepEffectEnumValues() {
 		if allowed == v {
 			return marshalJSON(string(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum DossierRecordAllOfStepsEffectEnum", string(v))
+	return nil, fmt.Errorf("unexpected value %v for enum DossierStepEffectEnum", string(v))
 }
 
-type DossierRecordAllOfSteps struct {
+type DossierStep struct {
 	/* Outputs What the step produces */
-	Outputs *[]string               `json:"outputs,omitempty"`
-	Gate    *DossierRecordAllOfGate `json:"gate,omitempty"`
+	Outputs *[]string        `json:"outputs,omitempty"`
+	Gate    *DossierStepGate `json:"gate,omitempty"`
 	/* Effect What the step does */
-	Effect *DossierRecordAllOfStepsEffectEnum `json:"effect,omitempty"`
+	Effect *DossierStepEffectEnum `json:"effect,omitempty"`
 }
 
-// Equal reports whether this DossierRecordAllOfSteps is value-equal to other.
+// Equal reports whether this DossierStep is value-equal to other.
 //
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
 // field shape, matching the equality semantics of the other SDKs.
-func (o *DossierRecordAllOfSteps) Equal(other *DossierRecordAllOfSteps) bool {
+func (o *DossierStep) Equal(other *DossierStep) bool {
 	if o == nil || other == nil {
 		return o == other
 	}
@@ -105,58 +105,58 @@ func (o *DossierRecordAllOfSteps) Equal(other *DossierRecordAllOfSteps) bool {
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
-func (o DossierRecordAllOfSteps) String() string {
+func (o DossierStep) String() string {
 	data, err := json.Marshal(o)
 	if err != nil {
-		return "DossierRecordAllOfSteps{<unprintable>}"
+		return "DossierStep{<unprintable>}"
 	}
 	return string(data)
 }
 
 // WithOutputs returns a copy of the model with Outputs replaced; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithOutputs(value []string) DossierRecordAllOfSteps {
+func (o DossierStep) WithOutputs(value []string) DossierStep {
 	o.Outputs = &value
 	return o
 }
 
 // WithoutOutputs returns a copy of the model with Outputs left unset; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithoutOutputs() DossierRecordAllOfSteps {
+func (o DossierStep) WithoutOutputs() DossierStep {
 	o.Outputs = nil
 	return o
 }
 
 // WithGate returns a copy of the model with Gate replaced; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithGate(value DossierRecordAllOfGate) DossierRecordAllOfSteps {
+func (o DossierStep) WithGate(value DossierStepGate) DossierStep {
 	o.Gate = &value
 	return o
 }
 
 // WithoutGate returns a copy of the model with Gate left unset; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithoutGate() DossierRecordAllOfSteps {
+func (o DossierStep) WithoutGate() DossierStep {
 	o.Gate = nil
 	return o
 }
 
 // WithEffect returns a copy of the model with Effect replaced; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithEffect(value DossierRecordAllOfStepsEffectEnum) DossierRecordAllOfSteps {
+func (o DossierStep) WithEffect(value DossierStepEffectEnum) DossierStep {
 	o.Effect = &value
 	return o
 }
 
 // WithoutEffect returns a copy of the model with Effect left unset; the receiver is unchanged.
-func (o DossierRecordAllOfSteps) WithoutEffect() DossierRecordAllOfSteps {
+func (o DossierStep) WithoutEffect() DossierStep {
 	o.Effect = nil
 	return o
 }
 
-// NewDossierRecordAllOfSteps creates a new DossierRecordAllOfSteps instance.
-func NewDossierRecordAllOfSteps() *DossierRecordAllOfSteps {
-	return &DossierRecordAllOfSteps{}
+// NewDossierStep creates a new DossierStep instance.
+func NewDossierStep() *DossierStep {
+	return &DossierStep{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
-func (o DossierRecordAllOfSteps) MarshalJSON() ([]byte, error) {
-	type Alias DossierRecordAllOfSteps
+func (o DossierStep) MarshalJSON() ([]byte, error) {
+	type Alias DossierStep
 	return marshalJSON((Alias)(o))
 }
 
@@ -167,12 +167,12 @@ func (o DossierRecordAllOfSteps) MarshalJSON() ([]byte, error) {
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *DossierRecordAllOfSteps) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "DossierRecordAllOfSteps")
+func (o *DossierStep) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "DossierStep")
 	if err != nil {
 		return err
 	}
-	var out DossierRecordAllOfSteps
+	var out DossierStep
 	if value, ok := members["outputs"]; ok {
 		if err := unmarshalValue(value, &out.Outputs); err != nil {
 			return err

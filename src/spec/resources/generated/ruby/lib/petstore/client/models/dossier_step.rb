@@ -19,8 +19,8 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for DossierRecordAllOfSteps.
-    class DossierRecordAllOfSteps < Dry::Struct
+    # Model class for DossierStep.
+    class DossierStep < Dry::Struct
       # Allowed values of the effect property.
       class EffectEnum
         ATTACH = 'attach'
@@ -41,7 +41,7 @@ module Petstore::Client
         def self.validate!(value)
           return value if value.nil? || VALUES.include?(value)
 
-          raise ArgumentError, "Unknown enum value for DossierRecordAllOfSteps::EffectEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+          raise ArgumentError, "Unknown enum value for DossierStep::EffectEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
         end
       end
 
@@ -60,8 +60,8 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         outputs: 'Array<String>',
-        gate: 'DossierRecordAllOfGate',
-        effect: 'DossierRecordAllOfSteps::EffectEnum'
+        gate: 'DossierStepGate',
+        effect: 'DossierStep::EffectEnum'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -118,12 +118,12 @@ module Petstore::Client
       # this is how a value is modified: the receiver stays as it was.
       #
       # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [DossierRecordAllOfSteps] the copy
+      # @return [DossierStep] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
         known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for DossierRecordAllOfSteps: #{unknown.join(', ')}" unless unknown.empty?
+        raise ArgumentError, "Unknown attribute for DossierStep: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end

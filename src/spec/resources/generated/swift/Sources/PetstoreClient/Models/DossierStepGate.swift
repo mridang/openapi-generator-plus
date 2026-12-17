@@ -9,15 +9,15 @@
 
 import Foundation
 
-/// DossierRecordAllOfGate What the step waits for
-public struct DossierRecordAllOfGate: Codable, Sendable, Equatable, Hashable {
+/// DossierStepGate What the step waits for
+public struct DossierStepGate: Codable, Sendable, Equatable, Hashable {
   public let condition: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case condition = "condition"
   }
 
-  /// Creates a new DossierRecordAllOfGate instance.
+  /// Creates a new DossierStepGate instance.
   public init(condition: String? = nil) {
     self.condition = condition
   }
@@ -25,8 +25,8 @@ public struct DossierRecordAllOfGate: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(condition: String?? = .none) -> DossierRecordAllOfGate {
-    return DossierRecordAllOfGate(condition: condition ?? self.condition)
+  public func copy(condition: String?? = .none) -> DossierStepGate {
+    return DossierStepGate(condition: condition ?? self.condition)
   }
 
   /// Decodes this instance from the given decoder.

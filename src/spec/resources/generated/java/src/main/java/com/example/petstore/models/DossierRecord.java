@@ -33,7 +33,7 @@ public class DossierRecord {
   /** The {@code steps} property. */
   @JsonProperty("steps")
   @Nullable
-  public final List<DossierRecordAllOfSteps> steps;
+  public final List<DossierStep> steps;
 
   /** Creates an instance with every property at its default. */
   public DossierRecord() {
@@ -91,7 +91,7 @@ public class DossierRecord {
   public static final class Builder {
     @Nullable private BigDecimal value;
     @Nullable private Map<String, String> annotations;
-    @Nullable private List<DossierRecordAllOfSteps> steps;
+    @Nullable private List<DossierStep> steps;
 
     private Builder() {}
 
@@ -129,7 +129,7 @@ public class DossierRecord {
      * @return this builder
      */
     @JsonProperty("steps")
-    public Builder steps(@Nullable List<DossierRecordAllOfSteps> steps) {
+    public Builder steps(@Nullable List<DossierStep> steps) {
       this.steps =
           steps == null
               ? null

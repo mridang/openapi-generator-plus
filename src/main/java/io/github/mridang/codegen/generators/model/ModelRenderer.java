@@ -1456,8 +1456,8 @@ public final class ModelRenderer {
             String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
             String it = pattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE);
             // A field named like the parameter that holds the other value is hidden by it.
-            String self = other.startsWith(name + ".")
-                    ? pattern(ModelDescriptor.EqualityRole.SHADOWED_FIELD).replace("{a}", name) : name;
+            String shadowed = descriptor.equalityPattern(ModelDescriptor.EqualityRole.SHADOWED_FIELD);
+            String self = shadowed != null && other.startsWith(name + ".") ? shadowed.replace("{a}", name) : name;
             return new DecidedModel.Equality(DecidedModel.Equality.Mode.DEEP, deepEquals(t, self, other, 1),
                     deepHash(t, name, 1), deepHash(t, it, 1));
         }

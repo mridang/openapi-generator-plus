@@ -1,5 +1,5 @@
 module Petstore::Client::Models
-  class DossierRecordAllOfSteps < Dry::Struct
+  class DossierStep < Dry::Struct
     class EffectEnum
       ATTACH: String
       DETACH: String
@@ -15,9 +15,9 @@ module Petstore::Client::Models
     PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
     def inspect: () -> String
     def to_s: () -> String
-    def with: (**untyped) -> DossierRecordAllOfSteps
+    def with: (**untyped) -> DossierStep
     attr_reader outputs: Array[String]?
-    attr_reader gate: DossierRecordAllOfGate?
+    attr_reader gate: DossierStepGate?
     attr_reader effect: String?
   end
 end

@@ -14,9 +14,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
 /** What the step waits for. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
-    builder = DossierRecordAllOfGate.Builder.class)
-public class DossierRecordAllOfGate {
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierStepGate.Builder.class)
+public class DossierStepGate {
 
   /** The {@code condition} property. */
   @JsonProperty("condition")
@@ -24,14 +23,14 @@ public class DossierRecordAllOfGate {
   public final String condition;
 
   /** Creates an instance with every property at its default. */
-  public DossierRecordAllOfGate() {
+  public DossierStepGate() {
     this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
-  private DossierRecordAllOfGate(Builder builder) {
+  private DossierStepGate(Builder builder) {
     builder.requireNullableProperties();
     this.condition = builder.condition;
   }
@@ -57,7 +56,7 @@ public class DossierRecordAllOfGate {
     return builder;
   }
 
-  /** Builds DossierRecordAllOfGate instances; it is also what deserialization populates. */
+  /** Builds DossierStepGate instances; it is also what deserialization populates. */
   @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
   @com.fasterxml.jackson.annotation.JsonAutoDetect(
       fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
@@ -92,8 +91,8 @@ public class DossierRecordAllOfGate {
      * @throws NullPointerException if a required property is not set
      * @throws IllegalArgumentException if a required nullable property was never set
      */
-    public DossierRecordAllOfGate build() {
-      return new DossierRecordAllOfGate(this);
+    public DossierStepGate build() {
+      return new DossierStepGate(this);
     }
   }
 
@@ -107,7 +106,7 @@ public class DossierRecordAllOfGate {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof DossierRecordAllOfGate other)) {
+    if (!(o instanceof DossierStepGate other)) {
       return false;
     }
     return java.util.Objects.equals(this.condition, other.condition);

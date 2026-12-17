@@ -19,7 +19,7 @@ import kotlinx.serialization.UseSerializers
 
 /** What the step waits for */
 @Serializable
-data class DossierRecordAllOfGate(
+data class DossierStepGate(
     /**
      * The `condition` property.
      */

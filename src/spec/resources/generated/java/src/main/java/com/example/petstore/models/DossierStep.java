@@ -16,10 +16,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** DossierRecordAllOfSteps. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(
-    builder = DossierRecordAllOfSteps.Builder.class)
-public class DossierRecordAllOfSteps {
+/** DossierStep. */
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierStep.Builder.class)
+public class DossierStep {
 
   /** Allowed values for the {@code effect} property. */
   public enum EffectEnum {
@@ -80,7 +79,7 @@ public class DossierRecordAllOfSteps {
   /** The {@code gate} property. */
   @JsonProperty("gate")
   @Nullable
-  public final DossierRecordAllOfGate gate;
+  public final DossierStepGate gate;
 
   /** What the step does */
   @JsonProperty("effect")
@@ -88,14 +87,14 @@ public class DossierRecordAllOfSteps {
   public final EffectEnum effect;
 
   /** Creates an instance with every property at its default. */
-  public DossierRecordAllOfSteps() {
+  public DossierStep() {
     this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
-  private DossierRecordAllOfSteps(Builder builder) {
+  private DossierStep(Builder builder) {
     builder.requireNullableProperties();
     this.outputs =
         builder.outputs == null
@@ -128,7 +127,7 @@ public class DossierRecordAllOfSteps {
     return builder;
   }
 
-  /** Builds DossierRecordAllOfSteps instances; it is also what deserialization populates. */
+  /** Builds DossierStep instances; it is also what deserialization populates. */
   @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
   @com.fasterxml.jackson.annotation.JsonAutoDetect(
       fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
@@ -138,7 +137,7 @@ public class DossierRecordAllOfSteps {
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
     @Nullable private List<String> outputs;
-    @Nullable private DossierRecordAllOfGate gate;
+    @Nullable private DossierStepGate gate;
     @Nullable private EffectEnum effect;
 
     private Builder() {}
@@ -165,7 +164,7 @@ public class DossierRecordAllOfSteps {
      * @return this builder
      */
     @JsonProperty("gate")
-    public Builder gate(@Nullable DossierRecordAllOfGate gate) {
+    public Builder gate(@Nullable DossierStepGate gate) {
       this.gate = gate;
       return this;
     }
@@ -192,8 +191,8 @@ public class DossierRecordAllOfSteps {
      * @throws NullPointerException if a required property is not set
      * @throws IllegalArgumentException if a required nullable property was never set
      */
-    public DossierRecordAllOfSteps build() {
-      return new DossierRecordAllOfSteps(this);
+    public DossierStep build() {
+      return new DossierStep(this);
     }
   }
 
@@ -207,7 +206,7 @@ public class DossierRecordAllOfSteps {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof DossierRecordAllOfSteps other)) {
+    if (!(o instanceof DossierStep other)) {
       return false;
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(this.outputs, other.outputs)

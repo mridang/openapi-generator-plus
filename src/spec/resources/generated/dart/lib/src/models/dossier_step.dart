@@ -11,11 +11,11 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-import 'dossier_record_all_of_gate.dart';
+import 'dossier_step_gate.dart';
 
-/// DossierRecordAllOfSteps is a model class generated from the OpenAPI schema.
-/// Typed enum for DossierRecordAllOfSteps.effect.
-enum DossierRecordAllOfStepsEffectEnum {
+/// DossierStep is a model class generated from the OpenAPI schema.
+/// Typed enum for DossierStep.effect.
+enum DossierStepEffectEnum {
   /// Represents the value 'attach'.
   attach('attach'),
 
@@ -23,15 +23,14 @@ enum DossierRecordAllOfStepsEffectEnum {
   detach('detach');
 
   final String value;
-  const DossierRecordAllOfStepsEffectEnum(this.value);
+  const DossierStepEffectEnum(this.value);
 
   /// Returns the enum value matching the given [value], or throws.
-  static DossierRecordAllOfStepsEffectEnum fromJson(String value) {
-    return DossierRecordAllOfStepsEffectEnum.values.firstWhere(
+  static DossierStepEffectEnum fromJson(String value) {
+    return DossierStepEffectEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () => throw ArgumentError(
-        'Unknown DossierRecordAllOfStepsEffectEnum value: $value',
-      ),
+      orElse: () =>
+          throw ArgumentError('Unknown DossierStepEffectEnum value: $value'),
     );
   }
 
@@ -41,21 +40,21 @@ enum DossierRecordAllOfStepsEffectEnum {
   String toString() => value;
 }
 
-class DossierRecordAllOfSteps {
+class DossierStep {
   /// What the step produces
   final List<String>? outputs;
 
-  final DossierRecordAllOfGate? gate;
+  final DossierStepGate? gate;
 
   /// What the step does
-  final DossierRecordAllOfStepsEffectEnum? effect;
+  final DossierStepEffectEnum? effect;
 
-  const DossierRecordAllOfSteps({this.outputs, this.gate, this.effect});
+  const DossierStep({this.outputs, this.gate, this.effect});
 
-  /// Creates a [DossierRecordAllOfSteps] from a JSON map.
-  factory DossierRecordAllOfSteps.fromJson(Map<String, dynamic> json) {
+  /// Creates a [DossierStep] from a JSON map.
+  factory DossierStep.fromJson(Map<String, dynamic> json) {
     try {
-      return DossierRecordAllOfSteps(
+      return DossierStep(
         outputs: json['outputs'] != null
             ? deserializeArray(
                 json['outputs'] as List,
@@ -63,25 +62,18 @@ class DossierRecordAllOfSteps {
               )
             : null,
         gate: json['gate'] != null
-            ? DossierRecordAllOfGate.fromJson(
-                json['gate'] as Map<String, dynamic>,
-              )
+            ? DossierStepGate.fromJson(json['gate'] as Map<String, dynamic>)
             : null,
         effect: json['effect'] != null
-            ? DossierRecordAllOfStepsEffectEnum.fromJson(
-                json['effect'] as String,
-              )
+            ? DossierStepEffectEnum.fromJson(json['effect'] as String)
             : null,
       );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DossierRecordAllOfSteps: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for DossierStep: $e', e);
     }
   }
 
-  /// Converts this [DossierRecordAllOfSteps] to a JSON map.
+  /// Converts this [DossierStep] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (outputs != null) {
@@ -96,20 +88,20 @@ class DossierRecordAllOfSteps {
     return json;
   }
 
-  /// Returns a copy of this [DossierRecordAllOfSteps] with the given fields replaced.
+  /// Returns a copy of this [DossierStep] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  DossierRecordAllOfSteps copyWith({
+  DossierStep copyWith({
     Object? outputs = copyUnset,
     Object? gate = copyUnset,
     Object? effect = copyUnset,
   }) {
-    return DossierRecordAllOfSteps(
+    return DossierStep(
       outputs: copyField<List<String>>(outputs, this.outputs),
-      gate: copyField<DossierRecordAllOfGate>(gate, this.gate),
-      effect: copyField<DossierRecordAllOfStepsEffectEnum>(effect, this.effect),
+      gate: copyField<DossierStepGate>(gate, this.gate),
+      effect: copyField<DossierStepEffectEnum>(effect, this.effect),
     );
   }
 
@@ -120,7 +112,7 @@ class DossierRecordAllOfSteps {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is DossierRecordAllOfSteps &&
+    return other is DossierStep &&
         const DeepCollectionEquality().equals(outputs, other.outputs) &&
         gate == other.gate &&
         effect == other.effect;
@@ -144,5 +136,5 @@ class DossierRecordAllOfSteps {
   /// unchanged.
   @override
   String toString() =>
-      'DossierRecordAllOfSteps(outputs: $outputs, gate: $gate, effect: $effect)';
+      'DossierStep(outputs: $outputs, gate: $gate, effect: $effect)';
 }

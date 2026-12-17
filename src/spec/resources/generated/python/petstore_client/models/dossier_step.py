@@ -17,8 +17,8 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class DossierRecordAllOfStepsEffectEnum(str, Enum):
-    """DossierRecordAllOfSteps - effect"""
+class DossierStepEffectEnum(str, Enum):
+    """DossierStep - effect"""
 
     ATTACH = "attach"
     DETACH = "detach"
@@ -28,16 +28,16 @@ class DossierRecordAllOfStepsEffectEnum(str, Enum):
         return str(self.value)
 
 
-class DossierRecordAllOfSteps(ApiModel):
+class DossierStep(ApiModel):
     """
-    DossierRecordAllOfSteps
+    DossierStep
     """
 
     outputs: Optional[List[StrictStr]] = Field(
         default=None, alias="outputs", description="What the step produces"
     )
-    gate: Optional[DossierRecordAllOfGate] = Field(default=None, alias="gate")
-    effect: Optional[DossierRecordAllOfStepsEffectEnum] = Field(
+    gate: Optional[DossierStepGate] = Field(default=None, alias="gate")
+    effect: Optional[DossierStepEffectEnum] = Field(
         default=None, alias="effect", description="What the step does"
     )
 
@@ -55,6 +55,6 @@ class DossierRecordAllOfSteps(ApiModel):
         return hash_model(self)
 
 
-from petstore_client.models.dossier_record_all_of_gate import DossierRecordAllOfGate
+from petstore_client.models.dossier_step_gate import DossierStepGate
 
-DossierRecordAllOfSteps.model_rebuild(raise_errors=False)
+DossierStep.model_rebuild(raise_errors=False)

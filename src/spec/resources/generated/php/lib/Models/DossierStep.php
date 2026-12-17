@@ -18,29 +18,72 @@ namespace PetstoreClient\Models;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * What the step waits for
- */
-class DossierRecordAllOfGate implements \Ds\Hashable, \Stringable
+class DossierStep implements \Ds\Hashable, \Stringable
 {
-    #[SerializedName('condition')]
-    public readonly ?string $condition;
+    /**
+     * What the step produces
+     * @var \Ds\Vector<string>|null
+     */
+    #[SerializedName('outputs')]
+    public readonly ?\Ds\Vector $outputs;
+
+    #[SerializedName('gate')]
+    public readonly ?\PetstoreClient\Models\DossierStepGate $gate;
 
     /**
+     * What the step does
+     */
+    #[SerializedName('effect')]
+    public readonly ?DossierStepEffectEnum $effect;
+
+    /**
+     * @param \Ds\Vector<string>|null $outputs
      */
     public function __construct(
-        ?string $condition = null,
+        ?\Ds\Vector $outputs = null,
+        ?\PetstoreClient\Models\DossierStepGate $gate = null,
+        ?DossierStepEffectEnum $effect = null,
     ) {
-        $this->condition = $condition;
+        $this->outputs = $outputs;
+        $this->gate = $gate;
+        $this->effect = $effect;
     }
 
     /**
-     * Returns a copy of this model with condition replaced. This model is not changed.
+     * Returns a copy of this model with outputs replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string>|null $outputs
      */
-    public function withCondition(?string $condition): self
+    public function withOutputs(?\Ds\Vector $outputs): self
     {
         return new self(
-            condition: $condition,
+            outputs: $outputs,
+            gate: $this->gate,
+            effect: $this->effect,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with gate replaced. This model is not changed.
+     */
+    public function withGate(?\PetstoreClient\Models\DossierStepGate $gate): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $gate,
+            effect: $this->effect,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with effect replaced. This model is not changed.
+     */
+    public function withEffect(?DossierStepEffectEnum $effect): self
+    {
+        return new self(
+            outputs: $this->outputs,
+            gate: $this->gate,
+            effect: $effect,
         );
     }
 

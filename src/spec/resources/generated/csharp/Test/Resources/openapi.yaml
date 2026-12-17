@@ -4368,7 +4368,7 @@ components:
         value:
           type: number
     # Issue #436: an allOf of one inline schema and a description is that inline schema: a map, and
-    # nested in the items of a list a list, an object and an enum.
+    # in a referenced item a list, an object and an enum.
     DossierRecord:
       allOf:
         - $ref: '#/components/schemas/Measurement'
@@ -4383,26 +4383,28 @@ components:
             steps:
               type: array
               items:
-                type: object
-                properties:
-                  outputs:
-                    allOf:
-                      - type: array
-                        items:
-                          type: string
-                      - description: What the step produces
-                  gate:
-                    allOf:
-                      - type: object
-                        properties:
-                          condition:
-                            type: string
-                      - description: What the step waits for
-                  effect:
-                    allOf:
-                      - type: string
-                        enum: [attach, detach]
-                      - description: What the step does
+                $ref: '#/components/schemas/DossierStep'
+    DossierStep:
+      type: object
+      properties:
+        outputs:
+          allOf:
+            - type: array
+              items:
+                type: string
+            - description: What the step produces
+        gate:
+          allOf:
+            - type: object
+              properties:
+                condition:
+                  type: string
+            - description: What the step waits for
+        effect:
+          allOf:
+            - type: string
+              enum: [attach, detach]
+            - description: What the step does
     # Issue #437: a oneOf wrapped with a description is the oneOf; the members hold a constrained
     # model that the validator must not read from the union.
     DossierHighlight:

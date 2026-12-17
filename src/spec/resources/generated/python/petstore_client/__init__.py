@@ -126,11 +126,11 @@ __all__ = [
     "DossierLetter",
     "DossierParcel",
     "DossierRecord",
-    "DossierRecordAllOfGate",
-    "DossierRecordAllOfSteps",
     "DossierRemainder",
     "DossierSigner",
     "DossierStanding",
+    "DossierStep",
+    "DossierStepGate",
     "DryFood",
     "EdgeCases",
     "Employee",
@@ -521,12 +521,6 @@ from petstore_client.models.dossier_parcel import (
 from petstore_client.models.dossier_record import (
     DossierRecord as DossierRecord,
 )
-from petstore_client.models.dossier_record_all_of_gate import (
-    DossierRecordAllOfGate as DossierRecordAllOfGate,
-)
-from petstore_client.models.dossier_record_all_of_steps import (
-    DossierRecordAllOfSteps as DossierRecordAllOfSteps,
-)
 from petstore_client.models.dossier_remainder import (
     DossierRemainder as DossierRemainder,
 )
@@ -535,6 +529,12 @@ from petstore_client.models.dossier_signer import (
 )
 from petstore_client.models.dossier_standing import (
     DossierStanding as DossierStanding,
+)
+from petstore_client.models.dossier_step import (
+    DossierStep as DossierStep,
+)
+from petstore_client.models.dossier_step_gate import (
+    DossierStepGate as DossierStepGate,
 )
 from petstore_client.models.dry_food import (
     DryFood as DryFood,

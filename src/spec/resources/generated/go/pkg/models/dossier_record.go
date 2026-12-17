@@ -19,8 +19,8 @@ import (
 type DossierRecord struct {
 	Value *float64 `json:"value,omitempty"`
 	/* Annotations Free-form annotations of the dossier */
-	Annotations *map[string]string         `json:"annotations,omitempty"`
-	Steps       *[]DossierRecordAllOfSteps `json:"steps,omitempty"`
+	Annotations *map[string]string `json:"annotations,omitempty"`
+	Steps       *[]DossierStep     `json:"steps,omitempty"`
 }
 
 // Equal reports whether this DossierRecord is value-equal to other.
@@ -76,7 +76,7 @@ func (o DossierRecord) WithoutAnnotations() DossierRecord {
 }
 
 // WithSteps returns a copy of the model with Steps replaced; the receiver is unchanged.
-func (o DossierRecord) WithSteps(value []DossierRecordAllOfSteps) DossierRecord {
+func (o DossierRecord) WithSteps(value []DossierStep) DossierRecord {
 	o.Steps = &value
 	return o
 }

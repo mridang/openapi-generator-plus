@@ -9,25 +9,22 @@
 
 import '../object_serializer.dart';
 
-/// DossierRecordAllOfGate What the step waits for
-class DossierRecordAllOfGate {
+/// DossierStepGate What the step waits for
+class DossierStepGate {
   final String? condition;
 
-  const DossierRecordAllOfGate({this.condition});
+  const DossierStepGate({this.condition});
 
-  /// Creates a [DossierRecordAllOfGate] from a JSON map.
-  factory DossierRecordAllOfGate.fromJson(Map<String, dynamic> json) {
+  /// Creates a [DossierStepGate] from a JSON map.
+  factory DossierStepGate.fromJson(Map<String, dynamic> json) {
     try {
-      return DossierRecordAllOfGate(condition: json['condition'] as String?);
+      return DossierStepGate(condition: json['condition'] as String?);
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DossierRecordAllOfGate: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for DossierStepGate: $e', e);
     }
   }
 
-  /// Converts this [DossierRecordAllOfGate] to a JSON map.
+  /// Converts this [DossierStepGate] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (condition != null) {
@@ -36,13 +33,13 @@ class DossierRecordAllOfGate {
     return json;
   }
 
-  /// Returns a copy of this [DossierRecordAllOfGate] with the given fields replaced.
+  /// Returns a copy of this [DossierStepGate] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  DossierRecordAllOfGate copyWith({Object? condition = copyUnset}) {
-    return DossierRecordAllOfGate(
+  DossierStepGate copyWith({Object? condition = copyUnset}) {
+    return DossierStepGate(
       condition: copyField<String>(condition, this.condition),
     );
   }
@@ -54,7 +51,7 @@ class DossierRecordAllOfGate {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is DossierRecordAllOfGate && condition == other.condition;
+    return other is DossierStepGate && condition == other.condition;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -70,5 +67,5 @@ class DossierRecordAllOfGate {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'DossierRecordAllOfGate(condition: $condition)';
+  String toString() => 'DossierStepGate(condition: $condition)';
 }

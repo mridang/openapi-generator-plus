@@ -24,7 +24,7 @@ public record DossierRecord
     public Dictionary<string, string>? Annotations { get; init; }
 
     [JsonPropertyName("steps")]
-    public List<DossierRecordAllOfSteps>? Steps { get; init; }
+    public List<DossierStep>? Steps { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DossierRecord? other)

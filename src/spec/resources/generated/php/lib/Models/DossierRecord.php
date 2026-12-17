@@ -30,13 +30,13 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     #[SerializedName('annotations')]
     public readonly ?\Ds\Map $annotations;
 
-    /** @var \Ds\Vector<\PetstoreClient\Models\DossierRecordAllOfSteps>|null */
+    /** @var \Ds\Vector<\PetstoreClient\Models\DossierStep>|null */
     #[SerializedName('steps')]
     public readonly ?\Ds\Vector $steps;
 
     /**
      * @param \Ds\Map<string, string>|null $annotations
-     * @param \Ds\Vector<\PetstoreClient\Models\DossierRecordAllOfSteps>|null $steps
+     * @param \Ds\Vector<\PetstoreClient\Models\DossierStep>|null $steps
      */
     public function __construct(
         ?float $value = null,
@@ -77,7 +77,7 @@ class DossierRecord implements \Ds\Hashable, \Stringable
     /**
      * Returns a copy of this model with steps replaced. This model is not changed.
      *
-     * @param \Ds\Vector<\PetstoreClient\Models\DossierRecordAllOfSteps>|null $steps
+     * @param \Ds\Vector<\PetstoreClient\Models\DossierStep>|null $steps
      */
     public function withSteps(?\Ds\Vector $steps): self
     {

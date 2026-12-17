@@ -12,7 +12,7 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record DossierRecordAllOfSteps
+public record DossierStep
 {
     [JsonConverter(typeof(EffectEnumConverter))]
     public enum EffectEnum
@@ -77,7 +77,7 @@ public record DossierRecordAllOfSteps
     public List<string>? Outputs { get; init; }
 
     [JsonPropertyName("gate")]
-    public DossierRecordAllOfGate? Gate { get; init; }
+    public DossierStepGate? Gate { get; init; }
 
     /// <summary>
     /// What the step does
@@ -86,7 +86,7 @@ public record DossierRecordAllOfSteps
     public EffectEnum? Effect { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(DossierRecordAllOfSteps? other)
+    public virtual bool Equals(DossierStep? other)
     {
         return other is not null
             && (
@@ -95,10 +95,7 @@ public record DossierRecordAllOfSteps
                     this.Outputs,
                     other.Outputs
                 )
-                    && EqualityComparer<DossierRecordAllOfGate?>.Default.Equals(
-                        this.Gate,
-                        other.Gate
-                    )
+                    && EqualityComparer<DossierStepGate?>.Default.Equals(this.Gate, other.Gate)
                     && EqualityComparer<EffectEnum?>.Default.Equals(this.Effect, other.Effect)
             );
     }

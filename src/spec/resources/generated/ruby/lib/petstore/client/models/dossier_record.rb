@@ -37,7 +37,7 @@ module Petstore::Client
       OPENAPI_TYPES = {
         value: 'BigDecimal',
         annotations: 'Hash<String, String>',
-        steps: 'Array<DossierRecordAllOfSteps>'
+        steps: 'Array<DossierStep>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form

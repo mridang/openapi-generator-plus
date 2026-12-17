@@ -36,7 +36,7 @@ data class DossierRecord(
      * The `steps` property.
      */
     @SerialName("steps")
-    val steps: List<DossierRecordAllOfSteps>? = null,
+    val steps: List<DossierStep>? = null,
 ) {
     /* Kotlin's synthesized data-class equals/hashCode compare Array and
      * ByteArray by reference identity (and List<ByteArray> bottoms out in

@@ -15,13 +15,13 @@ namespace PetstoreClient.Models;
 /// <summary>
 /// What the step waits for
 /// </summary>
-public record DossierRecordAllOfGate
+public record DossierStepGate
 {
     [JsonPropertyName("condition")]
     public string? Condition { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(DossierRecordAllOfGate? other)
+    public virtual bool Equals(DossierStepGate? other)
     {
         return other is not null
             && (

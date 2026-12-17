@@ -17,7 +17,7 @@ defmodule PetstoreClient.Models.DossierRecord do
   @type t :: %__MODULE__{
           value: float() | nil,
           annotations: %{String.t() => String.t()} | nil,
-          steps: [PetstoreClient.Models.DossierRecordAllOfSteps.t()] | nil
+          steps: [PetstoreClient.Models.DossierStep.t()] | nil
         }
 
   defstruct [
@@ -99,7 +99,7 @@ defmodule PetstoreClient.Models.DossierRecord do
     %{
       value: "float()",
       annotations: "%{String.t() => String.t()}",
-      steps: "[DossierRecordAllOfSteps]"
+      steps: "[DossierStep]"
     }
   end
 end
