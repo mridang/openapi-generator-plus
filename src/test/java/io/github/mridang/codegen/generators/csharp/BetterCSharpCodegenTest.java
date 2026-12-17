@@ -521,6 +521,39 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("an enum prints the documentation of its schema and a blank line between its members")
+  void enumText(@TempDir final Path tmp) throws IOException {
+    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: Probe, version: 1.0.0}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Colour:",
+        "      type: string",
+        "      description: red < green",
+        "      enum: [red, green]",
+        "    Size:",
+        "      type: integer",
+        "      enum: [1, 2]",
+        "    Box:",
+        "      type: object",
+        "      properties:",
+        "        lid:",
+        "          type: string",
+        "          enum: [open, shut]",
+        ""), tmp);
+
+    assertThat(text)
+        .contains("/// <![CDATA[red < green]]>")
+        .contains("    Red,\n\n    Green,\n}")
+        .contains("\"red\" => Colour.Red,")
+        .contains(" = 1,\n\n")
+        .contains("private sealed class");
+  }
+
+  @Test
   @DisplayName("a parameter value is written as JSON content, styled, or styled with reserved characters kept")
   void parameterValueText() {
     final CodegenParameter id = new CodegenParameter();

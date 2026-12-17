@@ -1,0 +1,6 @@
+{{#vendorExtensions.cs.decodeGuards}}
+        if (_{{{vendorExtensions.cs.camelName}}} is null)
+        {
+            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{{vendorExtensions.cs.className}}} was null");
+        }
+{{/vendorExtensions.cs.decodeGuards}}

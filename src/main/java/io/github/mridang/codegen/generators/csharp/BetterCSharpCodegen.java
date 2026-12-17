@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
@@ -29,6 +30,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -976,7 +978,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         for (final ModelsMap models : result.values()) {
             for (final ModelMap entry : models.getModels()) {
                 final CodegenModel model = entry.getModel();
-                model.vendorExtensions.put("cs", new ModelText(model));
+                model.vendorExtensions.put("cs", new ModelText(model, docText()::singleLine));
                 for (final CodegenProperty property : model.vars) {
                     property.vendorExtensions.put("cs", new PropertyText(model, property, packageName));
                 }
@@ -985,18 +987,22 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return result;
     }
 
-    /** The C# text of one model that depends on what was decided about it. */
+    /** What the model templates print for one model, each decision as a list they loop over. */
     public static final class ModelText {
-        private static final String DECODE_HOOK = "global::System.Text.Json.Serialization.IJsonOnDeserialized";
-
         private final CodegenModel model;
+        private final UnaryOperator<String> singleLine;
 
-        ModelText(CodegenModel model) {
+        ModelText(CodegenModel model, UnaryOperator<String> singleLine) {
             this.model = model;
+            this.singleLine = singleLine;
         }
 
         private DecidedModel decided() {
             return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
+        }
+
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
         }
 
         /** The visibility of a constructor of the record. */
@@ -1009,61 +1015,238 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return decided().discriminatedBase() ? "abstract " : "";
         }
 
-        /** The base list of the record: its parent and the decode hook it implements. */
-        public String recordBases() {
-            final DecidedModel view = decided();
-            final String parent = view.parent();
-            final String inherited = parent == null || parent.isEmpty() ? "" : " : " + parent;
-            if (view.discriminatedBase()) {
-                return inherited + " : " + DECODE_HOOK;
-            }
-            if (view.composesBase() || !view.guardsAny()) {
-                return inherited;
-            }
-            return inherited + (inherited.isEmpty() ? " : " : ", ") + DECODE_HOOK;
+        /** The documentation of the schema, when it has a description. */
+        public List<CSharpXmlText> descriptionTexts() {
+            return docTexts(model.description);
         }
 
-        /** The assignments of the defaults of inherited properties, each on a line of its own. */
-        public String inheritedDefaults() {
-            final DecidedModel view = decided();
-            if (!view.composesBase()) {
-                return "";
+        /** The link to the external documentation of the schema, when it declares one. */
+        public List<Map<String, Object>> externalLinks() {
+            return model.getExternalDocumentation() == null ? List.of()
+                    : List.of(externalLink(model.getExternalDocumentation().getUrl(),
+                            model.getExternalDocumentation().getDescription()));
+        }
+
+        /** What a deprecated schema adds. */
+        public List<Boolean> deprecations() {
+            return when(decided().notedDeprecated());
+        }
+
+        public List<Boolean> enumerations() {
+            return when(decided().enumeration());
+        }
+
+        public List<DecidedEnum> integerEnums() {
+            return decided().integerEnum() ? List.of(new DecidedEnum(decided(), singleLine)) : List.of();
+        }
+
+        public List<DecidedEnum> textEnums() {
+            return decided().integerEnum() ? List.of() : List.of(new DecidedEnum(decided(), singleLine));
+        }
+
+        /** The enums the properties of the model declare inline. */
+        public List<DecidedEnum> nestedEnums() {
+            final List<DecidedEnum> out = new ArrayList<>();
+            decided().nestedEnums().forEach(nested -> out.add(new DecidedEnum(nested, singleLine)));
+            return out;
+        }
+
+        public List<Boolean> exclusiveUnions() {
+            return when(decided().exclusiveUnion());
+        }
+
+        public List<Boolean> inclusiveUnions() {
+            return when(decided().inclusiveUnion());
+        }
+
+        public List<Boolean> objects() {
+            return when(decided().object());
+        }
+
+        public List<Boolean> discriminated() {
+            return when(discriminator() != null);
+        }
+
+        public List<Boolean> undiscriminated() {
+            return when(discriminator() == null);
+        }
+
+        @Nullable
+        private Object discriminator() {
+            return decided().discriminator();
+        }
+
+        /** The subtype a missing or unlisted discriminator value decodes as, when there is one. */
+        public List<Object> discriminatorDefaults() {
+            return OptionalBlock.of(model.vendorExtensions.get("discriminatorDefault"));
+        }
+
+        /** The variants of the union that derive from it. */
+        public List<DecidedModel.Variant> derivedVariants() {
+            final List<DecidedModel.Variant> out = new ArrayList<>(decided().variants());
+            out.removeIf(variant -> !variant.derived());
+            return out;
+        }
+
+        /** One row per variant of a wrapping union. */
+        public List<Map<String, Object>> variantRows() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final DecidedModel.Variant variant : decided().variants()) {
+                out.add(Map.of("name", variant.name(), "typeText", variant.typeText(),
+                        "patternText", variant.patternText(),
+                        "typeTexts", List.of(CSharpXmlText.of(variant.typeText()))));
             }
-            final StringBuilder out = new StringBuilder();
-            for (final DecidedModel.Field field : view.fields()) {
-                if (field.inherited() && field.defaultText() != null) {
-                    out.append("\n        this.").append(field.name()).append(" = ")
-                            .append(field.defaultText()).append(";\n");
+            return out;
+        }
+
+        public List<Boolean> requiredRecords() {
+            return when(decided().hasNotedRequired());
+        }
+
+        public List<Boolean> plainRecords() {
+            return when(!decided().hasNotedRequired());
+        }
+
+        public List<Boolean> closures() {
+            return when(decided().closed());
+        }
+
+        public List<Boolean> bases() {
+            return when(decided().discriminatedBase());
+        }
+
+        public List<Boolean> unbased() {
+            return when(!decided().discriminatedBase());
+        }
+
+        public List<Boolean> composed() {
+            return when(decided().composesBase());
+        }
+
+        public List<Boolean> uncomposed() {
+            return when(!decided().composesBase());
+        }
+
+        public List<Boolean> guarded() {
+            return when(decided().guardsAny());
+        }
+
+        public List<Boolean> openMaps() {
+            return when(decided().openProperties());
+        }
+
+        public List<Boolean> typedMaps() {
+            return when(decided().typedAdditionalProperties());
+        }
+
+        public List<Boolean> untypedMaps() {
+            return when(!decided().typedAdditionalProperties());
+        }
+
+        /** The base record, when there is one. */
+        public List<String> parents() {
+            final String parent = decided().parent();
+            return OptionalBlock.of(parent == null || parent.isEmpty() ? null : parent);
+        }
+
+        /** What opens the decode hook in the base list, when the record implements it itself. */
+        public List<String> decodeHooks() {
+            final DecidedModel view = decided();
+            if (view.discriminatedBase()) {
+                return List.of(" : ");
+            }
+            if (view.composesBase() || !view.guardsAny()) {
+                return List.of();
+            }
+            return List.of(parents().isEmpty() ? " : " : ", ");
+        }
+
+        /** The parameters of the constructor that takes every required value. */
+        public String requiredParameters() {
+            final List<String> out = new ArrayList<>();
+            decided().notedRequired().forEach(field -> out.add(field.typeText() + " " + field.argName()));
+            return String.join(", ", out);
+        }
+
+        /** The inherited properties a constructor assigns their default. */
+        public List<DecidedModel.Field> inheritedDefaults() {
+            final DecidedModel view = decided();
+            final List<DecidedModel.Field> out = new ArrayList<>();
+            if (view.composesBase()) {
+                for (final DecidedModel.Field field : view.fields()) {
+                    if (field.inherited() && field.defaultText() != null) {
+                        out.add(field);
+                    }
                 }
             }
-            return out.toString();
+            return out;
         }
 
         /** The parameterless constructor of an abstract base that composes no base itself. */
-        public String baseConstructor() {
-            final DecidedModel view = decided();
-            return view.discriminatedBase() && !view.composesBase()
-                    ? "\n    protected " + model.classname + "() { }\n" : "";
+        public List<Boolean> baseConstructors() {
+            return when(decided().discriminatedBase() && !decided().composesBase());
         }
 
         /** What an equality over no properties compares. */
-        public String emptyEquality() {
-            return model.vars.isEmpty() ? "true" : "";
-        }
-
-        /** What the equality summary adds for a record that keeps undeclared properties. */
-        public String equalitySummarySuffix() {
-            return decided().openProperties()
-                    ? "\n    /// (including the AdditionalProperties dictionary)" : "";
+        public List<Boolean> emptyEqualities() {
+            return when(model.vars.isEmpty());
         }
 
         /** The separator before the undeclared properties in the string form. */
-        public String additionalSeparator() {
-            return decided().hasFields() ? ", " : "";
+        public List<Boolean> additionalSeparators() {
+            return when(decided().hasFields());
         }
     }
 
-    /** The C# text of one model property that depends on what was decided about it. */
+    private static List<CSharpXmlText> docTexts(@Nullable String text) {
+        return text == null ? List.of()
+                : List.of(CSharpXmlText.of(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
+    /** What the enum templates print for one enum, top-level or nested in a model. */
+    public static final class DecidedEnum {
+        private final DecidedModel view;
+        private final UnaryOperator<String> singleLine;
+
+        DecidedEnum(DecidedModel view, UnaryOperator<String> singleLine) {
+            this.view = view;
+            this.singleLine = singleLine;
+        }
+
+        public String typeName() {
+            return view.typeName();
+        }
+
+        @Nullable
+        public String rawType() {
+            return view.rawType();
+        }
+
+        public List<DecidedEnum> integers() {
+            return view.integerEnum() ? List.of(this) : List.of();
+        }
+
+        public List<DecidedEnum> texts() {
+            return view.integerEnum() ? List.of() : List.of(this);
+        }
+
+        /** One row per member, with its documentation and the blank line before the next one. */
+        public List<Map<String, Object>> members() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            final List<DecidedModel.Member> members = view.members();
+            for (int i = 0; i < members.size(); i++) {
+                final DecidedModel.Member member = members.get(i);
+                final String doc = member.doc();
+                out.add(Map.of("name", member.name(), "literal", member.literal(), "wire", member.wire(),
+                        "docTexts", doc == null ? List.of() : List.of(CSharpXmlText.of(
+                                singleLine.apply(DocText.Unescape.DOUBLE_QUOTED.apply(doc)))),
+                        "separators", OptionalBlock.when(i < members.size() - 1)));
+            }
+            return out;
+        }
+    }
+
+    /** What the model templates print for one property, each decision as a list they loop over. */
     public static final class PropertyText {
         private final CodegenModel model;
         private final CodegenProperty property;
@@ -1079,86 +1262,147 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel.Field) property.vendorExtensions.get("decided"));
         }
 
-        private String serializer() {
-            return "global::" + rootNamespace + ".ObjectSerializer.";
+        private static List<Boolean> when(boolean printed) {
+            return OptionalBlock.when(printed);
         }
 
-        /** The check that refuses a null this property was decoded with, nothing when it takes none. */
-        public String decodeGuard() {
-            final DecidedModel.Field field = decided();
-            if (field.inherited() || !field.guarded()) {
-                return "";
+        public String rootNamespace() {
+            return rootNamespace;
+        }
+
+        public String className() {
+            return model.classname;
+        }
+
+        public String name() {
+            return decided().name();
+        }
+
+        public String camelName() {
+            return decided().camelName();
+        }
+
+        public String typeText() {
+            return decided().typeText();
+        }
+
+        /** The check that refuses a null this property was decoded with, when it takes none. */
+        public List<Boolean> decodeGuards() {
+            return when(!decided().inherited() && decided().guarded());
+        }
+
+        /** The property's own declaration, which an inherited property does not have. */
+        public List<Boolean> declared() {
+            return when(!decided().inherited());
+        }
+
+        public List<CSharpXmlText> descriptionTexts() {
+            return docTexts(property.description);
+        }
+
+        public List<CSharpXmlText> exampleTexts() {
+            return CSharpXmlText.ifPresent(property.example);
+        }
+
+        public List<CSharpXmlText> pluralExampleTexts() {
+            final List<CSharpXmlText> out = new ArrayList<>();
+            final Object declared = property.vendorExtensions.get("pluralExamples");
+            if (declared instanceof List) {
+                for (final Object entry : (List<?>) declared) {
+                    final Map<?, ?> row = (Map<?, ?>) entry;
+                    out.add(CSharpXmlText.of(row.get("summary"), row.get("value")));
+                }
             }
-            return "        if (_" + field.camelName() + " is null)\n        {\n"
-                    + "            throw new System.Text.Json.JsonException(\"Required property '"
-                    + property.vendorExtensions.get("wireLiteral") + "' on " + model.classname
-                    + " was null\");\n        }\n";
+            return out;
         }
 
-        private String neverIgnored() {
-            return "    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]\n";
+        public List<Boolean> readOnlys() {
+            return when(decided().readOnly());
         }
 
-        /** The declaration of the property, with the attributes its presence and default call for. */
-        public String declaration() {
+        public List<Boolean> writeOnlys() {
+            return when(decided().writeOnly());
+        }
+
+        public List<Boolean> deprecations() {
+            return when(decided().deprecated());
+        }
+
+        public List<Boolean> obsoletes() {
+            return when(decided().obsolete());
+        }
+
+        public List<String> annotationLines() {
+            return decided().annotationLines();
+        }
+
+        public List<Boolean> jsonRequireds() {
+            return when(decided().defaultText() == null && decided().required());
+        }
+
+        /** The attribute that keeps a null on the wire. */
+        public List<Boolean> neverIgnores() {
             final DecidedModel.Field field = decided();
-            final String wire = "    [JsonPropertyName(\"" + property.vendorExtensions.get("wireLiteral") + "\")]\n";
-            final String type = field.typeText();
-            final String name = field.name();
-            if (field.defaultText() != null) {
-                return (field.nullable() ? neverIgnored() : "") + wire
-                        + "    public " + type + " " + name + " { get; init; } = " + field.defaultText() + ";\n";
+            if (field.defaultText() != null || field.required()) {
+                return when(field.nullable());
             }
-            final StringBuilder out = new StringBuilder();
-            if (field.required()) {
-                out.append("    [JsonRequired]\n").append(field.nullable() ? neverIgnored() : "");
-            } else if (Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"))) {
-                out.append(neverIgnored());
-            }
-            out.append(wire);
-            if (field.guarded()) {
-                final String backing = "_" + field.camelName();
-                return out.append("    public required ").append(type).append(' ').append(name)
-                        .append("\n    {\n        get => ").append(backing)
-                        .append(";\n        init => ").append(backing).append(" = value;\n    }\n\n")
-                        .append("    private readonly ").append(type).append(' ').append(backing)
-                        .append(" = null!;\n").toString();
-            }
-            out.append("    public ").append(field.required() ? "required " : "").append(type).append(' ')
-                    .append(name).append(" { get; init; }");
-            if (!field.required() && Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
-                out.append(" = global::").append(rootNamespace).append(".Models.")
-                        .append(property.vendorExtensions.get("siblingDefaultEnumType")).append('.')
-                        .append(property.vendorExtensions.get("siblingDefaultEnumVar")).append(';');
-            }
-            return out.append('\n').toString();
+            return when(Boolean.TRUE.equals(property.vendorExtensions.get("writesNull")));
         }
 
-        /** The comparison of this property with the other record's. */
-        public String equality() {
-            final DecidedModel.Field field = decided();
-            final String arguments = "(this." + field.name() + ", other." + field.name() + ")";
-            return field.equality().content()
-                    ? serializer() + "StructuralEquals" + arguments
-                    : "EqualityComparer<" + field.typeText() + ">.Default.Equals" + arguments;
+        /** The default the property is initialised with, when it has one. */
+        public List<String> defaultValues() {
+            return OptionalBlock.of(decided().defaultText());
         }
 
-        /** The statement that adds this property to the hash code. */
-        public String hash() {
-            final DecidedModel.Field field = decided();
-            final String value = "this." + field.name();
-            return "hash.Add(" + (field.equality().content()
-                    ? serializer() + "StructuralHashCode(" + value + ")" : value) + ");";
+        /** The declaration of a property that checks for null through a backing field. */
+        public List<Boolean> guardedBodies() {
+            return when(decided().defaultText() == null && decided().guarded());
         }
 
-        /** The statement that adds this property to the string form. */
-        public String describe() {
-            final DecidedModel.Field field = decided();
-            final String value = "this." + field.name();
-            return "sb.Append(\"" + (model.vars.indexOf(property) == 0 ? "" : ", ") + field.name()
-                    + "=\").Append(" + (field.redacted()
-                            ? value + " is null ? \"null\" : \"***\""
-                            : serializer() + "Describe(" + value + ")") + ");";
+        /** The declaration of a property with no default and no backing field. */
+        public List<Boolean> plainBodies() {
+            return when(decided().defaultText() == null && !decided().guarded());
+        }
+
+        public List<Boolean> requiredModifiers() {
+            return when(decided().required());
+        }
+
+        /** The enum member an optional property takes from a default declared beside its reference. */
+        public List<Map<String, Object>> enumDefaults() {
+            if (decided().required() || !Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
+                return List.of();
+            }
+            return List.of(Map.of("namespace", rootNamespace,
+                    "type", String.valueOf(property.vendorExtensions.get("siblingDefaultEnumType")),
+                    "member", String.valueOf(property.vendorExtensions.get("siblingDefaultEnumVar"))));
+        }
+
+        /** What separates the property from the one after it. */
+        public List<Boolean> separators() {
+            return when(model.vars.indexOf(property) < model.vars.size() - 1);
+        }
+
+        /** The property is compared and hashed by its content. */
+        public List<Boolean> contentValues() {
+            return when(decided().equality().content());
+        }
+
+        /** The property is compared and hashed as it is. */
+        public List<Boolean> comparedValues() {
+            return when(!decided().equality().content());
+        }
+
+        public List<Boolean> leadingSeparators() {
+            return when(model.vars.indexOf(property) != 0);
+        }
+
+        public List<Boolean> redactions() {
+            return when(decided().redacted());
+        }
+
+        public List<Boolean> describedValues() {
+            return when(!decided().redacted());
         }
     }
 

@@ -1,6 +1,5 @@
 # Thin-template baseline: template, violation key, count. It only shrinks.
 # Lower it with: etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test
-csharp/allof_base_converter.mustache	section:vendorExtensions.discriminatorDefault	1
 csharp/auth/scheme_authenticator.mustache	section:credentialParams	2
 csharp/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
 csharp/auth/scheme_authenticator.mustache	section:isBearer	1
@@ -21,36 +20,6 @@ csharp/editorconfig.mustache	branch:decided.clientHasDigestAuth	1
 csharp/editorconfig.mustache	branch:generateExamples	1
 csharp/editorconfig.mustache	branch:generateTests	1
 csharp/errors/SchemaException.mustache	section:parentIsFamily	5
-csharp/integer_enum.mustache	section:doc	1
-csharp/model_properties.mustache	branch:deprecated	1
-csharp/model_properties.mustache	branch:description	1
-csharp/model_properties.mustache	branch:inherited	1
-csharp/model_properties.mustache	branch:obsolete	1
-csharp/model_properties.mustache	branch:readOnly	1
-csharp/model_properties.mustache	branch:writeOnly	1
-csharp/model_properties.mustache	section:vendorExtensions.pluralExamples	1
-csharp/models/model.mustache	branch:derived	1
-csharp/models/model.mustache	branch:description	6
-csharp/models/model.mustache	branch:doc	1
-csharp/models/model.mustache	branch:externalDocumentation	6
-csharp/models/model.mustache	branch:integerEnum	2
-csharp/models/model.mustache	branch:vendorExtensions.decided.closed	2
-csharp/models/model.mustache	branch:vendorExtensions.decided.composesBase	3
-csharp/models/model.mustache	branch:vendorExtensions.decided.discriminatedBase	7
-csharp/models/model.mustache	branch:vendorExtensions.decided.discriminator	2
-csharp/models/model.mustache	branch:vendorExtensions.decided.enumeration	1
-csharp/models/model.mustache	branch:vendorExtensions.decided.exclusiveUnion	1
-csharp/models/model.mustache	branch:vendorExtensions.decided.guardsAny	1
-csharp/models/model.mustache	branch:vendorExtensions.decided.hasNotedRequired	2
-csharp/models/model.mustache	branch:vendorExtensions.decided.inclusiveUnion	1
-csharp/models/model.mustache	branch:vendorExtensions.decided.notedDeprecated	6
-csharp/models/model.mustache	branch:vendorExtensions.decided.object	1
-csharp/models/model.mustache	branch:vendorExtensions.decided.openProperties	4
-csharp/models/model.mustache	branch:vendorExtensions.decided.typedAdditionalProperties	4
-csharp/models/model.mustache	section:vendorExtensions.discriminatorDefault	1
-csharp/nested_enums.mustache	branch:doc	1
-csharp/nested_enums.mustache	branch:integerEnum	2
-csharp/nested_integer_enum.mustache	section:doc	1
 csharp/object_serializer.mustache	section:items	5
 csharp/object_serializer.mustache	section:last	2
 csharp/object_serializer.mustache	section:single	4
