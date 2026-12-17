@@ -28,7 +28,7 @@ export class TicketProof {
     return this.actualInstance;
   }
 
-  /** Whether this union holds a {@link object}. */
+  /** Whether this union holds an `object`. */
   isTicketNoProof(): boolean {
     return (
       Object.prototype.toString.call(this.actualInstance) ===
@@ -37,7 +37,7 @@ export class TicketProof {
     );
   }
 
-  /** The held {@link object}, or null when this union holds another variant. */
+  /** This union as an `object`, or null when it holds another variant. */
   asTicketNoProof(): object | null {
     return this.isTicketNoProof() ? (this.actualInstance as object) : null;
   }
@@ -47,7 +47,7 @@ export class TicketProof {
     return this.actualInstance instanceof TicketKeyProof;
   }
 
-  /** The held {@link TicketKeyProof}, or null when this union holds another variant. */
+  /** This union as a {@link TicketKeyProof}, or null when it holds another variant. */
   asTicketKeyProof(): TicketKeyProof | null {
     return this.actualInstance instanceof TicketKeyProof
       ? this.actualInstance

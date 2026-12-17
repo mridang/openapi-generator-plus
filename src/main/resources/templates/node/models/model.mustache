@@ -74,7 +74,7 @@ export class {{classname}} {
   }
 {{#vendorExtensions.nodeView.variantRows}}
 
-  /** Whether this union holds a {@link {{{docType}}}}. */
+  /** Whether this union holds {{{docRef}}}. */
   is{{{name}}}(): boolean {
 {{#instanceTests}}
     return this.actualInstance instanceof {{{.}}};
@@ -85,7 +85,7 @@ export class {{classname}} {
 {{/plainObjectTests}}
   }
 
-  /** The held {@link {{{docType}}}}, or null when this union holds another variant. */
+  /** This union as {{{docRef}}}, or null when it holds another variant. */
   as{{{name}}}(): {{{typeText}}} | null {
 {{#instanceTests}}
     return this.actualInstance instanceof {{{.}}} ? this.actualInstance : null;

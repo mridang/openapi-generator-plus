@@ -73,6 +73,7 @@ final class KotlinOptionsViews {
         context.put("headerRows", rows);
         context.put("integralPatterns", OptionalBlock.when(headers.usesIntegral()));
         context.put("fractionalPatterns", OptionalBlock.when(headers.usesFractional()));
+        context.put("scalarReaders", OptionalBlock.when(headers.hasScalar()));
         context.put("parserErrors", OptionalBlock.when(headers.usesParser()));
         context.put("integerParsers", OptionalBlock.when(headers.usesInteger()));
         context.put("longParsers", OptionalBlock.when(headers.usesLong()));

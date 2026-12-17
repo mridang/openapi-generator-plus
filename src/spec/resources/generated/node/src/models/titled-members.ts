@@ -30,7 +30,7 @@ export class TitledMembers {
     return this.actualInstance instanceof Note;
   }
 
-  /** The held {@link Note}, or null when this union holds another variant. */
+  /** This union as a {@link Note}, or null when it holds another variant. */
   asNote(): Note | null {
     return this.actualInstance instanceof Note ? this.actualInstance : null;
   }
@@ -40,7 +40,7 @@ export class TitledMembers {
     return this.actualInstance instanceof Tagged;
   }
 
-  /** The held {@link Tagged}, or null when this union holds another variant. */
+  /** This union as a {@link Tagged}, or null when it holds another variant. */
   asTagged(): Tagged | null {
     return this.actualInstance instanceof Tagged ? this.actualInstance : null;
   }

@@ -35,7 +35,7 @@ export class ConstUnion {
     return this.actualInstance instanceof ConstChildA;
   }
 
-  /** The held {@link ConstChildA}, or null when this union holds another variant. */
+  /** This union as a {@link ConstChildA}, or null when it holds another variant. */
   asConstChildA(): ConstChildA | null {
     return this.actualInstance instanceof ConstChildA
       ? this.actualInstance
@@ -47,7 +47,7 @@ export class ConstUnion {
     return this.actualInstance instanceof ConstChildB;
   }
 
-  /** The held {@link ConstChildB}, or null when this union holds another variant. */
+  /** This union as a {@link ConstChildB}, or null when it holds another variant. */
   asConstChildB(): ConstChildB | null {
     return this.actualInstance instanceof ConstChildB
       ? this.actualInstance

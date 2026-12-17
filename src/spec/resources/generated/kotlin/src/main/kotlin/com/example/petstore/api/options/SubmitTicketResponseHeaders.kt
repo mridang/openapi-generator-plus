@@ -26,10 +26,5 @@ class SubmitTicketResponseHeaders(
             SubmitTicketResponseHeaders(
                 setCookie = headers.getAll("Set-Cookie").takeIf { it.isNotEmpty() },
             )
-
-        private fun header(
-            headers: ResponseHeaders,
-            name: String,
-        ): String? = headers[name]
     }
 }

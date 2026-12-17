@@ -37,7 +37,7 @@ export class Parcel {
     return this.actualInstance instanceof Letter;
   }
 
-  /** The held {@link Letter}, or null when this union holds another variant. */
+  /** This union as a {@link Letter}, or null when it holds another variant. */
   asLetter(): Letter | null {
     return this.actualInstance instanceof Letter ? this.actualInstance : null;
   }
@@ -47,7 +47,7 @@ export class Parcel {
     return this.actualInstance instanceof Packet;
   }
 
-  /** The held {@link Packet}, or null when this union holds another variant. */
+  /** This union as a {@link Packet}, or null when it holds another variant. */
   asPacket(): Packet | null {
     return this.actualInstance instanceof Packet ? this.actualInstance : null;
   }

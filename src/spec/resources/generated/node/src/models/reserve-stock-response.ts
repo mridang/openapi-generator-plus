@@ -36,7 +36,7 @@ export class ReserveStockResponse {
     return this.actualInstance instanceof Reservation;
   }
 
-  /** The held {@link Reservation}, or null when this union holds another variant. */
+  /** This union as a {@link Reservation}, or null when it holds another variant. */
   asReservation(): Reservation | null {
     return this.actualInstance instanceof Reservation
       ? this.actualInstance
@@ -48,7 +48,7 @@ export class ReserveStockResponse {
     return this.actualInstance instanceof ReservationReceipt;
   }
 
-  /** The held {@link ReservationReceipt}, or null when this union holds another variant. */
+  /** This union as a {@link ReservationReceipt}, or null when it holds another variant. */
   asReservationReceipt(): ReservationReceipt | null {
     return this.actualInstance instanceof ReservationReceipt
       ? this.actualInstance

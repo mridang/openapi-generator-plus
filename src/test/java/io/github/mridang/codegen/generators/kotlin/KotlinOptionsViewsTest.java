@@ -77,7 +77,7 @@ class KotlinOptionsViewsTest {
                         new BetterKotlinCodegen().responseHeaderDialect()),
                 context, text -> text);
         assertEquals(List.of(), context.get("headerRows"));
-        for (final String key : List.of("integralPatterns", "fractionalPatterns", "parserErrors", "integerParsers",
+        for (final String key : List.of("integralPatterns", "fractionalPatterns", "scalarReaders", "parserErrors", "integerParsers",
                 "longParsers", "doubleParsers", "floatParsers", "decimalParsers", "dateTimeParsers", "booleanParsers")) {
             assertEquals(List.of(), context.get(key), key);
         }
@@ -122,5 +122,32 @@ class KotlinOptionsViewsTest {
     void anArrayHeaderIsReadAsATrimmedList() {
         assertEquals(List.of(true), read(true, false).get("textListReads"));
         assertEquals(List.of(), read(true, false).get("textReads"));
+    }
+
+    private static Map<String, Object> headersContext(String wireName, boolean array) {
+        final org.openapitools.codegen.CodegenProperty header = new org.openapitools.codegen.CodegenProperty();
+        header.baseName = wireName;
+        header.name = "value";
+        header.isArray = array;
+        header.dataType = array ? "List<String>" : "String";
+        if (array) {
+            header.items = new org.openapitools.codegen.CodegenProperty();
+            header.items.dataType = "String";
+        }
+        final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
+        response.is2xx = true;
+        response.headers.add(header);
+        final CodegenOperation op = new CodegenOperation();
+        op.responses.add(response);
+        final Map<String, Object> context = new HashMap<>();
+        KotlinOptionsViews.responseHeaders(DecidedResponseHeaders
+                .of(op, "Find", new BetterKotlinCodegen().responseHeaderDialect()), context, text -> text);
+        return context;
+    }
+
+    @Test
+    void theSingleValueReaderIsWrittenOnlyWhenAHeaderIsReadWithIt() {
+        assertEquals(List.of(true), headersContext("X-Thing", false).get("scalarReaders"));
+        assertEquals(List.of(), headersContext("Set-Cookie", true).get("scalarReaders"));
     }
 }

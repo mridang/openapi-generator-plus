@@ -225,6 +225,7 @@ final class NodeModelBlocks {
     Map<String, Object> variantRow(String name, String typeText) {
         final boolean plainObject = "object".equals(typeText);
         return Map.of("name", name, "typeText", typeText, "docType", doc.comment(typeText),
+                "docRef", plainObject ? "an `object`" : "a {@link " + doc.comment(typeText) + "}",
                 "instanceTests", OptionalBlock.of(plainObject ? null : typeText),
                 "plainObjectTests", when(plainObject));
     }

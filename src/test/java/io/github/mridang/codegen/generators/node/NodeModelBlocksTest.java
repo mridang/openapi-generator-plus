@@ -112,6 +112,7 @@ class NodeModelBlocksTest {
         final Map<String, Object> row = BLOCKS.variantRow("Note", "Note");
         assertEquals(List.of("Note"), row.get("instanceTests"));
         assertEquals(NO, row.get("plainObjectTests"));
+        assertEquals("a {@link Note}", row.get("docRef"));
     }
 
     @Test
@@ -119,6 +120,7 @@ class NodeModelBlocksTest {
         final Map<String, Object> row = BLOCKS.variantRow("Empty", "object");
         assertEquals(List.of(), row.get("instanceTests"));
         assertEquals(YES, row.get("plainObjectTests"));
+        assertEquals("an `object`", row.get("docRef"));
     }
 
     @Test

@@ -30,7 +30,7 @@ export class LabelFilter {
     return this.actualInstance instanceof LabelMatch;
   }
 
-  /** The held {@link LabelMatch}, or null when this union holds another variant. */
+  /** This union as a {@link LabelMatch}, or null when it holds another variant. */
   asLabelMatch(): LabelMatch | null {
     return this.actualInstance instanceof LabelMatch
       ? this.actualInstance
@@ -42,7 +42,7 @@ export class LabelFilter {
     return this.actualInstance instanceof LabelNot;
   }
 
-  /** The held {@link LabelNot}, or null when this union holds another variant. */
+  /** This union as a {@link LabelNot}, or null when it holds another variant. */
   asLabelNot(): LabelNot | null {
     return this.actualInstance instanceof LabelNot ? this.actualInstance : null;
   }

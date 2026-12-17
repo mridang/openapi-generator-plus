@@ -32,7 +32,7 @@ export class TitledDiscriminatedMembers {
     return this.actualInstance instanceof DryFood;
   }
 
-  /** The held {@link DryFood}, or null when this union holds another variant. */
+  /** This union as a {@link DryFood}, or null when it holds another variant. */
   asDryFood(): DryFood | null {
     return this.actualInstance instanceof DryFood ? this.actualInstance : null;
   }
@@ -42,7 +42,7 @@ export class TitledDiscriminatedMembers {
     return this.actualInstance instanceof WetFood;
   }
 
-  /** The held {@link WetFood}, or null when this union holds another variant. */
+  /** This union as a {@link WetFood}, or null when it holds another variant. */
   asWetFood(): WetFood | null {
     return this.actualInstance instanceof WetFood ? this.actualInstance : null;
   }
