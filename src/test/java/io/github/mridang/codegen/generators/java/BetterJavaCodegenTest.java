@@ -982,4 +982,28 @@ class BetterJavaCodegenTest {
                         "optionsImport", importLine),
                 write.apply("options", true));
     }
+
+    @org.junit.jupiter.api.Test
+    void proseOfTheDocumentIsUnescapedAndThenEscapedForJavadoc() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("a \"b\" {@literal <}c{@literal >}", codegen.docProseText("a \\\"b\\\" <c>"));
+        assertEquals("a \"b\" {@literal <}c{@literal >}", codegen.docLineText("a \\\"b\\\" <c>"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aValueOfTheDocumentIsInlineCodeUnlessItEndsTheComment() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("{@code text}", codegen.docBlockText("text"));
+        assertEquals("*{@literal /}*", codegen.docBlockText("*/*"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void theViewOfAnOperationIsReachableFromItsServers() {
+        CodegenOperation op = new CodegenOperation();
+        op.servers = List.of(new org.openapitools.codegen.CodegenServer());
+        Object view = new Object();
+        op.vendorExtensions.put("decided", view);
+        BetterJavaCodegen.mirrorOperationView(op);
+        assertTrue(op.servers.get(0).vendorExtensions.get("decided") == view);
+    }
 }

@@ -14,6 +14,7 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -245,11 +246,23 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
+                    mirrorOperationView(op);
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
         }
         return processed;
+    }
+
+    /**
+     * Puts the decided view of the operation on its servers. A server carries vendor extensions of
+     * its own, so a template inside the loop over the servers would otherwise not find the view.
+     */
+    static void mirrorOperationView(CodegenOperation op) {
+        if (op.servers != null) {
+            op.servers.forEach(
+                    server -> server.vendorExtensions.put("decided", op.vendorExtensions.get("decided")));
+        }
     }
 
     /**
@@ -649,6 +662,22 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             out.add(scheme);
         }
         return out;
+    }
+
+    /** Javadoc reads prose as HTML, so prose of the document is unescaped and then escaped for it. */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    @Override
+    protected String docLineText(String text) {
+        return docProseText(text);
+    }
+
+    @Override
+    protected String docBlockText(String text) {
+        return javadocCode(text, docText());
     }
 
     @Override

@@ -103,7 +103,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#variants}}
 
         /**
-         * {{#hasDescription}}{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}{{/hasDescription}}{{^hasDescription}}The {{variantName}} server variant.{{/hasDescription}}
+         * {{#hasDescription}}{{{descriptionDoc}}}{{/hasDescription}}{{^hasDescription}}The {{variantName}} server variant.{{/hasDescription}}
 {{#serverVariables}}
          *
          * @param {{camelName}} the {@code {{name}}} server variable
@@ -171,13 +171,13 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callStreamOnly}}
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
 {{#notes}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opNotesDoc}}}
 {{/notes}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
      *
 {{>api/operation_doc_args}}
@@ -254,7 +254,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/-first}}{{/servers}}
 {{#vendorExtensions.decidedCall.callOptionsOptional}}
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
@@ -276,7 +276,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     }
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument;
      * any optional parameters and the per-call timeout, retry count, headers and raw query stay unset, so
@@ -297,7 +297,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callOptionsOptional}}
 {{#vendorExtensions.hasOptionalBodyOnly}}
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
@@ -316,7 +316,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     }
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional request body.
      *
@@ -344,7 +344,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Overload that selects the request content-type among the types this
      * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).
@@ -371,7 +371,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
     }
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Overload that selects the request content-type among the types this
      * operation declares ({{#consumes}}{@code {{{mediaTypeDoc}}}}{{^-last}}, {{/-last}}{{/consumes}}).

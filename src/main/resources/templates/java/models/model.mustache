@@ -146,7 +146,7 @@ public record {{classname}}(
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated
@@ -157,7 +157,7 @@ public record {{classname}}(
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -169,7 +169,7 @@ public record {{classname}}(
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -335,7 +335,7 @@ public class {{classname}} {
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated
@@ -346,7 +346,7 @@ public class {{classname}} {
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -358,7 +358,7 @@ public class {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -632,7 +632,7 @@ public class {{classname}} {
  *
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -640,7 +640,7 @@ public class {{classname}} {
 /**
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -652,7 +652,7 @@ public class {{classname}} {
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -664,7 +664,7 @@ public class {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -733,7 +733,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   {{/example}}
   {{#vendorExtensions.pluralExamples}}
    *
-   * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+   * <p>{{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
   {{/vendorExtensions.pluralExamples}}
   {{#vendorExtensions.decided.notedReadOnly}}
    *
