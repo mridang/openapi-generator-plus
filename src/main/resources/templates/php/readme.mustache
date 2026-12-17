@@ -62,7 +62,7 @@ vendor/bin/rector
 ## Installation
 
 ```bash
-composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{decided.invokerPackageLowerCased}}{{/packageName}}
+composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}
 ```
 
 ## Usage
@@ -498,7 +498,7 @@ vendor/bin/pest
 
 ## Package
 
-- Name: `{{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{decided.invokerPackageLowerCased}}{{/packageName}}`
+- Name: `{{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}`
 - Namespace: `{{invokerPackage}}`
 - Version: `{{packageVersion}}`
 - License: {{licenseId}}

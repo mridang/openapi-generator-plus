@@ -11,12 +11,12 @@ final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
 {
 {{#hasVariables}}
 {{#serverVariables}}
-    public readonly {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}};
+    public readonly {{{variableType}}} ${{camelName}};
 {{/serverVariables}}
 
     public function __construct(
 {{#serverVariables}}
-        {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}} ${{camelName}},
+        {{{variableType}}} ${{camelName}},
 {{/serverVariables}}
     ) {
 {{#serverVariables}}
@@ -31,10 +31,10 @@ final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
         $url = '{{url}}';
 {{#serverVariables}}
 {{^-last}}
-        $url = str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
+        $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
 {{/-last}}
 {{#-last}}
-        return str_replace('{' . '{{name}}' . '}', {{#hasEnumValues}}$this->{{camelName}}->value{{/hasEnumValues}}{{^hasEnumValues}}$this->{{camelName}}{{/hasEnumValues}}, $url);
+        return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
 {{/-last}}
 {{/serverVariables}}
 {{/hasVariables}}

@@ -22,6 +22,18 @@ class RbsSpellingTest {
     }
 
     @Test
+    void aWordInsideAnIdentifierIsNotReplaced() {
+        assertEquals("ResolvedObjectsResponse", RbsSpelling.word("ResolvedObjectsResponse", "Object", "untyped"));
+        assertEquals(
+                "AuditLogObjectChangeResponse", RbsSpelling.word("AuditLogObjectChangeResponse", "Object", "untyped"));
+    }
+
+    @Test
+    void aWholeWordIsReplaced() {
+        assertEquals("Hash[String, untyped]", RbsSpelling.word("Hash[String, Object]", "Object", "untyped"));
+    }
+
+    @Test
     void noTypeIsVoid() {
         assertEquals("void", RbsSpelling.of(null));
     }

@@ -5,7 +5,7 @@
 Add the SDK to your project via Composer:
 
 ```bash
-composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{decided.invokerPackageLowerCased}}{{/packageName}}
+composer require {{#packageName}}{{packageName}}{{/packageName}}{{^packageName}}openapi/{{#lambda.lowercase}}{{invokerPackage}}{{/lambda.lowercase}}{{/packageName}}
 ```
 
 ## Quick Start

@@ -444,23 +444,6 @@ class BetterRubyCodegenTest {
   }
 
     @Test
-    void aModelNameThatContainsObjectKeepsItsNameInRbs() {
-        assertEquals(
-                "AuditLogObjectChangeResponse",
-                io.github.mridang.codegen.generators.model.RbsSpelling.word("AuditLogObjectChangeResponse", "Object", "untyped"));
-        assertEquals(
-                "ResolvedObjectsResponse",
-                io.github.mridang.codegen.generators.model.RbsSpelling.word("ResolvedObjectsResponse", "Object", "untyped"));
-    }
-
-    @Test
-    void aWholeObjectTypeInAGenericBecomesUntyped() {
-        assertEquals(
-                "Hash[String, untyped]",
-                io.github.mridang.codegen.generators.model.RbsSpelling.word("Hash[String, Object]", "Object", "untyped"));
-    }
-
-    @Test
     void anEmptyContainerDefaultIsMarkedForTheAnnotatedLocal() {
         final io.swagger.v3.oas.models.media.MapSchema counters =
                 new io.swagger.v3.oas.models.media.MapSchema();

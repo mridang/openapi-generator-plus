@@ -74,9 +74,9 @@ export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeNam
 {{/hasDescription}}
 export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
-  readonly {{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}};
+  readonly {{camelName}}: {{{variableType}}};
 {{/serverVariables}}
-  constructor({{#serverVariables}}{{camelName}}: {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}string{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+  constructor({{#serverVariables}}{{camelName}}: {{{variableType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
     super();
 {{#serverVariables}}
 {{#hasEnumValues}}

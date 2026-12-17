@@ -1273,9 +1273,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             /* mixed already includes null, so a nullable mixed option is written without the ? marker. */
             param.put("untypedMixed", "mixed".equals(phpType));
             param.put("phpDocType", phpDocType);
-            final List<String> exampleLines = exampleDocLines(p).stream()
-                    .map(docText()::tagValue)
-                    .collect(java.util.stream.Collectors.toList());
+            final List<String> exampleLines = exampleDocLines(p);
             param.put("exampleLines", exampleLines);
             /* A parameter with named examples is documented even when its docblock
              * type equals its native type, so the examples reach the options class. */
@@ -1320,6 +1318,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         return Path.of(outputFolder, SRC_BASE_PATH, "Api", "Options", optionsClassName + ".php")
                 .toString();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String serverEnumValueSuffix() {
+        return "->value";
     }
 
     /** {@inheritDoc} */

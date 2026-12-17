@@ -1,24 +1,24 @@
 {{#shape}}{{^list}}{{^map}}{{^bytes}}
   /// Wraps a [{{{typeText}}}] as this union.
-  const {{classname}}.{{constructorName}}({{{typeText}}} value) : _value = value;
+  const {{classname}}.{{#lambda.camelcase}}{{{distinctTypeText}}}{{/lambda.camelcase}}({{{typeText}}} value) : _value = value;
 
   /// Whether this union holds a [{{{typeText}}}].
-  bool get is{{accessorName}} => _value is {{{typeText}}};
+  bool get is{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => _value is {{{typeText}}};
 
   /// The held [{{{typeText}}}], or null when this union holds another variant.
-  {{{typeText}}}? get as{{accessorName}} {
+  {{{typeText}}}? get as{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} {
     final v = _value;
     return v is {{{typeText}}} ? v : null;
   }
 {{/bytes}}{{/map}}{{/list}}{{/shape}}{{#shape}}{{#map}}{{#freeForm}}
   /// Wraps a [{{{typeText}}}] as this union.
-  const {{classname}}.{{constructorName}}({{{typeText}}} value) : _value = value;
+  const {{classname}}.{{#lambda.camelcase}}{{{distinctTypeText}}}{{/lambda.camelcase}}({{{typeText}}} value) : _value = value;
 
   /// Whether this union holds a [{{{typeText}}}].
-  bool get is{{accessorName}} => _value is {{{typeText}}};
+  bool get is{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} => _value is {{{typeText}}};
 
   /// The held [{{{typeText}}}], or null when this union holds another variant.
-  {{{typeText}}}? get as{{accessorName}} {
+  {{{typeText}}}? get as{{#lambda.pascalcase}}{{{distinctTypeText}}}{{/lambda.pascalcase}} {
     final v = _value;
     return v is {{{typeText}}} ? v : null;
   }

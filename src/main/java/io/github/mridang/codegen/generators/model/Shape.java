@@ -154,12 +154,6 @@ public final class Shape {
         return refName;
     }
 
-    /** The type name with a lower-case first letter, which the functions of a tuple start with. */
-    public String functionStem() {
-        return org.openapitools.codegen.utils.StringUtils.camelize(
-                typeText, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER);
-    }
-
     /** The printed type, without a presence or null wrapper. */
     public String typeText() {
         return typeText;

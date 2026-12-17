@@ -1071,7 +1071,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
-        objs.put("decided", decidedClient(DecidedClient.of(objs)));
+        objs.put("decided", DecidedClient.of(objs));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1233,7 +1233,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
-        additionalProperties.put("decided", decidedClient(DecidedClient.of(additionalProperties)));
+        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -8128,6 +8128,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             serverEnum.put("variantName", variantName);
                             serverEnums.add(serverEnum);
                         }
+                        varMap.put("variableType", hasEnum
+                                ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
+                                : typeMapping.getOrDefault("string", "string"));
+                        varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
@@ -8145,8 +8149,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
     }
 
-    private DecidedClient decidedClient(DecidedClient client) {
-        return client.commenting(text -> docText().comment(text, "// "));
+    /** What this language appends to a server variable of an enum type to read its string. */
+    protected String serverEnumValueSuffix() {
+        return "";
     }
 
     /** How this language writes the constant of one admitted value of a server variable. */

@@ -1221,30 +1221,6 @@ public final class DecidedModel {
         }
 
         private String distinctTypeText = "";
-        private String constructorName = "";
-        private String accessorName = "";
-
-        /**
-         * Gives the variant the two names a language derives from its distinct type text.
-         *
-         * @param constructor the name of the constructor that wraps the variant
-         * @param accessor the part of the test and accessor names that names the variant
-         */
-        public void named(String constructor, String accessor) {
-            this.constructorName = constructor;
-            this.accessorName = accessor;
-        }
-
-        /** The name of the constructor that wraps the variant. */
-        public String constructorName() {
-            return constructorName;
-        }
-
-        /** The part of the test and accessor names that names the variant. */
-        public String accessorName() {
-            return accessorName;
-        }
-
         /** The variant's name in snake case. */
         public String snakeName() {
             return NamingConvention.SNAKE_CASE.apply(name);

@@ -1,7 +1,5 @@
 package io.github.mridang.codegen.generators.files;
 
-import java.util.Locale;
-import java.util.function.UnaryOperator;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -14,8 +12,6 @@ import javax.annotation.Nullable;
  * language adds or rewrites after the shared decisions were made is what the template sees.
  */
 public final class DecidedClient {
-
-  private UnaryOperator<String> comment = UnaryOperator.identity();
 
   private final Map<String, Object> data;
 
@@ -265,32 +261,6 @@ public final class DecidedClient {
   @Nullable
   public Object clientHasConstraintModels() {
     return data.get("hasConstraintModels");
-  }
-
-  /** The same view, which writes line comments with the given function. */
-  public DecidedClient commenting(UnaryOperator<String> lineComment) {
-    this.comment = lineComment;
-    return this;
-  }
-
-  /** The name of the API as the body of a line comment. */
-  public String appNameAsLineComment() {
-    return comment.apply(String.valueOf(data.get("appName")));
-  }
-
-  /** The description of the API as the body of a line comment. */
-  public String descriptionAsLineComment() {
-    return comment.apply(String.valueOf(data.get("appDescriptionProse")));
-  }
-
-  /** The invoker package in lower case. */
-  public String invokerPackageLowerCased() {
-    return String.valueOf(data.get("invokerPackage")).toLowerCase(Locale.ROOT);
-  }
-
-  /** The package name in upper case. */
-  public String packageNameUpperCased() {
-    return String.valueOf(data.get("packageName")).toUpperCase(Locale.ROOT);
   }
 
   /** The decided value of {@code hasServers}. */
