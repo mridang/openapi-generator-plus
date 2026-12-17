@@ -69,6 +69,45 @@ public final class RustOperationView {
         return OptionalBlock.of(is(op.notes) ? docText.comment(op.notes) : null);
     }
 
+    public List<Boolean> noScopeNotes() {
+        return when(!is(decided().opHasScopeSummary()));
+    }
+
+    /** The body parameter the operation sends, when it is a model an example has to import. */
+    public List<Object> sentModels() {
+        final Object body = decided().opBodyParameter();
+        return OptionalBlock.of(body instanceof CodegenParameter && ((CodegenParameter) body).isModel ? body : null);
+    }
+
+    /** The declared body parameter, when it is a model an example has to import. */
+    public List<CodegenParameter> declaredBodyModels() {
+        return OptionalBlock.of(op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null);
+    }
+
+    /** The signature slots that need an import, in signature order, each marked with its kind. */
+    public List<Map<String, Object>> slotImports() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Object slot : RustTexts.items(decided().opSignatureArgs())) {
+            final Object view = slot instanceof Map ? ((Map<?, ?>) slot).get("decidedSlot") : slot;
+            if (!(view instanceof DecidedArgumentSlot)) {
+                continue;
+            }
+            final Map<String, Object> row = RustTexts.copy(slot);
+            row.put("options", when(((DecidedArgumentSlot) view).slotOptions()));
+            row.put("server", when(((DecidedArgumentSlot) view).slotServer()));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    public List<Boolean> typedResult() {
+        return when(is(op.returnType));
+    }
+
+    public List<Boolean> untypedResult() {
+        return when(!is(op.returnType));
+    }
+
     public List<Boolean> scopeNotes() {
         return when(is(decided().opHasScopeSummary()));
     }

@@ -184,4 +184,154 @@ class RustClientViewTest {
         assertEquals(NO, RustClientView.moduleRow("a", true).get("internal"));
         assertEquals(YES, RustClientView.moduleRow("a", false).get("internal"));
     }
+
+    @Test
+    void theCredentialSectionIsOneOfTwo() {
+        assertEquals(YES, view.noEnvironmentCredentials());
+        decided(Map.of("hasSecuritySchemeEnvVars", true));
+        assertEquals(NO, view.noEnvironmentCredentials());
+    }
+
+    @Test
+    void theInfoBlockAndItsLinesAreOptional() {
+        assertEquals(NO, view.infoBlock());
+        assertEquals(List.of(), view.summaries());
+        assertEquals(List.of(), view.contactNames());
+        assertEquals(List.of(), view.contactEmails());
+        assertEquals(List.of(), view.contactUrls());
+        assertEquals(List.of(), view.termsOfService());
+        assertEquals(List.of(), view.issueTrackerUrls());
+        assertEquals(List.of(), view.licenses());
+        data.put("appSummary", "s");
+        data.put("infoContactName", "n");
+        data.put("infoContactEmail", "e");
+        data.put("infoContactUrl", "u");
+        data.put("infoTermsOfService", "t");
+        data.put("issueTrackerUrl", "i");
+        data.put("licenseName", "MIT");
+        data.put("licenseUrl", "l");
+        assertEquals(List.of("s"), view.summaries());
+        assertEquals(List.of("n"), view.contactNames());
+        assertEquals(List.of("e"), view.contactEmails());
+        assertEquals(List.of("u"), view.contactUrls());
+        assertEquals(List.of("t"), view.termsOfService());
+        assertEquals(List.of("i"), view.issueTrackerUrls());
+        assertEquals(List.of(Map.of("name", "MIT", "urls", List.of("l"))), view.licenses());
+    }
+
+    @Test
+    void aSchemeDescriptionIsOneLine() {
+        assertEquals(NO, view.schemeDocs());
+        decided(Map.of("hasSecuritySchemeDescriptions", true,
+                "securitySchemeDescriptions", List.of(Map.of("description", "one\ntwo"))));
+        assertEquals(YES, view.schemeDocs());
+        assertEquals("one two", view.schemeDescriptions().get(0).get("descriptionLine"));
+    }
+
+    @Test
+    void aServerWithoutVariablesDescriptionOrName() {
+        decided(Map.of("serverConfigs", List.of(Map.of("serverIndex", 0))));
+        final Map<String, Object> server = view.serverFactories().get(0);
+        assertEquals(List.of(), server.get("descriptions"));
+        assertEquals("", server.get("descriptionInString"));
+        assertEquals(YES, server.get("withoutVariables"));
+        assertEquals(List.of(), server.get("names"));
+    }
+
+    @Test
+    void aServerWithVariablesDescriptionAndName() {
+        decided(Map.of("hasServers", true, "serverConfigs", List.of(Map.of(
+                "serverDescription", "say \"hi\"", "serverName", "live", "hasVariables", true,
+                "serverVariables", List.of(
+                        Map.of("hasEnumValues", true, "varEnumValues", List.of("a", "b")),
+                        Map.of("hasEnumValues", false, "varDescription", "free"))))));
+        assertEquals(YES, view.servers());
+        final Map<String, Object> server = view.serverFactories().get(0);
+        assertEquals(List.of("say \"hi\""), server.get("descriptions"));
+        assertEquals("say \\\"hi\\\"", server.get("descriptionInString"));
+        assertEquals(YES, server.get("withVariables"));
+        assertEquals(List.of("live"), server.get("names"));
+        final List<?> variables = (List<?>) java.util.Objects.requireNonNull(server.get("variables"));
+        final Map<?, ?> first = (Map<?, ?>) variables.get(0);
+        final Map<?, ?> second = (Map<?, ?>) variables.get(1);
+        assertEquals(YES, first.get("enumerated"));
+        assertEquals(List.of(Map.of("value", "a", "separator", ", "), Map.of("value", "b", "separator", "")),
+                first.get("enumItems"));
+        assertEquals(YES, second.get("unrestricted"));
+        assertEquals("free", second.get("descriptionInString"));
+    }
+
+    @Test
+    void theValidatorIsWrittenOnlyForModelsWithChecks() {
+        assertEquals(YES, view.unconstrained());
+        assertEquals(NO, view.constrained());
+        decided(Map.of("hasConstraintModels", true,
+                "constraintModels", List.of(new org.openapitools.codegen.CodegenModel())));
+        assertEquals(YES, view.constrained());
+        assertEquals(1, view.constraintModels().size());
+    }
+
+    @Test
+    void theStreamExamplesFollowTheDecisions() {
+        assertEquals(NO, view.binaryStreams());
+        assertEquals(NO, view.jsonLinesStreams());
+        assertEquals(NO, view.sseStreams());
+        final Map<String, Object> values = new HashMap<>();
+        for (final String kind : List.of("binaryStream", "jsonLinesStream", "sseStream")) {
+            values.put(kind + "Operation", kind + " op");
+            values.put(kind + "Group", kind + " group");
+        }
+        values.put("hasBinaryStreamOperation", true);
+        values.put("hasJsonLinesStreamOperation", true);
+        values.put("hasSseStreamOperation", true);
+        decided(values);
+        assertEquals(YES, view.binaryStreams());
+        assertEquals(YES, view.jsonLinesStreams());
+        assertEquals(YES, view.sseStreams());
+        assertEquals(List.of("binaryStream op"), view.binaryOperations());
+        assertEquals(List.of("binaryStream group"), view.binaryGroups());
+        assertEquals(List.of("jsonLinesStream op"), view.jsonLinesOperations());
+        assertEquals(List.of("jsonLinesStream group"), view.jsonLinesGroups());
+        assertEquals(List.of("sseStream op"), view.sseOperations());
+        assertEquals(List.of("sseStream group"), view.sseGroups());
+    }
+
+    @Test
+    void thePagedExampleFollowsTheDecisions() {
+        assertEquals(NO, view.pagination());
+        data.put("hasPagedOperation", true);
+        decided(Map.of("pagedOperation", "op", "pagedGroup", "group"));
+        assertEquals(YES, view.pagination());
+        assertEquals(List.of("op"), view.pagedOperations());
+        assertEquals(List.of("group"), view.pagedGroups());
+    }
+
+    @Test
+    void theRemainingFlagsReadTheFileData() {
+        assertEquals(NO, view.eventStreams());
+        assertEquals(NO, view.bodySources());
+        assertEquals(NO, view.openTelemetry());
+        data.put("hasEventStreamOperation", true);
+        data.put("hasBodySourceOperation", true);
+        data.put("hasOpenTelemetryAdapter", true);
+        assertEquals(YES, view.eventStreams());
+        assertEquals(YES, view.bodySources());
+        assertEquals(YES, view.openTelemetry());
+    }
+
+    @Test
+    void theFirstGroupOperationModelAndScheme() {
+        assertEquals(List.of(), view.firstGroups());
+        assertEquals(List.of(), view.firstOperations());
+        assertEquals(List.of(), view.firstModels());
+        assertEquals(List.of(), view.firstSchemeEntries());
+        final Map<String, Object> group = Map.of("operation", List.of("list", "get"));
+        data.put("apiInfo", Map.of("apis", List.of(Map.of("operations", group), Map.of("operations", "two"))));
+        data.put("models", List.of(Map.of("model", "Pet"), Map.of("model", "Tag")));
+        decided(Map.of("perSchemeAuthEntries", List.of("one", "two")));
+        assertEquals(List.of(group), view.firstGroups());
+        assertEquals(List.of("list"), view.firstOperations());
+        assertEquals(List.of("Pet"), view.firstModels());
+        assertEquals(List.of("one"), view.firstSchemeEntries());
+    }
 }

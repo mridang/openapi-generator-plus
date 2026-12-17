@@ -1087,9 +1087,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final boolean bearer = spec.kind() == SchemeKind.BEARER;
         ctx.put("isBearer", bearer);
+        ctx.put("rust", new RustSchemeView(ctx));
         final String stem =
                 spec.fileStem();
         final Map<String, Object> entry = new HashMap<>();
+        entry.put("rust", new RustSchemeView(entry));
         entry.put("className", ctx.get("className"));
         entry.put("schemeId", spec.schemeName());
         entry.put("fieldName", NamingConvention.SNAKE_CASE.apply(spec.schemeName()));

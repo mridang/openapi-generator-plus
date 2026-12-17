@@ -362,4 +362,41 @@ class RustOperationViewTest {
         decisions.put("optionsParamRequired", true);
         assertEquals(List.of(options), view.requiredOptionsSlots());
     }
+
+    @Test
+    void theScopeColumnIsFilledOrNot() {
+        assertEquals(YES, view.noScopeNotes());
+        decisions.put("hasScopeSummary", true);
+        assertEquals(NO, view.noScopeNotes());
+    }
+
+    @Test
+    void onlyAModelBodyIsImportedByAnExample() {
+        assertEquals(List.of(), view.sentModels());
+        assertEquals(List.of(), view.declaredBodyModels());
+        final CodegenParameter body = parameter("body", true);
+        op.bodyParam = body;
+        assertEquals(List.of(), view.declaredBodyModels());
+        body.isModel = true;
+        assertEquals(List.of(body), view.sentModels());
+        assertEquals(List.of(body), view.declaredBodyModels());
+    }
+
+    @Test
+    void theSlotsThatNeedAnImportAreMarked() {
+        decisions.put("signatureArgs", List.of(
+                Map.of("decidedSlot", new DecidedArgumentSlot("server")),
+                Map.of("decidedSlot", new DecidedArgumentSlot("options"))));
+        assertEquals(YES, view.slotImports().get(0).get("server"));
+        assertEquals(NO, view.slotImports().get(0).get("options"));
+        assertEquals(YES, view.slotImports().get(1).get("options"));
+    }
+
+    @Test
+    void theExampleMatchesOnAValueOrTheUnit() {
+        assertEquals(YES, view.untypedResult());
+        op.returnType = "Pet";
+        assertEquals(YES, view.typedResult());
+        assertEquals(NO, view.untypedResult());
+    }
 }

@@ -1,31 +1,31 @@
 # {{appNameBase}} SDK
 
 Auto-generated Rust SDK client for the {{appName}} API.
-{{#decided.clientHasInfoBlock}}
+{{#rustClient.infoBlock}}
 
 ## API information
 
-{{#appSummary}}
-{{{appSummary}}}
+{{#rustClient.summaries}}
+{{{.}}}
 
-{{/appSummary}}
-{{#infoContactName}}
-- **Contact:** {{{infoContactName}}}
-{{/infoContactName}}
-{{#infoContactEmail}}
-- **Contact email:** {{{infoContactEmail}}}
-{{/infoContactEmail}}
-{{#infoContactUrl}}
-- **Contact URL:** {{{infoContactUrl}}}
-{{/infoContactUrl}}
-{{#licenseName}}
-- **License:** {{{licenseName}}}{{#licenseUrl}} ({{{licenseUrl}}}){{/licenseUrl}}
-{{/licenseName}}
-{{#infoTermsOfService}}
-- **Terms of service:** {{{infoTermsOfService}}}
-{{/infoTermsOfService}}
+{{/rustClient.summaries}}
+{{#rustClient.contactNames}}
+- **Contact:** {{{.}}}
+{{/rustClient.contactNames}}
+{{#rustClient.contactEmails}}
+- **Contact email:** {{{.}}}
+{{/rustClient.contactEmails}}
+{{#rustClient.contactUrls}}
+- **Contact URL:** {{{.}}}
+{{/rustClient.contactUrls}}
+{{#rustClient.licenses}}
+- **License:** {{{name}}}{{#urls}} ({{{.}}}){{/urls}}
+{{/rustClient.licenses}}
+{{#rustClient.termsOfService}}
+- **Terms of service:** {{{.}}}
+{{/rustClient.termsOfService}}
 
-{{/decided.clientHasInfoBlock}}
+{{/rustClient.infoBlock}}
 
 ## Requirements
 
@@ -59,7 +59,7 @@ use {{packageName}}::{{clientClassName}};
 ```
 
 Every operation is an `async` method on a typed API group, for example
-`client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{clientPropertyName}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`; call it with `.await`. Every operation returns
+`client.{{#rustClient.firstGroups}}{{clientPropertyName}}{{/rustClient.firstGroups}}`; call it with `.await`. Every operation returns
 `Result<T, {{packageName}}::Error>`, a `#[non_exhaustive]` enum with one variant
 per kind of error, such as `Error::NotFound`, `Error::Network` and
 `Error::TooManyRequests`, and `Error::Other` for anything else. It implements
@@ -135,24 +135,22 @@ exceeds it fails with `NetworkTimeoutException`. Cancellation is never reported 
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (dropping it does the same). `read_all()` reads the rest into memory and leaves the stream closed.
-{{#decided.clientHasBinaryStreamOperation}}
+{{#rustClient.binaryStreams}}
 
 ```rust file
 use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
-{{#decided.clientBinaryStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#rustClient.binaryOperations}}
+{{#vendorExtensions.rust.sentModels}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/decided.clientBinaryStreamOperation}}
+{{/vendorExtensions.rust.sentModels}}
+{{/rustClient.binaryOperations}}
 
 async fn download(
-    client: &{{clientClassName}},{{#decided.clientBinaryStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientBinaryStreamOperation}}
+    client: &{{clientClassName}},{{#rustClient.binaryOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.binaryOperations}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
-    let mut stream = client.{{#decided.clientBinaryStreamOperation}}{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}).await?{{/decided.clientBinaryStreamOperation}};
+    let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}).await?{{/rustClient.binaryOperations}};
     println!("{}", stream.status_code());
     let mut size = 0;
     while let Some(chunk) = stream.next().await {
@@ -161,81 +159,77 @@ async fn download(
     Ok(size)
 }
 ```
-{{/decided.clientHasBinaryStreamOperation}}
+{{/rustClient.binaryStreams}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `Some(0)` or `None` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with the `Unsupported` I/O error naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::from_bytes(bytes)`, `BodySource::from_path(path)` or `BodySource::from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{#rustClient.jsonLinesStreams}}
 
 ```rust file
 use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
-{{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#rustClient.jsonLinesOperations}}
+{{#vendorExtensions.rust.sentModels}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/decided.clientJsonLinesStreamOperation}}
+{{/vendorExtensions.rust.sentModels}}
+{{/rustClient.jsonLinesOperations}}
 
 async fn read_json_lines(
-    client: &{{clientClassName}},{{#decided.clientJsonLinesStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientJsonLinesStreamOperation}}
+    client: &{{clientClassName}},{{#rustClient.jsonLinesOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.jsonLinesOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#decided.clientJsonLinesStreamOperation}}{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientJsonLinesStreamOperation}};
+    let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.jsonLinesOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }
     Ok(())
 }
 ```
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/rustClient.jsonLinesStreams}}
+{{#rustClient.sseStreams}}
 
 ```rust file
 use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
-{{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#rustClient.sseOperations}}
+{{#vendorExtensions.rust.sentModels}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/decided.clientSseStreamOperation}}
+{{/vendorExtensions.rust.sentModels}}
+{{/rustClient.sseOperations}}
 
 async fn read_events(
-    client: &{{clientClassName}},{{#decided.clientSseStreamOperation}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/decided.clientSseStreamOperation}}
+    client: &{{clientClassName}},{{#rustClient.sseOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.sseOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.{{#decided.clientSseStreamOperation}}{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, None{{/vendorExtensions.decided.opHasMultipleConsumes}}, None).await?{{/decided.clientSseStreamOperation}};
+    let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.rust.multipleConsumes}}, None{{/vendorExtensions.rust.multipleConsumes}}, None).await?{{/rustClient.sseOperations}};
     while let Some(item) = feed.next().await {
         println!("{:?}", item?.data);
     }
     Ok(())
 }
 ```
-{{/decided.clientHasSseStreamOperation}}
+{{/rustClient.sseStreams}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C, B>`, where `T` is the item type, `C` is the type of the cursor parameter and `B` is the type of the page body. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Call `items()` for a `Stream` of the items, or call `pages()` for a `Stream` of `Page<T, C, B>` values with `items()`, `next_cursor()` and `result()`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#rustClient.pagination}}
 
 ```rust file
 use futures_util::StreamExt as _;
 
 use {{packageName}}::{{clientClassName}};
-{{#decided.clientPagedOperation}}
+{{#rustClient.pagedOperations}}
 
 async fn read_everything(
     client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}
 ) -> Result<(), {{packageName}}::Error> {
-    let list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}});
+    let list = client.{{#rustClient.pagedGroups}}{{clientPropertyName}}{{/rustClient.pagedGroups}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}});
     let mut items = list.items();
     while let Some(item) = items.next().await {
         println!("{:?}", item?);
@@ -247,9 +241,9 @@ async fn read_everything(
     }
     Ok(())
 }
-{{/decided.clientPagedOperation}}
+{{/rustClient.pagedOperations}}
 ```
-{{/hasPagedOperation}}
+{{/rustClient.pagination}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `StreamExt::take`.
 
@@ -276,13 +270,13 @@ built.
 
 ### Testing your code
 
-Every API group has an interface (`{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Trait{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`) and the client has one (`{{clientClassName}}Trait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}`) and the client has one (`{{clientClassName}}Trait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```rust file
-use {{packageName}}::api::{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Trait{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}};
+use {{packageName}}::api::{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}};
 
 // Code under test takes the group trait, never the generated struct.
-fn use_group<A: {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Trait{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}>(_api: &A) {}
+fn use_group<A: {{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}>(_api: &A) {}
 
 // A fake implements the trait; the compiler lists the operations it still has to implement.
 // use_group(&MyFake);
@@ -290,30 +284,26 @@ fn use_group<A: {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Trai
 
 A new operation in the API adds a method to the trait, so a fake that implements the whole trait stops compiling after you regenerate; keep the fake in one place, or wrap the generated type and forward the operations you do not fake, so only the operation you fake is written.
 
-{{#decided.clientHasSecuritySchemeDescriptions}}
+{{#rustClient.schemeDocs}}
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#rustClient.groups}}
 {{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.rust.scopeNotes}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.rust.scopeNotes}}{{#vendorExtensions.rust.noScopeNotes}}none{{/vendorExtensions.rust.noScopeNotes}} |
 {{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/rustClient.groups}}
 
 ### Security schemes
 
-{{#decided.clientSecuritySchemeDescriptions}}
-- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/decided.clientSecuritySchemeDescriptions}}
+{{#rustClient.schemeDescriptions}}
+- `{{schemeId}}`: {{{descriptionLine}}}
+{{/rustClient.schemeDescriptions}}
 
-{{/decided.clientHasSecuritySchemeDescriptions}}
+{{/rustClient.schemeDocs}}
 
 ### Credentials
 
@@ -331,7 +321,7 @@ To renew a token without rebuilding the client, pass a callback instead:
 (`TokenProvider`) that is called for every request, and `{{envTokenVariable}}`
 is not read. An error the provider returns fails that request with that same
 error.
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#rustClient.environmentCredentials}}
 
 The authenticator written for each security scheme in the API does the same for
 its own credentials. Every credential is an `Option<&str>` argument: the value
@@ -350,21 +340,21 @@ token from a callback instead and reads no variable.
 {{/decided.clientSecuritySchemeEnvVars}}
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
-{{/decided.clientHasSecuritySchemeEnvVars}}
-{{^decided.clientHasSecuritySchemeEnvVars}}
+{{/rustClient.environmentCredentials}}
+{{#rustClient.noEnvironmentCredentials}}
 
 This API declares no security scheme, so there are no per-scheme authenticators
 and no further variables.
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/rustClient.noEnvironmentCredentials}}
 
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#rustClient.deviceAuthorization}}
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
 
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasDigestAuth}}
+{{/rustClient.deviceAuthorization}}
+{{#rustClient.digestAuth}}
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-{{/decided.clientHasDigestAuth}}
+{{/rustClient.digestAuth}}
 ### Per-call options
 
 Every operation takes an `options` argument (`Option<&...Options>`), including an
@@ -413,7 +403,7 @@ fn timed_client() -> Result<{{clientClassName}}, ConfigurationException> {
 
 `start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
 
-{{#hasOpenTelemetryAdapter}}
+{{#rustClient.openTelemetry}}
 `OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Enable the `opentelemetry` feature (the SDK itself does not need the OpenTelemetry SDK), then pass `OpenTelemetryCallHook::new()` for the global providers or `OpenTelemetryCallHook::with_providers(&tracer_provider, &meter_provider)` for your own.
 
 ```rust file
@@ -429,7 +419,7 @@ fn traced_client() -> Result<{{clientClassName}}, ConfigurationException> {
 ```
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
-{{/hasOpenTelemetryAdapter}}
+{{/rustClient.openTelemetry}}
 
 ### Errors
 
@@ -533,21 +523,21 @@ cargo deny check
 - Edition: `2021`
 - MSRV: `1.89`
 - License: {{licenseId}}
-{{#hasAuthors}}
-- Authors: {{#authorsList}}{{{name}}}{{^-last}}, {{/-last}}{{/authorsList}}
-{{/hasAuthors}}
-{{#repositoryUrl}}
-- Repository: <{{{repositoryUrl}}}>
-{{/repositoryUrl}}
-{{#homepageUrl}}
-- Homepage: <{{{homepageUrl}}}>
-{{/homepageUrl}}
-{{#documentationUrl}}
-- Documentation: <{{{documentationUrl}}}>
-{{/documentationUrl}}
-{{#issueTrackerUrl}}
-- Issue tracker: <{{{issueTrackerUrl}}}>
-{{/issueTrackerUrl}}
+{{#rustClient.authorship}}
+- Authors: {{#rustClient.authors}}{{{name}}}{{{separator}}}{{/rustClient.authors}}
+{{/rustClient.authorship}}
+{{#rustClient.repositoryUrls}}
+- Repository: <{{{.}}}>
+{{/rustClient.repositoryUrls}}
+{{#rustClient.homepageUrls}}
+- Homepage: <{{{.}}}>
+{{/rustClient.homepageUrls}}
+{{#rustClient.documentationUrls}}
+- Documentation: <{{{.}}}>
+{{/rustClient.documentationUrls}}
+{{#rustClient.issueTrackerUrls}}
+- Issue tracker: <{{{.}}}>
+{{/rustClient.issueTrackerUrls}}
 
 ## Caveats
 
