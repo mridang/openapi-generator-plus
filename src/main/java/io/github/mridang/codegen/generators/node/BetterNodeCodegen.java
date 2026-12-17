@@ -2396,121 +2396,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return rows;
     }
 
-    /** Puts the documentation comments of a model and of its properties on them, as the template prints them. */
-    private void writeDocBlocks(CodegenModel model) {
+    /** Puts the type of the undeclared properties of a model on it. */
+    private static void putAdditionalValueType(CodegenModel model) {
         final Object view = model.vendorExtensions.get("decided");
-        if (!(view instanceof DecidedModel)) {
-            return;
-        }
-        final DecidedModel decidedModel = (DecidedModel) view;
-        model.vendorExtensions.put("nodeAdditionalValueType",
-                decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
-        final DocText text = docText();
-        final boolean deprecated = ((DecidedModel) view).notedDeprecated();
-        final ExternalDocumentation docs = model.externalDocumentation;
-        model.vendorExtensions.put("nodeEnumDoc", schemaDocBlock(text, model.description, null, deprecated));
-        model.vendorExtensions.put("nodeSchemaDoc", schemaDocBlock(text, model.description, docs, deprecated));
-        model.vendorExtensions.put("nodeTupleDoc", schemaDocBlock(text, model.description, null, false));
-        for (final CodegenProperty property : model.vars) {
-            final Object field = property.vendorExtensions.get("decided");
-            if (field instanceof DecidedModel.Field) {
-                property.vendorExtensions.put("nodePropertyDoc",
-                        propertyDocBlock(text, property, ((DecidedModel.Field) field).notedDeprecated(),
-                                ((DecidedModel.Field) field).notedReadOnly(),
-                                ((DecidedModel.Field) field).notedWriteOnly()));
-                final DecidedModel.Field decided = (DecidedModel.Field) field;
-                property.vendorExtensions.put("nodeDeclaration", fieldDeclaration(
-                        decided.name(), decided.required(), decided.typeText(), decided.defaultText()));
-            }
-        }
-    }
-
-    /**
-     * A property as its class declares it: optional, definitely assigned when it is required and has no
-     * default, or initialised with its default.
-     */
-    static String fieldDeclaration(String name, boolean required, String type, @Nullable String defaultText) {
-        final String marker = !required ? "?" : defaultText == null ? "!" : "";
-        return name + marker + ": " + type + (defaultText == null ? "" : " = " + defaultText);
-    }
-
-    /** The documentation comment above a schema's declaration, empty when there is nothing to say. */
-    static String schemaDocBlock(DocText text, @Nullable String description, @Nullable ExternalDocumentation docs,
-            boolean deprecated) {
-        final List<String> body = new ArrayList<>();
-        if (description != null) {
-            // Without a deprecation note the comment prints the external documentation object here (kept as is).
-            body.add(" * " + text.comment(!deprecated && docs != null ? docs.toString() : description));
-        }
-        if (deprecated) {
-            if (description != null) {
-                body.add(" *");
-            }
-            body.add(" * @deprecated This schema is deprecated.");
-        } else if (description != null && docs != null) {
-            body.add(" *");
-        }
-        if (docs != null) {
-            body.add(" * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
-                    + text.line(docs.getDescription() == null ? "" : docs.getDescription()));
-        }
-        return body.isEmpty() ? "" : "/**\n" + String.join("\n", body) + "\n */\n";
-    }
-
-    /**
-     * The documentation above a property: one comment holding every tag when the property is described,
-     * otherwise a one-line comment per tag, or only the deprecation note of a deprecated property.
-     */
-    static String propertyDocBlock(DocText text, CodegenProperty property, boolean deprecated, boolean readOnly,
-            boolean writeOnly) {
-        final boolean described = property.description != null;
-        if (!described && deprecated) {
-            return "  /** @deprecated This property is deprecated. */\n";
-        }
-        final List<String> constraints = new ArrayList<>();
-        if (property.pattern != null) {
-            constraints.add("@pattern " + text.line(property.pattern));
-        }
-        addTag(constraints, text, "minLength", property.getMinLength());
-        addTag(constraints, text, "maxLength", property.getMaxLength());
-        addTag(constraints, text, "minimum", property.getMinimum());
-        addTag(constraints, text, "maximum", property.getMaximum());
-        addTag(constraints, text, "multipleOf", property.getMultipleOf());
-        addTag(constraints, text, "minItems", property.getMinItems());
-        addTag(constraints, text, "maxItems", property.getMaxItems());
-        final List<String> examples = new ArrayList<>();
-        if (property.example != null) {
-            examples.add("@example " + text.comment(property.example));
-        }
-        final Object named = property.vendorExtensions.get("pluralExamples");
-        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
-            final Map<?, ?> entry = (Map<?, ?>) example;
-            examples.add("@example " + text.line(entry.get("summary") + " - " + entry.get("value")));
-        }
-        final List<String> tags = new ArrayList<>(described ? examples : constraints);
-        tags.addAll(described ? constraints : examples);
-        if (readOnly) {
-            tags.add("@readonly");
-        }
-        if (writeOnly) {
-            tags.add("@writeOnly");
-        }
-        final StringBuilder out = new StringBuilder();
-        if (!described) {
-            tags.forEach(tag -> out.append("  /** ").append(tag).append(" */\n"));
-            return out.toString();
-        }
-        if (deprecated) {
-            tags.add("@deprecated This property is deprecated.");
-        }
-        out.append("  /**\n   * ").append(text.comment(property.description)).append('\n');
-        tags.forEach(tag -> out.append("   * ").append(tag).append('\n'));
-        return out.append("   */\n").toString();
-    }
-
-    private static void addTag(List<String> tags, DocText text, String name, @Nullable Object value) {
-        if (value != null) {
-            tags.add("@" + name + " " + text.comment(value.toString()));
+        if (view instanceof DecidedModel) {
+            final DecidedModel decidedModel = (DecidedModel) view;
+            model.vendorExtensions.put("nodeAdditionalValueType",
+                    decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
         }
     }
 
@@ -2528,51 +2420,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
-                writeDocBlocks(modelMap.getModel());
-                final Object libraries = extensions.get("libraryImportLines");
-                final Object models = extensions.get("modelImportLines");
-                if (libraries == null || models == null) {
-                    continue;
-                }
-                final StringBuilder block = new StringBuilder();
-                final Map<String, String> modelByModule = new TreeMap<>();
-                for (final Object line : (List<?>) models) {
-                    final String text = line.toString();
-                    final int from = text.indexOf("from '");
-                    modelByModule.put(text.substring(from + 6, text.indexOf('\'', from + 6)), text);
-                }
-                modelByModule.values().forEach(line -> block.append(line).append('\n'));
-                final Map<String, TreeSet<String>> namesByModule = new TreeMap<>();
-                for (final Object line : (List<?>) libraries) {
-                    final String path = line.toString();
-                    final int hash = path.indexOf('#');
-                    namesByModule
-                            .computeIfAbsent(path.substring(0, hash), module -> new TreeSet<>())
-                            .add(path.substring(hash + 1));
-                }
-                final List<String> modules = new ArrayList<>(namesByModule.keySet());
-                modules.sort(Comparator.comparingInt(BetterNodeCodegen::importRank));
-                for (final String module : modules) {
-                    block.append("import { ")
-                            .append(String.join(", ", namesByModule.get(module)))
-                            .append(" } from '")
-                            .append(module)
-                            .append("';\n");
-                }
-                if (block.length() > 0) {
-                    extensions.put("importBlock", block.toString());
-                }
+                putAdditionalValueType(modelMap.getModel());
+                new NodeModelBlocks(docText(), Escapers.HTML::escape).apply(modelMap.getModel());
             }
         }
         return result;
-    }
-
-    /** Sort rank of a module: the generated models, then the packages, then the parent directory. */
-    private static int importRank(final String module) {
-        if (module.startsWith("./")) {
-            return 0;
-        }
-        return module.startsWith("../") ? 2 : 1;
     }
 
     /** {@inheritDoc} */

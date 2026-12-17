@@ -138,63 +138,8 @@ class BetterNodeCodegenTest {
         }).get("form"));
     }
 
-    private static final io.github.mridang.codegen.generators.model.DocText DOC_TEXT =
-            new io.github.mridang.codegen.generators.model.DocText(NodeModelDescriptor.DESCRIPTOR);
 
-    @Test
-    @DisplayName("a schema's comment holds its description, its deprecation and its external documentation")
-    void schemaDocBlockByWhatIsKnown() {
-        assertEquals("", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, false));
-        assertEquals("/**\n * A thing.\n */\n", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, false));
-        assertEquals("/**\n * @deprecated This schema is deprecated.\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, true));
-        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, true));
-        final io.swagger.v3.oas.models.ExternalDocumentation docs = new io.swagger.v3.oas.models.ExternalDocumentation()
-                .url("https://example.com/items").description("More");
-        assertEquals("/**\n * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, docs, false));
-        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n"
-                        + " * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, true));
-        // Pins current output, which is a defect: the description is replaced by the object's toString.
-        assertEquals("/**\n * " + DOC_TEXT.comment(docs.toString()) + "\n *\n"
-                        + " * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, false));
-    }
 
-    @Test
-    @DisplayName("a described property has one comment holding its examples, constraints and notes")
-    void propertyDocBlockDescribed() {
-        final CodegenProperty property = new CodegenProperty();
-        property.description = "A size.";
-        property.example = "3";
-        property.pattern = "^a$";
-        property.setMinimum("1");
-        property.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "big", "value", "9")));
-        assertEquals("  /**\n   * A size.\n   * @example 3\n   * @example big - 9\n   * @pattern ^a$\n"
-                        + "   * @minimum 1\n   * @readonly\n   * @writeOnly\n   * @deprecated This property is deprecated.\n   */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
-    }
-
-    @Test
-    @DisplayName("an undescribed property has a comment per tag, or only its deprecation")
-    void propertyDocBlockUndescribed() {
-        final CodegenProperty property = new CodegenProperty();
-        assertEquals("", BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, false, false));
-        property.example = "3";
-        property.setMinLength(1);
-        property.setMaxLength(2);
-        property.setMaximum("5");
-        property.setMultipleOf(2);
-        property.setMinItems(0);
-        property.setMaxItems(4);
-        assertEquals("  /** @minLength 1 */\n  /** @maxLength 2 */\n  /** @maximum 5 */\n  /** @multipleOf 2 */\n"
-                        + "  /** @minItems 0 */\n  /** @maxItems 4 */\n  /** @example 3 */\n  /** @readonly */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, true, false));
-        assertEquals("  /** @deprecated This property is deprecated. */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
-    }
 
     @Test
     @DisplayName("the parameter list and the calls between the methods follow the request wrapper")
@@ -276,14 +221,6 @@ class BetterNodeCodegenTest {
         assertEquals("new Result(decode(value))", wrapped.get("nodeFromValue"));
     }
 
-    @Test
-    @DisplayName("a property is declared optional, definitely assigned or with its default")
-    void fieldDeclarationByPresence() {
-        assertEquals("size?: number", BetterNodeCodegen.fieldDeclaration("size", false, "number", null));
-        assertEquals("size?: number = 1", BetterNodeCodegen.fieldDeclaration("size", false, "number", "1"));
-        assertEquals("size!: number", BetterNodeCodegen.fieldDeclaration("size", true, "number", null));
-        assertEquals("size: number = 1", BetterNodeCodegen.fieldDeclaration("size", true, "number", "1"));
-    }
 
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();
