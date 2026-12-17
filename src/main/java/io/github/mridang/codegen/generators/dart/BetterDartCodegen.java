@@ -1,5 +1,8 @@
 package io.github.mridang.codegen.generators.dart;
 
+import java.util.StringJoiner;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -582,7 +585,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (generated != null) {
             generated.models().values().forEach(model -> models.put(model.typeName(), model));
         }
-        opDeco.put("returnDecode", responseDecoder(models, op.returnType, "body"));
+        final String returnDecode = responseDecoder(models, op.returnType, "body");
+        opDeco.put("returnDecode", returnDecode);
+        final String deserialize = returnDeserializer(op, returnDecode);
+        opDeco.put("returnDeserialize",
+                deserialize == null ? "" : containerSpacing(op, "      deserialize: (body) => " + deserialize + ","));
         final Object item = opDeco.get("streamItem");
         opDeco.put("streamItemDecode", item == null ? null : responseDecoder(models, item.toString(), "data"));
         final Object rows = opDeco.get("successResponses");
@@ -592,8 +599,129 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 row.put("decode", member.isModel()
                         ? responseDecoder(models, (String) row.get("returnType"), "body")
                         : memberDecoder(member.node(), generated, member.text()));
+                row.put("decodeText", row.get("decode") != null
+                        ? row.get("decode")
+                        : "deserialize(body, " + row.get("returnType") + ".fromJson) as " + row.get("returnType"));
             }
         }
+    }
+
+    /**
+     * The expression that decodes the response text {@code body} as what the operation returns, or null when
+     * the operation has no return property to read it by.
+     */
+    @Nullable
+    static String returnDeserializer(final CodegenOperation op, @Nullable final String returnDecode) {
+        final CodegenProperty returned = op.returnProperty;
+        final CodegenProperty items = returned == null ? null : returned.items;
+        final String as = ") as " + op.returnType;
+        if (op.returnTypeIsPrimitive) {
+            if (op.isMap) {
+                return items == null ? null : "deserializeMapFromJson(body, " + itemDecoder(items) + as;
+            }
+            if (op.isArray) {
+                return items == null ? null : "deserializeArrayFromJson(body, " + itemDecoder(items) + as;
+            }
+            if (returned == null) {
+                return null;
+            }
+            if (flagged(returned, "isDecimalNumber")) {
+                return "readDecimalBody(body)";
+            }
+            if (flagged(returned, "isDecimalString")) {
+                return "parseDecimalString(deserializeRaw(body))";
+            }
+            return "deserializeRaw(body" + as;
+        }
+        if (op.isArray) {
+            if (items == null) {
+                return null;
+            }
+            return items.isArray || items.isMap
+                    ? "deserializeArrayFromJson(body, " + itemDecoder(items) + as
+                    : "deserializeList(body, " + op.returnBaseType + ".fromJson" + as;
+        }
+        if (op.isMap) {
+            if (items == null) {
+                return null;
+            }
+            return items.isArray || items.isMap
+                    ? "deserializeMapFromJson(body, " + itemDecoder(items) + as
+                    : "(deserializeRaw(body) as Map<dynamic, dynamic>).cast<String, " + items.dataType + ">()";
+        }
+        return returnDecode != null
+                ? returnDecode
+                : "deserialize(body, " + op.returnBaseType + ".fromJson" + as;
+    }
+
+    /** A list or a map is set apart from the other arguments by a blank line on each side. */
+    private static String containerSpacing(final CodegenOperation op, final String line) {
+        return op.isArray || op.isMap ? "\n" + line + "\n" : line;
+    }
+
+    private static boolean flagged(final CodegenProperty property, final String key) {
+        return Boolean.TRUE.equals(property.vendorExtensions.get(key));
+    }
+
+    /**
+     * The function that decodes one element of a list or one value of a map. A nested container re-enters
+     * here, so the innermost values are decoded into their own types.
+     */
+    static String itemDecoder(final CodegenProperty item) {
+        final String lambda = "(Object? e) => ";
+        if (item.isArray || item.isMap) {
+            final String inner = item.items == null ? "" : itemDecoder(item.items);
+            return lambda + (item.isArray ? "deserializeArray(e, " : "deserializeMap(e, ") + inner + ")";
+        }
+        if (item.isByteArray) {
+            return lambda + "decodeBase64(e as String)";
+        }
+        if (item.isEnum || item.isEnumRef) {
+            return lambda + item.dataType + ".fromJson(e as " + (item.isInteger || item.isLong ? "int" : "String") + ")";
+        }
+        if (item.isDateTime) {
+            return lambda + "parseDateTime(e as String)";
+        }
+        if (item.isDate) {
+            return lambda + "DateTime.parse(e as String)";
+        }
+        if (item.isUuid) {
+            return lambda + "UuidValue.fromString(e as String)";
+        }
+        if (flagged(item, "isDuration")) {
+            return lambda + "parseProtobufDuration(e as String)";
+        }
+        if (item.isPrimitiveType) {
+            return lambda + primitiveDecoder(item);
+        }
+        final Object tuple = item.vendorExtensions.get("dartTupleCodec");
+        if (tuple != null) {
+            return lambda + tuple + "FromJson(e)";
+        }
+        return lambda + item.dataType
+                + (flagged(item, "isUnionItem") ? ".fromJson(e)" : ".fromJson(e as Map<String, dynamic>)");
+    }
+
+    private static String primitiveDecoder(final CodegenProperty item) {
+        if (flagged(item, "isDecimalNumber")) {
+            return "readDecimalValue(e)";
+        }
+        if (flagged(item, "isDecimalString")) {
+            return "parseDecimalString(e)";
+        }
+        if (flagged(item, "isDecimal")) {
+            return "";
+        }
+        if (item.isNumber || item.isFloat || item.isDouble) {
+            return "readDouble(e)";
+        }
+        if (item.isInteger) {
+            return "readInt32(e)";
+        }
+        if (item.isLong) {
+            return "readInt64(e)";
+        }
+        return "e as " + item.dataType;
     }
 
     /**
@@ -997,6 +1125,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     printStreamReturn(op, opDeco, decidedOperation(op).stream());
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
+                    decideParameterValues(op);
+                    decideRequiredChecks(op, operations.get("classname") + "." + op.operationId);
+                    opDeco.put("optionsSafeAccess",
+                            Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     op.vendorExtensions.put("op", opDeco);
@@ -1044,6 +1176,192 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return objs;
     }
 
+    /** Spells the expressions each parameter is written with, for the forms of {@link #parameterSyntax()}. */
+    static void decideParameterValues(final CodegenOperation op) {
+        for (final List<CodegenParameter> params : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter p : params) {
+                decideParameterValue(p, Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided")));
+            }
+        }
+    }
+
+    /**
+     * Spells the check that refuses a call without a required parameter, or without text for a required string.
+     * A path parameter is an argument of its own; every other one is read from the Options object, which may
+     * itself be absent.
+     *
+     * @param op the operation
+     * @param method the class and the method the refusal names
+     */
+    static void decideRequiredChecks(final CodegenOperation op, final String method) {
+        for (final CodegenParameter p : op.pathParams) {
+            p.vendorExtensions.put("dartRequiredCheck", p.required && guardsEmpty(p)
+                    ? "\n" + refusal(p, method, p.paramName + " == ''") : "");
+        }
+        for (final List<CodegenParameter> params : List.of(op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter p : params) {
+                final DecidedParameter decided = decided(p);
+                final boolean nullChecked = !(p.isQueryParam && decided.queryRequiredNullable());
+                p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                        !Boolean.TRUE.equals(decided.paramOptionsRequired()), nullChecked));
+            }
+        }
+        for (final CodegenParameter p : op.formParams) {
+            p.vendorExtensions.put("dartRequiredCheck", requiredCheck(p, method,
+                    Boolean.TRUE.equals(decided(p).optionsMayBeAbsent()), true));
+        }
+    }
+
+    private static String requiredCheck(final CodegenParameter p, final String method, final boolean optionsAbsent,
+            final boolean nullChecked) {
+        if (!p.required) {
+            return "";
+        }
+        final String field = (optionsAbsent ? "options?." : "options.") + p.paramName;
+        String check = "\n";
+        if (optionsAbsent) {
+            check += refusal(p, method, field + " == null");
+        } else if (nullChecked) {
+            check += "    ArgumentError.checkNotNull(" + field + ", '" + p.paramName + "');\n";
+        }
+        return guardsEmpty(p) ? check + refusal(p, method, field + " == ''") : check;
+    }
+
+    private static boolean guardsEmpty(final CodegenParameter p) {
+        return Boolean.TRUE.equals(p.vendorExtensions.get("guardsEmpty"));
+    }
+
+    private static String refusal(final CodegenParameter p, final String method, final String condition) {
+        return "    if (" + condition + ") {\n"
+                + "      throw ArgumentError(\"Missing the required parameter '" + p.paramName
+                + "' when calling " + method + "\");\n"
+                + "    }\n";
+    }
+
+    private static DecidedParameter decided(final CodegenParameter p) {
+        return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
+    }
+
+    private static void decideParameterValue(final CodegenParameter p, final DecidedParameter decided) {
+        final Map<String, Object> out = p.vendorExtensions;
+        final String wire = "'" + out.get("wireLiteral") + "'";
+        final String field = "options." + p.paramName;
+        final String guardedDate = "(" + field + " == null ? null : stringifyDate(" + field + "!))";
+        final String plainDate = "stringifyDate(" + field + ")";
+        final String path = parameterValue(p, p.paramName, "stringifyDate(" + p.paramName + ")");
+        final String plain = parameterValue(p, field, plainDate);
+        final String guarded = parameterValue(p, field, guardedDate);
+        final String forced = parameterValue(p, field, "stringifyDate(" + field + "!)");
+        final String requiredHeader = parameterValue(p, field, p.isNullable ? guardedDate : plainDate);
+        final String content = "serialize(" + field + ")";
+        final String plainStyled = styledQuery(p, decided, wire, plain);
+        final String guardedStyled = styledQuery(p, decided, wire, guarded);
+        out.put("dartPlainStyledQuery", plainStyled);
+        out.put("dartGuardedStyledQuery", guardedStyled);
+        out.put("dartPlainQueryValue", decided.queryContent() ? content : plainStyled);
+        out.put("dartGuardedQueryValue", decided.queryContent() ? content : guardedStyled);
+        out.put("dartQueryLead", decided.queryContent() ? "" : "\n");
+        final boolean unguarded = Boolean.TRUE.equals(decided.paramOptionsRequired()) && p.required;
+        final boolean optionsAbsent = !Boolean.TRUE.equals(decided.paramOptionsRequired());
+        out.put("dartGuardOpen", guardOpen(unguarded, optionsAbsent, p.paramName));
+        out.put("dartGuardClose", unguarded ? "" : "\n    }");
+        out.put("dartIndent", unguarded ? "" : "  ");
+        out.put("dartStyledQuery", unguarded ? plainStyled : guardedStyled);
+        out.put("dartQueryValue", out.get(unguarded ? "dartPlainQueryValue" : "dartGuardedQueryValue"));
+        final boolean formAbsent = Boolean.TRUE.equals(decided.optionsMayBeAbsent());
+        final boolean formUnguarded = p.required && !formAbsent;
+        out.put("dartFormGuardOpen", p.required && formAbsent
+                ? "    if (options != null) {\n"
+                : guardOpen(formUnguarded, formAbsent, p.paramName));
+        out.put("dartFormGuardClose", formUnguarded ? "" : "\n    }");
+        out.put("dartFormIndent", formUnguarded ? "" : "  ");
+        out.put("dartFormAssignment", formValue(p, decided, wire, p.required ? plain : forced));
+        out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
+        final String styledPath = decided.queryContent()
+                ? "encodePathSegment(serialize(" + p.paramName + "))"
+                : "serializeStyled(" + wire + ", " + path + ", 'path','" + Objects.toString(p.dataType, "")
+                        + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ").toString()";
+        out.put("dartPathExpression",
+                decided.pathAllowReserved() ? "allowReservedInPath(" + styledPath + ")" : styledPath);
+        out.put("dartHeaderValue", decided.queryContent()
+                ? content
+                : "'${" + styled(p, wire, unguarded ? requiredHeader : guarded, "header") + "}'");
+        final String cookieValue = decided.queryContent()
+                ? "encodeContentCookie(" + content + ")"
+                : "'${" + styled(p, wire, guarded, "cookie") + "}'";
+        out.put("dartCookieStatement", decided.cookieStyle()
+                ? "cookieParts.addAll([cookiePairs(" + wire + ", " + guarded + ", " + p.isExplode
+                        + ")].where((pair) => pair.isNotEmpty));"
+                : "cookieParts.add(cookiePairs(" + wire + ", " + cookieValue + ", false));");
+    }
+
+    private static String guardOpen(final boolean unguarded, final boolean optionsAbsent, final String name) {
+        if (unguarded) {
+            return "";
+        }
+        return "    if (" + (optionsAbsent ? "options != null && " : "") + "options." + name + " != null) {\n";
+    }
+
+    private static String parameterValue(final CodegenParameter p, final String value, final String date) {
+        if (p.isDate) {
+            return date;
+        }
+        if (p.isArray && p.items != null && p.items.isDate) {
+            return "stringifyDates(" + value + ")";
+        }
+        return value;
+    }
+
+    private static String styled(final CodegenParameter p, final String wire, final String value, final String in) {
+        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + Objects.toString(p.dataType, "")
+                + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ")";
+    }
+
+    private static String styledQuery(final CodegenParameter p, final DecidedParameter decided, final String wire,
+            final String value) {
+        return "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ",'query', '"
+                + Objects.toString(p.dataType, "") + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
+                + Objects.toString(p.style, "") + "', " + p.isExplode + "), " + decided.allowReserved() + ")";
+    }
+
+    private static String formValue(final CodegenParameter p, final DecidedParameter decided, final String wire,
+            final String value) {
+        String written = value;
+        if (decided.formStyled()) {
+            written = "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ", 'query', '"
+                    + Objects.toString(p.dataType, "") + "', '', '" + Objects.toString(p.style, "") + "', "
+                    + p.isExplode + "), " + decided.formAllowReserved() + ")";
+        } else if (decided.formAllowReserved()) {
+            written = "maybeAllowReserved(" + value + ", true)";
+        }
+        if (!decided.partEncoded()) {
+            return written;
+        }
+        final Object declared = decided.partContentType();
+        final String contentType = declared == null ? "null" : "r'" + declared + "'";
+        final StringJoiner headers = new StringJoiner(", ");
+        if (decided.partHeaders() instanceof List) {
+            for (final Object header : (List<?>) decided.partHeaders()) {
+                final Map<?, ?> entry = (Map<?, ?>) header;
+                headers.add("r'" + entry.get("name") + "': r'" + entry.get("value") + "'");
+            }
+        }
+        return "encodedPart(" + written + ", " + contentType + ", const <String, String>{ " + headers + " })";
+    }
+
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        final PresenceSyntax syntax = new PresenceSyntax();
+        for (final String form : List.of(
+                "guardOpen", "guardClose", "indent", "formGuardOpen", "formGuardClose", "formIndent",
+                "guardedStyledQuery", "styledQuery", "queryValue", "queryLead", "deepObjectReader",
+                "requiredCheck", "pathExpression", "headerValue", "cookieStatement", "formAssignment")) {
+            syntax.form(form, "*", "%{ext:dart" + Character.toUpperCase(form.charAt(0)) + form.substring(1) + "}");
+        }
+        return syntax;
+    }
+
     /** A paged operation returns a paginator of its items and cursor. */
     @Override
     protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
@@ -1077,13 +1395,68 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
-        final boolean[] constraintKinds = constraintKinds(additionalProperties.get("constraintModels"));
+        final Object constraintModels = additionalProperties.get("constraintModels");
+        if (constraintModels instanceof List) {
+            for (final Object model : (List<?>) constraintModels) {
+                decideConstraintConditions((CodegenModel) model);
+            }
+        }
+        final boolean[] constraintKinds = constraintKinds(constraintModels);
         final String[] kindFlags = {"dartConstraintHasPattern", "dartConstraintHasMultipleOf",
             "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal"};
         for (int kind = 0; kind < kindFlags.length; kind++) {
             objs.put(kindFlags[kind], constraintKinds[kind]);
         }
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /** Puts on every check of the model the Dart expression that is true when a value breaks it. */
+    @SuppressWarnings("unchecked")
+    static void decideConstraintConditions(final CodegenModel model) {
+        for (final Map<String, Object> property : (List<Map<String, Object>>) Objects.requireNonNull(
+                model.vendorExtensions.get("constraintProps"))) {
+            final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
+            for (final Map<String, Object> check
+                    : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
+                check.put("condition", constraintCondition(check, decimal));
+            }
+        }
+    }
+
+    static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
+        final Object limit = check.get("limit");
+        final String bound = decimal ? "Decimal.parse('" + limit + "')" : String.valueOf(check.get("comparableLimit"));
+        if (check.containsKey("isPattern")) {
+            return "_mismatch(_" + check.get("patternName") + "Pattern, field)";
+        }
+        if (check.containsKey("isMultipleOf")) {
+            return "!_multipleOf(field, " + check.get("limitDouble") + ")";
+        }
+        if (check.containsKey("isMinLength")) {
+            return "_shorter(field.runes.length, " + limit + ")";
+        }
+        if (check.containsKey("isMaxLength")) {
+            return "_longer(field.runes.length, " + limit + ")";
+        }
+        if (check.containsKey("isMinItems") || check.containsKey("isMinProperties")) {
+            return "_shorter(field.length, " + limit + ")";
+        }
+        if (check.containsKey("isMaxItems") || check.containsKey("isMaxProperties")) {
+            return "_longer(field.length, " + limit + ")";
+        }
+        if (check.containsKey("isMinimum")) {
+            return "field < " + bound;
+        }
+        if (check.containsKey("isMaximum")) {
+            return "field > " + bound;
+        }
+        if (check.containsKey("isExclusiveMinimum")) {
+            return "field <= " + bound;
+        }
+        if (check.containsKey("isExclusiveMaximum")) {
+            return "field >= " + bound;
+        }
+        throw new IllegalStateException("No Dart condition for the check " + check.keySet());
     }
 
     /**
@@ -1518,6 +1891,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
         return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
                 .form("parameter", "*", "%{type} %{name}")
-                .form("parameter", "*?", "%{type}? %{name}");
+                .form("parameter", "*?", "%{type}? %{name}")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "pageOptions");
     }
 }
