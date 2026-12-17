@@ -67,6 +67,11 @@ class ThinTemplateScannerTest {
   }
 
   @Test
+  void anInvertedSectionOverACollectionIsABranch() {
+    assertEquals(Map.of("branch:vars", 1), scan("{{^vars}}no fields{{/vars}}"));
+  }
+
+  @Test
   void anInvertedSectionOnADecidedValueIsABranch() {
     assertEquals(
         Map.of("branch:vendorExtensions.decided.doc", 1),
