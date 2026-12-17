@@ -35,6 +35,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import org.openapitools.codegen.CodegenModel;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.stream.Stream;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -521,7 +525,122 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         writeInlineEnumFiles(result.keySet());
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap entry : models.getModels()) {
+                printModelDocs(entry.getModel(), docText());
+                printConstraintConditions(entry.getModel());
+            }
+        }
         return result;
+    }
+
+    /**
+     * Writes the condition under which each validation check of a model refuses a value. A bound of a property
+     * that is read into a decimal is compared as a decimal.
+     *
+     * @param model the model, with its constraint checks marked
+     */
+    @SuppressWarnings("unchecked")
+    static void printConstraintConditions(final CodegenModel model) {
+        final Object properties = model.vendorExtensions.get("constraintProps");
+        if (!(properties instanceof List)) {
+            return;
+        }
+        for (final Map<String, Object> property : (List<Map<String, Object>>) properties) {
+            final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
+            for (final Map<String, Object> check : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
+                check.put("phpCondition", constraintCondition(check, decimal));
+            }
+        }
+    }
+
+    private static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
+        final String limit = Objects.toString(check.get("limit"), "");
+        switch (Objects.toString(check.get("keyword"), "")) {
+            case "minLength":
+                return "mb_strlen($property, 'UTF-8') < " + limit;
+            case "maxLength":
+                return "mb_strlen($property, 'UTF-8') > " + limit;
+            case "pattern":
+                return "!self::matches($property, '" + PhpModelDescriptor.DESCRIPTOR.escapeString(
+                        Objects.toString(check.get("patternText"), "")) + "')";
+            case "minimum":
+                return bound(decimal, "isLessThan", "<", limit);
+            case "maximum":
+                return bound(decimal, "isGreaterThan", ">", limit);
+            case "exclusiveMinimum":
+                return bound(decimal, "isLessThanOrEqualTo", "<=", limit);
+            case "exclusiveMaximum":
+                return bound(decimal, "isGreaterThanOrEqualTo", ">=", limit);
+            case "multipleOf":
+                return "!self::isMultipleOf($property, " + limit + ")";
+            case "minItems":
+            case "minProperties":
+                return "count($property) < " + limit;
+            case "maxItems":
+            case "maxProperties":
+                return "count($property) > " + limit;
+            default:
+                throw new IllegalArgumentException("No condition for the constraint " + check.get("keyword"));
+        }
+    }
+
+    private static String bound(final boolean decimal, final String method, final String operator,
+            final String limit) {
+        return decimal
+                ? "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))"
+                : "$property " + operator + " " + limit;
+    }
+
+    /**
+     * Writes the doc comment of each form a model can take: the class (its description, its deprecation and
+     * its external documentation, whichever it has), and the enum and the tuple, which state what they are
+     * when the schema has no description.
+     *
+     * @param model the model, with its decided view attached
+     * @param text the doc comment text rules of the language
+     */
+    static void printModelDocs(final CodegenModel model, final DocText text) {
+        final String description =
+                model.description == null || model.description.isEmpty() ? null : text.comment(model.description);
+        final ExternalDocumentation external = model.externalDocumentation;
+        final String see = external == null
+                ? null
+                : " * @see " + text.comment(Objects.toString(external.getUrl(), "")) + " "
+                        + text.comment(external.getDescription() != null
+                                ? external.getDescription()
+                                : Objects.toString(model.description, "")) + "\n";
+        final Object view = model.vendorExtensions.get("decided");
+        final List<String> blocks = new ArrayList<>();
+        if (view instanceof DecidedModel && ((DecidedModel) view).notedDeprecated()) {
+            if (description != null) {
+                blocks.add(" * " + description + "\n *\n");
+            }
+            blocks.add(" * @deprecated This schema is deprecated.\n");
+            if (see != null) {
+                blocks.add(see);
+            }
+        } else {
+            if (description != null) {
+                /* With external documentation the summary line is the documentation object as text. */
+                blocks.add(external == null
+                        ? " * " + description + "\n"
+                        : " * " + text.comment(external.toString()) + "\n *\n");
+            }
+            if (see != null) {
+                blocks.add(see);
+            }
+        }
+        model.vendorExtensions.put("phpClassDoc",
+                blocks.isEmpty() ? "" : "/**\n" + String.join("", blocks) + " */\n");
+        model.vendorExtensions.put("phpEnumDoc", "/**\n * "
+                + (description == null ? model.classname + " is an enumeration of allowed values." : description)
+                + "\n */\n");
+        model.vendorExtensions.put("phpTupleDoc", "/**\n * "
+                + (description == null
+                        ? model.classname + " is a fixed-length tuple, written as a JSON array of its elements in order."
+                        : description)
+                + "\n */\n");
     }
 
     /**
@@ -1620,12 +1739,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         hasSseMethod |= sse;
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
+                    printCallText(op);
+                    printParameterText(op, invokerPackage);
+                    printMethodDocs(op, docText());
                     DecidedBody.retypePrintedUpload(
                             op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         markUntypedMixedBodies(decoMap);
+                        printSignatureArguments(decoMap);
                         hasPagedOperation |= pagedBy(op) != null;
                     }
                 }
@@ -1720,6 +1843,243 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * Writes every argument of the signature lists of an operation in the forms the templates print: the
+     * declaration with its default, the declaration without one, the argument of a paged method and the value
+     * a paged method forwards. An argument a form leaves out is the empty text.
+     *
+     * @param decoMap the operation decorator map holding the signature lists, after the untyped bodies are marked
+     */
+    @SuppressWarnings("unchecked")
+    static void printSignatureArguments(final Map<String, Object> decoMap) {
+        for (final Map.Entry<String, Object> entry : decoMap.entrySet()) {
+            if (!entry.getKey().startsWith("signatureArgs") || !(entry.getValue() instanceof List)) {
+                continue;
+            }
+            for (final Object element : (List<Object>) entry.getValue()) {
+                if (element instanceof Map) {
+                    printSignatureArgument((Map<String, Object>) element);
+                }
+            }
+        }
+    }
+
+    private static void printSignatureArgument(final Map<String, Object> arg) {
+        final String type = Objects.toString(arg.get("dataType"), "");
+        final String name = "$" + Objects.toString(arg.get("paramName"), "");
+        final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
+        final String defaultValue = optional ? " = null" : "";
+        String plain = "";
+        String declared = "";
+        String paged = "";
+        String page = "";
+        if (Boolean.TRUE.equals(arg.get("isPath"))) {
+            plain = type + " " + name;
+            declared = plain;
+            paged = plain;
+            page = plain;
+        } else if (Boolean.TRUE.equals(arg.get("isBody"))) {
+            final boolean union = optional && !Boolean.TRUE.equals(arg.get("untypedMixed"));
+            plain = type + (union ? "|null" : "") + " " + name;
+            declared = plain + defaultValue;
+        } else if (Boolean.TRUE.equals(arg.get("isOptions"))) {
+            plain = (optional ? "?" : "") + type + " $options";
+            declared = plain + defaultValue;
+            paged = declared;
+            page = "?" + type + " $options";
+        } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
+            declared = "?" + type + " $server = null";
+        }
+        arg.put("phpParameter", declared);
+        arg.put("phpParameterNoDefault", plain);
+        arg.put("phpPagedParameter", paged);
+        arg.put("phpPageParameter", page);
+        final boolean options = Boolean.TRUE.equals(arg.get("isOptions"));
+        arg.put("phpForwardCursor", options ? "$pageOptions->withPageCursor($pageCursor)" : name);
+        arg.put("phpForwardOffset", options ? "$pageOptions->withPageCursor($pageOffset)" : name);
+        arg.put("phpForwardNumber", options ? "$pageOptions->withPageCursor($pageNumber)" : name);
+        arg.put("phpForwardUrl", options ? "$pageOptions" : name);
+        arg.put("phpPageOptionsLine", options
+                ? "        $pageOptions = " + (optional ? "$options ?? new " + type + "()" : "$options") + ";\n"
+                : "");
+    }
+
+    /**
+     * Writes the parts of an operation's methods that depend on whether the caller chooses the request content
+     * type, whether the operation is anonymous and whether its Options object must be passed.
+     *
+     * @param op the operation, already decorated by the shared pass
+     */
+    static void printCallText(final CodegenOperation op) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final boolean selects = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"));
+        op.vendorExtensions.put("phpContentTypeParameter", selects ? ", ?string $requestContentType = null" : "");
+        op.vendorExtensions.put("phpContentTypeForward", selects ? ", $requestContentType" : "");
+        op.vendorExtensions.put("phpContentTypeFallback", selects ? "$requestContentType ?? " : "");
+        final boolean hasOptions = Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
+        final boolean required = Boolean.TRUE.equals(decorators.get("optionsParamRequired"));
+        op.vendorExtensions.put("phpOptionsArrow", hasOptions && required ? "->" : "?->");
+        op.vendorExtensions.put("phpAuthArgument",
+                Boolean.TRUE.equals(decorators.get("securityNone")) ? "NoAuth::instance()" : "null");
+        op.vendorExtensions.put("phpOptionsDocNull", required ? "" : "|null");
+    }
+
+    /**
+     * Writes the parameter and return tags of an operation's doc comments: of the method itself and of its
+     * {@code WithHttpInfo} variant, in the class and in the interface, and the Options tag of its paged method.
+     * A described parameter is always documented; one without a description only when its native type does not
+     * say enough, which in the class is a collection body and in the interface a generic type.
+     *
+     * @param op the operation, with its stream return already printed
+     * @param text the doc comment text rules of the language
+     */
+    static void printMethodDocs(final CodegenOperation op, final DocText text) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final String options = optionsDoc(op, decorators);
+        final String contentType = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"))
+                ? "     * @param string|null $requestContentType Optional request Content-Type; one of the declared"
+                        + " types, defaulting to the first (" + decorators.get("effectiveConsumes") + ")\n"
+                : "";
+        String end = options + contentType;
+        final String infoEnd = end;
+        if (Boolean.TRUE.equals(decorators.get("streamOnly"))) {
+            end += "     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects,"
+                    + " last event id, size limit), or null for the defaults\n";
+        }
+        if (op.returnType != null && !op.returnType.isEmpty()) {
+            end += "     * @return " + Objects.toString(op.vendorExtensions.get("phpDocReturnType"), "") + "\n";
+        }
+        for (final boolean contract : new boolean[] {false, true}) {
+            final StringBuilder method = new StringBuilder();
+            final StringBuilder info = new StringBuilder();
+            for (final CodegenParameter p : op.pathParams) {
+                final boolean bare = Boolean.TRUE.equals(p.vendorExtensions.get("needsPhpDoc"));
+                method.append(parameterTag(p, text, contract, "", bare, true)).append(namedExamples(p, text));
+                info.append(parameterTag(p, text, contract, "", bare, false));
+            }
+            final CodegenParameter body = op.bodyParam;
+            if (body != null) {
+                final boolean bare = contract
+                        ? Boolean.TRUE.equals(body.vendorExtensions.get("needsPhpDoc"))
+                        : body.isArray;
+                final String orNull = body.required ? "" : "|null";
+                method.append(parameterTag(body, text, contract, orNull, bare, true))
+                        .append(namedExamples(body, text));
+                info.append(parameterTag(body, text, contract, orNull, bare, false));
+            }
+            final String prefix = contract ? "phpInterface" : "php";
+            op.vendorExtensions.put(prefix + "MethodDoc", method + end);
+            op.vendorExtensions.put(prefix + "WithHttpInfoDoc", info + infoEnd);
+        }
+        op.vendorExtensions.put("phpOptionsDoc", options);
+    }
+
+    private static String optionsDoc(final CodegenOperation op, final Map<?, ?> decorators) {
+        final String tag = "     * @param " + Objects.toString(decorators.get("optionsClassName"), "");
+        if (Boolean.TRUE.equals(decorators.get("hasOptionsParam"))) {
+            final String orNull = Boolean.TRUE.equals(decorators.get("optionsParamRequired")) ? "" : "|null";
+            return tag + orNull + " $options Options for query, header, form, and cookie parameters\n";
+        }
+        if (op.hasAuthMethods || Boolean.TRUE.equals(decorators.get("optionsMinted"))) {
+            return tag + "|null $options Options carrying the per-call timeout, headers and retry count\n";
+        }
+        return "";
+    }
+
+    private static String parameterTag(final CodegenParameter p, final DocText text, final boolean contract,
+            final String orNull, final boolean bare, final boolean deprecation) {
+        final String type = Objects.toString(p.vendorExtensions.get(contract ? "phpDocType" : "docType"), "");
+        final String tag = "     * @param " + type + orNull + " $" + p.paramName;
+        if (p.description != null && !p.description.isEmpty()) {
+            return tag + " " + text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
+                    + (deprecation && p.isDeprecated ? " (deprecated)" : "") + "\n";
+        }
+        return bare ? tag + "\n" : "";
+    }
+
+    private static String namedExamples(final CodegenParameter p, final DocText text) {
+        final Object examples = p.vendorExtensions.get("pluralExamples");
+        if (!(examples instanceof List)) {
+            return "";
+        }
+        final StringBuilder lines = new StringBuilder();
+        for (final Object example : (List<?>) examples) {
+            final Map<?, ?> row = (Map<?, ?>) example;
+            lines.append("     * @example ")
+                    .append(text.comment(Objects.toString(row.get("value"), "") + " "
+                            + Objects.toString(row.get("summary"), "")))
+                    .append('\n');
+        }
+        return lines.toString();
+    }
+
+    /**
+     * Writes the value of each parameter as the request methods pass it on, and the other parts of a parameter's
+     * code that depend on its type or on how it is declared.
+     *
+     * @param op the operation whose parameters are written in every list they appear in
+     * @param invokerPackage the namespace of the generated runtime classes
+     */
+    static void printParameterText(final CodegenOperation op, final String invokerPackage) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final String guard =
+                Boolean.TRUE.equals(decorators.get("optionsParamRequired")) ? "" : "$options !== null && ";
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        Stream.of(op.allParams, op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)
+                .forEach(parameters::addAll);
+        if (op.bodyParam != null) {
+            parameters.add(op.bodyParam);
+        }
+        for (final CodegenParameter p : parameters) {
+            final Map<String, Object> ext = p.vendorExtensions;
+            final String variable = (p.isPathParam ? "$" : "$options->") + p.paramName;
+            final String encoded = base64Encoded(p, variable, invokerPackage);
+            final boolean itemsDate = p.items != null && p.items.isDate;
+            ext.put("phpStyledValue", encoded);
+            ext.put("phpFormValue", p.isDate || itemsDate
+                    ? repeated("ValueSerializer::formatDateOnly(" + variable + ")", p.isDate && itemsDate)
+                    : encoded);
+            ext.put("phpDateSuffix", (p.isDate ? " . '|date'" : "") + (itemsDate ? " . '|date'" : ""));
+            ext.put("phpCollectionFormat", p.collectionFormat == null || p.collectionFormat.isEmpty()
+                    ? "null"
+                    : "'" + p.collectionFormat + "'");
+            ext.put("phpOptionsGuard", guard);
+            final Object param = ext.get("param");
+            final Map<?, ?> paramDecorators = param instanceof Map ? (Map<?, ?>) param : Map.of();
+            ext.put("phpFormGuard",
+                    Boolean.TRUE.equals(paramDecorators.get("optionsNullable")) ? "$options !== null && " : "");
+            final String partType = Objects.toString(paramDecorators.get("partContentType"), "");
+            ext.put("phpPartContentType", partType.isEmpty()
+                    ? "null"
+                    : "'" + PhpModelDescriptor.DESCRIPTOR.escapeString(partType) + "'");
+            ext.put("phpDocNull", p.required ? "" : "|null");
+            ext.put("phpDeprecatedSuffix", p.isDeprecated ? " (deprecated)" : "");
+        }
+    }
+
+    private static String repeated(final String text, final boolean twice) {
+        return twice ? text + text : text;
+    }
+
+    private static String base64Encoded(
+            final CodegenParameter p, final String variable, final String invokerPackage) {
+        final String open = "\\" + invokerPackage + "\\ObjectSerializer::encodeBase64Param(";
+        String value = variable;
+        if (p.items != null && p.items.isByteArray) {
+            value = open + value + ")";
+        }
+        if (p.isByteArray) {
+            value = open + value + ")";
+        }
+        return value;
     }
 
     /**

@@ -1,17 +1,8 @@
-{{#vendorExtensions.decidedCall.callHasOptions}}
-            timeout: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->timeout,
-            headers: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->headers,
-            maxRetries: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->maxRetries,
-            rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}$options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->rawQuery,
-            cancellationToken: $options{{^vendorExtensions.decidedCall.callOptionsRequired}}?{{/vendorExtensions.decidedCall.callOptionsRequired}}->cancellationToken,
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}$options?->rawQuery,
-            cancellationToken: $options?->cancellationToken,
-{{/vendorExtensions.decidedCall.callHasOptions}}
+            timeout: $options{{{vendorExtensions.phpOptionsArrow}}}timeout,
+            headers: $options{{{vendorExtensions.phpOptionsArrow}}}headers,
+            maxRetries: $options{{{vendorExtensions.phpOptionsArrow}}}maxRetries,
+            rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}$pageUrl !== null ? null : {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}$options{{{vendorExtensions.phpOptionsArrow}}}rawQuery,
+            cancellationToken: $options{{{vendorExtensions.phpOptionsArrow}}}cancellationToken,
             operationId: '{{#lambda.phpSingleQuoted}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.phpSingleQuoted}}',
             urlTemplate: '{{#lambda.phpSingleQuoted}}{{{path}}}{{/lambda.phpSingleQuoted}}',
             securityRequirements: {{{vendorExtensions.phpSecurityRequirements}}},
