@@ -3612,7 +3612,7 @@ swift/api/api.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	5
 swift/api/api.mustache	branch:vendorExtensions.decided.opHasOperationExamples	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opOperationExamples	1
-swift/api/api.mustache	branch:vendorExtensions.decided.opReturns	9
+swift/api/api.mustache	branch:vendorExtensions.decided.opReturns	5
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	3
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	1
 swift/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	4
@@ -3637,7 +3637,6 @@ swift/api/api.mustache	section:vendorExtensions.op.streamsTuple	4
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opDeprecated	8
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	6
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opHasPagesMethod	2
-swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opReturns	6
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opSignatureArgsRequired	4
 swift/api/api_protocol.mustache	branch:vendorExtensions.decided.opStreamOnly	4
 swift/api/operation_doc_throws.mustache	branch:vendorExtensions.decided.opErrorResponses	1
@@ -3880,7 +3879,6 @@ swift/test/DefaultApiClientUnitTests.mustache	branch:decided.clientHasApiKeyHead
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opDeprecated	4
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	3
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opReturns	3
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingBody	1
 swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingId	1
