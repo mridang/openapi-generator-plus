@@ -587,4 +587,27 @@ class BetterElixirCodegenTest {
         assertThat(BetterElixirCodegen.firstSchemeText(List.of())).isEmpty();
         assertThat(BetterElixirCodegen.firstSchemeText(null)).isEmpty();
     }
+
+    @org.junit.jupiter.api.Test
+    void aRequiredParameterIsGuardedByWhereItIsSent() {
+        final CodegenParameter param = new CodegenParameter();
+        param.paramName = "id";
+        assertEquals("", BetterElixirCodegen.requiredGuard(param, "get", "PetApi"));
+        param.required = true;
+        param.isPathParam = true;
+        param.isString = true;
+        assertEquals("    if is_nil(id) or id == \"\" do\n      raise ArgumentError,\n            \"Missing the required parameter 'id' when calling PetApi.get\"\n    end\n\n",
+                BetterElixirCodegen.requiredGuard(param, "get", "PetApi"));
+        param.isPathParam = false;
+        param.isHeaderParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi"))
+                .startsWith("    if is_nil(options) or is_nil(options.id) or options.id == \"\" do\n");
+        param.isHeaderParam = false;
+        param.isBodyParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi")).startsWith("    if is_nil(id) do\n");
+        param.isBodyParam = false;
+        param.isQueryParam = true;
+        assertThat(BetterElixirCodegen.requiredGuard(param, "get", "PetApi"))
+                .startsWith("    # required-nested-param-validation");
+    }
 }

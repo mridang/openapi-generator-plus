@@ -338,66 +338,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     auth = nil
 {{/vendorExtensions.decided.opSecurityNone}}
 {{/vendorExtensions.decided.opHasSecuritySchemes}}
-{{#pathParams}}
-{{#required}}
-    if is_nil({{paramName}}){{#isString}} or {{paramName}} == ""{{/isString}} do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/pathParams}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#required}}
-    if is_nil({{paramName}}) do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#queryParams}}
-{{#required}}
-    # required-nested-param-validation: this query param is REQUIRED. A nil
-    # Options struct, a nil value, or an empty string is treated as missing and
-    # raises before any HTTP call rather than silently omitting the parameter.
-    # A required nullable param is the exception: a nil value is sent as an
-    # empty value, so only a nil Options struct or an empty string is refused.
-    if is_nil(options){{{vendorExtensions.elixirText.nilGuard}}} or options.{{paramName}} == "" do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/queryParams}}
-{{#headerParams}}
-{{#required}}
-    if is_nil(options) or is_nil(options.{{paramName}}) or options.{{paramName}} == "" do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/headerParams}}
-{{#cookieParams}}
-{{#required}}
-    if is_nil(options) or is_nil(options.{{paramName}}) or options.{{paramName}} == "" do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/cookieParams}}
-{{#formParams}}
-{{#required}}
-    if is_nil(options) or is_nil(options.{{paramName}}) or options.{{paramName}} == "" do
-      raise ArgumentError,
-            "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
-    end
-
-{{/required}}
-{{/formParams}}
-    path = "{{{path}}}"
+{{#pathParams}}{{{vendorExtensions.elixirText.guard}}}{{/pathParams}}{{{vendorExtensions.elixirText.bodyGuard}}}{{#queryParams}}{{{vendorExtensions.elixirText.guard}}}{{/queryParams}}{{#headerParams}}{{{vendorExtensions.elixirText.guard}}}{{/headerParams}}{{#cookieParams}}{{{vendorExtensions.elixirText.guard}}}{{/cookieParams}}{{#formParams}}{{{vendorExtensions.elixirText.guard}}}{{/formParams}}    path = "{{{path}}}"
 {{#pathParams}}
 {{=<% %>=}}
     path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%& vendorExtensions.elixirText.value%>)

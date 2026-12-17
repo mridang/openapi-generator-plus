@@ -83,6 +83,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
+        apiClassName = processed.get("operations") instanceof Map
+                ? String.valueOf(((Map<?, ?>) processed.get("operations")).get("classname")) : "";
         final Map<String, Object> operations = (Map<String, Object>) processed.get("operations");
         if (operations != null) {
             final List<CodegenOperation> ops =
@@ -93,6 +95,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     spellParameterValues(op);
                     final Map<String, String> text = new HashMap<>(operationText(op, decidedOperation(op)));
                     text.putAll(functionText(op, moduleName));
+                    text.put("bodyGuard", op.bodyParam == null ? ""
+                            : requiredGuard(op.bodyParam, op.operationId, classNameOf(op)));
                     op.vendorExtensions.put("elixirText", text);
                 }
             }
@@ -378,6 +382,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "fakePathArgs", fakePathArgs.toString());
     }
 
+    private String classNameOf(CodegenOperation op) {
+        return String.valueOf(apiClassName);
+    }
+
+    private String apiClassName = "";
+
     private void spellParameterValues(CodegenOperation op) {
         for (final List<CodegenParameter> params : List.of(
                 op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
@@ -385,9 +395,47 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
                 param.vendorExtensions.put(
                         "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
-                param.vendorExtensions.put("elixirText", parameterText(param, moduleName));
+                final Map<String, String> text = new HashMap<>(parameterText(param, moduleName));
+                text.put("guard", requiredGuard(param, op.operationId, classNameOf(op)));
+                param.vendorExtensions.put("elixirText", text);
             }
         }
+    }
+
+    /**
+     * The check that refuses a call without a required parameter, empty for an optional one. A path
+     * or body argument is checked itself and every other parameter through the Options struct; a
+     * required nullable query parameter may hold nil.
+     */
+    static String requiredGuard(CodegenParameter param, String operationId, String classname) {
+        if (!param.required) {
+            return "";
+        }
+        final String name = param.paramName;
+        final String condition;
+        if (param.isBodyParam) {
+            condition = "is_nil(" + name + ")";
+        } else if (param.isPathParam) {
+            condition = "is_nil(" + name + ")" + (param.isString ? " or " + name + " == \"\"" : "");
+        } else {
+            final Object view = param.vendorExtensions.get("decided");
+            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter
+                    && ((DecidedParameter) view).queryRequiredNullable();
+            condition = "is_nil(options)" + (nullable ? "" : " or is_nil(options." + name + ")")
+                    + " or options." + name + " == \"\"";
+        }
+        final String comment = param.isQueryParam
+                ? "    # required-nested-param-validation: this query param is REQUIRED. A nil\n"
+                        + "    # Options struct, a nil value, or an empty string is treated as missing and\n"
+                        + "    # raises before any HTTP call rather than silently omitting the parameter.\n"
+                        + "    # A required nullable param is the exception: a nil value is sent as an\n"
+                        + "    # empty value, so only a nil Options struct or an empty string is refused.\n"
+                : "";
+        return comment + "    if " + condition + " do\n"
+                + "      raise ArgumentError,\n"
+                + "            \"Missing the required parameter '" + name + "' when calling " + classname + "."
+                + operationId + "\"\n"
+                + "    end\n\n";
     }
 
     /**
