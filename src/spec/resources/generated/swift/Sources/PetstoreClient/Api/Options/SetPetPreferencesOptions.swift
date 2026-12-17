@@ -13,6 +13,8 @@ public struct SetPetPreferencesOptions: Sendable {
   public let snooze: Duration?
   public let route: String?
   public let aliases: [String]?
+  public let limits: [String: Int]?
+  public let labels: [String]?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
   public let timeout: Int?
@@ -31,8 +33,9 @@ public struct SetPetPreferencesOptions: Sendable {
     nickname: String, tags: [String]? = nil, note: String? = nil,
     renewalDate: DateComponents? = nil, reminder: Date? = nil, intervalDays: Int? = nil,
     ratio: Double? = nil, urgent: Bool? = nil, snooze: Duration? = nil, route: String? = nil,
-    aliases: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil, rawQuery: String? = nil
+    aliases: [String]? = nil, limits: [String: Int]? = nil, labels: [String]? = nil,
+    timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil,
+    rawQuery: String? = nil
   ) {
     self.nickname = nickname
     self.tags = tags
@@ -45,6 +48,8 @@ public struct SetPetPreferencesOptions: Sendable {
     self.snooze = snooze
     self.route = route
     self.aliases = aliases
+    self.limits = limits
+    self.labels = labels
     self.timeout = timeout
     self.headers = headers
     self.maxRetries = maxRetries

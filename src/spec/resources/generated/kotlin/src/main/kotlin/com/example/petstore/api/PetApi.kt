@@ -3527,6 +3527,17 @@ class PetApi :
         if (options.aliases != null) {
             ValueSerializer.putQuery(formBody, "aliases", ValueSerializer.serializeStyled("aliases", options.aliases, "query", "List<String>", null, "pipeDelimited", false), false)
         }
+        if (options.limits != null) {
+            formBody["limits"] = options.limits
+        }
+        if (options.labels != null) {
+            formBody["labels"] =
+                ValueSerializer.encodedPart(
+                    options.labels,
+                    "application/json",
+                    linkedMapOf(),
+                )
+        }
 
         return invokeApiForResult<
             ApiResponse,

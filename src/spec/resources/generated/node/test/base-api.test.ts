@@ -39,6 +39,7 @@ import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { ApiStreamResponse } from "../src/api-stream-response.js";
 import { ResponseHeaders } from "../src/response-headers.js";
 import { BodySource } from "../src/body-source.js";
+import { ValueSerializer } from "../src/value-serializer.js";
 import type { ByteStream } from "../src/byte-stream.js";
 import { JsonLinesStream } from "../src/json-lines-stream.js";
 import { SseStream } from "../src/sse-stream.js";
@@ -1946,32 +1947,39 @@ describe("BaseApi", () => {
   });
 
   // bhv: serializationwire014
-  test("form urlencoded body rejects a nested object field", async () => {
-    const bodies: Array<[string, unknown]> = [
-      ["a nested map", { location: { lat: 1.5 } }],
-      ["an array of objects", { location: [{ lat: 1.5 }] }],
+  test("form urlencoded body writes a nested object field as JSON", async () => {
+    const bodies: Array<[unknown, string]> = [
+      [{ location: { lat: 1.5 } }, "location=%7B%22lat%22%3A1.5%7D"],
+      [
+        { location: [{ lat: 1.5 }, { lat: 2.5 }] },
+        "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D",
+      ],
+      [
+        {
+          labels: ValueSerializer.encodedPart(
+            ["a", "b"],
+            "application/json",
+            [],
+          ),
+        },
+        "labels=%5B%22a%22%2C%22b%22%5D",
+      ],
     ];
-    for (const [, body] of bodies) {
+    for (const [body, expected] of bodies) {
       const client = new CapturingApiClient();
       const config = new Configuration({ baseUrl: "http://localhost" });
       const testApi = new TestableApi(client, config);
-      await expect(
-        testApi.call(
-          "POST",
-          "/test/echo",
-          {},
-          {},
-          body,
-          ["application/json"],
-          "application/x-www-form-urlencoded",
-          null,
-        ),
-      ).rejects.toThrow(
-        new SerializationException(
-          "form-urlencoded field location must be a scalar or array of scalars",
-        ),
+      await testApi.call(
+        "POST",
+        "/test/echo",
+        {},
+        {},
+        body,
+        ["application/json"],
+        "application/x-www-form-urlencoded",
+        null,
       );
-      expect(client.capturedBody).toBeNull();
+      expect(client.capturedBody).toBe(expected);
     }
   });
 

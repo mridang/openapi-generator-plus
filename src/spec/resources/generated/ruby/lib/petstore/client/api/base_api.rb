@@ -842,20 +842,22 @@ module Petstore::Client
           pairs = body.compact.flat_map do |key, value|
             # A field whose Encoding Object sets allowReserved keeps the RFC
             # 3986 reserved characters literal, as an allowReserved query value.
+            json_field = value.is_a?(::Petstore::Client::ValueSerializer::EncodedPart) &&
+                         value.content_type.to_s.downcase.include?('json')
             value = unwrap_encoded_part(value)
+            value = ::Petstore::Client::ObjectSerializer.serialize(value) if json_field && !value.nil?
             allow_reserved = value.is_a?(::Petstore::Client::ValueSerializer::AllowReservedValue)
             value = unwrap_allow_reserved(value)
             items = value.is_a?(Array) || value.is_a?(Set) ? value.to_a : [value]
             items.compact.map do |item|
-              # A model, map or nested array has no defined form encoding (the
-              # generator does not emit the OAS encoding style), so refuse it
-              # rather than putting its to_s on the wire.
-              if item.is_a?(Hash) || item.is_a?(Struct) || item.is_a?(Array) || item.respond_to?(:to_hash)
-                raise ::Petstore::Client::Errors::SerializationException,
-                      "form-urlencoded field #{key} must be a scalar or array of scalars"
-              end
-
-              [key.to_s, ::Petstore::Client::ObjectSerializer.stringify(item), allow_reserved]
+              # A model, map or nested array is written as compact JSON, the
+              # default contentType of the specification for such a value.
+              text = if item.is_a?(Hash) || item.is_a?(Struct) || item.is_a?(Array) || item.respond_to?(:to_hash)
+                       ::Petstore::Client::ObjectSerializer.serialize(item)
+                     else
+                       ::Petstore::Client::ObjectSerializer.stringify(item)
+                     end
+              [key.to_s, text, allow_reserved]
             end
           end
           # encode_www_form_component keeps '*' literal and escapes '~' to %7E;

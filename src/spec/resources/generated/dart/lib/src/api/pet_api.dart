@@ -5372,6 +5372,16 @@ class PetApi extends BaseApi implements PetApiInterface {
         false,
       );
     }
+    if (options.limits != null) {
+      formBody['limits'] = options.limits;
+    }
+    if (options.labels != null) {
+      formBody['labels'] = encodedPart(
+        options.labels,
+        r'application/json',
+        const <String, String>{},
+      );
+    }
     final Object requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(

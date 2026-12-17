@@ -216,8 +216,8 @@ Future<void> readJsonLinesFeed(Client client, ExportOrderLinesOptions? options) 
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> readSseFeed(Client client, WatchNoticesOptions? options) async {
-  final feed = await client.store.watchNoticesStream(options);
+Future<void> readSseFeed(Client client, FollowOrdersOptions? options) async {
+  final feed = await client.store.followOrdersStream(options);
   try {
     await for (final event in feed) {
       print(event.data);
@@ -401,6 +401,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderLines` | `GET /store/orders/lines` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
 | `getAuditTrail` | `GET /store/audit` | none |
 | `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `getDefaults` | `GET /store/defaults` | none |

@@ -768,6 +768,165 @@ impl StoreApi {
             .await
     }
 
+    /// Returns the latest order change, or streams the changes as server-sent events
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn follow_orders(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> Result<Order, crate::Error> {
+        let result = self.follow_orders_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiException
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiException::new(
+                status_code,
+                "Expected a response body for follow_orders but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the follow_orders operation and returns the full API result.
+    pub async fn follow_orders_with_http_info(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> Result<ApiResult<Order>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.follow_orders_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the follow_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn follow_orders_invoke(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/orders/feed".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.follow_orders",
+            method: "GET",
+            path: &path,
+            operation_id: "followOrders",
+            url_template: "/store/orders/feed",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Order",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_result::<Order>(params).await
+    }
+
+    /// Returns the latest order change, or streams the changes as server-sent events
+    ///
+    /// The response is returned as a stream that is read as it arrives; the call
+    /// returns once the response headers have arrived, and a status that is not a
+    /// success raises the usual typed error. There is no buffered form of this
+    /// operation.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `stream_options`: the stream settings, or `None` for the defaults.
+    pub async fn follow_orders_stream(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, crate::Error> {
+        self.follow_orders_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the follow_orders operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn follow_orders_invoke(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        request_content_type: Option<&str>,
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/orders/feed".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.follow_orders",
+            method: "GET",
+            path: &path,
+            operation_id: "followOrders",
+            url_template: "/store/orders/feed",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["text/event-stream"],
+            content_type: request_content_type,
+            return_type: "SseStream<Order>",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* An event stream is returned as a stream of events that reconnects when
+         * the connection is lost; the call returns once the response headers of
+         * the first connection have arrived. */
+        self.base
+            .invoke_api_for_sse::<Order>(params, None, stream_options, None, false)
+            .await
+    }
+
     /// Read the audit trail, which needs a bearer token and an API key together
     /// One security requirement that names two schemes, so a request carries both credentials.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -4663,6 +4822,20 @@ pub trait StoreApiTrait {
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
+    fn follow_orders(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<Order, crate::Error>>;
+    fn follow_orders_with_http_info(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>>;
+    fn follow_orders_stream(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
     fn get_audit_trail(
         &self,
         options: Option<&GetAuditTrailOptions>,
@@ -5068,6 +5241,27 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
         StoreApi::export_orders_sequence_stream(self, options, stream_options)
+    }
+    fn follow_orders(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<Order, crate::Error>> {
+        StoreApi::follow_orders(self, options)
+    }
+
+    fn follow_orders_with_http_info(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Order>, crate::Error>> {
+        StoreApi::follow_orders_with_http_info(self, options)
+    }
+    fn follow_orders_stream(
+        &self,
+        options: Option<&FollowOrdersOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>> {
+        StoreApi::follow_orders_stream(self, options, stream_options)
     }
     fn get_audit_trail(
         &self,

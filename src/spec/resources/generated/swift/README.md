@@ -182,7 +182,7 @@ func readJsonLinesFeed(client: Client) async throws {
 import PetstoreClient
 
 func readSseFeed(client: Client) async throws {
-    let feed = try await client.store.watchNoticesStream()
+    let feed = try await client.store.followOrdersStream()
     defer { feed.close() }
     for try await event in feed {
         print(event.data)
@@ -368,6 +368,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderLines` | `GET /store/orders/lines` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
 | `getAuditTrail` | `GET /store/audit` | none |
 | `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `getDefaults` | `GET /store/defaults` | none |

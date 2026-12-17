@@ -413,7 +413,7 @@ import (
 )
 
 func readEvents(ctx context.Context, client *petstore.Client) error {
-	feed, err := client.Store.WatchNoticesStream(ctx)
+	feed, err := client.Store.FollowOrdersStream(ctx)
 	if err != nil {
 		return err
 	}

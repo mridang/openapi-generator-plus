@@ -236,6 +236,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ExportOrderLines` | `GET /store/orders/lines` | none |
 | `ExportOrders` | `GET /store/orders/export` | none |
 | `ExportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `FollowOrders` | `GET /store/orders/feed` | none |
+| `FollowOrders` | `GET /store/orders/feed` | none |
 | `GetAuditTrail` | `GET /store/audit` | none |
 | `GetBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `GetDefaults` | `GET /store/defaults` | none |
@@ -456,14 +458,15 @@ public static class JsonLinesFeed
 
 ```csharp file
 using PetstoreClient;
+using PetstoreClient.Models;
 using PetstoreClient.Api.Options;
 
 public static class SseFeed
 {
-    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, WatchNoticesOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, FollowOrdersOptions? options)
     {
-        await using SseStream<string> feed = await client.Store.WatchNoticesStreamAsync(options);
-        await foreach (ServerSentEvent<string> item in feed)
+        await using SseStream<Order> feed = await client.Store.FollowOrdersStreamAsync(options);
+        await foreach (ServerSentEvent<Order> item in feed)
         {
             Console.WriteLine(item.Data);
         }

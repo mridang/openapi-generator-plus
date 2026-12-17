@@ -6702,6 +6702,12 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 				formBody["aliases"] = maybeAllowReserved(styledValue, false)
 			}
 		}
+		if options.Limits != nil {
+			formBody["limits"] = *options.Limits
+		}
+		if options.Labels != nil {
+			formBody["labels"] = newEncodedPart(*options.Labels, "application/json")
+		}
 	}
 	var requestBody any = formBody
 
@@ -6711,7 +6717,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 		operationID:  "setPetPreferences",
 		urlTemplate:  "/pet/{petId}/preferences",
 		call:         call,
-		order:        []string{"nickname", "tags", "note", "renewalDate", "reminder", "intervalDays", "ratio", "urgent", "snooze", "route", "aliases"},
+		order:        []string{"nickname", "tags", "note", "renewalDate", "reminder", "intervalDays", "ratio", "urgent", "snooze", "route", "aliases", "limits", "labels"},
 		method:       "POST",
 		path:         path,
 		queryParams:  queryParams,

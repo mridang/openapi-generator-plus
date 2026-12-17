@@ -5859,6 +5859,18 @@ public class PetApi : BaseApi, IPetApi
                 false
             )!;
         }
+        if (options.Limits is not null)
+        {
+            formBody["limits"] = options.Limits;
+        }
+        if (options.Labels is not null)
+        {
+            formBody["labels"] = new ValueSerializer.EncodedPart(
+                options.Labels,
+                "application/json",
+                []
+            );
+        }
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,

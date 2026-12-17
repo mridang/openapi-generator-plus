@@ -118,12 +118,17 @@ public final class RustParameterView {
         return when(!decided().cookieStyle());
     }
 
+    /** A form-urlencoded field that is written as one JSON text. */
+    public List<Boolean> formJson() {
+        return when(decided().partEncoded());
+    }
+
     public List<Boolean> formStyled() {
         return when(decided().formStyled());
     }
 
     public List<Boolean> formPlain() {
-        return when(!decided().formStyled());
+        return when(!decided().formStyled() && !decided().partEncoded());
     }
 
     private boolean file() {

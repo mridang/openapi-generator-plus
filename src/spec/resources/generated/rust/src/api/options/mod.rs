@@ -138,6 +138,8 @@ mod export_orders_options;
 pub use export_orders_options::*;
 mod export_orders_sequence_options;
 pub use export_orders_sequence_options::*;
+mod follow_orders_options;
+pub use follow_orders_options::*;
 mod get_audit_trail_options;
 pub use get_audit_trail_options::*;
 mod get_by_swatch_options;

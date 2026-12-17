@@ -1403,12 +1403,19 @@ defmodule {{moduleName}}.Api.BaseApi do
 
   defp strip_allow_reserved(value), do: elem(unwrap_allow_reserved(value), 1)
 
-  # A multipart part encoding (ValueSerializer.encoded_part/3) has no effect on
-  # a form-urlencoded body. A field whose Encoding Object sets allowReserved
+  # Of a part encoding (ValueSerializer.encoded_part/3) only a JSON contentType
+  # applies to a form-urlencoded field, which is then one JSON text. A field whose Encoding Object sets allowReserved
   # (tagged by ValueSerializer.maybe_allow_reserved/2) keeps the RFC 3986
   # reserved characters literal and writes a space as %20, like an
   # allowReserved query value; the key is encoded as usual.
-  defp encode_form_pair({key, {:encoded_part, value, _content_type, _headers}}), do: encode_form_pair({key, value})
+  defp encode_form_pair({key, {:encoded_part, value, content_type, _headers}}) do
+    if String.contains?(String.downcase(content_type || ""), "json") do
+      encode_form_pair({key, {{moduleName}}.ObjectSerializer.serialize(value)})
+    else
+      encode_form_pair({key, value})
+    end
+  end
+
   defp encode_form_pair({key, {:allow_reserved, value}}), do: form_pairs(key, value, &allow_reserved_form_value/1)
   defp encode_form_pair({key, value}), do: form_pairs(key, value, &form_value/1)
 
@@ -1418,10 +1425,7 @@ defmodule {{moduleName}}.Api.BaseApi do
   defp form_pairs(_key, {:exploded_object, pairs}, encode) do
     pairs
     |> Enum.reject(fn {_name, val} -> is_nil(val) end)
-    |> Enum.map(fn {name, val} ->
-      ensure_form_scalar!(name, val)
-      "#{URI.encode_www_form(to_string(name))}=#{encode.(val)}"
-    end)
+    |> Enum.map(fn {name, val} -> "#{URI.encode_www_form(to_string(name))}=#{encode.(val)}" end)
   end
 
   defp form_pairs(key, values, encode) when is_list(values) do
@@ -1429,34 +1433,26 @@ defmodule {{moduleName}}.Api.BaseApi do
 
     values
     |> Enum.reject(&is_nil/1)
-    |> Enum.map(fn val ->
-      ensure_form_scalar!(key, val)
-      "#{encoded_key}=#{encode.(val)}"
-    end)
+    |> Enum.map(fn val -> "#{encoded_key}=#{encode.(val)}" end)
   end
 
   defp form_pairs(key, value, encode) do
-    ensure_form_scalar!(key, value)
     ["#{URI.encode_www_form(to_string(key))}=#{encode.(value)}"]
   end
 
-  defp form_value(value), do: URI.encode_www_form({{moduleName}}.ObjectSerializer.stringify(value))
+  defp form_value(value), do: URI.encode_www_form(form_text(value))
 
   defp allow_reserved_form_value(value) do
-    {{moduleName}}.ValueSerializer.encode_query_allowing_reserved({{moduleName}}.ObjectSerializer.stringify(value))
+    {{moduleName}}.ValueSerializer.encode_query_allowing_reserved(form_text(value))
   end
 
-  # A model, map or array-of-objects whose Encoding Object declares no style
-  # has no defined form-urlencoded encoding, so it is rejected rather than
-  # sent as the language's string conversion.
-  defp ensure_form_scalar!(_key, %struct{}) when struct in [DateTime, NaiveDateTime, Date, Time, Duration], do: :ok
+  # A model, map or nested list is written as compact JSON, the default
+  # contentType of the specification for such a value.
+  defp form_text(%struct{} = value) when struct in [DateTime, NaiveDateTime, Date, Time, Duration, Decimal],
+    do: {{moduleName}}.ObjectSerializer.stringify(value)
 
-  defp ensure_form_scalar!(key, value) when is_map(value) or is_list(value) do
-    raise {{moduleName}}.Errors.SerializationException,
-      message: "form-urlencoded field #{key} must be a scalar or array of scalars"
-  end
-
-  defp ensure_form_scalar!(_key, _value), do: :ok
+  defp form_text(value) when is_map(value) or is_list(value), do: {{moduleName}}.ObjectSerializer.serialize(value)
+  defp form_text(value), do: {{moduleName}}.ObjectSerializer.stringify(value)
 end
 
 defmodule {{moduleName}}.Auth.AllOfAuthenticator do

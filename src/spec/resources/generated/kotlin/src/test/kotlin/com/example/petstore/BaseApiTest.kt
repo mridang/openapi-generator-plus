@@ -2475,23 +2475,31 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire014")
-        @DisplayName("form urlencoded body rejects a nested object field")
-        fun formUrlencodedBodyRejectsNestedObject() {
-            val client = CapturingApiClient()
-            val testApi = TestableApiWithClient(client, "http://localhost")
-            val ex =
-                assertThrowsExactly(SerializationException::class.java) {
-                    runBlocking {
-                        testApi.call(
-                            "POST",
-                            "/test/echo",
-                            body = mapOf("location" to mapOf("lat" to 1.5)),
-                            contentType = "application/x-www-form-urlencoded",
-                        )
-                    }
+        @DisplayName("form urlencoded body writes a nested object field as JSON")
+        fun formUrlencodedBodyWritesNestedObjectAsJson() {
+            val cases =
+                listOf(
+                    mapOf("location" to mapOf("lat" to 1.5)) to "location=%7B%22lat%22%3A1.5%7D",
+                    mapOf("location" to listOf(mapOf("lat" to 1.5), mapOf("lat" to 2.5))) to "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D",
+                    mapOf(
+                        "labels" to
+                            com.example.petstore.ValueSerializer
+                                .encodedPart(listOf("a", "b"), "application/json", emptyMap()),
+                    ) to "labels=%5B%22a%22%2C%22b%22%5D",
+                )
+            for ((form, expected) in cases) {
+                val client = CapturingApiClient()
+                val testApi = TestableApiWithClient(client, "http://localhost")
+                runBlocking {
+                    testApi.call(
+                        "POST",
+                        "/test/echo",
+                        body = form,
+                        contentType = "application/x-www-form-urlencoded",
+                    )
                 }
-            assertEquals("form-urlencoded field location must be a scalar or array of scalars", ex.message)
-            assertNull(client.capturedBody)
+                assertEquals(expected, client.capturedBody.toString())
+            }
         }
 
         @Test

@@ -49,6 +49,10 @@ public class StoreApi : BaseApi, IStoreApi
 
     private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
 
+    private static readonly string[] FollowOrdersAccepts = ["application/json"];
+
+    private static readonly string[] FollowOrdersAccepts = ["text/event-stream"];
+
     private static readonly string[] GetAuditTrailAccepts = ["application/json"];
 
     private static readonly string[] GetBySwatchAccepts = ["application/json"];
@@ -689,6 +693,128 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/orders/sequence",
                 streamOptions: streamOptions,
                 recordSeparated: true,
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Returns the latest order change, or streams the changes as server-sent events
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[Order]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<Order> FollowOrdersAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<Order>> task = FollowOrdersWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
+        ApiResult<Order> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for FollowOrders but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Returns the latest order change, or streams the changes as server-sent events (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Order>
+    > FollowOrdersWithHttpInfoAsync(
+        FollowOrdersOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/feed";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FollowOrdersAccepts,
+                "application/json",
+                typeof(Order),
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.FollowOrders",
+                operationId: "followOrders",
+                urlTemplate: "/store/orders/feed",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Returns the latest order change, or streams the changes as server-sent events
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<SseStream<Order>> FollowOrdersStreamAsync(
+        FollowOrdersOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/feed";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForSseAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FollowOrdersAccepts,
+                "application/json",
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.FollowOrders",
+                operationId: "followOrders",
+                urlTemplate: "/store/orders/feed",
+                terminator: null,
+                streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

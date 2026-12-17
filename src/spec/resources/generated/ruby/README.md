@@ -119,6 +119,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `export_order_lines` | `GET /store/orders/lines` | none |
 | `export_orders` | `GET /store/orders/export` | none |
 | `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
+| `follow_orders` | `GET /store/orders/feed` | none |
 | `get_audit_trail` | `GET /store/audit` | none |
 | `get_by_swatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `get_defaults` | `GET /store/defaults` | none |
@@ -266,7 +268,7 @@ end
 require 'petstore_client'
 
 def read_events(client, options)
-  events = client.store.watch_notices_stream(options)
+  events = client.store.follow_orders_stream(options)
   events.each { |event| puts event.data }
 ensure
   events&.close

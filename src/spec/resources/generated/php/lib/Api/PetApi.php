@@ -5125,6 +5125,16 @@ class PetApi extends BaseApi implements PetApiInterface
                 false,
             ));
         }
+        if ($options->limits !== null) {
+            $requestBody['limits'] = $options->limits;
+        }
+        if ($options->labels !== null) {
+            $requestBody['labels'] = ValueSerializer::encodedPart(
+                $options->labels,
+                'application/json',
+                [],
+            );
+        }
 
         /** @var ApiResult<\PetstoreClient\Models\ApiResponse> $result */
         $result = $this->invokeApiForResult(

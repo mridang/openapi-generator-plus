@@ -5293,6 +5293,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.snooze  (optional)
    * @param options.route  (optional)
    * @param options.aliases  (optional)
+   * @param options.limits  (optional)
+   * @param options.labels  (optional)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return ApiResponse
    * @throws {ApiException} if fails to make API call
@@ -5416,6 +5418,16 @@ export class PetApi extends BaseApi implements PetApiInterface {
           false,
         ),
         false,
+      );
+    }
+    if (options?.limits != null) {
+      formBody["limits"] = options.limits;
+    }
+    if (options?.labels != null) {
+      formBody["labels"] = ValueSerializer.encodedPart(
+        options.labels,
+        "application/json",
+        [],
       );
     }
 

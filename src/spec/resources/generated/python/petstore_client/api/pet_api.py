@@ -5610,6 +5610,12 @@ class PetApi(BaseApi):
                     ),
                 )
             )
+        if options is not None and options.limits is not None:
+            body["limits"] = options.limits
+        if options is not None and options.labels is not None:
+            body["labels"] = ValueSerializer.encoded_part(
+                options.labels, "application/json", {}
+            )
         return await self._invoke_api_for_result(
             "POST",
             path,

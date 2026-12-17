@@ -1139,6 +1139,9 @@ void main() {
         expect(storeInterface, contains(' exportOrderLinesStream('));
         expect(storeInterface, contains(' exportOrdersStream('));
         expect(storeInterface, contains(' exportOrdersSequenceStream('));
+        expect(storeInterface, contains(' followOrders('));
+        expect(storeInterface, contains(' followOrdersWithHttpInfo('));
+        expect(storeInterface, contains(' followOrdersStream('));
         expect(storeInterface, contains(' getAuditTrail('));
         expect(storeInterface, contains(' getAuditTrailWithHttpInfo('));
         expect(storeInterface, contains(' getBySwatch('));

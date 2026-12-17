@@ -20,5 +20,7 @@ module Petstore::Client::Models
     attr_reader snooze: ISO8601::Duration?
     attr_reader route: String?
     attr_reader aliases: Array[String]?
+    attr_reader limits: Hash[String, Integer]?
+    attr_reader labels: Array[String]?
   end
 end

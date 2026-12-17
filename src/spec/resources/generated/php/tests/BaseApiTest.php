@@ -1393,24 +1393,28 @@ test('a multipart part whose encoding declares a content type sends it after its
     expect(substr_count($sent, 'text/markdown'))->toBe(1);
 })->group('serializationwire503');
 
-test('form urlencoded body rejects a nested object field', function (): void {
-    $client = new CapturingApiClient();
-    $config = new Configuration('http://localhost');
-    $testApi = new TestableApi($client, $config);
-    expect(fn () => $testApi->call(
-        'POST',
-        '/test/echo',
-        [],
-        [],
-        ['location' => ['lat' => 1.5]],
-        ['application/json'],
-        'application/x-www-form-urlencoded'
-    ))
-        ->toThrow(
-            \PetstoreClient\Errors\SerializationException::class,
-            'form-urlencoded field location must be a scalar or array of scalars'
+test('form urlencoded body writes a nested object field as JSON', function (): void {
+    $cases = [
+        [['location' => ['lat' => 1.5]], 'location=%7B%22lat%22%3A1.5%7D'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        [['location' => [['lat' => 1.5], ['lat' => 2.5]]], 'location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D'],
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        [['labels' => new \PetstoreClient\EncodedPart(['a', 'b'], 'application/json', [])], 'labels=%5B%22a%22%2C%22b%22%5D'],
+    ];
+    foreach ($cases as [$form, $expected]) {
+        $client = new CapturingApiClient();
+        $testApi = new TestableApi($client, new Configuration('http://localhost'));
+        $testApi->call(
+            'POST',
+            '/test/echo',
+            [],
+            [],
+            $form,
+            ['application/json'],
+            'application/x-www-form-urlencoded'
         );
-    expect($client->capturedBody)->toBeNull();
+        expect($client->capturedBody)->toBe($expected);
+    }
 })->group('serializationwire014');
 
 test('passes binary body as is', function (): void {

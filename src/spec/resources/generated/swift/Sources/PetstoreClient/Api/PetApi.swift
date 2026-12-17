@@ -3546,6 +3546,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
         "aliases", value: val, location: "query", schemaType: "[String]", collectionFormat: "",
         style: "pipeDelimited", explode: false)
     }
+    if let val = options.limits {
+      formBody["limits"] = val
+    }
+    if let val = options.labels {
+      formBody["labels"] = ValueSerializer.encodedPart(
+        val, contentType: "application/json", headers: [])
+    }
 
     let requestBody: Any? = formBody
     let params = InvokeAPIParams(

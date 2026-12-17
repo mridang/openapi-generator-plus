@@ -1708,7 +1708,7 @@ class BaseApi
      */
     private function queryValueText(mixed $value): string
     {
-        if ($this->isFormScalar($value)) {
+        if (self::isFormScalar($value)) {
             return ObjectSerializer::stringify($value);
         }
 
@@ -1719,7 +1719,7 @@ class BaseApi
      * Whether a value has a canonical {@see ObjectSerializer::stringify} text
      * form: a scalar, date-time, duration, UUID or backed enum.
      */
-    private function isFormScalar(mixed $value): bool
+    private static function isFormScalar(mixed $value): bool
     {
         return is_scalar($value)
             || $value instanceof \DateTimeInterface
@@ -1814,22 +1814,27 @@ class BaseApi
 
         if ($contentType === 'application/x-www-form-urlencoded') {
             assert(is_array($body));
-            /* A part encoding only applies to a multipart body: the form encoder sends the value. */
-            $body = array_map(EncodedPart::unwrap(...), $body);
-            /** @var array<string, mixed> $body */
-            foreach ($body as $name => $value) {
-                $values = is_array($value) && array_is_list($value) ? $value : [$value];
-                foreach ($values as $element) {
-                    if ($element !== null && !$this->isFormScalar($element)) {
-                        /* A model, map or nested array has no defined form
-                         * encoding without an OAS encoding block; failing here
-                         * keeps a JSON blob or a language repr off the wire. */
-                        throw new SerializationException(
-                            'form-urlencoded field ' . $name . ' must be a scalar or array of scalars'
-                        );
-                    }
+            /* Of a part encoding only a JSON contentType applies to a form field, which is then
+             * one JSON text. A model, map or nested array is written as JSON too, the default
+             * contentType of the specification for such a value. */
+            $body = array_map(static function (mixed $field): mixed {
+                $value = EncodedPart::unwrap($field);
+                if ($value === null) {
+                    return null;
                 }
-            }
+                if (
+                    $field instanceof EncodedPart
+                    && $field->contentType !== null
+                    && str_contains(strtolower($field->contentType), 'json')
+                ) {
+                    return ObjectSerializer::serialize($value);
+                }
+                $text = static fn (mixed $item): mixed => $item === null || self::isFormScalar($item)
+                    ? $item
+                    : ObjectSerializer::serialize($item);
+                return is_array($value) && array_is_list($value) ? array_map($text, $value) : $text($value);
+            }, $body);
+            /** @var array<string, mixed> $body */
             /* A form field whose Encoding Object sets allowReserved is in the
              * set under a `form:` prefix; it keeps its reserved characters
              * literal, every other field is encoded as before. */

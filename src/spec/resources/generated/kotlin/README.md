@@ -141,10 +141,10 @@ suspend fun readJsonLines(client: Client, options: ExportOrderLinesOptions?) {
 
 ```kotlin file
 import com.example.petstore.Client
-import com.example.petstore.api.options.WatchNoticesOptions
+import com.example.petstore.api.options.FollowOrdersOptions
 
-suspend fun readEvents(client: Client, options: WatchNoticesOptions?) {
-    client.store.watchNoticesStream(options).use { feed ->
+suspend fun readEvents(client: Client, options: FollowOrdersOptions?) {
+    client.store.followOrdersStream(options).use { feed ->
         feed.events().collect { println(it.data) }
     }
 }
@@ -354,6 +354,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `exportOrderLines` | `GET /store/orders/lines` | none |
 | `exportOrders` | `GET /store/orders/export` | none |
 | `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
+| `followOrders` | `GET /store/orders/feed` | none |
 | `getAuditTrail` | `GET /store/audit` | none |
 | `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
 | `getDefaults` | `GET /store/defaults` | none |

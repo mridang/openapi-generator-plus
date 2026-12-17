@@ -9629,6 +9629,21 @@ defmodule PetstoreClient.Api.PetApi do
             ],
         else: request_body
 
+    request_body =
+      if not is_nil(options) and not is_nil(options.limits),
+        do: request_body ++ [{"limits", options.limits}],
+        else: request_body
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.labels),
+        do:
+          request_body ++
+            [
+              {"labels",
+               PetstoreClient.ValueSerializer.encoded_part(options.labels, "application/json", [])}
+            ],
+        else: request_body
+
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
       :POST,

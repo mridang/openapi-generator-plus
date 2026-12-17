@@ -1674,7 +1674,7 @@ pub(crate) fn serialize_body(
                         encoded.push(format!(
                             "{}={}",
                             form_url_encode(&key),
-                            encode_value(&form_scalar_to_string(&key, &item)?)
+                            encode_value(&form_value_to_string(&item)?)
                         ));
                     }
                 }
@@ -1682,7 +1682,7 @@ pub(crate) fn serialize_body(
                     encoded.push(format!(
                         "{}={}",
                         form_url_encode(&key),
-                        encode_value(&form_scalar_to_string(&key, &scalar)?)
+                        encode_value(&form_value_to_string(&scalar)?)
                     ));
                 }
             }
@@ -1704,30 +1704,18 @@ enum FormPair {
     Plain(String, serde_json::Value),
 }
 
-/// Renders a single JSON scalar as the string form used on the wire for a
-/// form-urlencoded value. Mirrors `object_serializer::stringify`: strings pass
-/// through unquoted, numbers/booleans use their natural rendering and null
-/// becomes empty. An object or nested array has no defined form encoding (the
-/// generator does not emit an OAS `encoding` style), so it is rejected with a
-/// `SerializationException` rather than guessed at.
-fn form_scalar_to_string(
-    key: &str,
-    value: &serde_json::Value,
-) -> Result<String, crate::errors::serialization_exception::SerializationException> {
+/// Renders a single form-urlencoded value as the text used on the wire. Mirrors
+/// `object_serializer::stringify`: strings pass through unquoted,
+/// numbers/booleans use their natural rendering and null becomes empty. An
+/// object or nested array is written as compact JSON, the default contentType
+/// of the specification for such a value.
+fn form_value_to_string(value: &serde_json::Value) -> Result<String, serde_json::Error> {
     match value {
         serde_json::Value::String(s) => Ok(s.clone()),
         serde_json::Value::Bool(b) => Ok(b.to_string()),
         serde_json::Value::Number(n) => Ok(n.to_string()),
         serde_json::Value::Null => Ok(String::new()),
-        _ => Err(
-            crate::errors::serialization_exception::SerializationException::new(
-                format!(
-                    "form-urlencoded field {} must be a scalar or array of scalars",
-                    key
-                ),
-                None,
-            ),
-        ),
+        composite => serde_json::to_string(composite),
     }
 }
 
@@ -3193,21 +3181,27 @@ mod tests {
         );
     }
 
-    /* A nested object has no defined form encoding: it is rejected with a
-     * SerializationException instead of being written as compact JSON text. */
+    /* A nested object, and each object of an array, is written as compact JSON. */
     #[test]
     /* bhv: serializationwire014 */
-    fn form_urlencoded_body_rejects_a_nested_object_field() {
-        let json_bytes = encode_form_pairs(&[("location", serde_json::json!({"lat": 1.5}))]);
-        let err = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
-            .expect_err("a nested object must be rejected");
-        let ser = err
-            .downcast_ref::<crate::errors::serialization_exception::SerializationException>()
-            .expect("error must be a SerializationException");
-        assert_eq!(
-            ser.message(),
-            "form-urlencoded field location must be a scalar or array of scalars"
-        );
+    fn form_urlencoded_body_writes_a_nested_object_field_as_json() {
+        let cases = [
+            (
+                serde_json::json!({"lat": 1.5}),
+                "location=%7B%22lat%22%3A1.5%7D",
+            ),
+            (
+                serde_json::json!([{"lat": 1.5}, {"lat": 2.5}]),
+                "location=%7B%22lat%22%3A1.5%7D&location=%7B%22lat%22%3A2.5%7D",
+            ),
+        ];
+        for (value, expected) in cases {
+            let json_bytes = encode_form_pairs(&[("location", value)]);
+            let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded")
+                .unwrap()
+                .unwrap();
+            assert_eq!(String::from_utf8(result).unwrap(), expected);
+        }
     }
 
     #[test]

@@ -444,10 +444,10 @@ suspend fun readJsonLines(client: Client, options: ExportOrderLinesOptions?) {
 
 ```kotlin file
 import com.example.petstore.Client
-import com.example.petstore.api.options.WatchNoticesOptions
+import com.example.petstore.api.options.FollowOrdersOptions
 
-suspend fun readEvents(client: Client, options: WatchNoticesOptions?) {
-    client.store.watchNoticesStream(options).use { feed ->
+suspend fun readEvents(client: Client, options: FollowOrdersOptions?) {
+    client.store.followOrdersStream(options).use { feed ->
         feed.events().collect { println(it.data) }
     }
 }

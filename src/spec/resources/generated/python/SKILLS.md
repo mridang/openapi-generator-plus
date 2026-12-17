@@ -393,7 +393,7 @@ async def read_feed(client: Client) -> None:
 from petstore_client.client import Client
 
 async def watch_feed(client: Client) -> None:
-    feed = await client.store.watch_notices_stream()
+    feed = await client.store.follow_orders_stream()
     async with feed:
         async for event in feed:
             print(event.data)

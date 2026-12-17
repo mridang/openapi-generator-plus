@@ -715,11 +715,25 @@ paths:
                   type: array
                   items:
                     type: string
+                # D39: an object value is written as compact JSON, the default
+                # contentType of the specification.
+                limits:
+                  type: object
+                  additionalProperties:
+                    type: integer
+                    format: int32
+                # D39: the Encoding Object below makes this field one JSON text.
+                labels:
+                  type: array
+                  items:
+                    type: string
             encoding:
               route:
                 allowReserved: true
               aliases:
                 style: pipeDelimited
+              labels:
+                contentType: application/json
       responses:
         '200':
           description: Successful operation
@@ -3108,6 +3122,26 @@ paths:
         '200':
           description: One event per order change
           content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+  # A success response declared both as a stream and as JSON (D120): a buffered
+  # method for the JSON body and a stream method for the events.
+  /store/orders/feed:
+    get:
+      tags:
+        - store
+      summary: Returns the latest order change, or streams the changes as server-sent events
+      operationId: followOrders
+      security: []
+      responses:
+        '200':
+          description: The latest order change, or one event per order change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
             text/event-stream:
               schema:
                 $ref: '#/components/schemas/Order'

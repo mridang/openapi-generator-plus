@@ -34,10 +34,12 @@ module Petstore::Client
       # @param snooze [ISO8601::Duration]
       # @param route [String]
       # @param aliases [Array<String>]
+      # @param limits [Hash<String, Integer>]
+      # @param labels [Array<String>]
       class SetPetPreferencesOptions
-        attr_reader :nickname, :tags, :note, :renewal_date, :reminder, :interval_days, :ratio, :urgent, :snooze, :route, :aliases, :timeout, :headers, :max_retries, :raw_query
+        attr_reader :nickname, :tags, :note, :renewal_date, :reminder, :interval_days, :ratio, :urgent, :snooze, :route, :aliases, :limits, :labels, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(nickname:, tags: nil, note: nil, renewal_date: nil, reminder: nil, interval_days: nil, ratio: nil, urgent: nil, snooze: nil, route: nil, aliases: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
+        def initialize(nickname:, tags: nil, note: nil, renewal_date: nil, reminder: nil, interval_days: nil, ratio: nil, urgent: nil, snooze: nil, route: nil, aliases: nil, limits: nil, labels: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @nickname = nickname
           @tags = tags
           @note = note
@@ -49,6 +51,8 @@ module Petstore::Client
           @snooze = snooze
           @route = route
           @aliases = aliases
+          @limits = limits
+          @labels = labels
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries

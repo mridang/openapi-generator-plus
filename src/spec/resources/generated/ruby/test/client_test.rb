@@ -794,6 +794,12 @@ describe 'Client' do
     _(group).must_respond_to :export_orders_stream
     _(listed).must_include 'export_orders_sequence_stream'
     _(group).must_respond_to :export_orders_sequence_stream
+    _(listed).must_include 'follow_orders'
+    _(listed).must_include 'follow_orders_with_http_info'
+    _(group).must_respond_to :follow_orders
+    _(group).must_respond_to :follow_orders_with_http_info
+    _(listed).must_include 'follow_orders_stream'
+    _(group).must_respond_to :follow_orders_stream
     _(listed).must_include 'get_audit_trail'
     _(listed).must_include 'get_audit_trail_with_http_info'
     _(group).must_respond_to :get_audit_trail
