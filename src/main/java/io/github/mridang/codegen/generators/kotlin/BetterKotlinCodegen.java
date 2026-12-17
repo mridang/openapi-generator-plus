@@ -1360,8 +1360,107 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 final DecidedModel.Field field = (DecidedModel.Field) decided;
                 property.vendorExtensions.put("kotlinEquals", equalsStatement(field));
                 property.vendorExtensions.put("kotlinHash", hashStatement(field));
+                property.vendorExtensions.put("kotlinWritesNullLine", writesNullLine(field));
+                property.vendorExtensions.put("kotlinModifier", field.inherited() ? "override " : "");
+                property.vendorExtensions.put("kotlinInitializer", initializer(field));
+                property.vendorExtensions.put("kotlinToStringValue", toStringValue(field));
             }
         }
+        model.vendorExtensions.put("kotlinSerializerArgument",
+                view.positional() ? "(with = " + model.classname + ".Serializer::class)" : "");
+        final boolean bytes = view.additionalShape() != null && view.additionalShape().bytes();
+        model.vendorExtensions.put("kotlinAdditionalValueType",
+                view.typedAdditionalProperties() ? view.additionalPropertiesType() : "@Contextual Any?");
+        model.vendorExtensions.put("kotlinAdditionalEquals", bytes ? BYTES_ADDITIONAL_EQUALS : ADDITIONAL_EQUALS);
+        model.vendorExtensions.put("kotlinAdditionalHash", bytes
+                ? "    result = 31 * result + additionalProperties.entries.sumOf "
+                        + "{ (k, v) -> k.hashCode() xor v.contentHashCode() }"
+                : "    result = 31 * result + additionalProperties.hashCode()");
+        final String fallback = view.discriminatorDefault();
+        model.vendorExtensions.put("kotlinMissingDiscriminator",
+                missingDiscriminator(model.classname, view.discriminator(), fallback));
+        model.vendorExtensions.put("kotlinUnknownDiscriminator", unknownDiscriminator(model.classname, fallback));
+    }
+
+    private static final String ADDITIONAL_EQUALS =
+            "    if (additionalProperties != other.additionalProperties) return false";
+
+    private static final String BYTES_ADDITIONAL_EQUALS = String.join("\n",
+            "    // ByteArray values compare by content, not by reference.",
+            "    if (additionalProperties.keys != other.additionalProperties.keys) return false",
+            "    if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false");
+
+    /**
+     * The annotation line that makes a null of the property written, with its line break. A required
+     * property needs it only when it has a default, which makes it optional to the serializer.
+     *
+     * @param field the decided property
+     * @return the line, or nothing
+     */
+    static String writesNullLine(DecidedModel.Field field) {
+        final boolean omissible = !field.required() || field.defaultText() != null;
+        return field.writesNull() && omissible
+                ? "  " + field.annotations().get("writesNull") + "\n" : "";
+    }
+
+    /**
+     * What follows the type of a property's constructor parameter.
+     *
+     * @param field the decided property
+     * @return the default, null for an optional property without one, or nothing
+     */
+    static String initializer(DecidedModel.Field field) {
+        final String text = field.defaultText();
+        if (text != null) {
+            return " = " + text;
+        }
+        return field.required() ? "" : " = null";
+    }
+
+    /**
+     * The expression that prints a property in the written {@code toString}.
+     *
+     * @param field the decided property
+     * @return the expression
+     */
+    static String toStringValue(DecidedModel.Field field) {
+        return field.redacted() ? "\"***\"" : "renderForToString(" + field.name() + ")";
+    }
+
+    /**
+     * What a discriminated serializer does with a payload that has no discriminator property.
+     *
+     * @param classname the type that is decoded
+     * @param discriminator the wire name of the discriminator property
+     * @param fallback the default variant, or null when the schema maps none
+     * @return the right-hand side of the elvis operator, on its own lines
+     */
+    static String missingDiscriminator(
+            String classname, @Nullable String discriminator, @Nullable String fallback) {
+        if (fallback != null) {
+            return "          ?: \"\"";
+        }
+        return String.join("\n",
+                "          ?: throw kotlinx.serialization.SerializationException(",
+                "            \"" + classname + " is missing the '" + discriminator + "' discriminator property\")");
+    }
+
+    /**
+     * The branch a discriminated serializer takes for a discriminator value it does not list.
+     *
+     * @param classname the type that is decoded
+     * @param fallback the default variant, or null when the schema maps none
+     * @return the {@code else} branch, on its own lines
+     */
+    static String unknownDiscriminator(String classname, @Nullable String fallback) {
+        if (fallback != null) {
+            return String.join("\n",
+                    "        // defaultMapping (D187): a missing or unlisted value is the default variant.",
+                    "        else -> jsonDecoder.json.decodeFromJsonElement(" + fallback + ".serializer(), obj)");
+        }
+        return String.join("\n",
+                "        else -> throw kotlinx.serialization.SerializationException(",
+                "          \"Unknown " + classname + " discriminator value: '$discriminator'\")");
     }
 
     @Override

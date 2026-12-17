@@ -121,6 +121,47 @@ class BetterKotlinCodegenTest {
                 BetterKotlinCodegen.hashStatement(fieldOf(formatted("", false), true)));
     }
 
+    @Test
+    void anOptionalPropertyStartsAsNullAndARequiredOneHasNoInitializer() {
+        assertEquals(" = null", BetterKotlinCodegen.initializer(fieldOf(formatted("", false), false)));
+        assertEquals("", BetterKotlinCodegen.initializer(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aPropertyWithADefaultStartsFromIt() {
+        final Schema<Object> schema = formatted("", false);
+        schema.setDefault("open");
+        assertEquals(" = \"open\"", BetterKotlinCodegen.initializer(fieldOf(schema, false)));
+    }
+
+    @Test
+    void onlyAPropertyThatWritesItsNullTakesTheAnnotationLine() {
+        assertEquals("", BetterKotlinCodegen.writesNullLine(fieldOf(formatted("", false), true)));
+        assertEquals("", BetterKotlinCodegen.writesNullLine(fieldOf(formatted("", true), true)));
+    }
+
+    @Test
+    void aPasswordIsRedactedInToString() {
+        assertEquals("\"***\"", BetterKotlinCodegen.toStringValue(fieldOf(formatted("password", false), true)));
+        assertEquals(
+                "renderForToString(value)", BetterKotlinCodegen.toStringValue(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aMissingDiscriminatorIsRefusedUnlessThereIsADefaultVariant() {
+        assertEquals("          ?: \"\"", BetterKotlinCodegen.missingDiscriminator("Animal", "kind", "Cat"));
+        assertTrue(BetterKotlinCodegen.missingDiscriminator("Animal", "kind", null)
+                .contains("Animal is missing the 'kind' discriminator property"));
+    }
+
+    @Test
+    void anUnknownDiscriminatorIsRefusedUnlessThereIsADefaultVariant() {
+        assertTrue(BetterKotlinCodegen.unknownDiscriminator("Animal", "Cat")
+                .contains("decodeFromJsonElement(Cat.serializer(), obj)"));
+        assertTrue(BetterKotlinCodegen.unknownDiscriminator("Animal", null)
+                .contains("Unknown Animal discriminator value: '$discriminator'"));
+    }
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {

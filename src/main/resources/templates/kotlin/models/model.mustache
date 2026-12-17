@@ -259,13 +259,7 @@ class {{classname}}(
       val discriminator =
         (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
-          ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-          ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinMissingDiscriminator}}}
       // Resolve the variant from the discriminator value, then decode the
       // matching concrete type. An unknown value fails loud rather than
       // silently yielding an empty wrapper.
@@ -274,14 +268,7 @@ class {{classname}}(
         "{{value}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
-        // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinUnknownDiscriminator}}}
       }
       return {{classname}}(instance)
     }
@@ -834,26 +821,13 @@ sealed interface {{classname}} {
       val discriminator =
         (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
-          ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-          ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinMissingDiscriminator}}}
       return when (discriminator) {
         {{#vendorExtensions.decided.discriminatorMapping}}
         "{{value}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
-        // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinUnknownDiscriminator}}}
       }
     }
   }
@@ -907,12 +881,7 @@ sealed interface {{classname}} {
 {{#vendorExtensions.decided.closed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/vendorExtensions.decided.closed}}
-{{#vendorExtensions.decided.positional}}
-@Serializable(with = {{classname}}.Serializer::class)
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
-@Serializable
-{{/vendorExtensions.decided.positional}}
+@Serializable{{{vendorExtensions.kotlinSerializerArgument}}}
 data class {{classname}}(
 {{#allVars}}
   {{! One KDoc per property. The description, the singular example, the plural
@@ -959,20 +928,7 @@ data class {{classname}}(
 {{#annotations.itemDeserializer}}
   {{{.}}}
 {{/annotations.itemDeserializer}}
-{{^required}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/required}}
-{{#required}}
-{{! A required property with a default is optional to the serializer, so it needs the mark too. }}
-{{#defaultText}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/defaultText}}
-{{/required}}
-  {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
+{{{vendorExtensions.kotlinWritesNullLine}}}  {{{vendorExtensions.kotlinModifier}}}val {{name}}: {{{typeText}}}{{{vendorExtensions.kotlinInitializer}}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
@@ -980,7 +936,7 @@ data class {{classname}}(
       a caller can supply it at construction. It is not serialized: the
       ObjectSerializer folds it into the wire form itself. }}
   @kotlinx.serialization.Transient
-  val additionalProperties: MutableMap<String, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}@Contextual Any?{{/vendorExtensions.decided.typedAdditionalProperties}}> = mutableMapOf(),
+  val additionalProperties: MutableMap<String, {{{vendorExtensions.kotlinAdditionalValueType}}}> = mutableMapOf(),
 {{/vendorExtensions.decided.openProperties}}
 ){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
 {{#vendorExtensions.decided.additionalNullable}}
@@ -1144,14 +1100,7 @@ data class {{classname}}(
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
     // it in here so two instances carrying different extra keys are unequal.
-{{#vendorExtensions.decided.additionalShape.bytes}}
-    // ByteArray values compare by content, not by reference.
-    if (additionalProperties.keys != other.additionalProperties.keys) return false
-    if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
-    if (additionalProperties != other.additionalProperties) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
+{{{vendorExtensions.kotlinAdditionalEquals}}}
 {{/vendorExtensions.decided.openProperties}}
     return true
   }
@@ -1162,12 +1111,7 @@ data class {{classname}}(
 {{{vendorExtensions.kotlinHash}}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
-{{#vendorExtensions.decided.additionalShape.bytes}}
-    result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
-    result = 31 * result + additionalProperties.hashCode()
-{{/vendorExtensions.decided.additionalShape.bytes}}
+{{{vendorExtensions.kotlinAdditionalHash}}}
 {{/vendorExtensions.decided.openProperties}}
     return result
   }
@@ -1182,7 +1126,7 @@ data class {{classname}}(
     listOf(
 {{#allVars}}
 {{#vendorExtensions.decided}}
-      "{{name}}=" + {{#redacted}}"***"{{/redacted}}{{^redacted}}renderForToString({{name}}){{/redacted}},
+      "{{name}}=" + {{{vendorExtensions.kotlinToStringValue}}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
