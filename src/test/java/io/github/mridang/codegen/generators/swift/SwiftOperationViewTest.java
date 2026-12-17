@@ -145,4 +145,76 @@ class SwiftOperationViewTest {
         assertEquals(",", view.errorSchemas().get(0).get("lineSeparator"));
         assertEquals("", view.errorSchemas().get(1).get("lineSeparator"));
     }
+
+    @Test
+    void theSummaryAndNotesAreBlocksThatMayBeEmpty() {
+        assertEquals(List.of(), view.summaries());
+        assertEquals(List.of(), view.notes());
+        operation.summary = "s";
+        operation.notes = "n";
+        assertEquals(List.of("s"), view.summaries());
+        assertEquals(List.of("n"), view.notes());
+    }
+
+    @Test
+    void onlyPathAndBodyArgumentsAreDocumentedByName() {
+        org.openapitools.codegen.CodegenParameter path = new org.openapitools.codegen.CodegenParameter();
+        path.paramName = "id";
+        path.isPathParam = true;
+        org.openapitools.codegen.CodegenParameter query = new org.openapitools.codegen.CodegenParameter();
+        query.paramName = "q";
+        operation.allParams.add(path);
+        operation.allParams.add(query);
+        assertEquals(1, view.argumentDocs().size());
+        assertEquals(List.of(true), view.argumentDocs().get(0).get("undescribedPaths"));
+    }
+
+    @Test
+    void aVoidOperationHasNoReturnType() {
+        assertEquals(1, view.voids().size());
+        operation.returnType = "Pet";
+        assertEquals(0, view.voids().size());
+        assertEquals(List.of("Pet"), view.plainReturns());
+        decorators.put("returnsTuple", true);
+        assertEquals(List.of("Pet"), view.tupleReturns());
+        assertEquals(List.of(), view.plainReturns());
+    }
+
+    @Test
+    void theStreamDecoderFollowsTheItemType() {
+        assertEquals(1, view.untypedStreams().size());
+        decorators.put("streamTyped", true);
+        decorators.put("streamItem", "Pair");
+        assertEquals(List.of("Pair"), view.typedStreams());
+        decorators.put("streamsTuple", true);
+        assertEquals(List.of("Pair"), view.tupleStreams());
+        assertEquals(List.of(), view.typedStreams());
+    }
+
+    @Test
+    void oneStyleOfPagingIsChosen() {
+        decorators.put("pagination", Map.of("isToken", true, "itemsPropertyName", "items"));
+        assertEquals(1, view.tokenPaging().size());
+        assertEquals(0, view.idPaging().size());
+        assertEquals(0, view.offsetPaging().size());
+        assertEquals(0, view.numberPaging().size());
+        assertEquals(0, view.linkPaging().size());
+        assertEquals(0, view.bodyPaging().size());
+        assertEquals(List.of("items"), view.propertyItems());
+    }
+
+    @Test
+    void anOptionalOptionsArgumentIsDefaulted() {
+        decorators.put("optionsClassName", "FooOptions");
+        assertEquals(List.of("FooOptions"), view.defaultedOptions());
+        decorators.put("optionsParamRequired", true);
+        assertEquals(List.of(), view.defaultedOptions());
+        assertEquals(1, view.requiredOptions().size());
+    }
+
+    @Test
+    void aSuccessResponseSaysWhetherItIsATuple() {
+        decorators.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "P", "swiftTuple", true)));
+        assertEquals(List.of(true), view.successResponses().get(0).get("tuples"));
+    }
 }

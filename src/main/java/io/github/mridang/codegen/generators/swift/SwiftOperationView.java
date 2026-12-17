@@ -10,7 +10,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
@@ -25,9 +28,22 @@ public final class SwiftOperationView {
 
     private final CodegenOperation operation;
     private final Map<String, Object> decorators;
+    private final UnaryOperator<String> line;
+    private final Map<String, Object> properties;
 
-    @SuppressWarnings("unchecked")
     SwiftOperationView(CodegenOperation operation) {
+        this(operation, UnaryOperator.identity(), Map.of());
+    }
+
+    /**
+     * @param operation the operation
+     * @param line how text is written as one line of a doc comment
+     * @param properties the properties of the generator, read when a template is rendered
+     */
+    @SuppressWarnings("unchecked")
+    SwiftOperationView(CodegenOperation operation, UnaryOperator<String> line, Map<String, Object> properties) {
+        this.line = line;
+        this.properties = properties;
         this.operation = operation;
         final Object decorator = operation.vendorExtensions.get("op");
         this.decorators = decorator instanceof Map ? (Map<String, Object>) decorator : Map.of();
@@ -349,6 +365,296 @@ public final class SwiftOperationView {
                     "lineSeparator", truthy(values.get("isLast")) ? "" : ","));
         }
         return schemas;
+    }
+
+
+    private List<String> lineOf(@Nullable Object value) {
+        return OptionalBlock.of(truthy(value) ? line.apply(String.valueOf(value)) : null);
+    }
+
+    /** The summary as one line of a doc comment, when there is one. */
+    public List<String> summaries() {
+        return lineOf(operation.summary);
+    }
+
+    /** The notes as one line of a doc comment, when there are any. */
+    public List<String> notes() {
+        return lineOf(operation.notes);
+    }
+
+    /** The note on the scopes of the operation, when it has one. */
+    public List<String> scopeNotes() {
+        return OptionalBlock.of(truthy(decorators.get("hasScopeSummary"))
+                ? Objects.toString(decorators.get("scopesNote"), "")
+                : null);
+    }
+
+    /** The summaries of the responses, each as one line of a doc comment. */
+    public List<String> responseSummaries() {
+        final List<String> lines = new ArrayList<>();
+        for (final Object summary : listOf(decorators.get("responseSummaries"))) {
+            lines.add(line.apply(String.valueOf(summary)));
+        }
+        return lines;
+    }
+
+    /** The external documentation of the operation, when it has any. */
+    public List<Map<String, Object>> externalDocs() {
+        if (operation.externalDocs == null) {
+            return List.of();
+        }
+        return List.of(Map.of(
+                "url", Objects.toString(operation.externalDocs.getUrl(), ""),
+                "description", line.apply(Objects.toString(operation.externalDocs.getDescription(), ""))));
+    }
+
+    /** One item when the signature has arguments to document. */
+    public List<Boolean> parameterHeadings() {
+        return when("signatureArgs");
+    }
+
+    /** The path and body arguments as they are documented, in declaration order. */
+    public List<Map<String, Object>> argumentDocs() {
+        final List<Map<String, Object>> docs = new ArrayList<>();
+        for (final CodegenParameter p : operation.allParams) {
+            if (!p.isPathParam && !p.isBodyParam) {
+                continue;
+            }
+            final boolean described = truthy(p.description);
+            docs.add(Map.of(
+                    "paramName", p.paramName,
+                    "descriptions", OptionalBlock.of(described
+                            ? line.apply(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
+                            : null),
+                    "undescribedPaths", OptionalBlock.when(!described && p.isPathParam),
+                    "undescribedBodies", OptionalBlock.when(!described && p.isBodyParam)));
+        }
+        return docs;
+    }
+
+    /** For each argument of the signature, which of the two shared slots it is documented as. */
+    public List<Map<String, Object>> slotDocs() {
+        final List<Map<String, Object>> docs = new ArrayList<>();
+        for (final Item argument : signature()) {
+            final DecidedArgumentSlot slot = (DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot"));
+            docs.add(Map.of(
+                    "optionSlots", OptionalBlock.when(slot.slotOptions()),
+                    "serverSlots", OptionalBlock.when(slot.slotServer())));
+        }
+        return docs;
+    }
+
+    /** The named examples of the parameters, in declaration order. */
+    public List<Map<String, Object>> namedExamples() {
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final CodegenParameter p : operation.allParams) {
+            final Object decided = p.vendorExtensions.get("decided");
+            if (!(decided instanceof DecidedParameter)) {
+                continue;
+            }
+            for (final Object row : listOf(((DecidedParameter) decided).namedExamples())) {
+                final Map<?, ?> example = (Map<?, ?>) row;
+                examples.add(Map.of(
+                        "paramName", p.paramName,
+                        "summary", line.apply(Objects.toString(example.get("summary"), "")),
+                        "description", line.apply(Objects.toString(example.get("description"), "")),
+                        "value", Objects.toString(example.get("value"), "")));
+            }
+        }
+        return examples;
+    }
+
+    /** One item when the operation has examples of its own. */
+    public List<Boolean> exampleHeadings() {
+        return when("hasOperationExamples");
+    }
+
+    /** The examples of the operation as they are documented. */
+    public List<Map<String, Object>> operationExamples() {
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Object row : listOf(decorators.get("operationExamples"))) {
+            final Map<?, ?> example = (Map<?, ?>) row;
+            examples.add(Map.of(
+                    "heading", line.apply(Objects.toString(example.get("heading"), "")),
+                    "summary", line.apply(Objects.toString(example.get("summary"), "")),
+                    "descriptions", OptionalBlock.of(truthy(example.get("hasDescription"))
+                            ? line.apply(Objects.toString(example.get("description"), ""))
+                            : null),
+                    "value", line.apply(Objects.toString(example.get("value"), ""))));
+        }
+        return examples;
+    }
+
+    /** One item when the operation exposes extensions of the document. */
+    public List<Boolean> extensionHeadings() {
+        return when("hasExposedExtensions");
+    }
+
+    /** The exposed extensions as they are documented. */
+    public List<Map<String, Object>> exposedExtensions() {
+        final List<Map<String, Object>> extensions = new ArrayList<>();
+        for (final Object row : listOf(decorators.get("exposedExtensions"))) {
+            final Map<?, ?> extension = (Map<?, ?>) row;
+            extensions.add(Map.of(
+                    "name", line.apply(Objects.toString(extension.get("name"), "")),
+                    "value", line.apply(Objects.toString(extension.get("value"), ""))));
+        }
+        return extensions;
+    }
+
+    /** One item when the operation returns nothing. */
+    public List<Boolean> voids() {
+        return OptionalBlock.when(returns().isEmpty());
+    }
+
+    /** One item when the operation answers with several success schemas. */
+    public List<Boolean> multipleSuccesses() {
+        return when("hasMultiple2xx");
+    }
+
+    /** One item when the operation answers with at most one success schema. */
+    public List<Boolean> singleSuccesses() {
+        return OptionalBlock.when(!truthy(decorators.get("hasMultiple2xx")));
+    }
+
+    /** The success responses, each with whether its type is read through a tuple box. */
+    public List<Map<String, Object>> successResponses() {
+        final List<Map<String, Object>> responses = new ArrayList<>();
+        for (final Object row : listOf(decorators.get("successResponses"))) {
+            final Map<?, ?> response = (Map<?, ?>) row;
+            responses.add(Map.of(
+                    "statusCode", Objects.toString(response.get("statusCode"), ""),
+                    "returnType", Objects.toString(response.get("returnType"), ""),
+                    "tuples", OptionalBlock.when(truthy(response.get("swiftTuple")))));
+        }
+        return responses;
+    }
+
+    /** One item when the response body is handed over as a stream of bytes. */
+    public List<Boolean> binaryStreams() {
+        return when("streamsBinary");
+    }
+
+    /** One item when the response body is decoded. */
+    public List<Boolean> decodedResults() {
+        return OptionalBlock.when(!truthy(decorators.get("streamsBinary")));
+    }
+
+    /** The return type, when it is a tuple. */
+    public List<String> tupleReturns() {
+        return truthy(decorators.get("returnsTuple")) ? returns() : List.of();
+    }
+
+    /** The return type, when it is not a tuple. */
+    public List<String> plainReturns() {
+        return truthy(decorators.get("returnsTuple")) ? List.of() : returns();
+    }
+
+    /** One item when the stream is one of server-sent events. */
+    public List<Boolean> sseStreams() {
+        return when("streamsSse");
+    }
+
+    /** One item when the stream is one of JSON lines. */
+    public List<Boolean> jsonLinesStreams() {
+        return when("streamsJsonLines");
+    }
+
+    /** One item when the records of the stream are separated by a record separator. */
+    public List<Boolean> recordSeparators() {
+        return when("streamRecordSeparated");
+    }
+
+    /** The data that ends an event stream, when one is configured. */
+    public List<Object> sseTerminators() {
+        return OptionalBlock.of(truthy(properties.get("hasSseTerminator")) ? properties.get("sseTerminator") : null);
+    }
+
+    /** One item when the items of a stream are text. */
+    public List<Boolean> untypedStreams() {
+        return OptionalBlock.when(!truthy(decorators.get("streamTyped")));
+    }
+
+    /** The type of the items of a stream, when they are decoded as it is. */
+    public List<String> typedStreams() {
+        return OptionalBlock.of(truthy(decorators.get("streamTyped")) && !truthy(decorators.get("streamsTuple"))
+                ? Objects.toString(decorators.get("streamItem"), "")
+                : null);
+    }
+
+    /** The type of the items of a stream, when they are decoded through a tuple box. */
+    public List<String> tupleStreams() {
+        return OptionalBlock.of(truthy(decorators.get("streamTyped")) && truthy(decorators.get("streamsTuple"))
+                ? Objects.toString(decorators.get("streamItem"), "")
+                : null);
+    }
+
+    private List<Boolean> pagedAs(String style) {
+        final Object pagination = decorators.get("pagination");
+        return OptionalBlock.when(pagination instanceof Map && truthy(((Map<?, ?>) pagination).get(style)));
+    }
+
+    /** One item when the list is paged by a token. */
+    public List<Boolean> tokenPaging() {
+        return pagedAs("isToken");
+    }
+
+    /** One item when the list is paged by the id of an item. */
+    public List<Boolean> idPaging() {
+        return pagedAs("isId");
+    }
+
+    /** One item when the list is paged by an offset. */
+    public List<Boolean> offsetPaging() {
+        return pagedAs("isOffset");
+    }
+
+    /** One item when the list is paged by a page number. */
+    public List<Boolean> numberPaging() {
+        return pagedAs("isPage");
+    }
+
+    /** One item when the list is paged by a link header. */
+    public List<Boolean> linkPaging() {
+        return pagedAs("isLink");
+    }
+
+    /** One item when the list is paged by a URL in the body. */
+    public List<Boolean> bodyPaging() {
+        return pagedAs("isBody");
+    }
+
+    /** One item when a page says whether there are more. */
+    public List<Boolean> hasMores() {
+        return pagedAs("hasHasMore");
+    }
+
+    /** One item when the page is the list of items itself. */
+    public List<Boolean> bodyItems() {
+        return pagedAs("itemsFromBody");
+    }
+
+    /** The property that holds the items, when the page is not the list itself. */
+    public List<String> propertyItems() {
+        final Object pagination = decorators.get("pagination");
+        if (bodyItems().isEmpty()) {
+            return List.of(pagination instanceof Map
+                    ? Objects.toString(((Map<?, ?>) pagination).get("itemsPropertyName"), "")
+                    : "");
+        }
+        return List.of();
+    }
+
+    /** One item when the options argument must be passed. */
+    public List<Boolean> requiredOptions() {
+        return when("optionsParamRequired");
+    }
+
+    /** The name of the options struct, when the argument may be left out. */
+    public List<String> defaultedOptions() {
+        return OptionalBlock.of(truthy(decorators.get("optionsParamRequired"))
+                ? null
+                : Objects.toString(decorators.get("optionsClassName"), ""));
     }
 
     static <T> List<Item> items(List<T> values, Function<T, Function<String, Object>> reader) {

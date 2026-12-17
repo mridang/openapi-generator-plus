@@ -479,16 +479,6 @@ class BetterSwiftCodegenTest {
         assertEquals("Set<String>()", closed.get("swiftDeclaredKeys"));
     }
 
-    @Test
-    @DisplayName("a stream item is decoded by its type, through its box when it is a tuple")
-    void streamDecoderText() {
-        assertEquals("{ (text: String) -> String in text }",
-                BetterSwiftCodegen.OperationText.streamDecoder(false, "", false));
-        assertEquals("{ try BaseApi.decodeStreamItem($0, as: Pair.self) }",
-                BetterSwiftCodegen.OperationText.streamDecoder(true, "Pair", false));
-        assertEquals("{ try BaseApi.decodeStreamItem($0, as: PairTupleBox.self).value }",
-                BetterSwiftCodegen.OperationText.streamDecoder(true, "Pair", true));
-    }
 
     @Test
     @DisplayName("each options field carries its mark, default and copy value")

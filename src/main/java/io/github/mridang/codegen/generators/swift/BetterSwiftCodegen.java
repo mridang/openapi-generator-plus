@@ -222,12 +222,17 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap result = super.postProcessOperationsWithModels(objs, allModels);
+        if (operations != null) {
+            operations.put("swiftApi", new SwiftApiFile(
+                    operations, text -> docText().comment(text), text -> docText().line(text)));
+        }
         if (operations != null && operations.get("operation") instanceof List) {
             for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
                 OperationText.decide(op);
-                op.vendorExtensions.put("swiftView", new SwiftOperationView(op));
+                op.vendorExtensions.put("swiftView", new SwiftOperationView(
+                        op, text -> docText().line(text), additionalProperties));
             }
         }
         return result;
@@ -372,9 +377,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         if (rows instanceof List) {
             for (final Map<String, Object> row : (List<Map<String, Object>>) rows) {
                 final boolean tuple = tuples.contains((String) row.get("returnType"));
-                row.put("swiftDecodedType", row.get("returnType") + (tuple ? "TupleBox" : ""));
-                row.put("swiftUnboxMap", tuple ? "{ $0.value }.map " : "");
-                row.put("swiftUnboxValue", tuple ? "?.value" : "");
+                row.put("swiftTuple", tuple);
             }
         }
     }
