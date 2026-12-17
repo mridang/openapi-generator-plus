@@ -1,10 +1,10 @@
 host = os.environ["{{envBaseUrlVariable}}"]
 token = os.environ["{{envTokenVariable}}"]
 with {{clientClassName}}.with_token(host, token) as client:
-{{#decided.clientHasExampleOperation}}
-    result = await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}(){{/decided.clientExampleOperation}}
+{{#pySdk.exampleCall}}
+    result = await client.{{#pySdk.exampleGroups}}{{clientPropertyName}}{{/pySdk.exampleGroups}}.{{#pySdk.exampleOperations}}{{operationId}}(){{/pySdk.exampleOperations}}
     print(result)
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/pySdk.exampleCall}}
+{{#pySdk.noExampleCall}}
     pass
-{{/decided.clientHasExampleOperation}}
+{{/pySdk.noExampleCall}}

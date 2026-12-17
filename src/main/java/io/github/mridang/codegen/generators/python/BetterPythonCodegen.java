@@ -1050,6 +1050,13 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("pySdk", new PythonSdkView(data, text -> modelDescriptor().stringLiteral(text)));
+        return data;
+    }
+
+    @Override
     protected String runtimePackage() {
         return packageName;
     }
