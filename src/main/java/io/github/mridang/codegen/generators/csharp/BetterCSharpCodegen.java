@@ -11,6 +11,8 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -851,8 +853,385 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (op.pathParams != null) {
                 op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
             }
+            attachTemplateText(op);
         }
         return result;
+    }
+
+    /** Gives the operation and each of its parameters the C# text the API templates print. */
+    private static void attachTemplateText(CodegenOperation op) {
+        op.vendorExtensions.put("cs", new OperationText(op));
+        for (final List<CodegenParameter> params : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
+            params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p)));
+        }
+    }
+
+    /**
+     * The C# text of one operation that depends on what was decided about it. Everything is read
+     * when a template asks for it, after the shared passes have completed the operation.
+     */
+    public static final class OperationText {
+        private final CodegenOperation op;
+
+        OperationText(CodegenOperation op) {
+            this.op = op;
+        }
+
+        private DecidedCall call() {
+            return Objects.requireNonNull((DecidedCall) op.vendorExtensions.get("decidedCall"));
+        }
+
+        private Map<?, ?> decorators() {
+            return Objects.requireNonNull((Map<?, ?>) op.vendorExtensions.get("op"));
+        }
+
+        private String declared(DecidedCall.Argument arg, boolean withDefault) {
+            final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
+            final Object type = arg.get("dataType");
+            return (type == null ? "" : type) + (optional ? "?" : "") + " " + arg.get("paramName")
+                    + (optional && withDefault ? " = null" : "");
+        }
+
+        private String declaredArguments() {
+            final List<String> out = new ArrayList<>();
+            for (final DecidedCall.Argument arg : call().callSignature()) {
+                out.add(declared(arg, !arg.argBody() || !call().callOptionsRequired()));
+            }
+            return String.join(", ", out);
+        }
+
+        private String selector() {
+            return call().callSelectsContentType() ? ", string? requestContentType = null" : "";
+        }
+
+        private String comma() {
+            return call().callCommaBeforeCancellation() ? ", " : "";
+        }
+
+        /** The parameters before the cancellation token, with the separating comma. */
+        public String parameters() {
+            return declaredArguments() + selector() + comma();
+        }
+
+        /** The parameters of the method the API class declares for the response or the stream. */
+        public String mainParameters() {
+            return parameters() + (call().callStreamOnly() ? "StreamOptions? streamOptions = null, " : "");
+        }
+
+        /** The parameters of a URL-paged method, which takes no content-type selector. */
+        public String urlPagedParameters() {
+            return declaredArguments() + comma();
+        }
+
+        /** The parameters of the private page method, each followed by a comma. */
+        public String pageParameters() {
+            final StringBuilder out = new StringBuilder();
+            call().callSignature().forEach(arg -> out.append(declared(arg, false)).append(", "));
+            return out.toString();
+        }
+
+        /** The parameters of the paginator method; an optional body has no default. */
+        public String paginatorParameters() {
+            final List<String> out = new ArrayList<>();
+            for (final DecidedCall.Argument arg : call().callSignature()) {
+                out.add(declared(arg, !arg.argBody()));
+            }
+            return String.join(", ", out) + comma();
+        }
+
+        /** The arguments forwarded to the response method, before the cancellation token. */
+        public String forwarded() {
+            final List<String> out = new ArrayList<>();
+            call().callSignature().forEach(arg -> out.add(String.valueOf(arg.get("paramName"))));
+            return String.join(", ", out)
+                    + (call().callSelectsContentType() ? ", requestContentType" : "") + comma();
+        }
+
+        /** The arguments of one page request, the Options object replaced by the one at the cursor. */
+        public String cursorArguments() {
+            final List<String> out = new ArrayList<>();
+            call().callSignature().forEach(arg -> out.add(arg.argOptions()
+                    ? "pageOptions.WithCursor(pageCursor)" : String.valueOf(arg.get("paramName"))));
+            return String.join(", ", out) + comma();
+        }
+
+        /** The {@code <T>} after {@code Task}, nothing for an operation without a body. */
+        public String taskResult() {
+            return call().callReturns() ? "<" + op.returnType + ">" : "";
+        }
+
+        /** The documentation line of the Options parameter, nothing without one. */
+        public String optionsDocLine() {
+            if (call().callSignature().stream().noneMatch(DecidedCall.Argument::argOptions)) {
+                return "";
+            }
+            final boolean fields = !op.queryParams.isEmpty() || !op.headerParams.isEmpty()
+                    || !op.formParams.isEmpty() || !op.cookieParams.isEmpty();
+            return "\n    /// <param name=\"options\">"
+                    + (fields ? "Options for query, header, form, and cookie parameters."
+                            : "Options carrying the per-call timeout, headers and retry budget.")
+                    + "</param>\n\n";
+        }
+
+        /** The documentation line of the content-type selector, nothing without one. */
+        public String selectorDocLine() {
+            if (!call().callSelectsContentType()) {
+                return "";
+            }
+            return "    /// <param name=\"requestContentType\">Optional request Content-Type, chosen from the"
+                    + " operation's declared content-types (" + mediaTypes(op.consumes, "")
+                    + "). Defaults to the first declared type when null.</param>\n";
+        }
+
+        private static String mediaTypes(@Nullable List<Map<String, String>> types, String quote) {
+            final List<String> out = new ArrayList<>();
+            if (types != null) {
+                types.forEach(type -> out.add(quote + type.get("mediaType") + quote));
+            }
+            return String.join(", ", out);
+        }
+
+        /** The declared request content types as quoted string literals. */
+        public String declaredContentTypes() {
+            return mediaTypes(op.consumes, "\"");
+        }
+
+        /** The documentation line of the stream settings, nothing for a buffered operation. */
+        public String streamOptionsDocLine() {
+            return call().callStreamOnly()
+                    ? "    /// <param name=\"streamOptions\">The stream settings (idle timeout, reconnects,"
+                            + " last event id, size limit), or null for the defaults.</param>\n"
+                    : "";
+        }
+
+        /** What the summary of the response method adds. */
+        public String summarySuffix() {
+            return call().callStreamOnly() ? "" : " (with HTTP info)";
+        }
+
+        /** The description of what the response method returns. */
+        public String returnsText() {
+            return call().callStreamOnly()
+                    ? "The open stream; dispose it (<c>await using</c>) when you stop early."
+                    : "ApiResult containing the response data, status code, raw body, and headers.";
+        }
+
+        /** The return type and name of the response or stream method. */
+        public String mainResult() {
+            return call().callStreamOnly() ? String.valueOf(op.returnType)
+                    : "ApiResult<" + call().callReturnOrObject() + ">";
+        }
+
+        /** The name suffix of the response or stream method. */
+        public String mainSuffix() {
+            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        }
+
+        /** The dispatch call the method makes, up to its opening parenthesis. */
+        public String invoker() {
+            final Object item = decorators().get("streamItem");
+            final StringBuilder out = new StringBuilder();
+            if (call().callStreamsBinary()) {
+                out.append("InvokeApiForStreamAsync(");
+            }
+            if (call().callStreamsSse()) {
+                out.append("InvokeApiForSseAsync<").append(item).append(">(");
+            }
+            if (call().callStreamsJsonLines()) {
+                out.append("InvokeApiForJsonLinesAsync<").append(item).append(">(");
+            }
+            if (!call().callStreamsAny()) {
+                out.append("InvokeApiForResultAsync<").append(call().callReturnOrObject()).append(">(");
+            }
+            return out.toString();
+        }
+
+        /** The argument that carries the request body. */
+        public String bodyArgument() {
+            if (op.getHasFormParams()) {
+                return "formBody";
+            }
+            return op.bodyParam == null ? "null" : op.bodyParam.paramName;
+        }
+
+        /** The argument that carries the accepted response types. */
+        public String acceptArgument() {
+            return op.produces == null || op.produces.isEmpty() ? "[]" : op.operationId + "Accepts";
+        }
+
+        /** The argument that carries the request content type. */
+        public String contentTypeArgument() {
+            if (call().callSelectsContentType()) {
+                return "effectiveRequestContentType";
+            }
+            return "\"" + decorators().get("effectiveConsumes") + "\"";
+        }
+
+        /** The line that carries the response type, nothing for a streamed response. */
+        public String resultTypeLine() {
+            if (call().callStreamsAny()) {
+                return "";
+            }
+            return "                " + (call().callReturns() ? "typeof(" + op.returnType + ")" : "null") + ",\n";
+        }
+
+        /** The authenticator argument, with the raw-body flag of a binary body. */
+        public String authArguments() {
+            final StringBuilder out = new StringBuilder();
+            if (op.hasAuthMethods && call().callCombinesSchemes()) {
+                final List<String> alternatives = new ArrayList<>();
+                for (final Object alternative : (List<?>) Objects.requireNonNull(call().callSecurityAlternatives())) {
+                    final List<String> ids = new ArrayList<>();
+                    for (final Object scheme : (List<?>) Objects.requireNonNull(((Map<?, ?>) alternative).get("schemeIds"))) {
+                        ids.add("\"" + ((Map<?, ?>) scheme).get("schemeId") + "\"");
+                    }
+                    alternatives.add("new List<string> { " + String.join(", ", ids) + " }");
+                }
+                out.append("ResolveRequirementAuth(").append(String.join(", ", alternatives)).append(')');
+            } else if (op.hasAuthMethods) {
+                final List<String> names = new ArrayList<>();
+                op.authMethods.forEach(method -> names.add("\"" + method.name + "\""));
+                out.append("ResolveSchemeAuth(").append(String.join(", ", names)).append(')');
+            } else {
+                out.append(call().callAnonymous() ? "NoAuth.Instance" : "null");
+            }
+            if (!op.getHasFormParams() && op.bodyParam != null && op.bodyParam.isBinary) {
+                out.append(",\n                rawBody: true");
+            }
+            return out.toString();
+        }
+
+        /** The arguments only a streamed response takes. */
+        public String streamArguments() {
+            if (!call().callStreamOnly()) {
+                return "";
+            }
+            return (call().callStreamTyped() ? "" : ",\n                text: true")
+                    + ",\n                streamOptions: streamOptions"
+                    + (call().callStreamRecordSeparated() ? ",\n                recordSeparated: true" : "");
+        }
+
+        @Nullable
+        private Object paging(String key) {
+            final Object paged = decorators().get("pagination");
+            return paged instanceof Map ? ((Map<?, ?>) paged).get(key) : null;
+        }
+
+        /** The raw query argument; a page that follows a URL drops it. */
+        public String rawQueryArgument() {
+            return Boolean.TRUE.equals(paging("isUrlPaged"))
+                    ? "pageUrl == null ? options?.RawQuery : null"
+                    : "options?.RawQuery";
+        }
+
+        private String optionsType() {
+            for (final DecidedCall.Argument arg : call().callSignature()) {
+                if (arg.argOptions()) {
+                    return String.valueOf(arg.get("dataType"));
+                }
+            }
+            return "";
+        }
+
+        /** The opening of the paginator method: the brace, the null check and the Options of the first page. */
+        public String pageOpening() {
+            final StringBuilder out = new StringBuilder("{");
+            if (call().callOptionsRequired()) {
+                out.append("\n        ArgumentNullException.ThrowIfNull(options);");
+            }
+            if (!Boolean.TRUE.equals(paging("isUrlPaged"))) {
+                out.append("\n        ").append(optionsType()).append(" pageOptions = options")
+                        .append(call().callOptionsRequired() ? "" : " ?? new " + optionsType() + "()").append(';');
+            }
+            return out.toString();
+        }
+
+        /** What the documentation of a counted list adds about its end. */
+        public String hasMoreDoc() {
+            return Boolean.TRUE.equals(paging("hasHasMore")) ? " or when its has_more flag is false" : "";
+        }
+
+        /** The selector of whether a page has a successor. */
+        public String hasMoreArgument() {
+            return Boolean.TRUE.equals(paging("hasHasMore"))
+                    ? "page => page." + paging("hasMorePropertyName") + " != false"
+                    : "null";
+        }
+
+        /** The selector of the items of a page that follows a Link header. */
+        public String linkItems() {
+            return Boolean.TRUE.equals(paging("itemsFromBody"))
+                    ? "page => page" : "page => page." + paging("itemsPropertyName");
+        }
+
+        /** The selector of the next URL of a page. */
+        public String nextUrl() {
+            return "page => page." + paging("nextUrlPropertyName")
+                    + (Boolean.TRUE.equals(paging("nextUrlIsUri")) ? "?.ToString()" : "");
+        }
+    }
+
+    /**
+     * The C# text of one operation parameter that depends on what was decided about it. Everything
+     * is read when a template asks for it, after the shared passes have completed the parameter.
+     */
+    public static final class ParameterText {
+        private final CodegenParameter p;
+
+        ParameterText(CodegenParameter p) {
+            this.p = p;
+        }
+
+        private DecidedParameter decided() {
+            return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"));
+        }
+
+        private static boolean truthy(@Nullable Object value) {
+            return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+        }
+
+        /** The collection format argument of the value serializer. */
+        public String collectionFormatArgument() {
+            return truthy(decided().valueCollectionFormat()) ? "\"" + p.collectionFormat + "\"" : "null";
+        }
+
+        /** Whether reserved characters are kept, as a C# literal. */
+        public String allowReservedLiteral() {
+            return String.valueOf(decided().allowReserved());
+        }
+
+        /** The value this form field puts in the form body. */
+        public String formValue() {
+            final DecidedParameter d = decided();
+            final String wire = String.valueOf(p.vendorExtensions.get("wireLiteral"));
+            final String field = "options." + p.vendorExtensions.get("pascalName");
+            final boolean reserved = truthy(d.valueFormAllowReserved());
+            final String value;
+            if (truthy(d.valueFormStyled())) {
+                value = "ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled(\"" + wire + "\", "
+                        + field + ", \"query\", \"" + p.dataType + "\", null, \"" + p.style + "\", "
+                        + p.isExplode + "), " + reserved + ")!";
+            } else {
+                value = reserved ? "new ValueSerializer.AllowReservedValue(" + field + ")" : field;
+            }
+            if (!truthy(d.valuePartEncoded())) {
+                return value;
+            }
+            final Object contentType = d.valuePartContentType();
+            final List<String> headers = new ArrayList<>();
+            final Object declared = d.valuePartHeaders();
+            if (declared instanceof List) {
+                for (final Object header : (List<?>) declared) {
+                    final Map<?, ?> entry = (Map<?, ?>) header;
+                    headers.add("new(\"" + escapeStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
+                            + escapeStringLiteralBody(String.valueOf(entry.get("value"))) + "\")");
+                }
+            }
+            return "new ValueSerializer.EncodedPart(" + value + ", "
+                    + (truthy(contentType) ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null")
+                    + ", [" + String.join(", ", headers) + "])";
+        }
     }
 
     private static final Set<String> VALUE_TYPES = Set.of("bool", "int", "long", "float", "double", "decimal",

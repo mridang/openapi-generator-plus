@@ -164,37 +164,14 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-{{! The Options object holds the operation's query, header, form and cookie
-    parameters, plus the optional auth field only on operations that declare
-    their own security, so the sentence names each part only where it exists. }}
-{{#queryParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/queryParams}}{{^queryParams}}{{#headerParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/headerParams}}{{^headerParams}}{{#formParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/formParams}}{{^formParams}}{{#cookieParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/cookieParams}}{{^cookieParams}}{{#hasAuthMethods}}
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-{{/hasAuthMethods}}{{^hasAuthMethods}}
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-{{/hasAuthMethods}}{{/cookieParams}}{{/formParams}}{{/headerParams}}{{/queryParams}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-{{! Multi-consume selector: when an operation declares more than one request
+{{{vendorExtensions.cs.optionsDocLine}}}{{! Multi-consume selector: when an operation declares more than one request
     content-type, the last consume is "not first" (the not-first gate fires
     exactly once for two-or-more types and never for a single type), so this
     optional param doc and the matching signature/delegation slots below are
     emitted only for multi-consume operations. The default (null) preserves
     the first declared content-type, the prior behaviour, so existing call
     sites are unchanged. }}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+{{{vendorExtensions.cs.selectorDocLine}}}    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
 {{#vendorExtensions.decidedCall.callExamples}}
 {{#-first}}
     ///
@@ -226,10 +203,10 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    public async {{#vendorExtensions.decidedCall.callReturns}}{{builtin.Task}}<{{{returnType}}}>{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{builtin.Task}}{{/vendorExtensions.decidedCall.callReturns}} {{operationId}}Async({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}{{{vendorExtensions.cs.taskResult}}} {{operationId}}Async({{{vendorExtensions.cs.parameters}}}CancellationToken cancellationToken = default)
     {
         {{#vendorExtensions.decidedCall.callReturns}}
-        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}cancellationToken);
+        {{builtin.Task}}<ApiResult<{{{returnType}}}>> task = {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.forwarded}}}cancellationToken);
         ApiResult<{{{returnType}}}> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -256,7 +233,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         return result.Data!;
         {{/vendorExtensions.decidedCall.callReturns}}
         {{^vendorExtensions.decidedCall.callReturns}}
-        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}cancellationToken);
+        {{builtin.Task}}<ApiResult<object?>> task = {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.forwarded}}}cancellationToken);
         _ = await task.ConfigureAwait(false);
         {{/vendorExtensions.decidedCall.callReturns}}
     }
@@ -264,7 +241,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 
     /// <summary>
-    /// {{#lambda.escapeXml}}{{{summary}}}{{/lambda.escapeXml}}{{^vendorExtensions.decidedCall.callStreamOnly}} (with HTTP info){{/vendorExtensions.decidedCall.callStreamOnly}}
+    /// {{#lambda.escapeXml}}{{{summary}}}{{/lambda.escapeXml}}{{{vendorExtensions.cs.summarySuffix}}}
     /// </summary>
 {{#notes}}
     /// <remarks>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</remarks>
@@ -292,33 +269,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <param name="server">Optional per-operation server override.</param>
 {{/-first}}
 {{/servers}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-{{! The Options object holds the operation's query, header, form and cookie
-    parameters, plus the optional auth field only on operations that declare
-    their own security, so the sentence names each part only where it exists. }}
-{{#queryParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/queryParams}}{{^queryParams}}{{#headerParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/headerParams}}{{^headerParams}}{{#formParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/formParams}}{{^formParams}}{{#cookieParams}}{{#-first}}
-    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-{{/-first}}{{/cookieParams}}{{^cookieParams}}{{#hasAuthMethods}}
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-{{/hasAuthMethods}}{{^hasAuthMethods}}
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-{{/hasAuthMethods}}{{/cookieParams}}{{/formParams}}{{/headerParams}}{{/queryParams}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type when null.</param>
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+{{{vendorExtensions.cs.optionsDocLine}}}{{{vendorExtensions.cs.selectorDocLine}}}{{{vendorExtensions.cs.streamOptionsDocLine}}}    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
 {{#vendorExtensions.decidedCall.callExamples}}
 {{#-first}}
     ///
@@ -337,12 +288,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/-first}}
     /// <remarks>{{#lambda.escapeXml}}Extension {{{name}}}: {{{value}}}{{/lambda.escapeXml}}</remarks>
 {{/vendorExtensions.decidedCall.callExposedExtensions}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+    /// <returns>{{{vendorExtensions.cs.returnsText}}}</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
 {{#vendorExtensions.decidedCall.callErrorResponses}}
     /// <exception cref="{{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}}">Thrown on HTTP {{status}}{{#hasSchema}} with a <see cref="{{{schemaName}}}"/> body{{/hasSchema}}.</exception>
@@ -351,16 +297,16 @@ public class {{classname}} : BaseApi, I{{classname}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
+    public {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.urlPagedParameters}}}CancellationToken cancellationToken = default)
     {
         return {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}null, cancellationToken);
     }
 
     {{! One page of the list: the first when pageUrl is null, else the URL the Link header named. }}
-    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}string? pageUrl, CancellationToken cancellationToken)
+    private async {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}PageAsync({{{vendorExtensions.cs.pageParameters}}}string? pageUrl, CancellationToken cancellationToken)
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-    public async {{#vendorExtensions.decidedCall.callStreamOnly}}{{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{/vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamOnly}}{{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{/vendorExtensions.decidedCall.callStreamOnly}}{{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}{{#vendorExtensions.decidedCall.callStreamOnly}}StreamOptions? streamOptions = null, {{/vendorExtensions.decidedCall.callStreamOnly}}CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<{{{vendorExtensions.cs.mainResult}}}> {{operationId}}{{vendorExtensions.cs.mainSuffix}}({{{vendorExtensions.cs.mainParameters}}}CancellationToken cancellationToken = default)
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
     {
 {{! L10: only guard `options` against null when the Options arg is non-nullable
@@ -542,11 +488,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     options.{{vendorExtensions.pascalName}},
                     "query",
                     "{{{dataType}}}",
-                    {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}},
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
 {{/vendorExtensions.decided.queryRequiredNullable}}
@@ -559,11 +505,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     options.{{vendorExtensions.pascalName}},
                     "query",
                     "{{{dataType}}}",
-                    {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}},
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -576,11 +522,11 @@ public class {{classname}} : BaseApi, I{{classname}}
                     options.{{vendorExtensions.pascalName}},
                     "query",
                     "{{{dataType}}}",
-                    {{#vendorExtensions.decided.valueCollectionFormat}}"{{collectionFormat}}"{{/vendorExtensions.decided.valueCollectionFormat}}{{^vendorExtensions.decided.valueCollectionFormat}}null{{/vendorExtensions.decided.valueCollectionFormat}},
+                    {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
                 ),
-                {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}
+                {{{vendorExtensions.cs.allowReservedLiteral}}}
             );
         }
 {{/vendorExtensions.decided.queryStyled}}
@@ -680,12 +626,12 @@ public class {{classname}} : BaseApi, I{{classname}}
         Dictionary<string, object> formBody = [];
 {{#formParams}}
 {{#required}}
-        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valuePartEncoded}}new ValueSerializer.EncodedPart({{/vendorExtensions.decided.valuePartEncoded}}{{#vendorExtensions.decided.valueFormStyled}}ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.pascalName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})!{{/vendorExtensions.decided.valueFormStyled}}{{^vendorExtensions.decided.valueFormStyled}}{{#vendorExtensions.decided.valueFormAllowReserved}}new ValueSerializer.AllowReservedValue({{/vendorExtensions.decided.valueFormAllowReserved}}options.{{vendorExtensions.pascalName}}{{#vendorExtensions.decided.valueFormAllowReserved}}){{/vendorExtensions.decided.valueFormAllowReserved}}{{/vendorExtensions.decided.valueFormStyled}}{{#vendorExtensions.decided.valuePartEncoded}}, {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.stringLiteral}}{{{vendorExtensions.param.partContentType}}}{{/lambda.stringLiteral}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}}, [{{#vendorExtensions.decided.valuePartHeaders}}new("{{#lambda.stringLiteral}}{{{name}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{value}}}{{/lambda.stringLiteral}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}]){{/vendorExtensions.decided.valuePartEncoded}};
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.cs.formValue}}};
 {{/required}}
 {{^required}}
         if ({{{vendorExtensions.decided.paramText.optionPresent}}})
         {
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.valuePartEncoded}}new ValueSerializer.EncodedPart({{/vendorExtensions.decided.valuePartEncoded}}{{#vendorExtensions.decided.valueFormStyled}}ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.pascalName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.decided.valueFormAllowReserved}}true{{/vendorExtensions.decided.valueFormAllowReserved}}{{^vendorExtensions.decided.valueFormAllowReserved}}false{{/vendorExtensions.decided.valueFormAllowReserved}})!{{/vendorExtensions.decided.valueFormStyled}}{{^vendorExtensions.decided.valueFormStyled}}{{#vendorExtensions.decided.valueFormAllowReserved}}new ValueSerializer.AllowReservedValue({{/vendorExtensions.decided.valueFormAllowReserved}}options.{{vendorExtensions.pascalName}}{{#vendorExtensions.decided.valueFormAllowReserved}}){{/vendorExtensions.decided.valueFormAllowReserved}}{{/vendorExtensions.decided.valueFormStyled}}{{#vendorExtensions.decided.valuePartEncoded}}, {{#vendorExtensions.decided.valuePartContentType}}"{{#lambda.stringLiteral}}{{{vendorExtensions.param.partContentType}}}{{/lambda.stringLiteral}}"{{/vendorExtensions.decided.valuePartContentType}}{{^vendorExtensions.decided.valuePartContentType}}null{{/vendorExtensions.decided.valuePartContentType}}, [{{#vendorExtensions.decided.valuePartHeaders}}new("{{#lambda.stringLiteral}}{{{name}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{value}}}{{/lambda.stringLiteral}}"){{^-last}}, {{/-last}}{{/vendorExtensions.decided.valuePartHeaders}}]){{/vendorExtensions.decided.valuePartEncoded}};
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.cs.formValue}}};
         }
 {{/required}}
 {{/formParams}}
@@ -698,7 +644,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         string effectiveRequestContentType = "{{vendorExtensions.op.effectiveConsumes}}";
         if (requestContentType != null)
         {
-            string[] declaredContentTypes = { {{#consumes}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/consumes}} };
+            string[] declaredContentTypes = { {{{vendorExtensions.cs.declaredContentTypes}}} };
 {{#vendorExtensions.decidedCall.callMediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */
@@ -729,32 +675,15 @@ public class {{classname}} : BaseApi, I{{classname}}
             queryParams.Clear();
         }
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-        return await {{#vendorExtensions.decidedCall.callStreamsBinary}}InvokeApiForStreamAsync({{/vendorExtensions.decidedCall.callStreamsBinary}}{{#vendorExtensions.decidedCall.callStreamsSse}}InvokeApiForSseAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamsJsonLines}}InvokeApiForJsonLinesAsync<{{{vendorExtensions.op.streamItem}}}>({{/vendorExtensions.decidedCall.callStreamsJsonLines}}{{^vendorExtensions.decidedCall.callStreamsAny}}InvokeApiForResultAsync<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>({{/vendorExtensions.decidedCall.callStreamsAny}}
+        return await {{{vendorExtensions.cs.invoker}}}
                 "{{httpMethod}}",
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
-{{^produces}}                [],{{/produces}}{{#produces}}{{#-first}}                {{operationId}}Accepts,{{/-first}}{{/produces}}
-{{! Multi-consume operations route the optional selector here: the caller's
-    requestContentType (when non-null) overrides the request Content-Type;
-    null falls back to the first declared content-type, the prior literal.
-    Single-consume operations keep the plain literal. The not-first gate on
-    the last consume fires once only for two-or-more declared types. }}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}                effectiveRequestContentType,{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}                "{{vendorExtensions.op.effectiveConsumes}}",{{/vendorExtensions.decidedCall.callSelectsContentType}}
-{{^vendorExtensions.decidedCall.callStreamsAny}}
-                {{#vendorExtensions.decidedCall.callReturns}}typeof({{{returnType}}}){{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}null{{/vendorExtensions.decidedCall.callReturns}},
-{{/vendorExtensions.decidedCall.callStreamsAny}}
-{{! Auth argument (F857). A secured operation uses the credential the client
-    holds for the scheme its spec requires (ResolveSchemeAuth over the scheme
-    names the operation lists); there is no per-call scheme override. When
-    the client holds none, BaseApi falls back to the client-level
-    authenticator. An operation with NO auth methods
-    (security: []) is explicitly unauthenticated: pass the NoAuth sentinel so
-    BaseApi suppresses the client-level authenticator and attaches no credential
-    (passing null here would WRONGLY re-acquire it and leak the credential). }}
-                {{#hasAuthMethods}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}ResolveRequirementAuth({{#vendorExtensions.decidedCall.callSecurityAlternatives}}new List<string> { {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}ResolveSchemeAuth({{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/hasAuthMethods}}{{^hasAuthMethods}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth.Instance{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/hasAuthMethods}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
-                rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{{vendorExtensions.cs.bodyArgument}}},
+                {{{vendorExtensions.cs.acceptArgument}}},
+                {{{vendorExtensions.cs.contentTypeArgument}}},
+{{{vendorExtensions.cs.resultTypeLine}}}                {{{vendorExtensions.cs.authArguments}}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.stringLiteral}}",
@@ -789,14 +718,11 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/isLast}}
 {{/vendorExtensions.decidedCall.callSuccessResponses}}
                 }{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{/vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callStreamsSse}},
-                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.decidedCall.callStreamsSse}}{{#vendorExtensions.decidedCall.callStreamOnly}}{{^vendorExtensions.decidedCall.callStreamTyped}},
-                text: true{{/vendorExtensions.decidedCall.callStreamTyped}},
-                streamOptions: streamOptions{{#vendorExtensions.decidedCall.callStreamRecordSeparated}},
-                recordSeparated: true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{/vendorExtensions.decidedCall.callStreamOnly}},
+                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.decidedCall.callStreamsSse}}{{{vendorExtensions.cs.streamArguments}}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
-                rawQuery: {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}pageUrl == null ? options?.RawQuery : null{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}options?.RawQuery{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{#vendorExtensions.decidedCall.callTypedErrors}},
+                rawQuery: {{{vendorExtensions.cs.rawQueryArgument}}}{{#vendorExtensions.decidedCall.callTypedErrors}},
                 errorSchemas: new Dictionary<string, ErrorFactory>
                 {
 {{#vendorExtensions.decidedCall.callErrorSchemaResponses}}

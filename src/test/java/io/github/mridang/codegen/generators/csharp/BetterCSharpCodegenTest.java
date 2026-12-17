@@ -387,4 +387,97 @@ class BetterCSharpCodegenTest {
         .contains("public record JournalEntry")
         .contains("public record TextEntry")
         .doesNotContain(": JournalEntry");
-  }}
+  }
+
+  private static BetterCSharpCodegen.OperationText operationText(
+      final boolean pagedByUrl, final boolean optionsRequired) {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "ListThings";
+    op.returnType = "ThingPage";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("signatureArgs", new ArrayList<>(List.of(
+        argument("path", "string", "id", false),
+        argument("body", "Thing", "thing", true),
+        argument("options", "ListThingsOptions", "options", !optionsRequired))));
+    deco.put("cancellationLeadComma", true);
+    deco.put("optionsParamRequired", optionsRequired);
+    deco.put("pagination", Map.of("isUrlPaged", pagedByUrl, "hasHasMore", true,
+        "hasMorePropertyName", "HasMore", "nextUrlPropertyName", "Next", "nextUrlIsUri", pagedByUrl));
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    return new BetterCSharpCodegen.OperationText(op);
+  }
+
+  private static Map<String, Object> argument(
+      final String kind, final String type, final String name, final boolean optional) {
+    final Map<String, Object> argument = new HashMap<>();
+    argument.put("isBody", "body".equals(kind));
+    argument.put("isOptions", "options".equals(kind));
+    argument.put("dataType", type);
+    argument.put("paramName", name);
+    argument.put("nullable", optional);
+    return argument;
+  }
+
+  @Test
+  @DisplayName("the signature text of an operation declares, forwards and pages its arguments")
+  void operationSignatureText() {
+    final BetterCSharpCodegen.OperationText text = operationText(false, false);
+
+    assertEquals("string id, Thing? thing = null, ListThingsOptions? options = null, ",
+        text.parameters());
+    assertEquals("string id, Thing? thing, ListThingsOptions? options = null, ",
+        text.paginatorParameters());
+    assertEquals("string id, Thing? thing, ListThingsOptions? options, ", text.pageParameters());
+    assertEquals("id, thing, options, ", text.forwarded());
+    assertEquals("id, thing, pageOptions.WithCursor(pageCursor), ", text.cursorArguments());
+    assertEquals("<ThingPage>", text.taskResult());
+  }
+
+  @Test
+  @DisplayName("the pagination text of an operation follows how the list is paged")
+  void operationPaginationText() {
+    final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
+    final BetterCSharpCodegen.OperationText url = operationText(true, false);
+
+    assertEquals("{\n        ListThingsOptions pageOptions = options ?? new ListThingsOptions();",
+        cursor.pageOpening());
+    assertEquals("{", url.pageOpening());
+    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
+    assertEquals("page => page.Next", cursor.nextUrl());
+    assertEquals("page => page.Next?.ToString()", url.nextUrl());
+    assertEquals("pageUrl == null ? options?.RawQuery : null", url.rawQueryArgument());
+    assertEquals("options?.RawQuery", cursor.rawQueryArgument());
+  }
+
+  @Test
+  @DisplayName("a form field is written plain, reserved or as an encoded part")
+  void formFieldText() {
+    final CodegenParameter field = new CodegenParameter();
+    field.isFormParam = true;
+    field.paramName = "note";
+    field.baseName = "note";
+    field.dataType = "string";
+    field.vendorExtensions.put("pascalName", "Note");
+    field.vendorExtensions.put("wireLiteral", "note");
+    final Map<String, Object> param = new HashMap<>();
+    field.vendorExtensions.put("param", param);
+    field.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+            field, "string", "Note", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(field);
+
+    assertEquals("options.Note", text.formValue());
+    param.put("formAllowReserved", true);
+    assertEquals("new ValueSerializer.AllowReservedValue(options.Note)", text.formValue());
+    param.put("formAllowReserved", false);
+    param.put("partEncoded", true);
+    param.put("partContentType", "text/csv");
+    param.put("partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b")));
+    assertEquals(
+        "new ValueSerializer.EncodedPart(options.Note, \"text/csv\", [new(\"X-Part\", \"a\\\"b\")])",
+        text.formValue());
+  }
+}
