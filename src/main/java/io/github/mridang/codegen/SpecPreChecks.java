@@ -1,7 +1,10 @@
 package io.github.mridang.codegen;
 
+import io.github.mridang.codegen.rules.DropEmptyPropertyNamesRule;
 import io.github.mridang.codegen.rules.HoistDefsRule;
+import io.github.mridang.codegen.rules.InlineDeepReferencesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
+import io.github.mridang.codegen.rules.NormalizeDiscriminatedBasesRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -24,13 +27,16 @@ public final class SpecPreChecks {
 
     private SpecPreChecks() {}
 
-    /** Hoists {@code $defs} and warns about the unsupported keywords, once per document. */
+    /** Hoists {@code $defs}, resolves references into components, drops unnamed properties and warns about the unsupported keywords, once per document. */
     public static void run(OpenAPI openAPI, Logger logger) {
         if (openAPI.getExtensions() != null && openAPI.getExtensions().containsKey(DONE)) {
             return;
         }
         new HoistDefsRule().apply(openAPI, Collections.emptyMap(), logger);
+        new InlineDeepReferencesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new DropEmptyPropertyNamesRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new NormalizeDiscriminatedBasesRule().apply(openAPI, Collections.emptyMap(), logger);
         StreamedMediaTypeRule.check(openAPI, logger);
         WarnUnsupportedKeywordsRule.check(openAPI, logger);
         openAPI.addExtension(DONE, true);
