@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.swagger.v3.oas.models.ExternalDocumentation;
@@ -147,6 +148,12 @@ public class DecidedClient {
   @Nullable
   public Object clientHasClientSchemes() {
     return data.get("hasClientSchemes");
+  }
+
+  /** The text that is printed only for a client with HTTP Digest authentication. */
+  public List<Boolean> clientDigestAuthBlocks() {
+    final Object has = clientHasDigestAuth();
+    return OptionalBlock.when(has != null && !Boolean.FALSE.equals(has));
   }
 
   /** The decided value of {@code hasDigestAuth}. */

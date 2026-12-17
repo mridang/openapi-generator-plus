@@ -117,3 +117,13 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+collection headerAppNames
+collection headerDescriptions
+collection headerVersions
+collection apiInfo.apis
+collection optionsBarrelBlocks
+collection exampleBlocks
+collection testBlocks
+collection parentImportBlocks
+collection familyBlocks
+collection model.vendorExtensions.nestedModelRows

@@ -304,6 +304,33 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private final List<String> responseHeadersClassNames = new ArrayList<>();
 
     @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        putFileHeader(additionalProperties);
+        putFileHeader(objs);
+        NodeTemplateBlocks.putProjectBlocks(additionalProperties, BetterNodeCodegen::toStringLiteral);
+        NodeTemplateBlocks.putProjectBlocks(objs, BetterNodeCodegen::toStringLiteral);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        NodeTemplateBlocks.putSupportingBlocks(data, BetterNodeCodegen::toStringLiteral);
+        return data;
+    }
+
+    /** Puts the values of the file header on the data of a template, read from that data first. */
+    private void putFileHeader(Map<String, Object> data) {
+        final Map<String, Object> merged = new HashMap<>(additionalProperties);
+        merged.putAll(data);
+        NodeTemplateBlocks.putFileHeader(merged, docText());
+        for (final String key : List.of("headerAppNames", "headerDescriptions", "headerVersions")) {
+            data.put(key, merged.get(key));
+        }
+    }
+
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        putFileHeader(context);
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    @Override
     public void processOpts() {
         // `license` is the SPDX identifier under its package-metadata name; the shared
         // option that fills the manifest is `licenseId`, which wins when both are given.
@@ -631,6 +658,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        putFileHeader(objs);
 
         @SuppressWarnings("unchecked")
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
@@ -2461,8 +2489,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * The rows of {@code NESTED_MODELS} for one model: each property that holds another model, directly,
      * as list items or as map values, with the name of that model and whether the property is a map.
      */
-    static String nestedModelRows(final CodegenModel model) {
-        final StringBuilder rows = new StringBuilder();
+    static List<Map<String, Object>> nestedModelRows(final CodegenModel model) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
         for (final CodegenProperty prop : model.vars) {
             final Object view = prop.vendorExtensions.get("decided");
             if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
@@ -2482,15 +2510,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (held == null || !held.object()) {
                 continue;
             }
-            rows.append("    ['")
-                    .append(prop.name)
-                    .append("', '")
-                    .append(held.refName())
-                    .append("', ")
-                    .append(shape.map())
-                    .append("],\n");
+            rows.add(Map.of("name", prop.name, "model", held.refName(), "map", shape.map()));
         }
-        return rows.toString();
+        return rows;
     }
 
     /** Puts the documentation comments of a model and of its properties on them, as the template prints them. */
@@ -2620,6 +2642,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        result.values().forEach(this::putFileHeader);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;

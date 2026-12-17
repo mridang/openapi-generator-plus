@@ -1584,7 +1584,6 @@ node/api/apis.mustache	section:tagSummary	1
 node/api/apis.mustache	section:usesObjectSerializer	1
 node/api/apis.mustache	section:usesValueSerializer	1
 node/api/apis.mustache	section:vendorExtensions.op.declaresEnums	1
-node/api/index.mustache	section:hasAnyOptionsClasses	1
 node/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opExposedExtensions	1
 node/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opHasExposedExtensions	1
 node/api/operation_doc_examples.mustache	branch:vendorExtensions.decided.opHasOperationExamples	1
@@ -1628,14 +1627,10 @@ node/api/response_headers.mustache	branch:hasExample	2
 node/api/response_headers.mustache	branch:hasParser	6
 node/api/response_headers.mustache	branch:isArray	2
 node/api/response_headers.mustache	branch:setCookie	2
-node/api_info.mustache	branch:appName	1
-node/api_info.mustache	lambda:slashComment	2
-node/api_info.mustache	section:appDescriptionProse	1
 node/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
 node/auth/scheme_authenticator.mustache	section:optional	1
 node/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 node/auth/scheme_authenticator.mustache	section:typeImports	1
-node/base_api.mustache	branch:decided.clientHasDigestAuth	5
 node/client.mustache	branch:-first	1
 node/client.mustache	branch:decided.clientClientSchemes	3
 node/client.mustache	branch:decided.clientHasClientSchemes	1
@@ -1656,15 +1651,11 @@ node/constraint_validator.mustache	section:isMultipleOf	1
 node/constraint_validator.mustache	section:isPattern	1
 node/decided_enum.mustache	section:doc	1
 node/errors/index.mustache	branch:decided.clientErrorSchemas	1
-node/errors/schema-error.mustache	section:parentIsApi	1
-node/errors/schema-error.mustache	section:parentIsFamily	3
-node/eslint_config.mustache	branch:generateTests	1
 node/index.mustache	branch:decided.clientHasApiKeyAuth	1
 node/index.mustache	branch:decided.clientHasDigestAuth	1
 node/index.mustache	branch:decided.clientHasOAuth2ClientCredentials	3
 node/index.mustache	branch:decided.clientHasOAuth2DeviceAuthorization	1
 node/index.mustache	section:perSchemeAuthExports	1
-node/makefile.mustache	branch:generateExamples	2
 node/models/model.mustache	branch:dateTime	2
 node/models/model.mustache	branch:doc	1
 node/models/model.mustache	branch:enumeration	1
@@ -1804,8 +1795,6 @@ node/skills.mustache	section:isModel	1
 node/test/api-error.test.mustache	branch:-first	1
 node/test/api-error.test.mustache	branch:decided.clientErrorSchemas	1
 node/test/api-error.test.mustache	branch:decided.clientHasErrorSchemas	1
-node/test/base-api.test.mustache	branch:decided.clientHasDigestAuth	1
-node/test/basic-authenticator.test.mustache	branch:decided.clientHasDigestAuth	1
 node/test/client.test.mustache	branch:-first	3
 node/test/client.test.mustache	branch:decided.clientHasExampleOperation	1
 node/test/client.test.mustache	branch:generateExamples	1
@@ -1830,7 +1819,6 @@ node/test/object-serializer.test.mustache	section:model.vendorExtensions.isTuple
 node/test/scheme-authenticators.test.mustache	branch:decided.clientPerSchemeAuthEntries	3
 node/test/scheme-authenticators.test.mustache	section:oauth2MetadataUrlSchemes.0	1
 node/test/scheme-authenticators.test.mustache	section:perSchemeAuthImports	1
-node/tsconfig_jest.mustache	branch:generateExamples	1
 node/usage_statements.mustache	branch:decided.clientExampleOperation	1
 node/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 node/usage_statements.mustache	branch:vendorExtensions.decided.opReturns	2
