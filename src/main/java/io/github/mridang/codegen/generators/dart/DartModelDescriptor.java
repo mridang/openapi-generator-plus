@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
@@ -89,6 +90,7 @@ public final class DartModelDescriptor {
 
     private static ModelDescriptor build() {
         final ModelDescriptor.Builder b = ModelDescriptor.builder("dart")
+            .shapeCodec(shapeCodec())
             .docComment("/// ", io.github.mridang.codegen.generators.model.DocText.Escape.DARTDOC)
             .operationCasing(NamingConvention.CAMEL_CASE)
             .injectedArguments("Param", "options", "server", "requestContentType", "path", "auth",
@@ -250,5 +252,137 @@ public final class DartModelDescriptor {
             b.shadowedBuiltin(name, "Model" + name);
         }
         return b.build();
+    }
+
+    /** How Dart reads and writes a value of each shape. */
+    static ShapeCodec shapeCodec() {
+        final ShapeCodec codec = ShapeCodec.declare();
+        final String fn = "(Object? e) => ";
+        codec.rule("decode", "list", fn + "deserializeArray(e, %{item:decode})%{unique?.toSet()}")
+                .rule("decode", "map", fn + "deserializeMap(e, %{item:decode})")
+                .rule("decode", "bytes", fn + "decodeBase64(e as String)")
+                .rule("decode", "enumeration", fn + "%{type}.fromJson(e as %{raw})")
+                .rule("decode", "dateTime", fn + "parseDateTime(e as String)")
+                .rule("decode", "date", fn + "DateTime.parse(e as String)")
+                .rule("decode", "uuid", fn + "UuidValue.fromString(e as String)")
+                .rule("decode", "duration", fn + "parseProtobufDuration(e as String)")
+                .rule("decode", "declaredDecimalNumber", fn + "readDecimalValue(e)")
+                .rule("decode", "decimalString", fn + "parseDecimalString(e)")
+                .rule("decode", "floatLike", fn + "readDouble(e)")
+                .rule("decode", "int32", fn + "readInt32(e)")
+                .rule("decode", "int64", fn + "readInt64(e)")
+                .rule("decode", "unformattedInteger", fn + "readInt64(e)")
+                .rule("decode", "ipv4", fn + "parseIpv4Address(e as String)")
+                .rule("decode", "ipv6", fn + "parseIpv6Address(e as String)")
+                .rule("decode", "castable", fn + "e as %{type}")
+                .rule("decode", "tuple", fn + "%{fn}FromJson(e)")
+                .rule("decode", "object", fn + "%{type}.fromJson(e as Map<String, dynamic>)")
+                .rule("decode", "union", fn + "%{type}.fromJson(e)");
+        codec.rule("entryDecoder", "nullable", fn + "deserializeNullable(e, %{self:decode})")
+                .rule("entryDecoder", "!nullable", "%{self:decode}");
+        final String value = "json['%{wire}']";
+        codec.rule("read", "list", "deserializeArray(" + value + " as List, %{item:decode})%{unique?.toSet()}")
+                .rule("read", "map", "%{item:readMapOf}")
+                .rule("read", "bytes", "decodeBase64(" + value + " as String)")
+                .rule("read", "enumeration", "%{type}.fromJson(" + value + " as %{raw})")
+                .rule("read", "dateTime", "parseDateTime(" + value + " as String)")
+                .rule("read", "date", "DateTime.parse(" + value + " as String)")
+                .rule("read", "uuid", "UuidValue.fromString(" + value + " as String)")
+                .rule("read", "duration", "parseProtobufDuration(" + value + " as String)")
+                .rule("read", "declaredDecimalNumber", "readDecimal(json, '%{wire}')")
+                .rule("read", "decimalString", "parseDecimalString(" + value + ")")
+                .rule("read", "floatLike", "readDouble(" + value + ")")
+                .rule("read", "int32", "readInt32(" + value + ")")
+                .rule("read", "int64", "readInt64(" + value + ")")
+                .rule("read", "unformattedInteger", "readInt64(" + value + ")")
+                .rule("read", "uri", "parseUri(" + value + " as String)")
+                .rule("read", "ipv4", "parseIpv4Address(" + value + " as String)")
+                .rule("read", "ipv6", "parseIpv6Address(" + value + " as String)")
+                .rule("read", "castable,!uri", value + " as %{type}")
+                .rule("read", "tuple", "%{fn}FromJson(" + value + ")")
+                .rule("read", "object", "%{type}.fromJson(" + value + " as Map<String, dynamic>)")
+                .rule("read", "union", "%{type}.fromJson(" + value + ")");
+        codec.rule("readMapOf", "bytes",
+                        "(" + value + " as Map<String, dynamic>).map((k, v) => MapEntry(k, decodeBase64(v as String)))")
+                .rule("readMapOf", "castable", "(" + value + " as Map<String, dynamic>).cast<String, %{type}%{nullable??}>()")
+                .rule("readMapOf", "!bytes,!castable", "deserializeMap(" + value + " as Map<String, dynamic>, %{self:decode})");
+        final String present = value + " != null ? %{self:read} : null";
+        codec.rule("readOptional", "list", present)
+                .rule("readOptional", "map", "%{item:readOptionalMapOf}")
+                .rule("readOptional", "declaredDecimalNumber", "readDecimalOrNull(json, '%{wire}')")
+                .rule("readOptional", "decimalString", "parseDecimalStringOrNull(" + value + ")")
+                .rule("readOptional", "floatLike", "readDoubleOrNull(" + value + ")")
+                .rule("readOptional", "int32", "readInt32OrNull(" + value + ")")
+                .rule("readOptional", "int64", "readInt64OrNull(" + value + ")")
+                .rule("readOptional", "unformattedInteger", "readInt64OrNull(" + value + ")")
+                .rule("readOptional", "castable,!uri", value + " as %{type}?")
+                .rule("readOptional", "castable,uri", present);
+        for (final String converted : new String[] {"bytes", "enumeration", "dateTime", "date", "uuid", "duration",
+            "ipv4", "ipv6", "tuple", "object", "union"}) {
+            codec.rule("readOptional", converted, present);
+        }
+        codec.rule("readOptionalMapOf", "bytes",
+                        "(" + value + " as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String)))")
+                .rule("readOptionalMapOf", "castable",
+                        "(" + value + " as Map<String, dynamic>?)?.cast<String, %{type}%{nullable??}>()")
+                .rule("readOptionalMapOf", "!bytes,!castable",
+                        value + " != null ? deserializeMap(" + value + " as Map<String, dynamic>, %{self:decode}) : null");
+        codec.rule("variant", "int32", "readInt32(json)")
+                .rule("variant", "int64", "readInt64(json)")
+                .rule("variant", "unformattedInteger", "readInt64(json)")
+                .rule("variant", "floatLike", "readDouble(json)")
+                .rule("variant", "object", "%{type}.fromJson(json)")
+                .rule("variant", "union", "%{type}.fromJson(json)")
+                .rule("variant", "map", "deserializeMap(json, %{item:decode})")
+                .rule("variant", "!int32,!int64,!unformattedInteger,!floatLike,!object,!union,!map", "(%{self:decode})(json)");
+        codec.rule("encodeOpen", "bytes", "base64Encode(")
+                .rule("encodeOpen", "dateTime", "formatDateTimeOffset(")
+                .rule("encodeOpen", "duration", "formatProtobufDuration(")
+                .rule("encodeOpen", "decimalString", "decimalText(")
+                .rule("encodeOpen", "tuple", "%{fn}ToJson(");
+        codec.rule("encodeClose", "bytes", ")")
+                .rule("encodeClose", "dateTime", ")")
+                .rule("encodeClose", "duration", ")")
+                .rule("encodeClose", "decimalString", ")")
+                .rule("encodeClose", "tuple", ")")
+                .rule("encodeClose", "date", ".toIso8601String().substring(0, 10)")
+                .rule("encodeClose", "uuid", ".toString()")
+                .rule("encodeClose", "enumeration", ".toJson()")
+                .rule("encodeClose", "object", ".toJson()")
+                .rule("encodeClose", "union", ".toJson()");
+        codec.rule("entryValue", "projected",
+                        "%{nullable?entry.value == null ? null : }%{self:encodeOpen}entry.value%{nullable?!}%{self:encodeClose}")
+                .rule("entryValue", "!projected", "entry.value");
+        codec.rule("write", "list", "%{item:writeListOf}")
+                .rule("write", "map", "%{item:writeMapOf}")
+                .rule("write", "!list,!map", "%{self:encodeOpen}%{name}%{self:encodeClose}");
+        codec.rule("writeListOf", "list", "wireJson(%{name})")
+                .rule("writeListOf", "map", "wireJson(%{name})")
+                .rule("writeListOf", "projected",
+                        "wireList(%{name}, %{name}.map((e) => %{nullable?e == null ? null : }%{self:encodeOpen}e%{self:encodeClose}))")
+                .rule("writeListOf", "named", "wireList(%{name}, %{name}.map((e) => e%{nullable??}%{self:encodeClose}))")
+                .rule("writeListOf", "!projected,!named,!list,!map", "wireList(%{name}, %{name})");
+        codec.rule("writeMapOf", "projected",
+                        "%{name}.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose}))")
+                .rule("writeMapOf", "list", "wireJson(%{name})")
+                .rule("writeMapOf", "map", "wireJson(%{name})")
+                .rule("writeMapOf", "!projected,!list,!map", "%{name}");
+        codec.rule("writeOptional", "list", "%{item:writeOptionalListOf}")
+                .rule("writeOptional", "map", "%{item:writeOptionalMapOf}")
+                .rule("writeOptional", "!list,!map",
+                        "%{self:encodeOpen}%{name}%{projected?!}%{named?!}%{self:encodeClose}");
+        codec.rule("writeOptionalListOf", "list", "wireJson(%{name})")
+                .rule("writeOptionalListOf", "map", "wireJson(%{name})")
+                .rule("writeOptionalListOf", "projected",
+                        "wireListOrNull(%{name}, %{name}?.map((e) => %{nullable?e == null ? null : }%{self:encodeOpen}e%{self:encodeClose}))")
+                .rule("writeOptionalListOf", "named",
+                        "wireListOrNull(%{name}, %{name}?.map((e) => e%{nullable??}%{self:encodeClose}))")
+                .rule("writeOptionalListOf", "!projected,!named,!list,!map", "wireListOrNull(%{name}, %{name})");
+        codec.rule("writeOptionalMapOf", "projected",
+                        "%{name}?.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose}))")
+                .rule("writeOptionalMapOf", "list", "wireJson(%{name})")
+                .rule("writeOptionalMapOf", "map", "wireJson(%{name})")
+                .rule("writeOptionalMapOf", "!projected,!list,!map", "%{name}");
+        return codec;
     }
 }

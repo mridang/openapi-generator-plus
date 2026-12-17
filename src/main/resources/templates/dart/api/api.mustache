@@ -53,7 +53,7 @@ enum {{serverTypeName}}{{enumTypeName}} {
 /// {{#hasDescription}}{{#lambda.dartDocLines}}{{{description}}}{{/lambda.dartDocLines}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
-  final {{#hasEnumValues}}{{serverTypeName}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}} {{camelName}};
+  final {{{variableType}}} {{camelName}};
 {{/serverVariables}}
 
   {{serverTypeName}}{{variantName}}({{#serverVariables}}this.{{camelName}}{{^-last}}, {{/-last}}{{/serverVariables}});
@@ -62,7 +62,7 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
   String getUrl() {
     var url = '{{#lambda.dartString}}{{{url}}}{{/lambda.dartString}}';
 {{#serverVariables}}
-    url = url.replaceAll('{' + '{{{name}}}' + '}', {{#hasEnumValues}}{{camelName}}.value{{/hasEnumValues}}{{^hasEnumValues}}{{camelName}}{{/hasEnumValues}});
+    url = url.replaceAll('{' + '{{{name}}}' + '}', {{camelName}}{{variableValueSuffix}});
 {{/serverVariables}}
     return url;
   }

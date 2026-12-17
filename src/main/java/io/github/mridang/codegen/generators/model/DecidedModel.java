@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -630,6 +631,18 @@ public final class DecidedModel {
             return this;
         }
 
+        /** The stored type as an RBS signature writes it. */
+        public String storedSignatureType() {
+            return RbsSpelling.of(storedTypeText());
+        }
+
+        /** The default without its freezing calls, for a value that is frozen as a whole. */
+        @Nullable
+        public String unfrozenDefaultText() {
+            final String text = defaultText();
+            return text == null ? null : text.replace(".freeze", "");
+        }
+
         /**
          * The printed type of the value the field holds, for a language whose enum is a set of constants
          * and whose field therefore holds the raw value: {@link #typeText()} with each enum the type
@@ -763,6 +776,11 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The expressions that read and write the field, by the name of their rule set. */
+        public java.util.Map<String, String> coded() {
+            return java.util.Objects.requireNonNull(shape()).codedAs(name(), String.valueOf(wireLiteral()));
         }
 
         /** What the field's value is: the scalar, container or referenced kind a codec branches on. */
@@ -1208,6 +1226,15 @@ public final class DecidedModel {
         }
 
         private String distinctTypeText = "";
+        /** The variant's name in snake case. */
+        public String snakeName() {
+            return NamingConvention.SNAKE_CASE.apply(name);
+        }
+
+        /** The type text with no whitespace. */
+        public String compactTypeText() {
+            return typeText.replaceAll("\\s+", "");
+        }
 
         void distinct(String text) {
             this.distinctTypeText = text;
@@ -1475,6 +1502,12 @@ public final class DecidedModel {
     }
 
     private List<String> defaultedTypes = List.of();
+
+    /** The names of the files that declare the models the field defaults name. */
+    public List<String> defaultedFiles() {
+        return defaultedTypes.stream().map(NamingConvention.SNAKE_CASE::apply)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     /**
      * The other models a field default names, sorted, as {@link #resolveDefaultedTypes} found them.
@@ -1820,6 +1853,16 @@ public final class DecidedModel {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    /** The stem of the names of the functions that read and write the model when it is a tuple. */
+    public String functionStem() {
+        return ShapeCodec.functionStem(typeName());
+    }
+
+    /** The type of the additional properties as an RBS signature writes it. */
+    public String additionalSignatureType() {
+        return RbsSpelling.of(additionalPropertiesType);
     }
 
     /** The printed type of additional properties, or null. */

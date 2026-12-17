@@ -157,7 +157,7 @@
      * wrong JSON type fails with a SerializationException and a null is
      * rejected unless the value schema is nullable. */
 {{#additionalShape}}
-    final additionalProperties = deserializeMap(additionalPropertyEntries, {{#nullable}}(Object? e) => deserializeNullable(e, {{>models/decode}}){{/nullable}}{{^nullable}}{{>models/decode}}{{/nullable}});
+    final additionalProperties = deserializeMap(additionalPropertyEntries, {{{coded.entryDecoder}}});
 {{/additionalShape}}
 {{/typedAdditionalProperties}}
 {{^typedAdditionalProperties}}
@@ -222,20 +222,20 @@
 {{#fields}}
 {{#required}}
 {{^nullable}}
-      {{name}}: {{#shape}}{{>models/read}}{{/shape}},
+      {{name}}: {{{coded.read}}},
 {{/nullable}}
 {{#nullable}}
-      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
+      {{name}}: {{{coded.readOptional}}},
 {{/nullable}}
 {{/required}}
 {{^required}}
 {{#defaultText}}
       /* A schema `default` fills in only when the key is OMITTED; an explicit
          `null` is a provided value and is kept. */
-      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{#shape}}{{>models/read_optional}}{{/shape}}) : {{{.}}},
+      {{name}}: json.containsKey('{{{wireLiteral}}}') ? ({{{coded.readOptional}}}) : {{{.}}},
 {{/defaultText}}
 {{^defaultText}}
-      {{name}}: {{#shape}}{{>models/read_optional}}{{/shape}},
+      {{name}}: {{{coded.readOptional}}},
 {{/defaultText}}
 {{/required}}
 {{/fields}}
@@ -255,7 +255,7 @@
     final json = <String, dynamic>{};
 {{#fields}}
 {{#strict}}
-    json['{{{wireLiteral}}}'] = {{>models/write}};
+    json['{{{wireLiteral}}}'] = {{{coded.write}}};
 {{/strict}}
 {{^strict}}
 {{#writesNull}}
@@ -264,7 +264,7 @@
     }
 {{/writesNull}}
     if ({{name}} != null) {
-      json['{{{wireLiteral}}}'] = {{>models/write_optional}};
+      json['{{{wireLiteral}}}'] = {{{coded.writeOptional}}};
     }
 {{/strict}}
 {{/fields}}
@@ -273,7 +273,7 @@
      * whose key equals a declared wire name is dropped, so no key is written
      * twice and the typed value wins. */
     for (final entry in additionalProperties.entries) {
-      json.putIfAbsent(entry.key, () => {{#additionalShape}}{{#projected}}{{#nullable}}entry.value == null ? null : {{/nullable}}{{>models/encode_open}}entry.value{{#nullable}}!{{/nullable}}{{>models/encode_close}}{{/projected}}{{^projected}}entry.value{{/projected}}{{/additionalShape}}{{^additionalShape}}entry.value{{/additionalShape}});
+      json.putIfAbsent(entry.key, () => {{#additionalShape}}{{{coded.entryValue}}}{{/additionalShape}}{{^additionalShape}}entry.value{{/additionalShape}});
     }
 {{/additionalPropertiesType}}
     return json;
@@ -422,7 +422,7 @@ class {{classname}} {
     try {
       return {{classname}}(
 {{#shape}}
-        {{>models/variant}},
+        {{{coded.variant}}},
 {{/shape}}
       );
     } catch (_) {}
@@ -521,7 +521,7 @@ class {{classname}} {
 {{^union}}
 {{^map}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{coded.variant}}});
     } catch (_) {}
 {{/map}}
 {{/union}}
@@ -567,17 +567,17 @@ class {{classname}} {
 {{#shape}}
 {{#object}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{coded.variant}}});
     } catch (_) {}
 {{/object}}
 {{#union}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{coded.variant}}});
     } catch (_) {}
 {{/union}}
 {{#map}}
     try {
-      return {{classname}}({{>models/variant}});
+      return {{classname}}({{{coded.variant}}});
     } catch (_) {}
 {{/map}}
 {{/shape}}
@@ -647,7 +647,7 @@ class {{classname}} {
     try {
       return {{classname}}(
 {{#shape}}
-        {{>models/variant}},
+        {{{coded.variant}}},
 {{/shape}}
       );
     } catch (_) {}
@@ -791,7 +791,7 @@ class {{classname}} {
 {{^union}}
 {{^map}}
     try {
-      decoded.add({{>models/variant}});
+      decoded.add({{{coded.variant}}});
     } catch (_) {}
 {{/map}}
 {{/union}}
@@ -799,21 +799,21 @@ class {{classname}} {
 {{#object}}
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add({{>models/variant}});
+        decoded.add({{{coded.variant}}});
       } catch (_) {}
     }
 {{/object}}
 {{#union}}
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add({{>models/variant}});
+        decoded.add({{{coded.variant}}});
       } catch (_) {}
     }
 {{/union}}
 {{#map}}
     if (json is Map<String, dynamic>) {
       try {
-        decoded.add({{>models/variant}});
+        decoded.add({{{coded.variant}}});
       } catch (_) {}
     }
 {{/map}}

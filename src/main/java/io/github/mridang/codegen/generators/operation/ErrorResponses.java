@@ -354,6 +354,8 @@ public final class ErrorResponses {
             final Map<String, Object> schema = new LinkedHashMap<>();
             schema.put("schemaName", e.getKey());
             schema.put("className", CodeNames.schemaErrorClassName(e.getKey(), suffix));
+            schema.put("classFile", io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(
+                    CodeNames.schemaErrorClassName(e.getKey(), suffix)));
             schema.put("parentStem", parent);
             schema.put("parentClassName", statusNamer.apply(parent));
             final List<String> ancestors = new ArrayList<>();

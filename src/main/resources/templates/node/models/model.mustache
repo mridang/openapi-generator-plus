@@ -26,7 +26,7 @@
 export const {{classname}} = {
 {{#vendorExtensions.decided.members}}
   {{#doc}}
-  /** {{#lambda.tsComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.tsComment}} */
+  /** {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}} */
   {{/doc}}
   {{{name}}}: {{{literal}}},
 {{/vendorExtensions.decided.members}}
@@ -44,7 +44,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -54,7 +54,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -66,7 +66,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -193,7 +193,7 @@ export class {{classname}} {
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -203,7 +203,7 @@ export class {{classname}} {
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -215,7 +215,7 @@ export class {{classname}} {
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -415,7 +415,7 @@ export const {{classname}} = {
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -425,7 +425,7 @@ export const {{classname}} = {
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -437,7 +437,7 @@ export const {{classname}} = {
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
+ * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -551,10 +551,10 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
-   * @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+   * @example {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.pluralExamples}}
 {{#pattern}}
-   * @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
+   * @pattern {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/pattern}}
 {{#minLength}}
    * @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
@@ -594,7 +594,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{/vendorExtensions.decided.notedDeprecated}}
 {{^vendorExtensions.decided.notedDeprecated}}
 {{#pattern}}
-  /** @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}} */
+  /** @pattern {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}} */
 {{/pattern}}
 {{#minLength}}
   /** @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
@@ -621,7 +621,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
-  /** @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}} */
+  /** @example {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}} */
 {{/vendorExtensions.pluralExamples}}
 {{#vendorExtensions.decided.notedReadOnly}}
   /** @readonly */
@@ -658,7 +658,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#holdsInt64}}
 {{^int64}}
   /* An array, set or map of int64 values: each element is read from its exact digits. */
-  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{>model_decode_arg}}), { toClassOnly: true })
+  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{{coded.decode}}}), { toClassOnly: true })
 {{/int64}}
 {{/holdsInt64}}
 {{#time}}
@@ -869,7 +869,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * Read by the serializer.
    */
   static readonly __decodeAdditionalProperties = (raw: Record<string, unknown>): Record<string, {{{vendorExtensions.decided.additionalPropertiesType}}}> =>
-    ObjectSerializer.deserializeMap(raw, {{>model_decode_arg}});
+    ObjectSerializer.deserializeMap(raw, {{{coded.decode}}});
 {{/vendorExtensions.decided.additionalShape}}
 
   /**

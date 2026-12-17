@@ -35,16 +35,16 @@ use {{invokerPackage}}\Models\{{.}};
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
- * {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}
+ * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/tagSummary}}
 {{#tagDescription}}
- * {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}
+ * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
- * {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}
+ * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/tagParent}}
 {{#tagExternalDocs}}
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/tagExternalDocs}}
  */
 class {{classname}} extends BaseApi implements {{classname}}Interface
@@ -72,7 +72,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
+     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
@@ -85,7 +85,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/isArray}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
+     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
 {{/vendorExtensions.pluralExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
@@ -117,7 +117,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
-     * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+     * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/externalDocs}}
      */
 {{#returnType}}

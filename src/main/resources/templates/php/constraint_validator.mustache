@@ -138,7 +138,7 @@ final class ConstraintValidator
             }
 {{/isMaxLength}}
 {{#isPattern}}
-            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{#lambda.phpRegex}}{{{pattern}}}{{/lambda.phpRegex}}{{/lambda.phpSingleQuoted}}')) {
+            if (!self::matches($property, '{{#lambda.phpSingleQuoted}}{{{patternText}}}{{/lambda.phpSingleQuoted}}')) {
                 self::refuse($path, '{{#lambda.phpSingleQuoted}}{{{message}}}{{/lambda.phpSingleQuoted}}');
             }
 {{/isPattern}}

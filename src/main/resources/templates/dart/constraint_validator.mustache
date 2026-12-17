@@ -42,7 +42,7 @@ void _validateValue(Object? value, String prefix) {
 {{#checks}}
 {{#isPattern}}
 
-final RegExp? _{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
+final RegExp? _{{patternName}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
 {{/isPattern}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
@@ -72,27 +72,27 @@ void _check{{classname}}({{classname}} value, String prefix) {
     }
 {{/isMaxLength}}
 {{#isPattern}}
-    if (_mismatch(_{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern, field)) {
+    if (_mismatch(_{{patternName}}Pattern, field)) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isPattern}}
 {{#isMinimum}}
-    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMinimum}}
 {{#isMaximum}}
-    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{{comparableLimit}}}{{/decimalNumber}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
 {{/isExclusiveMaximum}}

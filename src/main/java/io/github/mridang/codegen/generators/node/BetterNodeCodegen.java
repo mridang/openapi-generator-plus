@@ -594,24 +594,14 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Registers the node-only Mustache lambdas: {@code tsString} renders its
-     * raw content as an exact single-quoted string literal, and
-     * {@code tsComment} neutralises a block-comment terminator so spec prose
-     * cannot close a JSDoc comment early, and folds line breaks into spaces
-     * so a multi-line description stays inside its comment line.
+     * Registers the node-only Mustache lambda {@code tsString}, which renders its
+     * raw content as an exact single-quoted string literal.
      */
     @Override
     protected com.google.common.collect.ImmutableMap.Builder<String, com.samskivert.mustache.Mustache.Lambda>
             addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put("tsString", (fragment, writer) -> writer.write(toStringLiteral(fragment.execute())))
-                .put(
-                        "tsComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        fragment.execute()
-                                                .replace("*/", "*\\/")
-                                                .replaceAll("\\s*(\\r\\n|\\r|\\n)\\s*", " ")));
+                .put("tsString", (fragment, writer) -> writer.write(toStringLiteral(fragment.execute())));
     }
 
     /** {@inheritDoc} */

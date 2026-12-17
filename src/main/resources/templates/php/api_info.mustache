@@ -1,10 +1,10 @@
 <?php
 /**
 {{#appName}}
- * {{#lambda.phpdocDescription}}{{{.}}}{{/lambda.phpdocDescription}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/appName}}
 {{#appDescriptionProse}}
- * {{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}
+ * {{#lambda.docComment}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docComment}}
 {{/appDescriptionProse}}
  *
  * The version of the OpenAPI document: {{#version}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/version}}

@@ -138,4 +138,10 @@ class DocTextTest {
                 () -> assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", DocText.TagValue.PHPDOC.apply("(^[a-zA-Z0-9._%+-]+)")),
                 () -> assertEquals("sold Sold pets", DocText.TagValue.PHPDOC.apply("sold Sold pets")));
     }
+
+    @Test
+    void aLanguageCanKeepTheEdgesOfAFoldedLine() {
+        DocText text = new DocText(io.github.mridang.codegen.generators.node.NodeModelDescriptor.DESCRIPTOR);
+        org.junit.jupiter.api.Assertions.assertEquals(" a *\\/ b ", text.line(" a */ \n  b\n"));
+    }
 }

@@ -20,7 +20,7 @@ enum {{classname}}{{#vendorExtensions.decided.backedEnum}}: {{{vendorExtensions.
 {
 {{#vendorExtensions.decided.members}}
 {{#doc}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
+    /** {{#lambda.docComment}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.docComment}} */
 {{/doc}}
     case {{{name}}}{{#vendorExtensions.decided.backedEnum}} = {{{literal}}}{{/vendorExtensions.decided.backedEnum}};
 {{/vendorExtensions.decided.members}}
@@ -133,7 +133,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -143,7 +143,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -155,7 +155,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -282,7 +282,7 @@ class {{classname}} implements \Ds\Hashable
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -292,7 +292,7 @@ class {{classname}} implements \Ds\Hashable
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -304,7 +304,7 @@ class {{classname}} implements \Ds\Hashable
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -428,7 +428,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/externalDocumentation}}
  */
 {{/vendorExtensions.decided.notedDeprecated}}
@@ -438,7 +438,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 /**
  * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -450,7 +450,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 {{^description}}
 {{#externalDocumentation}}
 /**
- * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
+ * @see {{#lambda.docComment}}{{{url}}}{{/lambda.docComment}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -650,7 +650,7 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
 {{/example}}
 {{/bytesKind}}
 {{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
+     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
 {{/vendorExtensions.pluralExamples}}
 {{#readOnly}}
      * Read only: the server sets this value.
@@ -702,7 +702,7 @@ class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{vendorExtensi
     /** @example {{#lambda.docTagValue}}{{{.}}}{{/lambda.docTagValue}} */
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
-    /** @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}} */
+    /** @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}} */
 {{/vendorExtensions.pluralExamples}}
 {{#readOnly}}
     /** Read only: the server sets this value. */

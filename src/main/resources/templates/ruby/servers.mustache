@@ -20,7 +20,7 @@ module {{moduleName}}
 {{#decided.clientServerConfigs}}
     # Server {{serverIndex}}: +{{{serverUrl}}}+{{#serverDescription}}
     #
-    # {{#lambda.rubyComment}}{{{serverDescription}}}{{/lambda.rubyComment}}{{/serverDescription}}
+    # {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
     SERVER_{{serverIndex}} = ServerConfiguration.new(
       url_template: '{{#lambda.rubyQuoted}}{{{serverUrl}}}{{/lambda.rubyQuoted}}',
       description: {{#serverDescription}}'{{#lambda.rubyQuoted}}{{{serverDescription}}}{{/lambda.rubyQuoted}}'{{/serverDescription}}{{^serverDescription}}nil{{/serverDescription}},

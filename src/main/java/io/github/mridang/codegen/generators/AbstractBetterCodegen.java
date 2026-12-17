@@ -8113,6 +8113,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 enumVals.add(ev);
                             }
                             EnumMembers.dedupe(enumVals, "name");
+                            for (final Map<String, String> ev : enumVals) {
+                                ev.put("constantName", serverEnumMemberName(String.valueOf(ev.get("name"))));
+                            }
                             // Precomputed lowercase form so templates can use
                             // {{nameLowercase}} instead of invoking
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
@@ -8125,6 +8128,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             serverEnum.put("variantName", variantName);
                             serverEnums.add(serverEnum);
                         }
+                        varMap.put("variableType", hasEnum
+                                ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
+                                : typeMapping.getOrDefault("string", "string"));
+                        varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
@@ -8140,6 +8147,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
+    }
+
+    /** What this language appends to a server variable of an enum type to read its string. */
+    protected String serverEnumValueSuffix() {
+        return "";
+    }
+
+    /** How this language writes the constant of one admitted value of a server variable. */
+    protected String serverEnumMemberName(String name) {
+        return name;
+    }
+
+    /** How this language spells the names and literals of its client-side validator. */
+    protected ConstraintSpelling constraintSpelling() {
+        return ConstraintSpelling.plain();
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
@@ -9992,6 +10014,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        constraintModels.forEach(constraintSpelling()::spell);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

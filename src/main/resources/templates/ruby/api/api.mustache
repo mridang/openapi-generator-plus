@@ -22,7 +22,7 @@ module {{moduleName}}
     # Valid values for {{name}} in {{serverTypeName}}.
     module {{serverTypeName}}{{enumTypeName}}
 {{#enumValues}}
-      {{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}} = {{{literal}}}
+      {{{constantName}}} = {{{literal}}}
 {{/enumValues}}
     end
 {{/hasEnumValues}}
@@ -31,7 +31,7 @@ module {{moduleName}}
 {{#variants}}
 
 {{#hasDescription}}
-    # {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/hasDescription}}
 {{^hasDescription}}
     # {{variantName}} server variant.
@@ -44,7 +44,7 @@ module {{moduleName}}
         super()
 {{#serverVariables}}
 {{#hasEnumValues}}
-        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/enumValues}}]
+        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{^-last}}, {{/-last}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end
@@ -75,16 +75,16 @@ module {{moduleName}}
 
     # {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
-    # {{#lambda.rubyComment}}{{{tagSummary}}}{{/lambda.rubyComment}}
+    # {{#lambda.docCommentLine}}{{{tagSummary}}}{{/lambda.docCommentLine}}
 {{/tagSummary}}
 {{#tagDescription}}
-    # {{#lambda.rubyComment}}{{{tagDescription}}}{{/lambda.rubyComment}}
+    # {{#lambda.docCommentLine}}{{{tagDescription}}}{{/lambda.docCommentLine}}
 {{/tagDescription}}
 {{#tagParent}}
-    # {{#lambda.rubyComment}}It belongs to the {{{tagParent}}} API group.{{/lambda.rubyComment}}
+    # {{#lambda.docCommentLine}}It belongs to the {{{tagParent}}} API group.{{/lambda.docCommentLine}}
 {{/tagParent}}
 {{#tagExternalDocs}}
-    # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/tagExternalDocs}}
     class {{classname}} < BaseApi
       def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
@@ -94,15 +94,15 @@ module {{moduleName}}
     {{#operation}}
 {{#vendorExtensions.decidedCall.callStreamOnly}}
 
-      # {{#lambda.rubyDocComment}}{{{summary}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{summary}}}{{/lambda.docComment}}
 {{#notes}}
-      # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{notes}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.decidedCall.callScopeSummary}}
       # {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
 {{#vendorExtensions.decidedCall.callResponseSummaries}}
-      # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
@@ -114,7 +114,7 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
-      # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+      # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
       def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, stream_options = nil{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
 {{>api/operation_prelude}}
@@ -128,15 +128,15 @@ module {{moduleName}}
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 {{^vendorExtensions.decidedCall.callStreamOnly}}
 
-      # {{#lambda.rubyDocComment}}{{{summary}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{summary}}}{{/lambda.docComment}}
 {{#notes}}
-      # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{notes}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.decidedCall.callScopeSummary}}
       # {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
 {{#vendorExtensions.decidedCall.callResponseSummaries}}
-      # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
+      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
@@ -147,7 +147,7 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#externalDocs}}
-      # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+      # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
       def {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}}{{#servers}}{{#-first}}, server: nil{{/-first}}{{/servers}})
 {{#vendorExtensions.decidedCall.callReturns}}

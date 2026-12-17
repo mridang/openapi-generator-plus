@@ -1386,6 +1386,25 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".value";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSpelling constraintSpelling() {
+        return new io.github.mridang.codegen.generators.ConstraintSpelling(
+                name -> name,
+                (model, property) ->
+                        org.openapitools.codegen.utils.StringUtils.camelize(
+                                        model, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER)
+                                + org.openapitools.codegen.utils.StringUtils.camelize(property),
+                text -> text,
+                text -> text);
+    }
+
     /**
      * Continues a multi-line description inside a {@code ///} doc comment: every
      * line break is followed by the {@code ///} prefix, so the second line of a

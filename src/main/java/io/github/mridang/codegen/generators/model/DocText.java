@@ -214,6 +214,9 @@ public final class DocText {
 
     /** A text folded onto one line and made safe for the language's comment syntax. */
     public String line(String text) {
+        if (descriptor.docLineKeepsEdges()) {
+            return escapeLine(text.replaceAll("\\s*(\\r\\n|\\r|\\n)\\s*", " "));
+        }
         return escapeLine(singleLine(text));
     }
 

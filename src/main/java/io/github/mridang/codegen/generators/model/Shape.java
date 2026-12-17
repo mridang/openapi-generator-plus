@@ -52,6 +52,27 @@ public final class Shape {
         this.variantTypes = java.util.Collections.unmodifiableList(variantTypes);
     }
 
+    private ShapeCodec codec = ShapeCodec.none();
+
+    /** Gives the shape, and every shape inside it, the rules that write its read and write expressions. */
+    Shape coded(ShapeCodec rules) {
+        this.codec = rules;
+        if (item != null) {
+            item.coded(rules);
+        }
+        return this;
+    }
+
+    /** The expressions of the language's codec for a value of this shape, by the name of their rule set. */
+    public java.util.Map<String, String> coded() {
+        return codedAs("", "");
+    }
+
+    /** The expressions of the language's codec for a field of this shape, by the name of their rule set. */
+    java.util.Map<String, String> codedAs(String name, String wire) {
+        return ShapeCodec.view(codec, this, name, wire);
+    }
+
     static Shape scalar(TypeNode.Scalar scalar, String typeText, boolean nullable) {
         return new Shape(Kind.SCALAR, scalar, null, null, typeText, nullable, false, false, false,
                 java.util.Collections.<String>emptyList());

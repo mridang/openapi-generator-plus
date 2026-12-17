@@ -15,9 +15,9 @@ final class {{className}}
 {
     /**
 {{#decided.headers}}
-     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}{{/hasDescription}}
+     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
 {{#hasExample}}
-     *     Example: {{#lambda.phpdocDescription}}{{{example}}}{{/lambda.phpdocDescription}}
+     *     Example: {{#lambda.docComment}}{{{example}}}{{/lambda.docComment}}
 {{/hasExample}}
 {{/decided.headers}}
      */

@@ -13,26 +13,26 @@ typedef {{classname}} = ({{#fields}}{{{typeText}}}{{^-last}}, {{/-last}}{{/field
 /// Reads [json], a JSON array of exactly {{arity}} items, as a [{{classname}}].
 ///
 /// Any other length raises a [SerializationException].
-{{classname}} {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}FromJson(Object? json) {
+{{classname}} {{functionStem}}FromJson(Object? json) {
   final items = readTupleItems(json, {{arity}}, '{{classname}}');
   return (
 {{#fields}}
 {{#shape}}
-    ({{>models/decode}})(items[{{index}}]),
+    ({{{coded.decode}}})(items[{{index}}]),
 {{/shape}}
 {{/fields}}
   );
 }
 
 /// Writes [value] as a JSON array of its items in index order, or `null` for `null`.
-Object? {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}ToJson({{classname}}? value) {
+Object? {{functionStem}}ToJson({{classname}}? value) {
   if (value == null) {
     return null;
   }
   return [
 {{#fields}}
 {{#shape}}
-    {{>models/encode_open}}value.${{position}}{{>models/encode_close}},
+    {{{coded.encodeOpen}}}value.${{position}}{{{coded.encodeClose}}},
 {{/shape}}
 {{/fields}}
   ];

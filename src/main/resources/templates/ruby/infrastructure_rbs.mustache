@@ -894,7 +894,7 @@
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isPattern}}
-    {{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN: Regexp?
+    {{patternName}}_PATTERN: Regexp?
 {{/isPattern}}
 {{/checks}}
 {{/vendorExtensions.constraintProps}}
@@ -907,7 +907,7 @@
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
 {{#constraintModels}}
-    def self.check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}: (untyped, String) -> void
+    def self.check_{{vendorExtensions.validatorName}}: (untyped, String) -> void
 {{/constraintModels}}
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool

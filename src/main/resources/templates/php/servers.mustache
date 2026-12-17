@@ -23,9 +23,9 @@ final class Servers
 {
 {{#decided.clientServerConfigs}}
     /**
-     * Server {{serverIndex}}: {{#lambda.phpdocDescription}}{{{serverUrl}}}{{/lambda.phpdocDescription}}{{#serverDescription}}
+     * Server {{serverIndex}}: {{#lambda.docComment}}{{{serverUrl}}}{{/lambda.docComment}}{{#serverDescription}}
      *
-     * {{#lambda.phpdocDescription}}{{{serverDescription}}}{{/lambda.phpdocDescription}}{{/serverDescription}}
+     * {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
      */
     public static function server{{serverIndex}}(): ServerConfiguration
     {

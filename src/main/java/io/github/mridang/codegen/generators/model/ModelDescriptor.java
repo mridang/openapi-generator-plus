@@ -664,6 +664,8 @@ public final class ModelDescriptor {
     private final DocText.Unescape docProseUnescape;
     private final DocText.Escape docSingleLineEscape;
     private final DocText.TagValue docTagValueSpelling;
+    private final boolean docLineKeepsEdges;
+    private final ShapeCodec shapeCodec;
     @Nullable
     private final NamingConvention clientPropertyCasing;
     private final Set<String> clientPropertySuffixedWords;
@@ -692,6 +694,8 @@ public final class ModelDescriptor {
         this.docProseUnescape = b.docProseUnescape;
         this.docSingleLineEscape = b.docSingleLineEscape;
         this.docTagValueSpelling = b.docTagValueSpelling;
+        this.docLineKeepsEdges = b.docLineKeepsEdges;
+        this.shapeCodec = b.shapeCodec;
         this.language = b.language;
         this.summaryEndsWithPeriod = b.summaryEndsWithPeriod;
         this.flattensComposition = b.flattensComposition;
@@ -998,6 +1002,16 @@ public final class ModelDescriptor {
     /** What the language escapes in a text folded onto one line. */
     public DocText.Escape docSingleLineEscape() {
         return docSingleLineEscape;
+    }
+
+    /** How the language writes the expressions that read and write a value of each shape. */
+    public ShapeCodec shapeCodec() {
+        return shapeCodec;
+    }
+
+    /** Whether a folded line of documentation keeps the space at its two ends. */
+    public boolean docLineKeepsEdges() {
+        return docLineKeepsEdges;
     }
 
     /** How the value of a doc tag is spelled for the language's tag parser. */
@@ -3002,6 +3016,20 @@ public final class ModelDescriptor {
         private DocText.Unescape docProseUnescape = DocText.Unescape.DOUBLE_QUOTED;
         private DocText.Escape docSingleLineEscape = DocText.Escape.NONE;
         private DocText.TagValue docTagValueSpelling = DocText.TagValue.PLAIN;
+        private boolean docLineKeepsEdges;
+        private ShapeCodec shapeCodec = ShapeCodec.none();
+
+        /** How the language writes the expressions that read and write a value of each shape. */
+        public Builder shapeCodec(ShapeCodec codec) {
+            this.shapeCodec = codec;
+            return this;
+        }
+
+        /** A text folded onto one doc comment line keeps the space at its two ends. */
+        public Builder docLineKeepsEdges() {
+            this.docLineKeepsEdges = true;
+            return this;
+        }
 
         /** The continuation marker of a doc comment and how one line of prose is escaped inside it. */
         public Builder docComment(String prefix, DocText.Escape lineEscape) {

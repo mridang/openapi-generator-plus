@@ -26,7 +26,7 @@ export class Servers {
   /**
    * Server {{serverIndex}}: {{serverUrl}}{{#serverDescription}}
    *
-   * {{#lambda.tsComment}}{{{serverDescription}}}{{/lambda.tsComment}}{{/serverDescription}}
+   * {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
    */
 {{#hasVariables}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
     '{{{serverUrl}}}',

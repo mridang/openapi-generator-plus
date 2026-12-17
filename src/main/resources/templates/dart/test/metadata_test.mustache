@@ -39,7 +39,7 @@ void main() {
     test('the repository link is declared in the package metadata and the README', tags: ['langdart046'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('repository: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Repository: <{{{.}}}>'));
     });
@@ -48,7 +48,7 @@ void main() {
     test('the homepage link is declared in the package metadata and the README', tags: ['langdart047'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('homepage: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Homepage: <{{{.}}}>'));
     });
@@ -57,7 +57,7 @@ void main() {
     test('the issue tracker link is declared in the package metadata and the README', tags: ['langdart048'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('issue_tracker: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Issues: <{{{.}}}>'));
     });
@@ -66,7 +66,7 @@ void main() {
     test('the documentation link is declared in the package metadata and the README', tags: ['langdart049'], () {
       final root = Directory.current.path;
       expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
-          contains('documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+          contains('documentation: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"'));
       expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Documentation: <{{{.}}}>'));
     });

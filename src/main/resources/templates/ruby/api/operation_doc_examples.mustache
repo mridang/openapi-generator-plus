@@ -2,15 +2,15 @@
       #
 {{/vendorExtensions.op.hasOperationExamples}}
 {{#vendorExtensions.decidedCall.callExamples}}
-      # {{#lambda.rubyComment}}{{{heading}}}{{/lambda.rubyComment}} example: {{#lambda.rubyComment}}{{{summary}}}{{/lambda.rubyComment}}
+      # {{#lambda.docCommentLine}}{{{heading}}}{{/lambda.docCommentLine}} example: {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
 {{#hasDescription}}
-      # {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
+      # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/hasDescription}}
-      # {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
+      # {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decidedCall.callExamples}}
 {{#vendorExtensions.op.hasExposedExtensions}}
       #
 {{/vendorExtensions.op.hasExposedExtensions}}
 {{#vendorExtensions.decidedCall.callExposedExtensions}}
-      # Extension {{#lambda.rubyComment}}{{{name}}}{{/lambda.rubyComment}}: {{#lambda.rubyComment}}{{{value}}}{{/lambda.rubyComment}}
+      # Extension {{#lambda.docCommentLine}}{{{name}}}{{/lambda.docCommentLine}}: {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decidedCall.callExposedExtensions}}

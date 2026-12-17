@@ -8,16 +8,16 @@ description: "Generated API client for {{#appName}}{{{.}}}{{/appName}}"
 {{/appDescription}}
 version: {{{packageVersion}}}
 {{#homepageUrl}}
-homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
+homepage: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"
 {{/homepageUrl}}
 {{#repositoryUrl}}
-repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
+repository: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"
 {{/repositoryUrl}}
 {{#issueTrackerUrl}}
-issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
+issue_tracker: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"
 {{/issueTrackerUrl}}
 {{#documentationUrl}}
-documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
+documentation: "{{#lambda.doubleQuotedBody}}{{{.}}}{{/lambda.doubleQuotedBody}}"
 {{/documentationUrl}}
 
 environment:
