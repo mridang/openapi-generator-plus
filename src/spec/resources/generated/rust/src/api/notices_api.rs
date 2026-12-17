@@ -24,8 +24,6 @@ use crate::body_source::BodySource;
 use crate::configuration::Configuration;
 use crate::errors::api_exception::ApiException;
 use crate::models::*;
-use crate::value_serializer;
-use crate::value_serializer::SerializedValue;
 
 /// NoticesApi provides methods for the Notices API group.
 #[derive(Clone)]
