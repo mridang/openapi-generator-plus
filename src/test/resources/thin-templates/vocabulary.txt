@@ -207,6 +207,8 @@ collection extras
 collection fallbacks
 collection fieldConstructors
 collection externalLinks
+collection lines
+collection vendorExtensions.importGroups
 collection modelFields
 collection tupleFields
 collection fillsDefault

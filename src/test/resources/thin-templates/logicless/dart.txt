@@ -321,6 +321,8 @@ loop guarded
 loop headerParams
 loop headers
 loop imports
+loop lines
+loop vendorExtensions.importGroups
 loop integers
 loop keyed
 loop longKinds

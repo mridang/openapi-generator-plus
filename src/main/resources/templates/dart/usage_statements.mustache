@@ -10,11 +10,11 @@ final client = {{clientClassName}}.withToken(host: host, accessToken: token);
 {{#dartExampleCalls}}
 try {
 {{#returning}}
-  final result = await client.{{property}}.{{operationId}}({{#nulls}}{{.}}{{/nulls}});
+  final result = await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
   print(result);
 {{/returning}}
 {{#silent}}
-  await client.{{property}}.{{operationId}}({{#nulls}}{{.}}{{/nulls}});
+  await client.{{property}}.{{operationId}}({{#nulls}}null{{.}}{{/nulls}});
 {{/silent}}
 } finally {
   client.close();

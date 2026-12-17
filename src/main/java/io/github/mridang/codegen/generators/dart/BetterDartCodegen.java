@@ -1821,16 +1821,30 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     (text.startsWith("import 'dart:") ? sdk : text.startsWith("import 'package:") ? packages : support)
                             .add(text);
                 }
-                final List<String> groups = new ArrayList<>();
-                for (final List<?> group : List.of(sdk, packages, support, (List<?>) extensions.get("modelImportLines"))) {
-                    if (!group.isEmpty()) {
-                        groups.add(group.stream().map(Object::toString).collect(java.util.stream.Collectors.joining("\n")));
-                    }
-                }
-                extensions.put("importBlock", String.join("\n\n", groups));
+                extensions.put("importGroups",
+                        importGroups(List.of(sdk, packages, support, (List<?>) extensions.get("modelImportLines"))));
             }
         }
         return result;
+    }
+
+    /**
+     * The groups of imports that have a line, each with its lines and with the separator that goes before
+     * it. A line carries the line break that follows it, except the last line of a group.
+     */
+    static List<Map<String, Object>> importGroups(final List<? extends List<?>> groups) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final List<?> group : groups) {
+            if (group.isEmpty()) {
+                continue;
+            }
+            final List<String> lines = new ArrayList<>();
+            for (int i = 0; i < group.size(); i++) {
+                lines.add(group.get(i) + (i == group.size() - 1 ? "" : "\n"));
+            }
+            out.add(Map.of("separator", out.isEmpty() ? "" : "\n\n", "lines", lines));
+        }
+        return out;
     }
 
     private DartModelView modelView(CodegenModel model) {

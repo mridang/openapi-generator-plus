@@ -458,7 +458,7 @@ public final class DartSupportViews {
         final List<Map<String, Object>> withOptions = new ArrayList<>();
         for (int i = 0; i < arguments.size(); i++) {
             final Map<?, ?> argument = map(arguments.get(i));
-            nulls.add(i == arguments.size() - 1 ? "null" : "null, ");
+            nulls.add(i == arguments.size() - 1 ? "" : ", ");
             final boolean options = ((DecidedArgumentSlot) Objects.requireNonNull(argument.get("decidedSlot")))
                     .slotOptions();
             final Map<String, Object> row = new HashMap<>();

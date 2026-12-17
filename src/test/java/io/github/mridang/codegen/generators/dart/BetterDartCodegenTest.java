@@ -1068,6 +1068,45 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  @DisplayName("import groups without a line are left out and the others are set apart")
+  void importGroupsAreSeparated() {
+    assertThat(BetterDartCodegen.importGroups(
+            List.of(List.of(), List.of("import 'a';", "import 'b';"), List.of("import 'c';"))))
+        .containsExactly(
+            Map.of("separator", "", "lines", List.of("import 'a';\n", "import 'b';")),
+            Map.of("separator", "\n\n", "lines", List.of("import 'c';")));
+  }
+
+  @Test
+  @DisplayName("tests and examples are printed exactly when they are generated")
+  void testAndExampleListsFollowTheOptions() {
+    for (final boolean on : List.of(true, false)) {
+      final BetterDartCodegen codegen = new BetterDartCodegen();
+      codegen.additionalProperties().put("generateTests", on);
+      codegen.additionalProperties().put("generateExamples", on);
+      codegen.processOpts();
+      assertThat((List<?>) codegen.additionalProperties().get("dartTests")).hasSize(on ? 1 : 0);
+      assertThat((List<?>) codegen.additionalProperties().get("dartExamples")).hasSize(on ? 1 : 0);
+    }
+  }
+
+  @Test
+  @DisplayName("an error schema file is rendered with its header and its decided parts")
+  void errorSchemaFilesAreDecorated() {
+    final Map<String, Object> context = new HashMap<>();
+    context.put("className", "ClashException");
+    context.put("parentClassName", "ApiException");
+    context.put("parentIsApi", true);
+    context.put("schemaName", "Clash");
+    context.put("schemaFilename", "clash");
+    context.put("statuses", List.of(409));
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertThat(codegen.renderOptionsTemplate(codegen.errorSchemaTemplate(), context))
+        .contains("class ClashException extends ApiException");
+    assertThat(context).containsKeys("dartHeader", "dartStatuses");
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }

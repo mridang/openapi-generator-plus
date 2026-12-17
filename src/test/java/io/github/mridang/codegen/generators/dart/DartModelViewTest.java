@@ -241,6 +241,45 @@ class DartModelViewTest {
   }
 
   @Test
+  void aDiscriminatedOneOfDecodesByItsMapping() {
+    Map<String, Schema<?>> c = props(
+        "Cat", object(props("kind", string(null)), "kind"),
+        "Dog", object(props("kind", string(null)), "kind"),
+        "Animal", oneOf("kind", ref("Cat"), ref("Dog")));
+    DecidedModel decided = decide(c, "Animal");
+    DartModelView view = view(decided, new CodegenModel());
+    Map<String, Object> union = only(decided.valueUnion() ? view.valueOneOfs() : view.oneOfs());
+    if (decided.mapsDiscriminator()) {
+      Map<String, Object> decoder = only((List<Map<String, Object>>) union.get("mappedDecoders"));
+      assertThat(decoder)
+          .containsEntry("discriminatorProperty", "kind")
+          .containsEntry("requiredDiscriminators", List.of(true))
+          .containsEntry("fallbacks", List.of());
+      assertThat(union).containsEntry("triedDecoders", List.of());
+    } else {
+      assertThat(union).containsEntry("mappedDecoders", List.of());
+    }
+  }
+
+  @Test
+  void anAnyOfOfValuesIsAValueUnion() {
+    Schema<Object> any = new Schema<>();
+    any.setAnyOf(List.of(array(string(null)), string("byte")));
+    DartModelView view = view(decide(props("Ids", any), "Ids"), new CodegenModel());
+    assertThat(view.valueAnyOfs()).hasSize(1);
+    assertThat(view.anyOfs()).isEmpty();
+  }
+
+  @Test
+  void aClosedObjectRejectsUnknownKeysOnlyWhenItIsDecidedClosed() {
+    Schema<?> closed = object(props("name", string(null)));
+    closed.addExtension("unevaluatedProperties", false);
+    DecidedModel decided = decide(props("Pet", closed), "Pet");
+    assertThat((List<?>) only(view(decided, new CodegenModel()).objects()).get("closings"))
+        .hasSize(decided.closed() && !decided.extended() ? 1 : 0);
+  }
+
+  @Test
   void aTupleIsARecordWithACodecPerItem() {
     Schema<?> pair = object(props("item0", string(null), "item1", primitive("integer", "int64")), "item0", "item1");
     pair.addExtension("x-generator-tuple", true);

@@ -166,7 +166,7 @@ class DartSupportViewsTest {
         .containsEntry("property", "pets")
         .containsEntry("returning", List.of(true))
         .containsEntry("silent", List.of())
-        .containsEntry("nulls", List.of("null, ", "null"))
+        .containsEntry("nulls", List.of(", ", ""))
         .containsEntry("arguments", List.of(
             Map.of("placeholders", List.of(true), "optionsTypes", List.of()),
             Map.of("placeholders", List.of(), "optionsTypes", List.of("FindOptions"))));

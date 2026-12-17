@@ -3,7 +3,7 @@
 {{#dartModels}}
 {{>tuple_model}}
 {{#vendorExtensions.dartModel.classFile}}
-{{{vendorExtensions.importBlock}}}
+{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
 
 {{#vendorExtensions.dartModel.enumerations}}
 {{#descriptions}}
