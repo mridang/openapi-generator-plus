@@ -82,6 +82,8 @@ class PythonModelViewTest {
         assertEquals(NO, view.mappedUnions());
         assertEquals(List.of(), view.discriminatorMapping());
         assertEquals(List.of(), view(new CodegenModel()).discriminatorMapping());
+        assertEquals(List.of(), view.discriminatorValues());
+        assertEquals(List.of(), view(new CodegenModel()).discriminatorValues());
     }
 
     @Test

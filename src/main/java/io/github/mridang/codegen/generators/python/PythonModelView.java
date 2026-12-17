@@ -169,6 +169,12 @@ public final class PythonModelView {
         return view instanceof DecidedModel ? ((DecidedModel) view).discriminatorMapping() : List.of();
     }
 
+    /** Every mapped value, including those that select a variant which is no model. */
+    public List<DecidedModel.Mapping> discriminatorValues() {
+        final Object view = model.vendorExtensions.get("decided");
+        return view instanceof DecidedModel ? ((DecidedModel) view).allMapping() : List.of();
+    }
+
     public List<Boolean> mappedUnions() {
         return when(DecidedModel::discriminatedByMapping);
     }

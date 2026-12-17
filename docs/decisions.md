@@ -986,6 +986,18 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A child of an `allOf` base that keeps its discriminator may list an inherited optional property as required; the property stays optional in the child, because a subclass cannot narrow the type of an inherited member.
 
+## D283: Inline objects in a property of a nested allOf become components
+
+**Decision.** An inline object, or an array of inline objects, in a property of an `allOf` that sits inside another `allOf` is hoisted into a component before generation, for all twelve SDKs at once (`HoistNestedAllOfObjectsRule`). The component is named after the owning component and the property (`MeetingRegistrantListRegistrantsItem` for the items of `registrants`), numbered when the name is taken, and the property refers to it. The stock inliner leaves these objects inline, so the SDKs typed the property with a model that was never written (#460).
+
+**Consequences.** A property of a direct `allOf` member, or of the schema itself, is still named by the stock inliner, so no name that compiled before changes.
+
+## D284: A mapped discriminator value may select a variant that is no model
+
+**Decision.** A discriminator value that the document maps to a variant with no generated model (an empty closed object, typed as the free-form object) is kept in `DecidedModel.plainMapping()` and read, together with the models, through `allMapping()`. Node lists it in `DISCRIMINATOR_MAPPING` and decodes it as the plain object; Python lists it in `discriminator_value_class_map`. The model list `discriminatorMapping()` is unchanged, because the imports and class lookups of the other languages need a file (#456).
+
+**Consequences.** Languages that pick a variant by shape accepted such a payload already. A language that reads the model list does not change.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

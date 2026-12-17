@@ -553,6 +553,31 @@ class ModelRendererTest {
     }
 
     @Test
+    void aMappedValueOfAVariantThatIsNoModelIsKeptAsAPlainMapping() {
+        Map<String, Schema<?>> components = discriminated(Map.of(
+                "cat", "#/components/schemas/Cat", "bare", "#/components/schemas/Bare"));
+        Schema<?> bare = io.github.mridang.codegen.generators.helpers.ModelFixtures.object(new java.util.LinkedHashMap<>());
+        bare.setAdditionalProperties(false);
+        components.put("Bare", bare);
+        @SuppressWarnings("rawtypes")
+        List<Schema> alternatives = new ArrayList<>();
+        alternatives.add(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"));
+        alternatives.add(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Bare"));
+        components.get("Pet").setOneOf(alternatives);
+
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+
+        assertEquals(List.of("cat"), pet.discriminatorMapping().stream().map(DecidedModel.Mapping::value)
+                .collect(java.util.stream.Collectors.toList()));
+        assertEquals(List.of("bare"), pet.plainMapping().stream().map(DecidedModel.Mapping::value)
+                .collect(java.util.stream.Collectors.toList()));
+        assertEquals(List.of("bare", "cat"), pet.allMapping().stream().map(DecidedModel.Mapping::value)
+                .collect(java.util.stream.Collectors.toList()));
+        assertTrue(pet.allMapping().get(1).last());
+        assertFalse(pet.allMapping().get(0).last());
+    }
+
+    @Test
     void aDefaultMappingIsTheVariantAnUnlistedValueFallsBackTo() {
         PipelineInput input = new PipelineInput(w -> w, Map.of(), java.util.Set.of(), Map.of(),
                 java.util.function.UnaryOperator.identity(), Map.of("Pet", "Dog"));

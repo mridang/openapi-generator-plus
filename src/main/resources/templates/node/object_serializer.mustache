@@ -692,6 +692,9 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   if (name === 'unknown' || name === 'any') {
     return json;
   }
+  if (name === 'object') {
+    return json !== null && typeof json === 'object' && !Array.isArray(json) ? json : NO_VARIANT_MATCH;
+  }
   if (name === 'bigint') {
     return decodeInt64Variant(json);
   }
@@ -1566,6 +1569,11 @@ export class ObjectSerializer {
               );
               revalidateNestedFields(variant);
               return new (cls as unknown as new (i: unknown) => T)(variant);
+            }
+            /* A mapped value may select a variant that is no model class, such as an empty closed object. */
+            const plain = decodePlainVariant(json, targetName);
+            if (plain !== NO_VARIANT_MATCH) {
+              return new (cls as unknown as new (i: unknown) => T)(plain);
             }
             /**
              * 4.7 — The mapping names a class that doesn't exist in the

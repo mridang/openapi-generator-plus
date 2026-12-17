@@ -206,7 +206,7 @@ final class NodeModelBlocks {
         final Object fallback = model.vendorExtensions.get("discriminatorDefault");
         discriminator.put("defaults", set(fallback) ? List.of(text(fallback)) : List.of());
         final List<Map<String, Object>> mapping = new ArrayList<>();
-        for (final DecidedModel.Mapping entry : decided.discriminatorMapping()) {
+        for (final DecidedModel.Mapping entry : decided.allMapping()) {
             mapping.add(Map.of("value", text(entry.value()), "typeName", text(entry.typeName()),
                     "separator", entry.last() ? "" : ","));
         }

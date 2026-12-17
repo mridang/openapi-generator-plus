@@ -1234,6 +1234,24 @@ class BetterNodeCodegenTest {
         assertTrue(generatedFile(out, "src/models/sink.ts").contains("'app-portal': 'AppPortalSink'"));
     }
 
+    /** A discriminator value that maps to a variant with no properties is listed, so it decodes. */
+    @Test
+    void aMappedValueOfAnEmptyVariantIsListedInTheMapping() throws IOException {
+        final String spec = HYPHENATED_MAPPING_SPEC
+                .replace("AppPortalSink", "Keyed").replace("EventCatalogSink", "Bare")
+                .replace("app-portal", "keyed").replace("event-catalog", "bare")
+                .replace("    Bare:\n      type: object\n      required: [type]\n      properties:\n"
+                        + "        type:\n          type: string\n",
+                        "    Bare:\n      type: object\n      additionalProperties: false\n");
+        final Path out = Files.createTempDirectory("node-empty-variant").toAbsolutePath();
+        final Path file = Files.createTempFile("node-empty-variant", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/sink.ts");
+        assertTrue(model.contains("'bare': 'object'"), model);
+        assertTrue(model.contains("'keyed': 'Keyed'"), model);
+    }
+
     /** A null default on a nullable uri property is the null literal, not the string "null". */
     @Test
     void aNullDefaultOnANullableUriIsTheNullLiteral() throws IOException {

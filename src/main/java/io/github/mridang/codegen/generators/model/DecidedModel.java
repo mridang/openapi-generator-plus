@@ -1417,6 +1417,44 @@ public final class DecidedModel {
         return discriminatorMapping;
     }
 
+    private List<Mapping> plainMapping = Collections.emptyList();
+
+    /** Records the mapped values that select a variant which is no model (a free-form object). */
+    DecidedModel plainMapping(List<Mapping> mapping) {
+        this.plainMapping = Collections.unmodifiableList(mapping);
+        return this;
+    }
+
+    /**
+     * The discriminator values the document maps to a variant that is no generated model, such as an
+     * empty closed object, each with the variant's type text. {@link #discriminatorMapping()} omits
+     * them, because no model file or class backs them; a language that selects the variant by name
+     * adds them to what it reads, so the value still decodes.
+     */
+    public List<Mapping> plainMapping() {
+        return plainMapping;
+    }
+
+    /**
+     * Every mapped value, in order of value: the models of {@link #discriminatorMapping()} and the
+     * plain variants of {@link #plainMapping()}, with the last entry flagged.
+     */
+    public List<Mapping> allMapping() {
+        final java.util.TreeMap<String, Mapping> byValue = new java.util.TreeMap<>();
+        for (Mapping entry : discriminatorMapping) {
+            byValue.put(entry.value(), entry);
+        }
+        for (Mapping entry : plainMapping) {
+            byValue.putIfAbsent(entry.value(), entry);
+        }
+        final List<Mapping> out = new ArrayList<>();
+        for (Mapping entry : byValue.values()) {
+            out.add(new Mapping(entry.value(), entry.typeName(), out.size() == byValue.size() - 1,
+                    entry.variantName(), entry.variantType(), entry.fileName()));
+        }
+        return out;
+    }
+
     /** The shape of the values of additional properties, or null when the schema declares no value type. */
     @Nullable
     public Shape additionalShape() {
@@ -2115,6 +2153,7 @@ public final class DecidedModel {
         this.rawKind = from.rawKind;
         this.declaringField = from.declaringField;
         this.discriminatorMapping = from.discriminatorMapping;
+        this.plainMapping = from.plainMapping;
         this.additionalShape = from.additionalShape;
         this.modelFiles = from.modelFiles;
         this.typeRefs = from.typeRefs;
