@@ -343,6 +343,11 @@ public final class DecidedParameter {
         return !valueWireBase64() && !valueWireUuid();
     }
 
+    /** Whether the parameter is the request body. */
+    public boolean paramBody() {
+        return parameter.isBodyParam;
+    }
+
     @Nullable
     private Object decorator(String key) {
         final Object decorators = parameter.vendorExtensions.get("param");

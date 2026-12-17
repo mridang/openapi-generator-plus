@@ -22,9 +22,9 @@ class {{className}}(
 {{#description}}
     /**
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{#pluralExamples}}
+{{#decidedRow.rowPluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/pluralExamples}}
+{{/decidedRow.rowPluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
@@ -35,21 +35,21 @@ class {{className}}(
     @Deprecated("This parameter is deprecated.")
 {{/deprecated}}
 {{^deprecated}}
-{{#hasPluralExamples}}
+{{#decidedRow.rowHasPluralExamples}}
     /**
 {{#description}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
-{{#pluralExamples}}
+{{#decidedRow.rowPluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/pluralExamples}}
+{{/decidedRow.rowPluralExamples}}
      */
-{{/hasPluralExamples}}
-{{^hasPluralExamples}}
+{{/decidedRow.rowHasPluralExamples}}
+{{^decidedRow.rowHasPluralExamples}}
 {{#description}}
     /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
-{{/hasPluralExamples}}
+{{/decidedRow.rowHasPluralExamples}}
 {{/deprecated}}
     val {{paramName}}: {{{dataType}}}{{#decidedRow.rowRequiredNullable}}?{{/decidedRow.rowRequiredNullable}},
 {{/decidedFile.fileRequiredParams}}
@@ -58,9 +58,9 @@ class {{className}}(
 {{#description}}
     /**
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
-{{#pluralExamples}}
+{{#decidedRow.rowPluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/pluralExamples}}
+{{/decidedRow.rowPluralExamples}}
      *
      * @deprecated This parameter is deprecated.
      */
@@ -71,21 +71,21 @@ class {{className}}(
     @Deprecated("This parameter is deprecated.")
 {{/deprecated}}
 {{^deprecated}}
-{{#hasPluralExamples}}
+{{#decidedRow.rowHasPluralExamples}}
     /**
 {{#description}}
      * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
-{{#pluralExamples}}
+{{#decidedRow.rowPluralExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/pluralExamples}}
+{{/decidedRow.rowPluralExamples}}
      */
-{{/hasPluralExamples}}
-{{^hasPluralExamples}}
+{{/decidedRow.rowHasPluralExamples}}
+{{^decidedRow.rowHasPluralExamples}}
 {{#description}}
     /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/description}}
-{{/hasPluralExamples}}
+{{/decidedRow.rowHasPluralExamples}}
 {{/deprecated}}
 {{! defaulted-body-param: a schema default on an optional param must surface as
     the Kotlin parameter default ONLY for a body param, whose value the SDK
@@ -98,7 +98,7 @@ class {{className}}(
     a string body default is the bare token and must be quoted to form a valid
     String literal, while numeric/boolean/enum-reference defaults are already
     valid Kotlin expressions and are emitted verbatim. }}
-    val {{paramName}}: {{{dataType}}}? = {{#isBodyParam}}{{#defaultValue}}{{#isString}}"{{{defaultValue}}}"{{/isString}}{{^isString}}{{{defaultValue}}}{{/isString}}{{/defaultValue}}{{^defaultValue}}null{{/defaultValue}}{{/isBodyParam}}{{^isBodyParam}}null{{/isBodyParam}},
+    val {{paramName}}: {{{dataType}}}? = {{#decidedRow.rowIsBodyParam}}{{#decidedRow.rowDefaultValue}}{{#isString}}"{{{defaultValue}}}"{{/isString}}{{^isString}}{{{defaultValue}}}{{/isString}}{{/decidedRow.rowDefaultValue}}{{^decidedRow.rowDefaultValue}}null{{/decidedRow.rowDefaultValue}}{{/decidedRow.rowIsBodyParam}}{{^decidedRow.rowIsBodyParam}}null{{/decidedRow.rowIsBodyParam}},
 {{/decidedFile.fileOptionalParams}}
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's

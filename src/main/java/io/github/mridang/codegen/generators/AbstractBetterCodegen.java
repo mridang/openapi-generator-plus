@@ -6442,6 +6442,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             entry.put("summary", "Example");
             entry.put("description", "");
             entry.put("value", DocExamples.render(resolved.getExample()));
+            DecidedViews.examples(cp.vendorExtensions);
             cp.vendorExtensions.put("pluralExamples", new ArrayList<>(List.of(entry)));
         }
         if (resolved != null) {

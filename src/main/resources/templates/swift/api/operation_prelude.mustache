@@ -87,7 +87,7 @@
         }
 {{/vendorExtensions.decided.opDeclaresServers}}
 
-        {{#queryParams.0}}var{{/queryParams.0}}{{^queryParams.0}}let{{/queryParams.0}} queryParams: OrderedParams<Any?> = [:]
+        {{#vendorExtensions.decided.opQueryParameters}}var{{/vendorExtensions.decided.opQueryParameters}}{{^vendorExtensions.decided.opQueryParameters}}let{{/vendorExtensions.decided.opQueryParameters}} queryParams: OrderedParams<Any?> = [:]
 {{#queryParams}}
 {{#vendorExtensions.decided.queryRequiredNullable}}
         if let val = options.{{paramName}} {
@@ -188,7 +188,7 @@
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{/queryParams}}
 
-        {{#headerParams.0}}var{{/headerParams.0}}{{^headerParams.0}}{{#hasCookieParams}}var{{/hasCookieParams}}{{^hasCookieParams}}let{{/hasCookieParams}}{{/headerParams.0}} headerParams: [String: String] = [:]
+        {{#vendorExtensions.decided.opHeadersMutable}}var{{/vendorExtensions.decided.opHeadersMutable}}{{^vendorExtensions.decided.opHeadersMutable}}let{{/vendorExtensions.decided.opHeadersMutable}} headerParams: [String: String] = [:]
 {{#headerParams}}
 {{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
@@ -206,7 +206,7 @@
         }
 {{/vendorExtensions.decided.paramOptionsRequired}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieParameters}}
         var cookieParts: [String] = []
         /* Operation-level cookie params are interpolated straight into the
          * Cookie request header. A value made only of RFC 6265 cookie-octets
@@ -278,7 +278,7 @@
         if !cookieParts.isEmpty {
             headerParams["Cookie"] = cookieParts.joined(separator: "; ")
         }
-{{/hasCookieParams}}
+{{/vendorExtensions.decided.opCookieParameters}}
 
 {{#vendorExtensions.decided.opFormFields}}
         /* Form fields are stored as `Any` so array values survive as arrays
@@ -384,11 +384,11 @@
             operation: "{{classname}}.{{operationId}}",
             operationId: "{{#lambda.swiftString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.swiftString}}",
             urlTemplate: "{{#lambda.swiftString}}{{{path}}}{{/lambda.swiftString}}"{{#vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.paramBinary}},
-            rawBody: true{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.op.hasOptionsObject}},
+            rawBody: true{{/vendorExtensions.decided.paramBinary}}{{/vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.opHasOptionsObject}},
             timeout: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}timeout,
             requestHeaders: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}headers,
             maxRetries: {{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}maxRetries,
-            rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.decided.pagingUrlPaged}}{{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}rawQuery{{/vendorExtensions.op.hasOptionsObject}}{{#vendorExtensions.decided.opHasErrorSchemaResponses}},
+            rawQuery: {{#vendorExtensions.decided.pagingUrlPaged}}pageURL != nil ? nil : {{/vendorExtensions.decided.pagingUrlPaged}}{{#vendorExtensions.decided.opOptionsParamRequired}}options.{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}options?.{{/vendorExtensions.decided.opOptionsParamRequired}}rawQuery{{/vendorExtensions.decided.opHasOptionsObject}}{{#vendorExtensions.decided.opHasErrorSchemaResponses}},
             errorSchemas: [
 {{#vendorExtensions.decided.opErrorSchemaResponses}}
                 "{{status}}": {{{schemaClassName}}}.fromErrorResponse{{^decidedRow.rowIsLast}},{{/decidedRow.rowIsLast}}

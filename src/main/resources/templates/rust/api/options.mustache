@@ -29,13 +29,13 @@ pub struct {{className}} {
 {{#description}}
     /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
-{{#pluralExamples}}
+{{#decidedRow.rowPluralExamples}}
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
-{{/pluralExamples}}
+{{/decidedRow.rowPluralExamples}}
 {{#deprecated}}
     #[deprecated]
 {{/deprecated}}

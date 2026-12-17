@@ -148,6 +148,7 @@ public final class DocExamples {
             if (property.vendorExtensions == null) {
                 property.vendorExtensions = new HashMap<>();
             }
+            io.github.mridang.codegen.generators.files.DecidedViews.examples(property.vendorExtensions);
             property.vendorExtensions.put("pluralExamples", examples);
         }
     }

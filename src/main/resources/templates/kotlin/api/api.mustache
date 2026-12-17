@@ -38,9 +38,9 @@ import {{package}}.options.{{optionsClassName}}
 {{/decidedFile.fileOptionsImports}}
 {{#operations}}
 {{#operation}}
-{{#vendorExtensions.op.successVariants}}
+{{#vendorExtensions.decided.opSuccessVariants}}
 {{{importLine}}}
-{{/vendorExtensions.op.successVariants}}
+{{/vendorExtensions.decided.opSuccessVariants}}
 {{/operation}}
 {{/operations}}
 
@@ -135,10 +135,10 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
@@ -172,7 +172,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#vendorExtensions.decided.opFormFields}}formBody{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
                 {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#decidedRow.rowSchemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},
@@ -219,16 +219,16 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.decided.namedExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
-     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.pluralExamples}}
+     * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#vendorExtensions.decided.opDeprecated}} (deprecated){{/vendorExtensions.decided.opDeprecated}}
+{{#vendorExtensions.decided.namedExamples}}
      * Example — {{{summary}}}: `{{{value}}}`
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.namedExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
@@ -314,7 +314,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 path,
                 queryParams,
                 headerParams,
-                {{#hasFormParams}}formBody{{/hasFormParams}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
+                {{#vendorExtensions.decided.opFormFields}}formBody{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}{{#vendorExtensions.decidedCall.callBody}}{{paramName}}{{/vendorExtensions.decidedCall.callBody}}{{^vendorExtensions.decidedCall.callBody}}null{{/vendorExtensions.decidedCall.callBody}}{{/vendorExtensions.decided.opFormFields}},
                 arrayOf({{#produces}}"{{{mediaType}}}"{{^-last}}, {{/-last}}{{/produces}}),
                 {{#vendorExtensions.decidedCall.callSelectsContentType}}effectiveRequestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}{{^vendorExtensions.decidedCall.callSelectsContentType}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decidedCall.callSelectsContentType}},
                 {{#vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callCombinesSchemes}}requirementAuthenticator({{#vendorExtensions.decidedCall.callSecurityAlternatives}}arrayOf({{#decidedRow.rowSchemeIds}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/decidedRow.rowSchemeIds}}){{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSecurityAlternatives}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{^vendorExtensions.decidedCall.callCombinesSchemes}}schemeAuthenticator({{#vendorExtensions.decidedCall.callSchemeOrder}}"{{#lambda.kotlinString}}{{{schemeId}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSchemeOrder}}){{/vendorExtensions.decidedCall.callCombinesSchemes}}{{/vendorExtensions.decidedCall.callNamesSchemes}}{{^vendorExtensions.decidedCall.callNamesSchemes}}{{#vendorExtensions.decidedCall.callAnonymous}}NoAuth{{/vendorExtensions.decidedCall.callAnonymous}}{{^vendorExtensions.decidedCall.callAnonymous}}null{{/vendorExtensions.decidedCall.callAnonymous}}{{/vendorExtensions.decidedCall.callNamesSchemes}},

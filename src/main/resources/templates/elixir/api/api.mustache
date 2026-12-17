@@ -333,17 +333,17 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
-    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.op.streamsAny}}, :idle_timeout{{/vendorExtensions.op.streamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
+    _ = Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token{{#vendorExtensions.decided.opStreamsAny}}, :idle_timeout{{/vendorExtensions.decided.opStreamsAny}}{{#servers}}{{#-first}}, :server{{/-first}}{{/servers}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, :content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
     call = {{moduleName}}.Api.BaseApi.call_settings({{#vendorExtensions.decided.opOptionsArgOptional}}options{{/vendorExtensions.decided.opOptionsArgOptional}}{{^vendorExtensions.decided.opOptionsArgOptional}}{{#vendorExtensions.decided.opOptionsParamRequired}}options{{/vendorExtensions.decided.opOptionsParamRequired}}{{^vendorExtensions.decided.opOptionsParamRequired}}nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/vendorExtensions.decided.opOptionsArgOptional}}, opts)
-{{#vendorExtensions.op.streamsAny}}
+{{#vendorExtensions.decided.opStreamsAny}}
 
     # A binary response is returned as a `ByteStream`, read as it arrives: the
     # call is made as a stream.
     call = Keyword.put(call, :stream, true)
-{{/vendorExtensions.op.streamsAny}}
+{{/vendorExtensions.decided.opStreamsAny}}
 
 {{#vendorExtensions.decided.opHasSecuritySchemes}}
     # The credential of the first scheme in this operation's own security
@@ -524,7 +524,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         header_params
       end
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieParameters}}
     cookie_parts = []
 {{#cookieParams}}
 {{=<% %>=}}
@@ -566,7 +566,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 <%={{ }}=%>
 {{/cookieParams}}
     header_params = if cookie_parts != [], do: Map.put(header_params, "Cookie", Enum.join(cookie_parts, "; ")), else: header_params
-{{/hasCookieParams}}
+{{/vendorExtensions.decided.opCookieParameters}}
 {{#vendorExtensions.decided.opFormFields}}
     request_body = []
 {{#formParams}}
@@ -682,7 +682,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api, :{{httpMethod}}, path, query_params, header_params, request_body,
       [{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
       {{#vendorExtensions.decided.opHasMultipleConsumes}}content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}"{{vendorExtensions.op.effectiveConsumes}}"{{/vendorExtensions.decided.opHasMultipleConsumes}},
-      {{#vendorExtensions.op.streamsAny}}nil{{/vendorExtensions.op.streamsAny}}{{^vendorExtensions.op.streamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^decidedRow.rowIsLast}}, {{/decidedRow.rowIsLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#returnType}}"{{{.}}}"{{/returnType}}{{^returnType}}nil{{/returnType}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.op.streamsAny}},
+      {{#vendorExtensions.decided.opStreamsAny}}nil{{/vendorExtensions.decided.opStreamsAny}}{{^vendorExtensions.decided.opStreamsAny}}{{#vendorExtensions.decided.opHasMultiple2xx}}{"{{{returnType}}}", [{{#vendorExtensions.decided.opSuccessResponses}}{"{{statusCode}}", "{{{returnType}}}"}{{^decidedRow.rowIsLast}}, {{/decidedRow.rowIsLast}}{{/vendorExtensions.decided.opSuccessResponses}}]}{{/vendorExtensions.decided.opHasMultiple2xx}}{{^vendorExtensions.decided.opHasMultiple2xx}}{{#vendorExtensions.decided.opReturns}}"{{{.}}}"{{/vendorExtensions.decided.opReturns}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}{{/vendorExtensions.decided.opHasMultiple2xx}}{{/vendorExtensions.decided.opStreamsAny}},
       auth,
       Keyword.put(call, :operation, {"{{#lambda.elixirString}}{{#vendorExtensions.decided.opIdAsWritten}}{{{.}}}{{/vendorExtensions.decided.opIdAsWritten}}{{^vendorExtensions.decided.opIdAsWritten}}{{{operationId}}}{{/vendorExtensions.decided.opIdAsWritten}}{{/lambda.elixirString}}", "{{#lambda.elixirString}}{{{path}}}{{/lambda.elixirString}}"}),
       {{#vendorExtensions.decided.opHasErrorSchemaResponses}}
@@ -899,7 +899,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       opts,
       decoder: {{#vendorExtensions.decided.opStreamTyped}}fn data -> {{moduleName}}.ObjectSerializer.deserialize(data, "{{{vendorExtensions.op.streamItem}}}") end{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}nil{{/vendorExtensions.decided.opStreamTyped}},
       terminator: {{#decided.clientHasSseTerminator}}"{{{sseTerminator}}}"{{/decided.clientHasSseTerminator}}{{^decided.clientHasSseTerminator}}nil{{/decided.clientHasSseTerminator}},
-      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#hasFormParams}}true{{/hasFormParams}}{{^hasFormParams}}false{{/hasFormParams}}{{/vendorExtensions.decided.opBodyParameter}},
+      has_body: {{#vendorExtensions.decided.opBodyParameter}}true{{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}{{#vendorExtensions.decided.opFormFields}}true{{/vendorExtensions.decided.opFormFields}}{{^vendorExtensions.decided.opFormFields}}false{{/vendorExtensions.decided.opFormFields}}{{/vendorExtensions.decided.opBodyParameter}},
       single_use_body: {{#vendorExtensions.decided.opBodyParameter}}{{moduleName}}.BodySource.single_use?({{paramName}}){{/vendorExtensions.decided.opBodyParameter}}{{^vendorExtensions.decided.opBodyParameter}}false{{/vendorExtensions.decided.opBodyParameter}},
       api_client: api.api_client
     )

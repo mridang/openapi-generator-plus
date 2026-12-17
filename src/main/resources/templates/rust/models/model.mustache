@@ -118,13 +118,13 @@ pub struct {{classname}} {
     /// received like any other field.
 {{/writeOnly}}
 {{/vendorExtensions.decided}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decidedExamples.examplesNamed}}
     /// ## {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
     /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{#lambda.docLines}}{{{value}}}{{/lambda.docLines}}
     /// ```
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decidedExamples.examplesNamed}}
 {{#vendorExtensions.decided}}
 {{#deprecated}}
     #[deprecated(note = "This property is deprecated.")]

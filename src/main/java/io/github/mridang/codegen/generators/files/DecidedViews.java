@@ -811,6 +811,30 @@ public final class DecidedViews {
         }
     }
 
+    /**
+     * Attaches the view of the named examples of a property to its vendor extensions.
+     *
+     * @param extensions the vendor extensions of the property
+     */
+    public static void examples(Map<String, Object> extensions) {
+        extensions.put("decidedExamples", new Examples(extensions));
+    }
+
+    /** The named examples of a property. */
+    public static final class Examples {
+        private final Map<String, Object> extensions;
+
+        Examples(Map<String, Object> extensions) {
+            this.extensions = extensions;
+        }
+
+        /** The examples, absent when there are none. */
+        @Nullable
+        public Object examplesNamed() {
+            return extensions.get("pluralExamples");
+        }
+    }
+
     /** A server of the document or a server variant of an operation. */
     public static final class Server {
         private final Map<String, Object> entry;

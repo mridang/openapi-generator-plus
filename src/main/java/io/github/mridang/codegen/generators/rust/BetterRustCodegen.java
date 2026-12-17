@@ -1358,9 +1358,13 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                              * crate-internal) is declared but not re-exported:
                              * a glob that re-exports nothing is a rustc
                              * warning, not a no-op. */
-                            .map(name -> Map.<String, Object>of(
-                                    "name", name,
-                                    "reexport", exportsPublicItems(dir.resolve(name + ".rs"))))
+                            .map(name -> {
+                                final Map<String, Object> module = new HashMap<>();
+                                io.github.mridang.codegen.generators.files.DecidedViews.row(module);
+                                module.put("name", name);
+                                module.put("reexport", exportsPublicItems(dir.resolve(name + ".rs")));
+                                return module;
+                            })
                             .collect(Collectors.toList());
 
             final Map<String, Object> ctx = new HashMap<>();

@@ -45,7 +45,7 @@ public struct {{className}}: Sendable {
     /// same value for every other parameter and the same timeout, headers,
     /// retry count and raw query. A paged list uses it to send each page with its own cursor.
     public func withCursor(_ cursor: {{{cursorType}}}) -> {{className}} {
-        return {{className}}({{#params}}{{name}}: {{#isCursor}}cursor{{/isCursor}}{{^isCursor}}{{name}}{{/isCursor}}, {{/params}}timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery)
+        return {{className}}({{#params}}{{name}}: {{#decidedRow.rowIsCursor}}cursor{{/decidedRow.rowIsCursor}}{{^decidedRow.rowIsCursor}}{{name}}{{/decidedRow.rowIsCursor}}, {{/params}}timeout: timeout, headers: headers, maxRetries: maxRetries, rawQuery: rawQuery)
     }
 {{/decidedFile.fileHasCursorCopy}}
 }

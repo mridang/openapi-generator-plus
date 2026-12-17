@@ -865,7 +865,7 @@ impl {{classname}} {
         }
 {{/required}}
 {{/headerParams}}
-{{#hasCookieParams}}
+{{#vendorExtensions.decided.opCookieParameters}}
         let mut cookie_parts: Vec<String> = Vec::new();
 {{#cookieParams}}
 {{#required}}
@@ -976,7 +976,7 @@ impl {{classname}} {
         if !cookie_parts.is_empty() {
             header_params.insert("Cookie".to_string(), cookie_parts.join("; "));
         }
-{{/hasCookieParams}}
+{{/vendorExtensions.decided.opCookieParameters}}
 
 {{#vendorExtensions.decided.opFormFields}}
 {{#isMultipart}}
@@ -1311,12 +1311,10 @@ impl {{classname}} {
          * operation does not declare falls back to the union's own decoding. */
         self.base
             .invoke_api_for_status_union::<{{{.}}}, _>(params, |status, body| match status {
-{{#vendorExtensions.op}}
-{{#successResponses}}
+{{#vendorExtensions.decided.opSuccessResponses}}
                 {{#decidedRow.rowIsRange}}200..=299{{/decidedRow.rowIsRange}}{{^decidedRow.rowIsRange}}{{statusCode}}{{/decidedRow.rowIsRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
-                    .map({{{successUnionType}}}::{{variantName}})),
-{{/successResponses}}
-{{/vendorExtensions.op}}
+                    .map({{{vendorExtensions.op.successUnionType}}}::{{variantName}})),
+{{/vendorExtensions.decided.opSuccessResponses}}
                 _ => object_serializer::deserialize::<{{{.}}}>(body),
             })
             .await
@@ -1388,7 +1386,7 @@ impl {{classname}} {
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 {{^vendorExtensions.decided.pagingUrlPaged}}
         Paginator::of_cursor(
-            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.op.pagination.cursorIsString}}.clone(){{/vendorExtensions.op.pagination.cursorIsString}}),
+            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{#vendorExtensions.decided.pagingCursorIsString}}.clone(){{/vendorExtensions.decided.pagingCursorIsString}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();
 {{#vendorExtensions.decided.opSignatureArgs}}

@@ -143,9 +143,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientBinaryStreamOperation}}
 
@@ -186,9 +186,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientJsonLinesStreamOperation}}
 
@@ -221,9 +221,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientSseStreamOperation}}
 

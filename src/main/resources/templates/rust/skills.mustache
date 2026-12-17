@@ -327,11 +327,11 @@ use {{packageName}}::api::options::{{{dataType}}};
 use {{packageName}}::api::{{{dataType}}};
 {{/decidedSlot.slotServer}}
 {{/vendorExtensions.decided.opSignatureArgs}}
-{{#bodyParam}}
-{{#isModel}}
+{{#vendorExtensions.decided.opBodyParameter}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
-{{/bodyParam}}
+{{/vendorExtensions.decided.paramModel}}
+{{/vendorExtensions.decided.opBodyParameter}}
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 
@@ -360,12 +360,12 @@ async fn {{operationId}}_or_report(
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
 ) {
     match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{^decidedSlot.slotServer}}{{^decidedSlot.slotOptions}}{{paramName}}, {{/decidedSlot.slotOptions}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotServer}}server, {{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{#decidedSlot.slotOptions}}options{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opHasMultipleConsumes}}, request_content_type{{/vendorExtensions.decided.opHasMultipleConsumes}}).await {
-{{#returnType}}
+{{#vendorExtensions.decided.opReturns}}
         Ok(value) => println!("Found: {value:?}"),
-{{/returnType}}
-{{^returnType}}
+{{/vendorExtensions.decided.opReturns}}
+{{^vendorExtensions.decided.opReturns}}
         Ok(()) => println!("Done"),
-{{/returnType}}
+{{/vendorExtensions.decided.opReturns}}
         Err(Error::NotFound(e)) => println!("Not found: {e}"),
         Err(e) => match e.api_error().map(|api| api.status_code()) {
             Some(400..=499) => println!("Client error: {e}"),
@@ -426,9 +426,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientBinaryStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientBinaryStreamOperation}}
 
@@ -469,9 +469,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientJsonLinesStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientJsonLinesStreamOperation}}
 
@@ -504,9 +504,9 @@ use futures_util::StreamExt as _;
 use {{packageName}}::{{clientClassName}};
 {{#decided.clientSseStreamOperation}}
 {{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
+{{#vendorExtensions.decided.paramModel}}
 use {{packageName}}::models::{{{dataType}}};
-{{/isModel}}
+{{/vendorExtensions.decided.paramModel}}
 {{/vendorExtensions.decided.opBodyParameter}}
 {{/decided.clientSseStreamOperation}}
 

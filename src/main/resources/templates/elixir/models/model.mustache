@@ -478,12 +478,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#description}}
   @moduledoc """
   {{{.}}}
-{{#vars}}{{#vendorExtensions.pluralExamples}}
+{{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
 
   ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.pluralExamples}}{{/vars}}
+{{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.
@@ -504,12 +504,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{^description}}
   @moduledoc """
   Model for {{classname}}.
-{{#vars}}{{#vendorExtensions.pluralExamples}}
+{{#vars}}{{#vendorExtensions.decidedExamples.examplesNamed}}
 
   ## {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
 
       {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
-{{/vendorExtensions.pluralExamples}}{{/vars}}
+{{/vendorExtensions.decidedExamples.examplesNamed}}{{/vars}}
 {{#structFields}}{{#deprecated}}
 
   **Deprecated field** `{{name}}` — this property is deprecated.

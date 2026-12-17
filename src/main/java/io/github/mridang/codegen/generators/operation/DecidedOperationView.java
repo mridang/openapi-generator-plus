@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -87,6 +88,53 @@ public final class DecidedOperationView {
     /** Whether the operation has cookie parameters. */
     public boolean opCookieParameters() {
         return operation.cookieParams != null && !operation.cookieParams.isEmpty();
+    }
+
+    /** The decided {@code streamsAny} of the operation. */
+    @Nullable
+    public Object opStreamsAny() {
+        return decided.apply("streamsAny");
+    }
+
+    /** The decided {@code streamsTuple} of the operation. */
+    @Nullable
+    public Object opStreamsTuple() {
+        return decided.apply("streamsTuple");
+    }
+
+    /** The decided {@code returnsTuple} of the operation. */
+    @Nullable
+    public Object opReturnsTuple() {
+        return decided.apply("returnsTuple");
+    }
+
+    /** The decided {@code successVariants} of the operation. */
+    @Nullable
+    public Object opSuccessVariants() {
+        return decided.apply("successVariants");
+    }
+
+    /** The decided {@code hasOptionsObject} of the operation. */
+    @Nullable
+    public Object opHasOptionsObject() {
+        return decided.apply("hasOptionsObject");
+    }
+
+    /** Whether the cursor of a paged operation is a string. */
+    @Nullable
+    public Object pagingCursorIsString() {
+        return paging("cursorIsString");
+    }
+
+    /** Whether the operation has header or cookie parameters, which add to the request headers. */
+    public boolean opHeadersMutable() {
+        return opHeaderParameters() || opCookieParameters();
+    }
+
+    /** Whether a signature of the operation takes any argument. */
+    public boolean opTakesArguments() {
+        final Object arguments = decided.apply("signatureArgs");
+        return arguments instanceof List && !((List<?>) arguments).isEmpty();
     }
 
     /** The request body parameter, or null when the operation takes none. */

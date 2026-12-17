@@ -939,10 +939,10 @@ data class {{classname}}(
    *
    * This property is write-only.
   {{/vendorExtensions.decided.notedWriteOnly}}
-  {{#vendorExtensions.pluralExamples}}
+  {{#vendorExtensions.decidedExamples.examplesNamed}}
    *
    * Example "{{{summary}}}" — {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}; value: {{{value}}}
-  {{/vendorExtensions.pluralExamples}}
+  {{/vendorExtensions.decidedExamples.examplesNamed}}
   {{#vendorExtensions.decided.notedDeprecated}}
    *
    * @deprecated This property is deprecated.
