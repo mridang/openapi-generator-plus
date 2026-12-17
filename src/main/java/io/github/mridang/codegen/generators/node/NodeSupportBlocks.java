@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
 
 /** The values and lists the logicless templates of the client and its supporting files read. */
 final class NodeSupportBlocks {
@@ -62,6 +63,76 @@ final class NodeSupportBlocks {
         servers(data);
         manifest(data);
         constraints(data);
+        tests(data);
+    }
+
+    /** Puts the lists of the usage example and of the generated tests. */
+    void tests(Map<String, Object> data) {
+        final boolean hasExample = on(data.get("hasExampleOperation"));
+        final Object example = data.get("exampleOperation");
+        final Object group = data.get("exampleOperationGroup");
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        if (hasExample && example instanceof CodegenOperation) {
+            final CodegenOperation op = (CodegenOperation) example;
+            examples.add(Map.of("nickname", text(op.nickname),
+                    "clientPropertyName", group instanceof Map ? text(((Map<?, ?>) group).get("clientPropertyName")) : "",
+                    "returnsBlocks", OptionalBlock.when(op.returnType != null),
+                    "voidBlocks", OptionalBlock.when(op.returnType == null)));
+        }
+        data.put("exampleCalls", examples);
+        data.put("noExampleBlocks", OptionalBlock.when(!hasExample));
+
+        final List<?> errors = on(data.get("hasErrorSchemas")) ? list(data.get("errorSchemas")) : List.of();
+        data.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        data.put("apiKeyHeaderBlocks", when(data.get("hasApiKeyHeaderNames")));
+        data.put("apiKeyHeaderItems", NodeOperationBlocks.separated(list(data.get("apiKeyHeaderNames")), ", "));
+        data.put("deviceFlowBlocks", when(data.get("hasOAuth2DeviceAuthorization")));
+        data.put("schemeImportItems", NodeOperationBlocks.separated(list(data.get("perSchemeAuthImports")), ", "));
+        data.put("metadataSchemeBlocks", when(data.get("oauth2MetadataUrlSchemes")));
+
+        final Object info = data.get("apiInfo");
+        final List<?> apis = info instanceof Map ? list(((Map<?, ?>) info).get("apis")) : List.of();
+        final List<Map<String, Object>> first = new ArrayList<>();
+        for (final Object entry : apis) {
+            final Object operations = ((Map<?, ?>) entry).get("operations");
+            if (!(operations instanceof Map)) {
+                continue;
+            }
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> group2 = (Map<String, Object>) operations;
+            final List<String> listed = new ArrayList<>();
+            final List<String> members = new ArrayList<>();
+            for (final Object operation : list(group2.get("operation"))) {
+                final CodegenOperation op = (CodegenOperation) operation;
+                final Object found = op.vendorExtensions.get("op");
+                final Map<?, ?> decided = found instanceof Map ? (Map<?, ?>) found : Map.of();
+                if (on(decided.get("streamOnly"))) {
+                    listed.add(text(decided.get("streamMethodName")));
+                    members.add(text(decided.get("streamMethodName")));
+                    continue;
+                }
+                final List<String> names = new ArrayList<>(List.of(op.nickname, op.nickname + "WithHttpInfo"));
+                if (on(decided.get("hasPagesMethod"))) {
+                    names.add(text(decided.get("pagesMethodName")));
+                }
+                listed.addAll(names);
+                members.addAll(names);
+                final Object paging = decided.get("pagination");
+                if (paging instanceof Map && on(((Map<?, ?>) paging).get("isUrlPaged"))) {
+                    members.add(op.nickname + "Page");
+                }
+            }
+            group2.put("nodeListedMethods", listed);
+            group2.put("nodeClassMethods", members);
+            if (first.isEmpty() && entry == apis.get(0)) {
+                final List<?> ops = list(group2.get("operation"));
+                first.add(Map.of("clientPropertyName", text(group2.get("clientPropertyName")),
+                        "classname", text(group2.get("classname")),
+                        "classFilename", text(group2.get("classFilename")),
+                        "nickname", ops.isEmpty() ? "" : text(((CodegenOperation) ops.get(0)).nickname)));
+            }
+        }
+        data.put("firstApis", first);
     }
 
     /** Puts the lists of the client class. */

@@ -933,9 +933,7 @@ describe('ApiError typed errors', () => {
     expect(ApiException.fromResponse(502, new ResponseHeaders(), '{}', undefined, {}).constructor).toBe(BadGatewayException);
     expect(ApiException.fromResponse(404, new ResponseHeaders(), '{}', undefined, undefined).constructor).toBe(NotFoundException);
   });
-{{#decided.clientHasErrorSchemas}}
-{{#decided.clientErrorSchemas}}
-{{#-first}}
+{{#firstErrorSchemas}}
 
   // bhv: errors204
   test('a body that does not match its declared error schema keeps the raw body and a cause', () => {
@@ -947,9 +945,7 @@ describe('ApiError typed errors', () => {
     expect(error.statusCode).toBe({{sampleStatus}});
     expect(error.cause).toBeDefined();
   });
-{{/-first}}
-{{/decided.clientErrorSchemas}}
-{{/decided.clientHasErrorSchemas}}
+{{/firstErrorSchemas}}
 });
 
 describe('ApiError misc behaviours', () => {

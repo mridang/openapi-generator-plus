@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
 
 class NodeSupportBlocksTest {
 
@@ -96,5 +97,37 @@ class NodeSupportBlocksTest {
                 Map.of("name", "token", "type", "string", "optionalBlocks", YES, "separator", "")),
                 context.get("parameterRows"));
         assertEquals(NO, context.get("metadataUrlBlocks"));
+    }
+
+    @Test
+    void theExampleCallFollowsTheReturnType() {
+        final CodegenOperation op = new CodegenOperation();
+        op.nickname = "listPets";
+        final Map<String, Object> data = new HashMap<>(Map.of("hasExampleOperation", true,
+                "exampleOperation", op, "exampleOperationGroup", Map.of("clientPropertyName", "pets")));
+        BLOCKS.tests(data);
+        assertEquals(List.of(Map.of("nickname", "listPets", "clientPropertyName", "pets", "returnsBlocks", NO,
+                "voidBlocks", YES)), data.get("exampleCalls"));
+        assertEquals(NO, data.get("noExampleBlocks"));
+    }
+
+    @Test
+    void theMethodsOfAGroupAreListedWithTheirVariants() {
+        final CodegenOperation paged = new CodegenOperation();
+        paged.nickname = "list";
+        paged.vendorExtensions.put("op", Map.of("hasPagesMethod", true, "pagesMethodName", "listPages",
+                "pagination", Map.of("isUrlPaged", true)));
+        final CodegenOperation stream = new CodegenOperation();
+        stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch"));
+        final Map<String, Object> group = new HashMap<>(Map.of("operation", List.of(paged, stream),
+                "clientPropertyName", "pets"));
+        final Map<String, Object> data = new HashMap<>(Map.of("apiInfo",
+                Map.of("apis", List.of(Map.of("operations", group)))));
+        BLOCKS.tests(data);
+        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "watch"), group.get("nodeListedMethods"));
+        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "listPage", "watch"),
+                group.get("nodeClassMethods"));
+        assertEquals(List.of(Map.of("clientPropertyName", "pets", "classname", "", "classFilename", "",
+                "nickname", "list")), data.get("firstApis"));
     }
 }

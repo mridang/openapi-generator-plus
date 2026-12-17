@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}';
-import { {{#perSchemeAuthImports}}{{name}}{{^-last}}, {{/-last}}{{/perSchemeAuthImports}} } from '../src/index{{importFileExtension}}';
+import { {{#schemeImportItems}}{{item.name}}{{separator}}{{/schemeImportItems}} } from '../src/index{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -21,7 +21,7 @@ describe('SchemeAuthenticators', () => {
     }
   });
 
-{{#oauth2MetadataUrlSchemes.0}}
+{{#metadataSchemeBlocks}}
   // bhv: authscheme700
   it('a scheme that declares a metadata URL exposes it as a constant on its wrapper', () => {
 {{#oauth2MetadataUrlSchemes}}
@@ -29,7 +29,7 @@ describe('SchemeAuthenticators', () => {
 {{/oauth2MetadataUrlSchemes}}
   });
 
-{{/oauth2MetadataUrlSchemes.0}}
+{{/metadataSchemeBlocks}}
   // bhv: misc073
   it('the client provides a generated wrapper class for every security scheme the spec declares', () => {
     const wrappers: unknown[] = [

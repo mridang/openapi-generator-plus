@@ -302,3 +302,17 @@ collection minPropertiesBlocks
 collection maxPropertiesBlocks
 collection nestedModels
 collection nestedItemsModels
+collection exampleCalls
+collection returnsBlocks
+collection voidBlocks
+collection noExampleBlocks
+collection firstErrorSchemas
+collection firstApis
+collection operations.nodeListedMethods
+collection operations.nodeClassMethods
+collection apiKeyHeaderItems
+collection apiKeyHeaderBlocks
+collection deviceFlowBlocks
+collection deviceAuthorizationSchemes
+collection schemeImportItems
+collection metadataSchemeBlocks

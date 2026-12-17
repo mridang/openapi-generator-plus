@@ -10,12 +10,12 @@ import { {{errorPrefix}}Exception } from '../src/errors/{{errorPrefixKebab}}-exc
 import type { ApiClient, SendRequestOptions } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#deviceFlowBlocks}}
 import { OAuth2DeviceAuthorizationAuthenticator, type DeviceAuthorization } from '../src/auth/oauth/oauth2-device-authorization-authenticator{{importFileExtension}}';
 {{#deviceAuthorizationSchemes}}
 import { {{className}} } from '../src/index{{importFileExtension}}';
 {{/deviceAuthorizationSchemes}}
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/deviceFlowBlocks}}
 
 class MockApiClient implements ApiClient {
   constructor(readonly clock: FakeClock = new FakeClock()) {}
@@ -1384,7 +1384,7 @@ describe('OAuth2TokenManager misc behaviours', () => {
     }
   });
 });
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{#deviceFlowBlocks}}
 
 describe('OAuth2DeviceAuthorizationAuthenticator', () => {
   type Answer = { status: number; body: string };
@@ -1563,4 +1563,4 @@ describe('OAuth2DeviceAuthorizationAuthenticator', () => {
   });
 {{/deviceAuthorizationSchemes}}
 });
-{{/decided.clientHasOAuth2DeviceAuthorization}}
+{{/deviceFlowBlocks}}
