@@ -303,24 +303,10 @@ import (
 	"fmt"
 
 	"{{packageName}}/pkg"
-{{#operation}}
-{{#-first}}
-{{#bodyParam}}
-{{#isModel}}
-	"{{packageName}}/pkg/models"
-{{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{/-first}}
-{{/operation}}
-)
+{{#operation}}{{#-first}}{{{vendorExtensions.goSnippetImports}}}{{/-first}}{{/operation}})
 
-func {{#operation}}{{#-first}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
+func {{#operation}}{{#-first}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{{vendorExtensions.goSnippetParams}}}){{/-first}}{{/operation}} {
+	{{#operation}}{{#-first}}{{{vendorExtensions.goBlankResult}}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	var notFound *{{packageName}}.NotFoundException
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
@@ -397,19 +383,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#decided.clientBinaryStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
-	"{{packageName}}/pkg/models"
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-)
+{{{vendorExtensions.goSnippetImports}}})
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}, target string) error {
 	stream, err := client.{{#decided.clientBinaryStreamGroup}}{{baseName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -442,19 +418,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#decided.clientJsonLinesStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
-	"{{packageName}}/pkg/models"
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-)
+{{{vendorExtensions.goSnippetImports}}})
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}) error {
 	feed, err := client.{{#decided.clientJsonLinesStreamGroup}}{{baseName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -480,19 +446,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#decided.clientSseStreamOperation}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#isModel}}
-	"{{packageName}}/pkg/models"
-{{/isModel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-)
+{{{vendorExtensions.goSnippetImports}}})
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}) error {
 	feed, err := client.{{#decided.clientSseStreamGroup}}{{baseName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -524,14 +480,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#decided.clientPagedOperation}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-)
+{{{vendorExtensions.goSnippetPagedImports}}})
 
-func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgs}}) error {
+func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetPagedParams}}}) error {
 	list := client.{{#decided.clientPagedGroup}}{{baseName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	for item, err := range list.Items() {
 		if err != nil {
@@ -598,30 +549,16 @@ import (
 	"time"
 
 	"{{packageName}}/pkg"
-{{#operation}}
-{{#-first}}
-{{#bodyParam}}
-{{#isModel}}
-	"{{packageName}}/pkg/models"
-{{/isModel}}
-{{/bodyParam}}
-{{#vendorExtensions.decided.opSignatureArgs}}
-{{#decidedSlot.slotOptions}}
-	opts "{{packageName}}/pkg/options"
-{{/decidedSlot.slotOptions}}
-{{/vendorExtensions.decided.opSignatureArgs}}
-{{/-first}}
-{{/operation}}
-)
+{{#operation}}{{#-first}}{{{vendorExtensions.goSnippetImports}}}{{/-first}}{{/operation}})
 
-func {{#operation}}{{#-first}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.decided.opSignatureArgs}}, {{#decidedSlot.slotPath}}{{paramName}} {{{dataType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{paramName}} {{#nullable}}*{{/nullable}}{{#bodyParam}}{{#isModel}}models.{{/isModel}}{{/bodyParam}}{{{dataType}}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}options *opts.{{{dataType}}}{{/decidedSlot.slotOptions}}{{#decidedSlot.slotServer}}server {{packageName}}.{{{dataType}}}{{/decidedSlot.slotServer}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}} {
+func {{#operation}}{{#-first}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{{vendorExtensions.goSnippetParams}}}){{/-first}}{{/operation}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	{{#operation}}{{#-first}}{{#returnType}}_, {{/returnType}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
+	{{#operation}}{{#-first}}{{{vendorExtensions.goBlankResult}}}{{/-first}}{{/operation}}err := client.{{baseName}}.{{#operation}}{{#-first}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/-first}}{{/operation}}
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}

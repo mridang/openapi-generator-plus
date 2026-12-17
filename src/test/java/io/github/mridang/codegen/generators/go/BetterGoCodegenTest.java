@@ -422,6 +422,39 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  @DisplayName("a usage snippet declares every slot as a caller outside the SDK writes it, with its imports")
+  void snippetTextsQualifyTypesAndImports() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "Pet";
+    op.bodyParam = new CodegenParameter();
+    op.bodyParam.isModel = true;
+    final List<Map<String, Object>> args = List.of(
+        Map.of("kind", "path", "paramName", "id", "dataType", "int64"),
+        Map.of("kind", "body", "paramName", "pet", "dataType", "Pet", "nullable", true),
+        Map.of("kind", "options", "paramName", "options", "dataType", "GetOptions"),
+        Map.of("kind", "server", "paramName", "server", "dataType", "GetServer"));
+    final Map<String, Object> texts =
+        BetterGoCodegen.snippetTexts(op, Map.of("signatureArgs", args), "example.com/sdk");
+    assertEquals(", id int64, pet *models.Pet, options *opts.GetOptions, server example.com/sdk.GetServer",
+        texts.get("goSnippetParams"));
+    assertEquals(", id int64, , options *opts.GetOptions, ", texts.get("goSnippetPagedParams"));
+    assertEquals("\t\"example.com/sdk/pkg/models\"\n\topts \"example.com/sdk/pkg/options\"\n",
+        texts.get("goSnippetImports"));
+    assertEquals("\topts \"example.com/sdk/pkg/options\"\n", texts.get("goSnippetPagedImports"));
+    assertEquals("_, ", texts.get("goBlankResult"));
+  }
+
+  @Test
+  @DisplayName("a usage snippet of an operation without a model body or options imports nothing")
+  void snippetTextsWithoutImports() {
+    final Map<String, Object> texts =
+        BetterGoCodegen.snippetTexts(new CodegenOperation(), Map.of(), "example.com/sdk");
+    assertEquals("", texts.get("goSnippetParams"));
+    assertEquals("", texts.get("goSnippetImports"));
+    assertEquals("", texts.get("goBlankResult"));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());
   }

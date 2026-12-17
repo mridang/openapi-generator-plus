@@ -1201,6 +1201,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
                     isSet(additionalProperties.get("hasSseTerminator"))
                             ? Objects.toString(additionalProperties.get("sseTerminator"), "") : null));
+            op.vendorExtensions.putAll(snippetTexts(op,
+                    decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
+                    Objects.toString(additionalProperties.get("packageName"), "")));
         }
     }
 
@@ -1261,6 +1264,58 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 ? "func(body " + type + ") *bool { return pageFlag(body." + hasMore + ") }" : "nil");
         texts.put("goPageSummary", op.summary == null || op.summary.isEmpty()
                 ? "lists " + op.operationId + " one page at a time" : op.summary);
+        return texts;
+    }
+
+    /**
+     * The Go text of the usage snippets the readme and the skills file show for one operation: its
+     * parameters as a caller outside the SDK declares them, and the imports those types need.
+     *
+     * @param op the operation
+     * @param d the shared decisions about the operation
+     * @param packageName the import path of the SDK
+     * @return the texts, by the name a template prints them under
+     */
+    static Map<String, Object> snippetTexts(
+            final CodegenOperation op, final Map<String, Object> d, final String packageName) {
+        final StringBuilder params = new StringBuilder();
+        final StringBuilder pagedParams = new StringBuilder();
+        String optionsImport = "";
+        final boolean model = op.bodyParam != null && op.bodyParam.isModel;
+        final Object args = d.get("signatureArgs");
+        for (final Object entry : args instanceof List ? (List<?>) args : List.of()) {
+            final Map<?, ?> arg = (Map<?, ?>) entry;
+            final Object name = arg.get("paramName");
+            final String type = Objects.toString(arg.get("dataType"), "");
+            String declared = "";
+            String paged = "";
+            switch (String.valueOf(arg.get("kind"))) {
+                case "path":
+                    declared = name + " " + type;
+                    paged = declared;
+                    break;
+                case "body":
+                    declared = name + " " + (Boolean.TRUE.equals(arg.get("nullable")) ? "*" : "")
+                            + (model ? "models." : "") + type;
+                    break;
+                case "options":
+                    declared = "options *opts." + type;
+                    paged = declared;
+                    optionsImport = "\topts \"" + packageName + "/pkg/options\"\n";
+                    break;
+                default:
+                    declared = "server " + packageName + "." + type;
+            }
+            params.append(", ").append(declared);
+            pagedParams.append(", ").append(paged);
+        }
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        texts.put("goSnippetParams", params.toString());
+        texts.put("goSnippetPagedParams", pagedParams.toString());
+        texts.put("goSnippetImports",
+                (model ? "\t\"" + packageName + "/pkg/models\"\n" : "") + optionsImport);
+        texts.put("goSnippetPagedImports", optionsImport);
+        texts.put("goBlankResult", op.returnType == null ? "" : "_, ");
         return texts;
     }
 
