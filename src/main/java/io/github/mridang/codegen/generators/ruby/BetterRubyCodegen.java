@@ -414,6 +414,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         RubyClientValues.put(data, key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key));
+        new RubyDocValues(docText(), data,
+                key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key)).put();
         new RubySupportValues(docText(), data,
                 key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key)).put();
         for (int i = 0; i < schemeEnvironmentEntries.size(); i++) {

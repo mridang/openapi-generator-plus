@@ -1,31 +1,31 @@
 # {{appNameBase}} SDK
 
 Auto-generated Ruby SDK client for the {{appName}} API.
-{{#hasInfoBlock}}
+{{#rubyInfoBlocks}}
 
 ## API information
 
-{{#appSummary}}
-{{{appSummary}}}
+{{#rubySummaries}}
+{{{.}}}
 
-{{/appSummary}}
-{{#infoContactName}}
-- **Contact:** {{{infoContactName}}}
-{{/infoContactName}}
-{{#infoContactEmail}}
-- **Contact email:** {{{infoContactEmail}}}
-{{/infoContactEmail}}
-{{#infoContactUrl}}
-- **Contact URL:** {{{infoContactUrl}}}
-{{/infoContactUrl}}
-{{#licenseName}}
-- **License:** {{{licenseName}}}{{#licenseUrl}} ({{{licenseUrl}}}){{/licenseUrl}}
-{{/licenseName}}
-{{#infoTermsOfService}}
-- **Terms of service:** {{{infoTermsOfService}}}
-{{/infoTermsOfService}}
+{{/rubySummaries}}
+{{#rubyContactNames}}
+- **Contact:** {{{.}}}
+{{/rubyContactNames}}
+{{#rubyContactEmails}}
+- **Contact email:** {{{.}}}
+{{/rubyContactEmails}}
+{{#rubyContactUrls}}
+- **Contact URL:** {{{.}}}
+{{/rubyContactUrls}}
+{{#rubyLicenseLines}}
+- **License:** {{{name}}}{{#urls}} ({{{.}}}){{/urls}}
+{{/rubyLicenseLines}}
+{{#rubyTerms}}
+- **Terms of service:** {{{.}}}
+{{/rubyTerms}}
 
-{{/hasInfoBlock}}
+{{/rubyInfoBlocks}}
 
 ## Requirements
 
@@ -49,59 +49,53 @@ require '{{gemName}}'
 {{>usage_statements}}
 ```
 
-{{#decided.clientHasSecuritySchemeDescriptions}}
+{{#rubySchemeDescriptionBlocks}}
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decidedCall.callScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decidedCall.callScopeSummary}}{{^vendorExtensions.decidedCall.callScopeSummary}}none{{/vendorExtensions.decidedCall.callScopeSummary}} |
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#rubyScopeRows}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scope}}} |
+{{/rubyScopeRows}}
 
 ### Security schemes
 
-{{#decided.clientSecuritySchemeDescriptions}}
-- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/decided.clientSecuritySchemeDescriptions}}
+{{#rubySchemeDescriptions}}
+- `{{schemeId}}`: {{{line}}}
+{{/rubySchemeDescriptions}}
 
-{{/decided.clientHasSecuritySchemeDescriptions}}
+{{/rubySchemeDescriptionBlocks}}
 
 ### Credentials
 
 A credential comes from the first of: the value you pass to the constructor, for a Bearer token a token provider (`token_provider:`, called for every request), and the environment variable of its security scheme. The variable is read only when neither was passed, once, when the authenticator is built, and an empty variable counts as unset. A client whose required credential is missing is not built: the constructor raises `ArgumentError`.
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#rubyEnvVarBlocks}}
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
-{{#decided.clientSecuritySchemeEnvVars}}
+{{#securitySchemeEnvVars}}
 | `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |
-{{/decided.clientSecuritySchemeEnvVars}}
+{{/securitySchemeEnvVars}}
 
 An authenticator you build without a scheme (`Client.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`.
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/rubyEnvVarBlocks}}
 
-{{#decided.clientHasClientSchemes}}
+{{#rubySchemeClientBlocks}}
 ### Credentials per security scheme
 
-`{{clientClassName}}.new` takes one optional credential for each security scheme of the API, named after the scheme: {{#decided.clientClientSchemes}}`{{argName}}:`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
+`{{clientClassName}}.new` takes one optional credential for each security scheme of the API, named after the scheme: {{#rubyClientSchemes}}`{{argName}}:`{{separator}}{{/rubyClientSchemes}}. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
 
-{{/decided.clientHasClientSchemes}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/rubySchemeClientBlocks}}
+{{#rubyDeviceBlocks}}
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
 
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasDigestAuth}}
+{{/rubyDeviceBlocks}}
+{{#rubyDigestBlocks}}
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-{{/decided.clientHasDigestAuth}}
+{{/rubyDigestBlocks}}
 See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
 
 ## Configuration
@@ -121,78 +115,78 @@ A cookie parameter is sent as it is, without percent-encoding, when every charac
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the response headers (a `ResponseHeaders`) and an idempotent `close` that aborts the connection instead of draining it, so close it when you stop early (`ensure`). `read_all` reads the rest into memory and leaves the stream closed.
-{{#decided.clientHasBinaryStreamOperation}}
+{{#rubyBinaryExamples}}
 
 ```ruby file
 require '{{gemName}}'
-{{#decided.clientBinaryStreamOperation}}
+{{#operations}}
 
-def save_to(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, path)
-  stream = client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+def save_to(client{{#params}}, {{paramName}}{{/params}}, path)
+  stream = client.{{clientPropertyName}}.{{operationId}}({{#params}}{{lead}}{{paramName}}{{/params}})
   puts stream.status_code
   File.open(path, 'wb') { |file| stream.each { |chunk| file.write(chunk) } }
 ensure
   stream&.close
 end
-{{/decided.clientBinaryStreamOperation}}
+{{/operations}}
 ```
-{{/decided.clientHasBinaryStreamOperation}}
+{{/rubyBinaryExamples}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idle_timeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `send_streaming` fails a stream call with `NotImplementedException` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(bytes)`, `BodySource.of_file(path)` or `BodySource.from_factory(factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. It is replayed for a retry or a redirect only when every file part is replayable, and a single-use file part makes the whole body single use, under the same rules as above. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>_stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream` of the schema type or an `SseStream` of `ServerSentEvent` (`id`, `event`, `data`, `retry` and the raw `data` text; the `data` is decoded as the schema of the payload, or is a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `max_event_bytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{#rubyJsonLinesExamples}}
 
 ```ruby file
 require '{{gemName}}'
-{{#decided.clientJsonLinesStreamOperation}}
+{{#operations}}
 
-def read_feed(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
-  feed = client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+def read_feed(client{{#params}}, {{paramName}}{{/params}})
+  feed = client.{{clientPropertyName}}.{{streamMethodName}}({{#params}}{{lead}}{{paramName}}{{/params}})
   feed.each { |item| puts item }
 ensure
   feed&.close
 end
-{{/decided.clientJsonLinesStreamOperation}}
+{{/operations}}
 ```
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/rubyJsonLinesExamples}}
+{{#rubySseExamples}}
 
 ```ruby file
 require '{{gemName}}'
-{{#decided.clientSseStreamOperation}}
+{{#operations}}
 
-def read_events(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
-  events = client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+def read_events(client{{#params}}, {{paramName}}{{/params}})
+  events = client.{{clientPropertyName}}.{{streamMethodName}}({{#params}}{{lead}}{{paramName}}{{/params}})
   events.each { |event| puts event.data }
 ensure
   events&.close
 end
-{{/decided.clientSseStreamOperation}}
+{{/operations}}
 ```
-{{/decided.clientHasSseStreamOperation}}
+{{/rubySseExamples}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnect_delay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `max_reconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idle_timeout` and `last_event_id`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>_pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator`, an `Enumerable` of the item type. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items` for an `Enumerator` of items, or call `pages` for an `Enumerator` of `Page` values with `items`, `next_cursor` and `result`, the same `ApiResult` that the `_with_http_info` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-{{#hasPagedOperation}}
+{{#rubyPagedExamples}}
 
 ```ruby file
 require '{{gemName}}'
-{{#decided.clientPagedOperation}}
+{{#operations}}
 
-def read_everything(client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
-  list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+def read_everything(client{{#params}}, {{paramName}}{{/params}})
+  list = client.{{clientPropertyName}}.{{pagesMethodName}}({{#params}}{{lead}}{{paramName}}{{/params}})
   list.each { |item| puts item }
   list.pages.each { |page| puts "#{page.items.size} items, status #{page.result.status_code}" }
 end
-{{/decided.clientPagedOperation}}
+{{/operations}}
 ```
-{{/hasPagedOperation}}
+{{/rubyPagedExamples}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{apiErrorParentSimpleName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `first(n)`.
 
@@ -210,7 +204,7 @@ The generator finds a paged operation by its names and shape. The operation must
 
 ### Testing your code
 
-Every API group has an interface (`{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}_{{classname}}Interface{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`, an RBS interface) and the client has one (`_{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#rubyFirstGroups}}_{{classname}}Interface{{/rubyFirstGroups}}`, an RBS interface) and the client has one (`_{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```ruby statements
 # A fake is any object that responds to the operations you use; Ruby needs no base class.
@@ -235,18 +229,18 @@ The `clock:` keyword of the client's `new` injects the clock the SDK reads time 
 
 Every operation takes an optional Options object, which accepts four members that apply to that call alone: `timeout` (milliseconds, replacing the client's end-to-end timeout), `headers` (sent in addition to the default headers, and replacing a default of the same name), `max_retries` (replacing the client's retry count) and `raw_query`. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. A member left `nil` keeps the client's value. A client built with your own `ApiClient` receives the headers and the raw query only. An operation that has no query, header, form or cookie parameter and no security has an Options object that carries only these four members.
 
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#rubyCallExamples}}
+{{#operations}}
 ```ruby file
 require '{{gemName}}'
 
 def {{operationId}}_within_two_seconds(client)
-  options = {{moduleName}}::Api::Options::{{vendorExtensions.op.optionsClassName}}.new(timeout: 2_000, headers: { 'X-Tenant' => 'a' }, max_retries: 0)
-  client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}(options)
+  options = {{moduleName}}::Api::Options::{{optionsClassName}}.new(timeout: 2_000, headers: { 'X-Tenant' => 'a' }, max_retries: 0)
+  client.{{clientPropertyName}}.{{operationId}}(options)
 end
 ```
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
+{{/operations}}
+{{/rubyCallExamples}}
 
 ### `Configuration` and `TransportOptions`
 
@@ -326,18 +320,18 @@ Fails when a dependency has a known vulnerability (`bundle-audit check --update`
 - Name: `{{gemName}}`
 - Version: `{{gemVersion}}`
 - License: {{licenseId}}
-{{#repositoryUrl}}
-- Repository: {{{repositoryUrl}}}
-{{/repositoryUrl}}
-{{#homepageUrl}}
-- Homepage: {{{homepageUrl}}}
-{{/homepageUrl}}
-{{#documentationUrl}}
-- Documentation: {{{documentationUrl}}}
-{{/documentationUrl}}
-{{#issueTrackerUrl}}
-- Issues: {{{issueTrackerUrl}}}
-{{/issueTrackerUrl}}
+{{#rubyRepositoryLinks}}
+- Repository: {{{.}}}
+{{/rubyRepositoryLinks}}
+{{#rubyHomepageLinks}}
+- Homepage: {{{.}}}
+{{/rubyHomepageLinks}}
+{{#rubyDocumentationLinks}}
+- Documentation: {{{.}}}
+{{/rubyDocumentationLinks}}
+{{#rubyIssueLinks}}
+- Issues: {{{.}}}
+{{/rubyIssueLinks}}
 
 ## Caveats
 
@@ -366,7 +360,7 @@ binary-encoded Ruby `String`s on the model surface — **not** as the
 base64 text from the wire. The transport layer base64-decodes on
 read and base64-encodes (strict, no line breaks) on write.
 
-{{#hasByteExample}}
+{{#rubyByteExampleBlocks}}
 ```ruby statements
 require '{{gemName}}'
 
@@ -375,7 +369,7 @@ model = {{moduleName}}::ObjectSerializer.deserialize(json, '{{byteExampleClassna
 model.{{byteExamplePropertyName}}.encoding  # => #<Encoding:ASCII-8BIT>
 File.binwrite('out.bin', model.{{byteExamplePropertyName}})
 ```
-{{/hasByteExample}}
+{{/rubyByteExampleBlocks}}
 
 Assigning a non-base64 string when serializing raises
 `SerializationException`. Round-tripping a wire value preserves the
