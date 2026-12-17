@@ -1,15 +1,10 @@
 {{#tupleArity}}
-        try ObjectSerializer.encodeTuple{{^required}}IfPresent{{/required}}{{#required}}{{#nullable}}IfPresent{{/nullable}}{{/required}}{{.}}(self.{{name}}, into: &container, forKey: .{{name}})
+        try ObjectSerializer.encodeTuple{{{fieldText.tupleSuffix}}}{{.}}(self.{{name}}, into: &container, forKey: .{{name}})
 {{/tupleArity}}
 {{^tupleArity}}
 {{#shape.decimalString}}
 {{#required}}
-{{#nullable}}
-        try container.encode(self.{{name}}.map { $0.description }, forKey: .{{name}})
-{{/nullable}}
-{{^nullable}}
-        try container.encode(self.{{name}}.description, forKey: .{{name}})
-{{/nullable}}
+        try container.encode({{{fieldText.decimalText}}}, forKey: .{{name}})
 {{/required}}
 {{^required}}
         try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
@@ -26,12 +21,7 @@
 {{^shape.list}}
 {{^shape.map}}
 {{#required}}
-{{#nullable}}
-        try container.encode(try self.{{name}}.map { try ObjectSerializer.encode{{{coded.codec}}}($0) }, forKey: .{{name}})
-{{/nullable}}
-{{^nullable}}
-        try container.encode(try ObjectSerializer.encode{{{coded.codec}}}(self.{{name}}), forKey: .{{name}})
-{{/nullable}}
+        try container.encode(try {{{fieldText.encodeOpen}}}{{{coded.codec}}}{{{fieldText.encodeClose}}}, forKey: .{{name}})
 {{/required}}
 {{^required}}
         try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(try self.{{name}}.map { try ObjectSerializer.encode{{{coded.codec}}}($0) }, forKey: .{{name}})
@@ -42,7 +32,7 @@
 {{^holdsTemporal}}
 {{#shape.uuid}}
 {{#required}}
-        try container.encode(self.{{name}}{{#nullable}}?{{/nullable}}.uuidString.lowercased(), forKey: .{{name}})
+        try container.encode(self.{{name}}{{{fieldText.chain}}}.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{^required}}
         try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
@@ -51,12 +41,7 @@
 {{^shape.uuid}}
 {{#shape.item.uuid}}
 {{#required}}
-{{#nullable}}
-        try container.encode(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
-{{/nullable}}
-{{^nullable}}
-        try container.encode(ObjectSerializer.lowercaseUuids(self.{{name}}), forKey: .{{name}})
-{{/nullable}}
+        try container.encode({{{fieldText.lowercaseUuids}}}, forKey: .{{name}})
 {{/required}}
 {{^required}}
         try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})

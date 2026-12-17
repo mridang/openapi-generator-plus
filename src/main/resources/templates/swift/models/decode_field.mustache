@@ -1,5 +1,5 @@
 {{#tupleArity}}
-        self.{{name}} = try ObjectSerializer.decodeTuple{{^required}}IfPresent{{/required}}{{#required}}{{#nullable}}IfPresent{{/nullable}}{{/required}}{{.}}(container, forKey: .{{name}})
+        self.{{name}} = try ObjectSerializer.decodeTuple{{{fieldText.tupleSuffix}}}{{.}}(container, forKey: .{{name}})
 {{/tupleArity}}
 {{^tupleArity}}
 {{#shape}}
@@ -47,12 +47,7 @@
 {{^shape.list}}
 {{^shape.map}}
 {{#required}}
-{{#nullable}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{coded.codec}}}($0) }
-{{/nullable}}
-{{^nullable}}
-        self.{{name}} = try ObjectSerializer.decode{{{coded.codec}}}(try container.decode(String.self, forKey: .{{name}}))
-{{/nullable}}
+        self.{{name}} = {{{fieldText.decodeOpen}}}{{{coded.codec}}}{{{fieldText.decodeClose}}}
 {{/required}}
 {{^required}}
 {{#defaultText}}
