@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import io.github.mridang.codegen.generators.model.DocText;
 import java.util.stream.Stream;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -1623,6 +1624,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     }
                     printCallText(op);
                     printParameterText(op, invokerPackage);
+                    printMethodDocs(op, docText());
                     DecidedBody.retypePrintedUpload(
                             op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
                     final Object deco = op.vendorExtensions.get("op");
@@ -1805,6 +1807,97 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final boolean required = Boolean.TRUE.equals(decorators.get("optionsParamRequired"));
         op.vendorExtensions.put("phpOptionsArrow", hasOptions && required ? "->" : "?->");
         op.vendorExtensions.put("phpOptionsDocNull", required ? "" : "|null");
+    }
+
+    /**
+     * Writes the parameter and return tags of an operation's doc comments: of the method itself and of its
+     * {@code WithHttpInfo} variant, in the class and in the interface, and the Options tag of its paged method.
+     * A described parameter is always documented; one without a description only when its native type does not
+     * say enough, which in the class is a collection body and in the interface a generic type.
+     *
+     * @param op the operation, with its stream return already printed
+     * @param text the doc comment text rules of the language
+     */
+    static void printMethodDocs(final CodegenOperation op, final DocText text) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final String options = optionsDoc(op, decorators);
+        final String contentType = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"))
+                ? "     * @param string|null $requestContentType Optional request Content-Type; one of the declared"
+                        + " types, defaulting to the first (" + decorators.get("effectiveConsumes") + ")\n"
+                : "";
+        String end = options + contentType;
+        final String infoEnd = end;
+        if (Boolean.TRUE.equals(decorators.get("streamOnly"))) {
+            end += "     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects,"
+                    + " last event id, size limit), or null for the defaults\n";
+        }
+        if (op.returnType != null && !op.returnType.isEmpty()) {
+            end += "     * @return " + Objects.toString(op.vendorExtensions.get("phpDocReturnType"), "") + "\n";
+        }
+        for (final boolean contract : new boolean[] {false, true}) {
+            final StringBuilder method = new StringBuilder();
+            final StringBuilder info = new StringBuilder();
+            for (final CodegenParameter p : op.pathParams) {
+                final boolean bare = Boolean.TRUE.equals(p.vendorExtensions.get("needsPhpDoc"));
+                method.append(parameterTag(p, text, contract, "", bare, true)).append(namedExamples(p, text));
+                info.append(parameterTag(p, text, contract, "", bare, false));
+            }
+            final CodegenParameter body = op.bodyParam;
+            if (body != null) {
+                final boolean bare = contract
+                        ? Boolean.TRUE.equals(body.vendorExtensions.get("needsPhpDoc"))
+                        : body.isArray;
+                final String orNull = body.required ? "" : "|null";
+                method.append(parameterTag(body, text, contract, orNull, bare, true))
+                        .append(namedExamples(body, text));
+                info.append(parameterTag(body, text, contract, orNull, bare, false));
+            }
+            final String prefix = contract ? "phpInterface" : "php";
+            op.vendorExtensions.put(prefix + "MethodDoc", method + end);
+            op.vendorExtensions.put(prefix + "WithHttpInfoDoc", info + infoEnd);
+        }
+        op.vendorExtensions.put("phpOptionsDoc", options);
+    }
+
+    private static String optionsDoc(final CodegenOperation op, final Map<?, ?> decorators) {
+        final String tag = "     * @param " + Objects.toString(decorators.get("optionsClassName"), "");
+        if (Boolean.TRUE.equals(decorators.get("hasOptionsParam"))) {
+            final String orNull = Boolean.TRUE.equals(decorators.get("optionsParamRequired")) ? "" : "|null";
+            return tag + orNull + " $options Options for query, header, form, and cookie parameters\n";
+        }
+        if (op.hasAuthMethods || Boolean.TRUE.equals(decorators.get("optionsMinted"))) {
+            return tag + "|null $options Options carrying the per-call timeout, headers and retry count\n";
+        }
+        return "";
+    }
+
+    private static String parameterTag(final CodegenParameter p, final DocText text, final boolean contract,
+            final String orNull, final boolean bare, final boolean deprecation) {
+        final String type = Objects.toString(p.vendorExtensions.get(contract ? "phpDocType" : "docType"), "");
+        final String tag = "     * @param " + type + orNull + " $" + p.paramName;
+        if (p.description != null && !p.description.isEmpty()) {
+            return tag + " " + text.line(DocText.Unescape.DOUBLE_QUOTED.apply(p.description))
+                    + (deprecation && p.isDeprecated ? " (deprecated)" : "") + "\n";
+        }
+        return bare ? tag + "\n" : "";
+    }
+
+    private static String namedExamples(final CodegenParameter p, final DocText text) {
+        final Object examples = p.vendorExtensions.get("pluralExamples");
+        if (!(examples instanceof List)) {
+            return "";
+        }
+        final StringBuilder lines = new StringBuilder();
+        for (final Object example : (List<?>) examples) {
+            final Map<?, ?> row = (Map<?, ?>) example;
+            lines.append("     * @example ")
+                    .append(text.comment(Objects.toString(row.get("value"), "") + " "
+                            + Objects.toString(row.get("summary"), "")))
+                    .append('\n');
+        }
+        return lines.toString();
     }
 
     /**

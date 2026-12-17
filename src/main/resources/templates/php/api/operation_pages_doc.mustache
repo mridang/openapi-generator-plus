@@ -35,20 +35,7 @@
 {{#pathParams}}
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}{{#description}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}
 {{/pathParams}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-     * @return Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}>
+{{{vendorExtensions.phpOptionsDoc}}}     * @return Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
      * @throws \{{invokerPackage}}\Errors\SerializationException when a response body cannot be decoded
      * @throws \{{invokerPackage}}\Errors\PaginationException when the list cannot be followed

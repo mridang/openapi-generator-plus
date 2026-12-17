@@ -42,55 +42,7 @@ interface {{classname}}Interface
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.decidedCall.callResponseSummaries}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{{vendorExtensions.phpDeprecatedSuffix}}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.pluralExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{{vendorExtensions.phpDeprecatedSuffix}}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{#vendorExtensions.pluralExamples}}
-     * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.pluralExamples}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{#vendorExtensions.decidedCall.callReturns}}
-     * @return {{{vendorExtensions.phpDocReturnType}}}
-{{/vendorExtensions.decidedCall.callReturns}}
-     * @throws \{{invokerPackage}}\Errors\ApiException
+{{{vendorExtensions.phpInterfaceMethodDoc}}}     * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
      * @deprecated This operation is deprecated.
@@ -109,43 +61,7 @@ interface {{classname}}Interface
 {{#returnType}}
 {{^vendorExtensions.decidedCall.callStreamOnly}}
     /**
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
+{{{vendorExtensions.phpInterfaceWithHttpInfoDoc}}}     * @return ApiResult<{{{vendorExtensions.phpDocReturnType}}}>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
@@ -161,43 +77,7 @@ interface {{classname}}Interface
 {{/returnType}}
 {{^returnType}}
     /**
-{{#pathParams}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/pathParams}}
-{{#vendorExtensions.decidedCall.callBody}}
-{{#description}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/description}}
-{{^description}}
-{{#vendorExtensions.needsPhpDoc}}
-     * @param {{{vendorExtensions.phpDocType}}}{{{vendorExtensions.phpDocNull}}} ${{paramName}}
-{{/vendorExtensions.needsPhpDoc}}
-{{/description}}
-{{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param {{vendorExtensions.op.optionsClassName}}{{{vendorExtensions.phpOptionsDocNull}}} $options Options for query, header, form, and cookie parameters
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-{{#hasAuthMethods}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/hasAuthMethods}}
-{{^hasAuthMethods}}
-{{#vendorExtensions.decidedCall.callOptionsMinted}}
-     * @param {{vendorExtensions.op.optionsClassName}}|null $options Options carrying the per-call timeout, headers and retry count
-{{/vendorExtensions.decidedCall.callOptionsMinted}}
-{{/hasAuthMethods}}
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{#vendorExtensions.decidedCall.callSelectsContentType}}
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first ({{vendorExtensions.op.effectiveConsumes}})
-{{/vendorExtensions.decidedCall.callSelectsContentType}}
-     * @return ApiResult<null>
+{{{vendorExtensions.phpInterfaceWithHttpInfoDoc}}}     * @return ApiResult<null>
      * @throws \{{invokerPackage}}\Errors\ApiException
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.decidedCall.callDeprecated}}

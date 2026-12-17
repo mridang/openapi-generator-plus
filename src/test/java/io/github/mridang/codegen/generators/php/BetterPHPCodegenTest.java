@@ -229,6 +229,66 @@ class BetterPHPCodegenTest {
         assertEquals(" (deprecated)", p.vendorExtensions.get("phpDeprecatedSuffix"));
     }
 
+    private static CodegenOperation documented(Map<String, Object> decorators) {
+        CodegenOperation op = new CodegenOperation();
+        op.vendorExtensions.put("op", decorators);
+        CodegenParameter id = new CodegenParameter();
+        id.paramName = "id";
+        id.description = "The id";
+        id.isDeprecated = true;
+        id.vendorExtensions.put("docType", "int");
+        id.vendorExtensions.put("phpDocType", "int");
+        id.vendorExtensions.put("pluralExamples", List.of(Map.of("value", "7", "summary", "seven")));
+        op.pathParams.add(id);
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.paramName = "items";
+        op.bodyParam.isArray = true;
+        op.bodyParam.vendorExtensions.put("docType", "Item[]");
+        op.bodyParam.vendorExtensions.put("phpDocType", "\\Ds\\Vector<Item>");
+        BetterPHPCodegen.printMethodDocs(op,
+                new io.github.mridang.codegen.generators.model.DocText(PhpModelDescriptor.DESCRIPTOR));
+        return op;
+    }
+
+    @Test
+    void theMethodDocumentsDeprecationAndExamplesAndTheHttpInfoVariantDoesNot() {
+        CodegenOperation op = documented(Map.of());
+        assertEquals("     * @param int $id The id (deprecated)\n     * @example 7 seven\n"
+                + "     * @param Item[]|null $items\n", op.vendorExtensions.get("phpMethodDoc"));
+        assertEquals("     * @param int $id The id\n     * @param Item[]|null $items\n",
+                op.vendorExtensions.get("phpWithHttpInfoDoc"));
+    }
+
+    @Test
+    void theInterfaceDocumentsAnUndescribedBodyOnlyWhenItNeedsATag() {
+        assertEquals("     * @param int $id The id\n",
+                documented(Map.of()).vendorExtensions.get("phpInterfaceWithHttpInfoDoc"));
+    }
+
+    @Test
+    void theOptionsTagSaysWhetherTheOptionsMustBePassed() {
+        assertEquals("     * @param O $options Options for query, header, form, and cookie parameters\n",
+                documented(Map.of("optionsClassName", "O", "hasOptionsParam", true, "optionsParamRequired", true))
+                        .vendorExtensions.get("phpOptionsDoc"));
+        assertEquals("     * @param O|null $options Options carrying the per-call timeout, headers and retry count\n",
+                documented(Map.of("optionsClassName", "O", "optionsMinted", true))
+                        .vendorExtensions.get("phpOptionsDoc"));
+        assertEquals("", documented(Map.of()).vendorExtensions.get("phpOptionsDoc"));
+    }
+
+    @Test
+    void theStreamSettingsAreDocumentedOnlyOnTheMethodItself() {
+        CodegenOperation op = documented(Map.of("streamOnly", true));
+        assertTrue(String.valueOf(op.vendorExtensions.get("phpMethodDoc")).contains("$streamOptions"));
+        assertFalse(String.valueOf(op.vendorExtensions.get("phpWithHttpInfoDoc")).contains("$streamOptions"));
+    }
+
+    @Test
+    void theContentTypeTagNamesTheDefault() {
+        assertTrue(String.valueOf(documented(Map.of("hasMultipleConsumes", true, "effectiveConsumes", "application/json")).vendorExtensions.get("phpWithHttpInfoDoc"))
+                .contains("defaulting to the first (application/json)\n"));
+    }
+
     @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));
