@@ -7,10 +7,10 @@ import type { Authenticator } from '../auth/authenticator{{importFileExtension}}
 import type { CallHook, CallObserver } from '../call-hook{{importFileExtension}}';
 import { isNoAuth } from '../auth/authenticator{{importFileExtension}}';
 import { isHttpAwareAuthenticator } from '../auth/http-aware-authenticator{{importFileExtension}}';
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
 import { isChallengeAuthenticator } from '../auth/digest-authenticator{{importFileExtension}}';
 import type { ChallengeAuthenticator } from '../auth/digest-authenticator{{importFileExtension}}';
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 /* Imported through the errors barrel, which loads every status-specific
  * error, so ApiException.fromResponse knows them all. */
 import { ApiException, NetworkTimeoutException, SerializationException, {{errorPrefix}}Exception } from '../errors/index{{importFileExtension}}';
@@ -610,7 +610,7 @@ export abstract class BaseApi {
         const existing = headers['Cookie'];
         headers['Cookie'] = existing ? `${existing}; ${cookieStr}` : cookieStr;
       }
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
       /* A challenge authenticator answers the challenge it remembers (D192). */
       if (isChallengeAuthenticator(effectiveAuth)) {
         const answer = effectiveAuth.authorization(method, BaseApi.requestTarget(url));
@@ -619,7 +619,7 @@ export abstract class BaseApi {
           overlay({ Authorization: answer });
         }
       }
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
     }
     /* A deadline spent while the credential was being obtained is a timeout: the
      * request never reaches the transport (misc030). */
@@ -738,7 +738,7 @@ export abstract class BaseApi {
           responseHeaders = response.headers;
         }
       }
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
 
       /* HTTP Digest (D192): a 401 with a challenge the authenticator accepts
        * is answered and the request replayed once; a second 401 stands. */
@@ -754,7 +754,7 @@ export abstract class BaseApi {
           responseHeaders = response.headers;
         }
       }
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         this.throwApiException(response, method, url, errorSchemas);
@@ -931,7 +931,7 @@ export abstract class BaseApi {
         response = await transport.sendStreaming(method, url, replayHeaders, serializedBody, sendOptions);
       }
     }
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
     if (
       response.statusCode === 401 &&
       isChallengeAuthenticator(effectiveAuth) &&
@@ -943,10 +943,10 @@ export abstract class BaseApi {
         response = await transport.sendStreaming(method, url, BaseApi.withAuthorization(headers, answer), serializedBody, sendOptions);
       }
     }
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
     return response;
   }
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
 
   /**
    * The request target of a URL: its path and query, without the scheme and host.
@@ -986,7 +986,7 @@ export abstract class BaseApi {
     replayHeaders['Authorization'] = authorization;
     return replayHeaders;
   }
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 
   /**
    * Start the call hook for one call. An error the hook throws propagates

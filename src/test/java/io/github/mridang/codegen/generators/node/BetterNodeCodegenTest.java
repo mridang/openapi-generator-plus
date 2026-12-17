@@ -138,63 +138,8 @@ class BetterNodeCodegenTest {
         }).get("form"));
     }
 
-    private static final io.github.mridang.codegen.generators.model.DocText DOC_TEXT =
-            new io.github.mridang.codegen.generators.model.DocText(NodeModelDescriptor.DESCRIPTOR);
 
-    @Test
-    @DisplayName("a schema's comment holds its description, its deprecation and its external documentation")
-    void schemaDocBlockByWhatIsKnown() {
-        assertEquals("", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, false));
-        assertEquals("/**\n * A thing.\n */\n", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, false));
-        assertEquals("/**\n * @deprecated This schema is deprecated.\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, true));
-        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, true));
-        final io.swagger.v3.oas.models.ExternalDocumentation docs = new io.swagger.v3.oas.models.ExternalDocumentation()
-                .url("https://example.com/items").description("More");
-        assertEquals("/**\n * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, docs, false));
-        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n"
-                        + " * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, true));
-        // Pins current output, which is a defect: the description is replaced by the object's toString.
-        assertEquals("/**\n * " + DOC_TEXT.comment(docs.toString()) + "\n *\n"
-                        + " * @see {@link https://example.com/items} More\n */\n",
-                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, false));
-    }
 
-    @Test
-    @DisplayName("a described property has one comment holding its examples, constraints and notes")
-    void propertyDocBlockDescribed() {
-        final CodegenProperty property = new CodegenProperty();
-        property.description = "A size.";
-        property.example = "3";
-        property.pattern = "^a$";
-        property.setMinimum("1");
-        property.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "big", "value", "9")));
-        assertEquals("  /**\n   * A size.\n   * @example 3\n   * @example big - 9\n   * @pattern ^a$\n"
-                        + "   * @minimum 1\n   * @readonly\n   * @writeOnly\n   * @deprecated This property is deprecated.\n   */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
-    }
-
-    @Test
-    @DisplayName("an undescribed property has a comment per tag, or only its deprecation")
-    void propertyDocBlockUndescribed() {
-        final CodegenProperty property = new CodegenProperty();
-        assertEquals("", BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, false, false));
-        property.example = "3";
-        property.setMinLength(1);
-        property.setMaxLength(2);
-        property.setMaximum("5");
-        property.setMultipleOf(2);
-        property.setMinItems(0);
-        property.setMaxItems(4);
-        assertEquals("  /** @minLength 1 */\n  /** @maxLength 2 */\n  /** @maximum 5 */\n  /** @multipleOf 2 */\n"
-                        + "  /** @minItems 0 */\n  /** @maxItems 4 */\n  /** @example 3 */\n  /** @readonly */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, true, false));
-        assertEquals("  /** @deprecated This property is deprecated. */\n",
-                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
-    }
 
     @Test
     @DisplayName("the parameter list and the calls between the methods follow the request wrapper")
@@ -220,68 +165,7 @@ class BetterNodeCodegenTest {
         assertEquals("Item", text.get("result"));
     }
 
-    @Test
-    @DisplayName("an error response is documented by its body type when it has one")
-    void throwsDocsNameTheSchemaOrTheStatusClass() {
-        assertEquals("", BetterNodeCodegen.throwsDocs(null));
-        assertEquals("   * @throws ProblemError on HTTP 400 with a Problem body\n   * @throws NotFoundError on HTTP 404\n",
-                BetterNodeCodegen.throwsDocs(List.of(
-                        Map.of("hasSchema", true, "schemaClassName", "ProblemError", "schemaName", "Problem", "status", "400"),
-                        Map.of("hasSchema", false, "statusClassName", "NotFoundError", "status", "404"))));
-    }
 
-    @Test
-    @DisplayName("external documentation is one @see line")
-    void externalDocsTagLinksTheDocumentation() {
-        assertEquals("", BetterNodeCodegen.externalDocsTag(DOC_TEXT, null));
-        assertEquals("   * @see {@link https://example.com/items} More\n", BetterNodeCodegen.externalDocsTag(DOC_TEXT,
-                new io.swagger.v3.oas.models.ExternalDocumentation().url("https://example.com/items").description("More")));
-    }
-
-    private static CodegenOperation documented() {
-        final CodegenOperation op = new CodegenOperation();
-        final CodegenParameter path = new CodegenParameter();
-        path.paramName = "id";
-        path.description = "the id";
-        path.vendorExtensions.put("requiredLabel", " (required)");
-        op.pathParams.add(path);
-        final CodegenParameter query = new CodegenParameter();
-        query.paramName = "kind";
-        query.isDeprecated = true;
-        query.vendorExtensions.put("requiredLabel", " (optional)");
-        query.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "small", "value", "s")));
-        op.queryParams.add(query);
-        op.bodyParam = new CodegenParameter();
-        op.bodyParam.paramName = "body";
-        return op;
-    }
-
-    @Test
-    @DisplayName("the @param lines cover every parameter, its examples and the content-type selector")
-    void parameterDocsCoverEveryParameter() {
-        final CodegenOperation op = documented();
-        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true, "hasContentTypeSelector", true,
-                "effectiveConsumes", "text/csv",
-                "contentTypeOptions", List.of(Map.of("mediaTypeDoc", "text/csv"), Map.of("mediaTypeDoc", "text/plain"))));
-        assertEquals("   * @param id the id (required)\n"
-                        + "   * @param body \n"
-                        + "   * @param options options for query, header, form, and cookie parameters\n"
-                        + "   * @param options.kind  (optional) (deprecated)\n"
-                        + "   * @example options.kind: small - s\n"
-                        + "   * @param requestContentType optional request Content-Type; one of text/csv, text/plain."
-                        + " Defaults to the first declared type (text/csv) when omitted.\n",
-                BetterNodeCodegen.parameterDocs(DOC_TEXT, op));
-    }
-
-    @Test
-    @DisplayName("a paginator documents its path, body and options only")
-    void pageParameterDocsLeaveOutTheOptionFields() {
-        final CodegenOperation op = documented();
-        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true));
-        assertEquals("   * @param id the id (required)\n   * @param body \n"
-                        + "   * @param options options for query, header, form, and cookie parameters\n",
-                BetterNodeCodegen.pageParameterDocs(DOC_TEXT, op));
-    }
 
     private static Map<String, String> requestText(CodegenOperation op, Map<String, Object> decided) {
         op.vendorExtensions.put("op", decided);
@@ -291,15 +175,13 @@ class BetterNodeCodegenTest {
     }
 
     @Test
-    @DisplayName("the body argument is the form, the body parameter or null, with its model names")
+    @DisplayName("the body argument is the form, the body parameter or null")
     void requestTextOfTheBody() {
         final CodegenOperation op = new CodegenOperation();
         op.operationId = "listItems";
         Map<String, String> text = requestText(op, Map.of("effectiveConsumes", "text/csv"));
         assertEquals("null", text.get("bodyArgument"));
-        assertEquals("", text.get("bodyTypes"));
         assertEquals("'text/csv'", text.get("contentType"));
-        assertEquals("listItems", text.get("operationId"));
         op.operationIdOriginal = "list-items";
         op.bodyParam = new CodegenParameter();
         op.bodyParam.paramName = "item";
@@ -307,14 +189,6 @@ class BetterNodeCodegenTest {
         op.bodyParam.baseType = "Item";
         text = requestText(op, Map.of());
         assertEquals("item", text.get("bodyArgument"));
-        assertEquals(",\n      'Item'", text.get("bodyTypes"));
-        assertEquals("list-items", text.get("operationId"));
-        op.bodyParam.isModel = false;
-        op.bodyParam.isArray = true;
-        op.bodyParam.items = new CodegenProperty();
-        op.bodyParam.items.isModel = true;
-        op.bodyParam.items.complexType = "Part";
-        assertEquals(",\n      'Part'", requestText(op, Map.of()).get("bodyTypes"));
     }
 
     @Test
@@ -329,22 +203,6 @@ class BetterNodeCodegenTest {
         assertEquals("requestContentType ?? 'text/csv'", text.get("contentType"));
     }
 
-    @Test
-    @DisplayName("declared error bodies are decoded by status")
-    void errorDecodersByStatus() {
-        final CodegenOperation op = new CodegenOperation();
-        assertEquals("      undefined,\n", BetterNodeCodegen.errorDecoders(op));
-        op.vendorExtensions.put("op", Map.of("hasErrorSchemaResponses", true, "errorSchemaResponses", List.of(
-                Map.of("status", "400", "schemaClassName", "ProblemError"),
-                Map.of("status", "404", "schemaClassName", "MissingError", "isLast", true))));
-        assertEquals("      {\n"
-                        + "        '400': (statusCode, responseHeaders, responseBody, request) =>\n"
-                        + "          ProblemError.fromErrorResponse(statusCode, responseHeaders, responseBody, request),\n"
-                        + "        '404': (statusCode, responseHeaders, responseBody, request) =>\n"
-                        + "          MissingError.fromErrorResponse(statusCode, responseHeaders, responseBody, request)\n"
-                        + "      },\n",
-                BetterNodeCodegen.errorDecoders(op));
-    }
 
     @Test
     @DisplayName("one of several success responses is matched by status and wrapped where the union needs it")
@@ -363,14 +221,6 @@ class BetterNodeCodegenTest {
         assertEquals("new Result(decode(value))", wrapped.get("nodeFromValue"));
     }
 
-    @Test
-    @DisplayName("a property is declared optional, definitely assigned or with its default")
-    void fieldDeclarationByPresence() {
-        assertEquals("size?: number", BetterNodeCodegen.fieldDeclaration("size", false, "number", null));
-        assertEquals("size?: number = 1", BetterNodeCodegen.fieldDeclaration("size", false, "number", "1"));
-        assertEquals("size!: number", BetterNodeCodegen.fieldDeclaration("size", true, "number", null));
-        assertEquals("size: number = 1", BetterNodeCodegen.fieldDeclaration("size", true, "number", "1"));
-    }
 
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();

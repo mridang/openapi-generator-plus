@@ -3,56 +3,56 @@
 import type { ApiClient, RequestOptions } from '../api-client{{importFileExtension}}';
 import { ApiException } from '../errors/api-exception{{importFileExtension}}';
 import type { ApiResult } from '../api-result{{importFileExtension}}';
-{{#hasPagedOperation}}
+{{#pagedBlocks}}
 import { Paginator } from '../paginator{{importFileExtension}}';
-{{/hasPagedOperation}}
-{{#hasBinaryUpload}}
+{{/pagedBlocks}}
+{{#binaryUploadBlocks}}
 import type { BodySource } from '../body-source{{importFileExtension}}';
-{{/hasBinaryUpload}}
-{{#hasBinaryStream}}
+{{/binaryUploadBlocks}}
+{{#binaryStreamBlocks}}
 import type { ByteStream } from '../byte-stream{{importFileExtension}}';
-{{/hasBinaryStream}}
-{{#hasJsonLinesStream}}
+{{/binaryStreamBlocks}}
+{{#jsonLinesBlocks}}
 import type { JsonLinesStream } from '../json-lines-stream{{importFileExtension}}';
-{{/hasJsonLinesStream}}
-{{#hasSseStream}}
+{{/jsonLinesBlocks}}
+{{#sseBlocks}}
 import type { SseStream } from '../sse-stream{{importFileExtension}}';
-{{/hasSseStream}}
-{{#hasStreamOptions}}
+{{/sseBlocks}}
+{{#streamOptionsBlocks}}
 import type { StreamOptions } from '../stream-options{{importFileExtension}}';
-{{/hasStreamOptions}}
+{{/streamOptionsBlocks}}
 import type { Authenticator } from '../auth/authenticator{{importFileExtension}}';
-{{#hasAnySecurityNoneOp}}
+{{#noAuthBlocks}}
 import { NO_AUTH } from '../auth/authenticator{{importFileExtension}}';
-{{/hasAnySecurityNoneOp}}
+{{/noAuthBlocks}}
 import { BaseApi } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
-{{#usesObjectSerializer}}
+{{#objectSerializerBlocks}}
 import { ObjectSerializer } from '../object-serializer{{importFileExtension}}';
-{{/usesObjectSerializer}}
-{{#usesValueSerializer}}
+{{/objectSerializerBlocks}}
+{{#valueSerializerBlocks}}
 import { ValueSerializer } from '../value-serializer{{importFileExtension}}';
-{{/usesValueSerializer}}
-{{#hasDeepInputBody}}
+{{/valueSerializerBlocks}}
+{{#deepInputBlocks}}
 import type { DeepInput } from '../deep-input{{importFileExtension}}';
-{{/hasDeepInputBody}}
-{{#hasTemporalImport}}
+{{/deepInputBlocks}}
+{{#temporalBlocks}}
 import type { Temporal } from 'temporal-polyfill';
-{{/hasTemporalImport}}
-{{#hasBrandImports}}
-import type { {{#brandImports}}{{.}}{{^-last}}, {{/-last}}{{/brandImports}} } from '../brand{{importFileExtension}}';
-{{/hasBrandImports}}
-{{#imports.0}}
-import { {{#imports}}{{className}}{{^-last}}, {{/-last}}{{/imports}} } from '../models/index{{importFileExtension}}';
-{{/imports.0}}
-{{#errorSchemaImports.0}}
-import { {{#errorSchemaImports}}{{className}}{{^-last}}, {{/-last}}{{/errorSchemaImports}} } from '../errors/index{{importFileExtension}}';
-{{/errorSchemaImports.0}}
+{{/temporalBlocks}}
+{{#brandBlocks}}
+import type { {{#brandImportItems}}{{item}}{{separator}}{{/brandImportItems}} } from '../brand{{importFileExtension}}';
+{{/brandBlocks}}
+{{#modelImportBlocks}}
+import { {{#modelImportItems}}{{item.className}}{{separator}}{{/modelImportItems}} } from '../models/index{{importFileExtension}}';
+{{/modelImportBlocks}}
+{{#errorImportBlocks}}
+import { {{#errorImportItems}}{{item.className}}{{separator}}{{/errorImportItems}} } from '../errors/index{{importFileExtension}}';
+{{/errorImportBlocks}}
 {{#optionsImports}}
 import type { {{optionsClassName}} } from './options/{{optionsFileName}}{{importFileExtension}}';
 {{/optionsImports}}
 
-{{#operations}}
+{{#operationGroups}}
 {{#serverTypeDefs}}
 export abstract class {{serverTypeName}} {
   abstract getUrl(): string;
@@ -67,42 +67,40 @@ export const {{serverTypeName}}{{typeName}} = {
 export type {{serverTypeName}}{{typeName}} = (typeof {{serverTypeName}}{{typeName}})[keyof typeof {{serverTypeName}}{{typeName}}];
 {{/serverEnums}}
 {{#variants}}
-{{#hasDescription}}
+{{#descriptionLines}}
 /**
- * {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
+ * {{{.}}}
  */
-{{/hasDescription}}
+{{/descriptionLines}}
 export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
   readonly {{camelName}}: {{{variableType}}};
 {{/serverVariables}}
-  constructor({{#serverVariables}}{{camelName}}: {{{variableType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+  constructor({{#variableItems}}{{item.camelName}}: {{{item.variableType}}}{{separator}}{{/variableItems}}) {
     super();
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#enumCheckBlocks}}
     if (!Object.values({{serverTypeName}}{{enumTypeName}}).includes({{camelName}})) {
       throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{name}}'`);
     }
-{{/hasEnumValues}}
+{{/enumCheckBlocks}}
     this.{{camelName}} = {{camelName}};
 {{/serverVariables}}
   }
   getUrl(): string {
-{{#serverVariables}}
-{{#-first}}
+{{#resolvedBlocks}}
     const resolved = new Map<string, string>([
-{{/-first}}
-      ['{{name}}', this.{{camelName}}]{{^-last}},{{/-last}}
-{{#-last}}
+{{#entries}}
+      ['{{item.name}}', this.{{item.camelName}}]{{separator}}
+{{/entries}}
     ]);
     /* Substitute in a single pass so a value that itself contains a
      * placeholder such as {other} is never expanded a second time. */
     return '{{url}}'.replace(/\{([^{}]+)\}/g, (placeholder, name: string) => resolved.get(name) ?? placeholder);
-{{/-last}}
-{{/serverVariables}}
-{{^serverVariables}}
+{{/resolvedBlocks}}
+{{#fixedUrlBlocks}}
     return '{{url}}';
-{{/serverVariables}}
+{{/fixedUrlBlocks}}
   }
 }
 {{/variants}}
@@ -114,33 +112,37 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
  */
 export interface {{classname}}Interface {
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
-{{{vendorExtensions.nodeText.deprecatedMember}}}  {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-{{{vendorExtensions.nodeText.deprecatedMember}}}  {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
-{{{vendorExtensions.nodeText.deprecatedMember}}}  {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
-{{#vendorExtensions.decided.opHasPagesMethod}}
-{{{vendorExtensions.nodeText.deprecatedMember}}}  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.nodeView.streamOnlyBlocks}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
+{{/vendorExtensions.nodeView.streamOnlyBlocks}}
+{{#vendorExtensions.nodeView.requestBlocks}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
+{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
+{{#vendorExtensions.nodeView.pagesBlocks}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
+{{/vendorExtensions.nodeView.pagesBlocks}}
+{{/vendorExtensions.nodeView.requestBlocks}}
 {{/operation}}
 }
 
 /**
  * {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
- * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
- * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
- * {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
- * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{#tagSummaryLines}}
+ * {{{.}}}
+{{/tagSummaryLines}}
+{{#tagDescriptionLines}}
+ * {{{.}}}
+{{/tagDescriptionLines}}
+{{#tagParentLines}}
+ * It belongs to the {{{.}}} API group.
+{{/tagParentLines}}
+{{#tagExternalDocLines}}
+ * @see {@link {{url}}} {{{descriptionLine}}}
+{{/tagExternalDocLines}}
  */
 export class {{classname}} extends BaseApi implements {{classname}}Interface {
   constructor(
@@ -152,73 +154,88 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
     super(apiClient, config, authenticator, schemeAuthenticators);
   }
   {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.nodeView.streamOnlyBlocks}}
 
   /**
-{{#summary}}
-   * {{&summary}}
-{{/summary}}
-{{#notes}}
-   * {{&notes}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.nodeView.summaryLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.summaryLines}}
+{{#vendorExtensions.nodeView.notesLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.notesLines}}
+{{#vendorExtensions.nodeView.scopeBlocks}}
    * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-   * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opResponseSummaries}}
+{{/vendorExtensions.nodeView.scopeBlocks}}
+{{#vendorExtensions.nodeView.responseSummaryLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{{vendorExtensions.nodeText.paramDocs}}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+{{>api/operation_param_docs}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
-{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}   */
+{{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
 {{>api/operation_prelude}}
-    return await this.{{#vendorExtensions.decided.opStreamsSse}}invokeApiForSse{{/vendorExtensions.decided.opStreamsSse}}{{#vendorExtensions.decided.opStreamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.decided.opStreamsJsonLines}}<{{{vendorExtensions.op.streamItem}}}>(
+    return await this.{{vendorExtensions.nodeView.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       '{{httpMethod}}',
-      {{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
+      {{#vendorExtensions.nodeView.serverBlocks}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/vendorExtensions.nodeView.serverBlocks}}path,
       queryParams,
       headerParams,
       {{{vendorExtensions.nodeText.bodyArgument}}},
-      [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
+      [{{#vendorExtensions.nodeView.producesItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.producesItems}}],
       {{{vendorExtensions.nodeText.contentType}}},
       {{{vendorExtensions.nodeText.security}}},
       {{{vendorExtensions.nodeText.binaryBody}}},
-      {{#vendorExtensions.decided.opStreamIsModel}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.decided.opStreamIsModel}}{{^vendorExtensions.decided.opStreamIsModel}}{{#vendorExtensions.decided.opStreamTyped}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.decided.opStreamTyped}}{{^vendorExtensions.decided.opStreamTyped}}null{{/vendorExtensions.decided.opStreamTyped}}{{/vendorExtensions.decided.opStreamIsModel}},
-{{#vendorExtensions.decided.opStreamsSse}}
-      {{#hasSseTerminator}}'{{{sseTerminator}}}'{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
-{{/vendorExtensions.decided.opStreamsSse}}
-{{^vendorExtensions.decided.opStreamsSse}}
-      {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}},
-{{/vendorExtensions.decided.opStreamsSse}}
+      {{#vendorExtensions.nodeView.modelItemBlocks}}(json: unknown) => ObjectSerializer.deserialize(json, {{{vendorExtensions.op.streamItem}}})!{{/vendorExtensions.nodeView.modelItemBlocks}}{{#vendorExtensions.nodeView.typedItemBlocks}}(json: unknown) => json as {{{vendorExtensions.op.streamItem}}}{{/vendorExtensions.nodeView.typedItemBlocks}}{{#vendorExtensions.nodeView.untypedItemBlocks}}null{{/vendorExtensions.nodeView.untypedItemBlocks}},
+{{#vendorExtensions.nodeView.sseArgumentBlocks}}
+      {{#vendorExtensions.nodeView.terminatorBlocks}}'{{{vendorExtensions.nodeView.terminator}}}'{{/vendorExtensions.nodeView.terminatorBlocks}}{{#vendorExtensions.nodeView.noTerminatorBlocks}}null{{/vendorExtensions.nodeView.noTerminatorBlocks}},
+{{/vendorExtensions.nodeView.sseArgumentBlocks}}
+{{#vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
+      {{vendorExtensions.nodeView.recordSeparated}},
+{{/vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
       streamOptions,
-{{{vendorExtensions.nodeText.errorDecoders}}}      '{{nickname}}',
-      {{#lambda.tsString}}{{{vendorExtensions.nodeText.operationId}}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{{vendorExtensions.nodeText.bodyTypes}}}
+{{>api/operation_error_decoders}}      '{{nickname}}',
+      {{{vendorExtensions.nodeView.operationIdLiteral}}},
+      {{{vendorExtensions.nodeView.pathLiteral}}}{{#vendorExtensions.nodeView.bodyTypeLiterals}},
+      {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.nodeView.streamOnlyBlocks}}
+{{#vendorExtensions.nodeView.requestBlocks}}
 
   /**
-{{#summary}}
-   * {{&summary}}
-{{/summary}}
-{{#notes}}
-   * {{&notes}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
+{{#vendorExtensions.nodeView.summaryLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.summaryLines}}
+{{#vendorExtensions.nodeView.notesLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.notesLines}}
+{{#vendorExtensions.nodeView.scopeBlocks}}
    * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-   * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opResponseSummaries}}
+{{/vendorExtensions.nodeView.scopeBlocks}}
+{{#vendorExtensions.nodeView.responseSummaryLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.responseSummaryLines}}
 {{>api/operation_doc_examples}}
-{{{vendorExtensions.nodeText.paramDocs}}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
-{{{vendorExtensions.nodeText.returnTag}}}   * @throws {ApiException} if fails to make API call
-{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}{{{vendorExtensions.nodeText.externalDocsTag}}}   */
+{{>api/operation_param_docs}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+{{#vendorExtensions.nodeView.returnTypeLines}}
+   * @return {{{.}}}
+{{/vendorExtensions.nodeView.returnTypeLines}}
+   * @throws {ApiException} if fails to make API call
+{{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+{{#vendorExtensions.nodeView.externalDocLines}}
+   * @see {@link {{{url}}}} {{{descriptionLine}}}
+{{/vendorExtensions.nodeView.externalDocLines}}
+   */
   async {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}> {
-{{#vendorExtensions.decided.opReturns}}
+{{#vendorExtensions.nodeView.returnsBlocks}}
     const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.args}}});
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
@@ -233,57 +250,61 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       );
     }
     return {{nickname}}Result.data as {{{returnType}}};
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.nodeView.returnsBlocks}}
+{{#vendorExtensions.nodeView.voidBlocks}}
     await this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.args}}});
-{{/vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.nodeView.voidBlocks}}
   }
 
   /**
    * {{&summary}} (with HTTP info)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
-{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}   */
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{>api/operation_throws_docs}}
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
+{{#vendorExtensions.nodeView.urlPagedBlocks}}
   async {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
     return await this.{{nickname}}Page({{{vendorExtensions.nodeText.args}}});
   }
 
   /* One page of the list: the first when pageUrl is not given, else the URL the Link header or the body named. */
   private async {{nickname}}Page({{{vendorExtensions.nodeText.signatureLead}}}pageUrl?: string): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
-{{/vendorExtensions.decided.pagingUrlPaged}}
-{{^vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.nodeView.urlPagedBlocks}}
+{{#vendorExtensions.nodeView.singleRequestBlocks}}
   async {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
-{{/vendorExtensions.decided.pagingUrlPaged}}
+{{/vendorExtensions.nodeView.singleRequestBlocks}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decided.pagingUrlPaged}}
+{{#vendorExtensions.nodeView.urlPagedBlocks}}
     if (pageUrl !== undefined) {
       for (const name of Object.keys(queryParams)) {
         delete queryParams[name];
       }
     }
-{{/vendorExtensions.decided.pagingUrlPaged}}
-    return await this.{{#vendorExtensions.decided.opStreamsBinary}}invokeApiForStream{{/vendorExtensions.decided.opStreamsBinary}}{{^vendorExtensions.decided.opStreamsBinary}}invokeApiForResult{{/vendorExtensions.decided.opStreamsBinary}}(
+{{/vendorExtensions.nodeView.urlPagedBlocks}}
+    return await this.{{vendorExtensions.nodeView.resultInvoker}}(
       '{{httpMethod}}',
-      {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl ?? {{/vendorExtensions.decided.pagingUrlPaged}}{{#servers}}{{#-first}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/-first}}{{/servers}}path,
+      {{#vendorExtensions.nodeView.urlPagedBlocks}}pageUrl ?? {{/vendorExtensions.nodeView.urlPagedBlocks}}{{#vendorExtensions.nodeView.serverBlocks}}serverUrl && (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) ? serverUrl + path : {{/vendorExtensions.nodeView.serverBlocks}}path,
       queryParams,
       headerParams,
       {{{vendorExtensions.nodeText.bodyArgument}}},
-      [{{#produces}}'{{{mediaType}}}'{{^-last}}, {{/-last}}{{/produces}}],
+      [{{#vendorExtensions.nodeView.producesItems}}'{{{item}}}'{{separator}}{{/vendorExtensions.nodeView.producesItems}}],
       {{{vendorExtensions.nodeText.contentType}}},
-{{^vendorExtensions.decided.opStreamsBinary}}
-      {{#vendorExtensions.decided.opHasMultiple2xx}}(json: unknown, statusCode: number): {{{returnType}}} => {
-{{#vendorExtensions.decided.opSuccessResponses}}
+{{#vendorExtensions.nodeView.bufferedBlocks}}
+      {{#vendorExtensions.nodeView.multipleSuccessBlocks}}(json: unknown, statusCode: number): {{{returnType}}} => {
+{{#vendorExtensions.op.successResponses}}
         if ({{{nodeCondition}}}) {
           return {{{nodeFromJson}}};
         }
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{/vendorExtensions.op.successResponses}}
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
-{{#vendorExtensions.decided.opSuccessResponses}}
+{{#vendorExtensions.op.successResponses}}
           (value: unknown) => {{{nodeFromValue}}},
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{/vendorExtensions.op.successResponses}}
         ];
         let lastError: unknown;
         for (const decode of candidates) {
@@ -295,159 +316,153 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
         }
         throw lastError;
       },
-{{/vendorExtensions.decided.opHasMultiple2xx}}
+{{/vendorExtensions.nodeView.multipleSuccessBlocks}}
       {{{vendorExtensions.nodeText.decoder}}}
-{{/vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.nodeView.bufferedBlocks}}
       {{{vendorExtensions.nodeText.security}}},
       {{{vendorExtensions.nodeText.binaryBody}}},
-{{^vendorExtensions.decided.opStreamsBinary}}
+{{#vendorExtensions.nodeView.bufferedBlocks}}
       {{{vendorExtensions.nodeText.responseKind}}},
-{{/vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.nodeView.bufferedBlocks}}
       '{{nickname}}',
-      {{#vendorExtensions.decided.pagingUrlPaged}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.decided.pagingUrlPaged}}requestOptions,
-{{{vendorExtensions.nodeText.errorDecoders}}}      {{#lambda.tsString}}{{{vendorExtensions.nodeText.operationId}}}{{/lambda.tsString}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}{{{vendorExtensions.nodeText.bodyTypes}}}
+      {{#vendorExtensions.nodeView.urlPagedBlocks}}pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : {{/vendorExtensions.nodeView.urlPagedBlocks}}requestOptions,
+{{>api/operation_error_decoders}}      {{{vendorExtensions.nodeView.operationIdLiteral}}},
+      {{{vendorExtensions.nodeView.pathLiteral}}}{{#vendorExtensions.nodeView.bodyTypeLiterals}},
+      {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.nodeView.pagesBlocks}}
 
   /**
-{{#summary}}
-   * {{&summary}}
-{{/summary}}
+{{#vendorExtensions.nodeView.summaryLines}}
+   * {{{.}}}
+{{/vendorExtensions.nodeView.summaryLines}}
    *
    * Returns the items as a lazy {@link Paginator}: no request is sent until you first read an item
    * or a page, and each next page is requested only when you ask for more. Every page is an
    * ordinary call of {@link {{nickname}}WithHttpInfo}, with the same options on each page.
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.nodeView.tokenBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the
    * list starts, and the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}`
    * it returned.
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.nodeView.tokenBlocks}}
+{{#vendorExtensions.nodeView.idBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the
    * list starts, the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}`
    * it returned, and the list ends when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.nodeView.idBlocks}}
+{{#vendorExtensions.nodeView.offsetBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the
    * first item, and each page after one is requested at the offset past the items it received. The list
-   * ends on an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+   * ends on an empty page{{#vendorExtensions.nodeView.hasMoreBlocks}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.nodeView.hasMoreBlocks}}.
+{{/vendorExtensions.nodeView.offsetBlocks}}
+{{#vendorExtensions.nodeView.pageBlocks}}
    * The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of
    * the first request, and each page after one is requested with the next page number. The list ends on
-   * an empty page{{#vendorExtensions.decided.pagingHasHasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.decided.pagingHasHasMore}}.
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+   * an empty page{{#vendorExtensions.nodeView.hasMoreBlocks}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.nodeView.hasMoreBlocks}}.
+{{/vendorExtensions.nodeView.pageBlocks}}
+{{#vendorExtensions.nodeView.linkBlocks}}
    * The page after each one is the `rel="next"` link of its `Link` header, followed only within
    * the origin of the client.
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.nodeView.linkBlocks}}
+{{#vendorExtensions.nodeView.nextUrlBlocks}}
    * The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}`
    * property, followed only within the origin of the client.
-{{/vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.nodeView.nextUrlBlocks}}
    *
-{{{vendorExtensions.nodeText.pageParamDocs}}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
+{{>api/operation_page_param_docs}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
    * @returns the paginator over the items
-{{{vendorExtensions.nodeText.deprecatedTag}}}   */
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+   * @deprecated This operation is deprecated.
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+   */
   {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.nodeView.tokenBlocks}}
     return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (cursor) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.nodeView.tokenBlocks}}
+{{#vendorExtensions.nodeView.idBlocks}}
     return Paginator.ofId<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (cursor) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.nodeView.idBlocks}}
+{{#vendorExtensions.nodeView.offsetBlocks}}
     return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (offset) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsOffset}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decided.pagingHasHasMore}}
+{{#vendorExtensions.nodeView.hasMoreBlocks}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decided.pagingHasHasMore}}
-{{^vendorExtensions.decided.pagingHasHasMore}}
+{{/vendorExtensions.nodeView.hasMoreBlocks}}
+{{#vendorExtensions.nodeView.noHasMoreBlocks}}
       undefined,
-{{/vendorExtensions.decided.pagingHasHasMore}}
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+{{/vendorExtensions.nodeView.noHasMoreBlocks}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+{{/vendorExtensions.nodeView.offsetBlocks}}
+{{#vendorExtensions.nodeView.pageBlocks}}
     return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
       (pageNumber) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsPageNumber}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decided.pagingHasHasMore}}
+{{#vendorExtensions.nodeView.hasMoreBlocks}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decided.pagingHasHasMore}}
-{{^vendorExtensions.decided.pagingHasHasMore}}
+{{/vendorExtensions.nodeView.hasMoreBlocks}}
+{{#vendorExtensions.nodeView.noHasMoreBlocks}}
       undefined,
-{{/vendorExtensions.decided.pagingHasHasMore}}
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+{{/vendorExtensions.nodeView.noHasMoreBlocks}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+{{/vendorExtensions.nodeView.pageBlocks}}
+{{#vendorExtensions.nodeView.linkBlocks}}
     return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
       (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
-{{#vendorExtensions.decided.pagingItemsFromBody}}
+{{#vendorExtensions.nodeView.itemsFromBodyBlocks}}
       (page) => page,
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-{{^vendorExtensions.decided.pagingItemsFromBody}}
+{{/vendorExtensions.nodeView.itemsFromBodyBlocks}}
+{{#vendorExtensions.nodeView.itemsFromPropertyBlocks}}
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.decided.pagingItemsFromBody}}
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+{{/vendorExtensions.nodeView.itemsFromPropertyBlocks}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.nodeView.linkBlocks}}
+{{#vendorExtensions.nodeView.nextUrlBlocks}}
     return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
       (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
-      {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
+      {{{vendorExtensions.nodeView.pathLiteral}}}
     );
-{{/vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.nodeView.nextUrlBlocks}}
   }
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.nodeView.pagesBlocks}}
+{{/vendorExtensions.nodeView.requestBlocks}}
   {{/operation}}
 }
-{{/operations}}
-{{#hasEnums}}
+{{/operationGroups}}
+{{#enumLeadBlocks}}
 
-{{#operations}}
-{{#operation}}
-{{#vendorExtensions.op.declaresEnums}}
-{{#allParams}}
-{{#isEnum}}
+{{#enumDeclarations}}
 export const {{operationIdCamelCase}}{{enumName}} = {
-{{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}} */
-  {{/enumDescription}}
-  {{{name}}}: {{{value}}}{{^-last}},{{/-last}}
-  {{/enumVars}}
-{{/allowableValues}}
+{{#members}}
+  {{#docLines}}
+  /** {{{.}}} */
+  {{/docLines}}
+  {{{name}}}: {{{value}}}{{separator}}
+{{/members}}
 } as const;
 export type {{operationIdCamelCase}}{{enumName}} = (typeof {{operationIdCamelCase}}{{enumName}})[keyof typeof {{operationIdCamelCase}}{{enumName}}];
-{{/isEnum}}
-{{/allParams}}
-{{/vendorExtensions.op.declaresEnums}}
-{{/operation}}
-{{/operations}}
-{{/hasEnums}}
+{{/enumDeclarations}}
+{{/enumLeadBlocks}}

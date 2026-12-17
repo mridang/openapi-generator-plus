@@ -1,12 +1,8 @@
 {{>api_info}}
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-export * from './{{classFilename}}{{importFileExtension}}';
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#hasAnyOptionsClasses}}
+{{#apiInfo.apis}}
+export * from './{{operations.classFilename}}{{importFileExtension}}';
+{{/apiInfo.apis}}
+{{#optionsBarrelBlocks}}
 export * from './options/index{{importFileExtension}}';
-{{/hasAnyOptionsClasses}}
+{{/optionsBarrelBlocks}}

@@ -21,10 +21,11 @@ const NANOS_PER_SECOND = 1_000_000_000n;
  */
 const NESTED_MODELS: Readonly<Record<string, ReadonlyArray<readonly [string, string, boolean]>>> = {
 {{#models}}
-{{#model}}
-  '{{classname}}': [
-{{{vendorExtensions.nestedModelRows}}}  ],
-{{/model}}
+  '{{model.classname}}': [
+{{#model.vendorExtensions.nestedModelRows}}
+    ['{{{name}}}', '{{{model}}}', {{map}}],
+{{/model.vendorExtensions.nestedModelRows}}
+  ],
 {{/models}}
 };
 

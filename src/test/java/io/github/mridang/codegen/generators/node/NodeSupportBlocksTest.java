@@ -1,0 +1,133 @@
+package io.github.mridang.codegen.generators.node;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+
+class NodeSupportBlocksTest {
+
+    private static final NodeSupportBlocks BLOCKS = new NodeSupportBlocks(
+            new DocText(NodeModelDescriptor.DESCRIPTOR), v -> "'" + v + "'", v -> "<" + v + ">");
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    @Test
+    void theFirstSchemeIsTheExampleCredential() {
+        final Map<String, Object> data = new HashMap<>(Map.of("hasClientSchemes", true,
+                "clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b"))));
+        BLOCKS.client(data);
+        assertEquals(List.of(Map.of("paramName", "a")), data.get("firstClientSchemes"));
+        assertEquals(NO, data.get("noClientSchemeBlocks"));
+    }
+
+    @Test
+    void theClientAuthMethodIsExportedForEitherFlow() {
+        final Map<String, Object> data = new HashMap<>(Map.of("hasOAuth2Password", true));
+        BLOCKS.barrel(data);
+        assertEquals(YES, data.get("barrelClientAuthMethodBlocks"));
+        assertEquals(YES, data.get("barrelOAuth2PasswordBlocks"));
+        assertEquals(NO, data.get("barrelBasicAuthBlocks"));
+    }
+
+    @Test
+    void aServerWithoutVariablesIsPlain() {
+        final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
+                Map.of("serverIndex", 0, "serverUrl", "https://a", "serverName", "main"))));
+        BLOCKS.servers(data);
+        assertEquals(List.of(Map.of("serverIndex", 0, "serverUrl", "https://a", "descriptionLines", List.of(),
+                "descriptionValue", "null", "nameValue", "'main'", "plainBlocks", YES,
+                "variableBlocks", List.of())), data.get("serverRows"));
+    }
+
+    @Test
+    void aServerVariableListsItsAllowedValues() {
+        final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
+                Map.of("serverIndex", 0, "serverUrl", "https://{env}", "hasVariables", true,
+                        "serverVariables", List.of(Map.of("varName", "env", "varDefault", "dev",
+                                "hasEnumValues", true, "varEnumValues", List.of("dev", "prod")))))));
+        BLOCKS.servers(data);
+        final Map<?, ?> row = (Map<?, ?>) ((List<?>) data.getOrDefault("serverRows", List.of())).get(0);
+        assertEquals(List.of(Map.of("variables", List.of(Map.of("varName", "env", "defaultValue", "'dev'",
+                "descriptionValue", "null", "enumValues", "'dev', 'prod'", "separator", "")))),
+                row.get("variableBlocks"));
+    }
+
+    @Test
+    void theManifestNamesTheApplicationWhenItHasNoDescription() {
+        final Map<String, Object> data = new HashMap<>(Map.of("npmName", "pets"));
+        BLOCKS.manifest(data);
+        assertEquals(List.of("pets"), data.get("manifestSubjects"));
+        assertEquals(YES, data.get("manifestFileLicenseBlocks"));
+        data.put("appDescription", "Pets");
+        BLOCKS.manifest(data);
+        assertEquals(List.of("<Pets>"), data.get("manifestDescriptions"));
+        assertEquals(List.of(), data.get("manifestSubjects"));
+    }
+
+    @Test
+    void aCheckIsOfExactlyOneKind() {
+        final CodegenModel model = new CodegenModel();
+        model.classname = "Item";
+        final Map<String, Object> check = new HashMap<>(Map.of("keyword", "maxLength", "message", "too long"));
+        final Map<String, Object> property = new HashMap<>(Map.of("name", "id", "checks", List.of(check)));
+        model.vendorExtensions.put("constraintProps", List.of(property));
+        BLOCKS.constraints(new HashMap<>(Map.of("constraintModels", List.of(model))));
+        assertEquals(YES, check.get("maxLengthBlocks"));
+        assertEquals(NO, check.get("minLengthBlocks"));
+        assertEquals("'too long'", check.get("messageLiteral"));
+        assertEquals("'id'", property.get("nameLiteral"));
+        assertEquals(List.of(), property.get("nestedModels"));
+    }
+
+    @Test
+    void aSchemeAuthenticatorSeparatesItsParameters() {
+        final Map<String, Object> context = new HashMap<>(Map.of("constructorParams", List.of(
+                Map.of("name", "host", "type", "string"),
+                Map.of("name", "token", "type", "string", "optional", "true"))));
+        NodeSupportBlocks.schemeAuthenticator(context);
+        assertEquals(List.of(
+                Map.of("name", "host", "type", "string", "optionalBlocks", NO, "separator", ", "),
+                Map.of("name", "token", "type", "string", "optionalBlocks", YES, "separator", "")),
+                context.get("parameterRows"));
+        assertEquals(NO, context.get("metadataUrlBlocks"));
+    }
+
+    @Test
+    void theExampleCallFollowsTheReturnType() {
+        final CodegenOperation op = new CodegenOperation();
+        op.nickname = "listPets";
+        final Map<String, Object> data = new HashMap<>(Map.of("hasExampleOperation", true,
+                "exampleOperation", op, "exampleOperationGroup", Map.of("clientPropertyName", "pets")));
+        BLOCKS.tests(data);
+        assertEquals(List.of(Map.of("nickname", "listPets", "clientPropertyName", "pets", "returnsBlocks", NO,
+                "voidBlocks", YES)), data.get("exampleCalls"));
+        assertEquals(NO, data.get("noExampleBlocks"));
+    }
+
+    @Test
+    void theMethodsOfAGroupAreListedWithTheirVariants() {
+        final CodegenOperation paged = new CodegenOperation();
+        paged.nickname = "list";
+        paged.vendorExtensions.put("op", Map.of("hasPagesMethod", true, "pagesMethodName", "listPages",
+                "pagination", Map.of("isUrlPaged", true)));
+        final CodegenOperation stream = new CodegenOperation();
+        stream.vendorExtensions.put("op", Map.of("streamOnly", true, "streamMethodName", "watch"));
+        final Map<String, Object> group = new HashMap<>(Map.of("operation", List.of(paged, stream),
+                "clientPropertyName", "pets"));
+        final Map<String, Object> data = new HashMap<>(Map.of("apiInfo",
+                Map.of("apis", List.of(Map.of("operations", group)))));
+        BLOCKS.tests(data);
+        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "watch"), group.get("nodeListedMethods"));
+        assertEquals(List.of("list", "listWithHttpInfo", "listPages", "listPage", "watch"),
+                group.get("nodeClassMethods"));
+        assertEquals(List.of(Map.of("clientPropertyName", "pets", "classname", "", "classFilename", "",
+                "nickname", "list")), data.get("firstApis"));
+    }
+}

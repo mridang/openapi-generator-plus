@@ -33,15 +33,9 @@ describe('Metadata', () => {
       expect(start).toBeGreaterThanOrEqual(0);
       const end = readme.indexOf('\n### ', start + 4);
       const section = end < 0 ? readme.slice(start) : readme.slice(start, end);
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#firstApis}}
       expect(section).toContain('{{classname}}Interface');
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/firstApis}}
       expect(section).toContain('{{clientClassName}}Interface');
     });
 

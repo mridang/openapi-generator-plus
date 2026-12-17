@@ -166,6 +166,12 @@ public class DecidedClient {
     return data.get("hasClientSchemes");
   }
 
+  /** The text that is printed only for a client with HTTP Digest authentication. */
+  public List<Boolean> clientDigestAuthBlocks() {
+    final Object has = clientHasDigestAuth();
+    return OptionalBlock.when(has != null && !Boolean.FALSE.equals(has));
+  }
+
   /** The decided value of {@code hasDigestAuth}. */
   @Nullable
   public Object clientHasDigestAuth() {

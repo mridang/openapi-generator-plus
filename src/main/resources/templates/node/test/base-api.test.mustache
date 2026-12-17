@@ -33,9 +33,9 @@ import type { ApiResult } from '../src/api-result{{importFileExtension}}';
 import { PetApi } from '../src/api/pet-api{{importFileExtension}}';
 import { StoreApi } from '../src/api/store-api{{importFileExtension}}';
 import { BearerAuthenticator } from '../src/auth/bearer-authenticator{{importFileExtension}}';
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
 import { DigestAuthenticator } from '../src/auth/digest-authenticator{{importFileExtension}}';
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 import { ApiKeyAuthenticator } from '../src/auth/api-key-authenticator{{importFileExtension}}';
 import { OAuth2ClientCredentialsAuthenticator } from '../src/auth/oauth/oauth2-client-credentials-authenticator{{importFileExtension}}';
 import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtension}}';
@@ -864,7 +864,7 @@ describe('BaseApi', () => {
       }
     });
   });
-{{#decided.clientHasDigestAuth}}
+{{#decided.clientDigestAuthBlocks}}
 
   describe('a 401 with a Digest challenge', () => {
     const challengeHeaders = new ResponseHeaders({
@@ -932,7 +932,7 @@ describe('BaseApi', () => {
       expect(seen[2]).toMatch(answer('00000002'));
     });
   });
-{{/decided.clientHasDigestAuth}}
+{{/decided.clientDigestAuthBlocks}}
 
   /*
    * AUTH-APPLIED (Wave A1): a CONFIGURED authenticator must actually be

@@ -74,45 +74,40 @@ export type { Authenticator } from './auth/authenticator{{importFileExtension}}'
 export type { HttpAwareAuthenticator } from './auth/http-aware-authenticator{{importFileExtension}}';
 export { isHttpAwareAuthenticator } from './auth/http-aware-authenticator{{importFileExtension}}';
 export type { CredentialProvider } from './auth/credentials{{importFileExtension}}';
-{{#decided.clientHasBasicAuth}}
+{{#barrelBasicAuthBlocks}}
 export { BasicAuthenticator } from './auth/basic-authenticator{{importFileExtension}}';
-{{/decided.clientHasBasicAuth}}
-{{#decided.clientHasDigestAuth}}
+{{/barrelBasicAuthBlocks}}
+{{#barrelDigestAuthBlocks}}
 export { DigestAuthenticator } from './auth/digest-authenticator{{importFileExtension}}';
 export type { ChallengeAuthenticator } from './auth/digest-authenticator{{importFileExtension}}';
-{{/decided.clientHasDigestAuth}}
+{{/barrelDigestAuthBlocks}}
 export { BearerAuthenticator } from './auth/bearer-authenticator{{importFileExtension}}';
-{{#decided.clientHasApiKeyAuth}}
+{{#barrelApiKeyAuthBlocks}}
 export { ApiKeyAuthenticator } from './auth/api-key-authenticator{{importFileExtension}}';
 export { ApiKeyLocation } from './auth/api-key-location{{importFileExtension}}';
-{{/decided.clientHasApiKeyAuth}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{/barrelApiKeyAuthBlocks}}
+{{#barrelOAuth2ClientCredentialsBlocks}}
 export { OAuth2ClientCredentialsAuthenticator } from './auth/oauth/oauth2-client-credentials-authenticator{{importFileExtension}}';
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
+{{/barrelOAuth2ClientCredentialsBlocks}}
+{{#barrelOAuth2PasswordBlocks}}
 export { OAuth2PasswordAuthenticator } from './auth/oauth/oauth2-password-authenticator{{importFileExtension}}';
-{{/decided.clientHasOAuth2Password}}
-{{#decided.clientHasOAuth2AuthorizationCode}}
+{{/barrelOAuth2PasswordBlocks}}
+{{#barrelOAuth2AuthorizationCodeBlocks}}
 export { OAuth2AuthorizationCodeAuthenticator } from './auth/oauth/oauth2-authorization-code-authenticator{{importFileExtension}}';
-{{/decided.clientHasOAuth2AuthorizationCode}}
-{{#decided.clientHasOAuth2Implicit}}
+{{/barrelOAuth2AuthorizationCodeBlocks}}
+{{#barrelOAuth2ImplicitBlocks}}
 export { OAuth2ImplicitAuthenticator } from './auth/oauth/oauth2-implicit-authenticator{{importFileExtension}}';
-{{/decided.clientHasOAuth2Implicit}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/barrelOAuth2ImplicitBlocks}}
+{{#barrelOAuth2DeviceAuthorizationBlocks}}
 export { OAuth2DeviceAuthorizationAuthenticator } from './auth/oauth/oauth2-device-authorization-authenticator{{importFileExtension}}';
 export type { DeviceAuthorization } from './auth/oauth/oauth2-device-authorization-authenticator{{importFileExtension}}';
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasOpenIdConnect}}
+{{/barrelOAuth2DeviceAuthorizationBlocks}}
+{{#barrelOpenIdConnectBlocks}}
 export { OpenIdConnectAuthenticator } from './auth/oauth/openid-connect-authenticator{{importFileExtension}}';
-{{/decided.clientHasOpenIdConnect}}
+{{/barrelOpenIdConnectBlocks}}
 {{#perSchemeAuthExports}}
 export { {{className}} } from './{{path}}{{importFileExtension}}';
 {{/perSchemeAuthExports}}
-{{#decided.clientHasOAuth2ClientCredentials}}
+{{#barrelClientAuthMethodBlocks}}
 export { ClientAuthMethod } from './auth/oauth/client-auth-method{{importFileExtension}}';
-{{/decided.clientHasOAuth2ClientCredentials}}
-{{^decided.clientHasOAuth2ClientCredentials}}
-{{#decided.clientHasOAuth2Password}}
-export { ClientAuthMethod } from './auth/oauth/client-auth-method{{importFileExtension}}';
-{{/decided.clientHasOAuth2Password}}
-{{/decided.clientHasOAuth2ClientCredentials}}
+{{/barrelClientAuthMethodBlocks}}

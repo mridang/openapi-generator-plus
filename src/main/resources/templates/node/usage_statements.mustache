@@ -7,21 +7,19 @@ if (token === undefined) {
   throw new Error('{{envTokenVariable}} is not set');
 }
 const client = {{clientClassName}}.withToken(host, token);
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#exampleCalls}}
 try {
-{{#vendorExtensions.decided.opReturns}}
-  const result = await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{nickname}}();
+{{#returnsBlocks}}
+  const result = await client.{{clientPropertyName}}.{{nickname}}();
   console.log(result);
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
-  await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{nickname}}();
-{{/vendorExtensions.decided.opReturns}}
+{{/returnsBlocks}}
+{{#voidBlocks}}
+  await client.{{clientPropertyName}}.{{nickname}}();
+{{/voidBlocks}}
 } finally {
   await client.close();
 }
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/exampleCalls}}
+{{#noExampleBlocks}}
 await client.close();
-{{/decided.clientHasExampleOperation}}
+{{/noExampleBlocks}}

@@ -304,6 +304,43 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private final List<String> responseHeadersClassNames = new ArrayList<>();
 
     @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        putFileHeader(additionalProperties);
+        putFileHeader(objs);
+        NodeTemplateBlocks.putProjectBlocks(additionalProperties, BetterNodeCodegen::toStringLiteral);
+        NodeTemplateBlocks.putProjectBlocks(objs, BetterNodeCodegen::toStringLiteral);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        final Map<String, Object> merged = new HashMap<>(additionalProperties);
+        merged.putAll(data);
+        final Set<String> given = new HashSet<>(merged.keySet());
+        new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
+        new NodeDocumentBlocks(docText()).apply(merged);
+        merged.forEach((key, value) -> {
+            if (!given.contains(key)) {
+                data.put(key, value);
+                additionalProperties.put(key, value);
+            }
+        });
+        return data;
+    }
+
+    /** Puts the values of the file header on the data of a template, read from that data first. */
+    private void putFileHeader(Map<String, Object> data) {
+        final Map<String, Object> merged = new HashMap<>(additionalProperties);
+        merged.putAll(data);
+        NodeTemplateBlocks.putFileHeader(merged, docText());
+        for (final String key : List.of("headerAppNames", "headerDescriptions", "headerVersions")) {
+            data.put(key, merged.get(key));
+        }
+    }
+
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        putFileHeader(context);
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    @Override
     public void processOpts() {
         // `license` is the SPDX identifier under its package-metadata name; the shared
         // option that fills the manifest is `licenseId`, which wins when both are given.
@@ -631,6 +668,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        putFileHeader(objs);
 
         @SuppressWarnings("unchecked")
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
@@ -752,6 +790,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 writeCallText((CodegenOperation) op);
             }
         }
+        new NodeOperationBlocks(docText(), BetterNodeCodegen::toStringLiteral, Escapers.HTML::escape,
+                NodeTemplateBlocks.string(additionalProperties.get("sseTerminator"))).file(objs);
         return objs;
     }
 
@@ -1128,7 +1168,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("responseKind", responseKind(op));
         writeSignatureText(op, text);
         writeRequestText(op, text);
-        writeDocText(op, text);
         op.vendorExtensions.put("nodeText", text);
         for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
                 op.cookieParams, op.formParams)) {
@@ -1177,18 +1216,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("contentType", selector ? "requestContentType ?? " + first : first);
         final CodegenParameter body = form ? null : op.bodyParam;
         text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
-        final StringBuilder types = new StringBuilder();
-        if (body != null && body.isModel) {
-            types.append(",\n      ").append(toStringLiteral(body.baseType));
-        }
-        if (body != null && body.isArray && body.items != null && body.items.isModel) {
-            types.append(",\n      ").append(toStringLiteral(body.items.complexType));
-        }
-        text.put("bodyTypes", types.toString());
-        text.put("operationId", op.operationIdOriginal == null ? op.operationId : op.operationIdOriginal);
-        text.put("errorDecoders", errorDecoders(op));
-        text.put("returnTag", op.returnType == null || op.returnType.isEmpty()
-                ? "" : "   * @return " + op.returnType + "\n");
         final Object members = nodeOpFlag(op, "successResponses");
         for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
             @SuppressWarnings("unchecked")
@@ -1212,126 +1239,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return value == null ? "" : value.toString();
     }
 
-    /** The map from an error status to the function that decodes its body, or {@code undefined}. */
-    static String errorDecoders(CodegenOperation op) {
-        if (!truthy(nodeOpFlag(op, "hasErrorSchemaResponses"))) {
-            return "      undefined,\n";
-        }
-        final StringBuilder out = new StringBuilder("      {\n");
-        final Object responses = nodeOpFlag(op, "errorSchemaResponses");
-        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
-            final Map<?, ?> response = (Map<?, ?>) entry;
-            out.append("        '").append(response.get("status"))
-                    .append("': (statusCode, responseHeaders, responseBody, request) =>\n          ")
-                    .append(response.get("schemaClassName"))
-                    .append(".fromErrorResponse(statusCode, responseHeaders, responseBody, request)")
-                    .append(truthy(response.get("isLast")) ? "" : ",")
-                    .append('\n');
-        }
-        return out.append("      },\n").toString();
-    }
-
-    /** The lines of the operation's documentation comments that depend on what the operation declares. */
-    private void writeDocText(CodegenOperation op, Map<String, String> text) {
-        final DocText doc = docText();
-        text.put("deprecatedMember", op.isDeprecated ? "  /** @deprecated This operation is deprecated. */\n" : "");
-        text.put("deprecatedTag", op.isDeprecated ? "   * @deprecated This operation is deprecated.\n" : "");
-        text.put("externalDocsTag", externalDocsTag(doc, op.externalDocs));
-        text.put("throwsDocs", throwsDocs(nodeOpFlag(op, "errorResponses")));
-        text.put("paramDocs", parameterDocs(doc, op));
-        text.put("pageParamDocs", pageParameterDocs(doc, op));
-    }
-
-    /** The {@code @see} line that links the operation's external documentation, empty when it has none. */
-    static String externalDocsTag(DocText doc, @Nullable ExternalDocumentation docs) {
-        if (docs == null) {
-            return "";
-        }
-        return "   * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
-                + doc.line(docs.getDescription() == null ? "" : docs.getDescription()) + "\n";
-    }
-
-    /** One {@code @throws} line per declared error response. */
-    static String throwsDocs(@Nullable Object responses) {
-        final StringBuilder out = new StringBuilder();
-        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
-            final Map<?, ?> response = (Map<?, ?>) entry;
-            final boolean typed = Boolean.TRUE.equals(response.get("hasSchema"));
-            out.append("   * @throws ")
-                    .append(response.get(typed ? "schemaClassName" : "statusClassName"))
-                    .append(" on HTTP ")
-                    .append(response.get("status"))
-                    .append(typed ? " with a " + response.get("schemaName") + " body" : "")
-                    .append('\n');
-        }
-        return out.toString();
-    }
-
-    private static final String OPTIONS_PARAM_DOC =
-            "   * @param options options for query, header, form, and cookie parameters\n";
-
-    /** The {@code @param} lines of a method that sends the request. */
-    static String parameterDocs(DocText doc, CodegenOperation op) {
-        final StringBuilder out = new StringBuilder();
-        op.pathParams.forEach(p -> appendParameterDoc(out, doc, p, ""));
-        if (op.bodyParam != null) {
-            appendParameterDoc(out, doc, op.bodyParam, "");
-        }
-        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
-            out.append(OPTIONS_PARAM_DOC);
-        }
-        for (final List<CodegenParameter> params
-                : List.of(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
-            params.forEach(p -> appendParameterDoc(out, doc, p, "options."));
-        }
-        if (truthy(nodeOpFlag(op, "hasContentTypeSelector"))) {
-            final List<String> types = new ArrayList<>();
-            final Object options = nodeOpFlag(op, "contentTypeOptions");
-            for (final Object option : options instanceof List ? (List<?>) options : List.of()) {
-                types.add(String.valueOf(((Map<?, ?>) option).get("mediaTypeDoc")));
-            }
-            final Object first = nodeOpFlag(op, "effectiveConsumes");
-            out.append("   * @param requestContentType optional request Content-Type; one of ")
-                    .append(String.join(", ", types))
-                    .append(". Defaults to the first declared type (")
-                    .append(first == null ? "" : Escapers.HTML.escape(first.toString()))
-                    .append(") when omitted.\n");
-        }
-        return out.toString();
-    }
-
-    /** The {@code @param} lines of a method that returns a paginator. */
-    static String pageParameterDocs(DocText doc, CodegenOperation op) {
-        final StringBuilder out = new StringBuilder();
-        op.pathParams.forEach(p -> appendParameterLine(out, doc, p, "").append('\n'));
-        if (op.bodyParam != null) {
-            appendParameterLine(out, doc, op.bodyParam, "").append('\n');
-        }
-        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
-            out.append(OPTIONS_PARAM_DOC);
-        }
-        return out.toString();
-    }
-
-    private static StringBuilder appendParameterLine(StringBuilder out, DocText doc, CodegenParameter parameter,
-            String prefix) {
-        final Object label = parameter.vendorExtensions.get("requiredLabel");
-        return out.append("   * @param ").append(prefix).append(parameter.paramName).append(' ')
-                .append(doc.line(parameter.description == null ? "" : parameter.description))
-                .append(label == null ? "" : label);
-    }
-
-    private static void appendParameterDoc(StringBuilder out, DocText doc, CodegenParameter parameter,
-            String prefix) {
-        appendParameterLine(out, doc, parameter, prefix).append(parameter.isDeprecated ? " (deprecated)" : "")
-                .append('\n');
-        final Object named = parameter.vendorExtensions.get("pluralExamples");
-        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
-            final Map<?, ?> entry = (Map<?, ?>) example;
-            out.append("   * @example ").append(prefix).append(parameter.paramName).append(": ")
-                    .append(doc.line(entry.get("summary") + " - " + entry.get("value"))).append('\n');
-        }
-    }
 
     private static boolean truthy(@Nullable Object value) {
         return value != null && !Boolean.FALSE.equals(value);
@@ -1960,6 +1867,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (spec.kind() == SchemeKind.BEARER) {
             ctx.put("typeImports", List.of(imp("CredentialProvider", "./credentials")));
         }
+        NodeSupportBlocks.schemeAuthenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -2274,6 +2182,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("modelImports", new ArrayList<>(modelTypes));
         context.put("hasModelImports", !modelTypes.isEmpty() || usesTemporal || !brands.isEmpty());
         context.put("hasTemporalImport", usesTemporal);
+        NodeFileBlocks.options(context, options.rows(), docText());
         injectAuthFieldContext(op, context);
         return true;
     }
@@ -2461,8 +2370,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * The rows of {@code NESTED_MODELS} for one model: each property that holds another model, directly,
      * as list items or as map values, with the name of that model and whether the property is a map.
      */
-    static String nestedModelRows(final CodegenModel model) {
-        final StringBuilder rows = new StringBuilder();
+    static List<Map<String, Object>> nestedModelRows(final CodegenModel model) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
         for (final CodegenProperty prop : model.vars) {
             final Object view = prop.vendorExtensions.get("decided");
             if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
@@ -2482,132 +2391,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             if (held == null || !held.object()) {
                 continue;
             }
-            rows.append("    ['")
-                    .append(prop.name)
-                    .append("', '")
-                    .append(held.refName())
-                    .append("', ")
-                    .append(shape.map())
-                    .append("],\n");
+            rows.add(Map.of("name", prop.name, "model", held.refName(), "map", shape.map()));
         }
-        return rows.toString();
+        return rows;
     }
 
-    /** Puts the documentation comments of a model and of its properties on them, as the template prints them. */
-    private void writeDocBlocks(CodegenModel model) {
+    /** Puts the type of the undeclared properties of a model on it. */
+    private static void putAdditionalValueType(CodegenModel model) {
         final Object view = model.vendorExtensions.get("decided");
-        if (!(view instanceof DecidedModel)) {
-            return;
-        }
-        final DecidedModel decidedModel = (DecidedModel) view;
-        model.vendorExtensions.put("nodeAdditionalValueType",
-                decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
-        final DocText text = docText();
-        final boolean deprecated = ((DecidedModel) view).notedDeprecated();
-        final ExternalDocumentation docs = model.externalDocumentation;
-        model.vendorExtensions.put("nodeEnumDoc", schemaDocBlock(text, model.description, null, deprecated));
-        model.vendorExtensions.put("nodeSchemaDoc", schemaDocBlock(text, model.description, docs, deprecated));
-        model.vendorExtensions.put("nodeTupleDoc", schemaDocBlock(text, model.description, null, false));
-        for (final CodegenProperty property : model.vars) {
-            final Object field = property.vendorExtensions.get("decided");
-            if (field instanceof DecidedModel.Field) {
-                property.vendorExtensions.put("nodePropertyDoc",
-                        propertyDocBlock(text, property, ((DecidedModel.Field) field).notedDeprecated(),
-                                ((DecidedModel.Field) field).notedReadOnly(),
-                                ((DecidedModel.Field) field).notedWriteOnly()));
-                final DecidedModel.Field decided = (DecidedModel.Field) field;
-                property.vendorExtensions.put("nodeDeclaration", fieldDeclaration(
-                        decided.name(), decided.required(), decided.typeText(), decided.defaultText()));
-            }
-        }
-    }
-
-    /**
-     * A property as its class declares it: optional, definitely assigned when it is required and has no
-     * default, or initialised with its default.
-     */
-    static String fieldDeclaration(String name, boolean required, String type, @Nullable String defaultText) {
-        final String marker = !required ? "?" : defaultText == null ? "!" : "";
-        return name + marker + ": " + type + (defaultText == null ? "" : " = " + defaultText);
-    }
-
-    /** The documentation comment above a schema's declaration, empty when there is nothing to say. */
-    static String schemaDocBlock(DocText text, @Nullable String description, @Nullable ExternalDocumentation docs,
-            boolean deprecated) {
-        final List<String> body = new ArrayList<>();
-        if (description != null) {
-            // Without a deprecation note the comment prints the external documentation object here (kept as is).
-            body.add(" * " + text.comment(!deprecated && docs != null ? docs.toString() : description));
-        }
-        if (deprecated) {
-            if (description != null) {
-                body.add(" *");
-            }
-            body.add(" * @deprecated This schema is deprecated.");
-        } else if (description != null && docs != null) {
-            body.add(" *");
-        }
-        if (docs != null) {
-            body.add(" * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
-                    + text.line(docs.getDescription() == null ? "" : docs.getDescription()));
-        }
-        return body.isEmpty() ? "" : "/**\n" + String.join("\n", body) + "\n */\n";
-    }
-
-    /**
-     * The documentation above a property: one comment holding every tag when the property is described,
-     * otherwise a one-line comment per tag, or only the deprecation note of a deprecated property.
-     */
-    static String propertyDocBlock(DocText text, CodegenProperty property, boolean deprecated, boolean readOnly,
-            boolean writeOnly) {
-        final boolean described = property.description != null;
-        if (!described && deprecated) {
-            return "  /** @deprecated This property is deprecated. */\n";
-        }
-        final List<String> constraints = new ArrayList<>();
-        if (property.pattern != null) {
-            constraints.add("@pattern " + text.line(property.pattern));
-        }
-        addTag(constraints, text, "minLength", property.getMinLength());
-        addTag(constraints, text, "maxLength", property.getMaxLength());
-        addTag(constraints, text, "minimum", property.getMinimum());
-        addTag(constraints, text, "maximum", property.getMaximum());
-        addTag(constraints, text, "multipleOf", property.getMultipleOf());
-        addTag(constraints, text, "minItems", property.getMinItems());
-        addTag(constraints, text, "maxItems", property.getMaxItems());
-        final List<String> examples = new ArrayList<>();
-        if (property.example != null) {
-            examples.add("@example " + text.comment(property.example));
-        }
-        final Object named = property.vendorExtensions.get("pluralExamples");
-        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
-            final Map<?, ?> entry = (Map<?, ?>) example;
-            examples.add("@example " + text.line(entry.get("summary") + " - " + entry.get("value")));
-        }
-        final List<String> tags = new ArrayList<>(described ? examples : constraints);
-        tags.addAll(described ? constraints : examples);
-        if (readOnly) {
-            tags.add("@readonly");
-        }
-        if (writeOnly) {
-            tags.add("@writeOnly");
-        }
-        final StringBuilder out = new StringBuilder();
-        if (!described) {
-            tags.forEach(tag -> out.append("  /** ").append(tag).append(" */\n"));
-            return out.toString();
-        }
-        if (deprecated) {
-            tags.add("@deprecated This property is deprecated.");
-        }
-        out.append("  /**\n   * ").append(text.comment(property.description)).append('\n');
-        tags.forEach(tag -> out.append("   * ").append(tag).append('\n'));
-        return out.append("   */\n").toString();
-    }
-
-    private static void addTag(List<String> tags, DocText text, String name, @Nullable Object value) {
-        if (value != null) {
-            tags.add("@" + name + " " + text.comment(value.toString()));
+        if (view instanceof DecidedModel) {
+            final DecidedModel decidedModel = (DecidedModel) view;
+            model.vendorExtensions.put("nodeAdditionalValueType",
+                    decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
         }
     }
 
@@ -2620,55 +2415,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        result.values().forEach(this::putFileHeader);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
-                writeDocBlocks(modelMap.getModel());
-                final Object libraries = extensions.get("libraryImportLines");
-                final Object models = extensions.get("modelImportLines");
-                if (libraries == null || models == null) {
-                    continue;
-                }
-                final StringBuilder block = new StringBuilder();
-                final Map<String, String> modelByModule = new TreeMap<>();
-                for (final Object line : (List<?>) models) {
-                    final String text = line.toString();
-                    final int from = text.indexOf("from '");
-                    modelByModule.put(text.substring(from + 6, text.indexOf('\'', from + 6)), text);
-                }
-                modelByModule.values().forEach(line -> block.append(line).append('\n'));
-                final Map<String, TreeSet<String>> namesByModule = new TreeMap<>();
-                for (final Object line : (List<?>) libraries) {
-                    final String path = line.toString();
-                    final int hash = path.indexOf('#');
-                    namesByModule
-                            .computeIfAbsent(path.substring(0, hash), module -> new TreeSet<>())
-                            .add(path.substring(hash + 1));
-                }
-                final List<String> modules = new ArrayList<>(namesByModule.keySet());
-                modules.sort(Comparator.comparingInt(BetterNodeCodegen::importRank));
-                for (final String module : modules) {
-                    block.append("import { ")
-                            .append(String.join(", ", namesByModule.get(module)))
-                            .append(" } from '")
-                            .append(module)
-                            .append("';\n");
-                }
-                if (block.length() > 0) {
-                    extensions.put("importBlock", block.toString());
-                }
+                putAdditionalValueType(modelMap.getModel());
+                new NodeModelBlocks(docText(), Escapers.HTML::escape).apply(modelMap.getModel());
             }
         }
         return result;
-    }
-
-    /** Sort rank of a module: the generated models, then the packages, then the parent directory. */
-    private static int importRank(final String module) {
-        if (module.startsWith("./")) {
-            return 0;
-        }
-        return module.startsWith("../") ? 2 : 1;
     }
 
     /** {@inheritDoc} */
@@ -2708,6 +2464,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         final String fileName = NamingConvention.KEBAB_CASE.apply(headers.className());
+        NodeFileBlocks.responseHeaders(context, headers, docText());
         return Map.of("api/response_headers.mustache",
                 Path.of(outputFolder, "src", "api", "options", fileName + ".ts").toString());
     }
