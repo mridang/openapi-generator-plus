@@ -2951,6 +2951,7 @@ com.example.petstore.models.AliasOfUnion: public java.util.Optional<java.lang.St
 com.example.petstore.models.AliasOfUnion: public static com.example.petstore.models.AliasOfUnion ofNote(com.example.petstore.models.Note)
 com.example.petstore.models.AliasOfUnion: public static com.example.petstore.models.AliasOfUnion ofString(java.lang.String)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance build()
+com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder badges(java.util.Set<com.example.petstore.models.AllowanceBadge>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder byGroup(java.util.Map<java.lang.String, java.util.List<com.example.petstore.models.AllowanceTier>>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder codes(java.util.List<java.lang.String>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder confirmed(com.example.petstore.models.Allowance$ConfirmedEnum)
@@ -3016,9 +3017,19 @@ com.example.petstore.models.Allowance: public final java.util.List<java.util.Lis
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, com.example.petstore.models.Reference> referencesByName
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, java.lang.Integer> limits
 com.example.petstore.models.Allowance: public final java.util.Map<java.lang.String, java.util.List<com.example.petstore.models.AllowanceTier>> byGroup
+com.example.petstore.models.Allowance: public final java.util.Set<com.example.petstore.models.AllowanceBadge> badges
 com.example.petstore.models.Allowance: public int hashCode()
 com.example.petstore.models.Allowance: public java.lang.String toString()
 com.example.petstore.models.Allowance: public static com.example.petstore.models.Allowance$Builder builder()
+com.example.petstore.models.AllowanceBadge$Builder: public com.example.petstore.models.AllowanceBadge build()
+com.example.petstore.models.AllowanceBadge$Builder: public com.example.petstore.models.AllowanceBadge$Builder code(java.lang.String)
+com.example.petstore.models.AllowanceBadge: public boolean equals(java.lang.Object)
+com.example.petstore.models.AllowanceBadge: public com.example.petstore.models.AllowanceBadge$Builder toBuilder()
+com.example.petstore.models.AllowanceBadge: public com.example.petstore.models.AllowanceBadge()
+com.example.petstore.models.AllowanceBadge: public final java.lang.String code
+com.example.petstore.models.AllowanceBadge: public int hashCode()
+com.example.petstore.models.AllowanceBadge: public java.lang.String toString()
+com.example.petstore.models.AllowanceBadge: public static com.example.petstore.models.AllowanceBadge$Builder builder()
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier build()
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier$Builder extras(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.AllowanceTier$Builder: public com.example.petstore.models.AllowanceTier$Builder level(java.lang.Integer)
@@ -3282,6 +3293,15 @@ com.example.petstore.models.Coverage: public static final com.example.petstore.m
 com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage CLASS_VALUE
 com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage GOLD
 com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage TRY_VALUE
+com.example.petstore.models.CrewRoster$Builder: public com.example.petstore.models.CrewRoster build()
+com.example.petstore.models.CrewRoster$Builder: public com.example.petstore.models.CrewRoster$Builder names(java.util.List<java.lang.String>)
+com.example.petstore.models.CrewRoster: public boolean equals(java.lang.Object)
+com.example.petstore.models.CrewRoster: public com.example.petstore.models.CrewRoster$Builder toBuilder()
+com.example.petstore.models.CrewRoster: public com.example.petstore.models.CrewRoster(java.util.List<java.lang.String>)
+com.example.petstore.models.CrewRoster: public final java.util.List<java.lang.String> names
+com.example.petstore.models.CrewRoster: public int hashCode()
+com.example.petstore.models.CrewRoster: public java.lang.String toString()
+com.example.petstore.models.CrewRoster: public static com.example.petstore.models.CrewRoster$Builder builder()
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers build()
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers$Builder amounts(java.util.List<java.math.BigDecimal>)
 com.example.petstore.models.DecimalContainers$Builder: public com.example.petstore.models.DecimalContainers$Builder amountsByName(java.util.Map<java.lang.String, java.math.BigDecimal>)
@@ -3758,6 +3778,15 @@ com.example.petstore.models.LinesEntry: public final java.util.List<java.lang.St
 com.example.petstore.models.LinesEntry: public int hashCode()
 com.example.petstore.models.LinesEntry: public java.lang.String toString()
 com.example.petstore.models.LinesEntry: public static com.example.petstore.models.LinesEntry$Builder builder()
+com.example.petstore.models.LooseListing$Builder: public com.example.petstore.models.LooseListing build()
+com.example.petstore.models.LooseListing$Builder: public com.example.petstore.models.LooseListing$Builder members(java.util.List<java.lang.Object>)
+com.example.petstore.models.LooseListing: public boolean equals(java.lang.Object)
+com.example.petstore.models.LooseListing: public com.example.petstore.models.LooseListing$Builder toBuilder()
+com.example.petstore.models.LooseListing: public com.example.petstore.models.LooseListing()
+com.example.petstore.models.LooseListing: public final java.util.List<java.lang.Object> members
+com.example.petstore.models.LooseListing: public int hashCode()
+com.example.petstore.models.LooseListing: public java.lang.String toString()
+com.example.petstore.models.LooseListing: public static com.example.petstore.models.LooseListing$Builder builder()
 com.example.petstore.models.Measurement$Builder: public com.example.petstore.models.Measurement build()
 com.example.petstore.models.Measurement$Builder: public com.example.petstore.models.Measurement$Builder value(java.math.BigDecimal)
 com.example.petstore.models.Measurement: public boolean equals(java.lang.Object)
@@ -3925,6 +3954,15 @@ com.example.petstore.models.Note: public final java.lang.String text
 com.example.petstore.models.Note: public int hashCode()
 com.example.petstore.models.Note: public java.lang.String toString()
 com.example.petstore.models.Note: public static com.example.petstore.models.Note$Builder builder()
+com.example.petstore.models.NullableBalance$Builder: public com.example.petstore.models.NullableBalance build()
+com.example.petstore.models.NullableBalance$Builder: public com.example.petstore.models.NullableBalance$Builder balance(java.math.BigDecimal)
+com.example.petstore.models.NullableBalance: public boolean equals(java.lang.Object)
+com.example.petstore.models.NullableBalance: public com.example.petstore.models.NullableBalance$Builder toBuilder()
+com.example.petstore.models.NullableBalance: public com.example.petstore.models.NullableBalance(java.math.BigDecimal)
+com.example.petstore.models.NullableBalance: public final java.math.BigDecimal balance
+com.example.petstore.models.NullableBalance: public int hashCode()
+com.example.petstore.models.NullableBalance: public java.lang.String toString()
+com.example.petstore.models.NullableBalance: public static com.example.petstore.models.NullableBalance$Builder builder()
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers build()
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers$Builder aliases(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers$Builder counters(java.util.Map<java.lang.String, java.lang.Long>)
@@ -4324,6 +4362,17 @@ com.example.petstore.models.PlanShelvesRequest: public final java.util.Map<java.
 com.example.petstore.models.PlanShelvesRequest: public int hashCode()
 com.example.petstore.models.PlanShelvesRequest: public java.lang.String toString()
 com.example.petstore.models.PlanShelvesRequest: public static com.example.petstore.models.PlanShelvesRequest$Builder builder()
+com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure build()
+com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure$Builder exposedPorts(java.util.Map<java.lang.String, java.lang.Object>)
+com.example.petstore.models.PortExposure$Builder: public com.example.petstore.models.PortExposure$Builder marker(java.lang.Object)
+com.example.petstore.models.PortExposure: public boolean equals(java.lang.Object)
+com.example.petstore.models.PortExposure: public com.example.petstore.models.PortExposure$Builder toBuilder()
+com.example.petstore.models.PortExposure: public com.example.petstore.models.PortExposure()
+com.example.petstore.models.PortExposure: public final java.lang.Object marker
+com.example.petstore.models.PortExposure: public final java.util.Map<java.lang.String, java.lang.Object> exposedPorts
+com.example.petstore.models.PortExposure: public int hashCode()
+com.example.petstore.models.PortExposure: public java.lang.String toString()
+com.example.petstore.models.PortExposure: public static com.example.petstore.models.PortExposure$Builder builder()
 com.example.petstore.models.PostNoteRequest$Builder: public com.example.petstore.models.PostNoteRequest build()
 com.example.petstore.models.PostNoteRequest$Builder: public com.example.petstore.models.PostNoteRequest$Builder text(java.lang.String)
 com.example.petstore.models.PostNoteRequest: public boolean equals(java.lang.Object)
@@ -5114,6 +5163,15 @@ com.example.petstore.models.UniqueRanking: public final java.util.Set<com.exampl
 com.example.petstore.models.UniqueRanking: public int hashCode()
 com.example.petstore.models.UniqueRanking: public java.lang.String toString()
 com.example.petstore.models.UniqueRanking: public static com.example.petstore.models.UniqueRanking$Builder builder()
+com.example.petstore.models.UniqueRosters$Builder: public com.example.petstore.models.UniqueRosters build()
+com.example.petstore.models.UniqueRosters$Builder: public com.example.petstore.models.UniqueRosters$Builder rosters(java.util.Set<com.example.petstore.models.CrewRoster>)
+com.example.petstore.models.UniqueRosters: public boolean equals(java.lang.Object)
+com.example.petstore.models.UniqueRosters: public com.example.petstore.models.UniqueRosters$Builder toBuilder()
+com.example.petstore.models.UniqueRosters: public com.example.petstore.models.UniqueRosters()
+com.example.petstore.models.UniqueRosters: public final java.util.Set<com.example.petstore.models.CrewRoster> rosters
+com.example.petstore.models.UniqueRosters: public int hashCode()
+com.example.petstore.models.UniqueRosters: public java.lang.String toString()
+com.example.petstore.models.UniqueRosters: public static com.example.petstore.models.UniqueRosters$Builder builder()
 com.example.petstore.models.UploadPetCertificateRequest$Builder: public com.example.petstore.models.UploadPetCertificateRequest build()
 com.example.petstore.models.UploadPetCertificateRequest$Builder: public com.example.petstore.models.UploadPetCertificateRequest$Builder file(java.io.InputStream)
 com.example.petstore.models.UploadPetCertificateRequest: public boolean equals(java.lang.Object)
@@ -5317,6 +5375,7 @@ public class com.example.petstore.models.AdoptionOutcome
 public class com.example.petstore.models.AliasContainers
 public class com.example.petstore.models.AliasOfUnion
 public class com.example.petstore.models.Allowance
+public class com.example.petstore.models.AllowanceBadge
 public class com.example.petstore.models.AllowanceTier
 public class com.example.petstore.models.ApiResponse
 public class com.example.petstore.models.AppendPetNoteRequest
@@ -5335,6 +5394,7 @@ public class com.example.petstore.models.ConstChildA extends com.example.petstor
 public class com.example.petstore.models.ConstChildB extends com.example.petstore.models.ConstUnion
 public class com.example.petstore.models.CountShelvesResponse
 public class com.example.petstore.models.Counters
+public class com.example.petstore.models.CrewRoster
 public class com.example.petstore.models.DecimalContainers
 public class com.example.petstore.models.DefaultedUnionHolder
 public class com.example.petstore.models.Defaults
@@ -5362,6 +5422,7 @@ public class com.example.petstore.models.LabelOrNote
 public class com.example.petstore.models.Ledger
 public class com.example.petstore.models.Letter extends com.example.petstore.models.Parcel
 public class com.example.petstore.models.LinesEntry
+public class com.example.petstore.models.LooseListing
 public class com.example.petstore.models.Measurement
 public class com.example.petstore.models.Medication
 public class com.example.petstore.models.MemberNotFound
@@ -5375,6 +5436,7 @@ public class com.example.petstore.models.Moments
 public class com.example.petstore.models.NativeValues
 public class com.example.petstore.models.NestedMapHolder
 public class com.example.petstore.models.Note
+public class com.example.petstore.models.NullableBalance
 public class com.example.petstore.models.NullableContainers
 public class com.example.petstore.models.NumberChoice
 public class com.example.petstore.models.Order
@@ -5401,6 +5463,7 @@ public class com.example.petstore.models.Photo
 public class com.example.petstore.models.PhotoMetadata
 public class com.example.petstore.models.PhotoMetadataLocation
 public class com.example.petstore.models.PlanShelvesRequest
+public class com.example.petstore.models.PortExposure
 public class com.example.petstore.models.PostNoteRequest
 public class com.example.petstore.models.PriceBounds
 public class com.example.petstore.models.ProbeHealthProbeParameter
@@ -5463,6 +5526,7 @@ public class com.example.petstore.models.TreeNode
 public class com.example.petstore.models.Truck extends com.example.petstore.models.Vehicle
 public class com.example.petstore.models.UnexpectedFailure
 public class com.example.petstore.models.UniqueRanking
+public class com.example.petstore.models.UniqueRosters
 public class com.example.petstore.models.UploadPetCertificateRequest
 public class com.example.petstore.models.UploadPetDocumentRequest
 public class com.example.petstore.models.UpstreamFailure
@@ -5670,6 +5734,7 @@ public final class com.example.petstore.models.Allowance$ConfirmedEnum extends j
 public final class com.example.petstore.models.Allowance$GradeEnum extends java.lang.Enum<com.example.petstore.models.Allowance$GradeEnum>
 public final class com.example.petstore.models.Allowance$OffsetEnum extends java.lang.Enum<com.example.petstore.models.Allowance$OffsetEnum>
 public final class com.example.petstore.models.Allowance$WeightEnum extends java.lang.Enum<com.example.petstore.models.Allowance$WeightEnum>
+public final class com.example.petstore.models.AllowanceBadge$Builder
 public final class com.example.petstore.models.AllowanceTier$Builder
 public final class com.example.petstore.models.ApiResponse$Builder
 public final class com.example.petstore.models.AppendPetNoteRequest$Builder
@@ -5692,6 +5757,7 @@ public final class com.example.petstore.models.ConstChildB$Builder
 public final class com.example.petstore.models.ConstChildB$ObjectEnum extends java.lang.Enum<com.example.petstore.models.ConstChildB$ObjectEnum>
 public final class com.example.petstore.models.Counters$Builder
 public final class com.example.petstore.models.Coverage extends java.lang.Enum<com.example.petstore.models.Coverage>
+public final class com.example.petstore.models.CrewRoster$Builder
 public final class com.example.petstore.models.DecimalContainers$Builder
 public final class com.example.petstore.models.DefaultedUnionHolder$Builder
 public final class com.example.petstore.models.Defaults$Builder
@@ -5727,6 +5793,7 @@ public final class com.example.petstore.models.Letter$Builder
 public final class com.example.petstore.models.LetterRoute extends java.lang.Record
 public final class com.example.petstore.models.LinesEntry$Builder
 public final class com.example.petstore.models.LinesEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.LinesEntry$TypeEnum>
+public final class com.example.petstore.models.LooseListing$Builder
 public final class com.example.petstore.models.Measurement$Builder
 public final class com.example.petstore.models.Medication$Builder
 public final class com.example.petstore.models.MemberNotFound$Builder
@@ -5740,6 +5807,7 @@ public final class com.example.petstore.models.Moments$Builder
 public final class com.example.petstore.models.NativeValues$Builder
 public final class com.example.petstore.models.NestedMapHolder$Builder
 public final class com.example.petstore.models.Note$Builder
+public final class com.example.petstore.models.NullableBalance$Builder
 public final class com.example.petstore.models.NullableContainers$Builder
 public final class com.example.petstore.models.NumberChoice$Builder
 public final class com.example.petstore.models.Order$Builder
@@ -5770,6 +5838,7 @@ public final class com.example.petstore.models.Photo$Builder
 public final class com.example.petstore.models.PhotoMetadata$Builder
 public final class com.example.petstore.models.PhotoMetadataLocation$Builder
 public final class com.example.petstore.models.PlanShelvesRequest$Builder
+public final class com.example.petstore.models.PortExposure$Builder
 public final class com.example.petstore.models.PostNoteRequest$Builder
 public final class com.example.petstore.models.PriceBounds$Builder
 public final class com.example.petstore.models.Priority extends java.lang.Enum<com.example.petstore.models.Priority>
@@ -5829,6 +5898,7 @@ public final class com.example.petstore.models.TreeNode$Builder
 public final class com.example.petstore.models.Truck$Builder
 public final class com.example.petstore.models.UnexpectedFailure$Builder
 public final class com.example.petstore.models.UniqueRanking$Builder
+public final class com.example.petstore.models.UniqueRosters$Builder
 public final class com.example.petstore.models.UploadPetCertificateRequest$Builder
 public final class com.example.petstore.models.UploadPetDocumentRequest$Builder
 public final class com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum extends java.lang.Enum<com.example.petstore.models.UploadPetDocumentRequest$DocumentTypeEnum>

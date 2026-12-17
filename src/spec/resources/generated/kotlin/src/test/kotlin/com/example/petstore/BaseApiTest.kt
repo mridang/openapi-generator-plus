@@ -5416,6 +5416,21 @@ class BaseApiTest {
                     runBlocking { storeApi(client, true).submitAllowance(valid.copy(tier = ok.copy(name = "abcd"))) }
                 }
             assertEquals("Invalid request body: tier.name must be at most 3 characters long", named.message)
+            val inSet =
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    runBlocking {
+                        storeApi(client, true).submitAllowance(
+                            valid.copy(
+                                badges =
+                                    setOf(
+                                        com.example.petstore.models
+                                            .AllowanceBadge(code = "bad"),
+                                    ),
+                            ),
+                        )
+                    }
+                }
+            assertEquals("Invalid request body: badges[0].code must match the pattern ^[A-Z]+\$", inSet.message)
             assertEquals(0, client.sentHeaders.size)
         }
 

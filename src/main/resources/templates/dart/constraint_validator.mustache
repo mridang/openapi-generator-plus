@@ -69,8 +69,8 @@ void _check{{classname}}({{classname}} value, String prefix) {
     _validateValue(field, '$path.');
 {{/dartNestedModels}}
 {{#dartNestedItems}}
-    for (var i = 0; i < field.length; i++) {
-      _validateValue(field[i], '$path[$i].');
+    for (final (i, item) in field.indexed) {
+      _validateValue(item, '$path[$i].');
     }
 {{/dartNestedItems}}
   }

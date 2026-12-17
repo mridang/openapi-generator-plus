@@ -132,6 +132,25 @@ func validateConstraintValue(value any, path string) error {
 			return validateConstraintValue(*v, path)
 		}
 {{/goClient.constraintModels}}
+	default:
+		return validateConstraintItems(reflect.ValueOf(value), path)
+	}
+	return nil
+}
+
+/* validateConstraintItems checks the items of a list no case above matches,
+ * such as a uniqueItems property, which is a models.Set. */
+func validateConstraintItems(rv reflect.Value, path string) error {
+	for rv.Kind() == reflect.Pointer {
+		rv = rv.Elem()
+	}
+	if rv.Kind() != reflect.Slice || rv.Type().Elem().Kind() == reflect.Uint8 {
+		return nil
+	}
+	for i := range rv.Len() {
+		if err := validateConstraintValue(rv.Index(i).Interface(), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+			return err
+		}
 	}
 	return nil
 }

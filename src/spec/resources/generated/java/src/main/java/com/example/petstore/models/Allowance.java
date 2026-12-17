@@ -15,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /** Allowance. */
@@ -309,6 +310,11 @@ public class Allowance {
   @Nullable
   public final Map<String, Reference> referencesByName;
 
+  /** The {@code badges} property. */
+  @JsonProperty("badges")
+  @Nullable
+  public final Set<AllowanceBadge> badges;
+
   /** Creates an instance with every property at its default. */
   public Allowance() {
     this(new Builder());
@@ -354,6 +360,10 @@ public class Allowance {
             ? null
             : java.util.Collections.unmodifiableMap(
                 new java.util.LinkedHashMap<>(builder.referencesByName));
+    this.badges =
+        builder.badges == null
+            ? null
+            : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(builder.badges));
   }
 
   /**
@@ -389,6 +399,7 @@ public class Allowance {
     builder.byGroup = this.byGroup;
     builder.reference = this.reference;
     builder.referencesByName = this.referencesByName;
+    builder.badges = this.badges;
     return builder;
   }
 
@@ -417,6 +428,7 @@ public class Allowance {
     @Nullable private Map<String, List<AllowanceTier>> byGroup;
     @Nullable private Reference reference;
     @Nullable private Map<String, Reference> referencesByName;
+    @Nullable private Set<AllowanceBadge> badges;
 
     private Builder() {}
 
@@ -631,6 +643,21 @@ public class Allowance {
       return this;
     }
 
+    /**
+     * Sets the "badges" property.
+     *
+     * @param badges the new value
+     * @return this builder
+     */
+    @JsonProperty("badges")
+    public Builder badges(@Nullable Set<AllowanceBadge> badges) {
+      this.badges =
+          badges == null
+              ? null
+              : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(badges));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -675,7 +702,8 @@ public class Allowance {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.byGroup, other.byGroup)
         && java.util.Objects.equals(this.reference, other.reference)
         && com.example.petstore.ObjectSerializer.structuralEquals(
-            this.referencesByName, other.referencesByName);
+            this.referencesByName, other.referencesByName)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.badges, other.badges);
   }
 
   @Override
@@ -696,7 +724,8 @@ public class Allowance {
         com.example.petstore.ObjectSerializer.structuralHashCode(rows),
         com.example.petstore.ObjectSerializer.structuralHashCode(byGroup),
         reference,
-        com.example.petstore.ObjectSerializer.structuralHashCode(referencesByName));
+        com.example.petstore.ObjectSerializer.structuralHashCode(referencesByName),
+        com.example.petstore.ObjectSerializer.structuralHashCode(badges));
   }
 
   @Override
@@ -721,6 +750,7 @@ public class Allowance {
     sb.append(", reference=").append(reference);
     sb.append(", referencesByName=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(referencesByName));
+    sb.append(", badges=").append(com.example.petstore.ObjectSerializer.structuralToString(badges));
     sb.append("}");
     return sb.toString();
   }

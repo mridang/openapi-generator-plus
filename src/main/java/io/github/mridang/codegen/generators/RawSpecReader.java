@@ -254,6 +254,30 @@ public final class RawSpecReader {
     }
 
     /**
+     * Returns the keys of the component schemas (the definitions of a Swagger 2.0 document) that
+     * declare {@code items} and no {@code type}. The parser gives such a schema the type
+     * {@code array}, so only the document as written tells the two apart (#412).
+     *
+     * @param location the path of the specification file, or null
+     * @return the component schema keys, empty when the document cannot be read
+     */
+    public static Set<String> itemsOnlyComponents(@Nullable final String location) {
+        final Set<String> names = new LinkedHashSet<>();
+        final JsonNode root = read(location);
+        if (root == null) {
+            return names;
+        }
+        for (final JsonNode schemas : List.of(root.path("components").path("schemas"), root.path("definitions"))) {
+            for (final Map.Entry<String, JsonNode> entry : schemas.properties()) {
+                if (entry.getValue().has("items") && !entry.getValue().has("type")) {
+                    names.add(entry.getKey());
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
      * Returns the keys of the component schemas as the document written them, before the inliner
      * adds any (#305). A key the document wrote is never renamed to make room for a generated one.
      *

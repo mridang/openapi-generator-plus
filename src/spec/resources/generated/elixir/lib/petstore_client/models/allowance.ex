@@ -175,6 +175,7 @@ defmodule PetstoreClient.Models.Allowance do
           by_group: %{String.t() => [PetstoreClient.Models.AllowanceTier.t()]} | nil,
           reference: PetstoreClient.Models.Reference.t() | nil,
           references_by_name: %{String.t() => PetstoreClient.Models.Reference.t()} | nil,
+          badges: MapSet.t(PetstoreClient.Models.AllowanceBadge.t()) | nil,
           weight: WeightEnum.t() | nil,
           confirmed: ConfirmedEnum.t() | nil
         }
@@ -194,6 +195,7 @@ defmodule PetstoreClient.Models.Allowance do
     :by_group,
     :reference,
     :references_by_name,
+    :badges,
     weight: :number_1_dot_0,
     confirmed: :_true
   ]
@@ -216,6 +218,7 @@ defmodule PetstoreClient.Models.Allowance do
       by_group: "byGroup",
       reference: "reference",
       references_by_name: "referencesByName",
+      badges: "badges",
       weight: "weight",
       confirmed: "confirmed"
     }
@@ -246,7 +249,8 @@ defmodule PetstoreClient.Models.Allowance do
       "rows",
       "byGroup",
       "reference",
-      "referencesByName"
+      "referencesByName",
+      "badges"
     ]
   end
 
@@ -313,6 +317,7 @@ defmodule PetstoreClient.Models.Allowance do
       by_group: "%{String.t() => [AllowanceTier]}",
       reference: "Reference",
       references_by_name: "%{String.t() => Reference}",
+      badges: "MapSet.t(AllowanceBadge)",
       weight: "Enum<number_0_dot_5=#0.5,number_1_dot_0=#1.0,number_2_dot_5=#2.5>",
       confirmed: "Enum<_true=#true>"
     }

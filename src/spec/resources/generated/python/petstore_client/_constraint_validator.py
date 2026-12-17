@@ -17,6 +17,7 @@ import re
 from typing import Any, Callable, Dict, NoReturn, Optional, Pattern
 
 from petstore_client.models.allowance import Allowance
+from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.edge_cases import EdgeCases
 from petstore_client.models.order import Order
@@ -161,6 +162,21 @@ def _check_allowance(value: Any, prefix: str) -> None:
         if isinstance(field_value, (list, tuple, set, frozenset)):
             for index, item in enumerate(field_value):
                 _check_model(item, f"{path}[{index}]")
+    field_value = getattr(value, "badges", None)
+    if field_value is not None:
+        path = _join(prefix, "badges")
+        if isinstance(field_value, (list, tuple, set, frozenset)):
+            for index, item in enumerate(field_value):
+                _check_model(item, f"{path}[{index}]")
+
+
+def _check_allowance_badge(value: Any, prefix: str) -> None:
+    """Check a value of the AllowanceBadge model."""
+    field_value = getattr(value, "code", None)
+    if field_value is not None:
+        path = _join(prefix, "code")
+        if isinstance(field_value, str) and not _matches(field_value, "^[A-Z]+$"):
+            _refuse(path, "must match the pattern ^[A-Z]+$")
 
 
 def _check_allowance_tier(value: Any, prefix: str) -> None:
@@ -360,6 +376,7 @@ def _check_wire_name_shapes(value: Any, prefix: str) -> None:
 
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
+    AllowanceBadge: _check_allowance_badge,
     AllowanceTier: _check_allowance_tier,
     EdgeCases: _check_edge_cases,
     Order: _check_order,

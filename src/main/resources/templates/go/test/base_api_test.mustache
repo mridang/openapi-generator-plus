@@ -5722,6 +5722,7 @@ func TestBaseApi_ConstraintValidationNamesThePathOfAHeldModel(t *testing.T) {
 	}{
 		{"held model", base.WithTier(models.NewAllowanceTier().WithLevel(-1)), "Invalid request body: tier.level must be greater than or equal to 0"},
 		{"list of models", base.WithParts([]models.AllowanceTier{models.NewAllowanceTier().WithLevel(0), models.NewAllowanceTier().WithLevel(-1)}), "Invalid request body: parts[1].level must be greater than or equal to 0"},
+		{"set of models", base.WithBadges(models.Set[models.AllowanceBadge]{models.NewAllowanceBadge().WithCode("bad")}), "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$"},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
