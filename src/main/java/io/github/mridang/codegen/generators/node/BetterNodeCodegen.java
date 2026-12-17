@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
@@ -1122,6 +1123,90 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         text.put("binaryBody", Boolean.toString(op.bodyParam != null && op.bodyParam.isBinary));
         text.put("responseKind", responseKind(op));
         op.vendorExtensions.put("nodeText", text);
+        for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
+                op.cookieParams, op.formParams)) {
+            params.forEach(parameter -> parameter.vendorExtensions.put("nodeText", requestValues(parameter)));
+        }
+    }
+
+    /** How a parameter's value is written into each part of a request, by the name a template prints. */
+    static Map<String, String> requestValues(CodegenParameter parameter) {
+        final DecidedParameter decided = Objects.requireNonNull(
+                (DecidedParameter) parameter.vendorExtensions.get("decided"), "the parameter is decided");
+        final String local = "options." + parameter.paramName;
+        final boolean content = decided.queryContent();
+        final Map<String, String> text = new HashMap<>();
+        if (parameter.isPathParam) {
+            final String styled = styledValue(parameter, parameter.paramName, "path", "null") + " as string";
+            text.put("path", content
+                    ? "ValueSerializer.encodePathSegment(ObjectSerializer.serialize(" + parameter.paramName + "))"
+                    : decided.pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" + styled + ")" : styled);
+        }
+        if (parameter.isQueryParam) {
+            final String joining = parameter.collectionFormat == null || parameter.collectionFormat.isEmpty()
+                    ? "null" : "'" + parameter.collectionFormat + "'";
+            text.put("query", "ValueSerializer.maybeAllowReserved(" + styledValue(parameter, local, "query", joining)
+                    + ", " + decided.allowReserved() + ")");
+        }
+        if (parameter.isHeaderParam) {
+            text.put("header", content ? "ObjectSerializer.serialize(" + local + ")"
+                    : styledValue(parameter, local, "header", "null") + " as string");
+        }
+        if (parameter.isCookieParam) {
+            text.put("cookiePairs", dateAware(parameter, local));
+            text.put("cookie", content
+                    ? "ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(" + local + "))"
+                    : "`${ " + styledValue(parameter, local, "cookie", "null") + " }`");
+        }
+        if (parameter.isFormParam) {
+            text.put("form", formValue(parameter, decided, local));
+        }
+        return text;
+    }
+
+    private static String formValue(CodegenParameter parameter, DecidedParameter decided, String local) {
+        if (decided.formStyled()) {
+            return "ValueSerializer.maybeAllowReserved(" + styledValue(parameter, local, "query", "null") + ", "
+                    + decided.formAllowReserved() + ")";
+        }
+        String value = dateAware(parameter, local);
+        if (decided.formAllowReserved()) {
+            value = "ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('" + wireLiteral(parameter)
+                    + "', " + value + ", 'form', '" + parameter.dataType + "', null, 'form', true), true)";
+        }
+        if (!decided.partEncoded()) {
+            return value;
+        }
+        final Object contentType = decided.partContentType();
+        final List<String> headers = new ArrayList<>();
+        final Object declared = decided.partHeaders();
+        for (final Object header : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) header;
+            headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
+        }
+        return "ValueSerializer.encodedPart(" + value + ", "
+                + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
+                + ", [" + String.join(", ", headers) + "])";
+    }
+
+    private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {
+        return "ValueSerializer.serializeStyled('" + wireLiteral(parameter) + "', " + dateAware(parameter, value)
+                + ", '" + location + "', '" + parameter.dataType + "', " + joining + ", '"
+                + (parameter.style == null ? "" : parameter.style) + "', " + parameter.isExplode + ")";
+    }
+
+    /** A full date is cut to its date part before it is written, in the value or in its items. */
+    private static String dateAware(CodegenParameter parameter, String value) {
+        if (parameter.isDate) {
+            return "ValueSerializer.stringifyDate(" + value + ")";
+        }
+        return parameter.items != null && parameter.items.isDate
+                ? "ValueSerializer.stringifyDates(" + value + ")" : value;
+    }
+
+    private static String wireLiteral(CodegenParameter parameter) {
+        final Object literal = parameter.vendorExtensions.get("wireLiteral");
+        return literal == null ? "" : literal.toString();
     }
 
     /** The function that decodes the body of the single success response, or {@code null}. */

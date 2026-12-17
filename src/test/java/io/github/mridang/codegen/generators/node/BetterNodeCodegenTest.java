@@ -38,6 +38,106 @@ import org.openapitools.codegen.CodegenServer;
  */
 class BetterNodeCodegenTest {
 
+    private static void declareJsonContent(CodegenParameter parameter) {
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        parameter.setContent(content);
+    }
+
+    private static Map<String, String> requestValues(java.util.function.Consumer<CodegenParameter> kind) {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.paramName = "kind";
+        parameter.dataType = "string";
+        parameter.style = "form";
+        parameter.vendorExtensions.put("wireLiteral", "kind");
+        kind.accept(parameter);
+        parameter.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(parameter, "string", "Kind", true));
+        return BetterNodeCodegen.requestValues(parameter);
+    }
+
+    @Test
+    @DisplayName("a query value is written by its style, its joining and whether reserved characters stay")
+    void requestValuesOfAQueryParameter() {
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
+                requestValues(p -> p.isQueryParam = true).get("query"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'string', 'csv', 'form', false), true)",
+                requestValues(p -> {
+                    p.isQueryParam = true;
+                    p.isDate = true;
+                    p.collectionFormat = "csv";
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("query"));
+    }
+
+    @Test
+    @DisplayName("a path value is content, styled or styled with its reserved characters")
+    void requestValuesOfAPathParameter() {
+        assertEquals("ValueSerializer.serializeStyled('kind', kind, 'path', 'string', null, 'form', false) as string",
+                requestValues(p -> p.isPathParam = true).get("path"));
+        assertEquals("ValueSerializer.allowReservedInPath(ValueSerializer.serializeStyled('kind', kind, 'path', 'string', null, 'form', false) as string)",
+                requestValues(p -> {
+                    p.isPathParam = true;
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("path"));
+        assertEquals("ValueSerializer.encodePathSegment(ObjectSerializer.serialize(kind))",
+                requestValues(p -> {
+                    p.isPathParam = true;
+                    declareJsonContent(p);
+                }).get("path"));
+    }
+
+    @Test
+    @DisplayName("a header or cookie value is content or styled, and the items of a list of dates are cut")
+    void requestValuesOfHeadersAndCookies() {
+        assertEquals("ValueSerializer.serializeStyled('kind', options.kind, 'header', 'string', null, 'form', false) as string",
+                requestValues(p -> p.isHeaderParam = true).get("header"));
+        assertEquals("ObjectSerializer.serialize(options.kind)", requestValues(p -> {
+            p.isHeaderParam = true;
+            declareJsonContent(p);
+        }).get("header"));
+        final Map<String, String> cookie = requestValues(p -> {
+            p.isCookieParam = true;
+            p.items = new CodegenProperty();
+            p.items.isDate = true;
+        });
+        assertEquals("ValueSerializer.stringifyDates(options.kind)", cookie.get("cookiePairs"));
+        assertEquals("`${ ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDates(options.kind), 'cookie', 'string', null, 'form', false) }`",
+                cookie.get("cookie"));
+        assertEquals("ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(options.kind))", requestValues(p -> {
+            p.isCookieParam = true;
+            declareJsonContent(p);
+        }).get("cookie"));
+    }
+
+    @Test
+    @DisplayName("a form field is raw, styled, reserved or an encoded part")
+    void requestValuesOfFormFields() {
+        assertEquals("options.kind", requestValues(p -> p.isFormParam = true).get("form"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
+                requestValues(p -> {
+                    p.isFormParam = true;
+                    p.vendorExtensions.put("formStyled", true);
+                }).get("form"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'form', 'string', null, 'form', true), true)",
+                requestValues(p -> {
+                    p.isFormParam = true;
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("form"));
+        assertEquals("ValueSerializer.encodedPart(options.kind, null, [])", requestValues(p -> {
+            p.isFormParam = true;
+            p.vendorExtensions.put("partEncoded", true);
+        }).get("form"));
+        assertEquals("ValueSerializer.encodedPart(options.kind, 'text/csv', [['X-A', '1'], ['X-B', '2']])", requestValues(p -> {
+            p.isFormParam = true;
+            p.vendorExtensions.put("partEncoded", true);
+            p.vendorExtensions.put("partContentType", "text/csv");
+            p.vendorExtensions.put("partHeaders",
+                    List.of(Map.of("name", "X-A", "value", "1"), Map.of("name", "X-B", "value", "2")));
+        }).get("form"));
+    }
+
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();
         property.isPrimitiveType = true;
