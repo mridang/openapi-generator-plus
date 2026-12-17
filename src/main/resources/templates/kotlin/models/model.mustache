@@ -259,13 +259,7 @@ class {{classname}}(
       val discriminator =
         (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
-          ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-          ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinMissingDiscriminator}}}
       // Resolve the variant from the discriminator value, then decode the
       // matching concrete type. An unknown value fails loud rather than
       // silently yielding an empty wrapper.
@@ -274,14 +268,7 @@ class {{classname}}(
         "{{value}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
-        // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinUnknownDiscriminator}}}
       }
       return {{classname}}(instance)
     }
@@ -834,26 +821,13 @@ sealed interface {{classname}} {
       val discriminator =
         (obj["{{vendorExtensions.decided.discriminator}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
-{{#vendorExtensions.decided.discriminatorDefault}}
-          ?: ""
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-          ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{vendorExtensions.decided.discriminator}}' discriminator property")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinMissingDiscriminator}}}
       return when (discriminator) {
         {{#vendorExtensions.decided.discriminatorMapping}}
         "{{value}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/vendorExtensions.decided.discriminatorMapping}}
-{{#vendorExtensions.decided.discriminatorDefault}}
-        // defaultMapping (D187): a missing or unlisted value is the default variant.
-        else -> jsonDecoder.json.decodeFromJsonElement({{vendorExtensions.decided.discriminatorDefault}}.serializer(), obj)
-{{/vendorExtensions.decided.discriminatorDefault}}
-{{^vendorExtensions.decided.discriminatorDefault}}
-        else -> throw kotlinx.serialization.SerializationException(
-          "Unknown {{classname}} discriminator value: '$discriminator'")
-{{/vendorExtensions.decided.discriminatorDefault}}
+{{{vendorExtensions.kotlinUnknownDiscriminator}}}
       }
     }
   }
@@ -907,12 +881,7 @@ sealed interface {{classname}} {
 {{#vendorExtensions.decided.closed}}
 @{{invokerPackage}}.UnevaluatedPropertiesFalse
 {{/vendorExtensions.decided.closed}}
-{{#vendorExtensions.decided.positional}}
-@Serializable(with = {{classname}}.Serializer::class)
-{{/vendorExtensions.decided.positional}}
-{{^vendorExtensions.decided.positional}}
-@Serializable
-{{/vendorExtensions.decided.positional}}
+@Serializable{{{vendorExtensions.kotlinSerializerArgument}}}
 data class {{classname}}(
 {{#allVars}}
   {{! One KDoc per property. The description, the singular example, the plural
@@ -959,20 +928,7 @@ data class {{classname}}(
 {{#annotations.itemDeserializer}}
   {{{.}}}
 {{/annotations.itemDeserializer}}
-{{^required}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/required}}
-{{#required}}
-{{! A required property with a default is optional to the serializer, so it needs the mark too. }}
-{{#defaultText}}
-{{#writesNull}}
-  {{{annotations.writesNull}}}
-{{/writesNull}}
-{{/defaultText}}
-{{/required}}
-  {{#inherited}}override {{/inherited}}val {{name}}: {{{typeText}}}{{#defaultText}} = {{{.}}}{{/defaultText}}{{^defaultText}}{{^required}} = null{{/required}}{{/defaultText}},
+{{{vendorExtensions.kotlinWritesNullLine}}}  {{{vendorExtensions.kotlinModifier}}}val {{name}}: {{{typeText}}}{{{vendorExtensions.kotlinInitializer}}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
@@ -980,7 +936,7 @@ data class {{classname}}(
       a caller can supply it at construction. It is not serialized: the
       ObjectSerializer folds it into the wire form itself. }}
   @kotlinx.serialization.Transient
-  val additionalProperties: MutableMap<String, {{#vendorExtensions.decided.typedAdditionalProperties}}{{{vendorExtensions.decided.additionalPropertiesType}}}{{/vendorExtensions.decided.typedAdditionalProperties}}{{^vendorExtensions.decided.typedAdditionalProperties}}@Contextual Any?{{/vendorExtensions.decided.typedAdditionalProperties}}> = mutableMapOf(),
+  val additionalProperties: MutableMap<String, {{{vendorExtensions.kotlinAdditionalValueType}}}> = mutableMapOf(),
 {{/vendorExtensions.decided.openProperties}}
 ){{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}} {
 {{#vendorExtensions.decided.additionalNullable}}
@@ -1138,160 +1094,13 @@ data class {{classname}}(
     if (other == null || this::class != other::class) return false
     other as {{classname}}
 {{#allVars}}
-{{#vendorExtensions.decided}}
-{{#equality.content}}
-{{#required}}
-{{^nullable}}
-    if (!{{name}}.contentEquals(other.{{name}})) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if (!{{name}}.contentEquals(other.{{name}})) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if (!{{name}}.contentEquals(other.{{name}})) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.content}}
-{{#equality.listContent}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.size != other.{{name}}.size) return false
-    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.listContent}}
-{{#equality.mapContent}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.keys != other.{{name}}.keys) return false
-    if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}[k]) }) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.keys != other.{{name}}!!.keys) return false
-      if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}!![k]) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.keys != other.{{name}}!!.keys) return false
-      if (!{{name}}.all { (k, v) -> v.contentEquals(other.{{name}}!![k]) }) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.mapContent}}
-{{#equality.numeric}}
-{{#required}}
-{{^nullable}}
-    if ({{name}}.compareTo(other.{{name}}) != 0) return false
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.compareTo(other.{{name}}) != 0) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/required}}
-{{#required}}
-{{#nullable}}
-    if ({{name}} != null) {
-      if (other.{{name}} == null) return false
-      if ({{name}}.compareTo(other.{{name}}) != 0) return false
-    } else if (other.{{name}} != null) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{/equality.numeric}}
-{{#equality.deep}}
-{{#required}}
-{{^nullable}}
-    if (!({{{equality.deepEquals}}})) return false
-{{/nullable}}
-{{#nullable}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
-      return false
-    }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (other.{{name}} == null || !({{{equality.deepEquals}}})) {
-      return false
-    }
-{{/required}}
-{{/equality.deep}}
-{{^equality.custom}}
-{{#equality.valueBased}}
-    if ({{name}} == null) {
-      if (other.{{name}} != null) return false
-    } else if (!{{name}}.equals(other.{{name}})) {
-      return false
-    }
-{{/equality.valueBased}}
-{{^equality.valueBased}}
-    if ({{name}} != other.{{name}}) return false
-{{/equality.valueBased}}
-{{/equality.custom}}
-{{/vendorExtensions.decided}}
+{{{vendorExtensions.kotlinEquals}}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
     // The additionalProperties overflow bucket is a @Transient property in the
     // class body, so Kotlin's synthesized data-class equals excludes it. Fold
     // it in here so two instances carrying different extra keys are unequal.
-{{#vendorExtensions.decided.additionalShape.bytes}}
-    // ByteArray values compare by content, not by reference.
-    if (additionalProperties.keys != other.additionalProperties.keys) return false
-    if (!additionalProperties.all { (k, v) -> v.contentEquals(other.additionalProperties[k]) }) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
-    if (additionalProperties != other.additionalProperties) return false
-{{/vendorExtensions.decided.additionalShape.bytes}}
+{{{vendorExtensions.kotlinAdditionalEquals}}}
 {{/vendorExtensions.decided.openProperties}}
     return true
   }
@@ -1299,106 +1108,10 @@ data class {{classname}}(
   override fun hashCode(): Int {
     var result = 0
 {{#allVars}}
-{{#vendorExtensions.decided}}
-{{#equality.content}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.contentHashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.contentHashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.content}}
-{{#equality.listContent}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.listContent}}
-{{#equality.mapContent}}
-{{! XOR the per-entry hashes so the result does not depend on map order. }}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.entries.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) }
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.entries?.fold(0) { acc, e -> acc xor (e.key.hashCode() * 31 + e.value.contentHashCode()) } ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.mapContent}}
-{{#equality.numeric}}
-{{! stripTrailingZeros makes 1.5 and 1.50 hash alike, matching compareTo above. }}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.stripTrailingZeros().hashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.stripTrailingZeros()?.hashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.numeric}}
-{{#equality.deep}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + ({{{equality.deepHash}}})
-{{/nullable}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.let { {{{equality.deepHashIt}}} } ?: 0)
-{{/required}}
-{{/equality.deep}}
-{{^equality.custom}}
-{{#required}}
-{{^nullable}}
-    result = 31 * result + {{name}}.hashCode()
-{{/nullable}}
-{{/required}}
-{{^required}}
-    result = 31 * result + ({{name}}?.hashCode() ?: 0)
-{{/required}}
-{{#required}}
-{{#nullable}}
-    result = 31 * result + ({{name}}?.hashCode() ?: 0)
-{{/nullable}}
-{{/required}}
-{{/equality.custom}}
-{{/vendorExtensions.decided}}
+{{{vendorExtensions.kotlinHash}}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}
-{{#vendorExtensions.decided.additionalShape.bytes}}
-    result = 31 * result + additionalProperties.entries.sumOf { (k, v) -> k.hashCode() xor v.contentHashCode() }
-{{/vendorExtensions.decided.additionalShape.bytes}}
-{{^vendorExtensions.decided.additionalShape.bytes}}
-    result = 31 * result + additionalProperties.hashCode()
-{{/vendorExtensions.decided.additionalShape.bytes}}
+{{{vendorExtensions.kotlinAdditionalHash}}}
 {{/vendorExtensions.decided.openProperties}}
     return result
   }
@@ -1413,7 +1126,7 @@ data class {{classname}}(
     listOf(
 {{#allVars}}
 {{#vendorExtensions.decided}}
-      "{{name}}=" + {{#redacted}}"***"{{/redacted}}{{^redacted}}renderForToString({{name}}){{/redacted}},
+      "{{name}}=" + {{{vendorExtensions.kotlinToStringValue}}},
 {{/vendorExtensions.decided}}
 {{/allVars}}
 {{#vendorExtensions.decided.openProperties}}

@@ -34,6 +34,421 @@ import org.openapitools.codegen.CodegenComposedSchemas;
 class BetterKotlinCodegenTest {
 
     /** The Kotlin generator, with the shared hooks it inherits from its descriptor made callable. */
+    private static io.github.mridang.codegen.generators.model.DecidedModel.Field fieldOf(
+            Schema<?> property, boolean required) {
+        final Schema<Object> owner = new Schema<>();
+        owner.setType("object");
+        owner.addProperty("value", property);
+        if (required) {
+            owner.setRequired(List.of("value"));
+        }
+        return Objects.requireNonNull(io.github.mridang.codegen.generators.model.SharedModelGenerator
+                .generate(Map.of("Owner", owner), KotlinModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(io.github.mridang.codegen.generators.model.ModelId.of("Owner")))
+                .fields()
+                .get(0);
+    }
+
+    private static Schema<Object> formatted(String format, boolean nullable) {
+        final Schema<Object> schema = new Schema<>();
+        schema.setType("string");
+        if (!format.isEmpty()) {
+            schema.setFormat(format);
+        }
+        if (nullable) {
+            schema.setNullable(true);
+        }
+        return schema;
+    }
+
+    @Test
+    void aRequiredByteFieldIsComparedByContentWithoutANullCheck() {
+        assertEquals(
+                "    if (!value.contentEquals(other.value)) return false",
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", false), true)));
+    }
+
+    @Test
+    void aRequiredNullableByteFieldIsComparedBehindANullCheck() {
+        assertEquals(
+                String.join("\n",
+                        "    if (value != null) {",
+                        "      if (other.value == null) return false",
+                        "      if (!value.contentEquals(other.value)) return false",
+                        "    } else if (other.value != null) {",
+                        "      return false",
+                        "    }"),
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", true), true)));
+    }
+
+    @Test
+    void anOptionalByteFieldIsComparedBehindANullCheck() {
+        assertTrue(BetterKotlinCodegen.equalsStatement(fieldOf(formatted("byte", false), false))
+                .startsWith("    if (value != null) {"));
+    }
+
+    @Test
+    void aDateTimeFieldIsComparedWithEquals() {
+        assertTrue(BetterKotlinCodegen.equalsStatement(fieldOf(formatted("date-time", false), false))
+                .contains("} else if (!value.equals(other.value)) {"));
+    }
+
+    @Test
+    void aStringFieldIsComparedWithTheOperator() {
+        assertEquals(
+                "    if (value != other.value) return false",
+                BetterKotlinCodegen.equalsStatement(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aByteFieldIsHashedByContentOnlyNullSafeWhenItMayBeNull() {
+        assertEquals(
+                "    result = 31 * result + value.contentHashCode()",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", false), true)));
+        assertEquals(
+                "    result = 31 * result + (value?.contentHashCode() ?: 0)",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", true), true)));
+        assertEquals(
+                "    result = 31 * result + (value?.contentHashCode() ?: 0)",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("byte", false), false)));
+    }
+
+    @Test
+    void aStringFieldIsHashedWithHashCode() {
+        assertEquals(
+                "    result = 31 * result + value.hashCode()",
+                BetterKotlinCodegen.hashStatement(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void anOptionalPropertyStartsAsNullAndARequiredOneHasNoInitializer() {
+        assertEquals(" = null", BetterKotlinCodegen.initializer(fieldOf(formatted("", false), false)));
+        assertEquals("", BetterKotlinCodegen.initializer(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aPropertyWithADefaultStartsFromIt() {
+        final Schema<Object> schema = formatted("", false);
+        schema.setDefault("open");
+        assertEquals(" = \"open\"", BetterKotlinCodegen.initializer(fieldOf(schema, false)));
+    }
+
+    @Test
+    void onlyAPropertyThatWritesItsNullTakesTheAnnotationLine() {
+        assertEquals("", BetterKotlinCodegen.writesNullLine(fieldOf(formatted("", false), true)));
+        assertEquals("", BetterKotlinCodegen.writesNullLine(fieldOf(formatted("", true), true)));
+    }
+
+    @Test
+    void aPasswordIsRedactedInToString() {
+        assertEquals("\"***\"", BetterKotlinCodegen.toStringValue(fieldOf(formatted("password", false), true)));
+        assertEquals(
+                "renderForToString(value)", BetterKotlinCodegen.toStringValue(fieldOf(formatted("", false), true)));
+    }
+
+    @Test
+    void aMissingDiscriminatorIsRefusedUnlessThereIsADefaultVariant() {
+        assertEquals("          ?: \"\"", BetterKotlinCodegen.missingDiscriminator("Animal", "kind", "Cat"));
+        assertTrue(BetterKotlinCodegen.missingDiscriminator("Animal", "kind", null)
+                .contains("Animal is missing the 'kind' discriminator property"));
+    }
+
+    @Test
+    void anUnknownDiscriminatorIsRefusedUnlessThereIsADefaultVariant() {
+        assertTrue(BetterKotlinCodegen.unknownDiscriminator("Animal", "Cat")
+                .contains("decodeFromJsonElement(Cat.serializer(), obj)"));
+        assertTrue(BetterKotlinCodegen.unknownDiscriminator("Animal", null)
+                .contains("Unknown Animal discriminator value: '$discriminator'"));
+    }
+
+    private static org.openapitools.codegen.CodegenParameter requestParameter(boolean required) {
+        final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+        param.paramName = "tag";
+        param.baseName = "tag";
+        param.dataType = "String";
+        param.isString = true;
+        param.required = required;
+        param.style = "form";
+        param.isExplode = true;
+        param.vendorExtensions.put("wireLiteral", "tag");
+        param.vendorExtensions.put("optionProbe", "options?.tag");
+        param.vendorExtensions.put("optionRead", "options!!.tag");
+        return param;
+    }
+
+    private static org.openapitools.codegen.CodegenOperation spelled(
+            java.util.function.Consumer<org.openapitools.codegen.CodegenOperation> arrange,
+            org.openapitools.codegen.CodegenParameter param) {
+        param.vendorExtensions.put("decided", io.github.mridang.codegen.generators.operation.DecidedParameter
+                .of(param, "String", "Tag", false));
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "find";
+        op.path = "/things";
+        arrange.accept(op);
+        BetterKotlinCodegen.spellRequest(op, "ThingApi");
+        return op;
+    }
+
+    @Test
+    void aRequiredStringQueryParameterIsCheckedForPresenceAndBlank() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
+        param.isQueryParam = true;
+        assertEquals(
+                String.join("\n",
+                        "        requireNotNull(options.tag) {",
+                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
+                        "        }",
+                        "        require(options.tag.isNotEmpty()) {",
+                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
+                        "        }",
+                        ""),
+                spelled(op -> op.queryParams.add(param), param).vendorExtensions.get("kotlinRequiredChecks"));
+    }
+
+    @Test
+    void aRequiredNullableQueryParameterIsOnlyCheckedForBlank() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
+        param.isQueryParam = true;
+        param.isNullable = true;
+        assertEquals(
+                String.join("\n",
+                        "        require(options.tag?.isNotEmpty() != false) {",
+                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
+                        "        }",
+                        ""),
+                spelled(op -> op.queryParams.add(param), param).vendorExtensions.get("kotlinRequiredChecks"));
+    }
+
+    @Test
+    void anOptionalQueryParameterIsWrittenBehindItsProbe() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
+        param.isQueryParam = true;
+        spelled(op -> op.queryParams.add(param), param);
+        assertEquals(
+                String.join("\n",
+                        "        if (options?.tag != null) {",
+                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
+                                + "options!!.tag, \"query\", \"String\", null, \"form\", true), false)",
+                        "        }"),
+                param.vendorExtensions.get("kotlinWrite"));
+    }
+
+    @Test
+    void aRequiredHeaderParameterIsWrittenUnconditionally() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
+        param.isHeaderParam = true;
+        spelled(op -> op.headerParams.add(param), param);
+        assertEquals(
+                "            headerParams[\"tag\"] = ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", "
+                        + "\"String\", null, \"form\", true) as String",
+                param.vendorExtensions.get("kotlinWrite"));
+    }
+
+    @Test
+    void aCookieParameterIsValidatedBeforeItIsJoined() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
+        param.isCookieParam = true;
+        spelled(op -> op.cookieParams.add(param), param);
+        final String text = String.valueOf(param.vendorExtensions.get("kotlinWrite"));
+        assertTrue(text.startsWith("        run {"));
+        assertTrue(text.contains("require(isValidCookieValue(cookieValue))"));
+    }
+
+    @Test
+    void anOptionalFormFieldIsWrittenBehindANullCheck() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
+        param.isFormParam = true;
+        param.vendorExtensions.put("param", Map.of("optionsNullable", true));
+        spelled(op -> op.formParams.add(param), param);
+        assertEquals(
+                String.join("\n",
+                        "        if (options?.tag != null) {",
+                        "            formBody[\"tag\"] = options!!.tag",
+                        "        }"),
+                param.vendorExtensions.get("kotlinWrite"));
+    }
+
+    @Test
+    void aPathParameterIsSerializedWithItsStyle() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
+        param.isPathParam = true;
+        param.style = "simple";
+        param.isExplode = false;
+        final org.openapitools.codegen.CodegenOperation op = spelled(o -> o.pathParams.add(param), param);
+        assertEquals(
+                "ValueSerializer.serializeStyled(\"tag\", tag, \"path\", \"String\", null, \"simple\", false) as String",
+                param.vendorExtensions.get("kotlinPathValue"));
+        assertEquals(" =\n                \"/things\"", op.vendorExtensions.get("kotlinPathStart"));
+    }
+
+    @Test
+    void anOperationWithoutAnOptionsViewReadsItsCallOptionsSafely() {
+        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
+        assertEquals("?.", spelled(op -> { }, param).vendorExtensions.get("kotlinOptionsAccess"));
+    }
+
+    private static Map<String, Object> called(
+            Map<String, Object> decorators,
+            java.util.function.Consumer<org.openapitools.codegen.CodegenOperation> arrange,
+            String sseTerminator) {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "find";
+        arrange.accept(op);
+        op.vendorExtensions.put("op", decorators);
+        op.vendorExtensions.put(
+                "decidedCall", io.github.mridang.codegen.generators.operation.DecidedCall.of(op, decorators));
+        BetterKotlinCodegen.spellCall(op, "ThingApi", sseTerminator);
+        return op.vendorExtensions;
+    }
+
+    @Test
+    void theRequestContentTypeIsAnArgumentOnlyWhenTheCallerChoosesIt() {
+        final Map<String, Object> chosen = called(Map.of("hasMultipleConsumes", true), op -> { }, "");
+        assertEquals(", requestContentType: String?", chosen.get("kotlinContentTypeParam"));
+        assertEquals("effectiveRequestContentType", chosen.get("kotlinContentType"));
+        final Map<String, Object> fixed = called(Map.of("effectiveConsumes", "application/json"), op -> { }, "");
+        assertEquals("", fixed.get("kotlinContentTypeParam"));
+        assertEquals("\"application/json\"", fixed.get("kotlinContentType"));
+    }
+
+    @Test
+    void theAuthenticatorFollowsTheSecurityOfTheOperation() {
+        assertEquals("null", called(Map.of(), op -> { }, "").get("kotlinAuthenticator"));
+        assertEquals("NoAuth", called(Map.of("securityNone", true), op -> { }, "").get("kotlinAuthenticator"));
+        assertEquals(
+                "schemeAuthenticator(\"a\", \"b\")",
+                called(Map.of("hasSecuritySchemes", true, "securitySchemeOrder",
+                                List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))), op -> { }, "")
+                        .get("kotlinAuthenticator"));
+        assertEquals(
+                "requirementAuthenticator(arrayOf(\"a\", \"b\"), arrayOf(\"c\"))",
+                called(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true, "securityAlternatives", List.of(
+                                Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                                Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))), op -> { }, "")
+                        .get("kotlinAuthenticator"));
+    }
+
+    @Test
+    void theFramingOfAStreamIsItsTerminatorOrItsRecordSeparator() {
+        assertEquals("                terminator = null,\n",
+                called(Map.of("streamsSse", true), op -> { }, "").get("kotlinStreamFraming"));
+        assertEquals("                terminator = \"[DONE]\",\n",
+                called(Map.of("streamsSse", true), op -> { }, "[DONE]").get("kotlinStreamFraming"));
+        assertEquals("                recordSeparated = true,\n",
+                called(Map.of("streamRecordSeparated", true), op -> { }, "").get("kotlinStreamFraming"));
+        assertEquals("", called(Map.of(), op -> { }, "").get("kotlinStreamFraming"));
+    }
+
+    @Test
+    void theInvokerFollowsWhatTheOperationReturns() {
+        assertEquals("invokeApiForStream",
+                called(Map.of("streamsBinary", true), op -> { }, "").get("kotlinInvoker"));
+        assertEquals("invokeApiForResult<Unit>", called(Map.of(), op -> { }, "").get("kotlinInvoker"));
+        final Map<String, Object> typed = called(Map.of(), op -> op.returnType = "Thing", "");
+        assertEquals("invokeApiForResult<\n            Thing,\n        >", typed.get("kotlinInvoker"));
+        assertEquals("return ", typed.get("kotlinReturnKeyword"));
+    }
+
+    @Test
+    void theBodyArgumentIsTheFormTheBodyOrNull() {
+        assertEquals("null", called(Map.of(), op -> { }, "").get("kotlinBodyArgument"));
+        assertEquals("thing", called(Map.of(), op -> {
+            op.bodyParam = new org.openapitools.codegen.CodegenParameter();
+            op.bodyParam.paramName = "thing";
+        }, "").get("kotlinBodyArgument"));
+        assertEquals("formBody", called(Map.of(), op -> op.formParams.add(
+                new org.openapitools.codegen.CodegenParameter()), "").get("kotlinBodyArgument"));
+    }
+
+    @Test
+    void aServerOfTheOperationCarriesTheTextsItsOverloadPrints() {
+        final org.openapitools.codegen.CodegenServer server = new org.openapitools.codegen.CodegenServer();
+        server.vendorExtensions = new java.util.HashMap<>();
+        called(Map.of("hasMultipleConsumes", true), op -> op.servers.add(server), "");
+        assertEquals(", requestContentType = requestContentType", server.vendorExtensions.get("kotlinContentTypeNamed"));
+        assertEquals("", server.vendorExtensions.get("kotlinReturnKeyword"));
+    }
+
+    @Test
+    void aDeprecatedOperationIsMarked() {
+        assertEquals("    @Deprecated(\"This operation is deprecated.\")\n",
+                called(Map.of(), op -> op.isDeprecated = true, "").get("kotlinDeprecated"));
+        assertEquals("", called(Map.of(), op -> { }, "").get("kotlinDeprecated"));
+    }
+
+    private static final class SyntaxProbe extends BetterKotlinCodegen {
+        Map<String, String> written(String kind, boolean optional, String type) {
+            final Map<String, Object> entry = new java.util.HashMap<>();
+            entry.put("paramName", "value");
+            entry.put("dataType", type);
+            entry.put("nullable", optional);
+            return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                    .withSignatureType(entry, spelled -> spelled)
+                    .withSyntax(argumentSyntax())
+                    .slotText();
+        }
+    }
+
+    @Test
+    void theSignatureFormsAreDeclaredForEverySlot() {
+        final SyntaxProbe probe = new SyntaxProbe();
+        assertEquals("", probe.written("path", false, "Thing").get("nullMark"));
+        assertEquals("?", probe.written("body", true, "Thing").get("nullMark"));
+        assertEquals("? = null", probe.written("server", true, "Thing").get("nullDefault"));
+        assertEquals(
+                "        val pageOptions = value ?: ListOptions()\n",
+                probe.written("options", true, "ListOptions").get("pageOptions"));
+        assertEquals("", probe.written("path", false, "Thing").get("pageOptions"));
+        assertEquals("pageOptions.copy(", probe.written("options", false, "ListOptions").get("pageArgument"));
+        assertTrue(String.valueOf(probe.written("options", false, "ListOptions").get("optionsImport"))
+                .endsWith(".options.ListOptions\n"));
+    }
+
+    private static String readOf(String wireName, CodegenProperty header) {
+        header.baseName = wireName;
+        header.name = "value";
+        final org.openapitools.codegen.CodegenResponse response = new org.openapitools.codegen.CodegenResponse();
+        response.is2xx = true;
+        response.headers.add(header);
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.responses.add(response);
+        return BetterKotlinCodegen.headerRead(io.github.mridang.codegen.generators.operation.DecidedResponseHeaders
+                .of(op, "Find", new SyntaxProbe().responseHeaderDialect())
+                .headers()
+                .get(0));
+    }
+
+    @Test
+    void aTextHeaderIsReadAsItIsAndAnIntegerHeaderIsParsed() {
+        final CodegenProperty text = new CodegenProperty();
+        text.isString = true;
+        text.dataType = "String";
+        assertEquals("                value = header(headers, \"X-Name\"),", readOf("X-Name", text));
+        final CodegenProperty number = new CodegenProperty();
+        number.isInteger = true;
+        number.dataType = "Int";
+        assertEquals(
+                "                value = header(headers, \"X-Count\")?.let { parseInteger(\"X-Count\", it) },",
+                readOf("X-Count", number));
+    }
+
+    @Test
+    void aListHeaderIsSplitOnCommasAndSetCookieTakesEveryLine() {
+        final CodegenProperty list = new CodegenProperty();
+        list.isArray = true;
+        list.items = new CodegenProperty();
+        list.items.isString = true;
+        list.items.dataType = "String";
+        assertTrue(readOf("X-Tags", list).contains("?.map { it.trim() },"));
+        final CodegenProperty cookie = new CodegenProperty();
+        cookie.isString = true;
+        cookie.dataType = "String";
+        assertEquals(
+                "                value = headers.getAll(\"Set-Cookie\").takeIf { it.isNotEmpty() },",
+                readOf("Set-Cookie", cookie));
+    }
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {

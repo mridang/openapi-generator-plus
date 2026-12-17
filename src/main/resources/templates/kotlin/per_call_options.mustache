@@ -2,12 +2,7 @@
 {{#decided.clientExampleOperation}}
 ```kotlin file
 import {{invokerPackage}}.{{clientClassName}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 suspend fun {{operationId}}WithOptions(client: {{clientClassName}}) {
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}

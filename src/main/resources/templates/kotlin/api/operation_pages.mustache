@@ -39,31 +39,15 @@
 {{#vendorExtensions.decidedCall.callBody}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.decidedCall.callBody}}
-{{#vendorExtensions.decidedCall.callHasOptions}}
-     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.decidedCall.callHasOptions}}
-{{^vendorExtensions.decidedCall.callHasOptions}}
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
-{{/vendorExtensions.decidedCall.callHasOptions}}
+{{{vendorExtensions.kotlinOptionsDoc}}}
      * @return the paginator over the items
-{{#vendorExtensions.decidedCall.callDeprecated}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-     */
-{{#vendorExtensions.decidedCall.callDeprecated}}
-    @Deprecated("This operation is deprecated.")
-{{/vendorExtensions.decidedCall.callDeprecated}}
-    override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType: String?{{/vendorExtensions.decidedCall.callSelectsContentType}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{{vendorExtensions.kotlinDeprecatedDoc}}}     */
+{{{vendorExtensions.kotlinDeprecated}}}    override fun {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeParam}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decidedCall.callPagination.isToken}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-        val pageOptions = {{paramName}}{{#nullable}} ?: {{{dataType}}}(){{/nullable}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{#argOptions}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeArg}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -71,15 +55,10 @@
         )
 {{/vendorExtensions.decidedCall.callPagination.isToken}}
 {{#vendorExtensions.decidedCall.callPagination.isId}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-        val pageOptions = {{paramName}}{{#nullable}} ?: {{{dataType}}}(){{/nullable}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
+{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{#argOptions}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeArg}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -88,15 +67,10 @@
         )
 {{/vendorExtensions.decidedCall.callPagination.isId}}
 {{#vendorExtensions.decidedCall.callPagination.isOffset}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-        val pageOptions = {{paramName}}{{#nullable}} ?: {{{dataType}}}(){{/nullable}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageOffset ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{#argOptions}}{{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeArg}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
@@ -106,15 +80,10 @@
         )
 {{/vendorExtensions.decidedCall.callPagination.isOffset}}
 {{#vendorExtensions.decidedCall.callPagination.isPage}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-        val pageOptions = {{paramName}}{{#nullable}} ?: {{{dataType}}}(){{/nullable}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
-        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
+{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageNumber ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy({{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}})
+                {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{#argOptions}}{{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.kotlinContentTypeArg}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
@@ -126,7 +95,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isLink}}
         return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}) },
+            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl{{{vendorExtensions.kotlinContentTypeArg}}}) },
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
             items = { page -> page },
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
@@ -139,7 +108,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isBody}}
         return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             baseUrl = config.baseUrl,
-            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl{{#vendorExtensions.decidedCall.callSelectsContentType}}, requestContentType{{/vendorExtensions.decidedCall.callSelectsContentType}}) },
+            fetch = { pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl{{{vendorExtensions.kotlinContentTypeArg}}}) },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.decidedCall.callPagination.nextUrlIsUri}}?.toString(){{/vendorExtensions.decidedCall.callPagination.nextUrlIsUri}} },
             requestPath = "{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}",
