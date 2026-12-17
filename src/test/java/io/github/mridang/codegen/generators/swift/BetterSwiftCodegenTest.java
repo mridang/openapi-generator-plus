@@ -417,4 +417,103 @@ class BetterSwiftCodegenTest {
                 .withSyntax(new BetterSwiftCodegen().argumentSyntax())
                 .slotText();
     }
+
+    @Test
+    @DisplayName("a required parameter is guarded only when its Options object must be passed")
+    void requiredParameterGuard() {
+        final org.openapitools.codegen.CodegenParameter p = requestParameter(true, true);
+        p.vendorExtensions.put("guardsEmpty", true);
+        assertEquals("", BetterSwiftCodegen.RequestText.guard(p, false, "Api.call"));
+        assertEquals("        guard !options.id.isEmpty else {\n"
+                + "            throw ConfigurationException.invalidArgument(\"Missing the required parameter 'id' when calling Api.call\")\n"
+                + "        }\n", BetterSwiftCodegen.RequestText.guard(p, true, "Api.call"));
+    }
+
+    @Test
+    @DisplayName("a path parameter is guarded and written by its type")
+    void pathParameterText() {
+        final org.openapitools.codegen.CodegenParameter p = requestParameter(true, true);
+        p.isString = true;
+        p.style = "simple";
+        assertEquals("        try ValueSerializer.requirePathParam(\"id\", id, style: \"simple\", operation: \"Api.call\")\n",
+                BetterSwiftCodegen.RequestText.pathGuard(p, "Api.call"));
+        p.vendorExtensions.put("swiftContent", true);
+        assertEquals("ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize(id))",
+                BetterSwiftCodegen.RequestText.pathValue(p));
+    }
+
+    @Test
+    @DisplayName("a query parameter is bound by whether it and its Options object may be absent")
+    void queryParameterText() {
+        final String statement = "            queryParams[\"the-id\"] = ValueSerializer.maybeAllowReserved("
+                + "ValueSerializer.serializeStyled(\"the-id\", value: val, location: \"query\", schemaType: \"String\", "
+                + "collectionFormat: \"\", style: \"\", explode: false), allowReserved: false)\n        }\n";
+        assertEquals("        do {\n            let val = options.id\n" + statement,
+                BetterSwiftCodegen.RequestText.query(requestParameter(true, true)));
+        assertEquals("        if let val = options.id {\n" + statement,
+                BetterSwiftCodegen.RequestText.query(requestParameter(false, true)));
+        assertEquals("        if let options = options, let val = options.id {\n" + statement,
+                BetterSwiftCodegen.RequestText.query(requestParameter(false, false)));
+    }
+
+    @Test
+    @DisplayName("a header parameter is written directly only when it is always there")
+    void headerParameterText() {
+        final org.openapitools.codegen.CodegenParameter required = requestParameter(true, true);
+        required.vendorExtensions.put("swiftContent", true);
+        assertEquals("        headerParams[\"the-id\"] = try ObjectSerializer.serialize(options.id)\n",
+                BetterSwiftCodegen.RequestText.header(required));
+        final org.openapitools.codegen.CodegenParameter optional = requestParameter(false, false);
+        optional.vendorExtensions.put("swiftContent", true);
+        assertEquals("        if let options = options, let val = options.id {\n"
+                + "            headerParams[\"the-id\"] = try ObjectSerializer.serialize(val)\n        }\n",
+                BetterSwiftCodegen.RequestText.header(optional));
+    }
+
+    @Test
+    @DisplayName("a cookie parameter is written as pairs for style cookie and checked otherwise")
+    void cookieParameterText() {
+        assertThat(BetterSwiftCodegen.RequestText.cookie(requestParameter(true, true)))
+                .contains("let idCookieValue = ")
+                .contains("if !BaseApi.isValidCookieValue(idCookieValue) {");
+        final org.openapitools.codegen.CodegenParameter styled = requestParameter(true, true);
+        styled.vendorExtensions.put("cookieStyle", true);
+        decide(styled);
+        assertThat(BetterSwiftCodegen.RequestText.cookie(styled))
+                .startsWith("        let idCookiePairs = try ValueSerializer.cookiePairs(\"the-id\", value: options.id");
+    }
+
+    @Test
+    @DisplayName("a form field is wrapped by its encoding and by whether its Options object may be absent")
+    void formParameterText() {
+        final org.openapitools.codegen.CodegenParameter p = requestParameter(true, false);
+        p.isFormParam = true;
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partContentType", "text/csv");
+        p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1")));
+        decide(p);
+        assertEquals("        if let options = options {\n"
+                + "            formBody[\"the-id\"] = ValueSerializer.encodedPart(options.id, contentType: \"text/csv\", "
+                + "headers: [(name: \"X-A\", value: \"1\")])\n        }\n",
+                BetterSwiftCodegen.RequestText.form(p));
+    }
+
+    private static org.openapitools.codegen.CodegenParameter requestParameter(
+            boolean required, boolean optionsRequired) {
+        final org.openapitools.codegen.CodegenParameter p = new org.openapitools.codegen.CodegenParameter();
+        p.paramName = "id";
+        p.baseName = "the-id";
+        p.dataType = "String";
+        p.required = required;
+        p.vendorExtensions.put("wireLiteral", "the-id");
+        p.vendorExtensions.put("op", Map.of("optionsParamRequired", optionsRequired));
+        p.vendorExtensions.put("param", Map.of("optionsNullable", !optionsRequired));
+        decide(p);
+        return p;
+    }
+
+    private static void decide(org.openapitools.codegen.CodegenParameter p) {
+        p.vendorExtensions.put("decided", io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+                p, "String", "Id", false));
+    }
 }
