@@ -1314,27 +1314,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> operationTexts(final CodegenOperation op, final Map<String, Object> d) {
         final Map<String, Object> texts = new LinkedHashMap<>();
-        final String type = op.returnType;
-        final boolean byValue = Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue"));
-        final String zero = byValue ? "empty" : "nil";
-        texts.put("goReturns", type == null ? "" : (byValue ? "" : "*") + type + ", ");
-        texts.put("goResultType", type == null ? "any" : type);
-        texts.put("goErrReturn", type == null ? "" : zero + ", ");
-        texts.put("goZero", zero);
-        texts.put("goDeref", byValue ? "*" : "");
-        texts.put("goRecordSeparated", String.valueOf(isSet(d.get("streamRecordSeparated"))));
-        texts.put("goAuth", !op.hasAuthMethods && isSet(d.get("securityNone")) ? "noAuth" : "nil");
-        texts.put("goContentType", isSet(op.vendorExtensions.get("hasMultipleConsumes"))
-                ? "requestContentTypeValue"
-                : "\"" + Escapers.HTML.escape(Objects.toString(d.get("effectiveConsumes"), "")) + "\"");
+                texts.put("goRecordSeparated", String.valueOf(isSet(d.get("streamRecordSeparated"))));
         final String specId = op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
                 ? op.operationId : op.operationIdOriginal;
         texts.put("goOperationIdLiteral", goStringBody(Objects.toString(specId, "")));
         texts.put("goUrlTemplateLiteral", goStringBody(Objects.toString(op.path, "")));
         texts.put("goMethodName", isSet(d.get("streamOnly"))
                 ? Objects.toString(d.get("streamMethodName"), "") : Objects.toString(op.operationId, ""));
-        texts.put("goPageSummary", op.summary == null || op.summary.isEmpty()
-                ? "lists " + op.operationId + " one page at a time" : op.summary);
         return texts;
     }
 
@@ -1366,28 +1352,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final Map<String, Object> texts = new LinkedHashMap<>();
         texts.put("goAllowReserved", String.valueOf(decided.allowReserved()));
         texts.put("goFormAllowReserved", String.valueOf(decided.formAllowReserved()));
-        final String styled = "fmt.Sprintf(\"%v\", styledValue)";
-        texts.put("goPathValue", decided.pathAllowReserved() ? "allowReservedInPath(" + styled + ")" : styled);
-        texts.put("goFormValue", formValue("options." + p.nameInPascalCase, decided));
-        texts.put("goFormDerefValue", formValue("*options." + p.nameInPascalCase, decided));
         return texts;
     }
 
-    private static String formValue(final String field, final DecidedParameter decided) {
-        String value = decided.formAllowReserved() ? "maybeAllowReserved(" + field + ", true)" : field;
-        if (decided.partEncoded()) {
-            final StringBuilder part = new StringBuilder("newEncodedPart(").append(value).append(", \"")
-                    .append(Objects.toString(decided.partContentType(), "")).append('"');
-            final Object headers = decided.partHeaders();
-            for (final Object header : headers instanceof List ? (List<?>) headers : List.of()) {
-                final Map<?, ?> pair = (Map<?, ?>) header;
-                part.append(", [2]string{\"").append(pair.get("name")).append("\", \"")
-                        .append(pair.get("value")).append("\"}");
-            }
-            value = part.append(')').toString();
-        }
-        return value;
-    }
 
     /** Whether a decided value counts as set, the way a mustache section reads it. */
     private static boolean isSet(@Nullable final Object value) {

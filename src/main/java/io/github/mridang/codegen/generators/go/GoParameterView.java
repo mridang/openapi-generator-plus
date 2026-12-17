@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.go.GoOperationView.set;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -159,6 +160,27 @@ public final class GoParameterView {
     /** One item when a form field is written as it is. */
     public List<Boolean> plainFields() {
         return OptionalBlock.when(!decided().formStyled());
+    }
+
+    /** One item when a path value keeps its reserved characters. */
+    public List<Boolean> reservedPaths() {
+        return OptionalBlock.when(decided().pathAllowReserved());
+    }
+
+    /** One item when a form value keeps its reserved characters. */
+    public List<Boolean> reservedFields() {
+        return OptionalBlock.when(decided().formAllowReserved());
+    }
+
+    /** The media type and headers of the part, when the encoding of the form field declares them. */
+    public List<Map<String, Object>> encodedParts() {
+        if (!decided().partEncoded()) {
+            return List.of();
+        }
+        final Object headers = decided().partHeaders();
+        return List.of(Map.of(
+                "contentType", Objects.toString(decided().partContentType(), ""),
+                "headers", headers instanceof List ? headers : List.of()));
     }
 
     /** One item when the parameter is a file. */

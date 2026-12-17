@@ -522,3 +522,16 @@ loop vendorExtensions.go.typedDecoders
 loop vendorExtensions.go.unflaggedPages
 loop vendorExtensions.go.valueResults
 loop vendorExtensions.go.voidResults
+loop headers
+loop vendorExtensions.go.chosenContentTypes
+loop vendorExtensions.go.clientAuth
+loop vendorExtensions.go.emptyZeros
+loop vendorExtensions.go.encodedParts
+loop vendorExtensions.go.fixedContentTypes
+loop vendorExtensions.go.nilZeros
+loop vendorExtensions.go.noAuth
+loop vendorExtensions.go.pointerReturns
+loop vendorExtensions.go.reservedFields
+loop vendorExtensions.go.reservedPaths
+loop vendorExtensions.go.unsummarised
+loop vendorExtensions.go.valueReturns

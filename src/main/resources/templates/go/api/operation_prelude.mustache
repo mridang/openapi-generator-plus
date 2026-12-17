@@ -64,7 +64,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.go.reservedPaths}}allowReservedInPath({{/vendorExtensions.go.reservedPaths}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.go.reservedPaths}}){{/vendorExtensions.go.reservedPaths}})
 	}
 {{/vendorExtensions.go.datePaths}}
 {{#vendorExtensions.go.styledPaths}}
@@ -77,7 +77,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.go.reservedPaths}}allowReservedInPath({{/vendorExtensions.go.reservedPaths}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.go.reservedPaths}}){{/vendorExtensions.go.reservedPaths}})
 	}
 {{/vendorExtensions.go.styledPaths}}
 {{/pathParams}}
@@ -336,11 +336,11 @@
 		}
 {{/vendorExtensions.go.requiredStyledFields}}
 {{#vendorExtensions.go.requiredPlainFields}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.requiredPlainFields}}
 {{#vendorExtensions.go.optionalFileFields}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
 		}
 {{/vendorExtensions.go.optionalFileFields}}
 {{#vendorExtensions.go.optionalValueFields}}
@@ -358,7 +358,7 @@
 			}
 {{/vendorExtensions.go.styledFields}}
 {{#vendorExtensions.go.plainFields}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormDerefValue}}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.go.encodedParts}}newEncodedPart({{/vendorExtensions.go.encodedParts}}{{#vendorExtensions.go.reservedFields}}maybeAllowReserved({{/vendorExtensions.go.reservedFields}}*options.{{nameInPascalCase}}{{#vendorExtensions.go.reservedFields}}, true){{/vendorExtensions.go.reservedFields}}{{#vendorExtensions.go.encodedParts}}, "{{{contentType}}}"{{#headers}}, [2]string{"{{{name}}}", "{{{value}}}"{{! end of pair }}}{{/headers}}){{/vendorExtensions.go.encodedParts}}
 {{/vendorExtensions.go.plainFields}}
 		}
 {{/vendorExtensions.go.optionalValueFields}}

@@ -354,58 +354,16 @@ class BetterGoCodegenTest {
   }
 
   @Test
-  @DisplayName("an operation that returns a model prints a pointer and nil, one that returns by value prints the value")
-  void operationTextsSpellTheReturn() {
-    final CodegenOperation op = new CodegenOperation();
-    op.operationId = "Get";
-    op.path = "/a";
-    op.returnType = "Pet";
-    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
-    assertEquals("*Pet, ", texts.get("goReturns"));
-    assertEquals("nil, ", texts.get("goErrReturn"));
-
-    op.returnType = "[]Pet";
-    op.vendorExtensions.put("returnByValue", true);
-    texts = BetterGoCodegen.operationTexts(op, Map.of());
-    assertEquals("[]Pet, ", texts.get("goReturns"));
-    assertEquals("*", texts.get("goDeref"));
-
-    op.returnType = null;
-    op.vendorExtensions.clear();
-    texts = BetterGoCodegen.operationTexts(op, Map.of());
-    assertEquals("", texts.get("goReturns"));
-    assertEquals("any", texts.get("goResultType"));
-  }
-
-  @Test
-  @DisplayName("the auth and content type texts follow the shared decisions")
-  void operationTextsSpellTheCall() {
+  @DisplayName("an operation is stamped with its escaped path, its id and the name of its method")
+  void operationTextsSpellTheNames() {
     final CodegenOperation op = new CodegenOperation();
     op.operationId = "Watch";
-    op.path = "/a";
-    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of("securityNone", true,
-        "streamTyped", true, "streamItem", "Pet", "effectiveConsumes", "application/json"));
-    assertEquals("noAuth", texts.get("goAuth"));
-    assertEquals("\"application/json\"", texts.get("goContentType"));
-
-    op.hasAuthMethods = true;
-    op.vendorExtensions.put("hasMultipleConsumes", true);
-    texts = BetterGoCodegen.operationTexts(op, Map.of("streamOnly", true, "streamsSse", true,
-        "streamMethodName", "WatchStream"));
-    assertEquals("nil", texts.get("goAuth"));
-    assertEquals("requestContentTypeValue", texts.get("goContentType"));
-    assertEquals("WatchStream", texts.get("goMethodName"));
-  }
-
-  @Test
-  @DisplayName("a paged operation without a summary is described by its name")
-  void operationTextsSpellThePage() {
-    final CodegenOperation op = new CodegenOperation();
-    op.operationId = "List";
-    op.path = "/a";
-    op.returnType = "Page";
-    assertEquals("lists List one page at a time",
-        BetterGoCodegen.operationTexts(op, Map.of()).get("goPageSummary"));
+    op.path = "/a\"b";
+    Map<String, Object> texts = BetterGoCodegen.operationTexts(op, Map.of());
+    assertEquals("/a\\\"b", texts.get("goUrlTemplateLiteral"));
+    assertEquals("Watch", texts.get("goMethodName"));
+    assertEquals("WatchStream", BetterGoCodegen.operationTexts(op,
+        Map.of("streamOnly", true, "streamMethodName", "WatchStream")).get("goMethodName"));
   }
 
   private static CodegenParameter decidedParam(String name, boolean required) {
@@ -420,15 +378,12 @@ class BetterGoCodegenTest {
   }
 
   @Test
-  @DisplayName("a plain form field is written as the options field, dereferenced when it is a pointer")
+  @DisplayName("a plain form field does not keep its reserved characters")
   void parameterTextsSpellThePlainValue() {
     final CodegenParameter p = decidedParam("Name", false);
     final Map<String, Object> texts = BetterGoCodegen.parameterTexts(p,
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(p, "string", "getX", false));
-    assertEquals("options.Name", texts.get("goFormValue"));
-    assertEquals("*options.Name", texts.get("goFormDerefValue"));
     assertEquals("false", texts.get("goAllowReserved"));
-    assertEquals("fmt.Sprintf(\"%v\", styledValue)", texts.get("goPathValue"));
   }
 
   @Test

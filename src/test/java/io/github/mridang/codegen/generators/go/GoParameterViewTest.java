@@ -109,4 +109,19 @@ class GoParameterViewTest {
     assertEquals(styled ? ON : OFF, view().requiredStyledFields());
     assertEquals(styled ? OFF : ON, view().requiredPlainFields());
   }
+
+  @Test
+  void aFormFieldHasAnEncodedPartOnlyWhenItsEncodingDeclaresOne() {
+    assertEquals(List.of(), view().encodedParts());
+    assertEquals(OFF, view().reservedFields());
+    assertEquals(OFF, view().reservedPaths());
+    p.isFormParam = true;
+    p.vendorExtensions.put("partEncoded", true);
+    p.vendorExtensions.put("partContentType", "image/png");
+    p.vendorExtensions.put("partHeaders", List.of(java.util.Map.of("name", "X-A", "value", "1")));
+    assertEquals(List.of(java.util.Map.of("contentType", "image/png",
+        "headers", List.of(java.util.Map.of("name", "X-A", "value", "1")))), view().encodedParts());
+    p.vendorExtensions.put("allowReserved", true);
+    assertEquals(ON, view().reservedFields());
+  }
 }

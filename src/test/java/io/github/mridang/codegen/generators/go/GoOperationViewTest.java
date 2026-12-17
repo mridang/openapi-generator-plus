@@ -417,4 +417,38 @@ class GoOperationViewTest {
     assertThat(bare.snippetOptionsImports()).isEmpty();
     assertThat(bare.snippetParameters()).isEmpty();
   }
+
+  @Test
+  void theReturnedTypeAndZeroFollowWhetherTheValueIsReturnedByValue() {
+    final GoOperationView pointer = decidedBy(java.util.Map.of(), "Pet", false);
+    assertThat(pointer.pointerReturns()).containsExactly("Pet");
+    assertThat(pointer.valueReturns()).isEmpty();
+    assertThat(pointer.nilZeros()).hasSize(1);
+    assertThat(pointer.emptyZeros()).isEmpty();
+    final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+    operation.returnType = "[]Pet";
+    operation.vendorExtensions.put("returnByValue", true);
+    final GoOperationView value =
+        new GoOperationView(operation, new DocText(new BetterGoCodegen().modelDescriptor()), null);
+    assertThat(value.pointerReturns()).isEmpty();
+    assertThat(value.valueReturns()).containsExactly("[]Pet");
+    assertThat(value.emptyZeros()).hasSize(1);
+    assertThat(value.nilZeros()).isEmpty();
+  }
+
+  @Test
+  void theAuthContentTypeAndPagingSummaryFollowTheOperation() {
+    final GoOperationView open = decidedBy(
+        java.util.Map.of("securityNone", true, "effectiveConsumes", "application/json"), null, false);
+    assertThat(open.noAuth()).hasSize(1);
+    assertThat(open.clientAuth()).isEmpty();
+    assertThat(open.fixedContentTypes()).containsExactly("application/json");
+    assertThat(open.chosenContentTypes()).isEmpty();
+    assertThat(open.unsummarised()).hasSize(1);
+    final GoOperationView chosen = decidedBy(java.util.Map.of(), null, true);
+    assertThat(chosen.noAuth()).isEmpty();
+    assertThat(chosen.clientAuth()).hasSize(1);
+    assertThat(chosen.fixedContentTypes()).isEmpty();
+    assertThat(chosen.chosenContentTypes()).hasSize(1);
+  }
 }

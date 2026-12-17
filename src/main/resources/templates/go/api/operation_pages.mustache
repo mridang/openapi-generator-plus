@@ -1,5 +1,5 @@
 
-// {{vendorExtensions.op.pagesMethodName}} {{{vendorExtensions.goPageSummary}}}
+// {{vendorExtensions.op.pagesMethodName}} {{#vendorExtensions.go.summaries}}{{{.}}}{{/vendorExtensions.go.summaries}}{{#vendorExtensions.go.unsummarised}}lists {{operationId}} one page at a time{{/vendorExtensions.go.unsummarised}}
 //
 // It returns the items as a lazy *Paginator: no request is sent until you first
 // range over its items or pages, and each next page is requested only when you

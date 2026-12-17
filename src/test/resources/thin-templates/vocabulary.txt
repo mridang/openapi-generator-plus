@@ -468,3 +468,16 @@ collection vendorExtensions.go.typedDecoders
 collection vendorExtensions.go.unflaggedPages
 collection vendorExtensions.go.valueResults
 collection vendorExtensions.go.voidResults
+collection headers
+collection vendorExtensions.go.chosenContentTypes
+collection vendorExtensions.go.clientAuth
+collection vendorExtensions.go.emptyZeros
+collection vendorExtensions.go.encodedParts
+collection vendorExtensions.go.fixedContentTypes
+collection vendorExtensions.go.nilZeros
+collection vendorExtensions.go.noAuth
+collection vendorExtensions.go.pointerReturns
+collection vendorExtensions.go.reservedFields
+collection vendorExtensions.go.reservedPaths
+collection vendorExtensions.go.unsummarised
+collection vendorExtensions.go.valueReturns

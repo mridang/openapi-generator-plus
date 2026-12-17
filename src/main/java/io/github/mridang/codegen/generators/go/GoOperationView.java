@@ -229,6 +229,60 @@ public final class GoOperationView {
         return rows;
     }
 
+    private boolean byValue() {
+        return Boolean.TRUE.equals(op.vendorExtensions.get("returnByValue"));
+    }
+
+    /** The return type, when the method returns a pointer to it. */
+    public List<String> pointerReturns() {
+        return OptionalBlock.of(byValue() ? null : op.returnType);
+    }
+
+    /** The return type, when the method returns it by value. */
+    public List<String> valueReturns() {
+        return OptionalBlock.of(byValue() ? op.returnType : null);
+    }
+
+    /** One item when the zero value the method returns with an error is the empty value of the type. */
+    public List<Boolean> emptyZeros() {
+        return OptionalBlock.when(byValue());
+    }
+
+    /** One item when the zero value the method returns with an error is nil. */
+    public List<Boolean> nilZeros() {
+        return OptionalBlock.when(!byValue());
+    }
+
+    private boolean unauthenticated() {
+        return !op.hasAuthMethods && set(decisions().get("securityNone"));
+    }
+
+    /** One item when the operation is declared to take no authentication. */
+    public List<Boolean> noAuth() {
+        return OptionalBlock.when(unauthenticated());
+    }
+
+    /** One item when the operation takes the authentication of the client. */
+    public List<Boolean> clientAuth() {
+        return OptionalBlock.when(!unauthenticated());
+    }
+
+    /** One item when the caller chooses the content type of the request. */
+    public List<Boolean> chosenContentTypes() {
+        return OptionalBlock.when(set(op.vendorExtensions.get("hasMultipleConsumes")));
+    }
+
+    /** The content type of the request, when the operation fixes it. */
+    public List<String> fixedContentTypes() {
+        return set(op.vendorExtensions.get("hasMultipleConsumes")) ? List.of()
+                : List.of(Objects.toString(decisions().get("effectiveConsumes"), ""));
+    }
+
+    /** One item when the operation has no summary to describe its paging method with. */
+    public List<Boolean> unsummarised() {
+        return OptionalBlock.when(text(op.summary) == null);
+    }
+
     /** One item when the operation only streams. */
     public List<Boolean> streaming() {
         return OptionalBlock.when(isStream());
