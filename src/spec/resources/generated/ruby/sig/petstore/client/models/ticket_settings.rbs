@@ -12,5 +12,6 @@ module Petstore::Client::Models
     attr_reader options: SubmitTicketOptionsModel?
     attr_reader server: GetStagingPetInfoServerModel?
     attr_reader pace: TicketSettingsPace?
+    attr_reader proof: TicketProof?
   end
 end

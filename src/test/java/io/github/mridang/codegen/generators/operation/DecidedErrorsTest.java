@@ -15,7 +15,7 @@ import org.openapitools.codegen.CodegenResponse;
 class DecidedErrorsTest {
 
     private final DecidedErrors errors =
-            new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name);
+            new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
 
     private static CodegenResponse response(String code, @Nullable String model) {
         CodegenResponse response = new CodegenResponse();
@@ -75,6 +75,21 @@ class DecidedErrorsTest {
         add("/a", response("404", "Problem"));
         add("/b", response("409", "Problem"));
         assertEquals(List.of(true), column(errors.schemas(), "parentIsClient"));
+    }
+
+    @Test
+    void aSchemaNamedLikeAStatusHasOneRenamedClassInTheRowAndTheFile() {
+        Map<String, Object> entries = add("/a", response("501", "NotImplemented"));
+        assertEquals(List.of("NotImplementedModelException"), column(entries.get("errorResponses"), "schemaClassName"));
+        assertEquals(List.of("NotImplementedModelException"), column(errors.schemas(), "className"));
+        assertEquals(List.of("not_implemented_model_exception"), column(errors.schemas(), "classFilename"));
+        assertEquals(List.of("NotImplemented"), column(errors.schemas(), "schemaName"));
+    }
+
+    @Test
+    void aSchemaNamedLikeTheRootErrorIsRenamed() {
+        add("/a", response("400", "OpenAPI"));
+        assertEquals(List.of("OpenAPIModelException"), column(errors.schemas(), "className"));
     }
 
     @Test

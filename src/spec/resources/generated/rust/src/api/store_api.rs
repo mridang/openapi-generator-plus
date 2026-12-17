@@ -3916,6 +3916,14 @@ impl StoreApi {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
     /// * HTTP 403: [`AccessRefusalException`](crate::errors::AccessRefusalException), a ForbiddenException with a [`AccessRefusal`](crate::models::AccessRefusal) body
+    /// * HTTP 501: [`NotImplementedModelException`](crate::errors::NotImplementedModelException), a NotImplementedException with a [`NotImplemented`](crate::models::NotImplemented) body
+    /// * HTTP 503: [`NetworkModelException`](crate::errors::NetworkModelException), a ServiceUnavailableException with a [`Network`](crate::models::Network) body
+    ///
+    /// Request body example: A ticket that refers to an external schema URL.
+    /// The first line of the description and its second line.
+    /// ```json
+    /// {}
+    /// ```
     pub async fn submit_ticket(
         &self,
         submit_ticket: SubmitTicket,
@@ -4010,11 +4018,23 @@ impl StoreApi {
             content_type: request_content_type,
             return_type: "SubmitTicket",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
-            error_schemas: &[(
-                "403",
-                crate::errors::AccessRefusalException::from_error_response
-                    as crate::errors::api_exception::ErrorFactory,
-            )],
+            error_schemas: &[
+                (
+                    "403",
+                    crate::errors::AccessRefusalException::from_error_response
+                        as crate::errors::api_exception::ErrorFactory,
+                ),
+                (
+                    "501",
+                    crate::errors::NotImplementedModelException::from_error_response
+                        as crate::errors::api_exception::ErrorFactory,
+                ),
+                (
+                    "503",
+                    crate::errors::NetworkModelException::from_error_response
+                        as crate::errors::api_exception::ErrorFactory,
+                ),
+            ],
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
              * sentinel — NOT None — so BaseApi suppresses auth entirely rather

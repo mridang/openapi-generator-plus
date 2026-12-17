@@ -154,6 +154,8 @@ __all__ = [
     "Moments",
     "NativeValues",
     "NestedMapHolder",
+    "Network",
+    "NotImplemented",
     "Note",
     "NullableBalance",
     "NullableContainers",
@@ -243,7 +245,9 @@ __all__ = [
     "TextChoice",
     "TextEntry",
     "Thread",
+    "TicketKeyProof",
     "TicketMood",
+    "TicketProof",
     "TicketSettings",
     "TicketSettingsPace",
     "TicketTempo",
@@ -593,6 +597,12 @@ from petstore_client.models.native_values import (
 from petstore_client.models.nested_map_holder import (
     NestedMapHolder as NestedMapHolder,
 )
+from petstore_client.models.network import (
+    Network as Network,
+)
+from petstore_client.models.not_implemented import (
+    NotImplemented as NotImplemented,
+)
 from petstore_client.models.note import (
     Note as Note,
 )
@@ -860,8 +870,14 @@ from petstore_client.models.text_entry import (
 from petstore_client.models.thread import (
     Thread as Thread,
 )
+from petstore_client.models.ticket_key_proof import (
+    TicketKeyProof as TicketKeyProof,
+)
 from petstore_client.models.ticket_mood import (
     TicketMood as TicketMood,
+)
+from petstore_client.models.ticket_proof import (
+    TicketProof as TicketProof,
 )
 from petstore_client.models.ticket_settings import (
     TicketSettings as TicketSettings,

@@ -125,6 +125,8 @@ const NESTED_MODELS: Readonly<
   Moments: [],
   NativeValues: [],
   NestedMapHolder: [],
+  Network: [],
+  NotImplemented: [],
   Note: [],
   NullableBalance: [],
   NullableContainers: [],
@@ -226,7 +228,9 @@ const NESTED_MODELS: Readonly<
   TextChoice: [],
   TextEntry: [],
   Thread: [],
+  TicketKeyProof: [],
   TicketMood: [],
+  TicketProof: [],
   TicketSettings: [
     ["options", "SubmitTicketOptionsModel", false],
     ["server", "GetStagingPetInfoServerModel", false],

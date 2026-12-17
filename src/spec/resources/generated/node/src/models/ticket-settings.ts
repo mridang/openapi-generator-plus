@@ -10,6 +10,7 @@
 import { GetStagingPetInfoServerModel } from "./get-staging-pet-info-server-model.js";
 import { SubmitTicketOptionsModel } from "./submit-ticket-options-model.js";
 import { TicketMood } from "./ticket-mood.js";
+import { TicketProof } from "./ticket-proof.js";
 import { TicketSettingsPace } from "./ticket-settings-pace.js";
 import { Expose, Transform, Type } from "class-transformer";
 import {
@@ -38,6 +39,7 @@ export class TicketSettings {
     "options",
     "server",
     "pace",
+    "proof",
   ]);
 
   /**
@@ -102,6 +104,19 @@ export class TicketSettings {
     { toClassOnly: true },
   )
   readonly pace?: TicketSettingsPace = TicketMood.Calm;
+  @Expose({ name: "proof" })
+  /* A oneOf or anyOf value may be a scalar or an array, so it is decoded through
+   * the union rules of the serializer rather than as a nested object. */
+  @Transform(
+    ({ obj }) => {
+      const wire = (obj as Record<string, unknown>)["proof"];
+      return wire === undefined || wire === null
+        ? wire
+        : ObjectSerializer.deserialize(wire, TicketProof);
+    },
+    { toClassOnly: true },
+  )
+  readonly proof?: TicketProof;
 
   constructor(data?: Partial<TicketSettings>) {
     Object.assign(
@@ -193,6 +208,11 @@ export class TicketSettings {
     }
     if (
       !TicketSettings.__deepEquals(this.pace, (other as TicketSettings).pace)
+    ) {
+      return false;
+    }
+    if (
+      !TicketSettings.__deepEquals(this.proof, (other as TicketSettings).proof)
     ) {
       return false;
     }

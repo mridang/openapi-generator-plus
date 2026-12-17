@@ -100,7 +100,9 @@ defmodule PetstoreClient.Errors.OpenAPIException do
     PetstoreClient.Errors.RejectedRequestException,
     PetstoreClient.Errors.UpstreamFailureException,
     PetstoreClient.Errors.StateConflictException,
-    PetstoreClient.Errors.AccessRefusalException
+    PetstoreClient.Errors.AccessRefusalException,
+    PetstoreClient.Errors.NotImplementedModelException,
+    PetstoreClient.Errors.NetworkModelException
   ]
 
   @type t ::
@@ -141,6 +143,8 @@ defmodule PetstoreClient.Errors.OpenAPIException do
           | PetstoreClient.Errors.UpstreamFailureException.t()
           | PetstoreClient.Errors.StateConflictException.t()
           | PetstoreClient.Errors.AccessRefusalException.t()
+          | PetstoreClient.Errors.NotImplementedModelException.t()
+          | PetstoreClient.Errors.NetworkModelException.t()
 
   @doc """
   Returns the canonical list of every exception module this SDK can

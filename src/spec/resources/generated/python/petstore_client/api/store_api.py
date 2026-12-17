@@ -3097,6 +3097,12 @@ class StoreApi(BaseApi):
         :return: SubmitTicket
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
+        :raises NotImplementedModelException: on HTTP 501 with a ``NotImplemented`` body
+        :raises NetworkModelException: on HTTP 503 with a ``Network`` body
+
+        Request body example: A ticket that refers to an external schema URL.
+        The first line of the description and its second line.
+        # >>> {}
         """
         result = await self.submit_ticket_with_http_info(
             submit_ticket=submit_ticket,
@@ -3127,6 +3133,8 @@ class StoreApi(BaseApi):
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises AccessRefusalException: on HTTP 403 with a ``AccessRefusal`` body
+        :raises NotImplementedModelException: on HTTP 501 with a ``NotImplemented`` body
+        :raises NetworkModelException: on HTTP 503 with a ``Network`` body
         """
         if submit_ticket is None:
             raise ValueError(
@@ -3167,6 +3175,8 @@ class StoreApi(BaseApi):
             request_options=options,
             error_schemas={
                 "403": _errors.AccessRefusalException.from_error_response,
+                "501": _errors.NotImplementedModelException.from_error_response,
+                "503": _errors.NetworkModelException.from_error_response,
             },
         )
 

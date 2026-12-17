@@ -23,6 +23,9 @@ public record TicketSettings
     [JsonPropertyName("pace")]
     public TicketSettingsPace? Pace { get; init; }
 
+    [JsonPropertyName("proof")]
+    public TicketProof? Proof { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(TicketSettings? other)
     {
@@ -38,6 +41,7 @@ public record TicketSettings
                         other.Server
                     )
                     && EqualityComparer<TicketSettingsPace?>.Default.Equals(this.Pace, other.Pace)
+                    && EqualityComparer<TicketProof?>.Default.Equals(this.Proof, other.Proof)
             );
     }
 
@@ -47,6 +51,7 @@ public record TicketSettings
         hash.Add(this.Options);
         hash.Add(this.Server);
         hash.Add(this.Pace);
+        hash.Add(this.Proof);
         return hash.ToHashCode();
     }
 
@@ -60,6 +65,7 @@ public record TicketSettings
         sb.Append(", Server=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Server));
         sb.Append(", Pace=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Pace));
+        sb.Append(", Proof=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Proof));
         sb.Append('}');
         return sb.ToString();
     }

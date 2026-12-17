@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
 /**
@@ -63,7 +64,39 @@ public final class ErrorResponses {
         STATUS_STEMS.put(504, "GatewayTimeout");
     }
 
+    /**
+     * Stems of the error types an SDK declares besides its status classes, in any of the twelve
+     * languages: the transport and protocol errors, and C#'s name for the 501 class.
+     */
+    private static final List<String> OTHER_STEMS = List.of(
+            "Cancelled", "Configuration", "Network", "NetworkTimeout", "NotImplementedStatus",
+            "OAuth2AuthorizationCode", "OAuth2Server", "OAuth2Token", "Pagination", "ResponseTooLarge",
+            "Serialization", "Stream");
+
     private ErrorResponses() {}
+
+    /**
+     * The names of the error types every SDK declares itself, except the root error, whose name is
+     * configured. The set is the same in all twelve, so a schema's error class has one name.
+     *
+     * @param suffix the error suffix
+     * @return the names, each once
+     */
+    public static Set<String> sdkErrorClassNames(String suffix) {
+        final Set<String> names = new LinkedHashSet<>();
+        for (final String stem : allStems()) {
+            names.add(CodeNames.defaultStatusClassName(stem, suffix));
+        }
+        for (final String stem : OTHER_STEMS) {
+            names.add(CodeNames.defaultStatusClassName(stem, suffix));
+        }
+        return names;
+    }
+
+    private static UnaryOperator<String> defaultSchemaNamer(String suffix) {
+        final Set<String> taken = sdkErrorClassNames(suffix);
+        return model -> CodeNames.schemaErrorClassName(model, suffix, taken);
+    }
 
     /**
      * Every status class stem the SDK generates, the status-specific ones and the three families
@@ -242,6 +275,20 @@ public final class ErrorResponses {
      */
     public static List<Map<String, Object>> operationRows(
             List<Declared> declared, String suffix, Function<String, String> statusNamer) {
+        return operationRows(declared, statusNamer, defaultSchemaNamer(suffix));
+    }
+
+    /**
+     * As {@link #operationRows(List, String, Function)} with the name of a schema's error class
+     * chosen by the caller.
+     *
+     * @param declared the non-success responses the operation declares
+     * @param statusNamer maps a status class stem to the language's class name
+     * @param errorClassNamer maps a model name to the class name of its error
+     * @return one row per distinct status
+     */
+    public static List<Map<String, Object>> operationRows(
+            List<Declared> declared, Function<String, String> statusNamer, UnaryOperator<String> errorClassNamer) {
         final Map<String, Declared> byStatus = new LinkedHashMap<>();
         Declared defaultResponse = null;
         for (final Declared d : declared) {
@@ -261,7 +308,7 @@ public final class ErrorResponses {
         }
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Declared d : byStatus.values()) {
-            rows.add(rowOf(d, suffix, statusNamer));
+            rows.add(rowOf(d, statusNamer, errorClassNamer));
         }
         for (int i = 0; i < rows.size(); i++) {
             rows.get(i).put("isFirst", i == 0);
@@ -279,14 +326,14 @@ public final class ErrorResponses {
      * as a block of no items or one).
      */
     private static Map<String, Object> rowOf(
-            Declared d, String suffix, Function<String, String> statusNamer) {
+            Declared d, Function<String, String> statusNamer, UnaryOperator<String> errorClassNamer) {
         final String stem = statusStem(d.status);
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("status", d.status);
         row.put("statusClass", stem);
         row.put("statusClassName", statusNamer.apply(stem));
         row.put("schemaName", d.modelName);
-        row.put("schemaClassName", d.modelName == null ? null : CodeNames.schemaErrorClassName(d.modelName, suffix));
+        row.put("schemaClassName", d.modelName == null ? null : errorClassNamer.apply(d.modelName));
         row.put("hasSchema", d.modelName != null);
         row.put("isDefault", "default".equals(d.status));
         row.put("isRange", d.status.endsWith("XX"));
@@ -339,6 +386,22 @@ public final class ErrorResponses {
             List<List<Map<String, Object>>> operations,
             String suffix,
             Function<String, String> statusNamer) {
+        return distinctSchemas(operations, statusNamer, defaultSchemaNamer(suffix));
+    }
+
+    /**
+     * As {@link #distinctSchemas(List, String, Function)} with the name of a schema's error class
+     * chosen by the caller.
+     *
+     * @param operations the rows of every operation
+     * @param statusNamer maps a status class stem to the language's class name
+     * @param errorClassNamer maps a model name to the class name of its error
+     * @return the distinct error schemas
+     */
+    public static List<Map<String, Object>> distinctSchemas(
+            List<List<Map<String, Object>>> operations,
+            Function<String, String> statusNamer,
+            UnaryOperator<String> errorClassNamer) {
         final Map<String, Set<String>> statuses = new LinkedHashMap<>();
         for (final List<Map<String, Object>> rows : operations) {
             for (final Map<String, Object> row : rows) {
@@ -358,9 +421,9 @@ public final class ErrorResponses {
             final String parent = commonStem(stems);
             final Map<String, Object> schema = new LinkedHashMap<>();
             schema.put("schemaName", e.getKey());
-            schema.put("className", CodeNames.schemaErrorClassName(e.getKey(), suffix));
+            schema.put("className", errorClassNamer.apply(e.getKey()));
             schema.put("classFile", io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(
-                    CodeNames.schemaErrorClassName(e.getKey(), suffix)));
+                    errorClassNamer.apply(e.getKey())));
             schema.put("parentStem", parent);
             schema.put("parentClassName", statusNamer.apply(parent));
             final List<String> ancestors = new ArrayList<>();

@@ -108,6 +108,20 @@ class NodeModelBlocksTest {
     }
 
     @Test
+    void aModelVariantIsTestedWithInstanceof() {
+        final Map<String, Object> row = BLOCKS.variantRow("Note", "Note");
+        assertEquals(List.of("Note"), row.get("instanceTests"));
+        assertEquals(NO, row.get("plainObjectTests"));
+    }
+
+    @Test
+    void anEmptyObjectVariantIsTestedAsAPlainObject() {
+        final Map<String, Object> row = BLOCKS.variantRow("Empty", "object");
+        assertEquals(List.of(), row.get("instanceTests"));
+        assertEquals(YES, row.get("plainObjectTests"));
+    }
+
+    @Test
     void theRankOfAModuleFollowsItsLocation() {
         assertEquals(0, NodeModelBlocks.importRank("./pet"));
         assertEquals(1, NodeModelBlocks.importRank("decimal.js"));

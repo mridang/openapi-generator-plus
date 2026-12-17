@@ -2164,6 +2164,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
+  ///   - ``NotImplementedModelException`` on HTTP 501 with a ``NotImplemented`` body
+  ///   - ``NetworkModelException`` on HTTP 503 with a ``Network`` body
+  ///
+  /// Request body example: A ticket that refers to an external schema URL.
+  /// The first line of the description and its second line.
+  /// ```json
+  /// {}
+  /// ```
   public func submitTicket(submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil)
     async throws -> SubmitTicket
   {
@@ -2183,6 +2191,8 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiException`` when the call fails. The errors this operation declares:
   ///   - ``AccessRefusalException`` on HTTP 403 with a ``AccessRefusal`` body
+  ///   - ``NotImplementedModelException`` on HTTP 501 with a ``NotImplemented`` body
+  ///   - ``NetworkModelException`` on HTTP 503 with a ``Network`` body
   public func submitTicketWithHTTPInfo(
     submitTicket: SubmitTicket, options: SubmitTicketOptions? = nil
   ) async throws -> ApiResult<SubmitTicket> {
@@ -2218,7 +2228,9 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       errorSchemas: [
-        "403": AccessRefusalException.fromErrorResponse
+        "403": AccessRefusalException.fromErrorResponse,
+        "501": NotImplementedModelException.fromErrorResponse,
+        "503": NetworkModelException.fromErrorResponse,
       ]
     )
 

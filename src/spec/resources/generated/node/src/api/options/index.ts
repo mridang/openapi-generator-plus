@@ -40,3 +40,4 @@ export * from "./get-memo-response-headers.js";
 export * from "./head-memo-response-headers.js";
 export * from "./options-memo-response-headers.js";
 export * from "./patch-memo-response-headers.js";
+export * from "./submit-ticket-response-headers.js";

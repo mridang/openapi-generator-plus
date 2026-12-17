@@ -14,21 +14,24 @@ public struct TicketSettings: Codable, Sendable, Equatable, Hashable {
   public let options: SubmitTicketOptionsModel?
   public let server: GetStagingPetInfoServerModel?
   public let pace: TicketSettingsPace?
+  public let proof: TicketProof?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case options = "options"
     case server = "server"
     case pace = "pace"
+    case proof = "proof"
   }
 
   /// Creates a new TicketSettings instance.
   public init(
     options: SubmitTicketOptionsModel? = nil, server: GetStagingPetInfoServerModel? = nil,
-    pace: TicketSettingsPace? = nil
+    pace: TicketSettingsPace? = nil, proof: TicketProof? = nil
   ) {
     self.options = options
     self.server = server
     self.pace = pace
+    self.proof = proof
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -36,10 +39,11 @@ public struct TicketSettings: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     options: SubmitTicketOptionsModel?? = .none, server: GetStagingPetInfoServerModel?? = .none,
-    pace: TicketSettingsPace?? = .none
+    pace: TicketSettingsPace?? = .none, proof: TicketProof?? = .none
   ) -> TicketSettings {
     return TicketSettings(
-      options: options ?? self.options, server: server ?? self.server, pace: pace ?? self.pace)
+      options: options ?? self.options, server: server ?? self.server, pace: pace ?? self.pace,
+      proof: proof ?? self.proof)
   }
 
   /// Decodes this instance from the given decoder.
@@ -57,6 +61,7 @@ public struct TicketSettings: Codable, Sendable, Equatable, Hashable {
     self.options = try container.decodeIfPresent(SubmitTicketOptionsModel.self, forKey: .options)
     self.server = try container.decodeIfPresent(GetStagingPetInfoServerModel.self, forKey: .server)
     self.pace = try container.decodeIfPresent(TicketSettingsPace.self, forKey: .pace)
+    self.proof = try container.decodeIfPresent(TicketProof.self, forKey: .proof)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -70,5 +75,6 @@ public struct TicketSettings: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.options), forKey: .options)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.server), forKey: .server)
     try container.encodeIfPresent(ObjectSerializer.ordered(self.pace), forKey: .pace)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.proof), forKey: .proof)
   }
 }

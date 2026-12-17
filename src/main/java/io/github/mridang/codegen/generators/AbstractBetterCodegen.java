@@ -6202,7 +6202,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private void populateErrorResponses(CodegenOperation op, Map<String, Object> d) {
         if (decidedErrors == null) {
             decidedErrors = new DecidedErrors(
-                    stem -> codeNames().statusClassName(stem, errorSuffix()), this::toModelFilename);
+                    stem -> codeNames().statusClassName(stem, errorSuffix()),
+                    this::toModelFilename,
+                    rootErrorName(errorSuffix()));
         }
         d.putAll(decidedErrors.add(op));
         final List<Map<String, Object>> schemas = decidedErrors.schemas();

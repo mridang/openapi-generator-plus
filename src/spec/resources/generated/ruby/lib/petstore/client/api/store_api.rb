@@ -1753,9 +1753,15 @@ module Petstore::Client
       # Submits a support ticket
       # @param submit_ticket [SubmitTicket]
       # @param options [SubmitTicketOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      #
+      # Request body example: A ticket that refers to an external schema URL.
+      # The first line of the description and its second line.
+      # <tt>{}</tt>
       # @return [SubmitTicket]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::AccessRefusalException] on HTTP 403 with a AccessRefusal body
+      # @raise [::Petstore::Client::Errors::NotImplementedModelException] on HTTP 501 with a NotImplemented body
+      # @raise [::Petstore::Client::Errors::NetworkModelException] on HTTP 503 with a Network body
       def submit_ticket(submit_ticket, options = nil)
         result = submit_ticket_with_http_info(submit_ticket, options)
         # This operation declares a non-void return type. When the server
@@ -1777,6 +1783,8 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
       # @raise [::Petstore::Client::Errors::AccessRefusalException] on HTTP 403 with a AccessRefusal body
+      # @raise [::Petstore::Client::Errors::NotImplementedModelException] on HTTP 501 with a NotImplemented body
+      # @raise [::Petstore::Client::Errors::NetworkModelException] on HTTP 503 with a Network body
       def submit_ticket_with_http_info(submit_ticket, options = nil)
         if submit_ticket.nil?
           raise ArgumentError,
@@ -1803,7 +1811,9 @@ module Petstore::Client
           'SubmitTicket',
           ::Petstore::Client::Api::BaseApi::NO_AUTH,
           error_schemas: {
-            '403' => ::Petstore::Client::Errors::AccessRefusalException
+            '403' => ::Petstore::Client::Errors::AccessRefusalException,
+            '501' => ::Petstore::Client::Errors::NotImplementedModelException,
+            '503' => ::Petstore::Client::Errors::NetworkModelException
           },
           operation_id: 'StoreApi.submit_ticket',
           spec_operation_id: 'submitTicket',

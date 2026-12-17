@@ -536,6 +536,8 @@ loop vendorExtensions.nodeView.uuidBlocks
 loop vendorExtensions.nodeView.uuidNames
 loop vendorExtensions.nodeView.variantNameItems
 loop vendorExtensions.nodeView.variantRows
+loop instanceTests
+loop plainObjectTests
 loop vendorExtensions.nodeView.variantSchemaItems
 loop vendorExtensions.nodeView.variantUnionItems
 loop vendorExtensions.nodeView.wireNameItems

@@ -28,6 +28,22 @@ class DocExamplesTest {
     }
 
     @Test
+    void theTextOfAnExampleStaysOnOneLine() {
+        assertEquals(
+                List.of(Map.of("summary", "An example of an external schema URL.",
+                        "description", "A first line and a second.", "value", "a b c")),
+                DocExamples.named(Map.of("first", new Example()
+                        .summary("An example of an external\nschema URL.\n")
+                        .description("A first line  \r\n  and a second.")
+                        .value("a\nb\n\nc"))));
+    }
+
+    @Test
+    void textWithoutALineBreakIsNotTouched() {
+        assertEquals(" padded  text ", DocExamples.oneLine(" padded  text "));
+    }
+
+    @Test
     void aComplexValueIsCompactJson() {
         assertEquals("[1,2]", DocExamples.render(List.of(1, 2)));
     }

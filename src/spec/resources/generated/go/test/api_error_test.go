@@ -1653,6 +1653,62 @@ func TestApiError_ATypedErrorMatchesEveryLevelOfItsHierarchyAboveIt(t *testing.T
 			t.Error("expected errors.As to reach the OpenAPIException root")
 		}
 	})
+	t.Run("NotImplementedModelException", func(t *testing.T) {
+		got := apierrors.NewNotImplementedModelExceptionFromResponse("GET", "/x?q=1", 501, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
+		typed, ok := got.(*apierrors.NotImplementedModelException)
+		if !ok {
+			t.Fatalf("expected *NotImplementedModelException, got %T", got)
+		}
+		if typed.Body() == nil {
+			t.Error("expected the decoded body")
+		}
+		if typed.ErrorBody() == nil || typed.StatusCode() != 501 || typed.RequestID() != "r1" {
+			t.Errorf("expected the status, request id and error body to be kept, got %+v", typed)
+		}
+		if typed.RequestMethod() != "GET" || typed.RequestPath() != "/x" {
+			t.Errorf("expected the request without its query, got %s %s", typed.RequestMethod(), typed.RequestPath())
+		}
+		var parent *apierrors.NotImplementedException
+		if !errors.As(got, &parent) {
+			t.Error("expected errors.As to reach NotImplementedException")
+		}
+		var apiErr *apierrors.ApiException
+		if !errors.As(got, &apiErr) {
+			t.Error("expected errors.As to reach ApiException")
+		}
+		var root apierrors.OpenAPIException
+		if !errors.As(got, &root) {
+			t.Error("expected errors.As to reach the OpenAPIException root")
+		}
+	})
+	t.Run("NetworkModelException", func(t *testing.T) {
+		got := apierrors.NewNetworkModelExceptionFromResponse("GET", "/x?q=1", 503, apierrors.NewResponseHeaders(map[string][]string{"x-request-id": {"r1"}}), `{"code":7,"error":{"code":"denied"}}`)
+		typed, ok := got.(*apierrors.NetworkModelException)
+		if !ok {
+			t.Fatalf("expected *NetworkModelException, got %T", got)
+		}
+		if typed.Body() == nil {
+			t.Error("expected the decoded body")
+		}
+		if typed.ErrorBody() == nil || typed.StatusCode() != 503 || typed.RequestID() != "r1" {
+			t.Errorf("expected the status, request id and error body to be kept, got %+v", typed)
+		}
+		if typed.RequestMethod() != "GET" || typed.RequestPath() != "/x" {
+			t.Errorf("expected the request without its query, got %s %s", typed.RequestMethod(), typed.RequestPath())
+		}
+		var parent *apierrors.ServiceUnavailableException
+		if !errors.As(got, &parent) {
+			t.Error("expected errors.As to reach ServiceUnavailableException")
+		}
+		var apiErr *apierrors.ApiException
+		if !errors.As(got, &apiErr) {
+			t.Error("expected errors.As to reach ApiException")
+		}
+		var root apierrors.OpenAPIException
+		if !errors.As(got, &root) {
+			t.Error("expected errors.As to reach the OpenAPIException root")
+		}
+	})
 }
 
 // A carriage return, line feed or other control character in a response body appears escaped in the rendered message.

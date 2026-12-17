@@ -190,8 +190,7 @@ final class NodeModelBlocks {
         for (final DecidedModel.Variant variant : decided.variants()) {
             types.add(variant.typeText());
             schemas.add(variant.schemaText());
-            final Map<String, Object> row = Map.of("name", text(variant.name()), "typeText", text(variant.typeText()),
-                    "docType", doc.comment(text(variant.typeText())));
+            final Map<String, Object> row = variantRow(text(variant.name()), text(variant.typeText()));
             variants.add(row);
             if (variant.hasClass()) {
                 classVariants.add(row);
@@ -213,6 +212,21 @@ final class NodeModelBlocks {
         discriminator.put("mapping", mapping);
         view.put("wrapperDiscriminators", set(decided.discriminator()) ? List.of(discriminator) : List.of());
         view.put("baseDiscriminators", decided.discriminatedBase() ? List.of(discriminator) : List.of());
+    }
+
+    /**
+     * The row of one union variant. A free-form object variant is typed {@code object}, which is no
+     * value to test with {@code instanceof}, so its accessors test for a plain object.
+     *
+     * @param name the variant's name
+     * @param typeText the variant's type
+     * @return the row the wrapper and composite templates read
+     */
+    Map<String, Object> variantRow(String name, String typeText) {
+        final boolean plainObject = "object".equals(typeText);
+        return Map.of("name", name, "typeText", typeText, "docType", doc.comment(typeText),
+                "instanceTests", OptionalBlock.of(plainObject ? null : typeText),
+                "plainObjectTests", when(plainObject));
     }
 
     private static void structure(CodegenModel model, DecidedModel decided, Map<String, Object> view) {

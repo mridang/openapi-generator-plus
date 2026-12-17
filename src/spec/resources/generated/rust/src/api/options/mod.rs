@@ -218,3 +218,5 @@ mod options_memo_response_headers;
 pub use options_memo_response_headers::*;
 mod patch_memo_response_headers;
 pub use patch_memo_response_headers::*;
+mod submit_ticket_response_headers;
+pub use submit_ticket_response_headers::*;

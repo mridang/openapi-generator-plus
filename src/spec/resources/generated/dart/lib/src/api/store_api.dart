@@ -17,6 +17,8 @@ import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
 import '../errors/access_refusal_exception.dart';
+import '../errors/not_implemented_model_exception.dart';
+import '../errors/network_model_exception.dart';
 import '../models/account.dart';
 import '../models/allowance.dart';
 import '../models/api_response.dart';
@@ -2913,7 +2915,15 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
   /// Submits a support ticket
   /// `options` options for query, header, form, and cookie parameters
+  ///
+  /// Request body example: A ticket that refers to an external schema URL.
+  /// The first line of the description and its second line.
+  /// ```json
+  /// {}
+  /// ```
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
+  /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
+  /// Throws `NetworkModelException` on HTTP 503 with a `Network` body.
   @override
   Future<SubmitTicket> submitTicket(
     SubmitTicket submitTicket,
@@ -2939,6 +2949,8 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
   /// Performs the submitTicket operation and returns the full API result.
   /// Throws `AccessRefusalException` on HTTP 403 with a `AccessRefusal` body.
+  /// Throws `NotImplementedModelException` on HTTP 501 with a `NotImplemented` body.
+  /// Throws `NetworkModelException` on HTTP 503 with a `Network` body.
   @override
   Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(
     SubmitTicket submitTicket,
@@ -2974,7 +2986,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-      errorSchemas: const {'403': AccessRefusalException.fromErrorResponse},
+      errorSchemas: const {
+        '403': AccessRefusalException.fromErrorResponse,
+        '501': NotImplementedModelException.fromErrorResponse,
+        '503': NetworkModelException.fromErrorResponse,
+      },
       deserialize: (body) =>
           deserialize(body, SubmitTicket.fromJson) as SubmitTicket,
     );

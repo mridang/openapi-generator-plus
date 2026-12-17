@@ -46,7 +46,11 @@ import {
   Reservation,
   ReservationReceipt,
 } from "../models/index.js";
-import { AccessRefusalException } from "../errors/index.js";
+import {
+  AccessRefusalException,
+  NotImplementedModelException,
+  NetworkModelException,
+} from "../errors/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
 import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
@@ -2844,6 +2848,10 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
 
   /**
    * Submits a support ticket
+   *
+   * Request body example: A ticket that refers to an external schema URL.
+   * The first line of the description and its second line.
+   * {}
    * @param submitTicket  (required)
    * @param options options for query, header, form, and cookie parameters
    * @param options.xTicketChannel  (optional)
@@ -2851,6 +2859,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @return SubmitTicket
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
+   * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
+   * @throws NetworkModelException on HTTP 503 with a Network body
    */
   async submitTicket(
     submitTicket: DeepInput<SubmitTicket>,
@@ -2882,6 +2892,8 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
    * @throws AccessRefusalException on HTTP 403 with a AccessRefusal body
+   * @throws NotImplementedModelException on HTTP 501 with a NotImplemented body
+   * @throws NetworkModelException on HTTP 503 with a Network body
    */
   async submitTicketWithHttpInfo(
     submitTicket: DeepInput<SubmitTicket>,
@@ -2924,6 +2936,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       {
         "403": (statusCode, responseHeaders, responseBody, request) =>
           AccessRefusalException.fromErrorResponse(
+            statusCode,
+            responseHeaders,
+            responseBody,
+            request,
+          ),
+        "501": (statusCode, responseHeaders, responseBody, request) =>
+          NotImplementedModelException.fromErrorResponse(
+            statusCode,
+            responseHeaders,
+            responseBody,
+            request,
+          ),
+        "503": (statusCode, responseHeaders, responseBody, request) =>
+          NetworkModelException.fromErrorResponse(
             statusCode,
             responseHeaders,
             responseBody,

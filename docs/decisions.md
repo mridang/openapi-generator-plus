@@ -948,6 +948,12 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** Node names the second `status` operation `status_0`, not `status_1`. An id that begins with one lower-case letter and then two or more capitals is read as the word it was before the parent generator lowered its first letter, so `APIKey` is `api_key` in snake case, as it is `apiKey` in camel case (#323).
 
+## D278: An error class named like an SDK error takes `Model` before its suffix
+
+**Decision.** The typed error of a schema `Foo` that an error response carries is `FooException`. When that is the name of an error type the SDK declares itself, such as a status class, `NetworkException` or the root error, the typed error is `FooModelException`: the schema `not_implemented` has the model `NotImplemented` and the error `NotImplementedModelException`, which extends the 501 class `NotImplementedException`. The name is the same in all twelve SDKs. The model is not renamed.
+
+**Why.** Both classes are declared in the same namespace, so the SDK did not compile ([#445](https://github.com/mridang/openapi-generator-plus/issues/445)). Renaming only the error class leaves every reference to the model as it was. The suffix follows D253.
+
 ## D275: A schema named like an operation's Options or Server class takes the `Model` suffix
 
 **Decision.** The Options and Server classes of every operation (`<OperationId>Options`, `<OperationId>Server`, the operation id in Pascal case) are SDK types, and a schema named like one takes the suffix `Model` of D253: the schema `SubmitTicketOptions` next to the operation `submitTicket` is the model `SubmitTicketOptionsModel`, in all twelve SDKs. The spec's operation id keeps its generated class. An operation without an id is read under the id the generator derives from its path. The wire name of the schema is unchanged.

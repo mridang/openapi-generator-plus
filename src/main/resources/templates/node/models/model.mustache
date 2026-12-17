@@ -76,12 +76,23 @@ export class {{classname}} {
 
   /** Whether this union holds a {@link {{{docType}}}}. */
   is{{{name}}}(): boolean {
-    return this.actualInstance instanceof {{{typeText}}};
+{{#instanceTests}}
+    return this.actualInstance instanceof {{{.}}};
+{{/instanceTests}}
+{{#plainObjectTests}}
+    return Object.prototype.toString.call(this.actualInstance) === '[object Object]' &&
+      Object.getPrototypeOf(this.actualInstance) === Object.prototype;
+{{/plainObjectTests}}
   }
 
   /** The held {@link {{{docType}}}}, or null when this union holds another variant. */
   as{{{name}}}(): {{{typeText}}} | null {
-    return this.actualInstance instanceof {{{typeText}}} ? this.actualInstance : null;
+{{#instanceTests}}
+    return this.actualInstance instanceof {{{.}}} ? this.actualInstance : null;
+{{/instanceTests}}
+{{#plainObjectTests}}
+    return this.is{{{name}}}() ? (this.actualInstance as object) : null;
+{{/plainObjectTests}}
   }
 {{/vendorExtensions.nodeView.variantRows}}
 

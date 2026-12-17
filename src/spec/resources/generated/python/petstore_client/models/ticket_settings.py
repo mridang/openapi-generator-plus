@@ -24,6 +24,7 @@ class TicketSettings(ApiModel):
     options: Optional[SubmitTicketOptionsModel] = Field(default=None, alias="options")
     server: Optional[GetStagingPetInfoServerModel] = Field(default=None, alias="server")
     pace: Optional[TicketSettingsPace] = Field(default=None, alias="pace")
+    proof: Optional[TicketProof] = Field(default=None, alias="proof")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -43,6 +44,7 @@ from petstore_client.models.get_staging_pet_info_server_model import (
     GetStagingPetInfoServerModel,
 )
 from petstore_client.models.submit_ticket_options_model import SubmitTicketOptionsModel
+from petstore_client.models.ticket_proof import TicketProof
 from petstore_client.models.ticket_settings_pace import TicketSettingsPace
 
 TicketSettings.model_rebuild(raise_errors=False)

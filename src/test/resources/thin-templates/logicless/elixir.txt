@@ -153,6 +153,7 @@ loop elixirHeaders.lineSplitters
 loop elixirHeaders.numberParsers
 loop elixirHeaders.rows
 loop elixirHeaders.valueReaders
+loop elixirHeaders.scalarReaders
 loop elixirPlain
 loop elixirStructs
 loop elixirTagDescriptions

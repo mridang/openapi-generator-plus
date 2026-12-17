@@ -12,6 +12,7 @@
 use super::GetStagingPetInfoServerModel;
 use super::SubmitTicketOptionsModel;
 use super::TicketMood;
+use super::TicketProof;
 use super::TicketSettingsPace;
 
 /// Serde default for the optional `pace` field: when the property is
@@ -24,7 +25,7 @@ fn default_pace() -> Option<TicketSettingsPace> {
 }
 
 /// TicketSettings is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct TicketSettings {
     #[serde(rename = "options", skip_serializing_if = "Option::is_none")]
     pub options: Option<SubmitTicketOptionsModel>,
@@ -36,6 +37,8 @@ pub struct TicketSettings {
         skip_serializing_if = "Option::is_none"
     )]
     pub pace: Option<TicketSettingsPace>,
+    #[serde(rename = "proof", skip_serializing_if = "Option::is_none")]
+    pub proof: Option<TicketProof>,
 }
 
 impl TicketSettings {
@@ -45,6 +48,7 @@ impl TicketSettings {
             options: None,
             server: None,
             pace: Some(TicketSettingsPace::TicketMood(TicketMood::Calm)),
+            proof: None,
         }
     }
 
@@ -71,6 +75,14 @@ impl TicketSettings {
         self.pace = Some(pace);
         self
     }
+
+    /// Returns this value with `proof` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_proof(mut self, proof: TicketProof) -> Self {
+        self.proof = Some(proof);
+        self
+    }
 }
 
 /* Hand-written `Default` impl (the derive is suppressed above) so that
@@ -89,6 +101,7 @@ impl std::default::Default for TicketSettings {
              * so `default()` matches `new()` (and the wire output of the other
              * SDKs) rather than emitting `None`. */
             pace: Some(TicketSettingsPace::TicketMood(TicketMood::Calm)),
+            proof: None,
         }
     }
 }

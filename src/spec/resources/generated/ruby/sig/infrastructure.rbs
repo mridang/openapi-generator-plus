@@ -686,6 +686,16 @@ module Petstore::Client
       def error_body: () -> ::Petstore::Client::Models::AccessRefusal
     end
 
+    class NotImplementedModelException < NotImplementedException
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiException
+      def error_body: () -> ::Petstore::Client::Models::NotImplemented
+    end
+
+    class NetworkModelException < ServiceUnavailableException
+      def self.from_error_response: (Integer, (ResponseHeaders | Hash[String, String])?, String?, ?request_method: String?, ?request_path: String?) -> ApiException
+      def error_body: () -> ::Petstore::Client::Models::Network
+    end
+
     class OAuth2TokenException < ::Petstore::Client::Errors::OpenAPIException
     end
 
