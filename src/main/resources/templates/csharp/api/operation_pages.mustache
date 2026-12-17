@@ -21,12 +21,12 @@
 {{#vendorExtensions.decidedCall.callPagination.isOffset}}
     /// The value of the <c>{{vendorExtensions.op.pagination.csRequestParamPascal}}</c> option is the offset
     /// of the first item, and each page after one is requested at the offset past the items it received.
-    /// The list ends on an empty page{{#vendorExtensions.decidedCall.callPagination.hasHasMore}} or when its has_more flag is false{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}.
+    /// The list ends on an empty page{{{vendorExtensions.cs.hasMoreDoc}}}.
 {{/vendorExtensions.decidedCall.callPagination.isOffset}}
 {{#vendorExtensions.decidedCall.callPagination.isPage}}
     /// The value of the <c>{{vendorExtensions.op.pagination.csRequestParamPascal}}</c> option is the page
     /// number of the first request, and each page after one is requested with the next page number.
-    /// The list ends on an empty page{{#vendorExtensions.decidedCall.callPagination.hasHasMore}} or when its has_more flag is false{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}.
+    /// The list ends on an empty page{{{vendorExtensions.cs.hasMoreDoc}}}.
 {{/vendorExtensions.decidedCall.callPagination.isPage}}
 {{#vendorExtensions.decidedCall.callPagination.isLink}}
     /// The page after each one is the <c>rel="next"</c> link of its <c>Link</c> header, followed only
@@ -50,19 +50,13 @@
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    public {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}CancellationToken cancellationToken = default)
-    {
-{{#vendorExtensions.decidedCall.callOptionsRequired}}
-        ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.decidedCall.callOptionsRequired}}
-{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-        {{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}{{{dataType}}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}} pageOptions = options{{^vendorExtensions.decidedCall.callOptionsRequired}} ?? new {{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}{{{dataType}}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}(){{/vendorExtensions.decidedCall.callOptionsRequired}};
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+    public {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{{vendorExtensions.cs.paginatorParameters}}}CancellationToken cancellationToken = default)
+    {{{vendorExtensions.cs.pageOpening}}}
 {{#vendorExtensions.decidedCall.callPagination.isToken}}
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfCursor<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
             (pageCursor, pageToken) =>
-                {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.WithCursor(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}pageToken),
+                {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.cursorArguments}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.responsePropertyName}},
             "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}",
@@ -73,7 +67,7 @@
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfId<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
             (pageCursor, pageToken) =>
-                {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.WithCursor(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}pageToken),
+                {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.cursorArguments}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.responsePropertyName}},
             page => page.{{vendorExtensions.op.pagination.hasMorePropertyName}} != false,
@@ -85,14 +79,9 @@
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfOffset<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
             (pageCursor, pageToken) =>
-                {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.WithCursor(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}pageToken),
+                {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.cursorArguments}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            page => page.{{vendorExtensions.op.pagination.hasMorePropertyName}} != false,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
-{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            null,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+            {{{vendorExtensions.cs.hasMoreArgument}}},
             (sent, count) => (sent ?? 0) + count,
             "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}",
             cancellationToken
@@ -102,14 +91,9 @@
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfPage<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
             (pageCursor, pageToken) =>
-                {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.WithCursor(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}pageToken),
+                {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.cursorArguments}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            page => page.{{vendorExtensions.op.pagination.hasMorePropertyName}} != false,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
-{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            null,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+            {{{vendorExtensions.cs.hasMoreArgument}}},
             (sent, _) => (sent ?? 1) + 1,
             "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}",
             cancellationToken
@@ -120,12 +104,7 @@
             Config.BaseUrl,
             (pageUrl, pageToken) =>
                 {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl, pageToken),
-{{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
-            page => page,
-{{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
-{{^vendorExtensions.decidedCall.callPagination.itemsFromBody}}
-            page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
+            {{{vendorExtensions.cs.linkItems}}},
             "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}",
             cancellationToken
         );
@@ -136,12 +115,7 @@
             (pageUrl, pageToken) =>
                 {{operationId}}PageAsync({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl, pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decidedCall.callPagination.nextUrlIsUri}}
-            page => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}?.ToString(),
-{{/vendorExtensions.decidedCall.callPagination.nextUrlIsUri}}
-{{^vendorExtensions.decidedCall.callPagination.nextUrlIsUri}}
-            page => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
-{{/vendorExtensions.decidedCall.callPagination.nextUrlIsUri}}
+            {{{vendorExtensions.cs.nextUrl}}},
             "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}",
             cancellationToken
         );

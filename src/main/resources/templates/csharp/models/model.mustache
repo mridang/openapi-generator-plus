@@ -436,7 +436,7 @@ namespace {{packageName}}.Models;
 {{#vendorExtensions.decided.discriminatedBase}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.decided.discriminatedBase}}
-public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensions.decided.discriminatedBase}}record {{classname}}{{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}}{{#vendorExtensions.decided.discriminatedBase}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.composesBase}}{{#vendorExtensions.decided.parent}}{{#vendorExtensions.decided.guardsAny}}, global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.decided.guardsAny}}{{/vendorExtensions.decided.parent}}{{^vendorExtensions.decided.parent}}{{#vendorExtensions.decided.guardsAny}} : global::System.Text.Json.Serialization.IJsonOnDeserialized{{/vendorExtensions.decided.guardsAny}}{{/vendorExtensions.decided.parent}}{{/vendorExtensions.decided.composesBase}}{{/vendorExtensions.decided.discriminatedBase}}
+public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{{vendorExtensions.cs.recordBases}}}
 {
 {{#vendorExtensions.decided.discriminatedBase}}
 {{>allof_base_converter}}{{/vendorExtensions.decided.discriminatedBase}}    /// <summary>
@@ -449,11 +449,9 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// <c>[JsonConstructor]</c>.
     /// </summary>
     [System.Text.Json.Serialization.JsonConstructor]
-    {{#vendorExtensions.decided.discriminatedBase}}protected {{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}public {{/vendorExtensions.decided.discriminatedBase}}{{classname}}()
+    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
     {
-{{#vendorExtensions.decided.composesBase}}{{#vendorExtensions.decided.fields}}{{#inherited}}{{#defaultText}}
-        this.{{name}} = {{{.}}};
-{{/defaultText}}{{/inherited}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.composesBase}}
+{{{vendorExtensions.cs.inheritedDefaults}}}
     }
 
     /// <summary>
@@ -464,14 +462,12 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{#vendorExtensions.decided.discriminatedBase}}protected {{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}public {{/vendorExtensions.decided.discriminatedBase}}{{classname}}({{#vendorExtensions.decided.notedRequired}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}})
+    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}({{#vendorExtensions.decided.notedRequired}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.notedRequired}})
     {
         {{#vendorExtensions.decided.notedRequired}}
         this.{{name}} = {{argName}};
         {{/vendorExtensions.decided.notedRequired}}
-{{#vendorExtensions.decided.composesBase}}{{#vendorExtensions.decided.fields}}{{#inherited}}{{#defaultText}}
-        this.{{name}} = {{{.}}};
-{{/defaultText}}{{/inherited}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.composesBase}}
+{{{vendorExtensions.cs.inheritedDefaults}}}
     }
 
 {{>nested_enums}}
@@ -511,11 +507,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}{{#vendorExtensions.decided}}{{^inherited}}{{#guarded}}        if (_{{camelName}} is null)
-        {
-            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
-        }
-{{/guarded}}{{/inherited}}{{/vendorExtensions.decided}}{{/vars}}    }
+{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
 
 {{/vendorExtensions.decided.discriminatedBase}}
 {{^vendorExtensions.decided.discriminatedBase}}
@@ -530,11 +522,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     public override void OnDeserialized()
     {
         base.OnDeserialized();
-{{#vars}}{{#vendorExtensions.decided}}{{^inherited}}{{#guarded}}        if (_{{camelName}} is null)
-        {
-            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
-        }
-{{/guarded}}{{/inherited}}{{/vendorExtensions.decided}}{{/vars}}    }
+{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
 
 {{/vendorExtensions.decided.composesBase}}
 {{^vendorExtensions.decided.composesBase}}
@@ -546,24 +534,19 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
     {
-{{#vars}}{{#vendorExtensions.decided}}{{^inherited}}{{#guarded}}        if (_{{camelName}} is null)
-        {
-            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
-        }
-{{/guarded}}{{/inherited}}{{/vendorExtensions.decided}}{{/vars}}    }
+{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
 
 {{/vendorExtensions.decided.composesBase}}
 {{/vendorExtensions.decided.guardsAny}}
 {{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.openProperties}}
-    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.openProperties}}. Generated so
+    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.equalitySummarySuffix}}}. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
+                || {{{vendorExtensions.cs.emptyEquality}}}{{#vars}}{{{vendorExtensions.cs.equality}}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
     }
@@ -572,7 +555,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     {
         HashCode hash = default;
         {{#vars}}
-        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
+        {{{vendorExtensions.cs.hash}}}
         {{/vars}}
         {{#vendorExtensions.decided.openProperties}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
@@ -586,15 +569,10 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         {{#vars}}
-        {{#vendorExtensions.decided.redacted}}
-        sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(this.{{name}} is null ? "null" : "***");
-        {{/vendorExtensions.decided.redacted}}
-        {{^vendorExtensions.decided.redacted}}
-        sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.{{name}}));
-        {{/vendorExtensions.decided.redacted}}
+        {{{vendorExtensions.cs.describe}}}
         {{/vars}}
         {{#vendorExtensions.decided.openProperties}}
-        sb.Append("{{#vendorExtensions.decided.hasFields}}, {{/vendorExtensions.decided.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append("{{{vendorExtensions.cs.additionalSeparator}}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
         {{/vendorExtensions.decided.openProperties}}
         sb.Append('}');
         return sb.ToString();
@@ -615,17 +593,13 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
 {{#vendorExtensions.decided.discriminatedBase}}
 [JsonConverter(typeof({{classname}}Converter))]
 {{/vendorExtensions.decided.discriminatedBase}}
-public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensions.decided.discriminatedBase}}record {{classname}}{{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}}
+public {{{vendorExtensions.cs.recordModifier}}}record {{classname}}{{#vendorExtensions.decided.parent}} : {{{.}}}{{/vendorExtensions.decided.parent}}
 {
 {{#vendorExtensions.decided.discriminatedBase}}
-{{>allof_base_converter}}{{/vendorExtensions.decided.discriminatedBase}}{{#vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.composesBase}}
-    protected {{classname}}() { }
-{{/vendorExtensions.decided.composesBase}}{{/vendorExtensions.decided.discriminatedBase}}{{#vendorExtensions.decided.composesBase}}
-    {{#vendorExtensions.decided.discriminatedBase}}protected {{/vendorExtensions.decided.discriminatedBase}}{{^vendorExtensions.decided.discriminatedBase}}public {{/vendorExtensions.decided.discriminatedBase}}{{classname}}()
+{{>allof_base_converter}}{{/vendorExtensions.decided.discriminatedBase}}{{{vendorExtensions.cs.baseConstructor}}}{{#vendorExtensions.decided.composesBase}}
+    {{{vendorExtensions.cs.constructorVisibility}}}{{classname}}()
     {
-{{#vendorExtensions.decided.composesBase}}{{#vendorExtensions.decided.fields}}{{#inherited}}{{#defaultText}}
-        this.{{name}} = {{{.}}};
-{{/defaultText}}{{/inherited}}{{/vendorExtensions.decided.fields}}{{/vendorExtensions.decided.composesBase}}
+{{{vendorExtensions.cs.inheritedDefaults}}}
     }
 
 {{/vendorExtensions.decided.composesBase}}
@@ -666,20 +640,15 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}{{#vendorExtensions.decided}}{{^inherited}}{{#guarded}}        if (_{{camelName}} is null)
-        {
-            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
-        }
-{{/guarded}}{{/inherited}}{{/vendorExtensions.decided}}{{/vars}}    }
+{{#vars}}{{{vendorExtensions.cs.decodeGuard}}}{{/vars}}    }
 
 {{/vendorExtensions.decided.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.openProperties}}
-    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.openProperties}}.</summary>
+    /// <summary>Value-equality based on all declared fields{{{vendorExtensions.cs.equalitySummarySuffix}}}.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
+                || {{{vendorExtensions.cs.emptyEquality}}}{{#vars}}{{{vendorExtensions.cs.equality}}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#vendorExtensions.decided.openProperties}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.openProperties}});
     }
@@ -688,7 +657,7 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
     {
         HashCode hash = default;
         {{#vars}}
-        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
+        {{{vendorExtensions.cs.hash}}}
         {{/vars}}
         {{#vendorExtensions.decided.openProperties}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
@@ -702,15 +671,10 @@ public {{#vendorExtensions.decided.discriminatedBase}}abstract {{/vendorExtensio
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         {{#vars}}
-        {{#vendorExtensions.decided.redacted}}
-        sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(this.{{name}} is null ? "null" : "***");
-        {{/vendorExtensions.decided.redacted}}
-        {{^vendorExtensions.decided.redacted}}
-        sb.Append("{{^-first}}, {{/-first}}{{name}}=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.{{name}}));
-        {{/vendorExtensions.decided.redacted}}
+        {{{vendorExtensions.cs.describe}}}
         {{/vars}}
         {{#vendorExtensions.decided.openProperties}}
-        sb.Append("{{#vendorExtensions.decided.hasFields}}, {{/vendorExtensions.decided.hasFields}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
+        sb.Append("{{{vendorExtensions.cs.additionalSeparator}}}AdditionalProperties=").Append(global::{{packageName}}.ObjectSerializer.Describe(this.AdditionalProperties));
         {{/vendorExtensions.decided.openProperties}}
         sb.Append('}');
         return sb.ToString();

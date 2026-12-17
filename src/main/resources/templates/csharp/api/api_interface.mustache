@@ -21,20 +21,20 @@ public interface I{{classname}}
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}StreamOptions? streamOptions = null, CancellationToken cancellationToken = default);
+    {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{{vendorExtensions.cs.mainParameters}}}CancellationToken cancellationToken = default);
 {{/vendorExtensions.decidedCall.callStreamOnly}}
 {{^vendorExtensions.decidedCall.callStreamOnly}}
     /// <summary>The <c>{{operationId}}</c> operation.</summary>
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    {{#vendorExtensions.decidedCall.callReturns}}{{builtin.Task}}<{{{returnType}}}>{{/vendorExtensions.decidedCall.callReturns}}{{^vendorExtensions.decidedCall.callReturns}}{{builtin.Task}}{{/vendorExtensions.decidedCall.callReturns}} {{operationId}}Async({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}{{{vendorExtensions.cs.taskResult}}} {{operationId}}Async({{{vendorExtensions.cs.parameters}}}CancellationToken cancellationToken = default);
 
     /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
 {{#vendorExtensions.decidedCall.callDeprecated}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.decidedCall.callDeprecated}}
-    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{#nullable}}{{^argBody}} = null{{/argBody}}{{#argBody}}{{^vendorExtensions.decidedCall.callOptionsRequired}} = null{{/vendorExtensions.decidedCall.callOptionsRequired}}{{/argBody}}{{/nullable}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callSelectsContentType}}, string? requestContentType = null{{/vendorExtensions.decidedCall.callSelectsContentType}}{{#vendorExtensions.decidedCall.callCommaBeforeCancellation}}, {{/vendorExtensions.decidedCall.callCommaBeforeCancellation}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decidedCall.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{{vendorExtensions.cs.parameters}}}CancellationToken cancellationToken = default);
 {{#vendorExtensions.decidedCall.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.decidedCall.callPaged}}

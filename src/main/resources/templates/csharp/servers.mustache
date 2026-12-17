@@ -35,7 +35,7 @@ public static class Servers
 {{#serverVariables}}            ["{{#lambda.stringLiteral}}{{{varName}}}{{/lambda.stringLiteral}}"] = new ServerVariable(
                 "{{#lambda.stringLiteral}}{{{varDefault}}}{{/lambda.stringLiteral}}",
                 {{#varDescription}}"{{#lambda.stringLiteral}}{{{varDescription}}}{{/lambda.stringLiteral}}"{{/varDescription}}{{^varDescription}}null{{/varDescription}},
-                {{#hasEnumValues}}[{{#varEnumValues}}"{{#lambda.stringLiteral}}{{{.}}}{{/lambda.stringLiteral}}"{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}),
+                {{{varEnumValuesLiteral}}}),
 {{/serverVariables}}        }{{#serverName}},
         "{{#lambda.stringLiteral}}{{{serverName}}}{{/lambda.stringLiteral}}"{{/serverName}}
     );{{/hasVariables}}

@@ -387,4 +387,227 @@ class BetterCSharpCodegenTest {
         .contains("public record JournalEntry")
         .contains("public record TextEntry")
         .doesNotContain(": JournalEntry");
-  }}
+  }
+
+  private static BetterCSharpCodegen.OperationText operationText(
+      final boolean pagedByUrl, final boolean optionsRequired) {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "ListThings";
+    op.returnType = "ThingPage";
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("signatureArgs", new ArrayList<>(List.of(
+        argument("path", "string", "id", false),
+        argument("body", "Thing", "thing", true),
+        argument("options", "ListThingsOptions", "options", !optionsRequired))));
+    deco.put("cancellationLeadComma", true);
+    deco.put("optionsParamRequired", optionsRequired);
+    deco.put("pagination", Map.of("isUrlPaged", pagedByUrl, "hasHasMore", true,
+        "hasMorePropertyName", "HasMore", "nextUrlPropertyName", "Next", "nextUrlIsUri", pagedByUrl));
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+    return new BetterCSharpCodegen.OperationText(op);
+  }
+
+  private static Map<String, Object> argument(
+      final String kind, final String type, final String name, final boolean optional) {
+    final Map<String, Object> argument = new HashMap<>();
+    argument.put("isBody", "body".equals(kind));
+    argument.put("isOptions", "options".equals(kind));
+    argument.put("dataType", type);
+    argument.put("paramName", name);
+    argument.put("nullable", optional);
+    return argument;
+  }
+
+  @Test
+  @DisplayName("the signature text of an operation declares, forwards and pages its arguments")
+  void operationSignatureText() {
+    final BetterCSharpCodegen.OperationText text = operationText(false, false);
+
+    assertEquals("string id, Thing? thing = null, ListThingsOptions? options = null, ",
+        text.parameters());
+    assertEquals("string id, Thing? thing, ListThingsOptions? options = null, ",
+        text.paginatorParameters());
+    assertEquals("string id, Thing? thing, ListThingsOptions? options, ", text.pageParameters());
+    assertEquals("id, thing, options, ", text.forwarded());
+    assertEquals("id, thing, pageOptions.WithCursor(pageCursor), ", text.cursorArguments());
+    assertEquals("<ThingPage>", text.taskResult());
+  }
+
+  @Test
+  @DisplayName("the pagination text of an operation follows how the list is paged")
+  void operationPaginationText() {
+    final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
+    final BetterCSharpCodegen.OperationText url = operationText(true, false);
+
+    assertEquals("{\n        ListThingsOptions pageOptions = options ?? new ListThingsOptions();",
+        cursor.pageOpening());
+    assertEquals("{", url.pageOpening());
+    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
+    assertEquals("page => page.Next", cursor.nextUrl());
+    assertEquals("page => page.Next?.ToString()", url.nextUrl());
+    assertEquals("pageUrl == null ? options?.RawQuery : null", url.rawQueryArgument());
+    assertEquals("options?.RawQuery", cursor.rawQueryArgument());
+  }
+
+  @Test
+  @DisplayName("a form field is written plain, reserved or as an encoded part")
+  void formFieldText() {
+    final CodegenParameter field = new CodegenParameter();
+    field.isFormParam = true;
+    field.paramName = "note";
+    field.baseName = "note";
+    field.dataType = "string";
+    field.vendorExtensions.put("pascalName", "Note");
+    field.vendorExtensions.put("wireLiteral", "note");
+    final Map<String, Object> param = new HashMap<>();
+    field.vendorExtensions.put("param", param);
+    field.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(
+            field, "string", "Note", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(field);
+
+    assertEquals("options.Note", text.formValue());
+    param.put("formAllowReserved", true);
+    assertEquals("new ValueSerializer.AllowReservedValue(options.Note)", text.formValue());
+    param.put("formAllowReserved", false);
+    param.put("partEncoded", true);
+    param.put("partContentType", "text/csv");
+    param.put("partHeaders", List.of(Map.of("name", "X-Part", "value", "a\"b")));
+    assertEquals(
+        "new ValueSerializer.EncodedPart(options.Note, \"text/csv\", [new(\"X-Part\", \"a\\\"b\")])",
+        text.formValue());
+  }
+
+  @Test
+  @DisplayName("a record prints the decode guard, equality, hash and string form of each property")
+  void modelPropertyText(@TempDir final Path tmp) throws IOException {
+    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: Probe, version: 1.0.0}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Login:",
+        "      type: object",
+        "      required: [name, secret]",
+        "      properties:",
+        "        name: {type: string}",
+        "        secret: {type: string, format: password}",
+        "        tags: {type: array, items: {type: string}}",
+        ""), tmp);
+
+    assertThat(text)
+        .contains("public record Login : global::System.Text.Json.Serialization.IJsonOnDeserialized")
+        .contains("throw new System.Text.Json.JsonException(\"Required property 'name' on Login was null\");")
+        .contains("EqualityComparer<string>.Default.Equals(this.Name, other.Name)")
+        .contains("ObjectSerializer.StructuralEquals(this.Tags, other.Tags)")
+        .contains("    public required string Name\n    {\n        get => _name;")
+        .contains("    [JsonPropertyName(\"tags\")]\n    public ")
+        .contains("hash.Add(this.Name);")
+        .contains("ObjectSerializer.StructuralHashCode(this.Tags));")
+        .contains("sb.Append(\"Name=\").Append(")
+        .contains("sb.Append(\", Secret=\").Append(this.Secret is null ? \"null\" : \"***\");");
+  }
+
+  @Test
+  @DisplayName("a parameter value is written as JSON content, styled, or styled with reserved characters kept")
+  void parameterValueText() {
+    final CodegenParameter id = new CodegenParameter();
+    id.isPathParam = true;
+    id.paramName = "id";
+    id.baseName = "id";
+    id.dataType = "string";
+    id.style = "simple";
+    id.vendorExtensions.put("pathNameExpression", "\"id\"");
+    id.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(id);
+
+    assertEquals(
+        "            (string)ValueSerializer.SerializeStyled(\"id\", id, \"path\", \"string\", null, \"simple\", false)!,",
+        text.pathValue());
+    assertEquals("null", text.collectionFormatArgument());
+    assertEquals("false", text.allowReservedLiteral());
+    id.vendorExtensions.put("allowReserved", true);
+    id.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", true));
+    assertThat(text.pathValue()).startsWith("            ValueSerializer.AllowReservedInPath(\n");
+    id.vendorExtensions.put("contentJson", true);
+    assertEquals("            SerializeContentParameter(id, \"path\"),", text.pathValue());
+  }
+
+  @Test
+  @DisplayName("only a required Options field is checked, and the message names the operation")
+  void requiredOptionText() {
+    final CodegenParameter limit = new CodegenParameter();
+    limit.isHeaderParam = true;
+    limit.paramName = "limit";
+    limit.baseName = "limit";
+    limit.dataType = "string";
+    limit.vendorExtensions.put("pascalName", "Limit");
+    limit.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(limit, "string", "Limit", false));
+    final BetterCSharpCodegen.ParameterText text =
+        new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
+
+    assertEquals("", text.requiredGuard());
+    assertEquals("", text.nullOptionsGuard());
+    limit.required = true;
+    assertEquals(
+        "        RequireOption(options.Limit, nameof(options) + \".\" + nameof(options.Limit), "
+            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
+        text.requiredGuard());
+    assertEquals(
+        "            RequireOption(null, nameof(options) + \".Limit\", "
+            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
+        text.nullOptionsGuard());
+  }
+
+  @Test
+  @DisplayName("an event stream passes the configured terminator, or null without one")
+  void sseTerminatorText() {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    final Map<String, Object> deco = new HashMap<>(Map.of("streamsSse", true, "streamsAny", true));
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+
+    assertEquals(",\n                terminator: \"[DONE]\"",
+        new BetterCSharpCodegen.OperationText(op, "[DONE]").decodeArguments());
+    assertEquals(",\n                terminator: null",
+        new BetterCSharpCodegen.OperationText(op, "").decodeArguments());
+  }
+
+  @Test
+  @DisplayName("an abstract base that composes no base declares a protected constructor")
+  void baseConstructorText(@TempDir final Path tmp) throws IOException {
+    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: Probe, version: 1.0.0}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Animal:",
+        "      type: object",
+        "      properties:",
+        "        kind: {type: string}",
+        "      discriminator: {propertyName: kind}",
+        "    Dog:",
+        "      allOf:",
+        "        - $ref: '#/components/schemas/Animal'",
+        "        - type: object",
+        "          properties:",
+        "            bark: {type: string}",
+        ""), tmp);
+
+    assertThat(text)
+        .contains("public abstract record Animal")
+        .contains("    protected Animal() { }");
+  }
+}
