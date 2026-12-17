@@ -1,21 +1,21 @@
 host = ENV.fetch('{{envBaseUrlVariable}}')
 token = ENV.fetch('{{envTokenVariable}}')
 client = {{moduleName}}::{{clientClassName}}.with_token(host, token)
-{{#decided.clientHasExampleOperation}}
-{{#decided.clientExampleOperation}}
+{{#rubyReturningExamples}}
 begin
-{{#returnType}}
-  result = client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}
+  result = client.{{exampleGroup}}.{{exampleMethod}}
   pp result
-{{/returnType}}
-{{^returnType}}
-  client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{operationId}}
-{{/returnType}}
 ensure
   client.close
 end
-{{/decided.clientExampleOperation}}
-{{/decided.clientHasExampleOperation}}
-{{^decided.clientHasExampleOperation}}
+{{/rubyReturningExamples}}
+{{#rubySilentExamples}}
+begin
+  client.{{exampleGroup}}.{{exampleMethod}}
+ensure
+  client.close
+end
+{{/rubySilentExamples}}
+{{#rubyNoExampleBlocks}}
 client.close
-{{/decided.clientHasExampleOperation}}
+{{/rubyNoExampleBlocks}}

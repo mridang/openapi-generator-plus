@@ -409,6 +409,18 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         }
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        RubyClientValues.put(data, key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key));
+        for (int i = 0; i < schemeEnvironmentEntries.size(); i++) {
+            final Map<String, Object> entry = schemeEnvironmentEntries.get(i);
+            entry.put("separator", i == schemeEnvironmentEntries.size() - 1 ? "" : ",");
+        }
+        return data;
+    }
+
     @Override
     public void processOpts() {
         super.processOpts();
@@ -1380,7 +1392,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         ctx.put("constructorSignature", ctor.signature);
         ctx.put("superArgs", ctor.superArgs);
         ctx.put("resolutions", ctor.resolutions);
-        ctx.put("hasResolutions", !ctor.resolutions.isEmpty());
+        ctx.put("superArgs", ctor.superArgs);
         ctx.put("rbsSignature", ctor.rbsSignature);
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
@@ -1399,7 +1411,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         entry.put("baseClass", spec.baseClass());
         final List<Map<String, String>> credentials = new ArrayList<>();
         for (final Map.Entry<String, String> e : envByParam.entrySet()) {
-            credentials.add(Map.of("name", e.getKey(), "envName", e.getValue()));
+            credentials.add(Map.of("name", e.getKey(), "envName", e.getValue(),
+                    "separator", credentials.size() == envByParam.size() - 1 ? "" : ", "));
         }
         entry.put("credentials", credentials);
         /* D191: authoauthtwodevice706 builds the first device authorization wrapper. */
@@ -1413,10 +1426,15 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             entry.put("deviceTokenUrl", spec.tokenUrl());
             entry.put("deviceScopes", formatRubyScopes(spec.scopes()));
         }
+        entry.put("deviceTests", io.github.mridang.codegen.generators.OptionalBlock.when(
+                Boolean.TRUE.equals(entry.get("deviceTest"))));
+        entry.put("metadataUrlTests", io.github.mridang.codegen.generators.OptionalBlock.when(
+                Boolean.TRUE.equals(entry.get("metadataUrlTest"))));
         entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.get(0).get("envName"));
         if (spec.isPrimary()) {
             schemeEnvironmentEntries.add(entry);
         }
+        RubyClientValues.putScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1517,6 +1535,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         ctx.put("isOAuth", spec.isOAuth());
         final Map<String, String> envByParam = environmentByParameter(ctx);
         ctx.put("rbsSignature", schemeConstructor(spec, envByParam).rbsSignature);
+        RubyClientValues.putScheme(ctx);
         final int lastDot = writtenPath.lastIndexOf('.');
         final String companionPath =
                 (lastDot >= 0 ? writtenPath.substring(0, lastDot) : writtenPath)
