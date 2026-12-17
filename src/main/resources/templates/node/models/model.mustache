@@ -658,7 +658,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#holdsInt64}}
 {{^int64}}
   /* An array, set or map of int64 values: each element is read from its exact digits. */
-  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{>model_decode_arg}}), { toClassOnly: true })
+  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{{coded.decode}}}), { toClassOnly: true })
 {{/int64}}
 {{/holdsInt64}}
 {{#time}}
@@ -869,7 +869,7 @@ export class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * Read by the serializer.
    */
   static readonly __decodeAdditionalProperties = (raw: Record<string, unknown>): Record<string, {{{vendorExtensions.decided.additionalPropertiesType}}}> =>
-    ObjectSerializer.deserializeMap(raw, {{>model_decode_arg}});
+    ObjectSerializer.deserializeMap(raw, {{{coded.decode}}});
 {{/vendorExtensions.decided.additionalShape}}
 
   /**

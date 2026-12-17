@@ -778,6 +778,11 @@ public final class DecidedModel {
             return typeText;
         }
 
+        /** The expressions that read and write the field, by the name of their rule set. */
+        public java.util.Map<String, String> coded() {
+            return java.util.Objects.requireNonNull(shape()).codedAs(name(), String.valueOf(wireLiteral()));
+        }
+
         /** What the field's value is: the scalar, container or referenced kind a codec branches on. */
         @Nullable
         public Shape shape() {
@@ -1848,6 +1853,11 @@ public final class DecidedModel {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    /** The stem of the names of the functions that read and write the model when it is a tuple. */
+    public String functionStem() {
+        return ShapeCodec.functionStem(typeName());
     }
 
     /** The type of the additional properties as an RBS signature writes it. */

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.node;
 
+import io.github.mridang.codegen.generators.model.ShapeCodec;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -179,6 +180,7 @@ public final class NodeModelDescriptor {
      * {@code Model} prefix, as a schema named like a TypeScript primitive does (D45, F173).
      */
     public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("node")
+            .shapeCodec(shapeCodec())
             .docComment(" * ", io.github.mridang.codegen.generators.model.DocText.Escape.TSDOC)
             .docLineKeepsEdges()
             .operationCasing(NamingConvention.CAMEL_CASE)
@@ -364,5 +366,29 @@ public final class NodeModelDescriptor {
             .build();
 
     private NodeModelDescriptor() {
+    }
+
+    /** How TypeScript decodes one value of each shape. */
+    static ShapeCodec shapeCodec() {
+        final String leaf = "(x: unknown) => ObjectSerializer.deserializeLeaf<";
+        final String orNull = "%{nullable?, true})";
+        return ShapeCodec.declare()
+                .rule("decode", "list", "(x: unknown) => ObjectSerializer.deserializeArray(x, %{item:decode})")
+                .rule("decode", "map", "(x: unknown) => ObjectSerializer.deserializeMap(x, %{item:decode})")
+                .rule("decode", "decimal", "(x: unknown) => ObjectSerializer.deserializeDecimal(x, %{decimalString?true}%{!decimalString?false}" + orNull)
+                .rule("decode", "enumeration", "(x: unknown) => ObjectSerializer.deserializeEnum<%{type}>(x, %{type} as unknown as Record<string, unknown>)")
+                .rule("decode", "bytes", leaf + "Uint8Array>(x, 'byte'" + orNull)
+                .rule("decode", "dateTime", leaf + "Date | null>(x, 'date')")
+                .rule("decode", "date", leaf + "string | null>(x, 'plainDate')")
+                .rule("decode", "int32", leaf + "number>(x, 'int32'" + orNull)
+                .rule("decode", "int64", leaf + "bigint>(x, 'bigint'" + orNull)
+                .rule("decode", "unformattedInteger", leaf + "number>(x, 'int64'" + orNull)
+                .rule("decode", "bool", leaf + "boolean>(x, 'boolean'" + orNull)
+                .rule("decode", "floating", leaf + "number>(x, 'double'" + orNull)
+                .rule("decode", "text", leaf + "string>(x, 'string'" + orNull)
+                .rule("decode", "asIs", "(x: unknown) => x as %{type}")
+                .rule("decode", "object", "%{ref}")
+                .rule("decode", "union", "%{ref}")
+                .rule("decode", "", "\n");
     }
 }
