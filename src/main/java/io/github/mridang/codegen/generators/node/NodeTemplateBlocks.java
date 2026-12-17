@@ -53,15 +53,6 @@ final class NodeTemplateBlocks {
         data.put("packageVersionLiteral", literal.apply(string(data.get("packageVersion"))));
     }
 
-    /**
-     * Puts the blocks of the supporting files that read what the shared generator decided.
-     *
-     * @param data the template data, after the shared decisions were made
-     * @param literal how a text is written as a TypeScript string literal
-     */
-    static void putSupportingBlocks(Map<String, Object> data, UnaryOperator<String> literal) {
-    }
-
     static boolean truthy(@Nullable Object value) {
         return value != null && !Boolean.FALSE.equals(value) && !"".equals(value.toString());
     }

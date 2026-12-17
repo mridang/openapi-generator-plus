@@ -310,7 +310,16 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         NodeTemplateBlocks.putProjectBlocks(additionalProperties, BetterNodeCodegen::toStringLiteral);
         NodeTemplateBlocks.putProjectBlocks(objs, BetterNodeCodegen::toStringLiteral);
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
-        NodeTemplateBlocks.putSupportingBlocks(data, BetterNodeCodegen::toStringLiteral);
+        final Map<String, Object> merged = new HashMap<>(additionalProperties);
+        merged.putAll(data);
+        final Set<String> given = new HashSet<>(merged.keySet());
+        new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
+        merged.forEach((key, value) -> {
+            if (!given.contains(key)) {
+                data.put(key, value);
+                additionalProperties.put(key, value);
+            }
+        });
         return data;
     }
 
@@ -1857,6 +1866,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (spec.kind() == SchemeKind.BEARER) {
             ctx.put("typeImports", List.of(imp("CredentialProvider", "./credentials")));
         }
+        NodeSupportBlocks.schemeAuthenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

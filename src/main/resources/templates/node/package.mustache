@@ -1,30 +1,30 @@
 {
   "name": "{{npmName}}",
   "version": "{{packageVersion}}",
-{{#appDescription}}
-  "description": "{{#lambda.doubleQuotedBody}}{{{appDescription}}}{{/lambda.doubleQuotedBody}}",
-{{/appDescription}}
-{{^appDescription}}
-  "description": "Generated API client for {{#appName}}{{appName}}{{/appName}}{{^appName}}{{npmName}}{{/appName}}",
-{{/appDescription}}
-  "license": "{{#licenseIsSpdx}}{{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}SEE LICENSE IN LICENSE{{/licenseIsSpdx}}",
-{{#authorsJson}}
-  "author": "{{{authorsJson}}}",
-{{/authorsJson}}
-{{#homepageUrlJson}}
-  "homepage": "{{{homepageUrlJson}}}",
-{{/homepageUrlJson}}
-{{#repositoryUrlJson}}
+{{#manifestDescriptions}}
+  "description": "{{{.}}}",
+{{/manifestDescriptions}}
+{{#manifestSubjects}}
+  "description": "Generated API client for {{.}}",
+{{/manifestSubjects}}
+  "license": "{{#manifestLicenseIds}}{{.}}{{/manifestLicenseIds}}{{#manifestFileLicenseBlocks}}SEE LICENSE IN LICENSE{{/manifestFileLicenseBlocks}}",
+{{#authorsJsonLines}}
+  "author": "{{{.}}}",
+{{/authorsJsonLines}}
+{{#homepageUrlJsonLines}}
+  "homepage": "{{{.}}}",
+{{/homepageUrlJsonLines}}
+{{#repositoryUrlJsonLines}}
   "repository": {
     "type": "git",
-    "url": "{{{repositoryUrlJson}}}"
+    "url": "{{{.}}}"
   },
-{{/repositoryUrlJson}}
-{{#issueTrackerUrlJson}}
+{{/repositoryUrlJsonLines}}
+{{#issueTrackerUrlJsonLines}}
   "bugs": {
-    "url": "{{{issueTrackerUrlJson}}}"
+    "url": "{{{.}}}"
   },
-{{/issueTrackerUrlJson}}
+{{/issueTrackerUrlJsonLines}}
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
   "exports": {
@@ -93,8 +93,8 @@
     "@eslint/js": "^9.0",
     "typescript-eslint": "^8.0",
     "prettier": "^3.0",
-    "typedoc": "^0.28.0"{{#generateTests}},
+    "typedoc": "^0.28.0"{{#testBlocks}},
     "@faker-js/faker": "^9.9.0",
-    "testcontainers": "^12.0"{{/generateTests}}
+    "testcontainers": "^12.0"{{/testBlocks}}
   }
 }

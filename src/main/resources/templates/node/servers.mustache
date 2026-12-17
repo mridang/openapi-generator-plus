@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import { ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyServerVariables}} } from './server-configuration{{importFileExtension}}';
+import { ServerConfiguration{{#serverVariableImportBlocks}}, ServerVariable{{/serverVariableImportBlocks}} } from './server-configuration{{importFileExtension}}';
 
 /**
  * Generated server configurations from the OpenAPI specification.
@@ -22,24 +22,24 @@ import { ServerConfiguration{{#hasAnyServerVariables}}, ServerVariable{{/hasAnyS
  * ```
  */
 export class Servers {
-{{#decided.clientServerConfigs}}
+{{#serverRows}}
   /**
-   * Server {{serverIndex}}: {{serverUrl}}{{#serverDescription}}
+   * Server {{serverIndex}}: {{serverUrl}}{{#descriptionLines}}
    *
-   * {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
+   * {{{.}}}{{/descriptionLines}}
    */
-{{#hasVariables}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
+{{#variableBlocks}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
     '{{{serverUrl}}}',
-    {{#serverDescription}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}},
+    {{{descriptionValue}}},
     {
-{{#serverVariables}}      '{{varName}}': new ServerVariable({{#lambda.tsString}}{{{varDefault}}}{{/lambda.tsString}}, {{#varDescription}}{{#lambda.tsString}}{{{varDescription}}}{{/lambda.tsString}}{{/varDescription}}{{^varDescription}}null{{/varDescription}}, {{#hasEnumValues}}[{{#varEnumValues}}{{#lambda.tsString}}{{{.}}}{{/lambda.tsString}}{{^-last}}, {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}){{^-last}},{{/-last}}
-{{/serverVariables}}    },
-    {{#serverName}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/serverName}}{{^serverName}}null{{/serverName}}
-  );{{/hasVariables}}{{^hasVariables}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrl}}}', {{#serverDescription}}{{#lambda.tsString}}{{{serverDescription}}}{{/lambda.tsString}}{{/serverDescription}}{{^serverDescription}}null{{/serverDescription}}, {}, {{#serverName}}{{#lambda.tsString}}{{{serverName}}}{{/lambda.tsString}}{{/serverName}}{{^serverName}}null{{/serverName}});{{/hasVariables}}
+{{#variables}}      '{{varName}}': new ServerVariable({{{defaultValue}}}, {{{descriptionValue}}}, [{{{enumValues}}}]){{separator}}
+{{/variables}}    },
+    {{{nameValue}}}
+  );{{/variableBlocks}}{{#plainBlocks}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrl}}}', {{{descriptionValue}}}, {}, {{{nameValue}}});{{/plainBlocks}}
 
-{{/decided.clientServerConfigs}}
+{{/serverRows}}
   /** All server configurations in declaration order. */
-  public static readonly ALL: readonly ServerConfiguration[] = [{{#decided.clientServerConfigs}}Servers.SERVER_{{serverIndex}}{{^-last}}, {{/-last}}{{/decided.clientServerConfigs}}];
+  public static readonly ALL: readonly ServerConfiguration[] = [{{#serverNames}}Servers.SERVER_{{serverIndex}}{{separator}}{{/serverNames}}];
 
   /**
    * The server the specification gives the name `name` (OpenAPI 3.2 `name`).

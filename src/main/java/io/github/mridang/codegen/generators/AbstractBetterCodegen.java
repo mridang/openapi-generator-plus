@@ -3758,6 +3758,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The text as it stands between the quotes of a JSON or TOML basic string, as the
+     * {@code doubleQuotedBody} lambda writes it, for a language that prepares manifest values itself.
+     */
+    protected static String doubleQuotedBodyOf(String text) {
+        final String literal = toDoubleQuotedLiteral(text);
+        return literal.substring(1, literal.length() - 1);
+    }
+
+    /**
      * Renders text as a double-quoted JSON or TOML basic string: backslash,
      * quote and CR/LF/TAB escaped, whatever the SDK language.
      *

@@ -1,0 +1,190 @@
+package io.github.mridang.codegen.generators.node;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+
+/** The values and lists the logicless templates of the client and its supporting files read. */
+final class NodeSupportBlocks {
+
+    private static final List<String> CHECK_KEYWORDS = List.of("minLength", "maxLength", "pattern", "minimum",
+            "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minItems", "maxItems",
+            "minProperties", "maxProperties");
+
+    private final DocText doc;
+    private final UnaryOperator<String> literal;
+    private final UnaryOperator<String> manifestText;
+
+    /**
+     * @param doc the doc comment rules of the language
+     * @param literal how a text is written as a TypeScript string literal
+     * @param manifestText how a text is written inside the quotes of a JSON string
+     */
+    NodeSupportBlocks(DocText doc, UnaryOperator<String> literal, UnaryOperator<String> manifestText) {
+        this.doc = doc;
+        this.literal = literal;
+        this.manifestText = manifestText;
+    }
+
+    private static boolean on(@Nullable Object value) {
+        if (value instanceof List) {
+            return !((List<?>) value).isEmpty();
+        }
+        return NodeTemplateBlocks.truthy(value);
+    }
+
+    private static List<Boolean> when(@Nullable Object value) {
+        return OptionalBlock.when(on(value));
+    }
+
+    private static List<?> list(@Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
+    }
+
+    private static String text(@Nullable Object value) {
+        return NodeTemplateBlocks.string(value);
+    }
+
+    /**
+     * Puts the lists of every supporting file that has its decisions on the shared data.
+     *
+     * @param data the template data, after the shared decisions were made
+     */
+    void apply(Map<String, Object> data) {
+        client(data);
+        barrel(data);
+        servers(data);
+        manifest(data);
+        constraints(data);
+    }
+
+    /** Puts the lists of the client class. */
+    void client(Map<String, Object> data) {
+        final List<?> schemes = list(data.get("clientSchemes"));
+        data.put("firstClientSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        data.put("noClientSchemeBlocks", OptionalBlock.when(!on(data.get("hasClientSchemes"))));
+    }
+
+    /** Puts the lists of the package entry point. */
+    void barrel(Map<String, Object> data) {
+        for (final String flag : List.of("BasicAuth", "DigestAuth", "ApiKeyAuth", "OAuth2ClientCredentials",
+                "OAuth2Password", "OAuth2AuthorizationCode", "OAuth2Implicit", "OAuth2DeviceAuthorization",
+                "OpenIdConnect")) {
+            data.put("barrel" + flag + "Blocks", when(data.get("has" + flag)));
+        }
+        data.put("barrelClientAuthMethodBlocks", OptionalBlock.when(
+                on(data.get("hasOAuth2ClientCredentials")) || on(data.get("hasOAuth2Password"))));
+    }
+
+    /** Puts the lists of the servers class and of each of its servers. */
+    void servers(Map<String, Object> data) {
+        data.put("serverVariableImportBlocks", when(data.get("hasAnyServerVariables")));
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<Map<String, Object>> names = new ArrayList<>();
+        final List<?> configs = list(data.get("serverConfigs"));
+        for (int i = 0; i < configs.size(); i++) {
+            final Map<?, ?> server = (Map<?, ?>) configs.get(i);
+            final Map<String, Object> row = new HashMap<>();
+            row.put("serverIndex", server.get("serverIndex"));
+            row.put("serverUrl", server.get("serverUrl"));
+            row.put("descriptionLines", NodeTemplateBlocks.text(server.get("serverDescription"), doc::line));
+            row.put("descriptionValue", literalOrNull(server.get("serverDescription")));
+            row.put("nameValue", literalOrNull(server.get("serverName")));
+            row.put("plainBlocks", OptionalBlock.when(!on(server.get("hasVariables"))));
+            final List<?> declared = list(server.get("serverVariables"));
+            final List<Map<String, Object>> variables = new ArrayList<>();
+            for (int j = 0; j < declared.size(); j++) {
+                final Map<?, ?> variable = (Map<?, ?>) declared.get(j);
+                final List<String> values = new ArrayList<>();
+                if (on(variable.get("hasEnumValues"))) {
+                    list(variable.get("varEnumValues")).forEach(value -> values.add(literal.apply(text(value))));
+                }
+                variables.add(Map.of(
+                        "varName", text(variable.get("varName")),
+                        "defaultValue", literal.apply(text(variable.get("varDefault"))),
+                        "descriptionValue", literalOrNull(variable.get("varDescription")),
+                        "enumValues", String.join(", ", values),
+                        "separator", j + 1 < declared.size() ? "," : ""));
+            }
+            row.put("variableBlocks", on(server.get("hasVariables"))
+                    ? List.of(Map.of("variables", variables)) : List.of());
+            rows.add(row);
+            names.add(Map.of("serverIndex", text(server.get("serverIndex")),
+                    "separator", i + 1 < configs.size() ? ", " : ""));
+        }
+        data.put("serverRows", rows);
+        data.put("serverNames", names);
+    }
+
+    private String literalOrNull(@Nullable Object value) {
+        return on(value) ? literal.apply(text(value)) : "null";
+    }
+
+    /** Puts the lists of the package manifest. */
+    void manifest(Map<String, Object> data) {
+        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"), manifestText));
+        final boolean described = on(data.get("appDescription"));
+        final Object subject = on(data.get("appName")) ? data.get("appName") : data.get("npmName");
+        data.put("manifestSubjects", OptionalBlock.of(described ? null : text(subject)));
+        data.put("manifestLicenseIds", on(data.get("licenseIsSpdx"))
+                ? List.of(text(data.get("licenseId"))) : List.of());
+        data.put("manifestFileLicenseBlocks", OptionalBlock.when(!on(data.get("licenseIsSpdx"))));
+        for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {
+            data.put(key + "Lines", NodeTemplateBlocks.text(data.get(key), UnaryOperator.identity()));
+        }
+    }
+
+    /** Puts the lists of the constraint validator on its models, properties and checks. */
+    @SuppressWarnings("unchecked")
+    void constraints(Map<String, Object> data) {
+        for (final Object entry : list(data.get("constraintModels"))) {
+            final CodegenModel model = (CodegenModel) entry;
+            model.vendorExtensions.put("nodeClassnameLiteral", literal.apply(model.classname));
+            for (final Object item : list(model.vendorExtensions.get("constraintProps"))) {
+                final Map<String, Object> property = (Map<String, Object>) item;
+                property.put("nameLiteral", literal.apply(text(property.get("name"))));
+                property.put("nestedModels", on(property.get("hasNestedModel"))
+                        ? List.of(text(property.get("nestedModel"))) : List.of());
+                property.put("nestedItemsModels", on(property.get("hasNestedItemsModel"))
+                        ? List.of(text(property.get("nestedItemsModel"))) : List.of());
+                for (final Object found : list(property.get("checks"))) {
+                    check((Map<String, Object>) found);
+                }
+            }
+        }
+    }
+
+    private void check(Map<String, Object> check) {
+        for (final String keyword : CHECK_KEYWORDS) {
+            check.put(keyword + "Blocks", OptionalBlock.when(keyword.equals(check.get("keyword"))));
+        }
+        check.put("messageLiteral", literal.apply(text(check.get("message"))));
+        check.put("patternLiteral", literal.apply(text(check.get("pattern"))));
+    }
+
+    /**
+     * Puts the lists of a scheme authenticator class on its context.
+     *
+     * @param context the context of the class
+     */
+    static void schemeAuthenticator(Map<String, Object> context) {
+        context.put("deprecatedSchemeBlocks", when(context.get("schemeDeprecated")));
+        context.put("metadataUrlBlocks", when(context.get("hasOAuth2MetadataUrl")));
+        final List<?> params = list(context.get("constructorParams"));
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < params.size(); i++) {
+            final Map<?, ?> param = (Map<?, ?>) params.get(i);
+            rows.add(Map.of("name", text(param.get("name")), "type", text(param.get("type")),
+                    "optionalBlocks", when(param.get("optional")),
+                    "separator", i + 1 < params.size() ? ", " : ""));
+        }
+        context.put("parameterRows", rows);
+        context.put("superItems", NodeOperationBlocks.separated(list(context.get("superArgs")), ", "));
+    }
+}
