@@ -387,7 +387,7 @@ func (o {{classname}}) GetAdditionalProperties() map[string]{{{additionalPropert
 {{/openProperties}}
 {{#hasFields}}
 // New{{classname}} creates a new {{classname}} instance.
-func New{{classname}}({{#constructorFields}}{{#lambda.ctorParam}}{{camelName}}{{/lambda.ctorParam}} {{{typeText}}}{{^-last}}, {{/-last}}{{/constructorFields}}) *{{classname}} {
+func New{{classname}}({{#constructorFields}}{{argName}} {{{typeText}}}{{^-last}}, {{/-last}}{{/constructorFields}}) *{{classname}} {
 {{#presetFields}}
 	var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
 {{/presetFields}}
@@ -396,7 +396,7 @@ func New{{classname}}({{#constructorFields}}{{#lambda.ctorParam}}{{camelName}}{{
 		AdditionalProperties: make(map[string]{{{additionalPropertiesType}}}),
 {{/openProperties}}
 {{#constructorFields}}
-		{{name}}: {{#lambda.ctorParam}}{{camelName}}{{/lambda.ctorParam}},
+		{{name}}: {{argName}},
 {{/constructorFields}}
 {{#presetFields}}
 {{#required}}

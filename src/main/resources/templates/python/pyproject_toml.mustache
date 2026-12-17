@@ -1,7 +1,7 @@
 [project]
 name = "{{projectName}}"
 version = "{{packageVersion}}"
-description = {{#lambda.doubleQuoted}}{{#appDescription}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/appDescription}}{{^appDescription}}{{projectName}} - OpenAPI client{{/appDescription}}{{/lambda.doubleQuoted}}
+description = "{{#lambda.doubleQuotedBody}}{{#appDescription}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/appDescription}}{{^appDescription}}{{projectName}} - OpenAPI client{{/appDescription}}{{/lambda.doubleQuotedBody}}"
 {{#decided.clientSpdxLicense}}license = "{{licenseId}}"{{/decided.clientSpdxLicense}}{{^decided.clientSpdxLicense}}license = {file = "LICENSE"}{{/decided.clientSpdxLicense}}
 requires-python = ">=3.10"
 {{#decided.clientAuthored}}

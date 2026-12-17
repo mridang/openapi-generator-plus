@@ -1695,6 +1695,11 @@ public final class DecidedModel {
         return rawType;
     }
 
+    /** The name of the type as the name of a local declaration. */
+    public String variableName() {
+        return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(typeName());
+    }
+
     public ModelId id() {
         return id;
     }

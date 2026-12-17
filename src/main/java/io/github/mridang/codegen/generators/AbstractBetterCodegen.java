@@ -8136,6 +8136,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
                             for (final Map<String, String> ev : enumVals) {
                                 ev.put("nameLowercase", String.valueOf(ev.get("name")).toLowerCase(Locale.ROOT));
+                                ev.put("identifierPart", String.valueOf(ev.get("name")).replaceAll("[^A-Za-z0-9]", ""));
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);

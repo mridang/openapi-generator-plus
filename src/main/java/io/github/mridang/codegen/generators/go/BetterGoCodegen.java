@@ -295,17 +295,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                                         fragment.execute()))));
 
         additionalProperties.put(
-                "goIdentPart",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("[^A-Za-z0-9]", "")));
-
-        additionalProperties.put(
-                "goStringLiteral",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
-
-        additionalProperties.put(
                 "goLineComment",
                 (Mustache.Lambda)
                         (fragment, writer) ->
@@ -1590,6 +1579,14 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return Map.of("api/response_headers.mustache", Path.of(
                 getOutputDir(), "pkg", "options",
                 NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
+    }
+
+
+    /** Registers {@code goStringLiteral}, which escapes text for the body of a Go string literal. */
+    @Override
+    protected com.google.common.collect.ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
+        return super.addMustacheLambdas()
+                .put("goStringLiteral", (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
     }
 
 }

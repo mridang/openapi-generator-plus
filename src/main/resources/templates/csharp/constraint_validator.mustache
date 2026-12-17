@@ -48,9 +48,9 @@ internal static class ConstraintValidator
             return;
         }
 {{#decided.clientConstraintModels}}
-        if (value is global::{{packageName}}.Models.{{classname}} {{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}Model && value.GetType() == typeof(global::{{packageName}}.Models.{{classname}}))
+        if (value is global::{{packageName}}.Models.{{classname}} {{vendorExtensions.decided.variableName}}Model && value.GetType() == typeof(global::{{packageName}}.Models.{{classname}}))
         {
-            Validate{{classname}}({{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}Model, prefix);
+            Validate{{classname}}({{vendorExtensions.decided.variableName}}Model, prefix);
             return;
         }
 {{/decided.clientConstraintModels}}

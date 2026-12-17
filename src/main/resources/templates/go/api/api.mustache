@@ -57,7 +57,7 @@ type {{serverTypeName}}{{enumTypeName}} string
 
 const (
 {{#decided.rowValues}}
-	{{serverTypeName}}{{enumTypeName}}{{#goIdentPart}}{{{name}}}{{/goIdentPart}} {{serverTypeName}}{{enumTypeName}} = "{{#goStringLiteral}}{{{value}}}{{/goStringLiteral}}"
+	{{serverTypeName}}{{enumTypeName}}{{{identifierPart}}} {{serverTypeName}}{{enumTypeName}} = "{{#lambda.goStringLiteral}}{{{value}}}{{/lambda.goStringLiteral}}"
 {{/decided.rowValues}}
 )
 {{/decided.rowEnumerated}}{{/serverVariables}}
@@ -81,7 +81,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 	value{{pascalName}} := {{#decided.rowEnumerated}}string(s.{{pascalName}}){{/decided.rowEnumerated}}{{^decided.rowEnumerated}}s.{{pascalName}}{{/decided.rowEnumerated}}
 {{#defaultValue}}
 	if value{{pascalName}} == "" {
-		value{{pascalName}} = "{{#goStringLiteral}}{{{defaultValue}}}{{/goStringLiteral}}"
+		value{{pascalName}} = "{{#lambda.goStringLiteral}}{{{defaultValue}}}{{/lambda.goStringLiteral}}"
 	}
 {{/defaultValue}}
 	url = strings.ReplaceAll(url, "{" + "{{name}}" + "}", value{{pascalName}})
@@ -229,8 +229,8 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
-		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
+		operationID:  "{{#lambda.goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.goStringLiteral}}",
+		urlTemplate:  "{{#lambda.goStringLiteral}}{{{path}}}{{/lambda.goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",
@@ -318,8 +318,8 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	{{#vendorExtensions.decided.opStreamsBinary}}streamed, err := a.invokeApiForStream({{/vendorExtensions.decided.opStreamsBinary}}{{^vendorExtensions.decided.opStreamsBinary}}response, err := a.invokeApi({{/vendorExtensions.decided.opStreamsBinary}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
-		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
+		operationID:  "{{#lambda.goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.goStringLiteral}}",
+		urlTemplate:  "{{#lambda.goStringLiteral}}{{{path}}}{{/lambda.goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",

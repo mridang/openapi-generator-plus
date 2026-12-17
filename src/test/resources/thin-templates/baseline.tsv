@@ -15,9 +15,6 @@ csharp/api/options.mustache	section:isCursor	2
 csharp/api/options.mustache	section:pluralExamples	2
 csharp/api/options.mustache	section:requiredNullable	1
 csharp/api_info.mustache	lambda:slashComment	2
-csharp/auth/scheme_authenticator.mustache	section:namespaceSuffix	1
-csharp/client.mustache	section:namespaceSuffix	1
-csharp/constraint_validator.mustache	lambda:camelcase	2
 csharp/constraint_validator.mustache	section:checks	1
 csharp/constraint_validator.mustache	section:hasNestedItemsModel	1
 csharp/constraint_validator.mustache	section:hasNestedModel	1
@@ -43,9 +40,7 @@ csharp/object_serializer.mustache	section:tupleTypes	2
 csharp/readme.mustache	section:hasPagedOperation	1
 csharp/skills.mustache	section:hasPagedOperation	1
 csharp/skills.mustache	section:isEnum	1
-csharp/test/ClientTest.mustache	section:namespaceSuffix	1
 csharp/test/ObjectSerializerTest.mustache	section:tupleTypes	1
-csharp/test/SchemeAuthenticatorTest.mustache	section:namespaceSuffix	27
 dart/abstract_api_client.mustache	section:nameLower	1
 dart/api/api.mustache	lambda:dartDocLines	21
 dart/api/api.mustache	section:decode	4
@@ -361,9 +356,7 @@ elixir/test/scheme_authenticator_test.mustache	section:credentials	1
 elixir/test/scheme_authenticator_test.mustache	section:isBasic	1
 elixir/test/scheme_authenticator_test.mustache	section:metadataUrlTest	1
 go/api/api.mustache	section:defaultValue	1
-go/api/api.mustache	section:goIdentPart	1
 go/api/api.mustache	section:goLineComment	4
-go/api/api.mustache	section:goStringLiteral	6
 go/api/api.mustache	section:hasCivilImport	1
 go/api/api.mustache	section:hasDecimalImport	1
 go/api/api.mustache	section:hasIoImport	1
@@ -375,7 +368,6 @@ go/api/api.mustache	section:hasUuidImport	1
 go/api/api.mustache	section:schemeIds	2
 go/api/api.mustache	section:vendorExtensions.hasMultipleConsumes	5
 go/api/api.mustache	section:vendorExtensions.returnByValue	8
-go/api/operation_pages.mustache	section:goStringLiteral	6
 go/api/operation_prelude.mustache	section:vendorExtensions.hasMultipleConsumes	1
 go/api/operation_prelude.mustache	section:vendorExtensions.hasRequiredOptionsParam	1
 go/api/options.mustache	section:enumDescription	1
@@ -397,7 +389,6 @@ go/api/response_headers.mustache	section:goLineComment	1
 go/api_info.mustache	lambda:slashComment	2
 go/auth/scheme_authenticator.mustache	section:envName	1
 go/constraint_validator.mustache	section:checks	1
-go/constraint_validator.mustache	section:goStringLiteral	5
 go/constraint_validator.mustache	section:hasChecks	2
 go/constraint_validator.mustache	section:hasNestedItemsModel	1
 go/constraint_validator.mustache	section:hasNestedModel	1
@@ -414,8 +405,6 @@ go/constraint_validator.mustache	section:isMinimum	1
 go/constraint_validator.mustache	section:isMultipleOf	1
 go/constraint_validator.mustache	section:isPattern	3
 go/constraint_validator.mustache	section:vendorExtensions.constraintProps	2
-go/default_api_client.mustache	section:goStringLiteral	1
-go/models/model.mustache	lambda:ctorParam	2
 go/models/model.mustache	section:deprecationMessage	2
 go/models/model.mustache	section:duration	1
 go/models/model.mustache	section:goVarName	9
@@ -426,10 +415,7 @@ go/models/model.mustache	section:vendorExtensions.pluralExamples	1
 go/models/unmarshal_json.mustache	section:bytes	1
 go/readme.mustache	section:hasPagedOperation	1
 go/servers.mustache	section:goBlockComment	2
-go/servers.mustache	section:goStringLiteral	7
-go/skills.mustache	lambda:camelcase	2
 go/skills.mustache	section:hasPagedOperation	1
-go/test/default_api_client_unit_test.mustache	section:goStringLiteral	3
 go/test/object_serializer_test.mustache	section:isEnum	2
 go/test/object_serializer_test.mustache	section:model.vendorExtensions.decided.genericArity	2
 java/api/api.mustache	section:hasBodyReturn	1
@@ -1024,7 +1010,6 @@ python/models/model.mustache	section:model.imports	2
 python/models/model.mustache	section:vendorExtensions.decidedEnum	1
 python/models/model.mustache	section:vendorExtensions.pluralExamples	1
 python/models/model.mustache	section:vendorExtensions.typeImports	5
-python/pyproject_toml.mustache	lambda:doubleQuoted	1
 python/readme.mustache	lambda:snakecase	1
 python/readme.mustache	section:binaryStreamExample	3
 python/readme.mustache	section:hasPagedOperation	1

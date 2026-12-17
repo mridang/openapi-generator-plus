@@ -24,14 +24,14 @@ var (
 	/* Server{{serverIndex}} is the server configuration for: {{#goBlockComment}}{{{serverUrl}}}{{/goBlockComment}}{{#decided.rowServerDescription}}
 	 * {{#goBlockComment}}{{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/goBlockComment}}{{/decided.rowServerDescription}} */
 	Server{{serverIndex}} = NewNamedServerConfiguration(
-		"{{#decided.rowServerName}}{{#goStringLiteral}}{{{serverName}}}{{/goStringLiteral}}{{/decided.rowServerName}}",
-		"{{#goStringLiteral}}{{{serverUrl}}}{{/goStringLiteral}}",
-		"{{#decided.rowServerDescription}}{{#goStringLiteral}}{{{serverDescription}}}{{/goStringLiteral}}{{/decided.rowServerDescription}}",
+		"{{#decided.rowServerName}}{{#lambda.goStringLiteral}}{{{serverName}}}{{/lambda.goStringLiteral}}{{/decided.rowServerName}}",
+		"{{#lambda.goStringLiteral}}{{{serverUrl}}}{{/lambda.goStringLiteral}}",
+		"{{#decided.rowServerDescription}}{{#lambda.goStringLiteral}}{{{serverDescription}}}{{/lambda.goStringLiteral}}{{/decided.rowServerDescription}}",
 		{{#decided.rowVariables}}map[string]ServerVariable{
-{{#serverVariables}}			"{{#goStringLiteral}}{{{varName}}}{{/goStringLiteral}}": NewServerVariable(
-				"{{#goStringLiteral}}{{{varDefault}}}{{/goStringLiteral}}",
-				"{{#decided.rowVarDescription}}{{#goStringLiteral}}{{{varDescription}}}{{/goStringLiteral}}{{/decided.rowVarDescription}}",
-				{{#decided.rowEnumerated}}[]string{ {{#decided.rowVarValues}}"{{#goStringLiteral}}{{{.}}}{{/goStringLiteral}}"{{^-last}}, {{/-last}}{{/decided.rowVarValues}} }{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}nil{{/decided.rowEnumerated}},
+{{#serverVariables}}			"{{#lambda.goStringLiteral}}{{{varName}}}{{/lambda.goStringLiteral}}": NewServerVariable(
+				"{{#lambda.goStringLiteral}}{{{varDefault}}}{{/lambda.goStringLiteral}}",
+				"{{#decided.rowVarDescription}}{{#lambda.goStringLiteral}}{{{varDescription}}}{{/lambda.goStringLiteral}}{{/decided.rowVarDescription}}",
+				{{#decided.rowEnumerated}}[]string{ {{#decided.rowVarValues}}"{{#lambda.goStringLiteral}}{{{.}}}{{/lambda.goStringLiteral}}"{{^-last}}, {{/-last}}{{/decided.rowVarValues}} }{{/decided.rowEnumerated}}{{^decided.rowEnumerated}}nil{{/decided.rowEnumerated}},
 			),
 {{/serverVariables}}		}{{/decided.rowVariables}}{{^decided.rowVariables}}map[string]ServerVariable{}{{/decided.rowVariables}},
 	)

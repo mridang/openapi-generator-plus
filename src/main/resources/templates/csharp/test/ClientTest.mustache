@@ -1265,7 +1265,7 @@ public sealed class ClientTest : IDisposable
     public void TheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares()
     {
 {{#decided.clientClientSchemes}}
-        Assert.NotNull(typeof({{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}));
+        Assert.NotNull(typeof({{packageName}}.{{authNamespace}}.{{className}}));
 {{/decided.clientClientSchemes}}
     }
 
