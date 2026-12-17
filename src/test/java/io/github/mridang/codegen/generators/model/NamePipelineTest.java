@@ -254,6 +254,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void theNameOfATypeDecidedFromItsKeyTakesTheForbiddenPrefix() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        assertEquals("ModelString", NamePipeline.typeName("String", d, INPUT));
+        assertEquals("ModelString", NamePipeline.typeName("ModelString", d, INPUT));
+    }
+
+    @Test
     void aTypeNameThatIsNotForbiddenIsKept() {
         assertEquals("Strings", NamePipeline.freeForbiddenTypeName("Strings", JAVA));
     }

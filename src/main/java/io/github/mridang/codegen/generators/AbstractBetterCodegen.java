@@ -9923,6 +9923,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (!descriptor.inlineEnumsNamedByOwner()) {
+            if (declaresInlineEnumsBesideOwner(descriptor) && prop.isEnum && !prop.isEnumRef
+                    && !descriptor.rawEnumDefaults() && !descriptor.discriminatorDefaultIsLiteral()) {
+                // The enum is a top-level type named after its owning model, so the member is qualified by it.
+                final String member = enumMemberForQuotedLiteral(prop, literal);
+                return member == null ? null
+                        : schemaDefaults.formatEnumDefault(child.classname + prop.enumName, member);
+            }
             return discriminatorDefaultFor(prop, literal);
         }
         // An enum-typed discriminator defaults to the member with the mapping's wire value, because
@@ -9937,6 +9944,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // An inline enum is named after its owning model, as the property type is.
         final String enumType = prop.isEnumRef ? prop.dataType : child.classname + prop.enumName;
         return ModelDescriptor.fill(Objects.requireNonNull(descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER)), enumType, member);
+    }
+
+    /** Whether an inline enum is a type of its own next to its owner, named owner, property, suffix. */
+    private static boolean declaresInlineEnumsBesideOwner(final ModelDescriptor descriptor) {
+        return descriptor.inlineEnumTypeSuffix() != null && descriptor.inlineEnumName() == null
+                && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) != null;
     }
 
     /** Whether a rendered literal is a string in double or single quotes. */
