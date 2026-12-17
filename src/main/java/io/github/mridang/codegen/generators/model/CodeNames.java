@@ -475,6 +475,10 @@ public final class CodeNames {
         if (escaped) {
             return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(stem) + "Enum";
         }
+        if (stem.indexOf('_') > 0) {
+            // A snake-case field (action_type) names its enum as the declaration does, ActionTypeEnum.
+            return pascalName + "Enum";
+        }
         return Character.toUpperCase(stem.charAt(0)) + stem.substring(1) + "Enum";
     }
 

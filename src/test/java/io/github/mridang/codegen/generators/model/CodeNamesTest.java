@@ -46,6 +46,14 @@ class CodeNamesTest {
     }
 
     @Test
+    void anInlineEnumOfASnakeCaseFieldIsNamedInPascalCase() {
+        CodeNames names = new CodeNames(RubyModelDescriptor.DESCRIPTOR, PipelineInput.DEFAULT::sanitize,
+                () -> PipelineInput.DEFAULT);
+        assertEquals("ActionTypeEnum", names.enumTypeName("action_type", "action_type", "ActionType"));
+        assertEquals("StatusEnum", names.enumTypeName("status", "status", "Status"));
+    }
+
+    @Test
     void aReservedMethodNameTakesThePrefixOfItsLanguage() {
         assertEquals("call_end", names(RubyModelDescriptor.DESCRIPTOR).methodName("end"));
     }
