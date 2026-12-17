@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 class ModelDescriptorTest {
 
     private static final Set<Class<?>> CLOSED_SET = new java.util.HashSet<>(Arrays.<Class<?>>asList(
-            String.class, boolean.class, int.class, Map.class, Set.class, List.class));
+            String.class, boolean.class, int.class, Map.class, Set.class, List.class, ShapeCodec.class));
 
     private static void assertRejected(ModelDescriptor.Builder b, String message) {
         IllegalStateException e = assertThrows(IllegalStateException.class, b::build);
