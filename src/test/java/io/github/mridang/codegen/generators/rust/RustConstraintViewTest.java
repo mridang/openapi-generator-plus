@@ -19,7 +19,7 @@ class RustConstraintViewTest {
     @Test
     void theModelIsATupleOrNamed() {
         model.classname = "Pet";
-        assertEquals("Pet", view.classname());
+        assertEquals("Pet", view.constraintModel());
         assertEquals(YES, view.named());
         assertEquals(NO, view.tupleModel());
         model.vendorExtensions.put("isTuple", true);

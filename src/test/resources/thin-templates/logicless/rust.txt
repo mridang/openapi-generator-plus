@@ -268,7 +268,7 @@ loop rustApi.tagSummaries
 loop rustApi.terminators
 loop rustApi.urlImports
 loop rustApi.valueSerializerImports
-loop rustClient.anyOauth2
+loop rustClient.oauthModules
 loop rustClient.apiKeyAuth
 loop rustClient.apiKeyHeaders
 loop rustClient.authorizationCode

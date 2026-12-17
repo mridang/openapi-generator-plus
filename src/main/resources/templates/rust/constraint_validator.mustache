@@ -237,7 +237,7 @@ fn join(path: &str, name: &str) -> String {
 {{#rustClient.constraintModels}}
 {{#tupleModel}}
 
-impl Validated for crate::models::{{classname}} {
+impl Validated for crate::models::{{constraintModel}} {
     /// A tuple has no named properties, so the element positions are not
     /// checked by the opt-in validator (see the rust AGENTS.md).
     fn validate(&self, _path: &str) -> Result<(), ConfigurationException> {
@@ -247,7 +247,7 @@ impl Validated for crate::models::{{classname}} {
 {{/tupleModel}}
 {{#named}}
 
-impl Validated for crate::models::{{classname}} {
+impl Validated for crate::models::{{constraintModel}} {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
 {{#properties}}
 {{#checked}}
@@ -284,13 +284,13 @@ impl Validated for crate::models::{{classname}} {
 /// one, passes.
 pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationException> {
 {{#rustClient.constraintModels}}
-    if let Some(model) = body.downcast_ref::<crate::models::{{classname}}>() {
+    if let Some(model) = body.downcast_ref::<crate::models::{{constraintModel}}>() {
         return model.validate("");
     }
-    if let Some(models) = body.downcast_ref::<Vec<crate::models::{{classname}}>>() {
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::{{constraintModel}}>>() {
         return models.validate("");
     }
-    if let Some(model) = body.downcast_ref::<Option<crate::models::{{classname}}>>() {
+    if let Some(model) = body.downcast_ref::<Option<crate::models::{{constraintModel}}>>() {
         return model.validate("");
     }
 {{/rustClient.constraintModels}}

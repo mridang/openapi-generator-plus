@@ -29,10 +29,6 @@ public final class RustEnumView {
         return decided.typeName();
     }
 
-    public String classname() {
-        return RustTexts.text(model.classname);
-    }
-
     public String rawType() {
         return RustTexts.text(decided.rawType());
     }

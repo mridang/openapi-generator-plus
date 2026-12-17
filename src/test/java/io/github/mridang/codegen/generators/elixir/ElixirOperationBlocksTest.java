@@ -214,7 +214,7 @@ class ElixirOperationBlocksTest {
         assertThat(guards.get(1).exEmptyArguments()).isEmpty();
         assertThat(guards.get(2).exOptions()).containsExactly(true);
         assertThat(guards.get(2).exQueryComments()).containsExactly(true);
-        assertThat(guards.get(2).classname()).isEqualTo("PetApi");
+        assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }
 
     @Test

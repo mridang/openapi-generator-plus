@@ -1,9 +1,9 @@
 {{>api_info}}
 
-{{#rustClient.anyOauth2}}
+{{#rustClient.oauthModules}}
 mod oauth2_token_manager;
 pub use oauth2_token_manager::*;
-{{/rustClient.anyOauth2}}
+{{/rustClient.oauthModules}}
 
 {{#rustClient.clientCredentials}}
 pub mod client_auth_method;

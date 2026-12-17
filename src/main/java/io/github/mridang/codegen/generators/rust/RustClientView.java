@@ -59,7 +59,7 @@ public final class RustClientView {
         return flag(DecidedClient::clientHasApiKeyHeaderNames);
     }
 
-    public List<Boolean> anyOauth2() {
+    public List<Boolean> oauthModules() {
         return flag(DecidedClient::clientHasAnyOAuth2);
     }
 

@@ -2496,7 +2496,7 @@ collection rust.isServer
 collection rust.parentImported
 collection rust.underClient
 collection rust.underServer
-collection rustClient.anyOauth2
+collection rustClient.oauthModules
 collection rustClient.apiKeyAuth
 collection rustClient.apiKeyHeaders
 collection rustClient.authorizationCode

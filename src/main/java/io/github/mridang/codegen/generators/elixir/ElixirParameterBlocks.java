@@ -2,7 +2,6 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isSet;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
@@ -10,7 +9,6 @@ import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
 
 /** The blocks of one parameter in the logicless API template. */
-@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "reads the parameter it decides for")
 public final class ElixirParameterBlocks {
 
     private final CodegenParameter param;

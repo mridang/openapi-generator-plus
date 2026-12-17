@@ -21,7 +21,7 @@ public final class ElixirResponseHeaderBlocks {
 
     /** One row per declared header. */
     public List<Row> rows() {
-        return rows;
+        return java.util.Collections.unmodifiableList(rows);
     }
 
     /** One item when some header is read as more than text. */

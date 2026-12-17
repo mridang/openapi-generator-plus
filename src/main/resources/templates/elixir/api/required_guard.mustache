@@ -7,6 +7,6 @@
 {{/exQueryComments}}
     if {{#exArguments}}is_nil({{{name}}}){{/exArguments}}{{#exEmptyArguments}} or {{{name}}} == ""{{/exEmptyArguments}}{{#exOptions}}is_nil(options){{#exValueChecks}} or is_nil(options.{{{name}}}){{/exValueChecks}} or options.{{{name}}} == ""{{/exOptions}} do
       raise ArgumentError,
-            "Missing the required parameter '{{{name}}}' when calling {{{classname}}}.{{{operationId}}}"
+            "Missing the required parameter '{{{name}}}' when calling {{{apiModule}}}.{{{operationId}}}"
     end
 

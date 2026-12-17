@@ -2,7 +2,6 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static io.github.mridang.codegen.generators.elixir.ElixirTemplateView.isSet;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
@@ -19,7 +18,6 @@ import org.openapitools.codegen.CodegenParameter;
  * The blocks of one operation in the logicless API template. Every accessor that guards text returns a
  * list of no items or one item, and every accessor that fills text returns decided values.
  */
-@SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "reads the operation it decides for")
 public final class ElixirOperationBlocks {
 
     private final CodegenOperation op;
@@ -547,7 +545,7 @@ public final class ElixirOperationBlocks {
             return operationId;
         }
 
-        public String classname() {
+        public String apiModule() {
             return classname;
         }
 

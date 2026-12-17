@@ -39,7 +39,6 @@ class RustEnumViewTest {
         assertEquals(NO, view.integerForm());
         assertEquals(NO, view.rawForm());
         assertEquals("Status", view.typeName());
-        assertEquals("Status", view.classname());
     }
 
     @Test

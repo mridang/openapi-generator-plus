@@ -183,7 +183,7 @@ fn new_client() -> {{clientClassName}} {
 ```
 
 {{/rustClient.openIdConnect}}
-{{#rustClient.anyOauth2}}
+{{#rustClient.oauthModules}}
 ### OAuth2 token lifecycle
 
 #### Async authentication
@@ -221,7 +221,7 @@ fn new_authenticator() -> OAuth2ClientCredentialsAuthenticator {
 }
 ```
 
-{{/rustClient.anyOauth2}}
+{{/rustClient.oauthModules}}
 {{#rustClient.servers}}
 ### Hooks and telemetry
 

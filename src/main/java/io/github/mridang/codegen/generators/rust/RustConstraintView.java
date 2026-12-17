@@ -16,7 +16,7 @@ public final class RustConstraintView {
         this.model = model;
     }
 
-    public String classname() {
+    public String constraintModel() {
         return RustTexts.text(model.classname);
     }
 

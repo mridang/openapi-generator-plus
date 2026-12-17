@@ -18,8 +18,6 @@ public final class KotlinInfo {
     private final Map<String, Object> properties;
     private final UnaryOperator<String> comment;
 
-    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2",
-            justification = "the properties are read when the template asks, after later passes completed them")
     KotlinInfo(Map<String, Object> properties, UnaryOperator<String> comment) {
         this.properties = properties;
         this.comment = comment;

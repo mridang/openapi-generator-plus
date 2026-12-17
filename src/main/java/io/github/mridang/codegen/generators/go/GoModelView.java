@@ -2,7 +2,6 @@ package io.github.mridang.codegen.generators.go;
 
 import static io.github.mridang.codegen.generators.go.GoOperationView.set;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
@@ -24,7 +23,6 @@ public final class GoModelView {
     private final DecidedModel decided;
     private final DocText doc;
 
-    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "the model is only read, when the template asks")
     GoModelView(CodegenModel model, DecidedModel decided, DocText doc) {
         this.model = model;
         this.decided = decided;
@@ -333,7 +331,7 @@ public final class GoModelView {
 
         /** The description of the member as one line of a comment, when it has one. */
         public List<String> docs() {
-            return docs;
+            return java.util.Collections.unmodifiableList(docs);
         }
 
         /** One item when the member has no description, for the generated sentence. */
@@ -465,7 +463,6 @@ public final class GoModelView {
         private final CodegenProperty property;
         private final DocText doc;
 
-        @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "the property is only read, when the template asks")
         Property(CodegenProperty property, DocText doc) {
             this.property = property;
             this.doc = doc;

@@ -29,7 +29,7 @@ class RustClientViewTest {
         assertEquals(NO, view.apiKeyAuth());
         assertEquals(NO, view.basicAuth());
         assertEquals(NO, view.apiKeyHeaders());
-        assertEquals(NO, view.anyOauth2());
+        assertEquals(NO, view.oauthModules());
         assertEquals(NO, view.clientCredentials());
         assertEquals(NO, view.password());
         assertEquals(NO, view.passwordOnly());
@@ -58,7 +58,7 @@ class RustClientViewTest {
         assertEquals(YES, view.apiKeyAuth());
         assertEquals(YES, view.basicAuth());
         assertEquals(YES, view.apiKeyHeaders());
-        assertEquals(YES, view.anyOauth2());
+        assertEquals(YES, view.oauthModules());
         assertEquals(YES, view.clientCredentials());
         assertEquals(YES, view.password());
         assertEquals(NO, view.passwordOnly());
