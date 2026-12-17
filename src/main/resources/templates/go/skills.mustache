@@ -300,10 +300,18 @@ import (
 	"fmt"
 
 	"{{packageName}}/pkg"
-{{#firstOperations}}{{{vendorExtensions.goSnippetImports}}}{{/firstOperations}})
+{{#firstOperations}}
+{{#vendorExtensions.go.snippetModelImports}}
+	"{{packageName}}/pkg/models"
+{{/vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+{{/firstOperations}}
+)
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{{vendorExtensions.goSnippetParams}}}){{/firstOperations}} {
-	{{#firstOperations}}{{{vendorExtensions.goBlankResult}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx context.Context, client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
+	{{#firstOperations}}{{#vendorExtensions.go.valueResults}}_, {{/vendorExtensions.go.valueResults}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	var notFound *{{packageName}}.NotFoundException
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
@@ -377,9 +385,15 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{{vendorExtensions.goSnippetImports}}})
+{{#vendorExtensions.go.snippetModelImports}}
+	"{{packageName}}/pkg/models"
+{{/vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+)
 
-func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}, target string) error {
+func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
 	stream, err := client.{{baseName}}.{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -412,9 +426,15 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{{vendorExtensions.goSnippetImports}}})
+{{#vendorExtensions.go.snippetModelImports}}
+	"{{packageName}}/pkg/models"
+{{/vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+)
 
-func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}) error {
+func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -440,9 +460,15 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{{vendorExtensions.goSnippetImports}}})
+{{#vendorExtensions.go.snippetModelImports}}
+	"{{packageName}}/pkg/models"
+{{/vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+)
 
-func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetParams}}}) error {
+func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
 	feed, err := client.{{baseName}}.{{vendorExtensions.op.streamMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	if err != nil {
 		return err
@@ -474,9 +500,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{{vendorExtensions.goSnippetPagedImports}}})
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+)
 
-func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{{vendorExtensions.goSnippetPagedParams}}}) error {
+func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#options}}options *opts.{{{type}}}{{/options}}{{/vendorExtensions.go.snippetParameters}}) error {
 	list := client.{{baseName}}.{{vendorExtensions.op.pagesMethodName}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}})
 	for item, err := range list.Items() {
 		if err != nil {
@@ -540,16 +569,24 @@ import (
 	"time"
 
 	"{{packageName}}/pkg"
-{{#firstOperations}}{{{vendorExtensions.goSnippetImports}}}{{/firstOperations}})
+{{#firstOperations}}
+{{#vendorExtensions.go.snippetModelImports}}
+	"{{packageName}}/pkg/models"
+{{/vendorExtensions.go.snippetModelImports}}
+{{#vendorExtensions.go.snippetOptionsImports}}
+	opts "{{packageName}}/pkg/options"
+{{/vendorExtensions.go.snippetOptionsImports}}
+{{/firstOperations}}
+)
 
-func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{{vendorExtensions.goSnippetParams}}}){{/firstOperations}} {
+func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}WithCancel(client *{{packageName}}.Client{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{#pointers}}*{{/pointers}}{{#modelPrefixes}}models.{{/modelPrefixes}}{{{type}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}){{/firstOperations}} {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
 		time.Sleep(time.Second)
 		cancel()
 	}()
-	{{#firstOperations}}{{{vendorExtensions.goBlankResult}}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
+	{{#firstOperations}}{{#vendorExtensions.go.valueResults}}_, {{/vendorExtensions.go.valueResults}}{{/firstOperations}}err := client.{{baseName}}.{{#firstOperations}}{{operationId}}(ctx{{#vendorExtensions.decided.opSignatureArgs}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgs}}){{/firstOperations}}
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("cancelled")
 	}

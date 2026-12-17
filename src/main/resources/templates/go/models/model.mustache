@@ -536,7 +536,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#vendorExtensions.go.mappedDecoding}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
-	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
+	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	if err != nil {
 		return err
 	}
@@ -562,7 +562,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{discriminator}}}")
+		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	}
 	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
 	// previously returned nil silently, leaving the union uninitialized
@@ -670,7 +670,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{#vendorExtensions.go.mappedDecoding}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
-	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
+	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	if err != nil {
 		return err
 	}
@@ -696,7 +696,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.go.defaultVariants}}
 {{#vendorExtensions.go.strictDiscriminators}}
 	if discriminator == "" {
-		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{discriminator}}}")
+		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{vendorExtensions.go.discriminatorProperty}}}")
 	}
 	// Gap AU — unknown discriminator value. Other 11 SDKs throw; Go
 	// previously returned nil silently, leaving the union uninitialized

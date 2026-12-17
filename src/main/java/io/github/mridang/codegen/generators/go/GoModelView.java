@@ -132,6 +132,11 @@ public final class GoModelView {
         return types;
     }
 
+    /** The wire name of the property that selects the variant of a union. */
+    public String discriminatorProperty() {
+        return Objects.toString(decided.discriminator(), "");
+    }
+
     /** One item when the union selects its variant by a discriminator value. */
     public List<Boolean> mappedDecoding() {
         return OptionalBlock.when(decided.discriminatedByMapping());

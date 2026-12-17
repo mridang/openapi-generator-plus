@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.go;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
@@ -317,5 +318,103 @@ class GoOperationViewTest {
     assertEquals(OFF, v.bodyPaging());
     assertEquals(OFF, v.itemsFromBody());
     assertEquals(ON, v.itemsFromProperty());
+  }
+
+  private static GoOperationView decidedBy(java.util.Map<String, Object> decisions, @javax.annotation.Nullable String returns,
+      boolean modelBody) {
+    final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+    operation.returnType = returns;
+    operation.vendorExtensions.put("op", decisions);
+    if (modelBody) {
+      operation.bodyParam = new CodegenParameter();
+      operation.bodyParam.isModel = true;
+      operation.vendorExtensions.put("hasMultipleConsumes", true);
+    }
+    return new GoOperationView(operation, new DocText(new BetterGoCodegen().modelDescriptor()), null);
+  }
+
+  @Test
+  void theCallOptionsFollowTheStreamKindAndTheContentTypes() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.contentTypeOptions()).isEmpty();
+    assertThat(plain.streamOptions()).isEmpty();
+    assertThat(plain.reconnectionOptions()).isEmpty();
+    final GoOperationView events = decidedBy(java.util.Map.of("streamOnly", true, "streamsSse", true), null, true);
+    assertThat(events.contentTypeOptions()).hasSize(1);
+    assertThat(events.streamOptions()).hasSize(1);
+    assertThat(events.reconnectionOptions()).hasSize(1);
+  }
+
+  @Test
+  void theDecoderTransportAndDecodingFollowTheDecisions() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.typedDecoders()).isEmpty();
+    assertThat(plain.textDecoders()).hasSize(1);
+    assertThat(plain.bufferedCalls()).hasSize(1);
+    assertThat(plain.streamedCalls()).isEmpty();
+    assertThat(plain.plainDecoding()).hasSize(1);
+    assertThat(plain.statusDecoding()).isEmpty();
+    final GoOperationView other = decidedBy(java.util.Map.of("streamTyped", true, "streamItem", "Pet",
+        "streamsBinary", true, "hasMultiple2xx", true), null, false);
+    assertThat(other.typedDecoders()).containsExactly("Pet");
+    assertThat(other.textDecoders()).isEmpty();
+    assertThat(other.streamedCalls()).hasSize(1);
+    assertThat(other.bufferedCalls()).isEmpty();
+    assertThat(other.statusDecoding()).hasSize(1);
+    assertThat(other.plainDecoding()).isEmpty();
+  }
+
+  @Test
+  void aPageHasAFlagOnlyWhenItDeclaresOne() {
+    assertThat(decidedBy(java.util.Map.of(), "Page", false).pageFlags()).isEmpty();
+    assertThat(decidedBy(java.util.Map.of(), "Page", false).unflaggedPages()).hasSize(1);
+    final GoOperationView flagged = decidedBy(java.util.Map.of("pagination",
+        java.util.Map.of("hasHasMore", true, "hasMorePropertyName", "HasMore")), "Page", false);
+    assertThat(flagged.pageFlags()).containsExactly(java.util.Map.of("type", "Page", "property", "HasMore"));
+    assertThat(flagged.unflaggedPages()).isEmpty();
+  }
+
+  @Test
+  void theResultMethodsAndScopesFollowTheOperation() {
+    final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);
+    assertThat(plain.voidResults()).hasSize(1);
+    assertThat(plain.valueResults()).isEmpty();
+    assertThat(plain.plainMethods()).hasSize(1);
+    assertThat(plain.streamMethods()).isEmpty();
+    assertThat(plain.scopeless()).hasSize(1);
+    assertThat(plain.scopes()).isEmpty();
+    final GoOperationView other = decidedBy(java.util.Map.of("streamOnly", true, "streamMethodName", "PingStream",
+        "hasScopeSummary", true, "scopeSummary", "read"), "Pet", false);
+    assertThat(other.valueResults()).hasSize(1);
+    assertThat(other.voidResults()).isEmpty();
+    assertThat(other.streamMethods()).containsExactly("PingStream");
+    assertThat(other.plainMethods()).isEmpty();
+    assertThat(other.scopes()).containsExactly("read");
+    assertThat(other.scopeless()).isEmpty();
+  }
+
+  @Test
+  void aSnippetDeclaresEachParameterFromTheListOfItsKind() {
+    final GoOperationView view = decidedBy(java.util.Map.of("signatureArgs", java.util.List.of(
+        java.util.Map.of("kind", "path", "paramName", "id", "dataType", "int64"),
+        java.util.Map.of("kind", "body", "paramName", "pet", "dataType", "Pet", "nullable", true),
+        java.util.Map.of("kind", "options", "paramName", "options", "dataType", "GetOptions"),
+        java.util.Map.of("kind", "server", "paramName", "server", "dataType", "GetServer"))), null, true);
+    assertThat(view.snippetModelImports()).hasSize(1);
+    assertThat(view.snippetOptionsImports()).hasSize(1);
+    final java.util.List<java.util.Map<String, Object>> rows = view.snippetParameters();
+    assertThat(rows).hasSize(4);
+    final String[] kinds = {"paths", "bodies", "options", "servers"};
+    for (int i = 0; i < kinds.length; i++) {
+      for (int j = 0; j < kinds.length; j++) {
+        assertThat((java.util.List<?>) rows.get(i).get(kinds[j])).hasSize(i == j ? 1 : 0);
+      }
+    }
+    assertThat(rows.get(1).get("bodies")).isEqualTo(java.util.List.of(java.util.Map.of(
+        "name", "pet", "type", "Pet", "pointers", java.util.List.of(true), "modelPrefixes", java.util.List.of(true))));
+    final GoOperationView bare = decidedBy(java.util.Map.of(), null, false);
+    assertThat(bare.snippetModelImports()).isEmpty();
+    assertThat(bare.snippetOptionsImports()).isEmpty();
+    assertThat(bare.snippetParameters()).isEmpty();
   }
 }

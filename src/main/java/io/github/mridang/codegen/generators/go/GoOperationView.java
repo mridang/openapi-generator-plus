@@ -82,6 +82,153 @@ public final class GoOperationView {
         return text(decided().opReturns());
     }
 
+    private Map<?, ?> decisions() {
+        final Object decorators = op.vendorExtensions.get("op");
+        return decorators instanceof Map ? (Map<?, ?>) decorators : Map.of();
+    }
+
+    /** One item when the call options include the request content type. */
+    public List<Boolean> contentTypeOptions() {
+        return OptionalBlock.when(set(op.vendorExtensions.get("hasMultipleConsumes")));
+    }
+
+    /** One item when the call options include the options of every stream. */
+    public List<Boolean> streamOptions() {
+        return OptionalBlock.when(set(decisions().get("streamOnly")));
+    }
+
+    /** One item when the call options include the reconnection options of an event stream. */
+    public List<Boolean> reconnectionOptions() {
+        return OptionalBlock.when(set(decisions().get("streamOnly")) && set(decisions().get("streamsSse")));
+    }
+
+    /** The type each item of the stream is decoded as, when the stream is typed. */
+    public List<String> typedDecoders() {
+        return OptionalBlock.of(set(decisions().get("streamTyped"))
+                ? Objects.toString(decisions().get("streamItem"), "") : null);
+    }
+
+    /** One item when the items of the stream are delivered as text. */
+    public List<Boolean> textDecoders() {
+        return OptionalBlock.when(!set(decisions().get("streamTyped")));
+    }
+
+    /** One item when the transport returns the response as an unread stream. */
+    public List<Boolean> streamedCalls() {
+        return OptionalBlock.when(set(decisions().get("streamsBinary")));
+    }
+
+    /** One item when the transport returns the response read into memory. */
+    public List<Boolean> bufferedCalls() {
+        return OptionalBlock.when(!set(decisions().get("streamsBinary")));
+    }
+
+    /** One item when the success body is decoded by the status that arrived. */
+    public List<Boolean> statusDecoding() {
+        return OptionalBlock.when(set(decisions().get("hasMultiple2xx")));
+    }
+
+    /** One item when the success body has one schema. */
+    public List<Boolean> plainDecoding() {
+        return OptionalBlock.when(!set(decisions().get("hasMultiple2xx")));
+    }
+
+    private Map<?, ?> pagination() {
+        final Object pagination = decisions().get("pagination");
+        return pagination instanceof Map ? (Map<?, ?>) pagination : Map.of();
+    }
+
+    /** The body type and the property that says whether another page exists, when the page has one. */
+    public List<Map<String, String>> pageFlags() {
+        return set(pagination().get("hasHasMore"))
+                ? List.of(Map.of("type", Objects.toString(op.returnType, ""),
+                        "property", Objects.toString(pagination().get("hasMorePropertyName"), "")))
+                : List.of();
+    }
+
+    /** One item when a page does not say whether another page exists. */
+    public List<Boolean> unflaggedPages() {
+        return OptionalBlock.when(!set(pagination().get("hasHasMore")));
+    }
+
+    /** One item when the operation returns a value. */
+    public List<Boolean> valueResults() {
+        return OptionalBlock.when(op.returnType != null);
+    }
+
+    /** One item when the operation returns only an error. */
+    public List<Boolean> voidResults() {
+        return OptionalBlock.when(op.returnType == null);
+    }
+
+    /** The name of the stream method, when the operation only streams. */
+    public List<String> streamMethods() {
+        return OptionalBlock.of(set(decisions().get("streamOnly"))
+                ? Objects.toString(decisions().get("streamMethodName"), "") : null);
+    }
+
+    /** One item when the operation has the plain method and its WithHTTPInfo variant. */
+    public List<Boolean> plainMethods() {
+        return OptionalBlock.when(!set(decisions().get("streamOnly")));
+    }
+
+    /** The OAuth scopes of the operation, when its security requirement names some. */
+    public List<String> scopes() {
+        return OptionalBlock.of(set(decisions().get("hasScopeSummary"))
+                ? Objects.toString(decisions().get("scopeSummary"), "") : null);
+    }
+
+    /** One item when the security requirement of the operation names no scope. */
+    public List<Boolean> scopeless() {
+        return OptionalBlock.when(!set(decisions().get("hasScopeSummary")));
+    }
+
+    private List<Map<?, ?>> signature() {
+        final List<Map<?, ?>> arguments = new ArrayList<>();
+        final Object declared = decisions().get("signatureArgs");
+        for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+            arguments.add((Map<?, ?>) item);
+        }
+        return arguments;
+    }
+
+    private boolean modelBody() {
+        return op.bodyParam != null && op.bodyParam.isModel;
+    }
+
+    /** One item when a usage snippet of the operation imports the models. */
+    public List<Boolean> snippetModelImports() {
+        return OptionalBlock.when(modelBody());
+    }
+
+    /** One item when a usage snippet of the operation imports the options structs. */
+    public List<Boolean> snippetOptionsImports() {
+        return OptionalBlock.when(signature().stream().anyMatch(arg -> "options".equals(arg.get("kind"))));
+    }
+
+    /**
+     * The parameters a usage snippet declares for the operation, as a caller outside the SDK writes
+     * their types; each row holds the list its kind of parameter is printed from.
+     */
+    public List<Map<String, Object>> snippetParameters() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Map<?, ?> arg : signature()) {
+            final String kind = String.valueOf(arg.get("kind"));
+            final Map<String, Object> named = Map.of(
+                    "name", Objects.toString(arg.get("paramName"), ""),
+                    "type", Objects.toString(arg.get("dataType"), ""),
+                    "pointers", OptionalBlock.when(Boolean.TRUE.equals(arg.get("nullable"))),
+                    "modelPrefixes", OptionalBlock.when(modelBody()));
+            final Map<String, Object> row = new HashMap<>();
+            row.put("paths", "path".equals(kind) ? List.of(named) : List.of());
+            row.put("bodies", "body".equals(kind) ? List.of(named) : List.of());
+            row.put("options", "options".equals(kind) ? List.of(named) : List.of());
+            row.put("servers", List.of("path", "body", "options").contains(kind) ? List.of() : List.of(named));
+            rows.add(row);
+        }
+        return rows;
+    }
+
     /** One item when the operation only streams. */
     public List<Boolean> streaming() {
         return OptionalBlock.when(isStream());

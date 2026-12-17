@@ -27,7 +27,15 @@ var (
 		"{{{goNameLiteral}}}",
 		"{{{goUrlLiteral}}}",
 		"{{{goDescriptionLiteral}}}",
-		{{{goVariables}}},
+		map[string]ServerVariable{{goBrace}}{{#goVariableBlocks}}
+{{#variables}}
+			"{{{nameLiteral}}}": NewServerVariable(
+				"{{{defaultLiteral}}}",
+				"{{{descriptionLiteral}}}",
+				{{#enums}}[]string{ {{#values}}"{{{value}}}"{{separator}}{{/values}} }{{/enums}}{{#open}}nil{{/open}},
+			),
+{{/variables}}
+		{{/goVariableBlocks}}},
 	)
 
 {{/decided.clientServerConfigs}}

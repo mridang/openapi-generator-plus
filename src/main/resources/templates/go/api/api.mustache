@@ -145,7 +145,7 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.emptyOptionsDocs}}
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
 {{/vendorExtensions.go.emptyOptionsDocs}}
-// param callOptions: Per-call options: {{vendorExtensions.goCallOptionsDoc}}.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{#vendorExtensions.go.contentTypeOptions}} and WithRequestContentType{{/vendorExtensions.go.contentTypeOptions}}{{#vendorExtensions.go.streamOptions}}, WithIdleTimeout and WithMaxEventBytes{{/vendorExtensions.go.streamOptions}}{{#vendorExtensions.go.reconnectionOptions}}, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID{{/vendorExtensions.go.reconnectionOptions}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
@@ -221,14 +221,14 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 {{#vendorExtensions.go.sseStreams}}
 {{#vendorExtensions.go.sseTerminators}}
 	terminator := "{{{.}}}"
-	return invokeSse(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, &terminator)
+	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, &terminator)
 {{/vendorExtensions.go.sseTerminators}}
 {{#vendorExtensions.go.sseUnterminated}}
-	return invokeSse(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, nil)
+	return invokeSse(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, nil)
 {{/vendorExtensions.go.sseUnterminated}}
 {{/vendorExtensions.go.sseStreams}}
 {{#vendorExtensions.go.jsonLinesStreams}}
-	return invokeJsonLines(a.baseApi, params, {{{vendorExtensions.goStreamDecoder}}}, {{vendorExtensions.goRecordSeparated}})
+	return invokeJsonLines(a.baseApi, params, {{#vendorExtensions.go.typedDecoders}}decodeItem[{{{.}}}]{{/vendorExtensions.go.typedDecoders}}{{#vendorExtensions.go.textDecoders}}decodeText{{/vendorExtensions.go.textDecoders}}, {{vendorExtensions.goRecordSeparated}})
 {{/vendorExtensions.go.jsonLinesStreams}}
 }
 {{/vendorExtensions.go.streaming}}
@@ -282,7 +282,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 		settings.rawQuery = ""
 	}
 {{/vendorExtensions.go.urlPaged}}
-	{{{vendorExtensions.goInvoke}}}invokeApiParams{
+	{{#vendorExtensions.go.streamedCalls}}streamed, err := a.invokeApiForStream({{/vendorExtensions.go.streamedCalls}}{{#vendorExtensions.go.bufferedCalls}}response, err := a.invokeApi({{/vendorExtensions.go.bufferedCalls}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
 		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
@@ -387,7 +387,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 				/* A binary operation answered with a JSON document (content
 				 * negotiation): the caller gets its raw bytes. */
 				*bytesPtr = []byte(response.Body)
-			} else if err := {{{vendorExtensions.goDecodeCall}}}; err != nil {
+			} else if err := {{#vendorExtensions.go.statusDecoding}}decodeSuccess(response.StatusCode, []byte(response.Body), &data){{/vendorExtensions.go.statusDecoding}}{{#vendorExtensions.go.plainDecoding}}deserialize([]byte(response.Body), &data){{/vendorExtensions.go.plainDecoding}}; err != nil {
 				return nil, attachResponseContext(err, response, "{{httpMethod}}", path)
 			}
 		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
