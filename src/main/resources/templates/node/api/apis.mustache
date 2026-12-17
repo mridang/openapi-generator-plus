@@ -115,25 +115,13 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 export interface {{classname}}Interface {
 {{#operation}}
 {{#vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
-  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.decided.opDeprecated}}
-  {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}>;
+{{{vendorExtensions.nodeText.deprecatedMember}}}  {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
 {{/vendorExtensions.decided.opStreamOnly}}
 {{^vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opDeprecated}}
-  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.decided.opDeprecated}}
-  {{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>;
-{{#vendorExtensions.decided.opDeprecated}}
-  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.decided.opDeprecated}}
-  {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>>;
+{{{vendorExtensions.nodeText.deprecatedMember}}}  {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
+{{{vendorExtensions.nodeText.deprecatedMember}}}  {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
 {{#vendorExtensions.decided.opHasPagesMethod}}
-{{#vendorExtensions.decided.opDeprecated}}
-  /** @deprecated This operation is deprecated. */
-{{/vendorExtensions.decided.opDeprecated}}
-  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}};
+{{{vendorExtensions.nodeText.deprecatedMember}}}  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.decided.opHasPagesMethod}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
@@ -180,59 +168,11 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opHasOptionsParam}}
-   * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.decided.opHasOptionsParam}}
-{{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/queryParams}}
-{{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/headerParams}}
-{{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/formParams}}
-{{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/cookieParams}}
-{{#vendorExtensions.decided.opHasContentTypeSelector}}
-   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.decided.opContentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opContentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
-{{/vendorExtensions.decided.opHasContentTypeSelector}}
-   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+{{{vendorExtensions.nodeText.paramDocs}}}   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
    * @return {{{returnType}}} the open stream; close it when you stop early
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.decided.opErrorResponses}}
-{{#vendorExtensions.decided.opDeprecated}}
-   * @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-   */
-  async {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}> {
+{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}   */
+  async {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}> {
 {{>api/operation_prelude}}
     return await this.{{#vendorExtensions.decided.opStreamsSse}}invokeApiForSse{{/vendorExtensions.decided.opStreamsSse}}{{#vendorExtensions.decided.opStreamsJsonLines}}invokeApiForJsonLines{{/vendorExtensions.decided.opStreamsJsonLines}}<{{{vendorExtensions.op.streamItem}}}>(
       '{{httpMethod}}',
@@ -287,66 +227,15 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.decided.opResponseSummaries}}
 {{>api/operation_doc_examples}}
-{{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/pathParams}}
-{{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example {{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opHasOptionsParam}}
-   * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.decided.opHasOptionsParam}}
-{{#queryParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/queryParams}}
-{{#headerParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/headerParams}}
-{{#formParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/formParams}}
-{{#cookieParams}}
-   * @param options.{{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
-{{#vendorExtensions.decided.namedExamples}}
-   * @example options.{{paramName}}: {{#lambda.docCommentLine}}{{{summary}}} - {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.namedExamples}}
-{{/cookieParams}}
-{{#vendorExtensions.decided.opHasContentTypeSelector}}
-   * @param requestContentType optional request Content-Type; one of {{#vendorExtensions.decided.opContentTypeOptions}}{{{mediaTypeDoc}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opContentTypeOptions}}. Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when omitted.
-{{/vendorExtensions.decided.opHasContentTypeSelector}}
-   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+{{{vendorExtensions.nodeText.paramDocs}}}   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
 {{#vendorExtensions.decided.opReturns}}
    * @return {{{returnType}}}
 {{/vendorExtensions.decided.opReturns}}
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.decided.opErrorResponses}}
-{{#vendorExtensions.decided.opDeprecated}}
-   * @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-{{#externalDocs}}
-   * @see {@link {{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-   */
-  async {{nickname}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}> {
+{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}{{{vendorExtensions.nodeText.externalDocsTag}}}   */
+  async {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}> {
 {{#vendorExtensions.decided.opReturns}}
-    const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
+    const {{nickname}}Result = await this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.args}}});
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
      * typed ApiException, never a silently-cast `undefined`. */
@@ -362,7 +251,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
     return {{nickname}}Result.data as {{{returnType}}};
 {{/vendorExtensions.decided.opReturns}}
 {{^vendorExtensions.decided.opReturns}}
-    await this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
+    await this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.args}}});
 {{/vendorExtensions.decided.opReturns}}
   }
 
@@ -370,23 +259,17 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * {{&summary}} (with HTTP info)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiException} if fails to make API call
-{{#vendorExtensions.decided.opErrorResponses}}
-   * @throws {{#hasSchema}}{{{schemaClassName}}}{{/hasSchema}}{{^hasSchema}}{{{statusClassName}}}{{/hasSchema}} on HTTP {{status}}{{#hasSchema}} with a {{{schemaName}}} body{{/hasSchema}}
-{{/vendorExtensions.decided.opErrorResponses}}
-{{#vendorExtensions.decided.opDeprecated}}
-   * @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-   */
+{{{vendorExtensions.nodeText.throwsDocs}}}{{{vendorExtensions.nodeText.deprecatedTag}}}   */
 {{#vendorExtensions.decided.pagingUrlPaged}}
-  async {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
-    return await this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}});
+  async {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
+    return await this.{{nickname}}Page({{{vendorExtensions.nodeText.args}}});
   }
 
   /* One page of the list: the first when pageUrl is not given, else the URL the Link header or the body named. */
-  private async {{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl?: string): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
+  private async {{nickname}}Page({{{vendorExtensions.nodeText.signatureLead}}}pageUrl?: string): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{^vendorExtensions.decided.pagingUrlPaged}}
-  async {{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): Promise<ApiResult<{{{returnType}}}{{^vendorExtensions.decided.opReturns}}void{{/vendorExtensions.decided.opReturns}}>> {
+  async {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>> {
 {{/vendorExtensions.decided.pagingUrlPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.decided.pagingUrlPaged}}
@@ -494,26 +377,14 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
    * property, followed only within the origin of the client.
 {{/vendorExtensions.decided.pagingBody}}
    *
-{{#pathParams}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
-{{/pathParams}}
-{{#vendorExtensions.decided.opBodyParameter}}
-   * @param {{paramName}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabel}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.opHasOptionsParam}}
-   * @param options options for query, header, form, and cookie parameters
-{{/vendorExtensions.decided.opHasOptionsParam}}
-   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
+{{{vendorExtensions.nodeText.pageParamDocs}}}   * @param requestOptions optional per-call options, repeated on every page request: `signal` cancels the iteration, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to each page
    * @returns the paginator over the items
-{{#vendorExtensions.decided.opDeprecated}}
-   * @deprecated This operation is deprecated.
-{{/vendorExtensions.decided.opDeprecated}}
-   */
-  {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}{{#optional}}?{{/optional}}: {{{type}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{{vendorExtensions.nodeText.deprecatedTag}}}   */
+  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.pagingToken}}
     return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
+      (cursor) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}
@@ -522,7 +393,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.pagingId}}
     return Paginator.ofId<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (cursor) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: cursor }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
+      (cursor) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -532,7 +403,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.pagingOffset}}
     return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (offset) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: offset }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
+      (offset) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsOffset}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
 {{#vendorExtensions.decided.pagingHasHasMore}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -546,7 +417,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.pagingPage}}
     return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       options?.{{vendorExtensions.op.pagination.requestParamName}},
-      (pageNumber) => this.{{nickname}}WithHttpInfo({{#vendorExtensions.decided.opRequestWrapperFields}}{{#isOptions}}{ ...options, {{vendorExtensions.op.pagination.requestParamName}}: pageNumber }{{/isOptions}}{{^isOptions}}{{name}}{{/isOptions}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.opRequestWrapperFields}}),
+      (pageNumber) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsPageNumber}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
 {{#vendorExtensions.decided.pagingHasHasMore}}
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -560,7 +431,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.pagingLink}}
     return Paginator.ofLink<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl),
+      (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
 {{#vendorExtensions.decided.pagingItemsFromBody}}
       (page) => page,
 {{/vendorExtensions.decided.pagingItemsFromBody}}
@@ -573,7 +444,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.decided.pagingBody}}
     return Paginator.ofNextUrl<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
       this.config.baseUrl,
-      (pageUrl) => this.{{nickname}}Page({{#vendorExtensions.decided.opRequestWrapperFields}}{{name}}, {{/vendorExtensions.decided.opRequestWrapperFields}}pageUrl),
+      (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
       {{#lambda.tsString}}{{{path}}}{{/lambda.tsString}}

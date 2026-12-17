@@ -195,6 +195,93 @@ class BetterNodeCodegenTest {
                 BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
     }
 
+    @Test
+    @DisplayName("the parameter list and the calls between the methods follow the request wrapper")
+    void signatureTextFollowsTheWrapperFields() {
+        final CodegenOperation op = new CodegenOperation();
+        op.vendorExtensions.put("op", Map.of(
+                "requestWrapperFields", List.of(
+                        Map.of("name", "id", "type", "string", "optional", false),
+                        Map.of("name", "options", "type", "ListOptions", "optional", true, "isOptions", true)),
+                "pagination", Map.of("requestParamName", "after")));
+        final Map<String, String> text = new HashMap<>();
+        BetterNodeCodegen.writeSignatureText(op, text);
+        assertEquals("id: string, options?: ListOptions", text.get("signature"));
+        assertEquals("id: string, options?: ListOptions, ", text.get("signatureLead"));
+        assertEquals("id, options", text.get("args"));
+        assertEquals("id, options, ", text.get("argsLead"));
+        assertEquals("id, { ...options, after: cursor }", text.get("argsCursor"));
+        assertEquals("id, { ...options, after: offset }", text.get("argsOffset"));
+        assertEquals("id, { ...options, after: pageNumber }", text.get("argsPageNumber"));
+        assertEquals("void", text.get("result"));
+        op.returnType = "Item";
+        BetterNodeCodegen.writeSignatureText(op, text);
+        assertEquals("Item", text.get("result"));
+    }
+
+    @Test
+    @DisplayName("an error response is documented by its body type when it has one")
+    void throwsDocsNameTheSchemaOrTheStatusClass() {
+        assertEquals("", BetterNodeCodegen.throwsDocs(null));
+        assertEquals("   * @throws ProblemError on HTTP 400 with a Problem body\n   * @throws NotFoundError on HTTP 404\n",
+                BetterNodeCodegen.throwsDocs(List.of(
+                        Map.of("hasSchema", true, "schemaClassName", "ProblemError", "schemaName", "Problem", "status", "400"),
+                        Map.of("hasSchema", false, "statusClassName", "NotFoundError", "status", "404"))));
+    }
+
+    @Test
+    @DisplayName("external documentation is one @see line")
+    void externalDocsTagLinksTheDocumentation() {
+        assertEquals("", BetterNodeCodegen.externalDocsTag(DOC_TEXT, null));
+        assertEquals("   * @see {@link https://example.com/items} More\n", BetterNodeCodegen.externalDocsTag(DOC_TEXT,
+                new io.swagger.v3.oas.models.ExternalDocumentation().url("https://example.com/items").description("More")));
+    }
+
+    private static CodegenOperation documented() {
+        final CodegenOperation op = new CodegenOperation();
+        final CodegenParameter path = new CodegenParameter();
+        path.paramName = "id";
+        path.description = "the id";
+        path.vendorExtensions.put("requiredLabel", " (required)");
+        op.pathParams.add(path);
+        final CodegenParameter query = new CodegenParameter();
+        query.paramName = "kind";
+        query.isDeprecated = true;
+        query.vendorExtensions.put("requiredLabel", " (optional)");
+        query.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "small", "value", "s")));
+        op.queryParams.add(query);
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.paramName = "body";
+        return op;
+    }
+
+    @Test
+    @DisplayName("the @param lines cover every parameter, its examples and the content-type selector")
+    void parameterDocsCoverEveryParameter() {
+        final CodegenOperation op = documented();
+        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true, "hasContentTypeSelector", true,
+                "effectiveConsumes", "text/csv",
+                "contentTypeOptions", List.of(Map.of("mediaTypeDoc", "text/csv"), Map.of("mediaTypeDoc", "text/plain"))));
+        assertEquals("   * @param id the id (required)\n"
+                        + "   * @param body \n"
+                        + "   * @param options options for query, header, form, and cookie parameters\n"
+                        + "   * @param options.kind  (optional) (deprecated)\n"
+                        + "   * @example options.kind: small - s\n"
+                        + "   * @param requestContentType optional request Content-Type; one of text/csv, text/plain."
+                        + " Defaults to the first declared type (text/csv) when omitted.\n",
+                BetterNodeCodegen.parameterDocs(DOC_TEXT, op));
+    }
+
+    @Test
+    @DisplayName("a paginator documents its path, body and options only")
+    void pageParameterDocsLeaveOutTheOptionFields() {
+        final CodegenOperation op = documented();
+        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true));
+        assertEquals("   * @param id the id (required)\n   * @param body \n"
+                        + "   * @param options options for query, header, form, and cookie parameters\n",
+                BetterNodeCodegen.pageParameterDocs(DOC_TEXT, op));
+    }
+
     private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
         final CodegenProperty property = new CodegenProperty();
         property.isPrimitiveType = true;

@@ -39,6 +39,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -1119,17 +1120,157 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /** Puts the arguments of the request call that depend on the operation on it, as {@code nodeText}. */
-    private static void writeCallText(CodegenOperation op) {
+    private void writeCallText(CodegenOperation op) {
         final Map<String, String> text = new HashMap<>();
         text.put("decoder", Boolean.TRUE.equals(nodeOpFlag(op, "hasMultiple2xx")) ? "" : responseDecoder(op) + ",");
         text.put("security", securityArgument(op));
         text.put("binaryBody", Boolean.toString(op.bodyParam != null && op.bodyParam.isBinary));
         text.put("responseKind", responseKind(op));
+        writeSignatureText(op, text);
+        writeDocText(op, text);
         op.vendorExtensions.put("nodeText", text);
         for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
                 op.cookieParams, op.formParams)) {
             params.forEach(parameter -> parameter.vendorExtensions.put("nodeText", requestValues(parameter)));
         }
+    }
+
+    /** The parameter list of the operation's methods, and the argument lists of the calls between them. */
+    static void writeSignatureText(CodegenOperation op, Map<String, String> text) {
+        final Object declared = nodeOpFlag(op, "requestWrapperFields");
+        final Object pagination = nodeOpFlag(op, "pagination");
+        final Object named = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
+        final String cursorOption = named == null ? "" : Escapers.HTML.escape(named.toString());
+        final List<String> signature = new ArrayList<>();
+        final List<String> args = new ArrayList<>();
+        final List<String> cursor = new ArrayList<>();
+        final List<String> offset = new ArrayList<>();
+        final List<String> pageNumber = new ArrayList<>();
+        for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> field = (Map<?, ?>) entry;
+            final String name = String.valueOf(field.get("name"));
+            signature.add(name + (Boolean.TRUE.equals(field.get("optional")) ? "?" : "") + ": " + field.get("type"));
+            args.add(name);
+            final boolean options = Boolean.TRUE.equals(field.get("isOptions"));
+            final String spread = "{ ...options, " + cursorOption + ": ";
+            cursor.add(options ? spread + "cursor }" : name);
+            offset.add(options ? spread + "offset }" : name);
+            pageNumber.add(options ? spread + "pageNumber }" : name);
+        }
+        text.put("signature", String.join(", ", signature));
+        text.put("signatureLead", signature.stream().map(part -> part + ", ").collect(Collectors.joining()));
+        text.put("args", String.join(", ", args));
+        text.put("argsLead", args.stream().map(part -> part + ", ").collect(Collectors.joining()));
+        text.put("argsCursor", String.join(", ", cursor));
+        text.put("argsOffset", String.join(", ", offset));
+        text.put("argsPageNumber", String.join(", ", pageNumber));
+        text.put("result", op.returnType == null || op.returnType.isEmpty() ? "void" : op.returnType);
+    }
+
+    /** The lines of the operation's documentation comments that depend on what the operation declares. */
+    private void writeDocText(CodegenOperation op, Map<String, String> text) {
+        final DocText doc = docText();
+        text.put("deprecatedMember", op.isDeprecated ? "  /** @deprecated This operation is deprecated. */\n" : "");
+        text.put("deprecatedTag", op.isDeprecated ? "   * @deprecated This operation is deprecated.\n" : "");
+        text.put("externalDocsTag", externalDocsTag(doc, op.externalDocs));
+        text.put("throwsDocs", throwsDocs(nodeOpFlag(op, "errorResponses")));
+        text.put("paramDocs", parameterDocs(doc, op));
+        text.put("pageParamDocs", pageParameterDocs(doc, op));
+    }
+
+    /** The {@code @see} line that links the operation's external documentation, empty when it has none. */
+    static String externalDocsTag(DocText doc, @Nullable ExternalDocumentation docs) {
+        if (docs == null) {
+            return "";
+        }
+        return "   * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
+                + doc.line(docs.getDescription() == null ? "" : docs.getDescription()) + "\n";
+    }
+
+    /** One {@code @throws} line per declared error response. */
+    static String throwsDocs(@Nullable Object responses) {
+        final StringBuilder out = new StringBuilder();
+        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
+            final Map<?, ?> response = (Map<?, ?>) entry;
+            final boolean typed = Boolean.TRUE.equals(response.get("hasSchema"));
+            out.append("   * @throws ")
+                    .append(response.get(typed ? "schemaClassName" : "statusClassName"))
+                    .append(" on HTTP ")
+                    .append(response.get("status"))
+                    .append(typed ? " with a " + response.get("schemaName") + " body" : "")
+                    .append('\n');
+        }
+        return out.toString();
+    }
+
+    private static final String OPTIONS_PARAM_DOC =
+            "   * @param options options for query, header, form, and cookie parameters\n";
+
+    /** The {@code @param} lines of a method that sends the request. */
+    static String parameterDocs(DocText doc, CodegenOperation op) {
+        final StringBuilder out = new StringBuilder();
+        op.pathParams.forEach(p -> appendParameterDoc(out, doc, p, ""));
+        if (op.bodyParam != null) {
+            appendParameterDoc(out, doc, op.bodyParam, "");
+        }
+        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
+            out.append(OPTIONS_PARAM_DOC);
+        }
+        for (final List<CodegenParameter> params
+                : List.of(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            params.forEach(p -> appendParameterDoc(out, doc, p, "options."));
+        }
+        if (truthy(nodeOpFlag(op, "hasContentTypeSelector"))) {
+            final List<String> types = new ArrayList<>();
+            final Object options = nodeOpFlag(op, "contentTypeOptions");
+            for (final Object option : options instanceof List ? (List<?>) options : List.of()) {
+                types.add(String.valueOf(((Map<?, ?>) option).get("mediaTypeDoc")));
+            }
+            final Object first = nodeOpFlag(op, "effectiveConsumes");
+            out.append("   * @param requestContentType optional request Content-Type; one of ")
+                    .append(String.join(", ", types))
+                    .append(". Defaults to the first declared type (")
+                    .append(first == null ? "" : Escapers.HTML.escape(first.toString()))
+                    .append(") when omitted.\n");
+        }
+        return out.toString();
+    }
+
+    /** The {@code @param} lines of a method that returns a paginator. */
+    static String pageParameterDocs(DocText doc, CodegenOperation op) {
+        final StringBuilder out = new StringBuilder();
+        op.pathParams.forEach(p -> appendParameterLine(out, doc, p, "").append('\n'));
+        if (op.bodyParam != null) {
+            appendParameterLine(out, doc, op.bodyParam, "").append('\n');
+        }
+        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
+            out.append(OPTIONS_PARAM_DOC);
+        }
+        return out.toString();
+    }
+
+    private static StringBuilder appendParameterLine(StringBuilder out, DocText doc, CodegenParameter parameter,
+            String prefix) {
+        final Object label = parameter.vendorExtensions.get("requiredLabel");
+        return out.append("   * @param ").append(prefix).append(parameter.paramName).append(' ')
+                .append(doc.line(parameter.description == null ? "" : parameter.description))
+                .append(label == null ? "" : label);
+    }
+
+    private static void appendParameterDoc(StringBuilder out, DocText doc, CodegenParameter parameter,
+            String prefix) {
+        appendParameterLine(out, doc, parameter, prefix).append(parameter.isDeprecated ? " (deprecated)" : "")
+                .append('\n');
+        final Object named = parameter.vendorExtensions.get("pluralExamples");
+        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) example;
+            out.append("   * @example ").append(prefix).append(parameter.paramName).append(": ")
+                    .append(doc.line(entry.get("summary") + " - " + entry.get("value"))).append('\n');
+        }
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return value != null && !Boolean.FALSE.equals(value);
     }
 
     /** How a parameter's value is written into each part of a request, by the name a template prints. */
