@@ -2761,7 +2761,6 @@ rust/api/response_headers.mustache	branch:isLong	2
 rust/api/response_headers.mustache	branch:isNumber	2
 rust/api/response_headers.mustache	branch:isSetCookie	2
 rust/api/response_headers.mustache	branch:isString	6
-rust/api_info.mustache	section:appDescriptionProse	1
 rust/auth/mod.mustache	branch:decided.clientHasAnyOAuth2	1
 rust/auth/mod.mustache	branch:decided.clientHasApiKeyAuth	1
 rust/auth/mod.mustache	branch:decided.clientHasBasicAuth	1

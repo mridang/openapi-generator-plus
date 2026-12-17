@@ -117,3 +117,7 @@ lambda javadocCode
 lambda quotedLiteral
 lambda doubleQuotedBody
 lambda escapeXml
+
+# Lists the logicless Rust templates loop over.
+collection rustFile.appNameComments
+collection rustFile.descriptionComments

@@ -200,6 +200,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "rustFile", new RustFileView(additionalProperties, docText(), this::headerCommentText));
 
         /* The environment-variable prefix of the credentials the client reads once at
          * construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). */
