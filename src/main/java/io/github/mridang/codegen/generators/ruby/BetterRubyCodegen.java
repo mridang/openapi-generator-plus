@@ -38,6 +38,9 @@ import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -658,6 +661,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         putDefaultedTypes(result);
+        spellModels(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {
@@ -697,6 +701,52 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
                     .resolveDefaultedTypes(names);
         }
+    }
+
+    /** Puts the superclass of every model and the declaration of every attribute beside them. */
+    private void spellModels(final Map<String, ModelsMap> models) {
+        final String module = String.valueOf(additionalProperties.get("moduleName"));
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model == null ? null : model.vendorExtensions.get("decided");
+                if (!(view instanceof DecidedModel)) {
+                    continue;
+                }
+                model.vendorExtensions.put("rubySuperclass", superclassText(((DecidedModel) view).parent()));
+                for (final CodegenProperty property : model.vars) {
+                    final Object field = property.vendorExtensions.get("decided");
+                    if (field instanceof DecidedModel.Field) {
+                        property.vendorExtensions.put("rubyAttribute",
+                                attributeText((DecidedModel.Field) field, module));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The superclass of a model class: its parent model, or the plain struct. */
+    static String superclassText(@Nullable final String parent) {
+        return parent == null || parent.isEmpty() ? "Dry::Struct" : parent;
+    }
+
+    /** What follows {@code attribute :} in a model class: the name, the dry type and the default. */
+    static String attributeText(final DecidedModel.Field field, final String module) {
+        final boolean tuple = field.shape() != null && field.shape().tuple();
+        final String instance = "Types::Instance(::" + module + "::Models::" + field.typeText() + ")";
+        final String type;
+        if (!field.required()) {
+            type = (tuple ? instance : "Types::Any") + ".optional.meta(omittable: true)";
+        } else if (tuple) {
+            type = instance + (field.nullable() ? ".optional" : "");
+        } else {
+            type = field.nullable() ? "Types::Any" : "Types::Required";
+        }
+        final String declared = field.defaultText();
+        final String fallback = declared == null || declared.isEmpty()
+                ? ""
+                : ".default(" + (field.emptyDefault() ? field.name() + "_default.freeze" : declared) + ")";
+        return field.name() + ", " + type + fallback;
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
@@ -770,6 +820,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 op.vendorExtensions.put("hasMultipleConsumes", true);
             }
             spellSignatureTypes(op);
+            spellParameters(op);
+            spellCallTail(op);
         }
         return objs;
     }
@@ -777,17 +829,25 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /** Puts the RBS spelling of every type the signature file of the operation writes beside the type. */
     @SuppressWarnings("unchecked")
     private void spellSignatureTypes(final CodegenOperation op) {
-        op.vendorExtensions.put("rbsReturnType", toRbsApiType(Objects.requireNonNullElse(op.returnType, "")));
+        final String returnType = toRbsApiType(Objects.requireNonNullElse(op.returnType, ""));
+        op.vendorExtensions.put("rbsReturnType", returnType);
         final Object decorators = op.vendorExtensions.get("op");
         if (!(decorators instanceof Map)) {
             return;
         }
         final Map<String, Object> decided = (Map<String, Object>) decorators;
+        final String module = "::" + additionalProperties.get("moduleName") + "::";
+        op.vendorExtensions.put("rbsMethodReturn", rbsReturn(op, decided, module, returnType, "void"));
+        op.vendorExtensions.put("rbsResultType", rbsReturn(op, decided, module, returnType, "nil"));
+        op.vendorExtensions.put("rbsContentTypeParameter",
+                op.vendorExtensions.get("hasMultipleConsumes") == null ? "" : ", ?request_content_type: String?");
+        op.vendorExtensions.put("rbsServerParameter",
+                op.servers == null || op.servers.isEmpty() ? "" : ", ?server: " + decided.get("serverClassName") + "?");
+        spellCall(op, decided);
         final Object arguments = decided.get("signatureArgsNoServer");
         if (arguments instanceof List) {
             for (final Map<String, Object> argument : (List<Map<String, Object>>) arguments) {
-                argument.put("rbsType",
-                        toRbsApiType(String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""))));
+                argument.put("rbsParameter", rbsParameter(argument));
             }
         }
         final Object pagination = decided.get("pagination");
@@ -795,9 +855,286 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             final Map<String, Object> paging = (Map<String, Object>) pagination;
             paging.put("rbsItemType",
                     toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("itemType"), ""))));
-            paging.put("rbsCursorType",
-                    toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("cursorType"), ""))));
+            paging.put("rbsPagerCursor", rbsPagerCursor(paging));
         }
+    }
+
+    /** Puts the text of every signature and call of the operation that depends on a decision beside its parts. */
+    @SuppressWarnings("unchecked")
+    static void spellCall(final CodegenOperation op, final Map<String, Object> decorators) {
+        final boolean choice = op.vendorExtensions.get("hasMultipleConsumes") != null;
+        final boolean server = op.servers != null && !op.servers.isEmpty();
+        op.vendorExtensions.put("rubyContentTypeParameter", choice ? ", request_content_type: nil" : "");
+        op.vendorExtensions.put("rubyContentTypeArgument",
+                choice ? ", request_content_type: request_content_type" : "");
+        op.vendorExtensions.put("rubyServerParameter", server ? ", server: nil" : "");
+        op.vendorExtensions.put("rubyServerArgument", server ? ", server: server" : "");
+        op.vendorExtensions.put("rubyRequestContentType", choice
+                ? "resolved_content_type"
+                : "'" + Objects.requireNonNullElse(decorators.get("effectiveConsumes"), "") + "'");
+        final Object paging = decorators.get("pagination");
+        final Object cursor = paging instanceof Map ? ((Map<?, ?>) paging).get("requestParamName") : null;
+        for (final String key : List.of("signatureArgs", "signatureArgsNoServer")) {
+            final Object list = decorators.get(key);
+            if (list instanceof List) {
+                for (final Map<String, Object> argument : (List<Map<String, Object>>) list) {
+                    spellArgument(argument, cursor, hasOptionParameters(decorators));
+                }
+            }
+        }
+    }
+
+    private static boolean hasOptionParameters(final Map<String, Object> decorators) {
+        return Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
+    }
+
+    /** The texts of one signature argument: its forwarding to a page and its documentation. */
+    static void spellArgument(
+            final Map<String, Object> argument, @Nullable final Object cursor, final boolean optionParameters) {
+        final Object name = argument.get("paramName");
+        final boolean options = Boolean.TRUE.equals(argument.get("isOptions"));
+        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
+        argument.put("rubyCursorArgument",
+                options ? "paged_options.copy_with(" + cursor + ": page_cursor)" : String.valueOf(name));
+        if (options) {
+            final Object type = argument.get("dataType");
+            argument.put("rubyPagedOptions", optional ? "options || Options::" + type + ".new" : "options");
+            argument.put("rubyOptionsDoc", "[" + type
+                    + "] per-call options: the optional timeout, headers and max_retries"
+                    + (optionParameters ? ", plus the query, header, form and cookie parameters" : ""));
+        }
+    }
+
+    /** Puts the Ruby expressions that write each parameter of the operation into the request beside it. */
+    private void spellParameters(final CodegenOperation op) {
+        final String module = "::" + additionalProperties.get("moduleName") + "::";
+        for (final List<CodegenParameter> parameters : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("ruby", parameterTexts(parameter, module));
+            }
+        }
+    }
+
+    /**
+     * How one parameter is written into a request, by where the text is printed.
+     *
+     * @param parameter the parameter, with its decided view attached
+     * @param module the qualifier of the SDK's own classes, as {@code ::Module::}
+     * @return the texts, by name
+     */
+    static Map<String, String> parameterTexts(final CodegenParameter parameter, final String module) {
+        final DecidedParameter decided = (DecidedParameter) Objects.requireNonNull(
+                parameter.vendorExtensions.get("decided"));
+        final String name = parameter.paramName;
+        final String serializer = module + "ValueSerializer.";
+        final Object wire = parameter.vendorExtensions.get("wireLiteral");
+        final String styling = "nil, '" + Objects.requireNonNullElse(parameter.style, "") + "', "
+                + parameter.isExplode + ").to_s";
+        final String content = module + "ObjectSerializer.serialize(";
+        final Map<String, String> texts = new HashMap<>();
+        final String value = encodedValue(parameter, decided.valueBase64(), module, "options." + name);
+        texts.put("value", value);
+        texts.put("orValueMissing", decided.queryRequiredNullable() ? "" : " || options." + name + ".nil?");
+        texts.put("allowReserved", String.valueOf(decided.allowReserved()));
+        final boolean formAllowReserved = Boolean.TRUE.equals(decided.valueFormAllowReserved());
+        texts.put("formAllowReserved", String.valueOf(formAllowReserved));
+        final String format = decided.valueCollectionFormat();
+        texts.put("collectionFormat",
+                format == null || format.isEmpty() ? "nil" : ":" + parameter.collectionFormat);
+        texts.put("formValue", formValue(decided, formAllowReserved, serializer,
+                encodedValue(parameter, decided.valueBase64(), module, "options&." + name)));
+        texts.put("optionalFormValue", formValue(decided, formAllowReserved, serializer, value));
+        texts.put("headerValue", decided.queryContent()
+                ? content + "options." + name + ")"
+                : serializer + "serialize_styled('" + wire + "', " + value + ", :header, '"
+                        + parameter.dataType + "', " + styling);
+        texts.put("cookieValue", decided.queryContent()
+                ? serializer + "encode_content_cookie(" + content + "options." + name + "))"
+                : serializer + "serialize_styled('" + wire + "', options." + name + ", :cookie, '"
+                        + parameter.dataType + "', " + styling);
+        texts.put("pathPlaceholder", "{" + wire + "}");
+        final String styledPath = serializer + "serialize_styled('" + wire + "', "
+                + encodedValue(parameter, parameter.isByteArray, module, name) + ", :path, '"
+                + parameter.dataType + "', " + styling;
+        texts.put("pathValue", decided.queryContent()
+                ? serializer + "encode_path_segment(" + content + name + "))"
+                : decided.pathAllowReserved() ? serializer + "allow_reserved_in_path(" + styledPath + ")" : styledPath);
+        return texts;
+    }
+
+    private static String encodedValue(
+            final CodegenParameter parameter, final boolean base64, final String module, final String value) {
+        if (base64) {
+            return module + "ObjectSerializer.encode_base64_param(" + value + ")";
+        }
+        return parameter.isUuid ? module + "ObjectSerializer.validate_uuid(" + value + ")" : value;
+    }
+
+    private static String formValue(
+            final DecidedParameter decided,
+            final boolean allowReserved,
+            final String serializer,
+            final String value) {
+        final String reserved = allowReserved ? serializer + "maybe_allow_reserved(" + value + ", true)" : value;
+        if (!isTruthy(decided.valuePartEncoded())) {
+            return reserved;
+        }
+        final Object type = decided.valuePartContentType();
+        final StringBuilder headers = new StringBuilder();
+        final Object declared = decided.valuePartHeaders();
+        if (declared instanceof List) {
+            for (final Object header : (List<?>) declared) {
+                final Map<?, ?> entry = (Map<?, ?>) header;
+                headers.append(headers.length() == 0 ? "" : ", ")
+                        .append("['").append(entry.get("name")).append("', '").append(entry.get("value")).append("']");
+            }
+        }
+        return serializer + "encoded_part(" + reserved + ", "
+                + (isTruthy(type) ? "'" + type + "'" : "nil") + ", [" + headers + "])";
+    }
+
+    private static boolean isTruthy(@Nullable final Object value) {
+        return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
+    /** Puts the arguments that close the request call of the operation beside it. */
+    private void spellCallTail(final CodegenOperation op) {
+        final Object view = op.vendorExtensions.get("decidedCall");
+        if (!(view instanceof DecidedCall)) {
+            return;
+        }
+        final DecidedCall call = (DecidedCall) view;
+        op.vendorExtensions.put("rubyDocReturn", docReturnText(op, call));
+        op.vendorExtensions.put("rubyInvokeMethod",
+                call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        op.vendorExtensions.put("rubySuccessType", successTypeText(op, call));
+        op.vendorExtensions.put("rubyAuthenticator", authenticatorText(
+                call, "::" + additionalProperties.get("moduleName") + "::"));
+        op.vendorExtensions.put("rubySpecOperationId", escapeSingleQuoted(
+                op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                        ? String.valueOf(op.operationId)
+                        : op.operationIdOriginal));
+        final Object decorators = op.vendorExtensions.get("op");
+        op.vendorExtensions.put("rubyStreamItemType", call.callStreamTyped() && decorators instanceof Map
+                ? "'" + ((Map<?, ?>) decorators).get("streamItem") + "'"
+                : "nil");
+        op.vendorExtensions.put("rubyStreamTerminator",
+                Boolean.TRUE.equals(additionalProperties.get("hasSseTerminator"))
+                        ? "'" + additionalProperties.get("sseTerminator") + "'"
+                        : "nil");
+    }
+
+    /** The type the documentation of an operation's method says it returns. */
+    static String docReturnText(final CodegenOperation op, final DecidedCall call) {
+        if (op.isResponseFile) {
+            return "StringIO";
+        }
+        return call.callReturns() ? op.returnType : "nil";
+    }
+
+    /** What an operation decodes its response as: a type name, nothing, or a type per success status. */
+    static String successTypeText(final CodegenOperation op, final DecidedCall call) {
+        if (call.callMultipleSuccesses()) {
+            final List<String> entries = new ArrayList<>();
+            final Object responses = call.callSuccessResponses();
+            if (responses instanceof List) {
+                for (final Object response : (List<?>) responses) {
+                    final Map<?, ?> success = (Map<?, ?>) response;
+                    final Object status = success.get("statusCode");
+                    final String key = Boolean.TRUE.equals(success.get("isRange"))
+                            ? "'" + status + "'"
+                            : String.valueOf(status);
+                    entries.add(key + " => '" + success.get("returnType") + "'");
+                }
+            }
+            return "{ " + String.join(", ", entries) + " }";
+        }
+        final Object retyped = op.vendorExtensions.get("deserializeReturnType");
+        if (retyped != null) {
+            return "'" + retyped + "'";
+        }
+        return call.callReturns() ? "'" + op.returnType + "'" : "nil";
+    }
+
+    /** How an operation selects the authenticator of its request. */
+    static String authenticatorText(final DecidedCall call, final String module) {
+        if (!call.callNamesSchemes()) {
+            return call.callAnonymous() ? module + "Api::BaseApi::NO_AUTH" : "nil";
+        }
+        if (!call.callCombinesSchemes()) {
+            return "scheme_authenticator(" + quotedSchemes(call.callSchemeOrder()) + ")";
+        }
+        final List<String> alternatives = new ArrayList<>();
+        final Object declared = call.callSecurityAlternatives();
+        if (declared instanceof List) {
+            for (final Object alternative : (List<?>) declared) {
+                alternatives.add("[" + quotedSchemes(((Map<?, ?>) alternative).get("schemeIds")) + "]");
+            }
+        }
+        return "requirement_authenticator(" + String.join(", ", alternatives) + ")";
+    }
+
+    private static String quotedSchemes(@Nullable final Object schemes) {
+        final List<String> quoted = new ArrayList<>();
+        if (schemes instanceof List) {
+            for (final Object scheme : (List<?>) schemes) {
+                quoted.add("'" + escapeSingleQuoted(String.valueOf(((Map<?, ?>) scheme).get("schemeId"))) + "'");
+            }
+        }
+        return String.join(", ", quoted);
+    }
+
+    /** How this language writes the arguments of an operation's signature and of a page request. */
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}")
+                .form("parameter", "body?", "%{name} = nil")
+                .form("parameter", "options?", "%{name} = nil")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "paged_options");
+    }
+
+    /** One argument of a signature as the signature file declares it. */
+    String rbsParameter(final Map<String, Object> argument) {
+        final String dataType = String.valueOf(Objects.requireNonNullElse(argument.get("dataType"), ""));
+        final Object name = argument.get("paramName");
+        final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
+        if (Boolean.TRUE.equals(argument.get("isOptions"))) {
+            return optional ? "?Options::" + dataType + "? options" : "Options::" + dataType + " options";
+        }
+        if (Boolean.TRUE.equals(argument.get("isBody"))) {
+            return toRbsApiType(dataType) + (optional ? "? " : " ") + name;
+        }
+        return Boolean.TRUE.equals(argument.get("isPath")) ? toRbsApiType(dataType) + " " + name : "";
+    }
+
+    /** What a method of the operation returns in the signature file; {@code nothing} when it returns no value. */
+    static String rbsReturn(
+            final CodegenOperation op,
+            final Map<String, Object> decorators,
+            final String module,
+            final String returnType,
+            final String nothing) {
+        if (Boolean.TRUE.equals(decorators.get("streamsBinary"))) {
+            return module + "ByteStream";
+        }
+        if (op.isResponseFile) {
+            return "::StringIO";
+        }
+        return op.returnType == null || op.returnType.isEmpty() ? nothing : returnType;
+    }
+
+    /** The cursor type of the paginator an operation returns: what its next page is asked for by. */
+    String rbsPagerCursor(final Map<String, Object> paging) {
+        if (Boolean.TRUE.equals(paging.get("isToken")) || Boolean.TRUE.equals(paging.get("isId"))) {
+            return toRbsApiType(String.valueOf(Objects.requireNonNullElse(paging.get("cursorType"), "")));
+        }
+        if (Boolean.TRUE.equals(paging.get("isOffset")) || Boolean.TRUE.equals(paging.get("isPage"))) {
+            return "Integer";
+        }
+        return Boolean.TRUE.equals(paging.get("isUrlPaged")) ? "nil" : "";
     }
 
     /** A streamed success response is returned as the stream type that carries it (D119). */

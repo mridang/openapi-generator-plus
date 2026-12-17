@@ -36,16 +36,16 @@
 {{#vendorExtensions.decidedCall.callDeprecated}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
-      def {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{#argBody}}{{#nullable}} = nil{{/nullable}}{{/argBody}}{{#argOptions}}{{#nullable}} = nil{{/nullable}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: nil{{/vendorExtensions.decidedCall.callContentTypeChoice}})
+      def {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
-        paged_options = {{#nullable}}options || Options::{{{dataType}}}.new{{/nullable}}{{^nullable}}options{{/nullable}}
+        paged_options = {{{rubyPagedOptions}}}
 {{/argOptions}}
 {{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#vendorExtensions.decidedCall.callPagination.isToken}}
         ::{{moduleName}}::Paginator.of_cursor(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyCursorArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
           request_path: '{{#lambda.rubyQuoted}}{{{path}}}{{/lambda.rubyQuoted}}'
@@ -54,7 +54,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isId}}
         ::{{moduleName}}::Paginator.of_cursor(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyCursorArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -64,7 +64,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isOffset}}
         ::{{moduleName}}::Paginator.of_offset(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyCursorArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -75,7 +75,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isPage}}
         ::{{moduleName}}::Paginator.of_page(
           start: paged_options.{{vendorExtensions.op.pagination.requestParamName}},
-          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}) },
+          fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyCursorArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
@@ -86,7 +86,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isLink}}
         ::{{moduleName}}::Paginator.of_link(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
           items: ->(page) { page },
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
@@ -99,7 +99,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isBody}}
         ::{{moduleName}}::Paginator.of_next_url(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}paged_options{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{#vendorExtensions.decidedCall.callContentTypeChoice}}, request_content_type: request_content_type{{/vendorExtensions.decidedCall.callContentTypeChoice}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
           items: ->(page) { page },
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
