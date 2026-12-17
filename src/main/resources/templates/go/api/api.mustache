@@ -304,19 +304,12 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 		accepts:      []string{ {{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}} },
 		contentType:  {{{vendorExtensions.goContentType}}},
 		returnType:   "{{#vendorExtensions.decided.opReturns}}{{{.}}}{{/vendorExtensions.decided.opReturns}}",
-{{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-{{#vendorExtensions.decided.paramBinary}}
-		rawBody:      true,
-{{/vendorExtensions.decided.paramBinary}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{/vendorExtensions.decided.opFormFields}}
 		{{! An operation declared `security: []` has no auth
 		    methods. It must pass the noAuth sentinel (not nil) so base_api applies
 		    NO authentication instead of falling back to the client-level
 		    authenticator and leaking its credential. A secured op passes the
 		    per-call override (or nil for no-override), unchanged. }}
-		auth:         {{vendorExtensions.goAuth}},
+{{{vendorExtensions.goRawBody}}}		auth:         {{vendorExtensions.goAuth}},
 		schemes:      []string{ {{#authMethods}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authMethods}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.decided.opSecurityAlternatives}}{ {{#schemeIds}}"{{{schemeId}}}"{{^-last}}, {{/-last}}{{/schemeIds}} }, {{/vendorExtensions.decided.opSecurityAlternatives}} },
 {{#vendorExtensions.decided.opHasErrorSchemaResponses}}

@@ -26,63 +26,7 @@
 		return nil, fmt.Errorf("%w: options are required when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter)
 	}
 {{/vendorExtensions.hasRequiredOptionsParam}}
-{{#queryParams}}
-{{#required}}
-{{#vendorExtensions.decided.emptyTextGuard}}
-	if {{#vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} != nil && *options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}options.{{nameInPascalCase}} == ""{{/vendorExtensions.decided.queryRequiredNullable}} {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/required}}
-{{/queryParams}}
-{{#headerParams}}
-{{#required}}
-{{#vendorExtensions.decided.emptyTextGuard}}
-	if options.{{nameInPascalCase}} == "" {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/required}}
-{{/headerParams}}
-{{#formParams}}
-{{#required}}
-{{! A required form/file param is only meaningfully present if its field is set.
-    Enforce that per field type: empty string for string params, nil for a single
-    io.Reader, and an empty slice for repeated files / array params. Other shapes
-    (e.g. a model value type) have no unset sentinel, so the nil-options guard
-    above is the only check that applies. }}
-{{#vendorExtensions.decided.emptyTextGuard}}
-	if options.{{nameInPascalCase}} == "" {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{^isString}}
-{{#vendorExtensions.decided.paramFile}}
-	if options.{{nameInPascalCase}} == nil {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/vendorExtensions.decided.paramFile}}
-{{^vendorExtensions.decided.paramFile}}
-{{#isArray}}
-	if len(options.{{nameInPascalCase}}) == 0 {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/isArray}}
-{{/vendorExtensions.decided.paramFile}}
-{{/isString}}
-{{/required}}
-{{/formParams}}
-{{#cookieParams}}
-{{#required}}
-{{#vendorExtensions.decided.emptyTextGuard}}
-	if options.{{nameInPascalCase}} == "" {
-		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
-	}
-{{/vendorExtensions.decided.emptyTextGuard}}
-{{/required}}
-{{/cookieParams}}
-
-
+{{{vendorExtensions.goRequiredGuards}}}
 	path := "{{{path}}}"
 {{#pathParams}}
 {{#vendorExtensions.decided.paramGoContent}}
@@ -105,7 +49,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
 	}
 {{/vendorExtensions.decided.paramDate}}
 {{^vendorExtensions.decided.paramDate}}
@@ -118,7 +62,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.goPathValue}}})
 	}
 {{/vendorExtensions.decided.paramDate}}
 {{/vendorExtensions.decided.paramGoContent}}
@@ -148,7 +92,7 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
@@ -187,7 +131,7 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
 {{/vendorExtensions.decided.queryRequiredNullable}}
@@ -200,7 +144,7 @@
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 	}
 {{/required}}
 {{^required}}
@@ -210,7 +154,7 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goAllowReserved}})
 		}
 	}
 {{/required}}
@@ -383,17 +327,17 @@
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}})
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
 		}
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
 {{/vendorExtensions.decided.formStyled}}
 {{/required}}
 {{^required}}
 {{#vendorExtensions.decided.paramFile}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormValue}}}
 		}
 {{/vendorExtensions.decided.paramFile}}
 {{^vendorExtensions.decided.paramFile}}
@@ -407,11 +351,11 @@
 				if styledErr != nil {
 					return nil, styledErr
 				}
-				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}})
+				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
 			}
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.decided.partEncoded}}newEncodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.decided.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.decided.formAllowReserved}}, true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, "{{#vendorExtensions.decided.partContentType}}{{{.}}}{{/vendorExtensions.decided.partContentType}}"{{#vendorExtensions.decided.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.decided.partHeaders}}){{/vendorExtensions.decided.partEncoded}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.goFormDerefValue}}}
 {{/vendorExtensions.decided.formStyled}}
 		}
 {{/vendorExtensions.decided.paramFile}}
@@ -421,12 +365,7 @@
 	var requestBody any = formBody
 {{/vendorExtensions.decided.opFormFields}}
 {{^vendorExtensions.decided.opFormFields}}
-{{#vendorExtensions.decided.opBodyParameter}}
-	var requestBody any = {{paramName}}
-{{/vendorExtensions.decided.opBodyParameter}}
-{{^vendorExtensions.decided.opBodyParameter}}
-	var requestBody any
-{{/vendorExtensions.decided.opBodyParameter}}
+{{{vendorExtensions.goBodyDecl}}}
 {{/vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.hasMultipleConsumes}}
 	/* This operation declares more than one request Content-Type. The optional

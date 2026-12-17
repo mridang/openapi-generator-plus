@@ -454,6 +454,60 @@ class BetterGoCodegenTest {
     assertEquals("", texts.get("goBlankResult"));
   }
 
+  private static CodegenParameter decidedParam(String name, boolean required) {
+    final CodegenParameter p = new CodegenParameter();
+    p.paramName = name.toLowerCase(java.util.Locale.ROOT);
+    p.baseName = p.paramName;
+    p.nameInPascalCase = name;
+    p.required = required;
+    p.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(p, "string", "getX", false));
+    return p;
+  }
+
+  @Test
+  @DisplayName("a required array or file form field is guarded against being unset, an optional one is not")
+  void preludeTextsGuardRequiredFormFields() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "Upload";
+    final CodegenParameter list = decidedParam("Tags", true);
+    list.isArray = true;
+    final CodegenParameter file = decidedParam("Photo", true);
+    file.isFile = true;
+    final CodegenParameter optional = decidedParam("Notes", false);
+    optional.isArray = true;
+    op.formParams = new ArrayList<>(List.of(list, file, optional));
+    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
+    final String guards = String.valueOf(op.vendorExtensions.get("goRequiredGuards"));
+    assertThat(guards).contains("\tif len(options.Tags) == 0 {\n\t\treturn nil, fmt.Errorf(\"%w '%s' when calling"
+        + " PetApi.Upload\", ErrMissingRequiredParameter, \"tags\")\n\t}\n");
+    assertThat(guards).doesNotContain("Notes");
+  }
+
+  @Test
+  @DisplayName("an operation without form fields declares its request body variable")
+  void preludeTextsDeclareTheBody() {
+    final CodegenOperation op = new CodegenOperation();
+    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
+    assertEquals("\tvar requestBody any", op.vendorExtensions.get("goBodyDecl"));
+    assertEquals("", op.vendorExtensions.get("goRawBody"));
+    op.bodyParam = decidedParam("Pet", true);
+    BetterGoCodegen.stampPreludeTexts(op, "PetApi");
+    assertEquals("\tvar requestBody any = pet", op.vendorExtensions.get("goBodyDecl"));
+  }
+
+  @Test
+  @DisplayName("a plain form field is written as the options field, dereferenced when it is a pointer")
+  void parameterTextsSpellThePlainValue() {
+    final CodegenParameter p = decidedParam("Name", false);
+    final Map<String, Object> texts = BetterGoCodegen.parameterTexts(p,
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(p, "string", "getX", false));
+    assertEquals("options.Name", texts.get("goFormValue"));
+    assertEquals("*options.Name", texts.get("goFormDerefValue"));
+    assertEquals("false", texts.get("goAllowReserved"));
+    assertEquals("fmt.Sprintf(\"%v\", styledValue)", texts.get("goPathValue"));
+  }
+
   @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterGoCodegen().serverPlacement());

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
 import com.samskivert.mustache.Escapers;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
@@ -1204,6 +1205,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             op.vendorExtensions.putAll(snippetTexts(op,
                     decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
                     Objects.toString(additionalProperties.get("packageName"), "")));
+            stampPreludeTexts(op, Objects.toString(operations.get("classname"), ""));
         }
     }
 
@@ -1317,6 +1319,105 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         texts.put("goSnippetPagedImports", optionsImport);
         texts.put("goBlankResult", op.returnType == null ? "" : "_, ");
         return texts;
+    }
+
+    /**
+     * Stamps the Go text the prelude of an operation prints: the guards of its required parameters and
+     * its request body declaration on the operation, and the value expressions on each parameter.
+     *
+     * @param op the operation, with its parameters decided
+     * @param classname the name of the API struct, as the error messages name it
+     */
+    static void stampPreludeTexts(final CodegenOperation op, final String classname) {
+        final String call = classname + "." + op.operationId;
+        final StringBuilder guards = new StringBuilder();
+        for (final CodegenParameter p : op.queryParams) {
+            final DecidedParameter decided = decidedParameter(p);
+            if (p.required && isSet(decided.emptyTextGuard())) {
+                final String field = "options." + p.nameInPascalCase;
+                guards.append(missingGuard(decided.queryRequiredNullable()
+                        ? field + " != nil && *" + field + " == \"\"" : field + " == \"\"", call, p.paramName));
+            }
+        }
+        for (final CodegenParameter p : op.headerParams) {
+            appendTextGuard(guards, p, call);
+        }
+        for (final CodegenParameter p : op.formParams) {
+            appendTextGuard(guards, p, call);
+            final DecidedParameter decided = decidedParameter(p);
+            if (p.required && !p.isString) {
+                final String field = "options." + p.nameInPascalCase;
+                if (decided.paramFile()) {
+                    guards.append(missingGuard(field + " == nil", call, p.paramName));
+                } else if (p.isArray) {
+                    guards.append(missingGuard("len(" + field + ") == 0", call, p.paramName));
+                }
+            }
+        }
+        for (final CodegenParameter p : op.cookieParams) {
+            appendTextGuard(guards, p, call);
+        }
+        op.vendorExtensions.put("goRequiredGuards", guards.toString());
+        final boolean form = op.getHasFormParams();
+        op.vendorExtensions.put("goBodyDecl", form ? "" : op.bodyParam == null
+                ? "\tvar requestBody any" : "\tvar requestBody any = " + op.bodyParam.paramName);
+        final boolean binary = !form && op.bodyParam != null
+                && decidedParameter(op.bodyParam).paramBinary();
+        op.vendorExtensions.put("goRawBody", binary ? "\t\trawBody:      true,\n" : "");
+        for (final List<CodegenParameter> list : List.of(op.pathParams, op.queryParams, op.formParams)) {
+            for (final CodegenParameter p : list) {
+                p.vendorExtensions.putAll(parameterTexts(p, decidedParameter(p)));
+            }
+        }
+    }
+
+    private static DecidedParameter decidedParameter(final CodegenParameter p) {
+        return Objects.requireNonNull((DecidedParameter) p.vendorExtensions.get("decided"), p.paramName);
+    }
+
+    private static void appendTextGuard(final StringBuilder guards, final CodegenParameter p, final String call) {
+        if (p.required && isSet(decidedParameter(p).emptyTextGuard())) {
+            guards.append(missingGuard("options." + p.nameInPascalCase + " == \"\"", call, p.paramName));
+        }
+    }
+
+    private static String missingGuard(final String condition, final String call, final String paramName) {
+        return "\tif " + condition + " {\n\t\treturn nil, fmt.Errorf(\"%w '%s' when calling " + call
+                + "\", ErrMissingRequiredParameter, \"" + paramName + "\")\n\t}\n";
+    }
+
+    /**
+     * The Go expressions that write one parameter into the request, by the name a template prints them under.
+     *
+     * @param p the parameter
+     * @param decided the shared decisions about it
+     * @return the texts
+     */
+    static Map<String, Object> parameterTexts(final CodegenParameter p, final DecidedParameter decided) {
+        final Map<String, Object> texts = new LinkedHashMap<>();
+        texts.put("goAllowReserved", String.valueOf(decided.allowReserved()));
+        texts.put("goFormAllowReserved", String.valueOf(decided.formAllowReserved()));
+        final String styled = "fmt.Sprintf(\"%v\", styledValue)";
+        texts.put("goPathValue", decided.pathAllowReserved() ? "allowReservedInPath(" + styled + ")" : styled);
+        texts.put("goFormValue", formValue("options." + p.nameInPascalCase, decided));
+        texts.put("goFormDerefValue", formValue("*options." + p.nameInPascalCase, decided));
+        return texts;
+    }
+
+    private static String formValue(final String field, final DecidedParameter decided) {
+        String value = decided.formAllowReserved() ? "maybeAllowReserved(" + field + ", true)" : field;
+        if (decided.partEncoded()) {
+            final StringBuilder part = new StringBuilder("newEncodedPart(").append(value).append(", \"")
+                    .append(Objects.toString(decided.partContentType(), "")).append('"');
+            final Object headers = decided.partHeaders();
+            for (final Object header : headers instanceof List ? (List<?>) headers : List.of()) {
+                final Map<?, ?> pair = (Map<?, ?>) header;
+                part.append(", [2]string{\"").append(pair.get("name")).append("\", \"")
+                        .append(pair.get("value")).append("\"}");
+            }
+            value = part.append(')').toString();
+        }
+        return value;
     }
 
     /** Whether a decided value counts as set, the way a mustache section reads it. */
