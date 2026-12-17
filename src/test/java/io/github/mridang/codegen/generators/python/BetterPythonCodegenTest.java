@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.swagger.v3.oas.models.Components;
@@ -753,6 +755,87 @@ class BetterPythonCodegenTest {
             assertEquals(row.get(1), decided.fieldType());
             assertEquals(row.get(2), decided.parser());
         }
+    }
+
+
+    private static Map<String, Object> spelledCall(Map<String, Object> decorators, Map<String, Object> flags) {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        final Map<String, Object> call = new java.util.HashMap<>(decorators);
+        call.putAll(flags);
+        op.vendorExtensions.putAll(flags);
+        op.vendorExtensions.put("op", call);
+        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, call));
+        BetterPythonCodegen.spellCall(op);
+        return op.vendorExtensions;
+    }
+
+    @Test
+    void theAuthenticatorOfACallFollowsItsSecurityRequirement() {
+        final Map<String, Object> first = Map.of("schemeLiteral", "a");
+        final Map<String, Object> second = Map.of("schemeLiteral", "b");
+        assertEquals("NO_AUTH", spelledCall(Map.of(), Map.of("securityNone", true)).get("pythonAuthenticator"));
+        assertEquals("None", spelledCall(Map.of(), Map.of()).get("pythonAuthenticator"));
+        assertEquals(
+                "self._scheme_authenticator(\"a\", \"b\")",
+                spelledCall(Map.of("securitySchemeOrder", List.of(first, second)), Map.of("hasSecuritySchemes", true))
+                        .get("pythonAuthenticator"));
+        assertEquals(
+                "self._requirement_authenticator((\"a\", \"b\",), (\"b\",))",
+                spelledCall(
+                                Map.of(
+                                        "securityAlternatives",
+                                        List.of(
+                                                Map.of("schemeIds", List.of(first, second)),
+                                                Map.of("schemeIds", List.of(second)))),
+                                Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true))
+                        .get("pythonAuthenticator"));
+    }
+
+    @Test
+    void theInvokerOfACallFollowsWhatItReturns() {
+        assertEquals("result", spelledCall(Map.of(), Map.of()).get("pythonInvoker"));
+        assertEquals("stream", spelledCall(Map.of(), Map.of("streamsBinary", true)).get("pythonInvoker"));
+        assertEquals("sse", spelledCall(Map.of(), Map.of("streamsSse", true)).get("pythonInvoker"));
+        assertEquals("json_lines", spelledCall(Map.of(), Map.of("streamsJsonLines", true)).get("pythonInvoker"));
+    }
+
+    @Test
+    void theContentTypeOfACallIsTheDeclaredOneUntilTheCallerChooses() {
+        assertEquals(
+                "'application/json'",
+                spelledCall(Map.of("effectiveConsumes", "application/json"), Map.of()).get("pythonContentType"));
+        assertEquals(
+                "content_type",
+                spelledCall(Map.of(), Map.of("hasMultipleConsumes", true)).get("pythonContentType"));
+    }
+
+    @Test
+    void thePaginatorCursorIsTypedByTheStyle() {
+        final List<List<String>> rows = List.of(
+                List.of("isToken", "StrictStr"),
+                List.of("isId", "StrictStr"),
+                List.of("isOffset", "int"),
+                List.of("isPage", "int"),
+                List.of("isUrlPaged", "None"));
+        for (final List<String> row : rows) {
+            final Map<String, Object> pagination = new java.util.HashMap<>(Map.of(row.get(0), true, "cursorType", "StrictStr"));
+            BetterPythonCodegen.spellPagination(pagination);
+            assertEquals(row.get(1), pagination.get("pythonCursorType"));
+            assertEquals("None", pagination.get("pythonHasMoreArgument"));
+            pagination.put("hasMorePropertyName", "has_more");
+            BetterPythonCodegen.spellPagination(pagination);
+            assertEquals("lambda page: page.has_more", pagination.get("pythonHasMoreArgument"));
+        }
+    }
+
+    @Test
+    void theGuardOfAFormFieldFollowsWhetherItIsRequired() {
+        final PresenceSyntax syntax = new BetterPythonCodegen().parameterSyntax();
+        final Map<String, Object> values = Map.of("name", "caption");
+        assertEquals("if options is not None:", syntax.write(true, false, false, values::get).get("formGuard"));
+        assertEquals(
+                "if options is not None and options.caption is not None:",
+                syntax.write(false, false, false, values::get).get("formGuard"));
     }
 
 }

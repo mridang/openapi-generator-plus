@@ -1,6 +1,6 @@
 
     def {{vendorExtensions.op.pagesMethodName}}(
         self,
-{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decidedCall.callPagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isToken}}{{#vendorExtensions.decidedCall.callPagination.isId}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isId}}{{#vendorExtensions.decidedCall.callPagination.isOffset}}int{{/vendorExtensions.decidedCall.callPagination.isOffset}}{{#vendorExtensions.decidedCall.callPagination.isPage}}int{{/vendorExtensions.decidedCall.callPagination.isPage}}{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}None{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}]':
+{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decidedCall.callPagination.pythonCursorType}}}]':
         """The ``{{vendorExtensions.op.pagesMethodName}}`` operation: the items of a paged list as a lazy paginator."""
         ...

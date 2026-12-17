@@ -1,7 +1,7 @@
 
     def {{vendorExtensions.op.pagesMethodName}}(
         self,
-{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decidedCall.callPagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isToken}}{{#vendorExtensions.decidedCall.callPagination.isId}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isId}}{{#vendorExtensions.decidedCall.callPagination.isOffset}}int{{/vendorExtensions.decidedCall.callPagination.isOffset}}{{#vendorExtensions.decidedCall.callPagination.isPage}}int{{/vendorExtensions.decidedCall.callPagination.isPage}}{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}None{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}]':
+{{>api/operation_args}}    ) -> 'Paginator[{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.decidedCall.callPagination.pythonCursorType}}}]':
         """{{{summary}}} (as a paginator)
 
         Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
@@ -57,7 +57,7 @@
 {{/vendorExtensions.decidedCall.callOptionsRequired}}
 {{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 
-        async def fetch(cursor: Optional[{{#vendorExtensions.decidedCall.callPagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isToken}}{{#vendorExtensions.decidedCall.callPagination.isId}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isId}}{{#vendorExtensions.decidedCall.callPagination.isOffset}}int{{/vendorExtensions.decidedCall.callPagination.isOffset}}{{#vendorExtensions.decidedCall.callPagination.isPage}}int{{/vendorExtensions.decidedCall.callPagination.isPage}}]) -> 'ApiResult[{{{returnType}}}]':
+        async def fetch(cursor: Optional[{{{vendorExtensions.decidedCall.callPagination.pythonCursorType}}}]) -> 'ApiResult[{{{returnType}}}]':
             return await self.{{operationId}}_with_http_info(
 {{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
                 {{{decidedSlot.slotText.forward}}},
@@ -94,12 +94,7 @@
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
-{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            None,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+            {{{vendorExtensions.decidedCall.callPagination.pythonHasMoreArgument}}},
             {{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
         )
 {{/vendorExtensions.decidedCall.callPagination.isOffset}}
@@ -109,12 +104,7 @@
             page_options.{{vendorExtensions.op.pagination.requestParamName}},
             fetch,
             lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
-{{^vendorExtensions.decidedCall.callPagination.hasHasMore}}
-            None,
-{{/vendorExtensions.decidedCall.callPagination.hasHasMore}}
+            {{{vendorExtensions.decidedCall.callPagination.pythonHasMoreArgument}}},
             {{#lambda.quotedLiteral}}{{{path}}}{{/lambda.quotedLiteral}},
         )
 {{/vendorExtensions.decidedCall.callPagination.isPage}}
