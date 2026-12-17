@@ -198,6 +198,10 @@ public final class PhpOperationView {
     private void methods(Map<String, Object> out, @Nullable String sseTerminator) {
         final boolean streamOnly = returns() && flag("streamOnly");
         out.put("streamMethods", OptionalBlock.when(streamOnly));
+        final Object scopes = decorators.get("scopeSummary");
+        final boolean scoped = flag("scopeSummary");
+        out.put("scopedRows", OptionalBlock.of(scoped ? Objects.toString(scopes, "") : null));
+        out.put("unscopedRows", OptionalBlock.when(!scoped));
         out.put("listedStreams", OptionalBlock.of(flag("streamOnly")
                 ? Objects.toString(decorators.get("streamMethodName"), "")
                 : null));

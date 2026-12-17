@@ -513,4 +513,16 @@ class PhpOperationViewTest {
         assertEquals(NO, view(optional).get("styledRequired"));
         assertEquals(NO, view(optional).get("allowReserved"));
     }
+
+    @Test
+    void anOperationWithoutScopesIsListedAsNeedingNone() {
+        assertEquals(List.of(true), view().get("unscopedRows"));
+        assertEquals(List.of(), view().get("scopedRows"));
+    }
+
+    @Test
+    void anOperationIsListedInTheClientTestsUnderItsPlainName() {
+        assertEquals(List.of(true), view().get("listedPlains"));
+        assertEquals(List.of(), view().get("listedStreams"));
+    }
 }

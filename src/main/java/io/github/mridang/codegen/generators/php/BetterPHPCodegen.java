@@ -2163,6 +2163,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final String literal = toDoubleQuotedLiteral(text);
             return literal.substring(1, literal.length() - 1);
         }));
+        data.put("phpDocs", PhpDocsView.of(data, docText()));
         return data;
     }
 
