@@ -870,6 +870,16 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return input.replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected io.github.mridang.codegen.generators.DecidedConstraints.Spelling constraintSpelling() {
+        return new io.github.mridang.codegen.generators.DecidedConstraints.Spelling(
+                NamingConvention.SNAKE_CASE::apply,
+                (model, property) -> (NamingConvention.SNAKE_CASE.apply(model) + "_" + property).toUpperCase(java.util.Locale.ROOT),
+                BetterRubyCodegen::rubyNumberLiteral,
+                text -> text);
+    }
+
     /**
      * Overrides the base class to add RBS type-conversion
      * lambdas ({@code rbsType}, {@code rbsApiType}) for generating

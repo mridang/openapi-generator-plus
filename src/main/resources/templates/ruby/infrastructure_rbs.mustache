@@ -891,13 +891,13 @@
 
   module ConstraintValidator
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.constraintProps}}
-{{#checks}}
-{{#isPattern}}
-    {{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN: Regexp?
-{{/isPattern}}
-{{/checks}}
-{{/vendorExtensions.constraintProps}}
+{{#vendorExtensions.decidedChecks.validatedProperties}}
+{{#decided.propertyChecks}}
+{{#decided.checkPattern}}
+    {{decided.checkPatternName}}_PATTERN: Regexp?
+{{/decided.checkPattern}}
+{{/decided.propertyChecks}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
 {{/decided.clientConstraintModels}}
     def self.validate: (untyped) -> void
 {{#decided.clientHasConstraintModels}}
@@ -907,7 +907,7 @@
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
 {{#decided.clientConstraintModels}}
-    def self.check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}: (untyped, String) -> void
+    def self.check_{{vendorExtensions.decidedChecks.validatorName}}: (untyped, String) -> void
 {{/decided.clientConstraintModels}}
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool

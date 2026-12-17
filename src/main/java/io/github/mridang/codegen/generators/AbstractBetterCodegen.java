@@ -8160,6 +8160,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return "";
     }
 
+    /** How this language spells the names and literals of its client-side validator. */
+    protected DecidedConstraints.Spelling constraintSpelling() {
+        return DecidedConstraints.Spelling.plain();
+    }
+
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
     private static void putTagCarrier(
             final Tag tag, final String carrier, final String key, final Map<String, Object> operations) {
@@ -10010,6 +10015,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        constraintModels.forEach(model -> DecidedConstraints.attach(model, constraintSpelling()));
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

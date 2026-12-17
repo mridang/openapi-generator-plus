@@ -1368,6 +1368,19 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected io.github.mridang.codegen.generators.DecidedConstraints.Spelling constraintSpelling() {
+        return new io.github.mridang.codegen.generators.DecidedConstraints.Spelling(
+                name -> name,
+                (model, property) ->
+                        org.openapitools.codegen.utils.StringUtils.camelize(
+                                        model, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER)
+                                + org.openapitools.codegen.utils.StringUtils.camelize(property),
+                text -> text,
+                text -> text);
+    }
+
     /**
      * Registers the {@code dartString} Mustache lambda, which escapes raw spec
      * text for the inside of a single-quoted Dart string literal: a backslash,

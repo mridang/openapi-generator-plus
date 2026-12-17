@@ -23,13 +23,13 @@ module {{moduleName}}
       nil
     end
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.constraintProps}}
-{{#checks}}
-{{#isPattern}}
-    {{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN = compile('{{#lambda.rubyQuoted}}{{{pattern}}}{{/lambda.rubyQuoted}}')
-{{/isPattern}}
-{{/checks}}
-{{/vendorExtensions.constraintProps}}
+{{#vendorExtensions.decidedChecks.validatedProperties}}
+{{#decided.propertyChecks}}
+{{#decided.checkPattern}}
+    {{decided.checkPatternName}}_PATTERN = compile('{{#lambda.rubyQuoted}}{{{pattern}}}{{/lambda.rubyQuoted}}')
+{{/decided.checkPattern}}
+{{/decided.propertyChecks}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
 {{/decided.clientConstraintModels}}
 
     # Checks a request body. A list body is checked item by item; any other
@@ -52,7 +52,7 @@ module {{moduleName}}
     # @return [void]
     def self.validate_value(value, prefix)
 {{#decided.clientConstraintModels}}
-      return check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}(value, prefix) if value.instance_of?(::{{moduleName}}::Models::{{classname}})
+      return check_{{vendorExtensions.decidedChecks.validatorName}}(value, prefix) if value.instance_of?(::{{moduleName}}::Models::{{classname}})
 {{/decided.clientConstraintModels}}
       nil
     end
@@ -62,57 +62,57 @@ module {{moduleName}}
     # @param value [Models::{{classname}}] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
     # @return [void]
-    def self.check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}(value, prefix)
-{{#vendorExtensions.constraintProps}}
+    def self.check_{{vendorExtensions.decidedChecks.validatorName}}(value, prefix)
+{{#vendorExtensions.decidedChecks.validatedProperties}}
       field = value.{{name}}
       unless field.nil?
         path = "#{prefix}{{{vendorExtensions.wireLiteralDouble}}}"
-{{#checks}}
-{{#isMinLength}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.length, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMinLength}}
-{{#isMaxLength}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.length, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMaxLength}}
-{{#isPattern}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if mismatch?({{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN, field)
-{{/isPattern}}
-{{#isMinimum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMinimum}}
-{{#isMaximum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless above?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless below?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
+{{#decided.propertyChecks}}
+{{#decided.checkMinLength}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.length, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMinLength}}
+{{#decided.checkMaxLength}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.length, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMaxLength}}
+{{#decided.checkPattern}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if mismatch?({{decided.checkPatternName}}_PATTERN, field)
+{{/decided.checkPattern}}
+{{#decided.checkMinimum}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMinimum}}
+{{#decided.checkMaximum}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMaximum}}
+{{#decided.checkExclusiveMinimum}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless above?(field, {{{decided.checkLimitLiteral}}})
+{{/decided.checkExclusiveMinimum}}
+{{#decided.checkExclusiveMaximum}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless below?(field, {{{decided.checkLimitLiteral}}})
+{{/decided.checkExclusiveMaximum}}
+{{#decided.checkMultipleOf}}
         fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless multiple_of?(field, {{limitDouble}})
-{{/isMultipleOf}}
-{{#isMinItems}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMinItems}}
-{{#isMaxItems}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMaxItems}}
-{{#isMinProperties}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMinProperties}}
-{{#isMaxProperties}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
-{{/isMaxProperties}}
-{{/checks}}
-{{#hasNestedModel}}
+{{/decided.checkMultipleOf}}
+{{#decided.checkMinItems}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMinItems}}
+{{#decided.checkMaxItems}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMaxItems}}
+{{#decided.checkMinProperties}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMinProperties}}
+{{#decided.checkMaxProperties}}
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{{decided.checkLimitLiteral}}})
+{{/decided.checkMaxProperties}}
+{{/decided.propertyChecks}}
+{{#decided.propertyHoldsModel}}
         validate_value(field, "#{path}.")
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decided.propertyHoldsModel}}
+{{#decided.propertyHoldsModels}}
         field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
-{{/hasNestedItemsModel}}
+{{/decided.propertyHoldsModels}}
       end
-{{/vendorExtensions.constraintProps}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
       nil
     end
 {{/decided.clientConstraintModels}}
@@ -161,7 +161,7 @@ module {{moduleName}}
       raise ArgumentError, "Invalid request body: #{path} #{message}"
     end
     private_class_method :compile, :validate_value, :mismatch?, :below?, :above?, :multiple_of?, :fail_at{{#decided.clientConstraintModels}},
-                         :check_{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}{{/decided.clientConstraintModels}}
+                         :check_{{vendorExtensions.decidedChecks.validatorName}}{{/decided.clientConstraintModels}}
 {{/decided.clientHasConstraintModels}}
 {{^decided.clientHasConstraintModels}}
     # Checks a request body. The specification declares no validation

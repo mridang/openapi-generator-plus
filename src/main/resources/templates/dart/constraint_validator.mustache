@@ -38,20 +38,20 @@ void _validateValue(Object? value, String prefix) {
 {{/decided.clientConstraintModels}}
 }
 {{#decided.clientConstraintModels}}
-{{#vendorExtensions.constraintProps}}
-{{#checks}}
-{{#isPattern}}
+{{#vendorExtensions.decidedChecks.validatedProperties}}
+{{#decided.propertyChecks}}
+{{#decided.checkPattern}}
 
-final RegExp? _{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
-{{/isPattern}}
-{{/checks}}
-{{/vendorExtensions.constraintProps}}
+final RegExp? _{{decided.checkPatternName}}Pattern = _compile('{{#lambda.dartString}}{{{pattern}}}{{/lambda.dartString}}');
+{{/decided.checkPattern}}
+{{/decided.propertyChecks}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
 {{/decided.clientConstraintModels}}
 {{#decided.clientConstraintModels}}
 
 /// Checks the properties of a [{{classname}}] in declaration order.
 void _check{{classname}}({{classname}} value, String prefix) {
-{{#vendorExtensions.constraintProps}}
+{{#vendorExtensions.decidedChecks.validatedProperties}}
 {{#strict}}
   {
     final field = value.{{name}};
@@ -60,78 +60,78 @@ void _check{{classname}}({{classname}} value, String prefix) {
   if (value.{{name}} case final field?) {
 {{/strict}}
     final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
-{{#checks}}
-{{#isMinLength}}
+{{#decided.propertyChecks}}
+{{#decided.checkMinLength}}
     if (_shorter(field.runes.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMinLength}}
-{{#isMaxLength}}
+{{/decided.checkMinLength}}
+{{#decided.checkMaxLength}}
     if (_longer(field.runes.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMaxLength}}
-{{#isPattern}}
-    if (_mismatch(_{{#lambda.camelcase}}{{classname}}{{/lambda.camelcase}}{{#lambda.pascalcase}}{{name}}{{/lambda.pascalcase}}Pattern, field)) {
+{{/decided.checkMaxLength}}
+{{#decided.checkPattern}}
+    if (_mismatch(_{{decided.checkPatternName}}Pattern, field)) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isPattern}}
-{{#isMinimum}}
-    if (field < {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+{{/decided.checkPattern}}
+{{#decided.checkMinimum}}
+    if (field < {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMinimum}}
-{{#isMaximum}}
-    if (field > {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+{{/decided.checkMinimum}}
+{{#decided.checkMaximum}}
+    if (field > {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-    if (field <= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+{{/decided.checkMaximum}}
+{{#decided.checkExclusiveMinimum}}
+    if (field <= {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-    if (field >= {{#decimalNumber}}Decimal.parse('{{{limit}}}'){{/decimalNumber}}{{^decimalNumber}}{{#limitBeyondDouble}}{{{limitDouble}}}{{/limitBeyondDouble}}{{^limitBeyondDouble}}{{{limit}}}{{/limitBeyondDouble}}{{/decimalNumber}}) {
+{{/decided.checkExclusiveMinimum}}
+{{#decided.checkExclusiveMaximum}}
+    if (field >= {{#decided.checkDecimal}}Decimal.parse('{{{limit}}}'){{/decided.checkDecimal}}{{^decided.checkDecimal}}{{{decided.checkComparableLimit}}}{{/decided.checkDecimal}}) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
+{{/decided.checkExclusiveMaximum}}
+{{#decided.checkMultipleOf}}
     if (!_multipleOf(field, {{limitDouble}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMultipleOf}}
-{{#isMinItems}}
+{{/decided.checkMultipleOf}}
+{{#decided.checkMinItems}}
     if (_shorter(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMinItems}}
-{{#isMaxItems}}
+{{/decided.checkMinItems}}
+{{#decided.checkMaxItems}}
     if (_longer(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMaxItems}}
-{{#isMinProperties}}
+{{/decided.checkMaxItems}}
+{{#decided.checkMinProperties}}
     if (_shorter(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMinProperties}}
-{{#isMaxProperties}}
+{{/decided.checkMinProperties}}
+{{#decided.checkMaxProperties}}
     if (_longer(field.length, {{limit}})) {
       _fail(path, '{{#lambda.dartString}}{{{message}}}{{/lambda.dartString}}');
     }
-{{/isMaxProperties}}
-{{/checks}}
-{{#hasNestedModel}}
+{{/decided.checkMaxProperties}}
+{{/decided.propertyChecks}}
+{{#decided.propertyHoldsModel}}
     _validateValue(field, '$path.');
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decided.propertyHoldsModel}}
+{{#decided.propertyHoldsModels}}
     for (var i = 0; i < field.length; i++) {
       _validateValue(field[i], '$path[$i].');
     }
-{{/hasNestedItemsModel}}
+{{/decided.propertyHoldsModels}}
   }
-{{/vendorExtensions.constraintProps}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
 }
 {{/decided.clientConstraintModels}}
 {{#decided.clientDartConstraintHasPattern}}

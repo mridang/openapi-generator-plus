@@ -480,6 +480,13 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         });
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected io.github.mridang.codegen.generators.DecidedConstraints.Spelling constraintSpelling() {
+        return new io.github.mridang.codegen.generators.DecidedConstraints.Spelling(
+                name -> name, (model, property) -> property, text -> text, BetterPHPCodegen::phpRegex);
+    }
+
     /**
      * Registers the PHP-only lambdas: a regex delimiter wrapper and the
      * single-quoted string escaping.

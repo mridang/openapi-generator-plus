@@ -143,88 +143,88 @@ export class ConstraintValidator {
  * @param prefix the path of the value in the body, empty at the root
  */
 function check{{{classname}}}(value: Record<string, unknown>, prefix: string): void {
-{{#vendorExtensions.constraintProps}}
+{{#vendorExtensions.decidedChecks.validatedProperties}}
   {
     const property = value[{{#lambda.tsString}}{{{name}}}{{/lambda.tsString}}];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, '{{{vendorExtensions.wireLiteral}}}');
-{{#checks}}
-{{#isMinLength}}
+{{#decided.propertyChecks}}
+{{#decided.checkMinLength}}
       if (ConstraintValidator.codePoints(property) < {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMinLength}}
-{{#isMaxLength}}
+{{/decided.checkMinLength}}
+{{#decided.checkMaxLength}}
       if (ConstraintValidator.codePoints(property) > {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMaxLength}}
-{{#isPattern}}
+{{/decided.checkMaxLength}}
+{{#decided.checkPattern}}
       if (!ConstraintValidator.matches(property, {{#lambda.tsString}}{{{pattern}}}{{/lambda.tsString}})) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isPattern}}
-{{#isMinimum}}
+{{/decided.checkPattern}}
+{{#decided.checkMinimum}}
       if (Number(property) < {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMinimum}}
-{{#isMaximum}}
+{{/decided.checkMinimum}}
+{{#decided.checkMaximum}}
       if (Number(property) > {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
+{{/decided.checkMaximum}}
+{{#decided.checkExclusiveMinimum}}
       if (Number(property) <= {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
+{{/decided.checkExclusiveMinimum}}
+{{#decided.checkExclusiveMaximum}}
       if (Number(property) >= {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
+{{/decided.checkExclusiveMaximum}}
+{{#decided.checkMultipleOf}}
       if (!ConstraintValidator.isMultipleOf(property, {{{limit}}})) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMultipleOf}}
-{{#isMinItems}}
+{{/decided.checkMultipleOf}}
+{{#decided.checkMinItems}}
       if (ConstraintValidator.sizeOf(property) < {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMinItems}}
-{{#isMaxItems}}
+{{/decided.checkMinItems}}
+{{#decided.checkMaxItems}}
       if (ConstraintValidator.sizeOf(property) > {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMaxItems}}
-{{#isMinProperties}}
+{{/decided.checkMaxItems}}
+{{#decided.checkMinProperties}}
       if (ConstraintValidator.sizeOf(property) < {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMinProperties}}
-{{#isMaxProperties}}
+{{/decided.checkMinProperties}}
+{{#decided.checkMaxProperties}}
       if (ConstraintValidator.sizeOf(property) > {{{limit}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
-{{/isMaxProperties}}
-{{/checks}}
-{{#hasNestedModel}}
+{{/decided.checkMaxProperties}}
+{{/decided.propertyChecks}}
+{{#decided.propertyHoldsModel}}
       if (typeof property === 'object') {
         check{{{nestedModel}}}(property as Record<string, unknown>, path);
       }
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
+{{/decided.propertyHoldsModel}}
+{{#decided.propertyHoldsModels}}
       ConstraintValidator.itemsOf(property).forEach((item: unknown, index: number) => {
         if (item !== null && typeof item === 'object') {
           check{{{nestedItemsModel}}}(item as Record<string, unknown>, `${path}[${index}]`);
         }
       });
-{{/hasNestedItemsModel}}
+{{/decided.propertyHoldsModels}}
     }
   }
-{{/vendorExtensions.constraintProps}}
+{{/vendorExtensions.decidedChecks.validatedProperties}}
 }
 {{/decided.clientConstraintModels}}
 
