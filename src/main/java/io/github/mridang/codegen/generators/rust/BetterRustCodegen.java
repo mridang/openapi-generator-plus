@@ -613,8 +613,22 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             result.put("hasJsonLinesStream", anyJsonLines);
             result.put("hasEventStream", anyEventStream || anyJsonLines);
             sanitizeServerEnumNames(operations.get("serverTypeDefs"));
+            attachViews(apiOps == null ? List.of() : apiOps);
+            result.put("rustApi", new RustApiView(result, operations, additionalProperties, docText()));
         }
         return result;
+    }
+
+    /** Gives every operation and each of its parameters the view the logicless API template reads. */
+    private void attachViews(List<CodegenOperation> operations) {
+        for (final CodegenOperation op : operations) {
+            op.vendorExtensions.put("rust", new RustOperationView(op, docText()));
+            final List<CodegenParameter> parameters = allParameters(op);
+            parameters.addAll(op.allParams);
+            for (final CodegenParameter parameter : parameters) {
+                parameter.vendorExtensions.put("rust", new RustParameterView(parameter));
+            }
+        }
     }
 
     /**
