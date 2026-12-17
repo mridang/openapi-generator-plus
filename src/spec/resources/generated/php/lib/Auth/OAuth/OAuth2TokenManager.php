@@ -104,6 +104,31 @@ final class OAuth2TokenManager
     /** @var bool Whether the manager has been stopped. */
     private bool $stopped = false;
 
+    /** @var array<string, self> One manager per scope set an operation asks for. */
+    private array $scoped = [];
+
+    /**
+     * The manager that caches the token of one scope set. The order and repetition
+     * of the scopes do not matter: the same set always yields the same manager, so
+     * each set is fetched once and cached on its own.
+     *
+     * @param array<array-key, string> $scopes
+     */
+    public function forScopes(array $scopes): self
+    {
+        $set = array_values(array_unique($scopes));
+        sort($set, SORT_STRING);
+        $manager = $this->scoped[implode(' ', $set)] ??= new self();
+        if ($this->apiClient instanceof ApiClient) {
+            $manager->setApiClient($this->apiClient);
+        }
+        if ($this->stopped) {
+            $manager->stop();
+        }
+
+        return $manager;
+    }
+
     /**
      * Stop the manager: the tokens it holds are dropped and every later token request fails with an
      * {@see OAuth2TokenException}. Stopping again does nothing.
@@ -111,6 +136,9 @@ final class OAuth2TokenManager
     public function stop(): void
     {
         $this->stopped = true;
+        foreach ($this->scoped as $manager) {
+            $manager->stop();
+        }
         $this->accessToken = null;
         $this->refreshToken = null;
         $this->tokenExpiry = null;
@@ -260,6 +288,9 @@ final class OAuth2TokenManager
      */
     public function invalidateAccessToken(): void
     {
+        foreach ($this->scoped as $manager) {
+            $manager->invalidateAccessToken();
+        }
         $this->accessToken = null;
         $this->tokenExpiry = null;
     }

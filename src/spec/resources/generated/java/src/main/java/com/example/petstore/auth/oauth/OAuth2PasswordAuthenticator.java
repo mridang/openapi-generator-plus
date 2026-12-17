@@ -140,6 +140,29 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
     this.tokenManager = new OAuth2TokenManager();
   }
 
+  private OAuth2PasswordAuthenticator(
+      OAuth2PasswordAuthenticator source, List<String> scopes, OAuth2TokenManager tokenManager) {
+    this.host = source.host;
+    this.clientId = source.clientId;
+    this.clientSecret = source.clientSecret;
+    this.tokenUrl = source.tokenUrl;
+    this.refreshUrl = source.refreshUrl;
+    this.username = source.username;
+    this.password = source.password;
+    this.scopes = List.copyOf(scopes);
+    this.clientAuthMethod = source.clientAuthMethod;
+    this.tokenManager = tokenManager;
+  }
+
+  @Override
+  public HttpAwareAuthenticator withScopes(List<String> scopes) {
+    if (scopes.isEmpty()
+        || new java.util.HashSet<>(scopes).equals(new java.util.HashSet<>(this.scopes))) {
+      return this;
+    }
+    return new OAuth2PasswordAuthenticator(this, scopes, tokenManager.forScopes(scopes));
+  }
+
   @Override
   public void setApiClient(ApiClient apiClient) {
     tokenManager.setApiClient(apiClient);

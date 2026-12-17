@@ -1903,4 +1903,10 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("pageArgument", "*", "%{name}")
                 .form("pageArgument", "options", "pageOptions");
     }
+
+    /** A scope is written into a single-quoted Dart literal, where a dollar interpolates. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return name.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$");
+    }
 }

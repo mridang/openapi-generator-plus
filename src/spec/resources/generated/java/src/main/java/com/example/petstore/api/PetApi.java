@@ -1215,7 +1215,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         new String[] {"application/json"},
         "application/json",
         createAdoptionTypeRef,
-        resolveSchemeAuth("adoptionAuth"),
+        resolveSchemeAuth(
+            java.util.Map.of("adoptionAuth", java.util.List.of("adoptions:write")), "adoptionAuth"),
         callTimeout,
         callMaxRetries,
         null,
@@ -1338,7 +1339,10 @@ public class PetApi extends BaseApi implements PetApiInterface {
         new String[] {},
         "application/json",
         null,
-        resolveSchemeAuth("adminBasic", "machineAuth"),
+        resolveSchemeAuth(
+            java.util.Map.of("machineAuth", java.util.List.of("pets:write")),
+            "adminBasic",
+            "machineAuth"),
         callTimeout,
         callMaxRetries,
         null,
@@ -4704,7 +4708,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
         new String[] {"application/json"},
         "application/json",
         readPetAsMachineTypeRef,
-        resolveSchemeAuth("machineAuth"),
+        resolveSchemeAuth(
+            java.util.Map.of("machineAuth", java.util.List.of("pets:read")), "machineAuth"),
         callTimeout,
         callMaxRetries,
         null,

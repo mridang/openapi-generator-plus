@@ -3285,3 +3285,4 @@ clock004 | A stalled streamed body fails once the injected clock passes its idle
 clock005 | The retry budget ends a call once the injected clock passes it
 clock006 | The response header deadline of a streamed call is read on the injected clock
 clock007 | A Retry-After given as an HTTP date is counted on the injected clock
+authscopes001 | An operation that declares OAuth scopes is sent with a token requested and cached for that scope set, whatever the order of the scopes, and an operation that declares none uses the configured scopes

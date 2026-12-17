@@ -127,6 +127,42 @@ export abstract class BaseApi {
   }
 
   /**
+   * The given authenticator asking for a token with the given scopes, when its
+   * grant can request one.
+   */
+  private scopedAuth(
+    auth: Authenticator,
+    scopes: readonly string[] | undefined,
+  ): Authenticator {
+    const scopable = auth as Authenticator & {
+      withScopes?: (scopes: readonly string[]) => Authenticator;
+    };
+    if (scopes === undefined || typeof scopable.withScopes !== "function") {
+      return auth;
+    }
+    return scopable.withScopes(scopes);
+  }
+
+  /**
+   * The client-level authenticator for an operation that declares scopes, or
+   * `undefined` for one that declares none.
+   */
+  private scopedFallback(
+    scopes: Readonly<Record<string, readonly string[]>>,
+  ): Authenticator | undefined {
+    const [first, ...rest] = Object.values(scopes);
+    if (
+      first === undefined ||
+      rest.length > 0 ||
+      this.authenticator === undefined ||
+      this.authenticator === null
+    ) {
+      return undefined;
+    }
+    return this.scopedAuth(this.authenticator, first);
+  }
+
+  /**
    * Returns the credential the client holds for the first of the given scheme
    * names that has one, or `undefined` when it holds none (the operation then
    * uses the client-level authenticator). An operation passes the schemes its
@@ -135,19 +171,25 @@ export abstract class BaseApi {
    * call.
    *
    * @param schemes the names of the security schemes the operation accepts
+   * @param scopes the OAuth scopes the operation requires of each scheme; a
+   *   credential that can request a token asks for one with those scopes
    * @returns the authenticator of the first scheme the client holds a credential for
    */
   protected resolveSchemeAuth(
     schemes: readonly string[],
+    scopes: Readonly<Record<string, readonly string[]>> = {},
   ): Authenticator | undefined {
     for (const scheme of schemes) {
       if (
         Object.prototype.hasOwnProperty.call(this.schemeAuthenticators, scheme)
       ) {
-        return this.schemeAuthenticators[scheme];
+        return this.scopedAuth(
+          this.schemeAuthenticators[scheme] as Authenticator,
+          scopes[scheme],
+        );
       }
     }
-    return undefined;
+    return this.scopedFallback(scopes);
   }
 
   /**
@@ -163,6 +205,7 @@ export abstract class BaseApi {
    */
   protected resolveRequirementAuth(
     groups: ReadonlyArray<readonly string[]>,
+    scopes: Readonly<Record<string, readonly string[]>> = {},
   ): Authenticator | undefined {
     let partial: Authenticator[] | undefined;
     for (const group of groups) {
@@ -173,7 +216,12 @@ export abstract class BaseApi {
             scheme,
           ),
         )
-        .map((scheme) => this.schemeAuthenticators[scheme] as Authenticator);
+        .map((scheme) =>
+          this.scopedAuth(
+            this.schemeAuthenticators[scheme] as Authenticator,
+            scopes[scheme],
+          ),
+        );
       if (held.length === 0) {
         continue;
       }
@@ -183,7 +231,7 @@ export abstract class BaseApi {
       partial ??= held;
     }
     if (partial === undefined) {
-      return undefined;
+      return this.scopedFallback(scopes);
     }
     return partial.length === 1 ? partial[0] : allOfAuthenticator(partial);
   }

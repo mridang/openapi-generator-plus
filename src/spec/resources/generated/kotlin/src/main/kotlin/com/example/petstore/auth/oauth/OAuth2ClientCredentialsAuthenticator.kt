@@ -35,13 +35,30 @@ open class OAuth2ClientCredentialsAuthenticator(
     private val scopes: List<String>,
     private val clientAuthMethod: ClientAuthMethod = ClientAuthMethod.BODY,
 ) : HttpAwareAuthenticator {
-    private val tokenManager = OAuth2TokenManager()
+    private var tokenManager = OAuth2TokenManager()
 
     /**
      * Inject the shared API client used for token exchange requests.
      *
      * @param apiClient the shared API client instance
      */
+    override fun withScopes(scopes: List<String>): HttpAwareAuthenticator {
+        if (scopes.isEmpty() || scopes.toSet() == this.scopes.toSet()) {
+            return this
+        }
+        val scoped =
+            OAuth2ClientCredentialsAuthenticator(
+                host,
+                clientId,
+                clientSecret,
+                tokenUrl,
+                scopes,
+                clientAuthMethod,
+            )
+        scoped.tokenManager = tokenManager.forScopes(scopes)
+        return scoped
+    }
+
     override fun setApiClient(apiClient: ApiClient) {
         tokenManager.apiClient = apiClient
     }

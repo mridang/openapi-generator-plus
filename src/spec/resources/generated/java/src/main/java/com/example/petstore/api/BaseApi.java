@@ -174,13 +174,45 @@ public abstract class BaseApi {
    */
   @Nullable
   protected Authenticator resolveSchemeAuth(String... schemes) {
+    return resolveSchemeAuth(Map.of(), schemes);
+  }
+
+  /**
+   * Returns the credential for the given schemes, asking for a token with the OAuth scopes the
+   * operation requires of the chosen scheme where the credential can request one.
+   *
+   * @param scopes the scopes the operation requires, keyed by scheme name
+   * @param schemes the names of the security schemes the operation accepts, in the spec's order
+   * @return the authenticator of the first scheme the client holds a credential for; when it holds
+   *     none, the default authenticator with the scopes, or null
+   */
+  @Nullable
+  protected Authenticator resolveSchemeAuth(
+      Map<String, java.util.List<String>> scopes, String... schemes) {
     for (String scheme : schemes) {
       Authenticator found = schemeAuthenticators.get(scheme);
       if (found != null) {
-        return found;
+        return scoped(found, scopes.get(scheme));
       }
     }
-    return null;
+    return scopedFallback(scopes);
+  }
+
+  private static Authenticator scoped(
+      Authenticator found, @Nullable java.util.List<String> scopes) {
+    if (scopes != null && found instanceof HttpAwareAuthenticator httpAware) {
+      return httpAware.withScopes(scopes);
+    }
+    return found;
+  }
+
+  @Nullable
+  private Authenticator scopedFallback(Map<String, java.util.List<String>> scopes) {
+    Authenticator fallback = this.authenticator;
+    if (scopes.size() != 1 || fallback == null) {
+      return null;
+    }
+    return scoped(fallback, scopes.values().iterator().next());
   }
 
   /**
@@ -195,13 +227,27 @@ public abstract class BaseApi {
    */
   @Nullable
   protected Authenticator resolveRequirementAuth(String[]... groups) {
+    return resolveRequirementAuth(Map.of(), groups);
+  }
+
+  /**
+   * Returns the credential for an operation whose security block lists alternative requirements and
+   * OAuth scopes.
+   *
+   * @param scopes the scopes the operation requires, keyed by scheme name
+   * @param groups the requirements, in the spec's order, each the scheme names it needs together
+   * @return the authenticator to send, or null
+   */
+  @Nullable
+  protected Authenticator resolveRequirementAuth(
+      Map<String, java.util.List<String>> scopes, String[]... groups) {
     java.util.List<Authenticator> partial = null;
     for (String[] group : groups) {
       java.util.List<Authenticator> held = new java.util.ArrayList<>();
       for (String scheme : group) {
         Authenticator found = schemeAuthenticators.get(scheme);
         if (found != null) {
-          held.add(found);
+          held.add(scoped(found, scopes.get(scheme)));
         }
       }
       if (held.isEmpty()) {
@@ -215,7 +261,7 @@ public abstract class BaseApi {
       }
     }
     if (partial == null) {
-      return null;
+      return scopedFallback(scopes);
     }
     return partial.size() == 1 ? partial.get(0) : AllOfAuthenticator.of(partial);
   }

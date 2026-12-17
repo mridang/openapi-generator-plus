@@ -66,12 +66,31 @@ module {{moduleName}}
       #
       # @param names [Array<String>] security scheme names, in the operation's order
       # @return [Authenticator, nil]
-      def scheme_authenticator(*names)
+      def scheme_authenticator(*names, scopes: {})
         names.each do |name|
           found = @scheme_authenticators[name]
-          return found if found
+          return scoped_authenticator(found, scopes[name]) if found
         end
-        nil
+        scoped_fallback(scopes)
+      end
+
+      # The given authenticator asking for a token with the OAuth scopes of the
+      # operation, when its grant can request one.
+      def scoped_authenticator(found, scopes)
+        scopable = found # : untyped
+        return found if scopes.nil? || !scopable.respond_to?(:with_scopes)
+
+        scopable.with_scopes(scopes)
+      end
+
+      # The client-level authenticator for an operation that names scopes of exactly
+      # one scheme, or nil.
+      def scoped_fallback(scopes)
+        only = scopes.values.first
+        fallback = @authenticator
+        return nil if fallback.nil? || only.nil? || !scopes.one?
+
+        scoped_authenticator(fallback, only)
       end
 
       # The credential for an operation whose security block lists alternative
@@ -83,11 +102,16 @@ module {{moduleName}}
       #
       # @param groups [Array<Array<String>>] the requirements, in the spec's order
       # @return [Authenticator, nil]
-      def requirement_authenticator(*groups)
-        helds = groups.map { |group| group.filter_map { |name| @scheme_authenticators[name] } }
+      def requirement_authenticator(*groups, scopes: {})
+        helds = groups.map do |group|
+          group.filter_map do |name|
+            found = @scheme_authenticators[name]
+            scoped_authenticator(found, scopes[name]) if found
+          end
+        end
         complete = groups.each_index.find { |i| !helds[i].empty? && helds[i].size == groups[i].size }
         chosen = complete ? helds[complete] : helds.find { |held| !held.empty? }
-        return nil if chosen.nil?
+        return scoped_fallback(scopes) if chosen.nil?
 
         chosen.one? ? chosen.first : ::{{moduleName}}::Auth::AllOfAuthenticator.of(chosen)
       end

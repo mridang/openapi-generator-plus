@@ -46,6 +46,8 @@ type OAuth2TokenManager struct {
 	refreshToken string
 	tokenExpiry  time.Time
 	stopped      bool
+	/* One manager per scope set an operation asks for, sharing this one's client. */
+	scoped map[string]*OAuth2TokenManager
 	// lastIDToken is the id_token of the last token response, nil when it
 	// carried none and an empty string when its value was not a JSON string.
 	lastIDToken *string
@@ -105,6 +107,9 @@ func (m *OAuth2TokenManager) Stop() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.stopped = true
+	for _, manager := range m.scoped {
+		manager.Stop()
+	}
 	m.accessToken = ""
 	m.refreshToken = ""
 	m.tokenExpiry = time.Time{}
@@ -265,6 +270,15 @@ func (m *OAuth2TokenManager) SetAccessToken(token string) {
 // to GetAccessToken fetches a fresh token from the token endpoint. Intended
 // for tests and recovery flows.
 func (m *OAuth2TokenManager) InvalidateAccessToken() {
+	m.mu.Lock()
+	scoped := make([]*OAuth2TokenManager, 0, len(m.scoped))
+	for _, manager := range m.scoped {
+		scoped = append(scoped, manager)
+	}
+	m.mu.Unlock()
+	for _, manager := range scoped {
+		manager.InvalidateAccessToken()
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.accessToken = ""
@@ -511,4 +525,36 @@ func clampExpiresIn(v float64) int64 {
 		return maxExpiresInSeconds
 	}
 	return int64(math.Floor(v))
+}
+
+// ForScopes returns the manager that caches the token of one scope set. The
+// order and repetition of the scopes do not matter: the same set always yields
+// the same manager, so each set is fetched once and cached on its own.
+func (m *OAuth2TokenManager) ForScopes(scopes []string) *OAuth2TokenManager {
+	sorted := append([]string(nil), scopes...)
+	sort.Strings(sorted)
+	unique := make([]string, 0, len(sorted))
+	for _, scope := range sorted {
+		if len(unique) == 0 || unique[len(unique)-1] != scope {
+			unique = append(unique, scope)
+		}
+	}
+	key := strings.Join(unique, " ")
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.scoped == nil {
+		m.scoped = map[string]*OAuth2TokenManager{}
+	}
+	manager, ok := m.scoped[key]
+	if !ok {
+		manager = NewOAuth2TokenManager()
+		m.scoped[key] = manager
+	}
+	if m.apiClient != nil {
+		manager.SetApiClient(m.apiClient)
+	}
+	if m.stopped {
+		manager.Stop()
+	}
+	return manager
 }

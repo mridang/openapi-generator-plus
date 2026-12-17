@@ -434,7 +434,12 @@ impl {{classname}} {
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
          * falls back to its single authenticator. There is no per-call override. */
+{{#vendorExtensions.rust.unscopedCalls}}
         let credential = self.base.authenticator_for_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}]);
+{{/vendorExtensions.rust.unscopedCalls}}
+{{#vendorExtensions.op.scopedCalls}}
+        let credential = self.base.authenticator_for_scoped_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}], &[{{#schemes}}("{{{schemeLiteral}}}", &[{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]){{{separator}}}{{/schemes}}]);
+{{/vendorExtensions.op.scopedCalls}}
         let auth: Option<&dyn Authenticator> = credential.as_deref();
 {{/vendorExtensions.rust.authenticated}}
 {{#pathParams}}

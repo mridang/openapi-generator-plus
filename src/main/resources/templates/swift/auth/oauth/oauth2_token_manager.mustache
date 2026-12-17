@@ -41,6 +41,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     private var _exchanged: Bool = false
     /// Set by ``stop()``; every later token request fails with ``OAuth2TokenException/stopped``.
     private var _stopped: Bool = false
+    /* One manager per scope set an operation asks for, sharing this one's client. */
+    private var scoped: [String: OAuth2TokenManager] = [:]
     /// In-flight refresh task, if any. While non-nil, concurrent callers await
     /// its result instead of starting another refresh.
     private var inflightRefresh: {{builtin.Task}}<String, Error>?
@@ -62,7 +64,28 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     /// Stops the token manager. Any later token request throws
     /// ``OAuth2TokenException/stopped``; stopping again does nothing.
     public func stop() {
+        let managers = lock.withLock { Array(scoped.values) }
+        managers.forEach { $0.stop() }
         lock.withLock { _stopped = true }
+    }
+
+    /// The manager that caches the token of one scope set. The order and repetition
+    /// of the scopes do not matter: the same set always yields the same manager, so
+    /// each set is fetched once and cached on its own.
+    public func forScopes(_ scopes: [String]) -> OAuth2TokenManager {
+        let key = Set(scopes).sorted().joined(separator: " ")
+        let (manager, client, stopped) = lock.withLock {
+            let manager = scoped[key] ?? OAuth2TokenManager()
+            scoped[key] = manager
+            return (manager, apiClient, _stopped)
+        }
+        if let client {
+            manager.setApiClient(client)
+        }
+        if stopped {
+            manager.stop()
+        }
+        return manager
     }
 
     private func requireRunning() throws {
@@ -321,6 +344,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     /// ``getAccessToken(tokenURL:params:extraHeaders:refreshURL:)`` fetches a fresh
     /// token from the token endpoint. Intended for tests and recovery flows.
     public func invalidateAccessToken() {
+        let managers = lock.withLock { Array(scoped.values) }
+        managers.forEach { $0.invalidateAccessToken() }
         lock.withLock {
             self.accessToken = ""
             self.tokenExpiry = nil

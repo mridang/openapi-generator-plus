@@ -278,7 +278,32 @@ class BaseApi:
         self._object_serializer = ObjectSerializer()
         self._header_selector = HeaderSelector()
 
-    def _scheme_authenticator(self, *scheme_ids: str) -> Optional[Authenticator]:
+    def _scoped_authenticator(
+        self,
+        authenticator: Authenticator,
+        scopes: Optional[Sequence[str]],
+    ) -> Authenticator:
+        """``authenticator`` asking for a token with ``scopes``, when its grant can."""
+        with_scopes = getattr(authenticator, "_with_scopes", None)
+        if not scopes or with_scopes is None:
+            return authenticator
+        return cast(Authenticator, with_scopes(scopes))
+
+    def _scoped_fallback(
+        self, scopes: Mapping[str, Sequence[str]]
+    ) -> Optional[Authenticator]:
+        """The client-level authenticator for an operation that declares scopes."""
+        if len(scopes) != 1 or self._authenticator is None:
+            return None
+        return self._scoped_authenticator(
+            self._authenticator, next(iter(scopes.values()))
+        )
+
+    def _scheme_authenticator(
+        self,
+        *scheme_ids: str,
+        scopes: Optional[Mapping[str, Sequence[str]]] = None,
+    ) -> Optional[Authenticator]:
         """The credential of the first of ``scheme_ids`` the client holds one for.
 
         A generated operation passes the schemes its spec lists, in the order it
@@ -286,14 +311,21 @@ class BaseApi:
         cannot pick another per call. ``None`` when the client holds none of
         them, which leaves the call to the client-level authenticator (and sends
         no credential when there is none).
+
+        ``scopes`` holds the OAuth scopes the operation requires of each scheme:
+        a credential that can request a token asks for one with those scopes.
         """
         for scheme_id in scheme_ids:
             found = self._scheme_authenticators.get(scheme_id)
             if found is not None:
-                return found
-        return None
+                return self._scoped_authenticator(found, (scopes or {}).get(scheme_id))
+        return self._scoped_fallback(scopes or {})
 
-    def _requirement_authenticator(self, *groups: Sequence[str]) -> Optional[Authenticator]:
+    def _requirement_authenticator(
+        self,
+        *groups: Sequence[str],
+        scopes: Optional[Mapping[str, Sequence[str]]] = None,
+    ) -> Optional[Authenticator]:
         """The credential for an operation whose security block lists alternatives.
 
         Each group is one requirement: a group that names several schemes needs
@@ -305,7 +337,9 @@ class BaseApi:
         partial: Optional[List[Authenticator]] = None
         for group in groups:
             held = [
-                self._scheme_authenticators[scheme_id]
+                self._scoped_authenticator(
+                    self._scheme_authenticators[scheme_id], (scopes or {}).get(scheme_id)
+                )
                 for scheme_id in group
                 if scheme_id in self._scheme_authenticators
             ]
@@ -316,7 +350,7 @@ class BaseApi:
             if partial is None:
                 partial = held
         if partial is None:
-            return None
+            return self._scoped_fallback(scopes or {})
         return partial[0] if len(partial) == 1 else _all_of(partial)
 
     @_tracked

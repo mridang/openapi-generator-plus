@@ -159,7 +159,12 @@ class AdoptionsApi(BaseApi):
             ["application/json"],
             "application/json",
             "Adoption",
-            self._scheme_authenticator("adoptionAuth"),
+            self._scheme_authenticator(
+                "adoptionAuth",
+                scopes={
+                    "adoptionAuth": ("adoptions:write",),
+                },
+            ),
             operation_name="create_adoption",
             operation_id="createAdoption",
             url_template="/adoptions",
@@ -278,7 +283,12 @@ class AdoptionsApi(BaseApi):
             ["application/json"],
             "application/json",
             "AdoptionResult",
-            self._scheme_authenticator("adoptionClientAuth"),
+            self._scheme_authenticator(
+                "adoptionClientAuth",
+                scopes={
+                    "adoptionClientAuth": ("adoptions:read",),
+                },
+            ),
             operation_name="get_adoption",
             operation_id="getAdoption",
             url_template="/adoptions/{adoptionId}",

@@ -82,6 +82,45 @@ public sealed class OAuth2TokenManager
     public void Stop()
     {
         _stopped = true;
+        lock (_stateLock)
+        {
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.Stop();
+            }
+        }
+    }
+
+    /* One manager per scope set an operation asks for, sharing this one's client. */
+    private readonly Dictionary<string, OAuth2TokenManager> _scoped = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The manager that caches the token of one scope set. The order and repetition of the
+    /// scopes do not matter: the same set always yields the same manager, so each set is
+    /// fetched once and cached on its own.
+    /// </summary>
+    /// <param name="scopes">The scopes of the set.</param>
+    /// <returns>The manager of that set.</returns>
+    public OAuth2TokenManager ForScopes(IEnumerable<string> scopes)
+    {
+        string key = string.Join(" ", new SortedSet<string>(scopes, StringComparer.Ordinal));
+        lock (_stateLock)
+        {
+            if (!_scoped.TryGetValue(key, out OAuth2TokenManager? manager))
+            {
+                manager = new OAuth2TokenManager();
+                _scoped[key] = manager;
+            }
+            if (_apiClient is not null)
+            {
+                manager.SetApiClient(_apiClient);
+            }
+            if (_stopped)
+            {
+                manager.Stop();
+            }
+            return manager;
+        }
     }
 
     private static {{builtin.Task}}<string> StoppedTask() =>
@@ -324,6 +363,10 @@ public sealed class OAuth2TokenManager
         lock (_stateLock)
         {
             _snapshot = null;
+            foreach (OAuth2TokenManager manager in _scoped.Values)
+            {
+                manager.InvalidateAccessToken();
+            }
         }
     }
 

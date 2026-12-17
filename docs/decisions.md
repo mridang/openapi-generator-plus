@@ -852,7 +852,7 @@ A success response is typed from the same primary type: its schema comes from th
 
 ## D262: The OAuth scopes of each operation are listed in its docs
 
-**Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. The listing is documentation: the SDK sends the scopes its authenticator is configured with, as before. No per-operation token cache, scope-aware authenticator method or new public API is added.
+**Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. How the declared scopes are used when a call is made is decided in D279, which replaced this decision's original "listing only, no per-operation token cache".
 
 **Consequences.** The generator carries each requirement's scopes on `securityAlternatives` (`requirementScopes`), so the same listing is produced in all twelve SDKs. The petstore fixture gains `readPetAsMachine`, which requires `pets:read` of `machineAuth`, so the listing is tested in every SDK. Issue [#271](https://github.com/mridang/openapi-generator-plus/issues/271).
 
@@ -979,6 +979,14 @@ Decision D251: the generated test suite that checks the generator against the pe
 **Why.** Each shape came from a public description (Stripe, GitHub, Box) and produced a client that did not compile or did not format (#300, #360, #361, #362, #365, #366, #367, #370).
 
 **Consequences.** No public name that compiled before changes. The petstore description holds every shape, so the twelve petstore suites cover them.
+
+## D279: An operation's token is requested and cached for the scopes it declares
+
+**Context.** A Security Requirement Object lists the OAuth scopes an operation needs, but every OAuth authenticator requested the scopes it was configured with, so all operations shared one token.
+
+**Decision.** Owner decision ([#271](https://github.com/mridang/openapi-generator-plus/issues/271)). In all twelve SDKs a client-credentials or password authenticator requests the token of an operation with the scopes that operation declares for its scheme, and caches one token per scope set: the order and repetition of the scopes do not matter, and the configured set shares the authenticator's own token. An operation that declares no scopes uses the configured scopes. No operation takes a new argument. When the client holds no credential for the operation's schemes, its single authenticator is scoped in the same way, provided exactly one scheme of the operation names scopes. When several alternatives name the same scheme, the scopes of the first are used.
+
+**Consequences.** A `401` drops the token of the scope set that was rejected and leaves the others. The authorization code, implicit, device authorization and OpenID Connect authenticators are unchanged: their token is the one the user consented to, and a client cannot obtain another scope set without the user. Scopes are requested, not checked: the server decides what the token grants.
 
 ## Under review
 

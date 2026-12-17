@@ -104,21 +104,65 @@ class BaseApi
     }
 
     /**
+     * The given authenticator asking for a token with the given OAuth scopes, when
+     * its grant can request one.
+     *
+     * @param array<array-key, mixed> $scopes
+     */
+    private function scopedAuthenticator(Authenticator $authenticator, array $scopes): Authenticator
+    {
+        if ($scopes === [] || !method_exists($authenticator, 'withScopes')) {
+            return $authenticator;
+        }
+        $scoped = $authenticator->withScopes(array_values(array_filter($scopes, is_string(...))));
+
+        return $scoped instanceof Authenticator ? $scoped : $authenticator;
+    }
+
+    /**
+     * The client-level authenticator for an operation: with the OAuth scopes of its
+     * requirements when exactly one scheme names any.
+     *
+     * @param array<array-key, mixed> $requirements
+     */
+    private function scopedFallback(array $requirements): ?Authenticator
+    {
+        $scopes = [];
+        foreach ($requirements as $alternative) {
+            foreach (is_array($alternative) ? $alternative : [] as $key => $value) {
+                if (is_string($key) && is_array($value) && !isset($scopes[$key])) {
+                    $scopes[$key] = $value;
+                }
+            }
+        }
+        if (!$this->authenticator instanceof \PetstoreClient\Auth\Authenticator || count($scopes) !== 1) {
+            return $this->authenticator;
+        }
+
+        return $this->scopedAuthenticator($this->authenticator, array_values($scopes)[0]);
+    }
+
+    /**
      * The credential an operation sends: the first alternative of its security requirement whose
      * schemes all have a configured credential (several schemes of one alternative are applied
      * together), or null when none has, so no credential of another scheme is ever sent.
      *
-     * @param list<list<string>> $requirements the alternatives, each a list of scheme ids
+     * @param array<array-key, mixed> $requirements the alternatives, each a list of scheme ids
      */
     private function schemeAuthenticatorFor(array $requirements): ?Authenticator
     {
         foreach ($requirements as $alternative) {
             $chosen = [];
-            foreach ($alternative as $scheme) {
-                if (!isset($this->schemeAuthenticators[$scheme])) {
+            foreach ($alternative as $key => $value) {
+                /* A scheme the operation needs scopes of is a key holding the scopes. */
+                $scheme = is_string($key) ? $key : $value;
+                if (!is_string($scheme) || !isset($this->schemeAuthenticators[$scheme])) {
                     continue 2;
                 }
-                $chosen[] = $this->schemeAuthenticators[$scheme];
+                $chosen[] = $this->scopedAuthenticator(
+                    $this->schemeAuthenticators[$scheme],
+                    is_array($value) ? $value : []
+                );
             }
             if ($chosen === []) {
                 continue;
@@ -178,7 +222,7 @@ class BaseApi
      *                                            A success body is decoded as the type of its
      *                                            actual status and wrapped in $returnType, the
      *                                            union. Empty for every other operation.
-     * @param list<list<string>>    $securityRequirements The operation's security requirement:
+     * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
@@ -290,7 +334,7 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
-     * @param list<list<string>>    $securityRequirements The operation's security requirement:
+     * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
@@ -400,7 +444,7 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
-     * @param list<list<string>>    $securityRequirements The operation's security requirement:
+     * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
@@ -525,7 +569,7 @@ class BaseApi
      *                                            ignores it).
      * @param string|null           $rawQuery     Per-call query text appended after the encoded
      *                                            query exactly as written, or null for none.
-     * @param list<list<string>>    $securityRequirements The operation's security requirement:
+     * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
@@ -675,7 +719,7 @@ class BaseApi
      * @param array<string, bool>   $allowReservedKeys
      * @param array<string, string>|null $headers
      * @param array<int|string, string> $successTypes
-     * @param list<list<string>>    $securityRequirements
+     * @param array<array-key, mixed> $securityRequirements
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
      * @param CancellationToken|null $cancellationToken the token of this call, or null for none
@@ -799,7 +843,7 @@ class BaseApi
      *                                            A success body is decoded as the type of its
      *                                            actual status and wrapped in $returnType, the
      *                                            union. Empty for every other operation.
-     * @param list<list<string>>    $securityRequirements The operation's security requirement:
+     * @param array<array-key, mixed> $securityRequirements The operation's security requirement:
      *                                            alternatives of scheme ids that must all be
      *                                            configured. Read only when per-scheme credentials
      *                                            are configured.
@@ -892,7 +936,7 @@ class BaseApi
             } elseif ($this->schemeAuthenticators !== []) {
                 $effectiveAuth = $this->schemeAuthenticatorFor($securityRequirements);
             } else {
-                $effectiveAuth = $this->authenticator;
+                $effectiveAuth = $this->scopedFallback($securityRequirements);
             }
         }
         if ($auth instanceof \PetstoreClient\Auth\Authenticator && $effectiveAuth instanceof HttpAwareAuthenticator) {
