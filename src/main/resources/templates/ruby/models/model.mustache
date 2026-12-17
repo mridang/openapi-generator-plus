@@ -461,7 +461,7 @@ module {{moduleName}}
     {{#externalDocumentation}}
     # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     {{/externalDocumentation}}
-    class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
+    class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
 {{#nestedEnums}}
       # Allowed values of the {{declaringField}} property.
       class {{typeName}}{{#members}}
@@ -768,13 +768,8 @@ module {{moduleName}}
       {{#emptyDefault}}
       {{name}}_default = {{{unfrozenDefaultText}}} #: {{{storedSignatureType}}}
       {{/emptyDefault}}
-      {{#required}}
-      attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{#nullable}}.optional{{/nullable}}{{/shape.tuple}}{{^shape.tuple}}{{#nullable}}Types::Any{{/nullable}}{{^nullable}}Types::Required{{/nullable}}{{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}
-      {{/required}}
-      {{^required}}
-      attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}).optional.meta(omittable: true){{/shape.tuple}}{{^shape.tuple}}Types::Any.optional.meta(omittable: true){{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}
-      {{/required}}
       {{/vendorExtensions.decided}}
+      attribute :{{{vendorExtensions.rubyAttribute}}}
       {{/vars}}
     end
 {{/positional}}
@@ -792,7 +787,7 @@ module {{moduleName}}
     {{#externalDocumentation}}
     # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
     {{/externalDocumentation}}
-    class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
+    class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
       ATTRIBUTE_MAP = {}.freeze
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
       OPENAPI_TYPES = {}.freeze

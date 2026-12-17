@@ -39,6 +39,7 @@ import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -659,6 +660,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         putDefaultedTypes(result);
+        spellModels(result);
         final Object classname = additionalProperties.get("byteExampleClassname");
         final Object propertyName = additionalProperties.get("byteExamplePropertyName");
         for (final ModelsMap modelsMap : result.values()) {
@@ -698,6 +700,52 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             ((DecidedModel) Objects.requireNonNull(model.vendorExtensions.get("decided")))
                     .resolveDefaultedTypes(names);
         }
+    }
+
+    /** Puts the superclass of every model and the declaration of every attribute beside them. */
+    private void spellModels(final Map<String, ModelsMap> models) {
+        final String module = String.valueOf(additionalProperties.get("moduleName"));
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object view = model == null ? null : model.vendorExtensions.get("decided");
+                if (!(view instanceof DecidedModel)) {
+                    continue;
+                }
+                model.vendorExtensions.put("rubySuperclass", superclassText(((DecidedModel) view).parent()));
+                for (final CodegenProperty property : model.vars) {
+                    final Object field = property.vendorExtensions.get("decided");
+                    if (field instanceof DecidedModel.Field) {
+                        property.vendorExtensions.put("rubyAttribute",
+                                attributeText((DecidedModel.Field) field, module));
+                    }
+                }
+            }
+        }
+    }
+
+    /** The superclass of a model class: its parent model, or the plain struct. */
+    static String superclassText(@Nullable final String parent) {
+        return parent == null || parent.isEmpty() ? "Dry::Struct" : parent;
+    }
+
+    /** What follows {@code attribute :} in a model class: the name, the dry type and the default. */
+    static String attributeText(final DecidedModel.Field field, final String module) {
+        final boolean tuple = field.shape() != null && field.shape().tuple();
+        final String instance = "Types::Instance(::" + module + "::Models::" + field.typeText() + ")";
+        final String type;
+        if (!field.required()) {
+            type = (tuple ? instance : "Types::Any") + ".optional.meta(omittable: true)";
+        } else if (tuple) {
+            type = instance + (field.nullable() ? ".optional" : "");
+        } else {
+            type = field.nullable() ? "Types::Any" : "Types::Required";
+        }
+        final String declared = field.defaultText();
+        final String fallback = declared == null || declared.isEmpty()
+                ? ""
+                : ".default(" + (field.emptyDefault() ? field.name() + "_default.freeze" : declared) + ")";
+        return field.name() + ", " + type + fallback;
     }
 
     /** Sentinel return type for a top-level {@code format: byte} response. */
@@ -772,6 +820,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
             spellSignatureTypes(op);
             spellParameters(op);
+            spellCallTail(op);
         }
         return objs;
     }
@@ -949,6 +998,57 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     private static boolean isTruthy(@Nullable final Object value) {
         return value != null && !Boolean.FALSE.equals(value) && !"".equals(value);
+    }
+
+    /** Puts the arguments that close the request call of the operation beside it. */
+    private void spellCallTail(final CodegenOperation op) {
+        final Object view = op.vendorExtensions.get("decidedCall");
+        if (!(view instanceof DecidedCall)) {
+            return;
+        }
+        final DecidedCall call = (DecidedCall) view;
+        op.vendorExtensions.put("rubyAuthenticator", authenticatorText(
+                call, "::" + additionalProperties.get("moduleName") + "::"));
+        op.vendorExtensions.put("rubySpecOperationId", escapeSingleQuoted(
+                op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
+                        ? String.valueOf(op.operationId)
+                        : op.operationIdOriginal));
+        final Object decorators = op.vendorExtensions.get("op");
+        op.vendorExtensions.put("rubyStreamItemType", call.callStreamTyped() && decorators instanceof Map
+                ? "'" + ((Map<?, ?>) decorators).get("streamItem") + "'"
+                : "nil");
+        op.vendorExtensions.put("rubyStreamTerminator",
+                Boolean.TRUE.equals(additionalProperties.get("hasSseTerminator"))
+                        ? "'" + additionalProperties.get("sseTerminator") + "'"
+                        : "nil");
+    }
+
+    /** How an operation selects the authenticator of its request. */
+    static String authenticatorText(final DecidedCall call, final String module) {
+        if (!call.callNamesSchemes()) {
+            return call.callAnonymous() ? module + "Api::BaseApi::NO_AUTH" : "nil";
+        }
+        if (!call.callCombinesSchemes()) {
+            return "scheme_authenticator(" + quotedSchemes(call.callSchemeOrder()) + ")";
+        }
+        final List<String> alternatives = new ArrayList<>();
+        final Object declared = call.callSecurityAlternatives();
+        if (declared instanceof List) {
+            for (final Object alternative : (List<?>) declared) {
+                alternatives.add("[" + quotedSchemes(((Map<?, ?>) alternative).get("schemeIds")) + "]");
+            }
+        }
+        return "requirement_authenticator(" + String.join(", ", alternatives) + ")";
+    }
+
+    private static String quotedSchemes(@Nullable final Object schemes) {
+        final List<String> quoted = new ArrayList<>();
+        if (schemes instanceof List) {
+            for (final Object scheme : (List<?>) schemes) {
+                quoted.add("'" + escapeSingleQuoted(String.valueOf(((Map<?, ?>) scheme).get("schemeId"))) + "'");
+            }
+        }
+        return String.join(", ", quoted);
     }
 
     /** One argument of a signature as the signature file declares it. */

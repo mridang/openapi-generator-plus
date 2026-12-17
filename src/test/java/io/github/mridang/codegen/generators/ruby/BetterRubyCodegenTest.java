@@ -751,4 +751,59 @@ class BetterRubyCodegenTest {
         parameter.collectionFormat = "csv";
         assertEquals(":csv", textsOf(parameter).get("collectionFormat"));
     }
+
+    private static String authenticatorOf(final Map<String, Object> decorators) {
+        return BetterRubyCodegen.authenticatorText(
+                io.github.mridang.codegen.generators.operation.DecidedCall.of(
+                        new org.openapitools.codegen.CodegenOperation(), decorators),
+                "::Sdk::");
+    }
+
+    @Test
+    void anOperationThatNamesNoSchemeUsesTheClientAuthenticatorOrNone() {
+        assertEquals("nil", authenticatorOf(Map.of()));
+        assertEquals("::Sdk::Api::BaseApi::NO_AUTH", authenticatorOf(Map.of("securityNone", true)));
+    }
+
+    @Test
+    void aModelWithoutAParentIsAPlainStruct() {
+        assertEquals("Dry::Struct", BetterRubyCodegen.superclassText(null));
+        assertEquals("Dry::Struct", BetterRubyCodegen.superclassText(""));
+        assertEquals("Animal", BetterRubyCodegen.superclassText("Animal"));
+    }
+
+    @Test
+    void anOperationThatNamesSchemesSelectsThemInOrderOrTogether() {
+        assertEquals("scheme_authenticator('a', 'b\\'c')", authenticatorOf(Map.of(
+                "hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c")))));
+        assertEquals("requirement_authenticator(['a', 'b'], ['c'])", authenticatorOf(Map.of(
+                "hasSecuritySchemes", true,
+                "hasAllOfGroup", true,
+                "securityAlternatives", List.of(
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+                        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))))));
+    }
+
+    @Test
+    void anAttributeIsDeclaredByItsPresenceAndItsDefault(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
+                        + "    Thing:\n      type: object\n      required: [id, note]\n      properties:\n"
+                        + "        id: {type: string}\n"
+                        + "        note: {type: [string, 'null']}\n"
+                        + "        label: {type: string}\n"
+                        + "        mode: {type: string, default: fast}\n");
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertTrue(anyLineIs(out, "attribute :id, Types::Required"), "a required value");
+        assertTrue(anyLineIs(out, "attribute :note, Types::Any"), "a required value that may be null");
+        assertTrue(anyLineIs(out, "attribute :label, Types::Any.optional.meta(omittable: true)"), "an optional value");
+        assertTrue(anyLineIs(out, "attribute :mode, Types::Any.optional.meta(omittable: true).default('fast'.freeze)")
+                || anyLineIs(out, "attribute :mode, Types::Any.optional.meta(omittable: true).default('fast')"),
+                "an optional value with a default");
+    }
 }
