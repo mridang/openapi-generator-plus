@@ -391,4 +391,30 @@ class BetterSwiftCodegenTest {
         }
     }
 
+
+    @Test
+    @DisplayName("signature arguments are written by slot and by whether they may be left out")
+    void signatureArgumentForms() {
+        assertEquals("id: nil", argument("options", true).get("argumentOrNil"));
+        assertEquals("id: id", argument("path", false).get("argumentOrNil"));
+        assertEquals("id: pageOptions", argument("options", true).get("pageArgument"));
+        assertEquals("id: id", argument("body", false).get("pageArgument"));
+        assertEquals("            String(describing: id),\n", argument("path", false).get("recordedPath"));
+        assertEquals("", argument("body", false).get("recordedPath"));
+        assertEquals("        call += \" options=set\"\n", argument("options", false).get("recordedOptions"));
+        assertEquals("        call += options == nil ? \" options=none\" : \" options=set\"\n",
+                argument("options", true).get("recordedOptions"));
+        assertEquals("", argument("server", true).get("recordedOptions"));
+    }
+
+    private static Map<String, String> argument(String slot, boolean optional) {
+        final Map<String, Object> entry = new HashMap<>();
+        entry.put("paramName", "id");
+        entry.put("dataType", "String");
+        entry.put("nullable", optional);
+        return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(slot)
+                .withSignatureType(entry, type -> type)
+                .withSyntax(new BetterSwiftCodegen().argumentSyntax())
+                .slotText();
+    }
 }
