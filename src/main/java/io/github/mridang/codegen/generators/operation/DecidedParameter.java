@@ -240,6 +240,27 @@ public final class DecidedParameter {
                 : null;
     }
 
+    /** Whether a list value of the parameter is written as one entry per item. */
+    public boolean paramExploded() {
+        return parameter.isExplode;
+    }
+
+    /** Whether the language types the parameter as a string. */
+    public boolean paramTextTyped() {
+        return flag(parameter, "phpStringTyped");
+    }
+
+    /** The examples the document gives for the parameter, in order, or null when it gives none. */
+    @Nullable
+    public Object paramExamples() {
+        return parameter.vendorExtensions == null ? null : parameter.vendorExtensions.get("pluralExamples");
+    }
+
+    /** Whether the items or values the parameter holds are dates. */
+    public boolean paramItemDate() {
+        return parameter.items != null && parameter.items.isDate;
+    }
+
     /** Whether the parameter is deprecated. */
     public boolean paramDeprecated() {
         return parameter.isDeprecated;

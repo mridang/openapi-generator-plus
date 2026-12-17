@@ -51,9 +51,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.paramExamples}}
      * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.paramExamples}}
 {{/pathParams}}
 {{#vendorExtensions.decidedCall.callBody}}
 {{#description}}
@@ -64,9 +64,9 @@ interface {{classname}}Interface
      * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
 {{/vendorExtensions.needsPhpDoc}}
 {{/description}}
-{{#vendorExtensions.pluralExamples}}
+{{#vendorExtensions.decided.paramExamples}}
      * @example {{#lambda.docComment}}{{{value}}} {{{summary}}}{{/lambda.docComment}}
-{{/vendorExtensions.pluralExamples}}
+{{/vendorExtensions.decided.paramExamples}}
 {{/vendorExtensions.decidedCall.callBody}}
 {{#vendorExtensions.decidedCall.callHasOptions}}
      * @param {{vendorExtensions.op.optionsClassName}}{{^vendorExtensions.decidedCall.callOptionsRequired}}|null{{/vendorExtensions.decidedCall.callOptionsRequired}} $options Options for query, header, form, and cookie parameters
