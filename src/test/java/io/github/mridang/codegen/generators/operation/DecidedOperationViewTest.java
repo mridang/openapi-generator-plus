@@ -131,6 +131,32 @@ class DecidedOperationViewTest {
         assertEquals("get-widget", view.opIdAsWritten());
     }
 
+    @Test
+    void writesDocumentationTheWayTheLanguageSpellsIt() {
+        view.withDocSpelling(text -> "p:" + text, text -> "b:" + text);
+        operation.summary = "Get";
+        decided.put("scopesNote", "read");
+        decided.put("responseSummaries", List.of("200 ok", "404 gone"));
+
+        assertEquals("p:Get", view.opSummaryDoc());
+        assertEquals("b:read", view.opScopesNoteDoc());
+        assertEquals(List.of("p:200 ok", "p:404 gone"), view.opResponseSummaryDocs());
+    }
+
+    @Test
+    void writesThePathTemplateTheWayTheLanguageSpellsIt() {
+        operation.path = "/pets/{id}";
+
+        assertEquals("<</pets/{id}>>", view.withCodeSpelling(path -> "<<" + path + ">>").opUrlTemplate());
+    }
+
+    @Test
+    void tellsAMultipartBody() {
+        assertFalse(view.opMultipart());
+        operation.isMultipart = true;
+        assertTrue(view.opMultipart());
+    }
+
     private Object read(String accessor) throws ReflectiveOperationException {
         return DecidedOperationView.class.getMethod(accessor).invoke(view);
     }

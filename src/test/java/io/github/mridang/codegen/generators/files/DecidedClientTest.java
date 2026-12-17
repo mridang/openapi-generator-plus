@@ -18,7 +18,7 @@ class DecidedClientTest {
     int members = 0;
     for (final java.lang.reflect.Method method : DecidedClient.class.getDeclaredMethods()) {
       final String name = method.getName();
-      if (!name.startsWith("client")) {
+      if (!name.startsWith("client") || method.getReturnType() != Object.class) {
         continue;
       }
       final String key = Character.toLowerCase(name.charAt(6)) + name.substring(7);
@@ -27,7 +27,21 @@ class DecidedClientTest {
       assertEquals(name, method.invoke(client), name);
       members++;
     }
-    assertEquals(43, members);
+    assertEquals(61, members);
+  }
+
+  @Test
+  void writesTheTextOfTheDocumentTheWayTheLanguageSpellsIt() {
+    client.withSpelling(text -> "# " + text, text -> "//! " + text,
+        (description, name) -> description.isEmpty() ? "Client for " + name : description);
+    data.put("appName", "Store");
+    assertEquals("# Store", client.clientAppNameComment());
+    assertEquals("Client for Store", client.clientManifestDescription());
+    data.put("appDescription", "Sells pets");
+    data.put("appDescriptionProse", "Sells pets.");
+    assertEquals("# Sells pets.", client.clientDescriptionComment());
+    assertEquals("//! Sells pets.", client.clientDescriptionModuleDoc());
+    assertEquals("Sells pets", client.clientManifestDescription());
   }
 
   @Test

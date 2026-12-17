@@ -2751,7 +2751,13 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("3", headers.get(0).example()),
                 () -> assertEquals("i1", param.get(0).get("value")),
                 () -> assertEquals(List.of(Map.of("name", "x-audience", "value", "internal")),
-                        deco.get("exposedExtensions")));
+                        ((List<Map<String, Object>>) Objects.requireNonNull(deco.get("exposedExtensions"))).stream()
+                                .map(entry -> {
+                                    final Map<String, Object> read = new java.util.HashMap<>(entry);
+                                    read.remove("decidedDoc");
+                                    return read;
+                                })
+                                .collect(Collectors.toList())));
     }
 
     @Test

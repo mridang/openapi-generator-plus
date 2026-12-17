@@ -56,6 +56,8 @@ public final class DecidedArgumentSlot {
      * @param spelling the spelling of a printed type
      * @return this slot
      */
+    @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2",
+            justification = "the entry is read when the template asks, after later passes completed it")
     public DecidedArgumentSlot withSignatureType(Map<String, Object> entry, UnaryOperator<String> spelling) {
         this.argument = entry;
         this.signatureType = spelling;

@@ -6118,7 +6118,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String effectiveConsumes = effectiveRequestMediaType(op.consumes);
         final String effectiveProduces = effectiveMediaType(op.produces);
         d.put("effectiveConsumes", effectiveConsumes);
-        d.put("effectiveConsumesComment", blockCommentText(effectiveConsumes == null ? "" : effectiveConsumes));
+        d.put("effectiveConsumesComment", blockCommentText(effectiveConsumes));
         d.put("effectiveProduces", effectiveProduces);
         // H3 — true when the operation declares more than one request Content-Type
         // (e.g. setPetAvatar: image/jpeg, image/png, application/json) or a media
