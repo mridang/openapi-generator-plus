@@ -114,6 +114,8 @@ com.example.petstore.Client: public com.example.petstore.api.DocumentsApi getDoc
 com.example.petstore.Client: public com.example.petstore.api.DocumentsApiInterface getDocuments()
 com.example.petstore.Client: public com.example.petstore.api.HealthApi getHealth()
 com.example.petstore.Client: public com.example.petstore.api.HealthApiInterface getHealth()
+com.example.petstore.Client: public com.example.petstore.api.NoticesApi getNotices()
+com.example.petstore.Client: public com.example.petstore.api.NoticesApiInterface getNotices()
 com.example.petstore.Client: public com.example.petstore.api.PetApi getPet()
 com.example.petstore.Client: public com.example.petstore.api.PetApiInterface getPet()
 com.example.petstore.Client: public com.example.petstore.api.ProblemsApi getProblems()
@@ -125,6 +127,7 @@ com.example.petstore.Client: public com.example.petstore.api.TasksApiInterface g
 com.example.petstore.Client: public final com.example.petstore.api.AdoptionsApi adoptions
 com.example.petstore.Client: public final com.example.petstore.api.DocumentsApi documents
 com.example.petstore.Client: public final com.example.petstore.api.HealthApi health
+com.example.petstore.Client: public final com.example.petstore.api.NoticesApi notices
 com.example.petstore.Client: public final com.example.petstore.api.PetApi pet
 com.example.petstore.Client: public final com.example.petstore.api.ProblemsApi problems
 com.example.petstore.Client: public final com.example.petstore.api.StoreApi store
@@ -138,6 +141,7 @@ com.example.petstore.Client: public void close()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.AdoptionsApiInterface getAdoptions()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.DocumentsApiInterface getDocuments()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.HealthApiInterface getHealth()
+com.example.petstore.ClientInterface: public abstract com.example.petstore.api.NoticesApiInterface getNotices()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.PetApiInterface getPet()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.ProblemsApiInterface getProblems()
 com.example.petstore.ClientInterface: public abstract com.example.petstore.api.StoreApiInterface getStore()
@@ -419,6 +423,30 @@ com.example.petstore.api.HealthApiInterface: public default com.example.petstore
 com.example.petstore.api.HealthApiInterface: public default com.example.petstore.ApiResult<java.lang.String> probeHealthWithHttpInfo(com.example.petstore.models.ProbeHealthProbeParameter)
 com.example.petstore.api.HealthApiInterface: public default java.lang.String pingHealth()
 com.example.petstore.api.HealthApiInterface: public default java.lang.String probeHealth(com.example.petstore.models.ProbeHealthProbeParameter)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo()
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApi: public com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi()
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator)
+com.example.petstore.api.NoticesApi: public com.example.petstore.api.NoticesApi(com.example.petstore.ApiClient, com.example.petstore.Configuration, com.example.petstore.auth.Authenticator, java.util.Map<java.lang.String, com.example.petstore.auth.Authenticator>)
+com.example.petstore.api.NoticesApi: public com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice()
+com.example.petstore.api.NoticesApi: public com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApi: public void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public abstract com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice(com.example.petstore.api.options.AcknowledgeNoticeOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions)
+com.example.petstore.api.NoticesApiInterface: public abstract void attachNoticeImage(com.example.petstore.BodySource, com.example.petstore.api.options.AttachNoticeImageOptions, java.lang.String)
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.NoticeAcknowledgement> acknowledgeNoticeWithHttpInfo()
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> attachNoticeImageWithHttpInfo(com.example.petstore.BodySource)
+com.example.petstore.api.NoticesApiInterface: public default com.example.petstore.models.NoticeAcknowledgement acknowledgeNotice()
+com.example.petstore.api.NoticesApiInterface: public default void attachNoticeImage(com.example.petstore.BodySource)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0()
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final boolean equals(java.lang.Object)
 com.example.petstore.api.PetApi$GetExternalPetInfoServer$Server0: public final int hashCode()
@@ -1287,6 +1315,17 @@ com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer maxR
 com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer timeout()
 com.example.petstore.api.options.AUDITR153Options: public java.lang.String rawQuery()
 com.example.petstore.api.options.AUDITR153Options: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions reference(java.lang.String)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public com.example.petstore.api.options.AcknowledgeNoticeOptions()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.lang.String reference()
+com.example.petstore.api.options.AcknowledgeNoticeOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions rawQuery(java.lang.String)
@@ -1348,6 +1387,15 @@ com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.Integer 
 com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.String note()
 com.example.petstore.api.options.AppendPetNoteOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.AppendPetNoteOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.AttachNoticeImageOptions: public com.example.petstore.api.options.AttachNoticeImageOptions()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.AttachNoticeImageOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.BodySource file()
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.api.options.AttachPetFilesOptions caption(java.lang.String)
 com.example.petstore.api.options.AttachPetFilesOptions: public com.example.petstore.api.options.AttachPetFilesOptions headers(java.util.Map<java.lang.String, java.lang.String>)
@@ -2844,6 +2892,15 @@ com.example.petstore.models.Account: public final java.lang.String username
 com.example.petstore.models.Account: public int hashCode()
 com.example.petstore.models.Account: public java.lang.String toString()
 com.example.petstore.models.Account: public static com.example.petstore.models.Account$Builder builder()
+com.example.petstore.models.AcknowledgeNoticeRequest$Builder: public com.example.petstore.models.AcknowledgeNoticeRequest build()
+com.example.petstore.models.AcknowledgeNoticeRequest$Builder: public com.example.petstore.models.AcknowledgeNoticeRequest$Builder reference(java.lang.String)
+com.example.petstore.models.AcknowledgeNoticeRequest: public boolean equals(java.lang.Object)
+com.example.petstore.models.AcknowledgeNoticeRequest: public com.example.petstore.models.AcknowledgeNoticeRequest$Builder toBuilder()
+com.example.petstore.models.AcknowledgeNoticeRequest: public com.example.petstore.models.AcknowledgeNoticeRequest()
+com.example.petstore.models.AcknowledgeNoticeRequest: public final java.lang.String reference
+com.example.petstore.models.AcknowledgeNoticeRequest: public int hashCode()
+com.example.petstore.models.AcknowledgeNoticeRequest: public java.lang.String toString()
+com.example.petstore.models.AcknowledgeNoticeRequest: public static com.example.petstore.models.AcknowledgeNoticeRequest$Builder builder()
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest build()
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder files(java.util.List<java.io.InputStream>)
 com.example.petstore.models.AddPetPhotosRequest$Builder: public com.example.petstore.models.AddPetPhotosRequest$Builder metadata(com.example.petstore.models.PhotoMetadata)
@@ -3919,6 +3976,17 @@ com.example.petstore.models.Note: public final java.lang.String text
 com.example.petstore.models.Note: public int hashCode()
 com.example.petstore.models.Note: public java.lang.String toString()
 com.example.petstore.models.Note: public static com.example.petstore.models.Note$Builder builder()
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement build()
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement$Builder hosts(java.lang.String)
+com.example.petstore.models.NoticeAcknowledgement$Builder: public com.example.petstore.models.NoticeAcknowledgement$Builder ok(java.lang.Boolean)
+com.example.petstore.models.NoticeAcknowledgement: public boolean equals(java.lang.Object)
+com.example.petstore.models.NoticeAcknowledgement: public com.example.petstore.models.NoticeAcknowledgement$Builder toBuilder()
+com.example.petstore.models.NoticeAcknowledgement: public com.example.petstore.models.NoticeAcknowledgement(java.lang.Boolean)
+com.example.petstore.models.NoticeAcknowledgement: public final java.lang.Boolean ok
+com.example.petstore.models.NoticeAcknowledgement: public final java.lang.String hosts
+com.example.petstore.models.NoticeAcknowledgement: public int hashCode()
+com.example.petstore.models.NoticeAcknowledgement: public java.lang.String toString()
+com.example.petstore.models.NoticeAcknowledgement: public static com.example.petstore.models.NoticeAcknowledgement$Builder builder()
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers build()
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers$Builder aliases(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.models.NullableContainers$Builder: public com.example.petstore.models.NullableContainers$Builder counters(java.util.Map<java.lang.String, java.lang.Long>)
@@ -5253,6 +5321,7 @@ public abstract class com.example.petstore.models.Vehicle
 public class com.example.petstore.api.AdoptionsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.AdoptionsApiInterface
 public class com.example.petstore.api.DocumentsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.DocumentsApiInterface
 public class com.example.petstore.api.HealthApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.HealthApiInterface
+public class com.example.petstore.api.NoticesApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.NoticesApiInterface
 public class com.example.petstore.api.PetApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.PetApiInterface
 public class com.example.petstore.api.ProblemsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.ProblemsApiInterface
 public class com.example.petstore.api.StoreApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.StoreApiInterface
@@ -5305,6 +5374,7 @@ public class com.example.petstore.errors.UpstreamFailureException extends com.ex
 public class com.example.petstore.models.AccessRefusal
 public class com.example.petstore.models.AccessRefusalError
 public class com.example.petstore.models.Account
+public class com.example.petstore.models.AcknowledgeNoticeRequest
 public class com.example.petstore.models.AddPetPhotosRequest
 public class com.example.petstore.models.Adoption
 public class com.example.petstore.models.AdoptionOutcome
@@ -5369,6 +5439,7 @@ public class com.example.petstore.models.Moments
 public class com.example.petstore.models.NativeValues
 public class com.example.petstore.models.NestedMapHolder
 public class com.example.petstore.models.Note
+public class com.example.petstore.models.NoticeAcknowledgement
 public class com.example.petstore.models.NullableContainers
 public class com.example.petstore.models.NumberChoice
 public class com.example.petstore.models.Order
@@ -5513,12 +5584,14 @@ public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Stagi
 public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version extends java.lang.Enum<com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version>
 public final class com.example.petstore.api.StoreApi$GetMemoServer$Memos extends java.lang.Record implements com.example.petstore.api.StoreApi$GetMemoServer
 public final class com.example.petstore.api.options.AUDITR153Options
+public final class com.example.petstore.api.options.AcknowledgeNoticeOptions
 public final class com.example.petstore.api.options.AddPetLabelFormOptions
 public final class com.example.petstore.api.options.AddPetLabelOptions
 public final class com.example.petstore.api.options.AddPetOptions
 public final class com.example.petstore.api.options.AddPetPhotosOptions
 public final class com.example.petstore.api.options.AddPetTreatmentOptions
 public final class com.example.petstore.api.options.AppendPetNoteOptions
+public final class com.example.petstore.api.options.AttachNoticeImageOptions
 public final class com.example.petstore.api.options.AttachPetFilesOptions
 public final class com.example.petstore.api.options.AuditShelvesOptions
 public final class com.example.petstore.api.options.CountShelvesOptions
@@ -5653,6 +5726,7 @@ public final class com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuth
 public final class com.example.petstore.models.AccessRefusal$Builder
 public final class com.example.petstore.models.AccessRefusalError$Builder
 public final class com.example.petstore.models.Account$Builder
+public final class com.example.petstore.models.AcknowledgeNoticeRequest$Builder
 public final class com.example.petstore.models.AddPetPhotosRequest$Builder
 public final class com.example.petstore.models.Adoption$Builder
 public final class com.example.petstore.models.Adoption$ClassEnum extends java.lang.Enum<com.example.petstore.models.Adoption$ClassEnum>
@@ -5734,6 +5808,7 @@ public final class com.example.petstore.models.Moments$Builder
 public final class com.example.petstore.models.NativeValues$Builder
 public final class com.example.petstore.models.NestedMapHolder$Builder
 public final class com.example.petstore.models.Note$Builder
+public final class com.example.petstore.models.NoticeAcknowledgement$Builder
 public final class com.example.petstore.models.NullableContainers$Builder
 public final class com.example.petstore.models.NumberChoice$Builder
 public final class com.example.petstore.models.Order$Builder
@@ -5842,6 +5917,7 @@ public interface com.example.petstore.TransportOptions$ContentDecoder
 public interface com.example.petstore.api.AdoptionsApiInterface
 public interface com.example.petstore.api.DocumentsApiInterface
 public interface com.example.petstore.api.HealthApiInterface
+public interface com.example.petstore.api.NoticesApiInterface
 public interface com.example.petstore.api.PetApi$GetExternalPetInfoServer
 public interface com.example.petstore.api.PetApi$GetMultiServerPetInfoServer
 public interface com.example.petstore.api.PetApi$GetPetByIdServer

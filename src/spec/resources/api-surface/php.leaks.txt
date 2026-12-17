@@ -205,6 +205,7 @@ PetstoreClient\TransportOptions::public function __construct(promoted bool $veri
 PetstoreClient\TransportOptions::public readonly ?Psr\Clock\ClockInterface $clock | the injectable clock (D232) is the PSR-20 ClockInterface, the standard PHP clock contract
 PetstoreClient\TransportOptionsBuilder::public function clock(?Psr\Clock\ClockInterface $clock): PetstoreClient\TransportOptionsBuilder [doc $clock: Psr\Clock\ClockInterface|null; return self] | the injectable clock (D232) is the PSR-20 ClockInterface, the standard PHP clock contract
 class PetstoreClient\Models\Account implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\AcknowledgeNoticeRequest implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\AdoptionOutcome implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Allowance implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\AllowanceTier implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
@@ -241,6 +242,7 @@ class PetstoreClient\Models\Metadata implements Ds\Hashable, Stringable | models
 class PetstoreClient\Models\ModelDefault implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Moments implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\NativeValues implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\NoticeAcknowledgement implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Order implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Packet implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\Parcel implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

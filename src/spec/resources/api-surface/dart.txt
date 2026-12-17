@@ -60,6 +60,21 @@ Account::final String username
 Account::final String? password
 Account::final int? id
 Account::int get hashCode
+AcknowledgeNoticeOptions::AcknowledgeNoticeOptions({String? reference, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AcknowledgeNoticeOptions::final CancellationToken? cancellationToken
+AcknowledgeNoticeOptions::final Map<String, String>? headers
+AcknowledgeNoticeOptions::final String? rawQuery
+AcknowledgeNoticeOptions::final String? reference
+AcknowledgeNoticeOptions::final int? maxRetries
+AcknowledgeNoticeOptions::final int? timeout
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest copyWith({Object? reference = copyUnset})
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest({String? reference})
+AcknowledgeNoticeRequest::AcknowledgeNoticeRequest.fromJson(Map<String, dynamic> json)
+AcknowledgeNoticeRequest::Map<String, dynamic> toJson()
+AcknowledgeNoticeRequest::String toString()
+AcknowledgeNoticeRequest::bool ==(Object other)
+AcknowledgeNoticeRequest::final String? reference
+AcknowledgeNoticeRequest::int get hashCode
 AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AddPetLabelFormOptions::final CancellationToken? cancellationToken
 AddPetLabelFormOptions::final Map<String, String>? headers
@@ -360,6 +375,12 @@ ApprovedAdoption::final String outcome
 ApprovedAdoption::final UuidValue adoptionId
 ApprovedAdoption::int get hashCode
 ArchiveDigestAuthenticator::ArchiveDigestAuthenticator({required String host, String? username, String? password, Map<String, String>? environment})
+AttachNoticeImageOptions::AttachNoticeImageOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AttachNoticeImageOptions::final CancellationToken? cancellationToken
+AttachNoticeImageOptions::final Map<String, String>? headers
+AttachNoticeImageOptions::final String? rawQuery
+AttachNoticeImageOptions::final int? maxRetries
+AttachNoticeImageOptions::final int? timeout
 AttachPetFilesOptions::AttachPetFilesOptions({required BodySource file, String? caption, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AttachPetFilesOptions::final BodySource file
 AttachPetFilesOptions::final CancellationToken? cancellationToken
@@ -544,6 +565,7 @@ Client::Client.withToken({required String host, String? accessToken, FutureOr<St
 Client::final AdoptionsApi adoptions
 Client::final DocumentsApi documents
 Client::final HealthApi health
+Client::final NoticesApi notices
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
@@ -566,6 +588,7 @@ ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
 ClientInterface::DocumentsApiInterface get documents
 ClientInterface::HealthApiInterface get health
+ClientInterface::NoticesApiInterface get notices
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
@@ -1727,6 +1750,25 @@ Note::String toString()
 Note::bool ==(Object other)
 Note::final String? text
 Note::int get hashCode
+NoticeAcknowledgement::Map<String, dynamic> toJson()
+NoticeAcknowledgement::NoticeAcknowledgement copyWith({bool? ok, Object? hosts = copyUnset})
+NoticeAcknowledgement::NoticeAcknowledgement({required bool ok, String? hosts})
+NoticeAcknowledgement::NoticeAcknowledgement.fromJson(Map<String, dynamic> json)
+NoticeAcknowledgement::String toString()
+NoticeAcknowledgement::bool ==(Object other)
+NoticeAcknowledgement::final String? hosts
+NoticeAcknowledgement::final bool ok
+NoticeAcknowledgement::int get hashCode
+NoticesApi::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
+NoticesApi::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
+NoticesApi::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApi::NoticesApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+NoticesApiInterface::Future<ApiResult<NoticeAcknowledgement>> acknowledgeNoticeWithHttpInfo(AcknowledgeNoticeOptions? options)
+NoticesApiInterface::Future<ApiResult<void>> attachNoticeImageWithHttpInfo(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::Future<NoticeAcknowledgement> acknowledgeNotice(AcknowledgeNoticeOptions? options)
+NoticesApiInterface::Future<void> attachNoticeImage(BodySource body, AttachNoticeImageOptions? options, [String? requestContentType])
+NoticesApiInterface::NoticesApiInterface()
 NullableContainers::Map<String, dynamic> toJson()
 NullableContainers::NullableContainers copyWith({Object? labels = copyUnset, Object? tags = copyUnset, Object? aliases = copyUnset, Map<String, int>? counters})
 NullableContainers::NullableContainers({required Map<String, String>? labels, List<String>? tags, Map<String, String>? aliases, Map<String, int> counters = const <String, int>{}})
@@ -3858,6 +3900,7 @@ abstract interface class ClientInterface
 abstract interface class ClockedApiClient
 abstract interface class DocumentsApiInterface
 abstract interface class HealthApiInterface
+abstract interface class NoticesApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
@@ -3867,6 +3910,8 @@ class AccessRefusal
 class AccessRefusalError
 class AccessRefusalException extends ForbiddenException
 class Account
+class AcknowledgeNoticeOptions
+class AcknowledgeNoticeRequest
 class AddPetLabelFormOptions
 class AddPetLabelOptions
 class AddPetOptions
@@ -3897,6 +3942,7 @@ class AppendPetNoteOptions
 class AppendPetNoteRequest
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
+class AttachNoticeImageOptions
 class AttachPetFilesOptions
 class AttachPetFilesRequest
 class Audit
@@ -4055,6 +4101,8 @@ class NetworkTimeoutException extends NetworkException
 class NotFoundException extends ClientException
 class NotImplementedException extends ServerException
 class Note
+class NoticeAcknowledgement
+class NoticesApi extends BaseApi implements NoticesApiInterface
 class NullableContainers
 class NumberChoice
 class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating

@@ -56,6 +56,25 @@ PetstoreClient.Account: let id: Int64?
 PetstoreClient.Account: let password: String?
 PetstoreClient.Account: let username: String
 PetstoreClient.Account: var customMirror: Mirror { get }
+PetstoreClient.AcknowledgeNoticeOptions: conforms to Swift.Sendable
+PetstoreClient.AcknowledgeNoticeOptions: conforms to Swift.SendableMetatype
+PetstoreClient.AcknowledgeNoticeOptions: init(reference: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AcknowledgeNoticeOptions: let headers: [String: String]?
+PetstoreClient.AcknowledgeNoticeOptions: let maxRetries: Int?
+PetstoreClient.AcknowledgeNoticeOptions: let rawQuery: String?
+PetstoreClient.AcknowledgeNoticeOptions: let reference: String?
+PetstoreClient.AcknowledgeNoticeOptions: let timeout: Int?
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.Decodable
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.Encodable
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.Equatable
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.Hashable
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.Sendable
+PetstoreClient.AcknowledgeNoticeRequest: conforms to Swift.SendableMetatype
+PetstoreClient.AcknowledgeNoticeRequest: func copy(reference: String?? = .none) -> AcknowledgeNoticeRequest
+PetstoreClient.AcknowledgeNoticeRequest: func encode(to: any Encoder) throws
+PetstoreClient.AcknowledgeNoticeRequest: init(from: any Decoder) throws
+PetstoreClient.AcknowledgeNoticeRequest: init(reference: String? = nil)
+PetstoreClient.AcknowledgeNoticeRequest: let reference: String?
 PetstoreClient.AddPetLabelFormOptions: conforms to Swift.Sendable
 PetstoreClient.AddPetLabelFormOptions: conforms to Swift.SendableMetatype
 PetstoreClient.AddPetLabelFormOptions: init(label: String, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -545,6 +564,13 @@ PetstoreClient.ArchiveDigestAuthenticator: conforms to Swift.Sendable
 PetstoreClient.ArchiveDigestAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.ArchiveDigestAuthenticator: inherits from PetstoreClient.DigestAuthenticator
 PetstoreClient.ArchiveDigestAuthenticator: override convenience init(host: String, username: String? = nil, password: String? = nil) throws
+PetstoreClient.AttachNoticeImageOptions: conforms to Swift.Sendable
+PetstoreClient.AttachNoticeImageOptions: conforms to Swift.SendableMetatype
+PetstoreClient.AttachNoticeImageOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.AttachNoticeImageOptions: let headers: [String: String]?
+PetstoreClient.AttachNoticeImageOptions: let maxRetries: Int?
+PetstoreClient.AttachNoticeImageOptions: let rawQuery: String?
+PetstoreClient.AttachNoticeImageOptions: let timeout: Int?
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.Sendable
 PetstoreClient.AttachPetFilesOptions: conforms to Swift.SendableMetatype
 PetstoreClient.AttachPetFilesOptions: init(file: BodySource, caption: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -846,6 +872,7 @@ PetstoreClient.Client: func close()
 PetstoreClient.Client: let adoptions: AdoptionsApi
 PetstoreClient.Client: let documents: DocumentsApi
 PetstoreClient.Client: let health: HealthApi
+PetstoreClient.Client: let notices: NoticesApi
 PetstoreClient.Client: let pet: PetApi
 PetstoreClient.Client: let problems: ProblemsApi
 PetstoreClient.Client: let store: StoreApi
@@ -879,6 +906,7 @@ PetstoreClient.ClientException: inherits from PetstoreClient.ApiException
 PetstoreClient.ClientProtocol: associatedtype AdoptionsApiType: AdoptionsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype DocumentsApiType: DocumentsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype HealthApiType: HealthApiProtocol
+PetstoreClient.ClientProtocol: associatedtype NoticesApiType: NoticesApiProtocol
 PetstoreClient.ClientProtocol: associatedtype PetApiType: PetApiProtocol
 PetstoreClient.ClientProtocol: associatedtype ProblemsApiType: ProblemsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype StoreApiType: StoreApiProtocol
@@ -889,6 +917,7 @@ PetstoreClient.ClientProtocol: func close()
 PetstoreClient.ClientProtocol: var adoptions: Self.AdoptionsApiType { get }
 PetstoreClient.ClientProtocol: var documents: Self.DocumentsApiType { get }
 PetstoreClient.ClientProtocol: var health: Self.HealthApiType { get }
+PetstoreClient.ClientProtocol: var notices: Self.NoticesApiType { get }
 PetstoreClient.ClientProtocol: var pet: Self.PetApiType { get }
 PetstoreClient.ClientProtocol: var problems: Self.ProblemsApiType { get }
 PetstoreClient.ClientProtocol: var store: Self.StoreApiType { get }
@@ -2579,6 +2608,37 @@ PetstoreClient.Note: func encode(to: any Encoder) throws
 PetstoreClient.Note: init(from: any Decoder) throws
 PetstoreClient.Note: init(text: String? = nil)
 PetstoreClient.Note: let text: String?
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.Decodable
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.Encodable
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.Equatable
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.Hashable
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.Sendable
+PetstoreClient.NoticeAcknowledgement: conforms to Swift.SendableMetatype
+PetstoreClient.NoticeAcknowledgement: func copy(ok: Bool? = nil, hosts: String?? = .none) -> NoticeAcknowledgement
+PetstoreClient.NoticeAcknowledgement: func encode(to: any Encoder) throws
+PetstoreClient.NoticeAcknowledgement: init(from: any Decoder) throws
+PetstoreClient.NoticeAcknowledgement: init(ok: Bool, hosts: String? = nil)
+PetstoreClient.NoticeAcknowledgement: let hosts: String?
+PetstoreClient.NoticeAcknowledgement: let ok: Bool
+PetstoreClient.NoticesApi: conforms to PetstoreClient.NoticesApiProtocol
+PetstoreClient.NoticesApi: conforms to Swift.Sendable
+PetstoreClient.NoticesApi: conforms to Swift.SendableMetatype
+PetstoreClient.NoticesApi: func acknowledgeNotice(options: AcknowledgeNoticeOptions? = nil) async throws -> NoticeAcknowledgement
+PetstoreClient.NoticesApi: func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions? = nil) async throws -> ApiResult<NoticeAcknowledgement>
+PetstoreClient.NoticesApi: func attachNoticeImage(body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil) async throws
+PetstoreClient.NoticesApi: func attachNoticeImageWithHTTPInfo(body: BodySource, options: AttachNoticeImageOptions? = nil, requestContentType: String? = nil) async throws -> ApiResult<Void>
+PetstoreClient.NoticesApi: inherits from PetstoreClient.BaseApi
+PetstoreClient.NoticesApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
+PetstoreClient.NoticesApiProtocol: conforms to Swift.Sendable
+PetstoreClient.NoticesApiProtocol: conforms to Swift.SendableMetatype
+PetstoreClient.NoticesApiProtocol: func acknowledgeNotice() async throws -> NoticeAcknowledgement
+PetstoreClient.NoticesApiProtocol: func acknowledgeNotice(options: AcknowledgeNoticeOptions?) async throws -> NoticeAcknowledgement
+PetstoreClient.NoticesApiProtocol: func acknowledgeNoticeWithHTTPInfo() async throws -> ApiResult<NoticeAcknowledgement>
+PetstoreClient.NoticesApiProtocol: func acknowledgeNoticeWithHTTPInfo(options: AcknowledgeNoticeOptions?) async throws -> ApiResult<NoticeAcknowledgement>
+PetstoreClient.NoticesApiProtocol: func attachNoticeImage(body: BodySource) async throws
+PetstoreClient.NoticesApiProtocol: func attachNoticeImage(body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?) async throws
+PetstoreClient.NoticesApiProtocol: func attachNoticeImageWithHTTPInfo(body: BodySource) async throws -> ApiResult<Void>
+PetstoreClient.NoticesApiProtocol: func attachNoticeImageWithHTTPInfo(body: BodySource, options: AttachNoticeImageOptions?, requestContentType: String?) async throws -> ApiResult<Void>
 PetstoreClient.NullableContainers: conforms to Swift.Decodable
 PetstoreClient.NullableContainers: conforms to Swift.Encodable
 PetstoreClient.NullableContainers: conforms to Swift.Equatable
@@ -5908,6 +5968,7 @@ PetstoreClient: final class InternalApiKeyAuthenticator
 PetstoreClient: final class JsonLinesStream<T> where T: Sendable
 PetstoreClient: final class LegacyAuthPasswordAuthenticator
 PetstoreClient: final class MachineAuthClientCredentialsAuthenticator
+PetstoreClient: final class NoticesApi
 PetstoreClient: final class OAuth2TokenManager
 PetstoreClient: final class PartnerAuthClientCredentialsAuthenticator
 PetstoreClient: final class PetApi
@@ -5942,6 +6003,7 @@ PetstoreClient: protocol GetPetByIdServer
 PetstoreClient: protocol GetStagingPetInfoServer
 PetstoreClient: protocol HealthApiProtocol: Sendable
 PetstoreClient: protocol HttpAwareAuthenticator: Authenticator
+PetstoreClient: protocol NoticesApiProtocol: Sendable
 PetstoreClient: protocol OpenAPIException: Error
 PetstoreClient: protocol PetApiProtocol: Sendable
 PetstoreClient: protocol ProblemsApiProtocol: Sendable
@@ -5952,6 +6014,8 @@ PetstoreClient: struct AUDITR153Options
 PetstoreClient: struct AccessRefusal
 PetstoreClient: struct AccessRefusalError
 PetstoreClient: struct Account
+PetstoreClient: struct AcknowledgeNoticeOptions
+PetstoreClient: struct AcknowledgeNoticeRequest
 PetstoreClient: struct AddPetLabelFormOptions
 PetstoreClient: struct AddPetLabelOptions
 PetstoreClient: struct AddPetOptions
@@ -5972,6 +6036,7 @@ PetstoreClient: struct ApiResult<T> where T: Sendable
 PetstoreClient: struct AppendPetNoteOptions
 PetstoreClient: struct AppendPetNoteRequest
 PetstoreClient: struct ApprovedAdoption
+PetstoreClient: struct AttachNoticeImageOptions
 PetstoreClient: struct AttachPetFilesOptions
 PetstoreClient: struct AttachPetFilesRequest
 PetstoreClient: struct Audit
@@ -6103,6 +6168,7 @@ PetstoreClient: struct Moments
 PetstoreClient: struct NativeValues
 PetstoreClient: struct NestedMapHolder
 PetstoreClient: struct Note
+PetstoreClient: struct NoticeAcknowledgement
 PetstoreClient: struct NullableContainers
 PetstoreClient: struct NumberChoice
 PetstoreClient: struct OAuth2ServerException

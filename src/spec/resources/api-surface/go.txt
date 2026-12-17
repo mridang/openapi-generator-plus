@@ -157,6 +157,7 @@ field petstore/pkg.CallOutcome.StatusCode int
 field petstore/pkg.Client.Adoptions petstore/pkg.AdoptionsApiInterface
 field petstore/pkg.Client.Documents petstore/pkg.DocumentsApiInterface
 field petstore/pkg.Client.Health petstore/pkg.HealthApiInterface
+field petstore/pkg.Client.Notices petstore/pkg.NoticesApiInterface
 field petstore/pkg.Client.Pet petstore/pkg.PetApiInterface
 field petstore/pkg.Client.Problems petstore/pkg.ProblemsApiInterface
 field petstore/pkg.Client.Store petstore/pkg.StoreApiInterface
@@ -278,6 +279,7 @@ field petstore/pkg/models.AccessRefusalError.Code *string `json:"code,omitempty"
 field petstore/pkg/models.Account.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.Account.Password *string `json:"password,omitempty"`
 field petstore/pkg/models.Account.Username string `json:"username"`
+field petstore/pkg/models.AcknowledgeNoticeRequest.Reference *string `json:"reference,omitempty"`
 field petstore/pkg/models.AddPetPhotosRequest.Files []io.Reader `json:"files"`
 field petstore/pkg/models.AddPetPhotosRequest.Metadata petstore/pkg/models.PhotoMetadata `json:"metadata"`
 field petstore/pkg/models.Adoption.AdoptedAt petstore/pkg/models.DateTime `json:"adoptedAt"`
@@ -473,6 +475,8 @@ field petstore/pkg/models.NativeValues.Since *cloud.google.com/go/civil.Date `js
 field petstore/pkg/models.NativeValues.Wait *time.Duration `json:"wait,omitempty"`
 field petstore/pkg/models.NestedMapHolder.Scopes *map[string]map[string]petstore/pkg/models.Tag `json:"scopes,omitempty"`
 field petstore/pkg/models.Note.Text *string `json:"text,omitempty"`
+field petstore/pkg/models.NoticeAcknowledgement.Hosts *string `json:"hosts,omitempty"`
+field petstore/pkg/models.NoticeAcknowledgement.Ok bool `json:"ok"`
 field petstore/pkg/models.NullableContainers.Aliases *map[string]string `json:"aliases,omitempty"`
 field petstore/pkg/models.NullableContainers.Counters map[string]int64 `json:"counters"`
 field petstore/pkg/models.NullableContainers.Labels *map[string]string `json:"labels"`
@@ -682,6 +686,7 @@ field petstore/pkg/models.Workspace.Worker *petstore/pkg/models.Thread `json:"wo
 field petstore/pkg/models.Wrapper.Inner *petstore/pkg/models.WrapperInner `json:"inner,omitempty"`
 field petstore/pkg/models.WrapperInner.Extra *string `json:"extra,omitempty"`
 field petstore/pkg/models.WrapperInner.Modes *[]petstore/pkg/models.WrapperInnerModesEnum `json:"modes,omitempty"`
+field petstore/pkg/options.AcknowledgeNoticeOptions.Reference *string
 field petstore/pkg/options.AddPetLabelFormOptions.Label string
 field petstore/pkg/options.AddPetPhotosOptions.Files []*petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.AddPetPhotosOptions.Metadata petstore/pkg/models.PhotoMetadata
@@ -838,6 +843,7 @@ func petstore/pkg.NewDefaultApiClient(*petstore/pkg.TransportOptions) *petstore/
 func petstore/pkg.NewDocumentsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.DocumentsApi
 func petstore/pkg.NewHealthApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.HealthApi
 func petstore/pkg.NewNamedServerConfiguration(string, string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
+func petstore/pkg.NewNoticesApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.NoticesApi
 func petstore/pkg.NewPetApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.PetApi
 func petstore/pkg.NewProblemsApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.ProblemsApi
 func petstore/pkg.NewServerConfiguration(string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
@@ -963,6 +969,7 @@ func petstore/pkg/models.AllWrapperInnerModesEnumValues() []petstore/pkg/models.
 func petstore/pkg/models.NewAccessRefusal(petstore/pkg/models.AccessRefusalError) *petstore/pkg/models.AccessRefusal
 func petstore/pkg/models.NewAccessRefusalError() *petstore/pkg/models.AccessRefusalError
 func petstore/pkg/models.NewAccount(string) *petstore/pkg/models.Account
+func petstore/pkg/models.NewAcknowledgeNoticeRequest() *petstore/pkg/models.AcknowledgeNoticeRequest
 func petstore/pkg/models.NewAddPetPhotosRequest([]io.Reader, petstore/pkg/models.PhotoMetadata) *petstore/pkg/models.AddPetPhotosRequest
 func petstore/pkg/models.NewAdoption(github.com/google/uuid.UUID, int64, petstore/pkg/models.DateTime, bool, petstore/pkg/models.AdoptionStatusEnum) *petstore/pkg/models.Adoption
 func petstore/pkg/models.NewAdoptionOutcome(petstore/pkg/models.AdoptionResult) *petstore/pkg/models.AdoptionOutcome
@@ -1050,6 +1057,7 @@ func petstore/pkg/models.NewMoments() *petstore/pkg/models.Moments
 func petstore/pkg/models.NewNativeValues() *petstore/pkg/models.NativeValues
 func petstore/pkg/models.NewNestedMapHolder() *petstore/pkg/models.NestedMapHolder
 func petstore/pkg/models.NewNote() *petstore/pkg/models.Note
+func petstore/pkg/models.NewNoticeAcknowledgement(bool) *petstore/pkg/models.NoticeAcknowledgement
 func petstore/pkg/models.NewNullableContainers(*map[string]string, map[string]int64) *petstore/pkg/models.NullableContainers
 func petstore/pkg/models.NewNumberChoice() *petstore/pkg/models.NumberChoice
 func petstore/pkg/models.NewOrder() *petstore/pkg/models.Order
@@ -1225,6 +1233,7 @@ method (*petstore/pkg.Client).AdoptionsApi() petstore/pkg.AdoptionsApiInterface
 method (*petstore/pkg.Client).Close() error
 method (*petstore/pkg.Client).DocumentsApi() petstore/pkg.DocumentsApiInterface
 method (*petstore/pkg.Client).HealthApi() petstore/pkg.HealthApiInterface
+method (*petstore/pkg.Client).NoticesApi() petstore/pkg.NoticesApiInterface
 method (*petstore/pkg.Client).PetApi() petstore/pkg.PetApiInterface
 method (*petstore/pkg.Client).ProblemsApi() petstore/pkg.ProblemsApiInterface
 method (*petstore/pkg.Client).StoreApi() petstore/pkg.StoreApiInterface
@@ -1256,6 +1265,10 @@ method (*petstore/pkg.JsonLinesStream).GoString() string
 method (*petstore/pkg.JsonLinesStream).Headers() petstore/pkg.ResponseHeaders
 method (*petstore/pkg.JsonLinesStream).StatusCode() int
 method (*petstore/pkg.JsonLinesStream).String() string
+method (*petstore/pkg.NoticesApi).AcknowledgeNotice(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.NoticeAcknowledgement, error)
+method (*petstore/pkg.NoticesApi).AcknowledgeNoticeWithHTTPInfo(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.NoticeAcknowledgement], error)
+method (*petstore/pkg.NoticesApi).AttachNoticeImage(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.NoticesApi).AttachNoticeImageWithHTTPInfo(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.Paginator).Items() iter.Seq2[T, error]
 method (*petstore/pkg.Paginator).Pages() iter.Seq2[*petstore/pkg.Page[T, C], error]
 method (*petstore/pkg.PetApi).AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
@@ -1652,6 +1665,8 @@ method (*petstore/pkg/models.AccessRefusalError).Equal(*petstore/pkg/models.Acce
 method (*petstore/pkg/models.AccessRefusalError).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Account).Equal(*petstore/pkg/models.Account) bool
 method (*petstore/pkg/models.Account).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AcknowledgeNoticeRequest).Equal(*petstore/pkg/models.AcknowledgeNoticeRequest) bool
+method (*petstore/pkg/models.AcknowledgeNoticeRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AddPetPhotosRequest).Equal(*petstore/pkg/models.AddPetPhotosRequest) bool
 method (*petstore/pkg/models.AddPetPhotosRequest).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Adoption).Equal(*petstore/pkg/models.Adoption) bool
@@ -1806,6 +1821,8 @@ method (*petstore/pkg/models.NestedMapHolder).Equal(*petstore/pkg/models.NestedM
 method (*petstore/pkg/models.NestedMapHolder).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Note).Equal(*petstore/pkg/models.Note) bool
 method (*petstore/pkg/models.Note).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.NoticeAcknowledgement).Equal(*petstore/pkg/models.NoticeAcknowledgement) bool
+method (*petstore/pkg/models.NoticeAcknowledgement).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NullableContainers).Equal(*petstore/pkg/models.NullableContainers) bool
 method (*petstore/pkg/models.NullableContainers).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.NumberChoice).Equal(*petstore/pkg/models.NumberChoice) bool
@@ -2140,6 +2157,10 @@ method (petstore/pkg/models.Account).WithPassword(string) petstore/pkg/models.Ac
 method (petstore/pkg/models.Account).WithUsername(string) petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutId() petstore/pkg/models.Account
 method (petstore/pkg/models.Account).WithoutPassword() petstore/pkg/models.Account
+method (petstore/pkg/models.AcknowledgeNoticeRequest).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AcknowledgeNoticeRequest).String() string
+method (petstore/pkg/models.AcknowledgeNoticeRequest).WithReference(string) petstore/pkg/models.AcknowledgeNoticeRequest
+method (petstore/pkg/models.AcknowledgeNoticeRequest).WithoutReference() petstore/pkg/models.AcknowledgeNoticeRequest
 method (petstore/pkg/models.AddPetPhotosRequest).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AddPetPhotosRequest).String() string
 method (petstore/pkg/models.AddPetPhotosRequest).WithFiles([]io.Reader) petstore/pkg/models.AddPetPhotosRequest
@@ -2744,6 +2765,11 @@ method (petstore/pkg/models.Note).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Note).String() string
 method (petstore/pkg/models.Note).WithText(string) petstore/pkg/models.Note
 method (petstore/pkg/models.Note).WithoutText() petstore/pkg/models.Note
+method (petstore/pkg/models.NoticeAcknowledgement).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.NoticeAcknowledgement).String() string
+method (petstore/pkg/models.NoticeAcknowledgement).WithHosts(string) petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.NoticeAcknowledgement).WithOk(bool) petstore/pkg/models.NoticeAcknowledgement
+method (petstore/pkg/models.NoticeAcknowledgement).WithoutHosts() petstore/pkg/models.NoticeAcknowledgement
 method (petstore/pkg/models.NullableContainers).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.NullableContainers).String() string
 method (petstore/pkg/models.NullableContainers).WithAliases(map[string]string) petstore/pkg/models.NullableContainers
@@ -3511,6 +3537,7 @@ method petstore/pkg.ClientInterface.AdoptionsApi() petstore/pkg.AdoptionsApiInte
 method petstore/pkg.ClientInterface.Close() error
 method petstore/pkg.ClientInterface.DocumentsApi() petstore/pkg.DocumentsApiInterface
 method petstore/pkg.ClientInterface.HealthApi() petstore/pkg.HealthApiInterface
+method petstore/pkg.ClientInterface.NoticesApi() petstore/pkg.NoticesApiInterface
 method petstore/pkg.ClientInterface.PetApi() petstore/pkg.PetApiInterface
 method petstore/pkg.ClientInterface.ProblemsApi() petstore/pkg.ProblemsApiInterface
 method petstore/pkg.ClientInterface.StoreApi() petstore/pkg.StoreApiInterface
@@ -3527,6 +3554,10 @@ method petstore/pkg.HealthApiInterface.PingHealthWithHTTPInfo(context.Context, .
 method petstore/pkg.HealthApiInterface.ProbeHealth(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (string, error)
 method petstore/pkg.HealthApiInterface.ProbeHealthWithHTTPInfo(context.Context, petstore/pkg/models.ProbeHealthProbeParameter, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[string], error)
 method petstore/pkg.HttpDoer.Do(*net/http.Request) (*net/http.Response, error)
+method petstore/pkg.NoticesApiInterface.AcknowledgeNotice(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.NoticeAcknowledgement, error)
+method petstore/pkg.NoticesApiInterface.AcknowledgeNoticeWithHTTPInfo(context.Context, *petstore/pkg/options.AcknowledgeNoticeOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.NoticeAcknowledgement], error)
+method petstore/pkg.NoticesApiInterface.AttachNoticeImage(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method petstore/pkg.NoticesApiInterface.AttachNoticeImageWithHTTPInfo(context.Context, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
 method petstore/pkg.PetApiInterface.AddPetLabel(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.AddPetLabelForm(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) error
@@ -3807,6 +3838,8 @@ type petstore/pkg.NetworkTimeoutException = petstore/pkg/errors.NetworkTimeoutEx
 type petstore/pkg.NoCursor struct
 type petstore/pkg.NotFoundException = petstore/pkg/errors.NotFoundException
 type petstore/pkg.NotImplementedException = petstore/pkg/errors.NotImplementedException
+type petstore/pkg.NoticesApi struct
+type petstore/pkg.NoticesApiInterface interface
 type petstore/pkg.OAuth2ServerException = petstore/pkg/errors.OAuth2ServerException
 type petstore/pkg.OAuth2TokenException = petstore/pkg/errors.OAuth2TokenException
 type petstore/pkg.OpenAPIException = petstore/pkg/errors.OpenAPIException
@@ -3938,6 +3971,7 @@ type petstore/pkg/errors.UpstreamFailureException struct
 type petstore/pkg/models.AccessRefusal struct
 type petstore/pkg/models.AccessRefusalError struct
 type petstore/pkg/models.Account struct
+type petstore/pkg/models.AcknowledgeNoticeRequest struct
 type petstore/pkg/models.AddPetPhotosRequest struct
 type petstore/pkg/models.Adoption struct
 type petstore/pkg/models.AdoptionClassEnum string
@@ -4028,6 +4062,7 @@ type petstore/pkg/models.Moments struct
 type petstore/pkg/models.NativeValues struct
 type petstore/pkg/models.NestedMapHolder struct
 type petstore/pkg/models.Note struct
+type petstore/pkg/models.NoticeAcknowledgement struct
 type petstore/pkg/models.NullableContainers struct
 type petstore/pkg/models.NumberChoice struct
 type petstore/pkg/models.Order struct
@@ -4151,6 +4186,7 @@ type petstore/pkg/models.WorkspaceChannels struct
 type petstore/pkg/models.Wrapper struct
 type petstore/pkg/models.WrapperInner struct
 type petstore/pkg/models.WrapperInnerModesEnum string
+type petstore/pkg/options.AcknowledgeNoticeOptions struct
 type petstore/pkg/options.AddPetLabelFormOptions struct
 type petstore/pkg/options.AddPetOptions struct
 type petstore/pkg/options.AddPetPhotosOptions struct
