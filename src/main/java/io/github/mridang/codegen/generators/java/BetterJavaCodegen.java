@@ -248,10 +248,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
                     mirrorOperationView(op);
-                    JavaOperationView.attach(op, docText());
+                    JavaOperationView.attach(op, docText(), String.valueOf(additionalProperties.get("sseTerminator")));
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
+            JavaApiView.attach(processed, docText());
         }
         return processed;
     }
@@ -781,7 +782,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * @param text the raw text
      * @return the text escaped for a Java string literal
      */
-    private static String escapeForJavaString(@Nullable String text) {
+    static String escapeForJavaString(@Nullable String text) {
         if (text == null) {
             return "";
         }
