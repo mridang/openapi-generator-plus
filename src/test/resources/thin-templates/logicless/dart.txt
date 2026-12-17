@@ -122,6 +122,7 @@ template dart/test/base_api_test.mustache
 template dart/test/basic_authenticator_test.mustache
 template dart/test/bearer_authenticator_test.mustache
 template dart/test/call_hook_test.mustache
+template dart/test/client_test.mustache
 template dart/test/composed_schema_test.mustache
 template dart/test/configuration_test.mustache
 template dart/test/default_api_client_test.mustache
@@ -136,6 +137,7 @@ template dart/test/oauth2_client_credentials_authenticator_test.mustache
 template dart/test/oauth2_implicit_authenticator_test.mustache
 template dart/test/oauth2_password_authenticator_test.mustache
 template dart/test/oauth2_token_manager_test.mustache
+template dart/test/object_serializer_test.mustache
 template dart/test/openid_connect_authenticator_test.mustache
 template dart/test/readme_test.mustache
 template dart/test/server_configuration_test.mustache
@@ -154,6 +156,8 @@ template dart/value_serializer.mustache
 loop abstractions
 loop accessors
 loop arguments
+loop booleans
+loop calls
 loop checks
 loop closings
 loop codedFields
@@ -202,7 +206,9 @@ loop dartExamples
 loop dartFamily
 loop dartFields
 loop dartFirstApiGroups
+loop dartFirstClientGroups
 loop dartFirstErrorSchemas
+loop dartFirstSchemes
 loop dartHeader.descriptionLines
 loop dartHeader.nameLines
 loop dartHeaders
@@ -216,6 +222,7 @@ loop dartLongerText
 loop dartLoose
 loop dartMetadataUrls
 loop dartModelImportBlocks
+loop dartModelRoundTrips
 loop dartModels
 loop dartMultiples
 loop dartNestedItems
@@ -249,6 +256,9 @@ loop dartTagParents
 loop dartTagSummaries
 loop dartTests
 loop dartTokenManagerExports
+loop dartTupleRoundTrips
+loop decided.clientRoundTripSchemaChunks
+loop decimals
 loop declarations
 loop decoded
 loop decoders
@@ -281,6 +291,7 @@ loop guarded
 loop headerParams
 loop headers
 loop imports
+loop integers
 loop keyed
 loop longKinds
 loop looseWrites
@@ -313,6 +324,7 @@ loop perSchemeAuthModules
 loop perSchemeOAuthModules
 loop placeholders
 loop plainComparisons
+loop plainMethods
 loop plainNames
 loop presenceChecks
 loop printed
@@ -324,6 +336,7 @@ loop requiredDiscriminators
 loop requiredParameters
 loop requiredReads
 loop returning
+loop samples
 loop schemaBodies
 loop schemes
 loop serverTypeDefs
@@ -332,10 +345,12 @@ loop setCookie
 loop silent
 loop singles
 loop statusCodes
+loop streamMethods
 loop strictWrites
 loop textList
 loop textValue
 loop textValued
+loop texts
 loop triedDecoders
 loop typeChecks
 loop typedExtras

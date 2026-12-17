@@ -15,6 +15,7 @@ import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenProperty;
 
 /**
  * Decides what the Dart templates of the supporting files print. The templates are logicless, so each
@@ -101,11 +102,13 @@ public final class DartSupportViews {
                 final Object own = map(operations).get(key);
                 row.put(key, text(own == null ? api.get(key) : own));
             }
+            row.put("calls", groupCalls(map(operations).get("operation")));
             row.put("continues", OptionalBlock.when(i < apis.size() - 1));
             row.put("ends", OptionalBlock.when(i == apis.size() - 1));
             groups.add(row);
         }
         data.put("dartApiGroups", groups);
+        data.put("dartFirstClientGroups", groups.isEmpty() ? List.of() : List.of(groups.get(0)));
         final List<?> schemes = list(client.clientClientSchemes());
         data.put("dartSchemes", schemes);
         final List<Map<String, Object>> names = new ArrayList<>();
@@ -115,7 +118,25 @@ public final class DartSupportViews {
                     "continues", OptionalBlock.when(i < schemes.size() - 1)));
         }
         data.put("dartSchemeNotes", names.isEmpty() ? List.of() : List.of(Map.of("names", names)));
+        data.put("dartFirstSchemes", OptionalBlock.when(!schemes.isEmpty()));
         data.put("dartTokenPrefix", text(data.get("packageName")).toUpperCase(Locale.ROOT));
+    }
+
+    static List<Map<String, Object>> groupCalls(@Nullable Object operations) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object declared : list(operations)) {
+            final CodegenOperation op = (CodegenOperation) declared;
+            final DecidedOperationView decided = (DecidedOperationView) Objects.requireNonNull(
+                    op.vendorExtensions.get("decided"));
+            final boolean streamOnly = present(decided.opStreamOnly());
+            final Object deco = op.vendorExtensions.get("op");
+            final Map<?, ?> names = deco instanceof Map ? map(deco) : Map.of();
+            out.add(Map.of(
+                    "operationId", text(op.operationId),
+                    "streamMethods", streamOnly ? List.of(text(names.get("streamMethodName"))) : List.of(),
+                    "plainMethods", streamOnly ? List.of() : List.of(text(names.get("httpInfoName")))));
+        }
+        return out;
     }
 
     @SuppressWarnings("unchecked")
@@ -179,6 +200,7 @@ public final class DartSupportViews {
     }
 
     static void tests(Map<String, Object> data, DecidedClient client) {
+        roundTrips(data, client.clientRoundTripModels());
         data.put("dartCredentialTests", OptionalBlock.when(present(data.get("hasCredentialEnvVars"))));
         final List<Object> named = new ArrayList<>();
         for (final Object scheme : list(data.get("credentialSchemes"))) {
@@ -309,6 +331,40 @@ public final class DartSupportViews {
         call.put("nulls", nulls);
         call.put("arguments", withOptions);
         return call;
+    }
+
+    static void roundTrips(Map<String, Object> data, @Nullable Object rows) {
+        final List<Map<String, Object>> tuples = new ArrayList<>();
+        final List<String> models = new ArrayList<>();
+        for (final Object declared : list(rows)) {
+            final Map<?, ?> row = map(declared);
+            final CodegenModel model = (CodegenModel) Objects.requireNonNull(row.get("model"));
+            final Object named = row.get("classname");
+            final String classname = text(named == null ? model.classname : named);
+            if (!present(model.vendorExtensions.get("isTuple"))) {
+                models.add(classname);
+                continue;
+            }
+            final List<Map<String, Object>> samples = new ArrayList<>();
+            for (int i = 0; i < model.vars.size(); i++) {
+                samples.add(sample(model.vars.get(i), i == model.vars.size() - 1));
+            }
+            tuples.add(Map.of(
+                    "classname", classname,
+                    "codec", text(model.vendorExtensions.get("dartTupleCodec")),
+                    "samples", samples));
+        }
+        data.put("dartTupleRoundTrips", tuples);
+        data.put("dartModelRoundTrips", models);
+    }
+
+    static Map<String, Object> sample(CodegenProperty property, boolean last) {
+        return Map.of(
+                "decimals", OptionalBlock.when(property.isDouble || property.isFloat || property.isNumber),
+                "integers", OptionalBlock.when(property.isInteger || property.isLong),
+                "texts", OptionalBlock.when(property.isString),
+                "booleans", OptionalBlock.when(property.isBoolean),
+                "separator", last ? "" : ", ");
     }
 
     /**
