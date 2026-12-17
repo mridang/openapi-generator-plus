@@ -1383,7 +1383,6 @@ java/api/operation_prelude.mustache	branch:vendorExtensions.decided.stringTyped	
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueCollectionFormat	6
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueFormAllowReserved	8
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueFormStyled	4
-java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valueOptionsNullable	2
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valuePartContentType	4
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valuePartEncoded	4
 java/api/operation_prelude.mustache	branch:vendorExtensions.decided.valuePartHeaders	2
@@ -1396,7 +1395,6 @@ java/api/operation_prelude.mustache	branch:vendorExtensions.decidedCall.callOpti
 java/api/operation_prelude.mustache	section:hasCookieParams	1
 java/api/operation_prelude.mustache	section:hasFormParams	1
 java/api/operation_prelude.mustache	section:required	7
-java/api/operation_prelude.mustache	section:vendorExtensions.op.optionsParamRequired	10
 java/api/options.mustache	branch:description	7
 java/api/options.mustache	lambda:javadocDescription	5
 java/api/options.mustache	section:deprecated	6

@@ -1029,4 +1029,15 @@ class BetterJavaCodegenTest {
                         "superArgument", "builder.tag"),
                 write.apply(true, true));
     }
+
+    @org.junit.jupiter.api.Test
+    void theOptionsObjectIsGuardedWhenItMayBeLeftOut() {
+        io.github.mridang.codegen.generators.PresenceSyntax syntax = new BetterJavaCodegen().parameterSyntax();
+        assertEquals(
+                Map.of("optionsGuard", "options != null && ", "optionsNullCheck", ""),
+                syntax.write(false, false, true, key -> null));
+        assertEquals(
+                Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
+                syntax.write(false, false, false, key -> null));
+    }
 }

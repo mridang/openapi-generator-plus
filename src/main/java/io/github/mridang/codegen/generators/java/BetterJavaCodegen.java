@@ -702,6 +702,16 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("superArgument", "requiredNullable", "builder.%{name}");
     }
 
+    /** An Options object the caller may leave out is tested for null before a field of it is read. */
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .options("guard", "", "options != null && ")
+                .options("nullCheck", "java.util.Objects.isNull(options) || ", "")
+                .form("optionsGuard", "*", "%{guard}")
+                .form("optionsNullCheck", "*", "%{nullCheck}");
+    }
+
     @Override
     protected ArgumentSyntax argumentSyntax() {
         return new ArgumentSyntax()
