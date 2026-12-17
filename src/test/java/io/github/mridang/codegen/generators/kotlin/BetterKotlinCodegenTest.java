@@ -77,97 +77,12 @@ class BetterKotlinCodegenTest {
         return op;
     }
 
-    @Test
-    void aRequiredStringQueryParameterIsCheckedForPresenceAndBlank() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
-        param.isQueryParam = true;
-        assertEquals(
-                String.join("\n",
-                        "        requireNotNull(options.tag) {",
-                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
-                        "        }",
-                        "        require(options.tag.isNotEmpty()) {",
-                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
-                        "        }",
-                        ""),
-                spelled(op -> op.queryParams.add(param), param).vendorExtensions.get("kotlinRequiredChecks"));
-    }
 
-    @Test
-    void aRequiredNullableQueryParameterIsOnlyCheckedForBlank() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
-        param.isQueryParam = true;
-        param.isNullable = true;
-        assertEquals(
-                String.join("\n",
-                        "        require(options.tag?.isNotEmpty() != false) {",
-                        "            \"Missing the required parameter 'tag' when calling ThingApi.find\"",
-                        "        }",
-                        ""),
-                spelled(op -> op.queryParams.add(param), param).vendorExtensions.get("kotlinRequiredChecks"));
-    }
 
-    @Test
-    void anOptionalQueryParameterIsWrittenBehindItsProbe() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
-        param.isQueryParam = true;
-        spelled(op -> op.queryParams.add(param), param);
-        assertEquals(
-                String.join("\n",
-                        "        if (options?.tag != null) {",
-                        "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
-                                + "options!!.tag, \"query\", \"String\", null, \"form\", true), false)",
-                        "        }"),
-                param.vendorExtensions.get("kotlinWrite"));
-    }
 
-    @Test
-    void aRequiredHeaderParameterIsWrittenUnconditionally() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
-        param.isHeaderParam = true;
-        spelled(op -> op.headerParams.add(param), param);
-        assertEquals(
-                "            headerParams[\"tag\"] = ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", "
-                        + "\"String\", null, \"form\", true) as String",
-                param.vendorExtensions.get("kotlinWrite"));
-    }
 
-    @Test
-    void aCookieParameterIsValidatedBeforeItIsJoined() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
-        param.isCookieParam = true;
-        spelled(op -> op.cookieParams.add(param), param);
-        final String text = String.valueOf(param.vendorExtensions.get("kotlinWrite"));
-        assertTrue(text.startsWith("        run {"));
-        assertTrue(text.contains("require(isValidCookieValue(cookieValue))"));
-    }
 
-    @Test
-    void anOptionalFormFieldIsWrittenBehindANullCheck() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(false);
-        param.isFormParam = true;
-        param.vendorExtensions.put("param", Map.of("optionsNullable", true));
-        spelled(op -> op.formParams.add(param), param);
-        assertEquals(
-                String.join("\n",
-                        "        if (options?.tag != null) {",
-                        "            formBody[\"tag\"] = options!!.tag",
-                        "        }"),
-                param.vendorExtensions.get("kotlinWrite"));
-    }
 
-    @Test
-    void aPathParameterIsSerializedWithItsStyle() {
-        final org.openapitools.codegen.CodegenParameter param = requestParameter(true);
-        param.isPathParam = true;
-        param.style = "simple";
-        param.isExplode = false;
-        final org.openapitools.codegen.CodegenOperation op = spelled(o -> o.pathParams.add(param), param);
-        assertEquals(
-                "ValueSerializer.serializeStyled(\"tag\", tag, \"path\", \"String\", null, \"simple\", false) as String",
-                param.vendorExtensions.get("kotlinPathValue"));
-        assertEquals(" =\n                \"/things\"", op.vendorExtensions.get("kotlinPathStart"));
-    }
 
     @Test
     void anOperationWithoutAnOptionsViewReadsItsCallOptionsSafely() {

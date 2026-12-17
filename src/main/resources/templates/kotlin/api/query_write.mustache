@@ -1,0 +1,29 @@
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+{{#deepObject}}
+            queryParams.putAll(ValueSerializer.serializeDeepObject("{{{wire}}}", {{{read}}}))
+{{/deepObject}}
+{{#content}}
+            queryParams["{{{wire}}}"] = objectSerializer.serialize({{{read}}})
+{{/content}}
+{{#emptyForNull}}
+        val {{name}}Value = options.{{name}}
+        if ({{name}}Value == null) {
+            queryParams["{{{wire}}}"] = ""
+        } else {
+            ValueSerializer.putQuery(queryParams, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{name}}Value, "query", "{{{dataType}}}", {{#joined}}"{{{collectionFormat}}}"{{/joined}}{{#unjoined}}null{{/unjoined}}, "{{{style}}}", {{explode}}), {{reserved}})
+        }
+{{/emptyForNull}}
+{{#styledAllowEmpty}}
+        if (options != null) {
+            val {{name}}Styled = ValueSerializer.serializeStyled("{{{wire}}}", options.{{name}}, "query", "{{{dataType}}}", {{#joined}}"{{{collectionFormat}}}"{{/joined}}{{#unjoined}}null{{/unjoined}}, "{{{style}}}", {{explode}})
+            ValueSerializer.putQuery(queryParams, "{{{wire}}}", {{name}}Styled, {{reserved}})
+        }
+{{/styledAllowEmpty}}
+{{#styled}}
+            ValueSerializer.putQuery(queryParams, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{read}}}, "query", "{{{dataType}}}", {{#joined}}"{{{collectionFormat}}}"{{/joined}}{{#unjoined}}null{{/unjoined}}, "{{{style}}}", {{explode}}), {{reserved}})
+{{/styled}}
+{{#guards}}
+        }
+{{/guards}}

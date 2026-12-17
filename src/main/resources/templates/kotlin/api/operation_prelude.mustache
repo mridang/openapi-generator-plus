@@ -4,10 +4,28 @@
         val callRawQuery: String? = options{{{vendorExtensions.kotlinOptionsAccess}}}rawQuery
 {{! Query, header, form and cookie params live in options. A required one fails loud when
     absent rather than being silently dropped by the null guards below. }}
-{{{vendorExtensions.kotlinRequiredChecks}}}        var path{{{vendorExtensions.kotlinPathStart}}}{{#pathParams}}
+{{#vendorExtensions.ktRequest.checks}}
+{{#present}}
+        requireNotNull({{owner}}{{name}}) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/present}}
+{{#nonEmpty}}
+        require({{owner}}{{name}}.isNotEmpty()) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/nonEmpty}}
+{{#nonEmptyIfSet}}
+        require(options.{{name}}?.isNotEmpty() != false) {
+            "Missing the required parameter '{{name}}' when calling {{{call}}}"
+        }
+{{/nonEmptyIfSet}}
+{{/vendorExtensions.ktRequest.checks}}
+        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{path}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
+                "{{{path}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
                         .replace(
-                                "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
-                                {{{vendorExtensions.kotlinPathValue}}}){{/pathParams}}
+                                "{" + "{{{wire}}}" + "}",
+                                {{#reserved}}ValueSerializer.allowReservedInPath({{/reserved}}{{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{name}}, "path") as String{{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{name}}, "path", "{{{dataType}}}", null, "{{{style}}}", {{explode}}) as String{{/styled}}{{#reserved}}){{/reserved}}){{/vendorExtensions.ktRequest.paths}}
 {{#vendorExtensions.kt.servers}}
         if (server != null) {
             val serverUrl = server.getUrl()
@@ -17,27 +35,27 @@
         }
 {{/vendorExtensions.kt.servers}}
         val queryParams = mutableMapOf<String, Any?>()
-{{#queryParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/queryParams}}
+{{#vendorExtensions.ktRequest.queries}}
+{{>api/query_write}}
+{{/vendorExtensions.ktRequest.queries}}
         val headerParams = mutableMapOf<String, String>()
-{{#headerParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/headerParams}}
+{{#vendorExtensions.ktRequest.headers}}
+{{>api/header_write}}
+{{/vendorExtensions.ktRequest.headers}}
 {{#vendorExtensions.kt.cookies}}
         val cookieParts = mutableListOf<String>()
-{{#cookieParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/cookieParams}}
+{{#vendorExtensions.ktRequest.cookies}}
+{{>api/cookie_write}}
+{{/vendorExtensions.ktRequest.cookies}}
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
 {{/vendorExtensions.kt.cookies}}
 {{#vendorExtensions.kt.form}}
         val formBody = mutableMapOf<String, Any?>()
-{{#formParams}}
-{{{vendorExtensions.kotlinWrite}}}
-{{/formParams}}
+{{#vendorExtensions.ktRequest.forms}}
+{{>api/form_write}}
+{{/vendorExtensions.ktRequest.forms}}
 
 {{/vendorExtensions.kt.form}}
 {{#vendorExtensions.kt.selects}}

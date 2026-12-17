@@ -1,0 +1,29 @@
+{{#always}}
+        run {
+{{/always}}
+{{#guards}}
+        if ({{{probe}}} != null) {
+{{/guards}}
+{{#pairs}}
+            val {{name}}Pairs = ValueSerializer.cookiePairs("{{{wire}}}", {{{read}}}, {{explode}})
+            if ({{name}}Pairs.isNotEmpty()) {
+                cookieParts.add({{name}}Pairs)
+            }
+{{/pairs}}
+{{#validated}}
+            // RFC 6265 — validate the assembled cookie name/value before it is
+            // joined into the Cookie header, exactly as the auth-cookie path in
+            // BaseApi does. A CR/LF or other control character in the serialized
+            // value must fail closed here to prevent request-header injection,
+            // rather than being interpolated raw into the Cookie header.
+            val cookieName = "{{{wire}}}"
+            val cookieValue = {{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{{read}}}, "cookie"){{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{{read}}}, "cookie", "{{{dataType}}}", null, "{{{style}}}", {{explode}}){{/styled}} as String
+            require(isValidCookieName(cookieName)) {
+                "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
+            }
+            require(isValidCookieValue(cookieValue)) {
+                "Cookie value for '$cookieName' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+            }
+            cookieParts.add("$cookieName=$cookieValue")
+{{/validated}}
+        }
