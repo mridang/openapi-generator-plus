@@ -160,6 +160,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 model.vendorExtensions.put("deserializerName",
                         nestedName(model.classname, "Deserializer", generatedModelNames()));
                 model.vendorExtensions.put("javaModel", new JavaModelView(model, docText()));
+                modelsMap.put("javaModels", List.of(model));
                 model.vendorExtensions.put("serializerName",
                         nestedName(model.classname, "Serializer", generatedModelNames()));
             }
@@ -1115,6 +1116,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
         recordOAuth2MetadataUrl(ctx, spec.isPrimary());
+        JavaSchemeView.attachScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1254,6 +1256,22 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             return p.dataType == null || p.dataType.startsWith("List<") ? "java.util.List" : null;
         }
         return null;
+    }
+
+    /** Gives the template of a schema error type the lists it loops over. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        if (templateName.equals(errorSchemaTemplate())) {
+            JavaSchemeView.attachError(context);
+        }
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    @Override
+    public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
+        final Map<String, Object> result = super.postProcessSupportingFileData(objs);
+        result.put("javaFiles", new JavaFilesView(result, additionalProperties, docText()));
+        return result;
     }
 
     /** {@inheritDoc} */

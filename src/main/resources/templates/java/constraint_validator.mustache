@@ -50,13 +50,13 @@ final class ConstraintValidator {
         if (value == null) {
             return;
         }
-{{#constraintModels}}
+{{#javaFiles.constrained}}
         if (value instanceof {{modelPackage}}.{{classname}} model
                 && value.getClass() == {{modelPackage}}.{{classname}}.class) {
             validate{{classname}}(model, prefix);
             return;
         }
-{{/constraintModels}}
+{{/javaFiles.constrained}}
     }
 
     static void validateItems(@Nullable Collection<?> items, String prefix, String name) {
@@ -69,22 +69,22 @@ final class ConstraintValidator {
             index++;
         }
     }
-{{#constraintModels}}
+{{#javaFiles.constrained}}
 
     private static void validate{{classname}}({{modelPackage}}.{{classname}} model, String prefix) {
-{{#vendorExtensions.constraintProps}}
+{{#properties}}
 {{#checks}}
-        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        {{{checkOpen}}}model.{{name}}, {{{checkOperand}}}, prefix, "{{{wireLiteral}}}", "{{{messageLiteral}}}");
 {{/checks}}
-{{#hasNestedModel}}
-        validateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
-{{/hasNestedModel}}
-{{#hasNestedItemsModel}}
-        validateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
-{{/hasNestedItemsModel}}
-{{/vendorExtensions.constraintProps}}
+{{#nested}}
+        validateModel(model.{{name}}, prefix + "{{{wireLiteral}}}.");
+{{/nested}}
+{{#nestedItems}}
+        validateItems(model.{{name}}, prefix, "{{{wireLiteral}}}");
+{{/nestedItems}}
+{{/properties}}
     }
-{{/constraintModels}}
+{{/javaFiles.constrained}}
 
     static IllegalArgumentException refused(String prefix, String name, String message) {
         return new IllegalArgumentException(

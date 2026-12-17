@@ -2,8 +2,7 @@
 
 package {{modelPackage}};
 
-{{#models}}
-{{#model}}
+{{#javaModels}}
 {{#vendorExtensions.javaModel.importBlocks}}
 {{#vendorExtensions.importLines}}
 {{{.}}}
@@ -959,5 +958,4 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
 {{/vendorExtensions.javaModel.concrete}}
 }
 {{/vendorExtensions.javaModel.object}}
-{{/model}}
-{{/models}}
+{{/javaModels}}
