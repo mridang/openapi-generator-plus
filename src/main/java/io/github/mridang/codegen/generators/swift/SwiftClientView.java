@@ -2,6 +2,8 @@ package io.github.mridang.codegen.generators.swift;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,13 +24,29 @@ public final class SwiftClientView {
     private final Map<String, Object> data;
     private final UnaryOperator<String> literal;
     private final UnaryOperator<String> line;
+    private final UnaryOperator<String> singleLine;
+
+    private static final List<String> FLAGS = List.of(
+            "hasInfoBlock", "hasSecuritySchemeDescriptions", "hasBasicAuth", "hasApiKeyAuth",
+            "hasOAuth2ClientCredentials", "hasOAuth2AuthorizationCode", "hasOAuth2Password", "hasOAuth2Implicit",
+            "hasOpenIdConnect", "hasAnyOAuth2", "hasServers");
+
+    private static final List<String> TEXTS = List.of(
+            "appSummary", "infoContactName", "infoContactEmail", "infoContactUrl", "licenseName", "licenseUrl",
+            "infoTermsOfService", "authors", "repositoryUrl", "homepageUrl", "documentationUrl", "issueTrackerUrl");
 
     /**
      * @param data the data the client-wide templates are rendered with
      * @param literal how text is written as a complete string literal
      * @param line how text is written as one line of a doc comment
+     * @param singleLine how text is folded onto one line of a document
      */
-    SwiftClientView(Map<String, Object> data, UnaryOperator<String> literal, UnaryOperator<String> line) {
+    SwiftClientView(
+            Map<String, Object> data,
+            UnaryOperator<String> literal,
+            UnaryOperator<String> line,
+            UnaryOperator<String> singleLine) {
+        this.singleLine = singleLine;
         this.data = data;
         this.literal = literal;
         this.line = line;
@@ -214,6 +232,166 @@ public final class SwiftClientView {
         return schemes("isFirstBearerScheme");
     }
 
+
+    /** For each yes-or-no fact the documents print a section for, one item when it holds. */
+    public Map<String, List<Boolean>> sections() {
+        final Map<String, List<Boolean>> sections = new HashMap<>();
+        for (final String key : FLAGS) {
+            sections.put(key, when(key));
+        }
+        return sections;
+    }
+
+    /** For each optional line of metadata the README prints, its value when it has one. */
+    public Map<String, List<Object>> text() {
+        final Map<String, List<Object>> texts = new HashMap<>();
+        for (final String key : TEXTS) {
+            final Object value = data.get(key);
+            texts.put(key, OptionalBlock.of(SwiftOperationView.truthy(value) ? value : null));
+        }
+        return texts;
+    }
+
+    private List<Map<String, Object>> call(String flag, String key, String methodKey) {
+        if (!SwiftOperationView.truthy(data.get(flag))) {
+            return List.of();
+        }
+        final CodegenOperation operation = (CodegenOperation) Objects.requireNonNull(data.get(key + "Operation"));
+        final Object group = data.get(key + "Group");
+        final Object decorator = operation.vendorExtensions.get("op");
+        final Map<?, ?> decorators = decorator instanceof Map ? (Map<?, ?>) decorator : Map.of();
+        return List.of(Map.of(
+                "property", Objects.toString(group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null, ""),
+                "method", methodKey.isEmpty() ? operation.operationId : Objects.toString(decorators.get(methodKey), ""),
+                "parameters", SwiftOperationView.items(
+                        listOf(decorators.get("signatureArgsRequired")), row -> ((Map<?, ?>) row)::get)));
+    }
+
+    /** The download the documents show, when an operation streams bytes. */
+    public List<Map<String, Object>> binaryStreamCalls() {
+        return call("hasBinaryStreamOperation", "binaryStream", "");
+    }
+
+    /** The feed of JSON lines the documents show, when an operation streams one. */
+    public List<Map<String, Object>> jsonLinesStreamCalls() {
+        return call("hasJsonLinesStreamOperation", "jsonLinesStream", "streamMethodName");
+    }
+
+    /** The event stream the documents show, when an operation streams one. */
+    public List<Map<String, Object>> sseStreamCalls() {
+        return call("hasSseStreamOperation", "sseStream", "streamMethodName");
+    }
+
+    /** The paged list the documents show, when an operation has one. */
+    public List<Map<String, Object>> pagedCalls() {
+        return call("hasPagedOperation", "paged", "pagesMethodName");
+    }
+
+    /** The operations of every group, in order. */
+    public List<Object> groups() {
+        final Object info = data.get("apiInfo");
+        final List<Object> groups = new ArrayList<>();
+        for (final Object api : listOf(info instanceof Map ? ((Map<?, ?>) info).get("apis") : null)) {
+            final Object operations = ((Map<?, ?>) api).get("operations");
+            if (operations != null) {
+                groups.add(operations);
+            }
+        }
+        return groups;
+    }
+
+    /** The operations of the first group, when there is one. */
+    public List<Object> firstGroups() {
+        final List<Object> groups = groups();
+        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+    }
+
+    /** The first operation of the first group, as the error handling example calls it. */
+    public List<Map<String, Object>> firstOperations() {
+        for (final Object group : firstGroups()) {
+            final List<?> operations = listOf(((Map<?, ?>) group).get("operation"));
+            if (!operations.isEmpty()) {
+                final CodegenOperation operation = (CodegenOperation) operations.get(0);
+                final DecidedCall call =
+                        (DecidedCall) Objects.requireNonNull(operation.vendorExtensions.get("decidedCall"));
+                return List.of(Map.of(
+                        "property", Objects.toString(((Map<?, ?>) group).get("clientPropertyName"), ""),
+                        "operationId", operation.operationId,
+                        "arguments", SwiftOperationView.items(call.callSignatureNoServer(), arg -> arg::get)));
+            }
+        }
+        return List.of();
+    }
+
+    /** The first model of the document, when there is one. */
+    public List<Object> firstModels() {
+        final List<?> models = listOf(data.get("models"));
+        return models.isEmpty() ? List.of() : OptionalBlock.of(((Map<?, ?>) models.get(0)).get("model"));
+    }
+
+    /** What the README says each operation needs to be called with. */
+    public List<Map<String, Object>> scopeRows() {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (final Object group : groups()) {
+            for (final Object row : listOf(((Map<?, ?>) group).get("operation"))) {
+                final CodegenOperation operation = (CodegenOperation) row;
+                final Object decorator = operation.vendorExtensions.get("op");
+                final Map<?, ?> decorators = decorator instanceof Map ? (Map<?, ?>) decorator : Map.of();
+                final boolean scoped = SwiftOperationView.truthy(decorators.get("hasScopeSummary"));
+                rows.add(Map.of(
+                        "operationId", operation.operationId,
+                        "httpMethod", Objects.toString(operation.httpMethod, ""),
+                        "path", Objects.toString(operation.path, ""),
+                        "scopes", OptionalBlock.of(scoped ? decorators.get("scopeSummary") : null),
+                        "unscoped", OptionalBlock.when(!scoped)));
+            }
+        }
+        return rows;
+    }
+
+    /** The described security schemes, each description folded onto one line. */
+    public List<Map<String, String>> schemeDescriptions() {
+        final List<Map<String, String>> schemes = new ArrayList<>();
+        for (final Object row : listOf(data.get("securitySchemeDescriptions"))) {
+            final Map<?, ?> scheme = (Map<?, ?>) row;
+            schemes.add(Map.of(
+                    "schemeId", Objects.toString(scheme.get("schemeId"), ""),
+                    "description", singleLine.apply(Objects.toString(scheme.get("description"), ""))));
+        }
+        return schemes;
+    }
+
+    /** The credentials the client takes, each with the separator that follows it. */
+    public List<SwiftOperationView.Item> clientSchemes() {
+        return SwiftOperationView.items(listOf(data.get("clientSchemes")), row -> ((Map<?, ?>) row)::get);
+    }
+
+    /** The first credential the client takes, when it takes any. */
+    public List<Object> firstClientSchemes() {
+        final List<?> schemes = listOf(data.get("clientSchemes"));
+        return schemes.isEmpty() ? List.of() : OptionalBlock.of(schemes.get(0));
+    }
+
+    /** The generated scheme authenticators, as the client tests exercise them. */
+    public List<Map<String, Object>> schemeWrappers() {
+        final List<Map<String, Object>> wrappers = new ArrayList<>();
+        for (final Object row : listOf(data.get("perSchemeAuthEntries"))) {
+            final Map<?, ?> entry = (Map<?, ?>) row;
+            final List<?> variables = listOf(entry.get("envVars"));
+            wrappers.add(Map.of(
+                    "className", Objects.toString(entry.get("className"), ""),
+                    "envVars", variables,
+                    "firstEnvVars", variables.isEmpty() ? List.of() : OptionalBlock.of(variables.get(0)),
+                    "metadataUrlTests", OptionalBlock.of(SwiftOperationView.truthy(entry.get("metadataUrlTest"))
+                            ? literalOf(entry.get("oauth2MetadataUrl"))
+                            : null),
+                    "emptyVariableTests", OptionalBlock.of(SwiftOperationView.truthy(entry.get("hasEmptyVariableBhv"))
+                            ? entry.get("emptyVariableBhv")
+                            : null)));
+        }
+        return wrappers;
+    }
+
     /** One item when a scheme sends an API key in a header. */
     public List<Boolean> apiKeyHeaderBlocks() {
         return when("hasApiKeyHeaderNames");
@@ -242,7 +420,7 @@ public final class SwiftClientView {
         if (schemas.isEmpty() || !SwiftOperationView.truthy(data.get("hasErrorSchemas"))) {
             return List.of();
         }
-        final Map<String, Object> schema = new java.util.HashMap<>();
+        final Map<String, Object> schema = new HashMap<>();
         ((Map<?, ?>) schemas.get(0)).forEach((key, value) -> schema.put(String.valueOf(key), value));
         schema.put("familyParents", OptionalBlock.when(SwiftOperationView.truthy(schema.get("parentIsFamily"))));
         return List.of(schema);

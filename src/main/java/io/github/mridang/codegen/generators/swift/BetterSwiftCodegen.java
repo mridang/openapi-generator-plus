@@ -418,7 +418,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         putGroupOperations(objs, "PetApi", "petGroup");
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         data.put("swiftClient", new SwiftClientView(
-                data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text)));
+                data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
+                text -> docText().singleLine(text)));
         return data;
     }
 

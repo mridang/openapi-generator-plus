@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class SwiftClientViewTest {
 
     private final Map<String, Object> data = new HashMap<>();
-    private final SwiftClientView view = new SwiftClientView(data, text -> "\"" + text + "\"", text -> "[" + text + "]");
+    private final SwiftClientView view = new SwiftClientView(data, text -> "\"" + text + "\"", text -> "[" + text + "]", text -> text.replace('\n', ' '));
 
     @Test
     void theSchemeBlocksFollowTheirFlags() {
@@ -95,5 +95,76 @@ class SwiftClientViewTest {
         assertEquals("A", view.basicSchemes().get(0).get("className"));
         assertEquals("B", view.bearerSchemes().get(0).get("className"));
         assertEquals("B", view.firstBearerSchemes().get(0).get("className"));
+    }
+
+    @Test
+    void aSectionIsPrintedWhenItsFactHolds() {
+        assertEquals(List.of(), view.sections().get("hasBasicAuth"));
+        data.put("hasBasicAuth", true);
+        assertEquals(List.of(true), view.sections().get("hasBasicAuth"));
+    }
+
+    @Test
+    void anEmptyLineOfMetadataIsNotPrinted() {
+        data.put("authors", "");
+        data.put("homepageUrl", "https://example.com");
+        assertEquals(List.of(), view.text().get("authors"));
+        assertEquals(List.of("https://example.com"), view.text().get("homepageUrl"));
+    }
+
+    @Test
+    void aStreamingCallTakesTheStreamMethod() {
+        final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+        operation.vendorExtensions.put("op", Map.of(
+                "streamMethodName", "feedStream",
+                "signatureArgsRequired", List.of(Map.of("paramName", "id"))));
+        data.put("hasSseStreamOperation", true);
+        data.put("sseStreamOperation", operation);
+        data.put("sseStreamGroup", Map.of("clientPropertyName", "feeds"));
+        assertEquals("feedStream", view.sseStreamCalls().get(0).get("method"));
+        assertEquals(List.of(), view.jsonLinesStreamCalls());
+        assertEquals(List.of(), view.binaryStreamCalls());
+        assertEquals(List.of(), view.pagedCalls());
+    }
+
+    @Test
+    void theFirstGroupIsTheFirstApi() {
+        data.put("apiInfo", Map.of("apis", List.of(Map.of("operations", "a"), Map.of("operations", "b"))));
+        assertEquals(List.of("a", "b"), view.groups());
+        assertEquals(List.of("a"), view.firstGroups());
+    }
+
+    @Test
+    void aDocumentWithoutGroupsOrModelsHasNoExamples() {
+        assertEquals(List.of(), view.firstOperations());
+        assertEquals(List.of(), view.firstModels());
+        assertEquals(List.of(), view.scopeRows());
+    }
+
+    @Test
+    void aSchemeDescriptionIsOneLine() {
+        data.put("securitySchemeDescriptions", List.of(Map.of("schemeId", "k", "description", "a\nb")));
+        assertEquals("a b", view.schemeDescriptions().get(0).get("description"));
+    }
+
+    @Test
+    void theFirstCredentialIsTheFirstScheme() {
+        assertEquals(List.of(), view.firstClientSchemes());
+        data.put("clientSchemes", List.of(Map.of("argName", "a"), Map.of("argName", "b")));
+        assertEquals(List.of(Map.of("argName", "a")), view.firstClientSchemes());
+        assertEquals(", ", view.clientSchemes().get(0).get("separator"));
+    }
+
+    @Test
+    void aSchemeWrapperCarriesItsOptionalTests() {
+        data.put("perSchemeAuthEntries", List.of(Map.of(
+                "className", "K",
+                "envVars", List.of("first", "second"),
+                "hasEmptyVariableBhv", true,
+                "emptyVariableBhv", "authscheme005")));
+        final Map<String, Object> wrapper = view.schemeWrappers().get(0);
+        assertEquals(List.of("first"), wrapper.get("firstEnvVars"));
+        assertEquals(List.of("authscheme005"), wrapper.get("emptyVariableTests"));
+        assertEquals(List.of(), wrapper.get("metadataUrlTests"));
     }
 }
