@@ -986,6 +986,14 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** A child of an `allOf` base that keeps its discriminator may list an inherited optional property as required; the property stays optional in the child, because a subclass cannot narrow the type of an inherited member.
 
+## D282: Annotated wrappers and object keywords on scalars are removed before the inline models are named
+
+**Decision.** An `allOf` of one inline schema and members that only annotate it (a description, a title, `deprecated`, an example) is replaced by that inline schema, which takes the annotations. A schema whose one type is a string, a number, an integer or a boolean loses its `properties`, `required` and `additionalProperties`, with a warning. Both rewrites run in `SpecPreChecks`, before the stock normaliser and the inline model resolver. An inline enum is named from the first letter of its property, so `$template` gives `TemplateEnum`. A field called `other` is read through `this` in the equality of Dart and Kotlin models, and C# turns off `CA1712`.
+
+**Why.** The stock resolver named a model for every `allOf` and for every scalar with `properties`, and no language wrote that model, so a property was typed as a class that did not exist (Box and Plaid: #435, #436, #437, #439, #440, #441). A wrapped `oneOf` was also validated as if it had the properties of its members.
+
+**Consequences.** A property that held only a wrapper now has the inline type directly, so its type is a list, a map or an enum instead of a missing model. The petstore description holds each shape, so the twelve petstore suites cover them.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.
