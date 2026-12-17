@@ -48,21 +48,21 @@
 {{^shape.map}}
 {{#required}}
 {{#nullable}}
-        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
+        self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{spelled.codec}}}($0) }
 {{/nullable}}
 {{^nullable}}
-        self.{{name}} = try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}(try container.decode(String.self, forKey: .{{name}}))
+        self.{{name}} = try ObjectSerializer.decode{{{spelled.codec}}}(try container.decode(String.self, forKey: .{{name}}))
 {{/nullable}}
 {{/required}}
 {{^required}}
 {{#defaultText}}
         /* The default is already a value of the property's type; only a present value is decoded. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
+            ? try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{spelled.codec}}}($0) }
             : {{{defaultText}}}
 {{/defaultText}}
 {{^defaultText}}
-        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }
+        self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decode{{{spelled.codec}}}($0) }
 {{/defaultText}}
 {{/required}}
 {{/shape.map}}

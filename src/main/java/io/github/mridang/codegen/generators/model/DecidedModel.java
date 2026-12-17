@@ -476,7 +476,15 @@ public final class DecidedModel {
                     .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).spelledAs(this);
         }
 
+        private java.util.function.Function<Field, Map<String, String>> spelling = field -> Map.of();
+
+        /** What the language prints for the field beyond its names and types, by the key the template reads. */
+        public Map<String, String> spelled() {
+            return spelling.apply(this);
+        }
+
         private Field spelledAs(Field other) {
+            this.spelling = other.spelling;
             this.bareName = other.bareName;
             this.optionalDefault = other.optionalDefault;
             this.docSpelling = other.docSpelling;
@@ -1802,6 +1810,18 @@ public final class DecidedModel {
     @Nullable
     public String docLine() {
         return doc == null ? null : docSpelling.apply(doc);
+    }
+
+    /**
+     * Gives the fields of the model what the language prints for each of them.
+     *
+     * @param spelling the printed values of a field, by the key the template reads
+     */
+    public void spellFields(java.util.function.Function<Field, Map<String, String>> spelling) {
+        for (final Field field : fields()) {
+            field.spelling = spelling;
+        }
+        nestedEnums().forEach(nested -> nested.spellFields(spelling));
     }
 
     /**

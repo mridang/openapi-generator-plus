@@ -27,14 +27,14 @@
 {{^shape.map}}
 {{#required}}
 {{#nullable}}
-        try container.encode(try self.{{name}}.map { try ObjectSerializer.encode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }, forKey: .{{name}})
+        try container.encode(try self.{{name}}.map { try ObjectSerializer.encode{{{spelled.codec}}}($0) }, forKey: .{{name}})
 {{/nullable}}
 {{^nullable}}
-        try container.encode(try ObjectSerializer.encode{{#shape}}{{>models/codec_name}}{{/shape}}(self.{{name}}), forKey: .{{name}})
+        try container.encode(try ObjectSerializer.encode{{{spelled.codec}}}(self.{{name}}), forKey: .{{name}})
 {{/nullable}}
 {{/required}}
 {{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(try self.{{name}}.map { try ObjectSerializer.encode{{#shape}}{{>models/codec_name}}{{/shape}}($0) }, forKey: .{{name}})
+        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(try self.{{name}}.map { try ObjectSerializer.encode{{{spelled.codec}}}($0) }, forKey: .{{name}})
 {{/required}}
 {{/shape.map}}
 {{/shape.list}}

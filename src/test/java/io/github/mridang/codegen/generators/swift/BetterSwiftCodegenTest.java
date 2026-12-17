@@ -386,4 +386,11 @@ class BetterSwiftCodegenTest {
             org.junit.jupiter.api.Assertions.assertEquals("pattern: \"a\"", check.get("checkArgument"));
         }
     }
+
+    @org.junit.jupiter.api.Test
+    void aValueWithoutAContainerIsReadAndWrittenAsText() {
+        assertEquals("String", BetterSwiftCodegen.textWire(null));
+        assertEquals("try ObjectSerializer.decode($0)", BetterSwiftCodegen.textCoding(null, "decode"));
+        assertEquals("try ObjectSerializer.encode($0)", BetterSwiftCodegen.textCoding(null, "encode"));
+    }
 }

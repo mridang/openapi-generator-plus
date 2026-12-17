@@ -6428,6 +6428,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void spellConstraintCheck(String keyword, Map<String, Object> check) {}
 
+    /**
+     * What the language prints for a field of a model beyond its names and types, such as the
+     * expression that decodes it, by the key its templates read under {@code spelled}.
+     *
+     * @param field the decided field
+     * @return the printed values
+     */
+    protected Map<String, String> fieldSpelling(DecidedModel.Field field) {
+        return Map.of();
+    }
+
     private void attachDocViews(CodegenOperation op) {
         DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
         if (op.allParams != null) {
@@ -9922,6 +9933,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
                 model.vendorExtensions.put("decided", view);
                 view.spellDocs(this::docLineText);
+                view.spellFields(this::fieldSpelling);
                 view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
                 if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
                     model.vendorExtensions.put(
