@@ -176,7 +176,7 @@ final class NodeModelBlocks {
         comment.put("deprecatedBlocks", when(deprecated));
         comment.put("links", docs == null ? List.of() : List.of(Map.of(
                 "url", escape.apply(text(docs.get("url"))),
-                "description", doc.line(text(docs.get("description"))))));
+                "descriptionLine", doc.line(text(docs.get("description"))))));
         return List.of(comment);
     }
 
@@ -456,7 +456,7 @@ final class NodeModelBlocks {
         row.put("bareDeprecatedBlocks", when(!described && deprecated));
         row.put("tagComments", described || deprecated ? List.of() : tags);
         row.put("docComments", described ? List.of(Map.of(
-                "description", doc.comment(text(property.description)),
+                "descriptionLine", doc.comment(text(property.description)),
                 "tags", tags, "deprecatedBlocks", when(deprecated))) : List.of());
     }
 

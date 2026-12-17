@@ -59,6 +59,15 @@ class DecidedClientTest {
   }
 
   @Test
+  void theDigestTextIsPrintedOnlyForAClientWithDigestAuthentication() {
+    assertEquals(List.of(), client.clientDigestAuthBlocks());
+    data.put("hasDigestAuth", false);
+    assertEquals(List.of(), client.clientDigestAuthBlocks());
+    data.put("hasDigestAuth", true);
+    assertEquals(List.of(true), client.clientDigestAuthBlocks());
+  }
+
+  @Test
   void writesTheTextOfTheDocumentTheWayTheLanguageSpellsIt() {
     data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> "# " + text, text -> "//! " + text,
         (description, name) -> description.isEmpty() ? "Client for " + name : description,

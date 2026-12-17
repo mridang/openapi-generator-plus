@@ -101,6 +101,22 @@ class ErrorResponsesTest {
     }
 
     @Test
+    void aSchemaListsItsStatusesAndSaysWhetherItsParentIsImportedOrAFamily() {
+        final List<Map<String, Object>> schemas = ErrorResponses.distinctSchemas(
+                List.of(ErrorResponses.operationRows(
+                        List.of(d("409", "Clash"), d("423", "Clash"), d("404", "Missing"), d("default", "Fallback")),
+                        "Error",
+                        stem -> stem + "Error")),
+                "Error",
+                stem -> stem + "Error");
+        assertEquals("409, 423", schemas.get(0).get("statusList"));
+        assertEquals(List.of(true), schemas.get(0).get("parentImportBlocks"));
+        assertEquals(List.of(true), schemas.get(0).get("familyBlocks"));
+        assertEquals(List.of(), schemas.get(1).get("familyBlocks"));
+        assertEquals(List.of(), schemas.get(2).get("parentImportBlocks"));
+    }
+
+    @Test
     void successAndRedirectResponsesAreNotErrors() {
         assertFalse(ErrorResponses.isErrorStatus("200"));
         assertFalse(ErrorResponses.isErrorStatus("2XX"));

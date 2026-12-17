@@ -40,7 +40,7 @@ class NodeModelBlocksTest {
     @Test
     void externalDocumentationIsLinked() {
         assertEquals(List.of(Map.of("descriptions", List.of("printed"), "gapBlocks", YES, "deprecatedBlocks", NO,
-                "links", List.of(Map.of("url", "https://a", "description", "More")))),
+                "links", List.of(Map.of("url", "https://a", "descriptionLine", "More")))),
                 BLOCKS.schemaDoc("A thing.", Map.of("url", "https://a", "description", "More",
                         "printed", "printed"), false));
     }
@@ -77,7 +77,7 @@ class NodeModelBlocksTest {
         property.description = "The name";
         property.example = "abc";
         property.setMinLength(2);
-        assertEquals(List.of(Map.of("description", "The name", "deprecatedBlocks", YES, "tags", List.of(
+        assertEquals(List.of(Map.of("descriptionLine", "The name", "deprecatedBlocks", YES, "tags", List.of(
                 Map.of("name", "example", "values", List.of("abc")),
                 Map.of("name", "minLength", "values", List.of("2"))))),
                 docs(property, true, false).get("docComments"));
