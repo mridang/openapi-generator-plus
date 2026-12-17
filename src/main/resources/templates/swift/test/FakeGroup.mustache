@@ -16,75 +16,79 @@ private final class Fake{{classname}}: {{classname}}Protocol, @unchecked Sendabl
         lock.unlock()
     }
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.swiftView.streams}}
 
-{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions?) async throws -> {{{returnType}}} {
         let parts: [String] = [
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{vendorExtensions.op.streamMethodName}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.swiftView.streams}}
+{{#vendorExtensions.swiftView.calls}}
 
-{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
+{{>api/deprecation}}
+    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
         let parts: [String] = [
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{operationId}}(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
 
-{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameter}}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+{{>api/deprecation}}
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String?{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
         let parts: [String] = [
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.decidedCall.callSignature}}        ]
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedPath}}}{{/vendorExtensions.swiftView.signature}}        ]
         var call = "{{operationId}}WithHTTPInfo(" + parts.joined(separator: ",") + ")"
-{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.decidedCall.callSignature}}        record(call)
+{{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.recordedOptions}}}{{/vendorExtensions.swiftView.signature}}        record(call)
         throw NotFoundException(message: "missing")
     }
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.swiftView.pages}}
 
-{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}{{separator}}{{/vendorExtensions.swiftView.signature}}) -> {{{vendorExtensions.op.pagination.paginatorType}}} {
         record("{{vendorExtensions.op.pagesMethodName}}")
-{{#vendorExtensions.decided.pagingToken}}
+{{#vendorExtensions.swiftView.tokenPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
             fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
-{{/vendorExtensions.decided.pagingToken}}
-{{#vendorExtensions.decided.pagingId}}
+{{/vendorExtensions.swiftView.tokenPaging}}
+{{#vendorExtensions.swiftView.idPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: nil, requestPath: "",
             fetch: { (_: {{{vendorExtensions.op.pagination.cursorType}}}?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
-{{/vendorExtensions.decided.pagingId}}
-{{#vendorExtensions.decided.pagingOffset}}
+{{/vendorExtensions.swiftView.idPaging}}
+{{#vendorExtensions.swiftView.offsetPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
             start: nil, requestPath: "",
             fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.decided.pagingOffset}}
-{{#vendorExtensions.decided.pagingPage}}
+{{/vendorExtensions.swiftView.offsetPaging}}
+{{#vendorExtensions.swiftView.numberPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
             start: nil, requestPath: "",
             fetch: { (_: Int?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.decided.pagingPage}}
-{{#vendorExtensions.decided.pagingLink}}
+{{/vendorExtensions.swiftView.numberPaging}}
+{{#vendorExtensions.swiftView.linkPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
             baseURL: "", requestPath: "",
             fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil })
-{{/vendorExtensions.decided.pagingLink}}
-{{#vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.swiftView.linkPaging}}
+{{#vendorExtensions.swiftView.bodyPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(
             baseURL: "", requestPath: "",
             fetch: { (_: String?) async throws -> ApiResult<{{{returnType}}}> in throw NotFoundException(message: "missing") },
             items: { _ in nil }, next: { _ in nil })
-{{/vendorExtensions.decided.pagingBody}}
+{{/vendorExtensions.swiftView.bodyPaging}}
     }
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.swiftView.pages}}
+{{/vendorExtensions.swiftView.calls}}
 {{/operation}}
 }

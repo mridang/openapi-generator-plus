@@ -78,7 +78,6 @@ csharp/auth/scheme_authenticator.mustache	section:isBearer	1
 csharp/auth/scheme_authenticator.mustache	section:isUri	2
 csharp/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 csharp/base_api.mustache	branch:decided.clientHasDigestAuth	4
-csharp/client.mustache	branch:decided.clientClientSchemes	3
 csharp/constraint_validator.mustache	section:hasNestedItemsModel	1
 csharp/constraint_validator.mustache	section:hasNestedModel	1
 csharp/csproj.mustache	branch:appDescription	2
@@ -186,7 +185,6 @@ csharp/test/ApiExceptionTest.mustache	section:hasErrorSchemas	1
 csharp/test/ApiExceptionTest.mustache	section:parentIsFamily	1
 csharp/test/BaseApiTest.mustache	branch:decided.clientHasDigestAuth	1
 csharp/test/BasicAuthenticatorTest.mustache	branch:decided.clientHasDigestAuth	1
-csharp/test/ClientTest.mustache	branch:decided.clientClientSchemes	2
 csharp/test/ClientTest.mustache	branch:decided.clientHasClientSchemes	1
 csharp/test/ClientTest.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	2
 csharp/test/DefaultApiClientUnitTest.mustache	branch:decided.clientHasApiKeyHeaderNames	1
@@ -353,7 +351,6 @@ dart/cancellation_fence.mustache	branch:decided.clientExampleOperation	1
 dart/cancellation_fence.mustache	branch:decided.clientHasExampleOperation	1
 dart/cancellation_fence.mustache	branch:decidedSlot.slotOptions	2
 dart/cancellation_fence.mustache	branch:vendorExtensions.decided.opSignatureArgs	1
-dart/client.mustache	branch:decided.clientClientSchemes	2
 dart/client.mustache	lambda:uppercase	1
 dart/constraint_validator.mustache	branch:decided.clientConstraintModels	3
 dart/constraint_validator.mustache	branch:decided.clientHasConstraintModels	2
@@ -418,7 +415,6 @@ dart/pubspec.mustache	branch:appDescription	2
 dart/pubspec.mustache	section:licenseIsSpdx	2
 dart/readme.mustache	branch:-first	3
 dart/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-dart/readme.mustache	branch:decided.clientClientSchemes	1
 dart/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 dart/readme.mustache	branch:decided.clientHasDigestAuth	1
 dart/readme.mustache	branch:decided.clientHasInfoBlock	1
@@ -448,7 +444,6 @@ dart/servers.mustache	section:serverName	1
 dart/servers.mustache	section:varDescription	1
 dart/skills.mustache	branch:-first	4
 dart/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-dart/skills.mustache	branch:decided.clientClientSchemes	1
 dart/skills.mustache	branch:decided.clientHasAnyOAuth2	1
 dart/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 dart/skills.mustache	branch:decided.clientHasBasicAuth	1
@@ -490,7 +485,6 @@ dart/test/bearer_authenticator_test.mustache	section:metadataUrlSchemes	1
 dart/test/call_hook_recipe_test.mustache	branch:generateTests	1
 dart/test/call_hook_test.mustache	branch:generateTests	1
 dart/test/client_test.mustache	branch:-first	3
-dart/test/client_test.mustache	branch:decided.clientClientSchemes	2
 dart/test/client_test.mustache	branch:generateTests	1
 dart/test/client_test.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 dart/test/composed_schema_test.mustache	branch:generateTests	1
@@ -618,7 +612,6 @@ elixir/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
 elixir/auth/scheme_authenticator.mustache	section:isCredential	2
 elixir/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 elixir/client.mustache	branch:-first	1
-elixir/client.mustache	branch:decided.clientClientSchemes	4
 elixir/client.mustache	branch:decided.clientHasClientSchemes	3
 elixir/constraint_validator.mustache	branch:decided.clientConstraintModels	2
 elixir/constraint_validator.mustache	branch:decided.clientHasConstraintModels	3
@@ -678,7 +671,6 @@ elixir/models/model_fieldless.mustache	branch:externalDocumentation	2
 elixir/models/model_fieldless.mustache	section:notedDeprecated	1
 elixir/readme.mustache	branch:-first	3
 elixir/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-elixir/readme.mustache	branch:decided.clientClientSchemes	1
 elixir/readme.mustache	branch:decided.clientExampleOperation	2
 elixir/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 elixir/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -708,7 +700,6 @@ elixir/servers.mustache	section:serverName	2
 elixir/servers.mustache	section:varDescription	2
 elixir/skills.mustache	branch:-first	5
 elixir/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-elixir/skills.mustache	branch:decided.clientClientSchemes	1
 elixir/skills.mustache	branch:decided.clientExampleOperation	2
 elixir/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 elixir/skills.mustache	branch:decided.clientHasBasicAuth	1
@@ -1174,12 +1165,10 @@ java/auth/scheme_authenticator.mustache	section:isDigestWrapper	2
 java/auth/scheme_authenticator.mustache	section:isOAuth	2
 java/auth/scheme_authenticator.mustache	section:schemeDeprecated	2
 java/base_api.mustache	branch:decided.clientHasDigestAuth	4
-java/client.mustache	branch:decided.clientClientSchemes	1
 java/client.mustache	branch:decided.clientHasClientSchemes	2
 java/client.mustache	lambda:javadocDescription	1
 java/constraint_validator.mustache	section:hasNestedItemsModel	1
 java/constraint_validator.mustache	section:hasNestedModel	1
-java/credentials_per_scheme.mustache	branch:decided.clientClientSchemes	2
 java/errors/SchemaException.mustache	section:parentIsFamily	4
 java/models/model.mustache	branch:anyType	8
 java/models/model.mustache	branch:description	15
@@ -1401,7 +1390,6 @@ kotlin/build_gradle.mustache	branch:infoContactName	1
 kotlin/build_gradle.mustache	section:hasAuthors	1
 kotlin/build_gradle.mustache	section:licenseIsSpdx	2
 kotlin/client.mustache	branch:-first	1
-kotlin/client.mustache	branch:decided.clientClientSchemes	4
 kotlin/constraint_validator.mustache	section:hasNestedItemsModel	1
 kotlin/constraint_validator.mustache	section:hasNestedModel	1
 kotlin/errors/SchemaException.mustache	section:parentIsFamily	4
@@ -1434,7 +1422,6 @@ kotlin/per_call_options.mustache	branch:decided.clientExampleOperation	1
 kotlin/per_call_options.mustache	branch:decided.clientHasExampleOperation	1
 kotlin/readme.mustache	branch:-first	3
 kotlin/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-kotlin/readme.mustache	branch:decided.clientClientSchemes	1
 kotlin/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 kotlin/readme.mustache	branch:decided.clientHasClientSchemes	1
 kotlin/readme.mustache	branch:decided.clientHasDigestAuth	1
@@ -1467,7 +1454,6 @@ kotlin/servers.mustache	section:serverName	2
 kotlin/servers.mustache	section:varDescription	2
 kotlin/skills.mustache	branch:-first	6
 kotlin/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-kotlin/skills.mustache	branch:decided.clientClientSchemes	2
 kotlin/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 kotlin/skills.mustache	branch:decided.clientHasBasicAuth	1
 kotlin/skills.mustache	branch:decided.clientHasBinaryStreamOperation	1
@@ -1500,7 +1486,6 @@ kotlin/test/ApiExceptionTest.mustache	branch:-first	1
 kotlin/test/ApiExceptionTest.mustache	section:hasErrorSchemas	1
 kotlin/test/BaseApiTest.mustache	branch:decided.clientHasDigestAuth	1
 kotlin/test/BasicAuthenticatorTest.mustache	branch:decided.clientHasDigestAuth	1
-kotlin/test/ClientTest.mustache	branch:decided.clientClientSchemes	1
 kotlin/test/ClientTest.mustache	branch:decided.clientHasClientSchemes	2
 kotlin/test/ClientTest.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	2
 kotlin/test/DefaultApiClientUnitTest.mustache	branch:-first	1
@@ -1615,7 +1600,6 @@ node/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 node/auth/scheme_authenticator.mustache	section:typeImports	1
 node/base_api.mustache	branch:decided.clientHasDigestAuth	5
 node/client.mustache	branch:-first	1
-node/client.mustache	branch:decided.clientClientSchemes	3
 node/client.mustache	branch:decided.clientHasClientSchemes	1
 node/constraint_validator.mustache	branch:decided.clientConstraintModels	2
 node/constraint_validator.mustache	section:hasNestedItemsModel	1
@@ -1723,7 +1707,6 @@ node/package.mustache	section:issueTrackerUrlJson	1
 node/package.mustache	section:licenseIsSpdx	2
 node/package.mustache	section:repositoryUrlJson	1
 node/readme.mustache	branch:-first	7
-node/readme.mustache	branch:decided.clientClientSchemes	2
 node/readme.mustache	branch:decided.clientExampleOperation	2
 node/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 node/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -1752,7 +1735,6 @@ node/servers.mustache	section:serverDescription	5
 node/servers.mustache	section:serverName	4
 node/servers.mustache	section:varDescription	2
 node/skills.mustache	branch:-first	7
-node/skills.mustache	branch:decided.clientClientSchemes	2
 node/skills.mustache	branch:decided.clientExampleOperation	1
 node/skills.mustache	branch:decided.clientHasAnyOAuth2	1
 node/skills.mustache	branch:decided.clientHasApiKeyAuth	1
@@ -2209,7 +2191,6 @@ python/auth/scheme_authenticator.mustache	section:isBearer	4
 python/auth/scheme_authenticator.mustache	section:schemeDeprecated	1
 python/base_api.mustache	branch:decided.clientHasDigestAuth	4
 python/client.mustache	branch:-first	1
-python/client.mustache	branch:decided.clientClientSchemes	4
 python/client.mustache	branch:decided.clientHasClientSchemes	1
 python/default_api_client.mustache	branch:decided.clientApiKeyHeaderNames	1
 python/default_api_client.mustache	branch:decided.clientHasApiKeyHeaderNames	2
@@ -2254,7 +2235,6 @@ python/pyproject_toml.mustache	section:hasProjectUrls	1
 python/pyproject_toml.mustache	section:licenseIsSpdx	2
 python/readme.mustache	branch:-first	5
 python/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-python/readme.mustache	branch:decided.clientClientSchemes	2
 python/readme.mustache	branch:decided.clientExampleOperation	1
 python/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 python/readme.mustache	branch:decided.clientHasDigestAuth	1
@@ -2289,7 +2269,6 @@ python/servers.mustache	section:varDescription	2
 python/skills.mustache	branch:-first	5
 python/skills.mustache	branch:argOptions	1
 python/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-python/skills.mustache	branch:decided.clientClientSchemes	1
 python/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 python/skills.mustache	branch:decided.clientHasBasicAuth	1
 python/skills.mustache	branch:decided.clientHasBinaryStreamOperation	1
@@ -2329,7 +2308,6 @@ python/test/test_api_error.mustache	section:hasErrorSchemas	1
 python/test/test_base_api.mustache	branch:decided.clientHasDigestAuth	1
 python/test/test_basic_authenticator.mustache	branch:decided.clientHasDigestAuth	1
 python/test/test_client.mustache	branch:-first	7
-python/test/test_client.mustache	branch:decided.clientClientSchemes	5
 python/test/test_client.mustache	branch:decided.clientHasClientSchemes	1
 python/test/test_client.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	2
 python/test/test_default_api_client_unit.mustache	branch:decided.clientApiKeyHeaderNames	1
@@ -2420,7 +2398,6 @@ ruby/auth/scheme_authenticator.mustache	section:resolutions	1
 ruby/auth/scheme_authenticator.mustache	section:schemeDeprecated	2
 ruby/auth/scheme_authenticator_rbs.mustache	section:hasOAuth2MetadataUrl	2
 ruby/auth/scheme_authenticator_rbs.mustache	section:isOAuth	2
-ruby/client.mustache	branch:decided.clientClientSchemes	3
 ruby/client.mustache	branch:decided.clientHasClientSchemes	2
 ruby/constraint_validator.mustache	section:hasConstraintModels	2
 ruby/constraint_validator.mustache	section:hasNestedItemsModel	1
@@ -2534,7 +2511,6 @@ ruby/models/model_rbs.mustache	section:uuid	1
 ruby/rakefile.mustache	branch:generateTests	1
 ruby/readme.mustache	branch:-first	1
 ruby/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-ruby/readme.mustache	branch:decided.clientClientSchemes	1
 ruby/readme.mustache	branch:decided.clientExampleOperation	1
 ruby/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 ruby/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -2565,7 +2541,6 @@ ruby/servers.mustache	section:serverName	2
 ruby/servers.mustache	section:varDescription	2
 ruby/skills.mustache	branch:-first	6
 ruby/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-ruby/skills.mustache	branch:decided.clientClientSchemes	2
 ruby/skills.mustache	branch:decided.clientExampleOperation	1
 ruby/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 ruby/skills.mustache	branch:decided.clientHasBasicAuth	1
@@ -2599,7 +2574,6 @@ ruby/test/api_error_test.mustache	section:hasErrorSchemas	1
 ruby/test/base_api_test.mustache	branch:decided.clientHasDigestAuth	2
 ruby/test/basic_authenticator_test.mustache	branch:decided.clientHasDigestAuth	1
 ruby/test/client_test.mustache	branch:-first	6
-ruby/test/client_test.mustache	branch:decided.clientClientSchemes	6
 ruby/test/client_test.mustache	branch:decided.clientHasClientSchemes	2
 ruby/test/client_test.mustache	branch:vendorExtensions.decidedCall.callStreamOnly	2
 ruby/test/client_test.mustache	section:hasEnumValues	1
@@ -2947,8 +2921,6 @@ swift/auth/scheme_authenticator.mustache	section:isBearer	1
 swift/auth/scheme_authenticator.mustache	section:needsOverride	2
 swift/auth/scheme_authenticator.mustache	section:schemeDeprecated	2
 swift/auth/scheme_authenticator.mustache	section:throwing	1
-swift/client.mustache	branch:decided.clientClientSchemes	2
-swift/client.mustache	branch:decided.clientHasClientSchemes	1
 swift/constraint_validator.mustache	branch:decided.clientConstraintModels	1
 swift/constraint_validator.mustache	branch:decided.clientHasConstraintModels	3
 swift/constraint_validator.mustache	section:hasChecks	2
@@ -2956,7 +2928,6 @@ swift/constraint_validator.mustache	section:hasNestedItemsModel	1
 swift/constraint_validator.mustache	section:hasNestedModel	1
 swift/readme.mustache	branch:-first	3
 swift/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-swift/readme.mustache	branch:decided.clientClientSchemes	2
 swift/readme.mustache	branch:decided.clientExampleOperation	1
 swift/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 swift/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -2986,7 +2957,6 @@ swift/servers.mustache	section:serverName	1
 swift/servers.mustache	section:varDescription	1
 swift/skills.mustache	branch:-first	4
 swift/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-swift/skills.mustache	branch:decided.clientClientSchemes	1
 swift/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 swift/skills.mustache	branch:decided.clientHasBasicAuth	1
 swift/skills.mustache	branch:decided.clientHasBinaryStreamOperation	1
@@ -3020,14 +2990,6 @@ swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opHasPagesMethod
 swift/test/ClientTests.mustache	branch:vendorExtensions.decided.opStreamOnly	2
 swift/test/ClientTests.mustache	section:hasEmptyVariableBhv	1
 swift/test/ClientTests.mustache	section:metadataUrlTest	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opHasPagesMethod	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.opStreamOnly	2
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingBody	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingId	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingLink	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingOffset	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingPage	1
-swift/test/FakeGroup.mustache	branch:vendorExtensions.decided.pagingToken	1
 swift/test/MetadataTests.mustache	branch:decided.clientHasExampleOperation	1
 swift/test/MetadataTests.mustache	branch:decided.clientHasSecuritySchemeEnvVars	1
 swift/test/MetadataTests.mustache	branch:generateExamples	1

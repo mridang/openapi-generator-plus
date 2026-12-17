@@ -407,3 +407,9 @@ loop apiInfo.apis
 template swift/test/ApiKeyAuthenticatorTests.mustache
 loop swiftClient.firstApiKeySchemes
 loop envVars
+template swift/test/FakeGroup.mustache
+loop operation
+template swift/test/api/PetApiTests.mustache
+template swift/client.mustache
+loop swiftClient.schemeBlocks
+loop decided.clientClientSchemes

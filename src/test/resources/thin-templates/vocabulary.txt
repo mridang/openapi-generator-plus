@@ -362,3 +362,5 @@ collection swiftProject.spdxLicense
 collection swiftProject.namedLicense
 collection apiInfo.apis
 collection swiftClient.firstApiKeySchemes
+collection swiftClient.schemeBlocks
+collection decided.clientClientSchemes

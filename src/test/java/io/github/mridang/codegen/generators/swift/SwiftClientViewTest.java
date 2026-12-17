@@ -18,6 +18,7 @@ class SwiftClientViewTest {
         assertEquals(List.of(), view.authorizationCode());
         assertEquals(List.of(), view.digestAuth());
         assertEquals(List.of(), view.apiKeyHeaderBlocks());
+        assertEquals(List.of(), view.schemeBlocks());
         data.put("hasDigestAuth", true);
         assertEquals(List.of(true), view.digestAuth());
     }

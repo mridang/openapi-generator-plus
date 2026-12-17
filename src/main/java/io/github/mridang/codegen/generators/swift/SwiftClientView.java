@@ -42,6 +42,11 @@ public final class SwiftClientView {
         return when("hasDigestAuth");
     }
 
+    /** One item when the client takes a credential per security scheme. */
+    public List<Boolean> schemeBlocks() {
+        return when("hasClientSchemes");
+    }
+
     /** One item when a scheme sends an API key in a header. */
     public List<Boolean> apiKeyHeaderBlocks() {
         return when("hasApiKeyHeaderNames");
