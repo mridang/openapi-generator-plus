@@ -357,6 +357,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     public void processOpts() {
         super.processOpts();
 
+        additionalProperties.put("dartHeader", new DartHeaderView(additionalProperties, docText()));
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
@@ -1146,6 +1147,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     }
                 }
                 objs.put("errorImports", new ArrayList<>(errorImports.values()));
+                for (final CodegenOperation op : ops) {
+                    op.vendorExtensions.put("dartOp", new DartOperationView(op, additionalProperties));
+                }
+                objs.put("dartOperationGroups", List.of(operations));
+                DartApiGroupText.decorate(operations, objs);
             }
         }
 
