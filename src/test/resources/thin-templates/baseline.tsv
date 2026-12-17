@@ -353,7 +353,6 @@ elixir/api/api.mustache	section:hasSseTerminator	2
 elixir/api/api.mustache	section:hasVariables	5
 elixir/api/api.mustache	section:isExplode	1
 elixir/api/api.mustache	section:isLast	2
-elixir/api/api.mustache	section:isUuid	14
 elixir/api/api.mustache	section:returnType	2
 elixir/api/api.mustache	section:schemeIds	1
 elixir/api/api.mustache	section:serverTypeDefs	1

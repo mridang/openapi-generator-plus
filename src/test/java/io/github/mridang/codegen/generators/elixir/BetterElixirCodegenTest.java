@@ -425,4 +425,17 @@ class BetterElixirCodegenTest {
             org.junit.jupiter.api.Assertions.assertEquals("not multiple_of?(field, 3.0)", check.get("checkCondition"));
         }
     }
+
+    @org.junit.jupiter.api.Test
+    void aParameterValueIsEncodedByItsTypeOrTheTypeOfItsItems() {
+        final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+        org.junit.jupiter.api.Assertions.assertEquals("id", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+        param.isUuid = true;
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Sdk.ObjectSerializer.encode_uuid_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+        param.items = new org.openapitools.codegen.CodegenProperty();
+        param.items.isByteArray = true;
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Sdk.ObjectSerializer.encode_base64_param(id)", BetterElixirCodegen.encodedValue(param, "Sdk", "id"));
+    }
 }

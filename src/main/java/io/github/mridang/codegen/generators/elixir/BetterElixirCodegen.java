@@ -87,10 +87,42 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
+                    spellParameterValues(op);
                 }
             }
         }
         return processed;
+    }
+
+    private void spellParameterValues(CodegenOperation op) {
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
+                param.vendorExtensions.put(
+                        "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
+            }
+        }
+    }
+
+    /**
+     * The expression that hands a parameter's value to the value serializer: binary data and UUIDs
+     * pass through their encoder first, whether the parameter is one or a list of them.
+     *
+     * @param param the parameter
+     * @param moduleName the root module of the SDK
+     * @param value the expression that reads the value
+     * @return the value, encoded where its type needs it
+     */
+    static String encodedValue(CodegenParameter param, String moduleName, String value) {
+        final boolean itemsBinary = param.items != null && param.items.isByteArray;
+        if (param.isByteArray || itemsBinary) {
+            return moduleName + ".ObjectSerializer.encode_base64_param(" + value + ")";
+        }
+        if (param.isUuid || (param.items != null && param.items.isUuid)) {
+            return moduleName + ".ObjectSerializer.encode_uuid_param(" + value + ")";
+        }
+        return value;
     }
 
     @Override
