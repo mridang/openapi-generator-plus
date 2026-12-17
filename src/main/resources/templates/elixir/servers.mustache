@@ -18,23 +18,23 @@ defmodule {{moduleName}}.Servers do
 
 {{#ex.serverConfigs}}
   @doc ~S"""
-  Server {{serverIndex}}: {{{serverUrl}}}{{#descriptionDocs}}
+  Server {{serverIndex}}: {{{serverUrl}}}{{#exDescriptionDocs}}
 
-  {{{.}}}{{/descriptionDocs}}
+  {{{.}}}{{/exDescriptionDocs}}
   """
   @spec server_{{serverIndex}}() :: {{moduleName}}.ServerConfiguration.t()
   def server_{{serverIndex}} do
     %{{moduleName}}.ServerConfiguration{
       url_template: {{{urlLiteral}}},
-      description: {{#descriptionLiterals}}{{{.}}}{{/descriptionLiterals}}{{#noDescription}}nil{{/noDescription}},
-      variables: {{#variableMaps}}%{
+      description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
+      variables: {{#exVariableMaps}}%{
 {{#serverVariables}}        "{{{varName}}}" => %{{moduleName}}.ServerVariable{
           default_value: {{{defaultLiteral}}},
-          description: {{#descriptionLiterals}}{{{.}}}{{/descriptionLiterals}}{{#noDescription}}nil{{/noDescription}},
+          description: {{#exDescriptionLiterals}}{{{.}}}{{/exDescriptionLiterals}}{{#exNoDescription}}nil{{/exNoDescription}},
           enum_values: [{{#enumValues}}{{{literal}}}{{spacedComma}}{{/enumValues}}]
         }{{comma}}
-{{/serverVariables}}      }{{/variableMaps}}{{#noVariables}}%{}{{/noVariables}},
-      name: {{#nameLiterals}}{{{.}}}{{/nameLiterals}}{{#noName}}nil{{/noName}}
+{{/serverVariables}}      }{{/exVariableMaps}}{{#exNoVariables}}%{}{{/exNoVariables}},
+      name: {{#exNameLiterals}}{{{.}}}{{/exNameLiterals}}{{#exNoName}}nil{{/exNoName}}
     }
   end
 

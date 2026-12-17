@@ -74,6 +74,20 @@ public final class ElixirOperationBlocks {
         return OptionalBlock.when(ElixirTemplateView.isSet(view.opHasPagesMethod()));
     }
 
+    /** The exposed specification extensions of the operation, none when it has none. */
+    public List<?> exOpExposedExtensions() {
+        return listOf(view.opExposedExtensions());
+    }
+
+    /** The lines that document the responses of the operation, none when there are none. */
+    public List<?> exOpResponseSummaryDocs() {
+        return listOf(view.opResponseSummaryDocs());
+    }
+
+    private static List<?> listOf(@javax.annotation.Nullable Object value) {
+        return value instanceof List ? (List<?>) value : List.of();
+    }
+
     public List<Boolean> calls() {
         return unless(view.opStreamOnly());
     }
@@ -125,7 +139,7 @@ public final class ElixirOperationBlocks {
             declared.add(Map.of("mediaType", escaped(media.get(i).get("mediaType")),
                     "raw", text(media.get(i).get("mediaType")), "sep", i + 1 < media.size() ? ", " : ""));
         }
-        return List.of(Map.of("declared", declared, "defaultType", escaped(consumes())));
+        return List.of(Map.of("exDeclared", declared, "defaultType", escaped(consumes())));
     }
 
     private String consumes() {
@@ -151,8 +165,8 @@ public final class ElixirOperationBlocks {
         for (int i = 0; i < list.size(); i++) {
             @SuppressWarnings("unchecked")
             final Map<String, Object> row = new HashMap<>((Map<String, Object>) list.get(i));
-            row.put("descriptions", when(row.get("hasDescription")));
-            row.put("breaks", OptionalBlock.when(i + 1 < list.size()));
+            row.put("exDescriptions", when(row.get("hasDescription")));
+            row.put("exBreaks", OptionalBlock.when(i + 1 < list.size()));
             rows.add(row);
         }
         return rows;
@@ -175,7 +189,7 @@ public final class ElixirOperationBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("status", text(response.get("status")));
             row.put("className", text(response.get(schema ? "schemaClassName" : "statusClassName")));
-            row.put("schemaNames", OptionalBlock.of(schema ? text(response.get("schemaName")) : null));
+            row.put("exSchemaNames", OptionalBlock.of(schema ? text(response.get("schemaName")) : null));
             rows.add(row);
         }
         return rows;
@@ -230,16 +244,16 @@ public final class ElixirOperationBlocks {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < alternatives.size(); i++) {
             final Object ids = ((Map<?, ?>) alternatives.get(i)).get("schemeIds");
-            rows.add(Map.of("schemes", schemeRows(ids), "sep", i + 1 < alternatives.size() ? ", " : ""));
+            rows.add(Map.of("exSchemes", schemeRows(ids), "sep", i + 1 < alternatives.size() ? ", " : ""));
         }
-        return List.of(Map.of("alternatives", rows));
+        return List.of(Map.of("exAlternatives", rows));
     }
 
     public List<Map<String, Object>> schemeAuths() {
         if (!isSet(view.opHasSecuritySchemes()) || isSet(view.opHasAllOfGroup())) {
             return List.of();
         }
-        return List.of(Map.of("schemes", schemeRows(view.opSecuritySchemeOrder())));
+        return List.of(Map.of("exSchemes", schemeRows(view.opSecuritySchemeOrder())));
     }
 
     private static List<Map<String, String>> schemeRows(@Nullable Object schemes) {
@@ -338,7 +352,7 @@ public final class ElixirOperationBlocks {
             rows.add(Map.of("prefix", text(((Map<?, ?>) list.get(i)).get("prefix")),
                     "sep", i + 1 < list.size() ? ", " : ""));
         }
-        return List.of(Map.of("prefixes", rows));
+        return List.of(Map.of("exPrefixes", rows));
     }
 
     public List<Boolean> rawBodyDispatches() {
@@ -420,7 +434,7 @@ public final class ElixirOperationBlocks {
                     "schemaClassName", text(response.get("schemaClassName")),
                     "sep", isSet(response.get("isLast")) ? "" : ","));
         }
-        return List.of(Map.of("rows", rows));
+        return List.of(Map.of("exRows", rows));
     }
 
     public List<Boolean> tokenPaged() {
@@ -470,7 +484,7 @@ public final class ElixirOperationBlocks {
             return List.of();
         }
         return List.of(Map.of("name", optionsName,
-                "defaults", OptionalBlock.of(optionsRequired ? null : optionsModule)));
+                "exDefaults", OptionalBlock.of(optionsRequired ? null : optionsModule)));
     }
 
     public List<Boolean> sseStreams() {
@@ -537,25 +551,25 @@ public final class ElixirOperationBlocks {
             return classname;
         }
 
-        public List<Boolean> queryComments() {
+        public List<Boolean> exQueryComments() {
             return OptionalBlock.when(!param.isBodyParam && !param.isPathParam && param.isQueryParam);
         }
 
         /** One item when the parameter is an argument of the function itself. */
-        public List<Boolean> arguments() {
+        public List<Boolean> exArguments() {
             return OptionalBlock.when(param.isBodyParam || param.isPathParam);
         }
 
-        public List<Boolean> emptyArguments() {
+        public List<Boolean> exEmptyArguments() {
             return OptionalBlock.when(!param.isBodyParam && param.isPathParam && param.isString);
         }
 
-        public List<Boolean> options() {
+        public List<Boolean> exOptions() {
             return OptionalBlock.when(!param.isBodyParam && !param.isPathParam);
         }
 
         /** One item unless nil is a value the parameter may hold. */
-        public List<Boolean> valueChecks() {
+        public List<Boolean> exValueChecks() {
             final Object view = param.vendorExtensions.get("decided");
             final boolean nullable = param.isQueryParam && view instanceof DecidedParameter
                     && ((DecidedParameter) view).queryRequiredNullable();

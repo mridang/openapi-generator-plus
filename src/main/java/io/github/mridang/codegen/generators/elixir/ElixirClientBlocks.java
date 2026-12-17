@@ -211,10 +211,10 @@ public final class ElixirClientBlocks {
                 row.put("operationId", op.operationId);
                 row.put("httpMethod", op.httpMethod);
                 row.put("path", op.path);
-                row.put("scopes", scoped
+                row.put("exScopes", scoped
                         ? OptionalBlock.of(map(op.vendorExtensions.get("op")).get("scopeSummary"))
                         : Collections.emptyList());
-                row.put("unscoped", OptionalBlock.when(!scoped));
+                row.put("exUnscoped", OptionalBlock.when(!scoped));
                 rows.add(row);
             }
         }
@@ -243,14 +243,14 @@ public final class ElixirClientBlocks {
                 final boolean options = kind != null && kind.slotOptions();
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("paramName", Objects.toString(argument.get("paramName"), ""));
-                entry.put("pathNames", OptionalBlock.when(kind != null && kind.slotPath()));
-                entry.put("bodyNames", OptionalBlock.when(kind != null && kind.slotBody()));
-                entry.put("requiredOptions", OptionalBlock.when(options && optionsRequired));
-                entry.put("defaultedOptions", OptionalBlock.when(options && !optionsRequired));
+                entry.put("exPathNames", OptionalBlock.when(kind != null && kind.slotPath()));
+                entry.put("exBodyNames", OptionalBlock.when(kind != null && kind.slotBody()));
+                entry.put("exRequiredOptions", OptionalBlock.when(options && optionsRequired));
+                entry.put("exDefaultedOptions", OptionalBlock.when(options && !optionsRequired));
                 arguments.add(entry);
             }
         }
-        row.put("arguments", arguments);
+        row.put("exArguments", arguments);
         return row;
     }
 
@@ -329,7 +329,7 @@ public final class ElixirClientBlocks {
         final CodegenModel first = (CodegenModel) model;
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", first.classname);
-        row.put("firstVars", first.vars.isEmpty()
+        row.put("exFirstVars", first.vars.isEmpty()
                 ? Collections.emptyList() : List.of(Map.of("name", first.vars.get(0).name)));
         return List.of(row);
     }
@@ -366,14 +366,14 @@ public final class ElixirClientBlocks {
                     checks.add(row);
                 }
                 property.put("checks", checks);
-                property.put("nestedModels", OptionalBlock.when(isSet(property.get("hasNestedModel"))));
-                property.put("nestedItemModels", OptionalBlock.when(isSet(property.get("hasNestedItemsModel"))));
+                property.put("exNestedModels", OptionalBlock.when(isSet(property.get("hasNestedModel"))));
+                property.put("exNestedItemModels", OptionalBlock.when(isSet(property.get("hasNestedItemsModel"))));
                 properties.add(property);
             }
             final Map<String, Object> row = new HashMap<>();
             row.put("classname", model.classname);
             row.put("classFilename", model.classFilename);
-            row.put("constraintProps", properties);
+            row.put("exConstraintProps", properties);
             rows.add(row);
         }
         return rows;
@@ -400,19 +400,19 @@ public final class ElixirClientBlocks {
         for (final Map<String, Object> row : rows) {
             final Object description = row.get("serverDescription");
             row.put("urlLiteral", spelling.literal.apply(Objects.toString(row.get("serverUrl"), "")));
-            row.put("descriptionDocs", isSet(description)
+            row.put("exDescriptionDocs", isSet(description)
                     ? List.of(spelling.comment.apply(String.valueOf(description))) : Collections.emptyList());
-            row.put("descriptionLiterals", literal(description));
-            row.put("noDescription", OptionalBlock.when(!isSet(description)));
-            row.put("nameLiterals", literal(row.get("serverName")));
-            row.put("noName", OptionalBlock.when(!isSet(row.get("serverName"))));
-            row.put("variableMaps", OptionalBlock.when(isSet(row.get("hasVariables"))));
-            row.put("noVariables", OptionalBlock.when(!isSet(row.get("hasVariables"))));
+            row.put("exDescriptionLiterals", literal(description));
+            row.put("exNoDescription", OptionalBlock.when(!isSet(description)));
+            row.put("exNameLiterals", literal(row.get("serverName")));
+            row.put("exNoName", OptionalBlock.when(!isSet(row.get("serverName"))));
+            row.put("exVariableMaps", OptionalBlock.when(isSet(row.get("hasVariables"))));
+            row.put("exNoVariables", OptionalBlock.when(!isSet(row.get("hasVariables"))));
             final List<Map<String, Object>> variables = separated(list(row.get("serverVariables")));
             for (final Map<String, Object> variable : variables) {
                 variable.put("defaultLiteral", spelling.literal.apply(Objects.toString(variable.get("varDefault"), "")));
-                variable.put("descriptionLiterals", literal(variable.get("varDescription")));
-                variable.put("noDescription", OptionalBlock.when(!isSet(variable.get("varDescription"))));
+                variable.put("exDescriptionLiterals", literal(variable.get("varDescription")));
+                variable.put("exNoDescription", OptionalBlock.when(!isSet(variable.get("varDescription"))));
                 final List<Map<String, Object>> values = new ArrayList<>();
                 final List<?> declared = list(variable.get("varEnumValues"));
                 for (int i = 0; isSet(variable.get("hasEnumValues")) && i < declared.size(); i++) {
@@ -488,7 +488,7 @@ public final class ElixirClientBlocks {
             return Collections.emptyList();
         }
         return List.of(Map.of("name", String.valueOf(data.get("licenseName")),
-                "urls", text(data.get("licenseUrl"))));
+                "exUrls", text(data.get("licenseUrl"))));
     }
 
     public List<String> termsOfService() {
@@ -515,10 +515,10 @@ public final class ElixirClientBlocks {
     public List<Map<String, Object>> schemeEntries() {
         final List<Map<String, Object>> rows = separated(list(data.get("perSchemeAuthEntries")));
         for (final Map<String, Object> row : rows) {
-            row.put("credentials", separated(list(row.get("credentials"))));
-            row.put("basics", OptionalBlock.when(isSet(row.get("isBasic"))));
-            row.put("metadataUrlTests", OptionalBlock.when(isSet(row.get("metadataUrlTest"))));
-            row.put("deviceTests", OptionalBlock.when(isSet(row.get("deviceTest"))));
+            row.put("exCredentials", separated(list(row.get("credentials"))));
+            row.put("exBasics", OptionalBlock.when(isSet(row.get("isBasic"))));
+            row.put("exMetadataUrlTests", OptionalBlock.when(isSet(row.get("metadataUrlTest"))));
+            row.put("exDeviceTests", OptionalBlock.when(isSet(row.get("deviceTest"))));
         }
         return rows;
     }

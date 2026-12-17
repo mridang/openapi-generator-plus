@@ -97,31 +97,31 @@ public final class ElixirResponseHeaderBlocks {
             return header.headerExampleDoc();
         }
 
-        public List<String> descriptions() {
+        public List<String> exDescriptions() {
             return OptionalBlock.of(header.hasDescription() ? comment.apply(header.description()) : null);
         }
 
-        public List<Boolean> examples() {
+        public List<Boolean> exExamples() {
             return OptionalBlock.when(header.hasExample());
         }
 
-        public List<Boolean> setCookies() {
+        public List<Boolean> exSetCookies() {
             return OptionalBlock.when(header.isSetCookie());
         }
 
-        public List<Boolean> plainTexts() {
+        public List<Boolean> exPlainTexts() {
             return OptionalBlock.when(header.isPlainText());
         }
 
-        public List<Boolean> textLists() {
+        public List<Boolean> exTextLists() {
             return OptionalBlock.when(header.isTextList());
         }
 
-        public List<Boolean> parsedScalars() {
+        public List<Boolean> exParsedScalars() {
             return OptionalBlock.when(header.isParsedScalar());
         }
 
-        public List<Boolean> parsedLists() {
+        public List<Boolean> exParsedLists() {
             return OptionalBlock.when(header.isParsedList());
         }
     }

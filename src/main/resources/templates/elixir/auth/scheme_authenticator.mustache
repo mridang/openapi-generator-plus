@@ -4,11 +4,11 @@ defmodule {{package}}.{{className}} do
   @moduledoc """
   Authenticator for the `{{{schemeName}}}` security scheme.
   Delegates to `#{inspect({{package}}.{{baseClass}})}`.
-{{#deprecations}}
+{{#exDeprecations}}
 
   Deprecated: the API marks the security scheme '{{{schemeName}}}' as deprecated.
-{{/deprecations}}
-{{#environments}}
+{{/exDeprecations}}
+{{#exEnvironments}}
 
   Every credential not passed is read, once, when the authenticator is built, from the
   environment variable of this scheme (an empty variable counts as unset). A credential
@@ -18,27 +18,27 @@ defmodule {{package}}.{{className}} do
 {{#envVars}}
     * `{{snakeField}}`: `{{envName}}`
 {{/envVars}}
-{{/environments}}
+{{/exEnvironments}}
   """
 
-{{#metadataUrls}}
+{{#exMetadataUrls}}
   @doc """
   The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
   """
   @spec metadata_url() :: String.t()
   def metadata_url, do: {{{.}}}
 
-{{/metadataUrls}}
+{{/exMetadataUrls}}
   @doc """
   Creates an authenticator for the `{{{schemeName}}}` security scheme.
   """
-  def new({{#constructorParams}}{{name}}{{#defaults}} \\ nil{{/defaults}}{{spacedComma}}{{/constructorParams}}) do
-{{#credentials}}
+  def new({{#constructorParams}}{{name}}{{#exDefaults}} \\ nil{{/exDefaults}}{{spacedComma}}{{/constructorParams}}) do
+{{#exCredentials}}
     {{name}} = {{moduleName}}.Auth.BaseAuthenticator.credential({{name}}, "{{fieldSnake}}", "{{envName}}")
-{{/credentials}}
-{{#environments}}
+{{/exCredentials}}
+{{#exEnvironments}}
 
-{{/environments}}
-    {{package}}.{{baseClass}}.new({{#superArguments}}{{text}}{{spacedComma}}{{/superArguments}})
+{{/exEnvironments}}
+    {{package}}.{{baseClass}}.new({{#exSuperArguments}}{{text}}{{spacedComma}}{{/exSuperArguments}})
   end
 end

@@ -283,8 +283,8 @@ Every failure the SDK raises or returns is one of the exceptions listed by `{{mo
 
 {{#ex.firstCalls}}```elixir file
 defmodule ErrorHandling do
-  def {{operationId}}_or_report(client{{#arguments}}, {{#pathNames}}{{paramName}}{{/pathNames}}{{#bodyNames}}{{paramName}}{{/bodyNames}}{{#requiredOptions}}options{{/requiredOptions}}{{#defaultedOptions}}options \\ nil{{/defaultedOptions}}{{/arguments}}) do
-    case {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#arguments}}, {{paramName}}{{/arguments}}) do
+  def {{operationId}}_or_report(client{{#exArguments}}, {{#exPathNames}}{{paramName}}{{/exPathNames}}{{#exBodyNames}}{{paramName}}{{/exBodyNames}}{{#exRequiredOptions}}options{{/exRequiredOptions}}{{#exDefaultedOptions}}options \\ nil{{/exDefaultedOptions}}{{/exArguments}}) do
+    case {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}}) do
       {:ok, result} ->
         IO.inspect(result)
 
@@ -364,8 +364,8 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```elixir file
 defmodule Download do
 {{#ex.binaryStreamCalls}}
-  def save_to(client{{#arguments}}, {{paramName}}{{/arguments}}, path) do
-    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#arguments}}, {{paramName}}{{/arguments}})
+  def save_to(client{{#exArguments}}, {{paramName}}{{/exArguments}}, path) do
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}})
 
     try do
       IO.puts(stream.status_code)
@@ -389,8 +389,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```elixir file
 defmodule ExportLines do
 {{#ex.jsonLinesStreamCalls}}
-  def run(client{{#arguments}}, {{paramName}}{{/arguments}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#arguments}}, {{paramName}}{{/arguments}})
+  def run(client{{#exArguments}}, {{paramName}}{{/exArguments}}) do
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}})
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -407,8 +407,8 @@ end
 ```elixir file
 defmodule FollowEvents do
 {{#ex.sseStreamCalls}}
-  def run(client{{#arguments}}, {{paramName}}{{/arguments}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#arguments}}, {{paramName}}{{/arguments}}, max_reconnects: 3)
+  def run(client{{#exArguments}}, {{paramName}}{{/exArguments}}) do
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}}, max_reconnects: 3)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -431,8 +431,8 @@ An operation that returns a list one page at a time has a `<operation>_pages` fu
 ```elixir file
 defmodule ListEverything do
 {{#ex.pagedCalls}}
-  def read(client{{#arguments}}, {{paramName}}{{/arguments}}) do
-    list = {{moduleName}}.Api.{{classname}}.{{pagesMethodName}}(client.{{clientPropertyName}}{{#arguments}}, {{paramName}}{{/arguments}})
+  def read(client{{#exArguments}}, {{paramName}}{{/exArguments}}) do
+    list = {{moduleName}}.Api.{{classname}}.{{pagesMethodName}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}})
 
     Enum.each(list, fn item -> IO.inspect(item) end)
 
@@ -596,9 +596,9 @@ Models are generated as Elixir structs under the `{{moduleName}}.Models` namespa
 ```elixir file
 defmodule ModelCopy do
   def copy_of(%{{moduleName}}.Models.{{classname}}{} = model) do
-{{#firstVars}}
+{{#exFirstVars}}
     %{model | {{name}}: model.{{name}}}
-{{/firstVars}}
+{{/exFirstVars}}
   end
 end
 ```

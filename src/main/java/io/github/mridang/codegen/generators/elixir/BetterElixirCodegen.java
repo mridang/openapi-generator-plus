@@ -79,7 +79,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                model.vendorExtensions.put("ex", new ElixirModelBlocks(model, text -> docText().singleLine(text)));
+                model.vendorExtensions.put("ex", List.of(new ElixirModelBlocks(model, text -> docText().singleLine(text))));
             }
         }
         return result;
@@ -1043,13 +1043,13 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = options.rows().get(i);
             param.put("name", NamingConvention.SNAKE_CASE.apply(p.paramName));
             param.put("typespec", toElixirTypespec(p, moduleName));
-            param.put("examples", toExampleDocs(p));
-            param.put("deprecations", OptionalBlock.when(p.isDeprecated));
+            param.put("exExamples", toExampleDocs(p));
+            param.put("exDeprecations", OptionalBlock.when(p.isDeprecated));
         }
 
         context.put("moduleName", moduleName);
         context.put("packageName", packageName);
-        context.put("callSettingsOnlyNotes", OptionalBlock.when(optionsParams.isEmpty()));
+        context.put("exCallSettingsOnlyNotes", OptionalBlock.when(optionsParams.isEmpty()));
         return true;
     }
 
@@ -1231,27 +1231,27 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** Adds the blocks and the separated lists the logicless scheme authenticator template loops over. */
     static void putSchemeBlocks(final Map<String, Object> ctx) {
-        ctx.put("deprecations", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("schemeDeprecated"))));
-        ctx.put("environments", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("hasEnvVars"))));
-        ctx.put("metadataUrls", ElixirTemplateView.isSet(ctx.get("hasOAuth2MetadataUrl"))
+        ctx.put("exDeprecations", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("schemeDeprecated"))));
+        ctx.put("exEnvironments", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("hasEnvVars"))));
+        ctx.put("exMetadataUrls", ElixirTemplateView.isSet(ctx.get("hasOAuth2MetadataUrl"))
                 ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());
         final List<Map<String, Object>> parameters =
                 ElixirClientBlocks.separated((List<?>) Objects.requireNonNull(ctx.get("constructorParams")));
         final List<Map<String, Object>> credentials = new ArrayList<>();
         for (final Map<String, Object> parameter : parameters) {
             final boolean credential = ElixirTemplateView.isSet(parameter.get("isCredential"));
-            parameter.put("defaults", OptionalBlock.when(credential));
+            parameter.put("exDefaults", OptionalBlock.when(credential));
             if (credential) {
                 credentials.add(parameter);
             }
         }
         ctx.put("constructorParams", parameters);
-        ctx.put("credentials", credentials);
+        ctx.put("exCredentials", credentials);
         final List<Map<String, Object>> arguments = new ArrayList<>();
         for (final Object argument : (List<?>) Objects.requireNonNull(ctx.get("superArgs"))) {
             arguments.add(Map.of("text", argument));
         }
-        ctx.put("superArguments", ElixirClientBlocks.separated(arguments));
+        ctx.put("exSuperArguments", ElixirClientBlocks.separated(arguments));
     }
 
     /**
@@ -1367,7 +1367,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 final boolean last = i == items.size() - 1;
                 rows.add(Map.of("text", items.get(i), "spacedComma", last ? "" : ", ", "pipe", last ? "" : " | "));
             }
-            context.put(key + "Separated", rows);
+            context.put("ex" + Character.toUpperCase(key.charAt(0)) + key.substring(1) + "Separated", rows);
         }
     }
 

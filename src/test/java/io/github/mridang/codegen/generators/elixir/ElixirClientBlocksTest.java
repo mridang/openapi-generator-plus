@@ -124,8 +124,8 @@ class ElixirClientBlocksTest {
         data.put("apiInfo", Map.of("apis", List.of(Map.of("operations",
                 Map.of("operation", List.of(scoped, operation("u", Map.of())))))));
         final List<Map<String, Object>> rows = blocks.scopedOperations();
-        assertThat(rows.get(0)).containsEntry("scopes", List.of("read")).containsEntry("unscoped", List.of());
-        assertThat(rows.get(1)).containsEntry("scopes", List.of()).containsEntry("unscoped", List.of(true));
+        assertThat(rows.get(0)).containsEntry("exScopes", List.of("read")).containsEntry("exUnscoped", List.of());
+        assertThat(rows.get(1)).containsEntry("exScopes", List.of()).containsEntry("exUnscoped", List.of(true));
     }
 
     @Test
@@ -136,7 +136,7 @@ class ElixirClientBlocksTest {
         data.put("exampleOperationGroup", Map.of("classname", "PetApi", "clientPropertyName", "pets"));
         final Map<String, Object> call = blocks.exampleCalls().get(0);
         assertThat(call).containsEntry("classname", "PetApi").containsEntry("clientPropertyName", "pets");
-        assertThat((List<?>) java.util.Objects.requireNonNull(call.get("arguments"))).hasSize(1);
+        assertThat((List<?>) java.util.Objects.requireNonNull(call.get("exArguments"))).hasSize(1);
     }
 
     @Test
@@ -157,7 +157,7 @@ class ElixirClientBlocksTest {
         model.vars = List.of(name);
         data.put("models", List.of(Map.of("model", model)));
         assertThat(blocks.copiedModels())
-                .containsExactly(Map.of("classname", "Pet", "firstVars", List.of(Map.of("name", "name"))));
+                .containsExactly(Map.of("classname", "Pet", "exFirstVars", List.of(Map.of("name", "name"))));
         model.vendorExtensions.put("isTuple", true);
         assertThat(blocks.copiedModels()).isEmpty();
     }
@@ -170,10 +170,10 @@ class ElixirClientBlocksTest {
         model.vendorExtensions.put("constraintProps", List.of(Map.of(
                 "checks", List.of(Map.of("message", "too long")), "hasNestedModel", true)));
         data.put("constraintModels", List.of(model));
-        final List<?> properties = (List<?>) java.util.Objects.requireNonNull(blocks.constraintModels().get(0).get("constraintProps"));
+        final List<?> properties = (List<?>) java.util.Objects.requireNonNull(blocks.constraintModels().get(0).get("exConstraintProps"));
         final Map<?, ?> property = (Map<?, ?>) properties.get(0);
-        assertThat(property.get("nestedModels")).isEqualTo(List.of(true));
-        assertThat(property.get("nestedItemModels")).isEqualTo(List.of());
+        assertThat(property.get("exNestedModels")).isEqualTo(List.of(true));
+        assertThat(property.get("exNestedItemModels")).isEqualTo(List.of());
         assertThat(((Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(property.get("checks"))).get(0)).get("messageBody"))
                 .isEqualTo("body:too long");
     }
@@ -182,9 +182,9 @@ class ElixirClientBlocksTest {
     void aServerWithoutOptionalPartsPrintsNil() {
         data.put("serverConfigs", List.of(Map.of("serverUrl", "u")));
         final Map<String, Object> row = blocks.serverConfigs().get(0);
-        assertThat(row).containsEntry("urlLiteral", "\"u\"").containsEntry("noDescription", List.of(true))
-                .containsEntry("noName", List.of(true)).containsEntry("noVariables", List.of(true))
-                .containsEntry("variableMaps", List.of()).containsEntry("descriptionDocs", List.of());
+        assertThat(row).containsEntry("urlLiteral", "\"u\"").containsEntry("exNoDescription", List.of(true))
+                .containsEntry("exNoName", List.of(true)).containsEntry("exNoVariables", List.of(true))
+                .containsEntry("exVariableMaps", List.of()).containsEntry("exDescriptionDocs", List.of());
     }
 
     @Test
@@ -193,10 +193,10 @@ class ElixirClientBlocksTest {
                 "hasVariables", true, "serverVariables", List.of(Map.of("varDefault", "a", "hasEnumValues", true,
                         "varEnumValues", List.of("a", "b"), "varDescription", "which")))));
         final Map<String, Object> row = blocks.serverConfigs().get(0);
-        assertThat(row).containsEntry("descriptionDocs", List.of("doc:d")).containsEntry("nameLiterals", List.of("\"n\""));
+        assertThat(row).containsEntry("exDescriptionDocs", List.of("doc:d")).containsEntry("exNameLiterals", List.of("\"n\""));
         final Map<?, ?> variable = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(row.get("serverVariables"))).get(0);
         assertThat(variable.get("defaultLiteral")).isEqualTo("\"a\"");
-        assertThat(variable.get("descriptionLiterals")).isEqualTo(List.of("\"which\""));
+        assertThat(variable.get("exDescriptionLiterals")).isEqualTo(List.of("\"which\""));
         assertThat(variable.get("enumValues")).isEqualTo(List.of(
                 Map.of("literal", "\"a\"", "spacedComma", ", "), Map.of("literal", "\"b\"", "spacedComma", "")));
     }
@@ -251,7 +251,7 @@ class ElixirClientBlocksTest {
         assertThat(blocks.contactEmails()).containsExactly("e");
         assertThat(blocks.contactUrls()).containsExactly("u");
         assertThat(blocks.termsOfService()).containsExactly("t");
-        assertThat(blocks.licenses()).containsExactly(Map.of("name", "MIT", "urls", List.of()));
+        assertThat(blocks.licenses()).containsExactly(Map.of("name", "MIT", "exUrls", List.of()));
     }
 
     @Test
@@ -260,10 +260,10 @@ class ElixirClientBlocksTest {
                 Map.of("isBasic", true, "credentials", List.of(Map.of("name", "u"), Map.of("name", "p"))),
                 Map.of("deviceTest", true, "metadataUrlTest", true)));
         final List<Map<String, Object>> rows = blocks.schemeEntries();
-        assertThat(rows.get(0)).containsEntry("basics", List.of(true)).containsEntry("comma", ",")
-                .containsEntry("deviceTests", List.of());
-        assertThat(rows.get(1)).containsEntry("basics", List.of()).containsEntry("deviceTests", List.of(true))
-                .containsEntry("metadataUrlTests", List.of(true)).containsEntry("comma", "");
+        assertThat(rows.get(0)).containsEntry("exBasics", List.of(true)).containsEntry("comma", ",")
+                .containsEntry("exDeviceTests", List.of());
+        assertThat(rows.get(1)).containsEntry("exBasics", List.of()).containsEntry("exDeviceTests", List.of(true))
+                .containsEntry("exMetadataUrlTests", List.of(true)).containsEntry("comma", "");
     }
 
     @Test

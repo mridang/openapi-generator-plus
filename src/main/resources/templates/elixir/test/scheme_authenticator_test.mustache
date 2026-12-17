@@ -8,7 +8,7 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
   # the argument name and the environment variable it falls back to.
   @schemes [
 {{#ex.schemeEntries}}
-    { {{{module}}}, [{{#credentials}}{"{{name}}", "{{envName}}"}{{spacedComma}}{{/credentials}}] }{{comma}}
+    { {{{module}}}, [{{#exCredentials}}{"{{name}}", "{{envName}}"}{{spacedComma}}{{/exCredentials}}] }{{comma}}
 {{/ex.schemeEntries}}
   ]
 
@@ -16,9 +16,9 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
   # username and a password but answers a challenge instead.
   Module.register_attribute(__MODULE__, :basic_modules, accumulate: true)
 {{#ex.schemeEntries}}
-{{#basics}}
+{{#exBasics}}
   @basic_modules {{{module}}}
-{{/basics}}
+{{/exBasics}}
 {{/ex.schemeEntries}}
 
   # The basic schemes are the Basic ones whose credentials are a username and a password.
@@ -252,13 +252,13 @@ defmodule {{moduleName}}.SchemeAuthenticatorTest do
   end
 
 {{#ex.schemeEntries}}
-{{#metadataUrlTests}}
+{{#exMetadataUrlTests}}
   @tag bhv: "authscheme700"
   test "a scheme that declares a metadata URL exposes it as a constant on its wrapper" do
     assert {{{module}}}.metadata_url() == {{{metadataUrlLiteral}}}
   end
 
-{{/metadataUrlTests}}
+{{/exMetadataUrlTests}}
 {{/ex.schemeEntries}}
   describe "generated basic scheme wrappers" do
     @tag bhv: "authbasic019"

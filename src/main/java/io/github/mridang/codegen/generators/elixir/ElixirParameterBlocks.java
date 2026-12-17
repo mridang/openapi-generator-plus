@@ -74,4 +74,10 @@ public final class ElixirParameterBlocks {
     public List<Boolean> optionalFields() {
         return OptionalBlock.when(!param.required);
     }
+
+    /** The named examples of the parameter, none when it has none. */
+    public List<?> exNamedExamples() {
+        final Object examples = param.vendorExtensions.get("pluralExamples");
+        return examples instanceof List ? (List<?>) examples : List.of();
+    }
 }

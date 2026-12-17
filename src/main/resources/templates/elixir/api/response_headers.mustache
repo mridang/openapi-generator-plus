@@ -12,14 +12,14 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 
   @typedoc """
 {{#elixirHeaders.rows}}
-  * `{{fieldName}}` - The `{{wireName}}` header.{{#descriptions}} {{{.}}}{{/descriptions}}
-{{#examples}}
+  * `{{fieldName}}` - The `{{wireName}}` header.{{#exDescriptions}} {{{.}}}{{/exDescriptions}}
+{{#exExamples}}
 
     Example:
 
         {{{headerExampleDoc}}}
 
-{{/examples}}
+{{/exExamples}}
 {{/elixirHeaders.rows}}
   """
   @type t :: %__MODULE__{
@@ -43,25 +43,25 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   def from_headers(headers) do
     %__MODULE__{
 {{#elixirHeaders.rows}}
-{{#setCookies}}
+{{#exSetCookies}}
       {{fieldName}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{lowerName}}"),
-{{/setCookies}}
-{{#plainTexts}}
+{{/exSetCookies}}
+{{#exPlainTexts}}
       {{fieldName}}: header(headers, "{{lowerName}}"),
-{{/plainTexts}}
-{{#textLists}}
+{{/exPlainTexts}}
+{{#exTextLists}}
       {{fieldName}}: split_lines(headers, "{{lowerName}}"),
-{{/textLists}}
-{{#parsedScalars}}
+{{/exTextLists}}
+{{#exParsedScalars}}
       {{fieldName}}: with_value(header(headers, "{{lowerName}}"), &{{parser}}(&1, "{{wireName}}", "{{kind}}")),
-{{/parsedScalars}}
-{{#parsedLists}}
+{{/exParsedScalars}}
+{{#exParsedLists}}
       {{fieldName}}:
         case split_lines(headers, "{{lowerName}}") do
           nil -> nil
           items -> Enum.map(items, &{{parser}}(&1, "{{wireName}}", "{{kind}}"))
         end,
-{{/parsedLists}}
+{{/exParsedLists}}
 {{/elixirHeaders.rows}}
     }
   end

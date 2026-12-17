@@ -65,9 +65,9 @@ class ElixirOperationBlocksTest {
         decorate(Map.of("optionsClassName", "GetOptions"));
         assertThat(blocks(null, false).pageOptions()).isEmpty();
         assertThat(blocks("options", false).pageOptions())
-                .containsExactly(Map.of("name", "options", "defaults", List.of("Sdk.Api.Options.GetOptions")));
+                .containsExactly(Map.of("name", "options", "exDefaults", List.of("Sdk.Api.Options.GetOptions")));
         assertThat(blocks("options", true).pageOptions())
-                .containsExactly(Map.of("name", "options", "defaults", List.of()));
+                .containsExactly(Map.of("name", "options", "exDefaults", List.of()));
     }
 
     @Test
@@ -80,7 +80,7 @@ class ElixirOperationBlocksTest {
         decided.put("hasMultipleConsumes", true);
         assertThat(blocks().contentTypeChoices()).containsExactly(Map.of(
                 "defaultType", "application/json",
-                "declared", List.of(
+                "exDeclared", List.of(
                         Map.of("mediaType", "application/json", "raw", "application/json", "sep", ", "),
                         Map.of("mediaType", "text/plain", "raw", "text/plain", "sep", ""))));
         assertThat(blocks().fixedContentTypes()).isEmpty();
@@ -97,15 +97,15 @@ class ElixirOperationBlocksTest {
         decided.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
         assertThat(blocks().exactContentTypes()).isEmpty();
         assertThat(blocks().mediaRanges())
-                .containsExactly(Map.of("prefixes", List.of(Map.of("prefix", "image/", "sep", ""))));
+                .containsExactly(Map.of("exPrefixes", List.of(Map.of("prefix", "image/", "sep", ""))));
     }
 
     @Test
     void anExampleKnowsItsDescriptionAndWhetherAnotherFollows() {
         decided.put("operationExamples", List.of(Map.of("hasDescription", true), Map.of("hasDescription", false)));
         final List<Map<String, Object>> rows = blocks().operationExamples();
-        assertThat(rows.get(0)).containsEntry("descriptions", List.of(true)).containsEntry("breaks", List.of(true));
-        assertThat(rows.get(1)).containsEntry("descriptions", List.of()).containsEntry("breaks", List.of());
+        assertThat(rows.get(0)).containsEntry("exDescriptions", List.of(true)).containsEntry("exBreaks", List.of(true));
+        assertThat(rows.get(1)).containsEntry("exDescriptions", List.of()).containsEntry("exBreaks", List.of());
     }
 
     @Test
@@ -114,8 +114,8 @@ class ElixirOperationBlocksTest {
                 Map.of("status", "400", "hasSchema", true, "schemaClassName", "Bad", "schemaName", "Problem"),
                 Map.of("status", "404", "hasSchema", false, "statusClassName", "NotFoundException")));
         assertThat(blocks().errorResponses()).containsExactly(
-                Map.of("status", "400", "className", "Bad", "schemaNames", List.of("Problem")),
-                Map.of("status", "404", "className", "NotFoundException", "schemaNames", List.of()));
+                Map.of("status", "400", "className", "Bad", "exSchemaNames", List.of("Problem")),
+                Map.of("status", "404", "className", "NotFoundException", "exSchemaNames", List.of()));
     }
 
     @Test
@@ -126,7 +126,7 @@ class ElixirOperationBlocksTest {
         decided.put("errorSchemaResponses", List.of(Map.of("status", "400", "schemaClassName", "Bad", "isLast", true)));
         assertThat(blocks().noErrorModules()).isEmpty();
         assertThat(blocks().errorModules()).containsExactly(Map.of(
-                "rows", List.of(Map.of("status", "400", "schemaClassName", "Bad", "sep", ""))));
+                "exRows", List.of(Map.of("status", "400", "schemaClassName", "Bad", "sep", ""))));
     }
 
     @Test
@@ -175,14 +175,14 @@ class ElixirOperationBlocksTest {
         decided.put("hasSecuritySchemes", true);
         decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
         assertThat(blocks().noAuths()).isEmpty();
-        assertThat(blocks().schemeAuths()).containsExactly(Map.of("schemes",
+        assertThat(blocks().schemeAuths()).containsExactly(Map.of("exSchemes",
                 List.of(Map.of("schemeId", "a", "sep", ", "), Map.of("schemeId", "b", "sep", ""))));
         assertThat(blocks().requirementAuths()).isEmpty();
         decided.put("hasAllOfGroup", true);
         decided.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a")))));
         assertThat(blocks().schemeAuths()).isEmpty();
-        assertThat(blocks().requirementAuths()).containsExactly(Map.of("alternatives",
-                List.of(Map.of("schemes", List.of(Map.of("schemeId", "a", "sep", "")), "sep", ""))));
+        assertThat(blocks().requirementAuths()).containsExactly(Map.of("exAlternatives",
+                List.of(Map.of("exSchemes", List.of(Map.of("schemeId", "a", "sep", "")), "sep", ""))));
     }
 
     private static CodegenParameter parameter(String name, boolean required) {
@@ -208,12 +208,12 @@ class ElixirOperationBlocksTest {
         op.headerParams = List.of(parameter("h", false));
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
         assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
-        assertThat(guards.get(0).arguments()).containsExactly(true);
-        assertThat(guards.get(0).emptyArguments()).containsExactly(true);
-        assertThat(guards.get(1).arguments()).containsExactly(true);
-        assertThat(guards.get(1).emptyArguments()).isEmpty();
-        assertThat(guards.get(2).options()).containsExactly(true);
-        assertThat(guards.get(2).queryComments()).containsExactly(true);
+        assertThat(guards.get(0).exArguments()).containsExactly(true);
+        assertThat(guards.get(0).exEmptyArguments()).containsExactly(true);
+        assertThat(guards.get(1).exArguments()).containsExactly(true);
+        assertThat(guards.get(1).exEmptyArguments()).isEmpty();
+        assertThat(guards.get(2).exOptions()).containsExactly(true);
+        assertThat(guards.get(2).exQueryComments()).containsExactly(true);
         assertThat(guards.get(2).classname()).isEqualTo("PetApi");
     }
 
@@ -224,7 +224,7 @@ class ElixirOperationBlocksTest {
         query.isNullable = true;
         query.vendorExtensions.put("decided", DecidedParameter.of(query, "String.t()", "Q", false));
         op.queryParams = List.of(query);
-        assertThat(blocks().guards().get(0).valueChecks())
+        assertThat(blocks().guards().get(0).exValueChecks())
                 .isEqualTo(((DecidedParameter) query.vendorExtensions.get("decided")).queryRequiredNullable()
                         ? List.of() : List.of(true));
     }

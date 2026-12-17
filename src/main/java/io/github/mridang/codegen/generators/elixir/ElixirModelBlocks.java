@@ -35,15 +35,15 @@ public final class ElixirModelBlocks {
         this.singleLine = singleLine;
     }
 
-    public List<Boolean> enumerations() {
+    public List<Boolean> exEnumerations() {
         return OptionalBlock.when(decided != null && decided.enumeration());
     }
 
-    public List<Boolean> exclusiveUnions() {
+    public List<Boolean> exExclusiveUnions() {
         return OptionalBlock.when(decided != null && !decided.enumeration() && decided.exclusiveUnion());
     }
 
-    public List<Boolean> inclusiveUnions() {
+    public List<Boolean> exInclusiveUnions() {
         return OptionalBlock.when(decided != null && !decided.enumeration() && !decided.exclusiveUnion()
                 && decided.inclusiveUnion());
     }
@@ -52,37 +52,37 @@ public final class ElixirModelBlocks {
         return decided != null && !decided.enumeration() && !decided.exclusiveUnion() && !decided.inclusiveUnion();
     }
 
-    public List<Boolean> tuples() {
+    public List<Boolean> exTuples() {
         return OptionalBlock.when(plain() && decided != null && decided.positional());
     }
 
-    public List<Boolean> records() {
+    public List<Boolean> exRecords() {
         return OptionalBlock.when(plain() && decided != null && !decided.positional() && decided.hasFields());
     }
 
     /** A schema with no fields, and one that only renames another and so has no decided view. */
-    public List<Boolean> fieldless() {
+    public List<Boolean> exFieldless() {
         return OptionalBlock.when(decided == null || (plain() && !decided.positional() && !decided.hasFields()));
     }
 
-    public List<Boolean> deprecations() {
+    public List<Boolean> exDeprecations() {
         return OptionalBlock.when(decided != null && decided.notedDeprecated());
     }
 
-    public List<String> descriptions() {
+    public List<String> exDescriptions() {
         return OptionalBlock.of(model.description);
     }
 
-    public List<Boolean> undescribed() {
+    public List<Boolean> exUndescribed() {
         return OptionalBlock.when(model.description == null);
     }
 
-    public List<String> descriptionLines() {
+    public List<String> exDescriptionLines() {
         final String description = model.description;
         return description == null ? Collections.emptyList() : List.of(singleLine.apply(description));
     }
 
-    public List<Map<String, Object>> externalDocs() {
+    public List<Map<String, Object>> exExternalDocs() {
         if (model.externalDocumentation == null) {
             return Collections.emptyList();
         }
@@ -107,12 +107,12 @@ public final class ElixirModelBlocks {
         return memberRows(view());
     }
 
-    public List<Map<String, Object>> firstMembers() {
+    public List<Map<String, Object>> exFirstMembers() {
         final List<Map<String, Object>> rows = members();
         return rows.isEmpty() ? rows : rows.subList(0, 1);
     }
 
-    public List<Map<String, Object>> valueTypes() {
+    public List<Map<String, Object>> exValueTypes() {
         return valueTypes(view());
     }
 
@@ -129,9 +129,9 @@ public final class ElixirModelBlocks {
             row.put("pipe", last ? "" : " | ");
             row.put("comma", last ? "" : ",");
             row.put("spacedComma", last ? "" : ", ");
-            row.put("docs", ElixirTemplateView.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
+            row.put("exDocs", ElixirTemplateView.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
                     : Collections.emptyList());
-            row.put("undocumented", OptionalBlock.when(!ElixirTemplateView.isSet(member.doc())));
+            row.put("exUndocumented", OptionalBlock.when(!ElixirTemplateView.isSet(member.doc())));
             rows.add(row);
         }
         return rows;
@@ -170,7 +170,7 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Variant> classVariants() {
+    public List<Variant> exClassVariants() {
         final List<Variant> rows = new ArrayList<>();
         for (final Variant variant : view().variants()) {
             if (variant.hasClass()) {
@@ -180,43 +180,43 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Boolean> mappedVariantLists() {
+    public List<Boolean> exMappedVariantLists() {
         return OptionalBlock.when(view().discriminator() != null && !view().variants().isEmpty());
     }
 
-    public List<Boolean> openVariantLists() {
+    public List<Boolean> exOpenVariantLists() {
         return OptionalBlock.when(view().discriminator() == null && !view().variants().isEmpty());
     }
 
-    public List<Boolean> variantLists() {
+    public List<Boolean> exVariantLists() {
         return OptionalBlock.when(!view().variants().isEmpty());
     }
 
-    public List<String> discriminators() {
+    public List<String> exDiscriminators() {
         return OptionalBlock.of(view().discriminator());
     }
 
-    public List<Boolean> undiscriminated() {
+    public List<Boolean> exUndiscriminated() {
         return OptionalBlock.when(view().discriminator() == null);
     }
 
-    public List<String> discriminatorDefaults() {
+    public List<String> exDiscriminatorDefaults() {
         return OptionalBlock.of(view().discriminatorDefault());
     }
 
-    public List<Boolean> noDiscriminatorDefaults() {
+    public List<Boolean> exNoDiscriminatorDefaults() {
         return OptionalBlock.when(view().discriminatorDefault() == null);
     }
 
-    public List<Boolean> mappingBlocks() {
+    public List<Boolean> exMappingBlocks() {
         return OptionalBlock.when(!view().discriminatorMapping().isEmpty());
     }
 
-    public List<Boolean> noMappings() {
+    public List<Boolean> exNoMappings() {
         return OptionalBlock.when(view().discriminatorMapping().isEmpty());
     }
 
-    public List<Map<String, Object>> mappings() {
+    public List<Map<String, Object>> exMappings() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         final List<DecidedModel.Mapping> mappings = view().discriminatorMapping();
         for (int i = 0; i < mappings.size(); i++) {
@@ -231,7 +231,7 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-    public List<Boolean> discriminatedBases() {
+    public List<Boolean> exDiscriminatedBases() {
         return OptionalBlock.when(view().discriminatedBase());
     }
 
@@ -243,28 +243,28 @@ public final class ElixirModelBlocks {
         return view().additionalTypespec();
     }
 
-    public List<Field> secretFields() {
+    public List<Field> exSecretFields() {
         return view().secretFields();
     }
 
-    public List<Field> int32Fields() {
+    public List<Field> exInt32Fields() {
         return view().int32Fields();
     }
 
-    public List<Field> requiredValueFields() {
+    public List<Field> exRequiredValueFields() {
         return view().requiredValueFields();
     }
 
-    public List<Field> requiredNullableFields() {
+    public List<Field> exRequiredNullableFields() {
         return view().requiredNullableFields();
     }
 
-    public List<Field> nullWrittenFields() {
+    public List<Field> exNullWrittenFields() {
         return view().nullWrittenFields();
     }
 
     /** The properties that carry examples, each with its examples. */
-    public List<Map<String, Object>> exampleSets() {
+    public List<Map<String, Object>> exExampleSets() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         if (model.vars == null) {
             return rows;
@@ -272,7 +272,7 @@ public final class ElixirModelBlocks {
         for (final CodegenProperty property : model.vars) {
             final Object examples = property.vendorExtensions.get("pluralExamples");
             if (examples != null && ElixirTemplateView.isSet(examples)) {
-                rows.add(Map.of("examples", examples));
+                rows.add(Map.of("exExamples", examples));
             }
         }
         return rows;
@@ -282,7 +282,7 @@ public final class ElixirModelBlocks {
         return fieldRows(view().fields());
     }
 
-    public List<Map<String, Object>> structFields() {
+    public List<Map<String, Object>> exStructFields() {
         return fieldRows(view().structFields());
     }
 
@@ -298,24 +298,24 @@ public final class ElixirModelBlocks {
             row.put("runtimeType", String.valueOf(field.runtimeType()));
             row.put("comma", last ? "" : ",");
             row.put("structComma", !last || view().openProperties() ? "," : "");
-            row.put("deprecations", OptionalBlock.when(field.deprecated()));
-            row.put("readOnlys", OptionalBlock.when(field.readOnly()));
-            row.put("writeOnlys", OptionalBlock.when(field.writeOnly()));
+            row.put("exDeprecations", OptionalBlock.when(field.deprecated()));
+            row.put("exReadOnlys", OptionalBlock.when(field.readOnly()));
+            row.put("exWriteOnlys", OptionalBlock.when(field.writeOnly()));
             final String defaultText = field.defaultText();
-            row.put("defaults", ElixirTemplateView.isSet(defaultText) ? OptionalBlock.of(defaultText)
+            row.put("exDefaults", ElixirTemplateView.isSet(defaultText) ? OptionalBlock.of(defaultText)
                     : Collections.emptyList());
-            row.put("undefaulted", OptionalBlock.when(!ElixirTemplateView.isSet(defaultText)));
+            row.put("exUndefaulted", OptionalBlock.when(!ElixirTemplateView.isSet(defaultText)));
             final DecidedModel inline = field.inlineEnum();
             if (inline == null) {
-                row.put("inlineTypes", Collections.emptyList());
-                row.put("plainTypes", List.of(String.valueOf(field.runtimeType())));
+                row.put("exInlineTypes", Collections.emptyList());
+                row.put("exPlainTypes", List.of(String.valueOf(field.runtimeType())));
             } else {
                 final Map<String, Object> type = new HashMap<>();
                 put(type, "runtimeOpen", field.runtimeOpen());
                 put(type, "runtimeClose", field.runtimeClose());
                 type.put("members", memberRows(inline));
-                row.put("inlineTypes", List.of(type));
-                row.put("plainTypes", Collections.emptyList());
+                row.put("exInlineTypes", List.of(type));
+                row.put("exPlainTypes", Collections.emptyList());
             }
             rows.add(row);
         }
@@ -323,7 +323,7 @@ public final class ElixirModelBlocks {
     }
 
     /** The modules nested in the model for the fields that hold one value of an inline enum. */
-    public List<Map<String, Object>> inlineEnums() {
+    public List<Map<String, Object>> exInlineEnums() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Field field : view().structFields()) {
             final DecidedModel inline = field.inlineEnum();
@@ -334,7 +334,7 @@ public final class ElixirModelBlocks {
             row.put("typeName", inline.typeName());
             put(row, "wireLiteral", field.wireLiteral());
             row.put("members", memberRows(inline));
-            row.put("valueTypes", valueTypes(inline));
+            row.put("exValueTypes", valueTypes(inline));
             rows.add(row);
         }
         return rows;
@@ -344,31 +344,31 @@ public final class ElixirModelBlocks {
         return OptionalBlock.when(view().openProperties());
     }
 
-    public List<Map<String, Object>> typedAdditionalProperties() {
+    public List<Map<String, Object>> exTypedAdditionalProperties() {
         if (!view().typedAdditionalProperties()) {
             return Collections.emptyList();
         }
         final Map<String, Object> row = new HashMap<>();
         put(row, "additionalValueType", view().additionalValueType());
-        row.put("int32s", OptionalBlock.when(view().additionalShape() != null && view().additionalShape().int32()));
-        row.put("nullables",
+        row.put("exInt32s", OptionalBlock.when(view().additionalShape() != null && view().additionalShape().int32()));
+        row.put("exNullables",
                 OptionalBlock.when(view().additionalShape() != null && view().additionalShape().nullable()));
         return List.of(row);
     }
 
-    public List<Boolean> closures() {
+    public List<Boolean> exClosures() {
         return OptionalBlock.when(view().closed());
     }
 
-    public List<Boolean> requiredBlocks() {
+    public List<Boolean> exRequiredBlocks() {
         return OptionalBlock.when(view().hasRequired());
     }
 
-    public List<Map<String, Object>> enforcedFields() {
+    public List<Map<String, Object>> exEnforcedFields() {
         return fieldRows(view().enforcedFields());
     }
 
-    public List<Boolean> secretBlocks() {
+    public List<Boolean> exSecretBlocks() {
         return OptionalBlock.when(view().hasSecrets());
     }
 }

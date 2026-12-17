@@ -579,21 +579,21 @@ class BetterElixirCodegenTest {
                 "constructorParams", List.of(Map.of("name", "host"), Map.of("name", "token", "isCredential", true)),
                 "superArgs", List.of("host", "token")));
         BetterElixirCodegen.putSchemeBlocks(ctx);
-        assertThat(ctx).containsEntry("deprecations", List.of()).containsEntry("environments", List.of(true))
-                .containsEntry("metadataUrls", List.of("\"u\""))
-                .containsEntry("superArguments", List.of(
+        assertThat(ctx).containsEntry("exDeprecations", List.of()).containsEntry("exEnvironments", List.of(true))
+                .containsEntry("exMetadataUrls", List.of("\"u\""))
+                .containsEntry("exSuperArguments", List.of(
                         Map.of("text", "host", "comma", ",", "spacedComma", ", "),
                         Map.of("text", "token", "comma", "", "spacedComma", "")));
-        assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("credentials"))).hasSize(1);
+        assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("exCredentials"))).hasSize(1);
     }
 
     @Test
     void theListsOfASchemaErrorAreSeparated() {
         final Map<String, Object> context = new HashMap<>(Map.of("statuses", List.of("400", "404")));
         BetterElixirCodegen.putErrorSchemaLists(context);
-        assertThat(context).containsEntry("statusesSeparated", List.of(
+        assertThat(context).containsEntry("exStatusesSeparated", List.of(
                 Map.of("text", "400", "spacedComma", ", ", "pipe", " | "),
                 Map.of("text", "404", "spacedComma", "", "pipe", "")))
-                .doesNotContainKey("ancestorClassNamesSeparated");
+                .doesNotContainKey("exAncestorClassNamesSeparated");
     }
 }
