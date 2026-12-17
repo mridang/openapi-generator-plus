@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.dart;
 
+import io.github.mridang.codegen.generators.PresenceSyntax;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -997,6 +998,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     printStreamReturn(op, opDeco, decidedOperation(op).stream());
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
+                    decideParameterValues(op);
                     // Without the underscore that escapes a reserved word: enum_ is asked as enumWithHttpInfo.
                     opDeco.put("httpInfoName", op.operationId.replaceAll("_+$", "") + "WithHttpInfo");
                     op.vendorExtensions.put("op", opDeco);
@@ -1042,6 +1044,45 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return objs;
+    }
+
+    /** Spells the value each parameter hands to the serializer, for the forms of {@link #parameterSyntax()}. */
+    static void decideParameterValues(final CodegenOperation op) {
+        for (final List<CodegenParameter> params : List.of(
+                op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            for (final CodegenParameter p : params) {
+                final String field = "options." + p.paramName;
+                final String guarded = "(" + field + " == null ? null : stringifyDate(" + field + "!))";
+                final String plain = "stringifyDate(" + field + ")";
+                p.vendorExtensions.put("dartPathValue",
+                        parameterValue(p, p.paramName, "stringifyDate(" + p.paramName + ")"));
+                p.vendorExtensions.put("dartPlainValue", parameterValue(p, field, plain));
+                p.vendorExtensions.put("dartGuardedValue", parameterValue(p, field, guarded));
+                p.vendorExtensions.put("dartForcedValue", parameterValue(p, field, "stringifyDate(" + field + "!)"));
+                p.vendorExtensions.put("dartRequiredHeaderValue",
+                        parameterValue(p, field, p.isNullable ? guarded : plain));
+            }
+        }
+    }
+
+    private static String parameterValue(final CodegenParameter p, final String value, final String date) {
+        if (p.isDate) {
+            return date;
+        }
+        if (p.isArray && p.items != null && p.items.isDate) {
+            return "stringifyDates(" + value + ")";
+        }
+        return value;
+    }
+
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .form("pathValue", "*", "%{ext:dartPathValue}")
+                .form("plainValue", "*", "%{ext:dartPlainValue}")
+                .form("guardedValue", "*", "%{ext:dartGuardedValue}")
+                .form("forcedValue", "*", "%{ext:dartForcedValue}")
+                .form("requiredHeaderValue", "*", "%{ext:dartRequiredHeaderValue}");
     }
 
     /** A paged operation returns a paginator of its items and cursor. */

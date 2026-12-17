@@ -380,13 +380,10 @@ dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagi
 dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagingPage	1
 dart/api/operation_pages_interface.mustache	branch:vendorExtensions.decided.pagingToken	1
 dart/api/operation_pages_interface.mustache	lambda:dartDocLines	1
-dart/api/operation_prelude.mustache	branch:isArray	50
-dart/api/operation_prelude.mustache	branch:items.isDate	50
 dart/api/operation_prelude.mustache	branch:required	10
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.allowReserved	14
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.cookieStyle	6
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.emptyTextGuard	9
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.formAllowReserved	16
+dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.formAllowReserved	8
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.formStyled	8
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opAuthMethods	1
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opBodyParameter	2
@@ -396,8 +393,6 @@ dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMediaRa
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opHasMultipleConsumes	3
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.opMediaRangePrefixes	1
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.optionsMayBeAbsent	6
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.paramDate	50
-dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.paramNullable	2
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.paramOptionsRequired	14
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.partContentType	8
 dart/api/operation_prelude.mustache	branch:vendorExtensions.decided.partEncoded	8

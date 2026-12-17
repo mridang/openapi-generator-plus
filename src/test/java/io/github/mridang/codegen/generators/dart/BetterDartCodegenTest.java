@@ -781,6 +781,45 @@ class BetterDartCodegenTest {
 
 
   @Test
+  @DisplayName("the value a parameter hands to the serializer is spelled by its date shape")
+  void parameterValueForms() {
+    assertThat(valueForms(false, false, false, false))
+        .containsEntry("pathValue", "day")
+        .containsEntry("plainValue", "options.day")
+        .containsEntry("guardedValue", "options.day")
+        .containsEntry("forcedValue", "options.day")
+        .containsEntry("requiredHeaderValue", "options.day");
+    assertThat(valueForms(false, true, true, false))
+        .containsEntry("pathValue", "stringifyDates(day)")
+        .containsEntry("plainValue", "stringifyDates(options.day)")
+        .containsEntry("guardedValue", "stringifyDates(options.day)");
+    assertThat(valueForms(true, false, false, false))
+        .containsEntry("pathValue", "stringifyDate(day)")
+        .containsEntry("plainValue", "stringifyDate(options.day)")
+        .containsEntry("guardedValue", "(options.day == null ? null : stringifyDate(options.day!))")
+        .containsEntry("forcedValue", "stringifyDate(options.day!)")
+        .containsEntry("requiredHeaderValue", "stringifyDate(options.day)");
+    assertThat(valueForms(true, false, false, true))
+        .containsEntry("requiredHeaderValue", "(options.day == null ? null : stringifyDate(options.day!))");
+  }
+
+  private static Map<String, String> valueForms(
+      final boolean date, final boolean array, final boolean dateItems, final boolean nullable) {
+    final CodegenParameter parameter = new CodegenParameter();
+    parameter.paramName = "day";
+    parameter.isDate = date;
+    parameter.isArray = array;
+    parameter.isNullable = nullable;
+    parameter.items = new CodegenProperty();
+    parameter.items.isDate = dateItems;
+    final CodegenOperation op = new CodegenOperation();
+    op.queryParams.add(parameter);
+    BetterDartCodegen.decideParameterValues(op);
+    return new BetterDartCodegen().parameterSyntax()
+        .write(false, nullable, false, key -> parameter.vendorExtensions.get(key.substring(4)));
+  }
+
+  @Test
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }
