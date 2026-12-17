@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenModel;
 import io.github.mridang.codegen.generators.model.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -666,5 +668,14 @@ class BetterPythonCodegenTest {
         assertTrue(skills.contains("Refusal(error=RefusalError())"), skills);
         assertFalse(skills.contains("model_construct("), skills);
         assertFalse(skills.contains("Refusal(error=None)"), skills);
+    }
+
+    @Test
+    void aModelWithoutADescriptionIsDocumentedByItsName() {
+        final CodegenModel model = new CodegenModel();
+        model.classname = "Pet";
+        assertEquals("Pet", new BetterPythonCodegen().classDocstring(model));
+        model.description = "a * b";
+        assertEquals("a \\\\* b", new BetterPythonCodegen().classDocstring(model));
     }
 }

@@ -1271,4 +1271,29 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             row.put("decodeType", qualifier + row.get("returnType"));
         }
     }
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "minLength(|{limit}"),
+                Map.entry("maxLength", "maxLength(|{limit}"),
+                Map.entry("pattern", "pattern(|{pattern}"),
+                Map.entry("minimum", "minimum(|{number}"),
+                Map.entry("maximum", "maximum(|{number}"),
+                Map.entry("exclusiveMinimum", "exclusiveMinimum(|{number}"),
+                Map.entry("exclusiveMaximum", "exclusiveMaximum(|{number}"),
+                Map.entry("multipleOf", "multipleOf(|{number}"),
+                Map.entry("minItems", "minSize(|{limit}"),
+                Map.entry("maxItems", "maxSize(|{limit}"),
+                Map.entry("minProperties", "minEntries(|{limit}"),
+                Map.entry("maxProperties", "maxEntries(|{limit}"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String constraintPatternLiteral(final String pattern) {
+        return "\"" + escapeForJavaString(pattern) + "\"";
+    }
+
 }

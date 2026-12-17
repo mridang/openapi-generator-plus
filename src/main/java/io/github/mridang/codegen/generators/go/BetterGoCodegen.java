@@ -131,6 +131,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * clash with Go keywords and predeclared identifiers.
      */
     public BetterGoCodegen() {
+        declareImportFlags();
         outputFolder = Path.of("generated-code", "go").toString();
         embeddedTemplateDir = templateDir = "templates/go";
 
@@ -247,7 +248,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     public void processOpts() {
         super.processOpts();
-
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
@@ -294,32 +294,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                                         fragment.execute()))));
 
         additionalProperties.put(
-                "goIdentPart",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("[^A-Za-z0-9]", "")));
-
-        additionalProperties.put(
                 "goStringLiteral",
                 (Mustache.Lambda)
                         (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
-
-        additionalProperties.put(
-                "goLineComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replaceAll("\r?\n", "\n// ")));
-
-        additionalProperties.put(
-                "goBlockComment",
-                (Mustache.Lambda)
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*/", "*\\/")));
-
-        additionalProperties.put(
-                "goVarName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goVarName(fragment.execute().trim())));
 
         setModelPackage("");
         setApiPackage("");
@@ -1490,6 +1467,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
+                nameVariantVariables(modelMap);
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 final Object planned = extensions.get("libraryImportLines");
                 if (planned == null) {
@@ -1612,6 +1590,64 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return Map.of("api/response_headers.mustache", Path.of(
                 getOutputDir(), "pkg", "options",
                 NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
+    }
+
+
+    /** Names the local variable that holds each variant of the union a model is, if it is one. */
+    private void nameVariantVariables(final ModelMap model) {
+        final Object view = model.getModel().vendorExtensions.get("decided");
+        if (view instanceof DecidedModel) {
+            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+                variant.localName(goVarName(variant.name()));
+            }
+        }
+    }
+
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "constraintMinLength|limit: {limit}"),
+                Map.entry("maxLength", "constraintMaxLength|limit: {limit}"),
+                Map.entry("pattern", "constraintPattern|pattern: {pattern}"),
+                Map.entry("minimum", "constraintMinimum|limit: {limit}"),
+                Map.entry("maximum", "constraintMaximum|limit: {limit}"),
+                Map.entry("exclusiveMinimum", "constraintExclusiveMinimum|limit: {limit}"),
+                Map.entry("exclusiveMaximum", "constraintExclusiveMaximum|limit: {limit}"),
+                Map.entry("multipleOf", "constraintMultipleOf|limit: {limit}"),
+                Map.entry("minItems", "constraintMinItems|limit: {limit}"),
+                Map.entry("maxItems", "constraintMaxItems|limit: {limit}"),
+                Map.entry("minProperties", "constraintMinProperties|limit: {limit}"),
+                Map.entry("maxProperties", "constraintMaxProperties|limit: {limit}"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String constraintPatternLiteral(final String pattern) {
+        return "\"" + goStringBody(pattern) + "\"";
+    }
+
+
+    /** Declares the packages a generated file imports when the matching flag of the file is set, in order. */
+    private void declareImportFlags() {
+        final Map<String, String> standard = new LinkedHashMap<>();
+        standard.put("hasIntEnum", "strconv");
+        standard.put("hasIoImport", "io");
+        standard.put("hasNetipImport", "net/netip");
+        standard.put("hasStringsImport", "strings");
+        standard.put("hasTimeImport", "time");
+        additionalProperties.put("standardImportFlags", standard);
+        final Map<String, String> own = new LinkedHashMap<>();
+        own.put("hasModelImport", "models");
+        own.put("hasModelsImport", "models");
+        own.put("hasBodySourceImport", "internal/bodysource");
+        additionalProperties.put("ownImportFlags", own);
+        final Map<String, String> external = new LinkedHashMap<>();
+        external.put("hasUuidImport", "github.com/google/uuid");
+        external.put("hasCivilImport", "cloud.google.com/go/civil");
+        external.put("hasDecimalImport", "github.com/shopspring/decimal");
+        additionalProperties.put("externalImportFlags", external);
     }
 
 }

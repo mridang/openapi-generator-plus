@@ -757,7 +757,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 rawBody: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
-                operationId: "{{#lambda.stringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.stringLiteral}}",
+                operationId: "{{#lambda.stringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.stringLiteral}}",
                 urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
                 decodeByStatus: (status, body) =>
                 {

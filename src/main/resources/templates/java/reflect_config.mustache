@@ -7,13 +7,13 @@
     "allPublicConstructors": true,
     "allPublicFields": true,
     "allPublicMethods": true
-  }{{#vars}}{{#isEnum}},
+  }{{#vendorExtensions.decided.declaredEnumNames}},
   {
-    "name": "{{invokerPackage}}.models.{{classname}}${{enumName}}",
+    "name": "{{invokerPackage}}.models.{{classname}}${{{.}}}",
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
     "allPublicFields": true,
     "allPublicMethods": true
-  }{{/isEnum}}{{/vars}}{{/model}}{{^-last}},
+  }{{/vendorExtensions.decided.declaredEnumNames}}{{/model}}{{^-last}},
 {{/-last}}{{/models}}
 ]

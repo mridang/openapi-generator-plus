@@ -80,7 +80,7 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     public {{clientClassName}}(
         string host,
 {{#decided.clientClientSchemes}}
-        {{packageName}}.Auth{{#namespaceSuffix}}.{{namespaceSuffix}}{{/namespaceSuffix}}.{{className}}? {{argName}} = null,
+        {{packageName}}.{{authNamespace}}.{{className}}? {{argName}} = null,
 {{/decided.clientClientSchemes}}
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null)

@@ -4,34 +4,19 @@ package {{packageName}}
 import (
 	"context"
 	"fmt"
-{{#hasIoImport}}
-	"io"
-{{/hasIoImport}}
-{{#hasNetipImport}}
-	"net/netip"
-{{/hasNetipImport}}
-{{#hasStringsImport}}
-	"strings"
-{{/hasStringsImport}}
-{{#hasTimeImport}}
-	"time"
-{{/hasTimeImport}}
-{{#hasUuidImport}}
+{{#operations}}
+{{#decided.clientStandardImports}}
+	"{{{.}}}"
+{{/decided.clientStandardImports}}
+{{#decided.clientExternalImports}}
 
-	"github.com/google/uuid"
-{{/hasUuidImport}}
-{{#hasCivilImport}}
+	"{{{.}}}"
+{{/decided.clientExternalImports}}
 
-	"cloud.google.com/go/civil"
-{{/hasCivilImport}}
-{{#hasDecimalImport}}
-
-	"github.com/shopspring/decimal"
-{{/hasDecimalImport}}
-
-{{#hasModelsImport}}
-	. "{{packageName}}/pkg/models"
-{{/hasModelsImport}}
+{{#decided.clientOwnImports}}
+	. "{{packageName}}/pkg/{{{.}}}"
+{{/decided.clientOwnImports}}
+{{/operations}}
 {{#optionsImports}}
 {{#-first}}
 	opts "{{packageName}}/pkg/options"
@@ -55,7 +40,7 @@ type {{serverTypeName}}{{enumTypeName}} string
 
 const (
 {{#enumValues}}
-	{{serverTypeName}}{{enumTypeName}}{{#goIdentPart}}{{{name}}}{{/goIdentPart}} {{serverTypeName}}{{enumTypeName}} = "{{#goStringLiteral}}{{{value}}}{{/goStringLiteral}}"
+	{{serverTypeName}}{{enumTypeName}}{{{identifierPart}}} {{serverTypeName}}{{enumTypeName}} = "{{#goStringLiteral}}{{{value}}}{{/goStringLiteral}}"
 {{/enumValues}}
 )
 {{/hasEnumValues}}{{/serverVariables}}
@@ -97,7 +82,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 // {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
-// {{#goLineComment}}It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.{{/goLineComment}}
+// It belongs to the {{{decided.clientTagParentComment}}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
 // See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
@@ -186,17 +171,17 @@ var _ {{classname}}Interface = (*{{classname}})(nil)
 //
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-// {{#goLineComment}}{{{heading}}} example: {{{summary}}}{{/goLineComment}}
+// {{{decided.rowHeadingComment}}} example: {{{decided.rowSummaryComment}}}
 {{#hasDescription}}
 // {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
-// {{#goLineComment}}{{{value}}}{{/goLineComment}}
+// {{{decided.rowValueComment}}}
 {{/vendorExtensions.decided.opOperationExamples}}
 {{#vendorExtensions.decided.opHasExposedExtensions}}
 //
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-// {{#goLineComment}}Extension {{{name}}}: {{{value}}}{{/goLineComment}}
+// Extension {{{decided.rowNameComment}}}: {{{decided.rowValueComment}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 {{#vendorExtensions.decided.opHasErrorResponses}}
 //
@@ -227,7 +212,7 @@ func (a *{{classname}}) {{vendorExtensions.op.streamMethodName}}(ctx context.Con
 	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/goStringLiteral}}",
+		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
 		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
@@ -316,7 +301,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 	{{#vendorExtensions.decided.opStreamsBinary}}streamed, err := a.invokeApiForStream({{/vendorExtensions.decided.opStreamsBinary}}{{^vendorExtensions.decided.opStreamsBinary}}response, err := a.invokeApi({{/vendorExtensions.decided.opStreamsBinary}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{#goStringLiteral}}{{#operationIdOriginal}}{{{.}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/goStringLiteral}}",
+		operationID:  "{{#goStringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/goStringLiteral}}",
 		urlTemplate:  "{{#goStringLiteral}}{{{path}}}{{/goStringLiteral}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},

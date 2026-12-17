@@ -1,8 +1,10 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
+import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.FileCondition;
 
 
@@ -559,6 +561,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             }
             entry.put("paramName", paramName);
             entry.put("schemeLiteral", pythonStringBody(schemeId));
+            entry.put("moduleName", NamingConvention.SNAKE_CASE.apply(String.valueOf(scheme.get("className"))));
             out.add(entry);
         }
         return out;
@@ -702,6 +705,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put("headerCommentPrefix", "# ");
+        additionalProperties.put("headerCommentEscape", DocText.Escape.NONE);
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -906,23 +911,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put(
-                        "pyDocstring",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "")
-                                                .replace("*", "\\\\*")))
-                .put(
-                        "pyStar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("*", "\\\\*")))
-                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())))
-                .put(
-                        "hashComment",
-                        (fragment, writer) ->
-                                writer.write(
-                                        docText().comment(fragment.execute(), "# ")
-                                                .replace("\\\"\\\"\\\"", "\"\"\"")));
+                .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
     }
 
     /**
@@ -935,7 +924,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * @return the prose with every markup character escaped
      */
     static String toRstText(String text) {
-        return text.replaceAll("([\\\\*`|_])", "\\\\$1");
+        return DocText.Escape.RST.apply(text);
     }
 
     /**
@@ -972,6 +961,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
+                model.vendorExtensions.put("classDocstring", classDocstring(model));
                 if (!(model.vendorExtensions.get("decided") instanceof DecidedModel)) {
                     continue;
                 }
@@ -1399,6 +1389,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final Map<String, Object> context = new HashMap<>();
         context.put("exports", exports);
+        context.put("decided", DecidedClient.of(context, additionalProperties));
         final String content = renderOptionsTemplate("api/options_init.mustache", context);
         final String initPath =
                 Path.of(
@@ -1429,4 +1420,31 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         responseHeadersClasses.add(className);
     }
 
+
+    /** The docstring of a model class: its description, or its name when it has none. */
+    String classDocstring(final CodegenModel model) {
+        if (model.description == null || model.description.isEmpty()) {
+            return model.classname;
+        }
+        return DocText.Escape.RST_STAR.apply(docText().comment(model.description, ""));
+    }
+
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "isinstance(field_value, str) and len(field_value) < {limit}"),
+                Map.entry("maxLength", "isinstance(field_value, str) and len(field_value) > {limit}"),
+                Map.entry("pattern", "isinstance(field_value, str) and not _matches(field_value, {pattern})"),
+                Map.entry("minimum", "_is_number(field_value) and field_value < {limit}"),
+                Map.entry("maximum", "_is_number(field_value) and field_value > {limit}"),
+                Map.entry("exclusiveMinimum", "_is_number(field_value) and field_value <= {limit}"),
+                Map.entry("exclusiveMaximum", "_is_number(field_value) and field_value >= {limit}"),
+                Map.entry("multipleOf", "_is_number(field_value) and not _is_multiple_of(field_value, {limit})"),
+                Map.entry("minItems", "0 <= _size(field_value) < {limit}"),
+                Map.entry("maxItems", "_size(field_value) > {limit}"),
+                Map.entry("minProperties", "0 <= _size(field_value) < {limit}"),
+                Map.entry("maxProperties", "_size(field_value) > {limit}"));
+    }
 }

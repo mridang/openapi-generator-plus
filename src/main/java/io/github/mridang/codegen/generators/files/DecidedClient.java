@@ -1,6 +1,16 @@
 package io.github.mridang.codegen.generators.files;
 
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.swagger.v3.oas.models.ExternalDocumentation;
+import org.openapitools.codegen.CodegenModel;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -11,11 +21,17 @@ import javax.annotation.Nullable;
  * <p>The view reads the data of the template being rendered when the template asks, so what a
  * language adds or rewrites after the shared decisions were made is what the template sees.
  */
-public final class DecidedClient {
+public class DecidedClient {
 
   private final Map<String, Object> data;
 
-  private DecidedClient(Map<String, Object> data) {
+  /**
+   * A view over the data of the client, for a view of one thing that templates read as
+   * {@code decided} as well.
+   *
+   * @param data the template data of the client
+   */
+  protected DecidedClient(Map<String, Object> data) {
     this.data = data;
   }
 
@@ -27,6 +43,46 @@ public final class DecidedClient {
    */
   public static DecidedClient of(Map<String, Object> data) {
     return new DecidedClient(data);
+  }
+
+  /**
+   * The view of one generated file of several: what the file's own data decides first, and the data
+   * of the client for everything else.
+   *
+   * @param file the data of the file
+   * @param root the data of the client
+   * @return the view
+   */
+  public static DecidedClient of(Map<String, Object> file, Map<String, Object> root) {
+    return new DecidedClient(
+        new AbstractMap<String, Object>() {
+          @Override
+          @Nullable
+          public Object get(Object key) {
+            return file.containsKey(key) ? file.get(key) : root.get(key);
+          }
+
+          @Override
+          public Set<Map.Entry<String, Object>> entrySet() {
+            final Map<String, Object> merged = new HashMap<>(root);
+            merged.putAll(file);
+            return merged.entrySet();
+          }
+        });
+  }
+
+  /**
+   * The view of the operations of one generated file: what the operations decide first, then the
+   * file, then the client.
+   *
+   * @param operations the data of the operations
+   * @param file the data of the file
+   * @param root the data of the client
+   * @return the view
+   */
+  public static DecidedClient of(
+      Map<String, Object> operations, Map<String, Object> file, Map<String, Object> root) {
+    return of(operations, of(file, root).data());
   }
 
   /** The decided value of {@code clientSchemes}. */
@@ -285,5 +341,249 @@ public final class DecidedClient {
   @Nullable
   public Object clientHasInfoBlock() {
     return data.get("hasInfoBlock");
+  }
+
+  private DocText docText() {
+    return (DocText) Objects.requireNonNull(data.get("docText"));
+  }
+
+  private String text(String key) {
+    return Objects.toString(data.get(key), "");
+  }
+
+  /**
+   * A text as the body of the line comment that heads a file. A language whose file header is not
+   * written like its doc comments declares the prefix and the escaping of the header.
+   */
+  private String headerComment(String key) {
+    final String prefix = Objects.toString(data.get("headerCommentPrefix"), "// ");
+    final Object escape = data.get("headerCommentEscape");
+    return escape instanceof DocText.Escape
+        ? docText().comment(text(key), prefix, (DocText.Escape) escape)
+        : docText().comment(text(key), prefix);
+  }
+
+  /** The name of the API as the body of the line comment that heads a file. */
+  public String clientNameComment() {
+    return headerComment("appName");
+  }
+
+  /** The description of the API as the body of the line comment that heads a file. */
+  public String clientDescriptionComment() {
+    return headerComment("appDescriptionProse");
+  }
+
+  private static String xml(String value) {
+    return DocText.Escape.XML.apply(value);
+  }
+
+  /** The description of the package as XML text. */
+  public String clientDescriptionXml() {
+    return xml(DocText.Unescape.DOUBLE_QUOTED.apply(text("appDescription")));
+  }
+
+  /** The authors of the package as XML text. */
+  public String clientAuthorsXml() {
+    return xml(text("authors"));
+  }
+
+  /** The homepage of the package as XML text. */
+  public String clientHomepageXml() {
+    return xml(text("homepageUrl"));
+  }
+
+  /** The repository of the package as XML text. */
+  public String clientRepositoryXml() {
+    return xml(text("repositoryUrl"));
+  }
+
+  private String rst(String value) {
+    return DocText.Escape.RST.apply(docText().singleLine(value));
+  }
+
+  /** The summary of the tag of the file being rendered, as one line of reStructuredText. */
+  public String clientTagSummaryRst() {
+    return rst(text("tagSummary"));
+  }
+
+  /** The description of the tag of the file being rendered, as one line of reStructuredText. */
+  public String clientTagDescriptionRst() {
+    return rst(text("tagDescription"));
+  }
+
+  /** The sentence that names the parent of the tag, as one line of reStructuredText. */
+  public String clientTagParentRst() {
+    return rst("It belongs to the " + text("tagParent") + " API group.");
+  }
+
+  /** The link text of the external documentation of the tag, as one line of reStructuredText. */
+  public String clientTagDocsRst() {
+    final Object docs = data.get("tagExternalDocs");
+    final Object description =
+        docs instanceof Map
+            ? ((Map<?, ?>) docs).get("description")
+            : docs instanceof ExternalDocumentation
+                ? ((ExternalDocumentation) docs).getDescription()
+                : null;
+    return rst(Objects.toString(description, ""));
+  }
+
+  private String continued(String value) {
+    return value.replaceAll("\r?\n", "\n// ");
+  }
+
+  /** The parent of the tag of the file being rendered, with its lines kept in a line comment. */
+  public String clientTagParentComment() {
+    return continued(docText().comment(text("tagParent")));
+  }
+
+  private List<Object> flagged(String table) {
+    final List<Object> paths = new ArrayList<>();
+    final Object declared = data.get(table);
+    if (declared instanceof Map) {
+      for (final Map.Entry<?, ?> entry : ((Map<?, ?>) declared).entrySet()) {
+        if (Boolean.TRUE.equals(data.get(String.valueOf(entry.getKey())))) {
+          paths.add(entry.getValue());
+        }
+      }
+    }
+    return paths;
+  }
+
+  /**
+   * The packages of the standard library that the file being rendered imports when it needs them, in
+   * the order the language declares under {@code standardImportFlags}.
+   */
+  public List<Object> clientStandardImports() {
+    return flagged("standardImportFlags");
+  }
+
+  /** The third-party packages the file being rendered imports, as declared under {@code externalImportFlags}. */
+  public List<Object> clientExternalImports() {
+    return flagged("externalImportFlags");
+  }
+
+  /** The packages of the client itself that the file being rendered imports, as declared under {@code ownImportFlags}. */
+  public List<Object> clientOwnImports() {
+    return flagged("ownImportFlags");
+  }
+
+  /** The lower-case names of the headers that carry an API key. */
+  public List<Object> clientApiKeyHeaderLiterals() {
+    final List<Object> names = new ArrayList<>();
+    final Object entries = data.get("apiKeyHeaderNames");
+    for (final Object entry : entries instanceof List ? (List<?>) entries : List.of()) {
+      final Object lowered = entry instanceof Map ? ((Map<?, ?>) entry).get("nameLower") : null;
+      if (lowered != null && !lowered.toString().isEmpty()) {
+        names.add(lowered);
+      }
+    }
+    return names;
+  }
+
+  /**
+   * The view of one row of shared template data (a server, a server variable, a response), which
+   * also answers everything the client view answers.
+   *
+   * @param root the template data of the client
+   * @param row the row
+   * @return the view
+   */
+  public static Row row(Map<String, Object> root, Map<String, ?> row) {
+    return new Row(root, row);
+  }
+
+  /**
+   * Gives every row of a list its view, under {@code decided}.
+   *
+   * @param root the template data of the client
+   * @param rows the rows, or null
+   */
+  @SuppressWarnings("unchecked")
+  public static void decideRows(Map<String, Object> root, @Nullable Object rows) {
+    for (final Object row : rows instanceof List ? (List<?>) rows : List.of()) {
+      ((Map<String, Object>) row).put("decided", row(root, (Map<String, Object>) row));
+    }
+  }
+
+  /** One row of shared template data. */
+  public static final class Row extends DecidedClient {
+
+    private final Map<String, ?> row;
+
+    Row(Map<String, Object> root, Map<String, ?> row) {
+      super(root);
+      this.row = row;
+    }
+
+    private String field(String key) {
+      return Objects.toString(row.get(key), "");
+    }
+
+    private String lines(String key) {
+      return field(key).replaceAll("\r?\n", "\n// ");
+    }
+
+    /** The heading of an example, with its lines kept in a line comment. */
+    public String rowHeadingComment() {
+      return lines("heading");
+    }
+
+    /** The summary of an example, with its lines kept in a line comment. */
+    public String rowSummaryComment() {
+      return lines("summary");
+    }
+
+    /** The value of an example or an extension, with its lines kept in a line comment. */
+    public String rowValueComment() {
+      return lines("value");
+    }
+
+    /** The name of an extension, with its lines kept in a line comment. */
+    public String rowNameComment() {
+      return lines("name");
+    }
+
+    private String docstring(String key) {
+      return DocText.Escape.RST_STAR.apply(
+          ((DocText) Objects.requireNonNull(data().get("docText"))).comment(field(key), ""));
+    }
+
+    /** The description of the row as text of a docstring, with stars escaped. */
+    public String rowDocstring() {
+      return docstring("description");
+    }
+
+    /** The description of the server as text of a docstring, with stars escaped. */
+    public String rowServerDocstring() {
+      return docstring("serverDescription");
+    }
+
+    /** The URL of the server as text of a block comment. */
+    public String rowUrlBlockComment() {
+      return DocText.Escape.BLOCK_END.apply(field("serverUrl"));
+    }
+
+    /** The description of the server as one line of a block comment. */
+    public String rowDescriptionBlockComment() {
+      return DocText.Escape.BLOCK_END.apply(
+          ((DocText) Objects.requireNonNull(data().get("docText"))).line(field("serverDescription")));
+    }
+
+    /** Whether the model of a round-trip test is compared with the equality operator of the language. */
+    public boolean rowComparesByOperator() {
+      if (Boolean.TRUE.equals(row.get("isEnum"))) {
+        return true;
+      }
+      final Object model = row.get("model");
+      final Object view =
+          model instanceof CodegenModel ? ((CodegenModel) model).vendorExtensions.get("decided") : null;
+      final Integer arity = view instanceof DecidedModel ? ((DecidedModel) view).genericArity() : null;
+      return arity != null;
+    }
+  }
+
+  final Map<String, Object> data() {
+    return data;
   }
 }

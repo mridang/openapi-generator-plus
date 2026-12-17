@@ -52,6 +52,11 @@ public final class DecidedOperationView {
         return operation.getHasFormParams();
     }
 
+    /** The operation id as the name of a local declaration. */
+    public String opLocalName() {
+        return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(operation.operationId);
+    }
+
     /** Whether the operation declares security schemes. */
     public boolean opAuthMethods() {
         return operation.hasAuthMethods;

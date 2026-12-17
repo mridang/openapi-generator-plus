@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.model.DocText;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -193,6 +194,27 @@ public final class DecidedParameter {
     /** Whether the parameter is base64 text. */
     public boolean paramByteArray() {
         return parameter.isByteArray;
+    }
+
+    /** How the language writes prose into its documentation comments. */
+    @Nullable
+    private DocText docText;
+
+    /**
+     * Sets how the language writes prose into its documentation comments.
+     *
+     * @param text the doc comment rules of the language
+     * @return this view
+     */
+    public DecidedParameter withDocText(DocText text) {
+        this.docText = text;
+        return this;
+    }
+
+    /** The description as one line of a docstring, with the stars of reStructuredText escaped. */
+    public String paramDocstringLine() {
+        final String description = parameter.description == null ? "" : parameter.description;
+        return DocText.Escape.RST_STAR.apply(Objects.requireNonNull(docText).singleLine(description));
     }
 
     /** Whether the parameter is raw bytes. */

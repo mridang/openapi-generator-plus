@@ -144,4 +144,25 @@ class DocTextTest {
         DocText text = new DocText(io.github.mridang.codegen.generators.node.NodeModelDescriptor.DESCRIPTOR);
         org.junit.jupiter.api.Assertions.assertEquals(" a *\\/ b ", text.line(" a */ \n  b\n"));
     }
+
+    @Test
+    void reStructuredTextMarkupIsEscaped() {
+        assertEquals("a\\*b \\`c\\` d\\_e \\|f", DocText.Escape.RST.apply("a*b `c` d_e |f"));
+    }
+
+    @Test
+    void onlyTheStarOfADocstringIsEscaped() {
+        assertEquals("a\\\\*b `c`", DocText.Escape.RST_STAR.apply("a*b `c`"));
+    }
+
+    @Test
+    void onlyTheTerminatorOfABlockCommentIsEscaped() {
+        assertEquals("a *\\/ <b>", DocText.Escape.BLOCK_END.apply("a */ <b>"));
+    }
+
+    @Test
+    void aCommentWithItsOwnEscapingDoesNotUseTheDocEscaping() {
+        assertEquals("a <b>\n# c",
+                of(JavaModelDescriptor.DESCRIPTOR).comment("a <b>\nc", "# ", DocText.Escape.NONE));
+    }
 }

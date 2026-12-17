@@ -1023,6 +1023,24 @@ public final class DecidedModel {
         @Nullable
         private String anyText;
 
+        @Nullable
+        private String localName;
+
+        /**
+         * Sets the name of a local variable that holds a value of this variant.
+         *
+         * @param name the name
+         */
+        public void localName(String name) {
+            this.localName = name;
+        }
+
+        /** The name of a local variable that holds a value of this variant. */
+        @Nullable
+        public String localName() {
+            return localName;
+        }
+
         /** Records that the variant refers to a tuple, which a language may write as an alias with no class. */
         Variant tupleReference(boolean tuple) {
             this.tupleReference = tuple;
@@ -1726,6 +1744,44 @@ public final class DecidedModel {
     @Nullable
     public String rawType() {
         return rawType;
+    }
+
+    private List<String> declaredEnumNames = List.of();
+
+    /**
+     * Records what openapi-generator and the shared passes state about the model this view is printed
+     * for.
+     *
+     * @param model the processed model
+     */
+    public void noteModel(org.openapitools.codegen.CodegenModel model) {
+        List<String> names = new java.util.ArrayList<>();
+        for (org.openapitools.codegen.CodegenProperty property : model.vars) {
+            if (property.isEnum) {
+                names.add(String.valueOf(property.enumName));
+            }
+        }
+        this.declaredEnumNames = List.copyOf(names);
+    }
+
+    /** The names of the enum types declared inside the model, in property order. */
+    public List<String> declaredEnumNames() {
+        return declaredEnumNames;
+    }
+
+    /** True when the values of the additional properties end in a duration. */
+    public boolean additionalDurations() {
+        return additionalShape != null && additionalShape.leaf().duration();
+    }
+
+    /** True when the additional properties hold bytes. */
+    public boolean additionalBytes() {
+        return additionalShape != null && additionalShape.bytes();
+    }
+
+    /** The name of the type as the name of a local declaration. */
+    public String variableName() {
+        return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(typeName());
     }
 
     public ModelId id() {

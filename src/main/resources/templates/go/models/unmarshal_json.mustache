@@ -62,13 +62,11 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 			return fmt.Errorf("additional property '%s' must not be null in {{classname}}", key)
 		}
 {{/additionalNullable}}
-{{#additionalShape}}
-{{#bytes}}
+{{#additionalBytes}}
 		if err := checkBase64(key, value); err != nil {
 			return err
 		}
-{{/bytes}}
-{{/additionalShape}}
+{{/additionalBytes}}
 {{/typedAdditionalProperties}}
 		var extra {{{additionalPropertiesType}}}
 		if err := unmarshalValue(value, &extra); err != nil {

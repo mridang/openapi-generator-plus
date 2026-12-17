@@ -99,7 +99,7 @@ func constraintRegexp(pattern string) *regexp.Regexp {
 
 var constraints{{classname}}{{name}} = []constraintCheck{
 {{#checks}}
-	{kind: {{#isMinLength}}constraintMinLength{{/isMinLength}}{{#isMaxLength}}constraintMaxLength{{/isMaxLength}}{{#isPattern}}constraintPattern{{/isPattern}}{{#isMinimum}}constraintMinimum{{/isMinimum}}{{#isMaximum}}constraintMaximum{{/isMaximum}}{{#isExclusiveMinimum}}constraintExclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}constraintExclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}constraintMultipleOf{{/isMultipleOf}}{{#isMinItems}}constraintMinItems{{/isMinItems}}{{#isMaxItems}}constraintMaxItems{{/isMaxItems}}{{#isMinProperties}}constraintMinProperties{{/isMinProperties}}{{#isMaxProperties}}constraintMaxProperties{{/isMaxProperties}}, {{^isPattern}}limit: {{{limit}}}, {{/isPattern}}{{#isPattern}}pattern: "{{#goStringLiteral}}{{{pattern}}}{{/goStringLiteral}}", {{/isPattern}}rule: "{{#goStringLiteral}}{{{message}}}{{/goStringLiteral}}"},
+	{kind: {{checkOpen}}, {{{checkOperand}}}, rule: "{{#goStringLiteral}}{{{message}}}{{/goStringLiteral}}"},
 {{/checks}}
 }
 {{/hasChecks}}

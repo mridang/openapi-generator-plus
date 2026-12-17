@@ -11,7 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -145,6 +147,50 @@ public final class ConstraintChecks {
         view.put("strict", field != null && field.strict());
         final Shape shape = field != null ? field.shape() : null;
         view.put("decimalNumber", shape != null && shape.declaredDecimalNumber());
+    }
+
+    /**
+     * Writes every check of the marked models in a language's syntax. The language declares, for each
+     * keyword, the text of the check with {@code {limit}}, {@code {number}} (the limit as a
+     * floating-point literal) and {@code {pattern}} (the pattern as a string literal) in place of the
+     * operand. A text with a {@code |} is split there into {@code checkOpen} and {@code checkOperand};
+     * one without is the {@code checkOperand}.
+     *
+     * @param models the models {@link #mark} returned
+     * @param syntax the text of each check, by keyword; empty when the language's template branches itself
+     * @param literal how the language writes a string literal
+     */
+    public static void spell(
+            List<CodegenModel> models, Map<String, String> syntax, UnaryOperator<String> literal) {
+        if (syntax.isEmpty()) {
+            return;
+        }
+        for (final CodegenModel model : models) {
+            for (final Object prop : (List<?>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps"))) {
+                for (final Object entry : (List<?>) Objects.requireNonNull(((Map<?, ?>) prop).get("checks"))) {
+                    @SuppressWarnings("unchecked")
+                    final Map<String, Object> check = (Map<String, Object>) entry;
+                    spell(check, syntax, literal);
+                }
+            }
+        }
+    }
+
+    static void spell(Map<String, Object> check, Map<String, String> syntax, UnaryOperator<String> literal) {
+        final String text = syntax.get(String.valueOf(check.get("keyword")));
+        if (text == null) {
+            throw new IllegalArgumentException("No syntax for the constraint " + check.get("keyword"));
+        }
+        final int split = text.indexOf('|');
+        check.put("checkOpen", split < 0 ? "" : text.substring(0, split));
+        String operand = text.substring(split + 1)
+                .replace("{limit}", String.valueOf(check.get("limit")))
+                .replace("{number}", String.valueOf(check.get("limitDouble")));
+        final Object pattern = check.get("pattern");
+        if (pattern != null) {
+            operand = operand.replace("{pattern}", literal.apply(pattern.toString()));
+        }
+        check.put("checkOperand", operand);
     }
 
     /**

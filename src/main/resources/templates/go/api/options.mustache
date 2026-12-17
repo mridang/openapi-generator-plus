@@ -3,36 +3,16 @@
 package {{packageName}}
 
 import (
-{{#hasIntEnum}}
-	"strconv"
-{{/hasIntEnum}}
-{{#hasIoImport}}
-	"io"
-{{/hasIoImport}}
-{{#hasNetipImport}}
-	"net/netip"
-{{/hasNetipImport}}
-{{#hasTimeImport}}
-	"time"
-{{/hasTimeImport}}
-{{#hasModelImport}}
-	. "{{moduleName}}/pkg/models"
-{{/hasModelImport}}
-{{#hasBodySourceImport}}
-	. "{{moduleName}}/pkg/internal/bodysource"
-{{/hasBodySourceImport}}
-{{#hasUuidImport}}
+{{#decided.clientStandardImports}}
+	"{{{.}}}"
+{{/decided.clientStandardImports}}
+{{#decided.clientOwnImports}}
+	. "{{moduleName}}/pkg/{{{.}}}"
+{{/decided.clientOwnImports}}
+{{#decided.clientExternalImports}}
 
-	"github.com/google/uuid"
-{{/hasUuidImport}}
-{{#hasCivilImport}}
-
-	"cloud.google.com/go/civil"
-{{/hasCivilImport}}
-{{#hasDecimalImport}}
-
-	"github.com/shopspring/decimal"
-{{/hasDecimalImport}}
+	"{{{.}}}"
+{{/decided.clientExternalImports}}
 )
 
 {{#params}}

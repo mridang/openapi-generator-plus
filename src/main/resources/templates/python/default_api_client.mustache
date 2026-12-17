@@ -1528,11 +1528,9 @@ class DefaultApiClient:
         'authorization',
         'cookie',
         'proxy-authorization',
-        {{#decided.clientApiKeyHeaderNames}}
-        {{#nameLower}}
-        {{#lambda.quotedLiteral}}{{{nameLower}}}{{/lambda.quotedLiteral}},
-        {{/nameLower}}
-        {{/decided.clientApiKeyHeaderNames}}
+        {{#decided.clientApiKeyHeaderLiterals}}
+        {{#lambda.quotedLiteral}}{{{.}}}{{/lambda.quotedLiteral}},
+        {{/decided.clientApiKeyHeaderLiterals}}
     ])
 
     # Body-related headers that must be cleared when the follow-up has

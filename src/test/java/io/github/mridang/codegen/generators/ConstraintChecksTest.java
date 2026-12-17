@@ -303,4 +303,44 @@ class ConstraintChecksTest {
     final Map<String, Object> ext = (Map<String, Object>) Objects.requireNonNull(view.get("vendorExtensions"));
     assertEquals("\\$parent", ext.get("wireLiteral"));
   }
+
+  @Test
+  void aCheckIsSplitIntoItsOpeningAndItsOperand() {
+    final Map<String, Object> check = new java.util.HashMap<>();
+    check.put("keyword", "minimum");
+    check.put("limit", "3");
+    check.put("limitDouble", "3.0");
+    ConstraintChecks.spell(check, Map.of("minimum", "Minimum((double?) |{number}"), text -> text);
+    assertEquals("Minimum((double?) ", check.get("checkOpen"));
+    assertEquals("3.0", check.get("checkOperand"));
+  }
+
+  @Test
+  void aCheckWithoutASplitIsAllOperand() {
+    final Map<String, Object> check = new java.util.HashMap<>();
+    check.put("keyword", "maxLength");
+    check.put("limit", "5");
+    ConstraintChecks.spell(check, Map.of("maxLength", "len(v) > {limit}"), text -> text);
+    assertEquals("", check.get("checkOpen"));
+    assertEquals("len(v) > 5", check.get("checkOperand"));
+  }
+
+  @Test
+  void aPatternIsWrittenAsALiteralAndIsNotReadForPlaceholders() {
+    final Map<String, Object> check = new java.util.HashMap<>();
+    check.put("keyword", "pattern");
+    check.put("limit", "9");
+    check.put("pattern", "a|{limit}");
+    ConstraintChecks.spell(check, Map.of("pattern", "pattern(|{pattern}"), text -> "'" + text + "'");
+    assertEquals("'a|{limit}'", check.get("checkOperand"));
+  }
+
+  @Test
+  void aKeywordTheLanguageDeclaresNoSyntaxForIsRefused() {
+    final Map<String, Object> check = new java.util.HashMap<>();
+    check.put("keyword", "multipleOf");
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> ConstraintChecks.spell(check, Map.of("minimum", "x"), text -> text));
+  }
 }

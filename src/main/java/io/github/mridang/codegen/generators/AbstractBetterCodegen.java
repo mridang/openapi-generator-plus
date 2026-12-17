@@ -1057,6 +1057,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Object models = objs.get("models");
         if (models instanceof List) {
             objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
+            decideRoundTripRows(objs);
         }
         for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
                 {"streamsJsonLines", "jsonLinesStream"}, {"hasPagesMethod", "paged"}}) {
@@ -1234,6 +1235,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
         additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("docText", docText());
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -1334,8 +1336,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                     () -> varMap.put("hasEnumValues", false));
                     varList.add(varMap);
                 }
+                DecidedClient.decideRows(additionalProperties, varList);
                 serverMap.put("serverVariables", varList);
             }
+            serverMap.put("decided", DecidedClient.row(additionalProperties, serverMap));
             serverList.add(serverMap);
         }
         final boolean anyServerHasVariables =
@@ -5943,7 +5947,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
-                DecidedResponseHeaders.of(op, typeStem, responseHeaderDialect());
+                DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect());
         decidedResponseHeaders.put(op, headers);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
@@ -6286,7 +6290,44 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
-        op.vendorExtensions.put("decidedCall", DecidedCall.of(op, d));
+        final DecidedCall call = DecidedCall.of(op, d);
+        op.vendorExtensions.put("decidedCall", call);
+        mirrorDecidedCall(op, call);
+    }
+
+    /**
+     * Puts the decided call on the servers and parameters of the operation. Each carries vendor
+     * extensions of its own, so a template inside their loops would otherwise not find it.
+     */
+    private void mirrorDecidedCall(CodegenOperation op, DecidedCall call) {
+        if (op.servers != null) {
+            for (final CodegenServer s : op.servers) {
+                if (s != null) {
+                    s.vendorExtensions.put("decidedCall", call);
+                }
+            }
+        }
+        final List<List<CodegenParameter>> lists = new ArrayList<>();
+        lists.add(op.allParams);
+        lists.add(op.queryParams);
+        lists.add(op.headerParams);
+        lists.add(op.formParams);
+        lists.add(op.cookieParams);
+        lists.add(op.pathParams);
+        lists.add(op.bodyParams);
+        if (op.bodyParam != null) {
+            lists.add(List.of(op.bodyParam));
+        }
+        for (final List<CodegenParameter> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenParameter p : list) {
+                if (p != null) {
+                    p.vendorExtensions.put("decidedCall", call);
+                }
+            }
+        }
     }
 
     /**
@@ -6629,7 +6670,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("hasPluralExamples", !examples.isEmpty());
 
         param.vendorExtensions.put("decided", DecidedParameter.of(
-                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document()));
+                param, typeMapping.get("string"), accessorName(param.paramName), isOpenApi32Document())
+                .withDocText(docText()));
 
         // D164: allowReserved on a form-urlencoded field through its Encoding Object.
         final boolean allowReserved = Boolean.TRUE.equals(param.vendorExtensions.get("allowReserved"));
@@ -7625,6 +7667,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             objs.put("hasAnyAuthMethods", anyOpHasAuth);
             objs.put("hasAnySecurityNoneOp", anySecurityNoneOp);
+            objs.getOperations().put("decided", DecidedClient.of(objs.getOperations(), objs, additionalProperties));
             if (ops != null) {
                 enrichOperationServers(ops, operations);
                 generateOptionsFilesForOps(ops, objs);
@@ -8121,21 +8164,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
                             for (final Map<String, String> ev : enumVals) {
                                 ev.put("nameLowercase", String.valueOf(ev.get("name")).toLowerCase(Locale.ROOT));
+                                ev.put("identifierPart", String.valueOf(ev.get("name")).replaceAll("[^A-Za-z0-9]", ""));
                             }
                             varMap.put("enumValues", enumVals);
                             final Map<String, Object> serverEnum = new HashMap<>(varMap);
                             serverEnum.put("typeName", enumTypeName);
                             serverEnum.put("variantName", variantName);
+                            serverEnum.put("decided", DecidedClient.row(additionalProperties, serverEnum));
                             serverEnums.add(serverEnum);
                         }
                         varMap.put("variableType", hasEnum
                                 ? String.valueOf(typeDef.get("serverTypeName")) + varMap.get("enumTypeName")
                                 : typeMapping.getOrDefault("string", "string"));
                         varMap.put("variableValueSuffix", hasEnum ? serverEnumValueSuffix() : "");
+                        varMap.put("decided", DecidedClient.row(additionalProperties, varMap));
                         vars.add(varMap);
                     }
                     variant.put("serverVariables", vars);
                 }
+                variant.put("decided", DecidedClient.row(additionalProperties, variant));
                 variants.add(variant);
             }
             typeDef.put("variants", variants);
@@ -8484,6 +8531,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D169: the request body and success response examples.
         final List<Map<String, Object>> examples = new OperationExamples(io.github.mridang.codegen.generators.model.DocExamples::named, io.github.mridang.codegen.generators.model.DocExamples::render)
                 .of(openAPI, operation);
+        DecidedClient.decideRows(additionalProperties, examples);
         opDecorator.put("operationExamples", examples);
         opDecorator.put("hasOperationExamples", !examples.isEmpty());
         // D168, D169: description and example of each declared success response header, read
@@ -8491,6 +8539,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("declaredResponseHeaders", declaredResponseHeaders(operation));
         // D170: the vendor extensions the exposedExtensions option names.
         final List<Map<String, Object>> exposed = ExposedExtensions.of(operation, additionalProperties.get("exposedExtensions"));
+        DecidedClient.decideRows(additionalProperties, exposed);
         opDecorator.put("exposedExtensions", exposed);
         opDecorator.put("hasExposedExtensions", !exposed.isEmpty());
         return op;
@@ -8803,7 +8852,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         DocExamples.captureForParameters(optionsParams);
         final DecidedOptions options =
                 DecidedOptions.of(op, optionsParams, className, AbstractBetterCodegen::isRequiredNullableQuery);
-        return completeOptions(options) ? renderOptionsTemplate("api/options.mustache", options.context()) : null;
+        if (!completeOptions(options)) {
+            return null;
+        }
+        options.context().put("decided", DecidedClient.of(options.context(), additionalProperties));
+        return renderOptionsTemplate("api/options.mustache", options.context());
     }
 
     /**
@@ -9838,6 +9891,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** Gives the rows of the round-trip test the decided view its template reads. */
+    private void decideRoundTripRows(final Map<String, Object> objs) {
+        for (final String key : List.of("roundTripModels", "roundTripSchemaChunks")) {
+            if (objs.get(key) instanceof List) {
+                @SuppressWarnings("unchecked")
+                final List<Map<String, Object>> rows = (List<Map<String, Object>>) objs.get(key);
+                DecidedClient.decideRows(additionalProperties, rows);
+            }
+        }
+    }
+
+    /**
+     * How the constraint validator of the language writes each check, by keyword, in the form
+     * {@link ConstraintChecks#spell} reads. Empty for a language whose template branches on the keyword.
+     */
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.of();
+    }
+
+    /** How the constraint validator of the language writes the pattern of a check. */
+    protected String constraintPatternLiteral(String pattern) {
+        return modelDescriptor().stringLiteral(pattern);
+    }
+
+    /** Gives the decided view of every model what only the processed model states. */
+    private static void noteModels(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.vendorExtensions.get("decided") instanceof DecidedModel) {
+                    ((DecidedModel) model.vendorExtensions.get("decided")).noteModel(model);
+                }
+            }
+        }
+    }
+
     /** Collects the components a schema composes through {@code oneOf} and {@code anyOf}, looking through {@code allOf} and its references. */
     @SuppressWarnings("rawtypes")
     private static void composedVariantNames(final Map<String, Schema<?>> components, final Schema<?> schema,
@@ -10020,6 +10109,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         SpelledDefaults.overlay(result, modelDescriptor(), this::expandModelLayout);
+        noteModels(result);
+        ConstraintChecks.spell(constraintModels, constraintCheckSyntax(), this::constraintPatternLiteral);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {

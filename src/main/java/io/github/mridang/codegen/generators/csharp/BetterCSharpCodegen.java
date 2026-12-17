@@ -582,7 +582,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             envNames.put(String.valueOf(envVar.get("field")), String.valueOf(envVar.get("envName")));
         }
         final String superCall = CSharpSchemeArguments.SUPER.joined(spec, envNames);
-        final String namespaceSuffix = spec.isOAuth() ? "OAuth" : null;
         if (spec.kind() == SchemeKind.BEARER) {
             ctx.put("isBearer", true);
         }
@@ -596,11 +595,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             credentialParams.add(param);
         }
         ctx.put("imports", List.of());
+        ctx.put("authNamespace", authNamespace(spec));
         ctx.put("credentialParams", credentialParams);
         ctx.put("superCall", superCall);
-        if (namespaceSuffix != null) {
-            ctx.put("namespaceSuffix", namespaceSuffix);
-        }
         /* D190: the declared metadata URL becomes a const on the class and a test row. */
         final String metadataUrlLiteral = Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
                 ? escapeStringLiteralBody(String.valueOf(ctx.get("oauth2MetadataUrl")))
@@ -609,9 +606,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             ctx.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
         }
         if (spec.isPrimary()) {
-            recordSchemeAuthTest(spec, namespaceSuffix, envVars, metadataUrlLiteral);
+            recordSchemeAuthTest(spec, envVars, metadataUrlLiteral);
         }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /** The namespace of an authenticator, below the root namespace of the package. */
+    private static String authNamespace(final SchemeAuthSpec spec) {
+        return spec.isOAuth() ? "Auth.OAuth" : "Auth";
     }
 
     /** Whether a credential field is a {@code Uri} in C#, read from its variable as text. */
@@ -638,7 +640,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             justification = "keyIn values are ASCII-only OpenAPI location strings (header/query/cookie)")
     private void recordSchemeAuthTest(
             final SchemeAuthSpec spec,
-            @Nullable final String namespaceSuffix,
             final List<Map<String, Object>> envVars,
             @Nullable final String metadataUrlLiteral) {
         final Map<String, Object> entry = new HashMap<>();
@@ -650,9 +651,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         final String emptyVariableBhv = EMPTY_VARIABLE_BHV.getOrDefault((String) entry.get("className"), "");
         entry.put("emptyVariableBhv", emptyVariableBhv);
         entry.put("hasEmptyVariableBhv", !emptyVariableBhv.isEmpty());
-        if (namespaceSuffix != null) {
-            entry.put("namespaceSuffix", namespaceSuffix);
-        }
+        entry.put("authNamespace", authNamespace(spec));
         entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
         entry.put("isBearer", spec.kind() == SchemeKind.BEARER);
         entry.put("isDigest", spec.kind() == SchemeKind.DIGEST);
@@ -717,9 +716,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 scheme.put("paramName", arg);
                 scheme.put("argName", CSHARP_KEYWORDS.contains(arg) ? "@" + arg : arg);
                 scheme.put("className", spec.className());
-                if (spec.isOAuth()) {
-                    scheme.put("namespaceSuffix", "OAuth");
-                }
+                scheme.put("authNamespace", authNamespace(spec));
                 clientSchemes.add(scheme);
             }
         }
@@ -1030,6 +1027,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
                 .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
+    }
+
+
+    /** How the constraint validator writes each check. */
+    @Override
+    protected Map<String, String> constraintCheckSyntax() {
+        return Map.ofEntries(
+                Map.entry("minLength", "MinLength(|{limit}"),
+                Map.entry("maxLength", "MaxLength(|{limit}"),
+                Map.entry("pattern", "Pattern(|{pattern}"),
+                Map.entry("minimum", "Minimum((double?) |{number}"),
+                Map.entry("maximum", "Maximum((double?) |{number}"),
+                Map.entry("exclusiveMinimum", "ExclusiveMinimum((double?) |{number}"),
+                Map.entry("exclusiveMaximum", "ExclusiveMaximum((double?) |{number}"),
+                Map.entry("multipleOf", "MultipleOf(|{number}"),
+                Map.entry("minItems", "MinSize(|{limit}"),
+                Map.entry("maxItems", "MaxSize(|{limit}"),
+                Map.entry("minProperties", "MinEntries(|{limit}"),
+                Map.entry("maxProperties", "MaxEntries(|{limit}"));
     }
 
 }

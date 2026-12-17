@@ -88,54 +88,8 @@ def _check_{{classFilename}}(value: Any, prefix: str) -> None:
     if field_value is not None:
         path = _join(prefix, '{{{vendorExtensions.wireLiteral}}}')
 {{#checks}}
-{{#isMinLength}}
-        if isinstance(field_value, str) and len(field_value) < {{{limit}}}:
+        if {{{checkOperand}}}:
             _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinLength}}
-{{#isMaxLength}}
-        if isinstance(field_value, str) and len(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxLength}}
-{{#isPattern}}
-        if isinstance(field_value, str) and not _matches(field_value, {{#lambda.quotedLiteral}}{{{pattern}}}{{/lambda.quotedLiteral}}):
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isPattern}}
-{{#isMinimum}}
-        if _is_number(field_value) and field_value < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinimum}}
-{{#isMaximum}}
-        if _is_number(field_value) and field_value > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-        if _is_number(field_value) and field_value <= {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-        if _is_number(field_value) and field_value >= {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-        if _is_number(field_value) and not _is_multiple_of(field_value, {{{limit}}}):
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMultipleOf}}
-{{#isMinItems}}
-        if 0 <= _size(field_value) < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinItems}}
-{{#isMaxItems}}
-        if _size(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxItems}}
-{{#isMinProperties}}
-        if 0 <= _size(field_value) < {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMinProperties}}
-{{#isMaxProperties}}
-        if _size(field_value) > {{{limit}}}:
-            _refuse(path, {{#lambda.quotedLiteral}}{{{message}}}{{/lambda.quotedLiteral}})
-{{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
         _check_model(field_value, path)
