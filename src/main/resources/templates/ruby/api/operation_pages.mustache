@@ -36,7 +36,7 @@
 {{#vendorExtensions.decidedCall.callDeprecated}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
-      def {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
+      def {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#argOptions}}
         paged_options = {{{rubyPagedOptions}}}
@@ -86,7 +86,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isLink}}
         ::{{moduleName}}::Paginator.of_link(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyPageUrlArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
           items: ->(page) { page },
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
@@ -99,7 +99,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isBody}}
         ::{{moduleName}}::Paginator.of_next_url(
           base_url: config.base_url,
-          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyPageUrlArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
+          fetch: ->(page_url) { {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.pageArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}, page_url: page_url) },
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
           items: ->(page) { page },
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}

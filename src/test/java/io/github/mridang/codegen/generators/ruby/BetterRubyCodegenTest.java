@@ -633,24 +633,27 @@ class BetterRubyCodegenTest {
         assertEquals("", codegen.rbsPagerCursor(Map.of()));
     }
 
+    private static Map<String, String> slotTexts(final String kind, final String name, final boolean optional) {
+        return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                .withSignatureType(Map.of("paramName", name, "nullable", optional), type -> type)
+                .withSyntax(new BetterRubyCodegen().argumentSyntax())
+                .slotText();
+    }
+
     @Test
     void anOptionalBodyOrOptionsArgumentDefaultsToNil() {
-        for (final String slot : List.of("isBody", "isOptions")) {
-            final Map<String, Object> optional = new java.util.HashMap<>(
-                    Map.of(slot, true, "paramName", "value", "nullable", true));
-            BetterRubyCodegen.spellArgument(optional, null, false);
-            assertEquals("value = nil", optional.get("rubyParameter"), slot);
-            final Map<String, Object> required = new java.util.HashMap<>(
-                    Map.of(slot, true, "paramName", "value", "nullable", false));
-            BetterRubyCodegen.spellArgument(required, null, false);
-            assertEquals("value", required.get("rubyParameter"), slot);
+        for (final String slot : List.of("body", "options")) {
+            assertEquals("value = nil", slotTexts(slot, "value", true).get("parameter"), slot);
+            assertEquals("value", slotTexts(slot, "value", false).get("parameter"), slot);
         }
-        final Map<String, Object> path = new java.util.HashMap<>(
-                Map.of("isPath", true, "paramName", "id", "nullable", true));
-        BetterRubyCodegen.spellArgument(path, null, false);
-        assertEquals("id", path.get("rubyParameter"));
-        assertEquals("id", path.get("rubyCursorArgument"));
-        assertEquals("id", path.get("rubyPageUrlArgument"));
+        assertEquals("id", slotTexts("path", "id", true).get("parameter"));
+        assertEquals("server", slotTexts("server", "server", true).get("parameter"));
+    }
+
+    @Test
+    void aPageRequestForwardsTheSharedOptionsAndEveryOtherArgumentAsItIs() {
+        assertEquals("paged_options", slotTexts("options", "options", true).get("pageArgument"));
+        assertEquals("id", slotTexts("path", "id", false).get("pageArgument"));
     }
 
     @Test
@@ -659,7 +662,6 @@ class BetterRubyCodegenTest {
                 Map.of("isOptions", true, "dataType", "ListOptions", "paramName", "options", "nullable", true));
         BetterRubyCodegen.spellArgument(argument, "after", false);
         assertEquals("paged_options.copy_with(after: page_cursor)", argument.get("rubyCursorArgument"));
-        assertEquals("paged_options", argument.get("rubyPageUrlArgument"));
         assertEquals("options || Options::ListOptions.new", argument.get("rubyPagedOptions"));
         argument.put("nullable", false);
         BetterRubyCodegen.spellArgument(argument, "after", false);

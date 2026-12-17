@@ -40,6 +40,7 @@ import org.openapitools.codegen.CodegenConstants;
 import io.github.mridang.codegen.generators.operation.DecidedStream;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.GeneratorLanguage;
@@ -887,15 +888,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
     }
 
-    /** The texts of one signature argument: its declaration, its forwarding to a page and its documentation. */
+    /** The texts of one signature argument: its forwarding to a page and its documentation. */
     static void spellArgument(
             final Map<String, Object> argument, @Nullable final Object cursor, final boolean optionParameters) {
         final Object name = argument.get("paramName");
         final boolean options = Boolean.TRUE.equals(argument.get("isOptions"));
         final boolean optional = Boolean.TRUE.equals(argument.get("nullable"));
-        final boolean defaulted = optional && (options || Boolean.TRUE.equals(argument.get("isBody")));
-        argument.put("rubyParameter", defaulted ? name + " = nil" : String.valueOf(name));
-        argument.put("rubyPageUrlArgument", options ? "paged_options" : String.valueOf(name));
         argument.put("rubyCursorArgument",
                 options ? "paged_options.copy_with(" + cursor + ": page_cursor)" : String.valueOf(name));
         if (options) {
@@ -1085,6 +1083,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             }
         }
         return String.join(", ", quoted);
+    }
+
+    /** How this language writes the arguments of an operation's signature and of a page request. */
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}")
+                .form("parameter", "body?", "%{name} = nil")
+                .form("parameter", "options?", "%{name} = nil")
+                .form("pageArgument", "*", "%{name}")
+                .form("pageArgument", "options", "paged_options");
     }
 
     /** One argument of a signature as the signature file declares it. */

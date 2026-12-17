@@ -116,7 +116,7 @@ module {{moduleName}}
 {{#externalDocs}}
       # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
-      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, stream_options = nil{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
+      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, stream_options = nil{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
 {{>api/operation_prelude}}
         {{#vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_sse{{/vendorExtensions.decidedCall.callStreamsSse}}{{^vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_json_lines{{/vendorExtensions.decidedCall.callStreamsSse}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
@@ -149,7 +149,7 @@ module {{moduleName}}
 {{#externalDocs}}
       # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
-      def {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
+      def {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
 {{#vendorExtensions.decidedCall.callReturns}}
         result = {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}{{{vendorExtensions.rubyServerArgument}}})
         # This operation declares a non-void return type. When the server
@@ -179,17 +179,17 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.decidedCall.callDeprecated}}
 {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
+      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
         {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}})
       end
 
       # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
       #
       # @api private
-      def {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}, page_url: nil)
+      def {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}, page_url: nil)
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rubyParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
+      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
 {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
