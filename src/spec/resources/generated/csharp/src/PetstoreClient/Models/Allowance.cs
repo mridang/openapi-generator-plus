@@ -293,6 +293,9 @@ public record Allowance
     [JsonPropertyName("referencesByName")]
     public Dictionary<string, Reference>? ReferencesByName { get; init; }
 
+    [JsonPropertyName("badges")]
+    public HashSet<AllowanceBadge>? Badges { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Allowance? other)
     {
@@ -336,6 +339,10 @@ public record Allowance
                         this.ReferencesByName,
                         other.ReferencesByName
                     )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Badges,
+                        other.Badges
+                    )
             );
     }
 
@@ -358,6 +365,7 @@ public record Allowance
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.ByGroup));
         hash.Add(this.Reference);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.ReferencesByName));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Badges));
         return hash.ToHashCode();
     }
 
@@ -389,6 +397,8 @@ public record Allowance
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
         sb.Append(", ReferencesByName=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReferencesByName));
+        sb.Append(", Badges=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Badges));
         sb.Append('}');
         return sb.ToString();
     }

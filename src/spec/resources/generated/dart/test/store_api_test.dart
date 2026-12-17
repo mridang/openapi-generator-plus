@@ -168,6 +168,10 @@ final List<(Allowance, String)> _nestedConstraintRows = [
     const Allowance(parts: [AllowanceTier(level: 0), AllowanceTier(level: -1)]),
     'parts[1].level must be greater than or equal to 0',
   ),
+  (
+    Allowance(badges: {const AllowanceBadge(code: 'bad')}),
+    r'badges[0].code must match the pattern ^[A-Z]+$',
+  ),
 ];
 
 void main() {

@@ -62,6 +62,10 @@ final class ConstraintValidator
             self::checkAllowance($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\AllowanceBadge) {
+            self::checkAllowanceBadge($value, $prefix);
+            return;
+        }
         if ($value instanceof \PetstoreClient\Models\AllowanceTier) {
             self::checkAllowanceTier($value, $prefix);
             return;
@@ -265,6 +269,33 @@ final class ConstraintValidator
             foreach ($property as $item) {
                 self::checkModel($item, $path . '[' . $index . ']');
                 ++$index;
+            }
+        }
+        $property = $value->badges;
+        if ($property instanceof \Ds\Set) {
+            $path = self::join($prefix, 'badges');
+            $index = 0;
+            foreach ($property as $item) {
+                self::checkModel($item, $path . '[' . $index . ']');
+                ++$index;
+            }
+        }
+    }
+
+    /**
+     * Check a value of the AllowanceBadge model.
+     *
+     * @param \PetstoreClient\Models\AllowanceBadge $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkAllowanceBadge(\PetstoreClient\Models\AllowanceBadge $value, string $prefix): void
+    {
+        $property = $value->code;
+        if ($property !== null) {
+            $path = self::join($prefix, 'code');
+            if (!self::matches($property, '/^[A-Z]+$/u')) {
+                self::refuse($path, 'must match the pattern ^[A-Z]+$');
             }
         }
     }

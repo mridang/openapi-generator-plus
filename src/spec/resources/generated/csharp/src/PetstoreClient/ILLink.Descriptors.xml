@@ -22,6 +22,7 @@
         <type fullname="PetstoreClient.Models.AliasContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.AliasOfUnion" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
+        <type fullname="PetstoreClient.Models.AllowanceBadge" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
         <type fullname="PetstoreClient.Models.ApiResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.AppendPetNoteRequest" preserve="all" />
@@ -45,6 +46,7 @@
         <type fullname="PetstoreClient.Models.CountShelvesResponse" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
         <type fullname="PetstoreClient.Models.Coverage" preserve="all" />
+        <type fullname="PetstoreClient.Models.CrewRoster" preserve="all" />
         <type fullname="PetstoreClient.Models.DecimalContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.DefaultedUnionHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />
@@ -74,6 +76,7 @@
         <type fullname="PetstoreClient.Models.Ledger" preserve="all" />
         <type fullname="PetstoreClient.Models.Letter" preserve="all" />
         <type fullname="PetstoreClient.Models.LinesEntry" preserve="all" />
+        <type fullname="PetstoreClient.Models.LooseListing" preserve="all" />
         <type fullname="PetstoreClient.Models.Measurement" preserve="all" />
         <type fullname="PetstoreClient.Models.Medication" preserve="all" />
         <type fullname="PetstoreClient.Models.MemberNotFound" preserve="all" />
@@ -85,6 +88,7 @@
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Note" preserve="all" />
+        <type fullname="PetstoreClient.Models.NullableBalance" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.NumberChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.Order" preserve="all" />
@@ -121,6 +125,7 @@
         <type fullname="PetstoreClient.Models.PhotoMetadata" preserve="all" />
         <type fullname="PetstoreClient.Models.PhotoMetadataLocation" preserve="all" />
         <type fullname="PetstoreClient.Models.PlanShelvesRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.PortExposure" preserve="all" />
         <type fullname="PetstoreClient.Models.PostNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.PriceBounds" preserve="all" />
         <type fullname="PetstoreClient.Models.Priority" preserve="all" />
@@ -193,6 +198,7 @@
         <type fullname="PetstoreClient.Models.Truck" preserve="all" />
         <type fullname="PetstoreClient.Models.UnexpectedFailure" preserve="all" />
         <type fullname="PetstoreClient.Models.UniqueRanking" preserve="all" />
+        <type fullname="PetstoreClient.Models.UniqueRosters" preserve="all" />
         <type fullname="PetstoreClient.Models.UploadPetCertificateRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.UploadPetDocumentRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.UpstreamFailure" preserve="all" />

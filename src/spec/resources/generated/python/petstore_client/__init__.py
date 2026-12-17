@@ -87,6 +87,7 @@ __all__ = [
     "AliasContainers",
     "AliasOfUnion",
     "Allowance",
+    "AllowanceBadge",
     "AllowanceTier",
     "ApiResponse",
     "AppendPetNoteRequest",
@@ -110,6 +111,7 @@ __all__ = [
     "CountShelvesResponse",
     "Counters",
     "Coverage",
+    "CrewRoster",
     "DecimalContainers",
     "Default",
     "DefaultedUnionHolder",
@@ -142,6 +144,7 @@ __all__ = [
     "Letter",
     "LetterRoute",
     "LinesEntry",
+    "LooseListing",
     "Measurement",
     "Medication",
     "MemberNotFound",
@@ -152,6 +155,7 @@ __all__ = [
     "NativeValues",
     "NestedMapHolder",
     "Note",
+    "NullableBalance",
     "NullableContainers",
     "NumberChoice",
     "Order",
@@ -182,6 +186,7 @@ __all__ = [
     "PhotoMetadata",
     "PhotoMetadataLocation",
     "PlanShelvesRequest",
+    "PortExposure",
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
@@ -254,6 +259,7 @@ __all__ = [
     "Truck",
     "UnexpectedFailure",
     "UniqueRanking",
+    "UniqueRosters",
     "UploadPetCertificateRequest",
     "UploadPetDocumentRequest",
     "UpstreamFailure",
@@ -386,6 +392,9 @@ from petstore_client.models.alias_of_union import (
 from petstore_client.models.allowance import (
     Allowance as Allowance,
 )
+from petstore_client.models.allowance_badge import (
+    AllowanceBadge as AllowanceBadge,
+)
 from petstore_client.models.allowance_tier import (
     AllowanceTier as AllowanceTier,
 )
@@ -454,6 +463,9 @@ from petstore_client.models.counters import (
 )
 from petstore_client.models.coverage import (
     Coverage as Coverage,
+)
+from petstore_client.models.crew_roster import (
+    CrewRoster as CrewRoster,
 )
 from petstore_client.models.decimal_containers import (
     DecimalContainers as DecimalContainers,
@@ -551,6 +563,9 @@ from petstore_client.models.letter_route import (
 from petstore_client.models.lines_entry import (
     LinesEntry as LinesEntry,
 )
+from petstore_client.models.loose_listing import (
+    LooseListing as LooseListing,
+)
 from petstore_client.models.measurement import (
     Measurement as Measurement,
 )
@@ -580,6 +595,9 @@ from petstore_client.models.nested_map_holder import (
 )
 from petstore_client.models.note import (
     Note as Note,
+)
+from petstore_client.models.nullable_balance import (
+    NullableBalance as NullableBalance,
 )
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
@@ -670,6 +688,9 @@ from petstore_client.models.photo_metadata_location import (
 )
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
+)
+from petstore_client.models.port_exposure import (
+    PortExposure as PortExposure,
 )
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
@@ -886,6 +907,9 @@ from petstore_client.models.unexpected_failure import (
 )
 from petstore_client.models.unique_ranking import (
     UniqueRanking as UniqueRanking,
+)
+from petstore_client.models.unique_rosters import (
+    UniqueRosters as UniqueRosters,
 )
 from petstore_client.models.upload_pet_certificate_request import (
     UploadPetCertificateRequest as UploadPetCertificateRequest,

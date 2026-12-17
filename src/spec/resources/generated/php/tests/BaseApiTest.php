@@ -54,6 +54,7 @@ use PetstoreClient\Api\Options\DeletePetOptions;
 use PetstoreClient\Api\Options\GetPetTagOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
 use PetstoreClient\Models\Allowance;
+use PetstoreClient\Models\AllowanceBadge;
 use PetstoreClient\Models\AllowanceTier;
 use PetstoreClient\Models\Category;
 use PetstoreClient\Models\Pet;
@@ -4231,6 +4232,11 @@ test('a violation inside a list of models names the item index', function (): vo
 
     expect($error === null ? null : $error::class)->toBe(\InvalidArgumentException::class);
     expect($error?->getMessage())->toBe('Invalid request body: parts[1].level must be greater than or equal to 0');
+    expect($sends)->toBe(0);
+
+    [$error, $sends] = constraintRefusal(validAllowance()->withBadges(new \Ds\Set([new AllowanceBadge(code: 'bad')])));
+
+    expect($error?->getMessage())->toBe('Invalid request body: badges[0].code must match the pattern ^[A-Z]+$');
     expect($sends)->toBe(0);
 })->group('models708');
 

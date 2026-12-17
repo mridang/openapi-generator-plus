@@ -56,6 +56,7 @@ use {{apiPackage}}\Options\DeletePetOptions;
 use {{apiPackage}}\Options\GetPetTagOptions;
 use {{apiPackage}}\Options\SetPetPreferencesOptions;
 use {{invokerPackage}}\Models\Allowance;
+use {{invokerPackage}}\Models\AllowanceBadge;
 use {{invokerPackage}}\Models\AllowanceTier;
 use {{invokerPackage}}\Models\Category;
 use {{invokerPackage}}\Models\Pet;
@@ -3925,6 +3926,11 @@ test('a violation inside a list of models names the item index', function (): vo
 
     expect($error === null ? null : $error::class)->toBe(\InvalidArgumentException::class);
     expect($error?->getMessage())->toBe('Invalid request body: parts[1].level must be greater than or equal to 0');
+    expect($sends)->toBe(0);
+
+    [$error, $sends] = constraintRefusal(validAllowance()->withBadges(new \Ds\Set([new AllowanceBadge(code: 'bad')])));
+
+    expect($error?->getMessage())->toBe('Invalid request body: badges[0].code must match the pattern ^[A-Z]+$');
     expect($sends)->toBe(0);
 })->group('models708');
 

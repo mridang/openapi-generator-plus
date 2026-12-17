@@ -103,6 +103,11 @@ data class Allowance(
      */
     @SerialName("referencesByName")
     val referencesByName: Map<String, Reference>? = null,
+    /**
+     * The `badges` property.
+     */
+    @SerialName("badges")
+    val badges: Set<AllowanceBadge>? = null,
 ) {
     @Serializable(with = GradeEnum.Serializer::class)
     enum class GradeEnum(

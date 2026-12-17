@@ -108,6 +108,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public let byGroup: [String: [AllowanceTier]]?
   public let reference: Reference?
   public let referencesByName: [String: Reference]?
+  public let badges: Set<AllowanceBadge>?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case label = "label"
@@ -126,6 +127,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     case byGroup = "byGroup"
     case reference = "reference"
     case referencesByName = "referencesByName"
+    case badges = "badges"
   }
 
   /// Creates a new Allowance instance.
@@ -137,7 +139,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil,
     parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
     byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil,
-    referencesByName: [String: Reference]? = nil
+    referencesByName: [String: Reference]? = nil, badges: Set<AllowanceBadge>? = nil
   ) {
     self.label = label
     self.count = count
@@ -155,6 +157,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.byGroup = byGroup
     self.reference = reference
     self.referencesByName = referencesByName
+    self.badges = badges
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -167,7 +170,8 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none,
     tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none,
     rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none,
-    reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none
+    reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none,
+    badges: Set<AllowanceBadge>?? = .none
   ) -> Allowance {
     return Allowance(
       label: label ?? self.label, count: count ?? self.count, ratio: ratio ?? self.ratio,
@@ -176,7 +180,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
       limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts,
       rows: rows ?? self.rows, byGroup: byGroup ?? self.byGroup,
       reference: reference ?? self.reference,
-      referencesByName: referencesByName ?? self.referencesByName)
+      referencesByName: referencesByName ?? self.referencesByName, badges: badges ?? self.badges)
   }
 
   /// Decodes this instance from the given decoder.
@@ -218,6 +222,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.reference = try container.decodeIfPresent(Reference.self, forKey: .reference)
     self.referencesByName = try container.decodeIfPresent(
       [String: Reference].self, forKey: .referencesByName)
+    self.badges = try container.decodeIfPresent(Set<AllowanceBadge>.self, forKey: .badges)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -245,5 +250,6 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(self.reference), forKey: .reference)
     try container.encodeIfPresent(
       ObjectSerializer.ordered(self.referencesByName), forKey: .referencesByName)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.badges), forKey: .badges)
   }
 }

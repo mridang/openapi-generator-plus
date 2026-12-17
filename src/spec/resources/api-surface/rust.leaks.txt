@@ -143,3 +143,6 @@ fn petstore::models::FormatDefaults::with_fee(self, rust_decimal::Decimal) -> Se
 fn petstore::models::FormatDefaults::with_identifier(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
 fn petstore::models::FormatDefaults::with_interval(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::FormatDefaults::with_total(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
+field petstore::models::NullableBalance::balance: Option<rust_decimal::Decimal> | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::NullableBalance::new(Option<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::NullableBalance::with_balance(self, Option<rust_decimal::Decimal>) -> Self | format: decimal maps to rust_decimal::Decimal

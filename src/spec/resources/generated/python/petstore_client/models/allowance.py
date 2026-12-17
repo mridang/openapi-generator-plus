@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
@@ -96,6 +96,7 @@ class Allowance(ApiModel):
     references_by_name: Optional[Dict[str, Reference]] = Field(
         default=None, alias="referencesByName"
     )
+    badges: Optional[Set[AllowanceBadge]] = Field(default=None, alias="badges")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -111,6 +112,7 @@ class Allowance(ApiModel):
         return hash_model(self)
 
 
+from petstore_client.models.allowance_badge import AllowanceBadge
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.reference import Reference
 

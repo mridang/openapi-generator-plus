@@ -920,6 +920,7 @@ module Petstore::Client
 
   module ConstraintValidator
     ALLOWANCE_LABEL_PATTERN: Regexp?
+    ALLOWANCE_BADGE_CODE_PATTERN: Regexp?
     EDGE_CASES_SLUG_PATTERN: Regexp?
     PET_NICKNAME_PATTERN: Regexp?
     PET_WITH_OWNER_NICKNAME_PATTERN: Regexp?
@@ -931,6 +932,7 @@ module Petstore::Client
     def self.compile: (String) -> Regexp?
     def self.validate_value: (untyped, String) -> void
     def self.check_allowance: (untyped, String) -> void
+    def self.check_allowance_badge: (untyped, String) -> void
     def self.check_allowance_tier: (untyped, String) -> void
     def self.check_edge_cases: (untyped, String) -> void
     def self.check_order: (untyped, String) -> void
