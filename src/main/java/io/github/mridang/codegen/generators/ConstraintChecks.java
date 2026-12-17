@@ -342,6 +342,53 @@ public final class ConstraintChecks {
         return checks;
     }
 
+    private static final List<String> KEYWORDS = List.of("minLength", "maxLength", "pattern", "minimum", "maximum",
+            "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "minItems", "maxItems", "minProperties",
+            "maxProperties");
+
+    /** How a language writes one decided check: it adds the values its validator file prints. */
+    @FunctionalInterface
+    public interface Spelling {
+        /**
+         * Adds what the validator file of the language prints for the check.
+         *
+         * @param keyword the JSON Schema keyword of the check
+         * @param check the check, with its {@code limit}, {@code limitDouble} or {@code pattern}
+         */
+        void spell(String keyword, Map<String, Object> check);
+    }
+
+    /**
+     * Has the language spell every check of the given models, so a validator file loops over the
+     * checks and prints them without asking which keyword each one is.
+     *
+     * @param models the models that validate, as {@link #mark} returned them
+     * @param spelling how the language writes a check
+     */
+    @SuppressWarnings("unchecked")
+    public static void spell(List<CodegenModel> models, Spelling spelling) {
+        for (final CodegenModel model : models) {
+            for (final Map<String, Object> prop
+                    : (List<Map<String, Object>>) Objects.requireNonNull(
+                            model.vendorExtensions.get("constraintProps"))) {
+                for (final Map<String, Object> check
+                        : (List<Map<String, Object>>) Objects.requireNonNull(prop.get("checks"))) {
+                    spelling.spell(keywordOf(check), check);
+                }
+            }
+        }
+    }
+
+    static String keywordOf(Map<String, Object> check) {
+        for (final String keyword : KEYWORDS) {
+            final String flag = "is" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1);
+            if (Boolean.TRUE.equals(check.get(flag))) {
+                return keyword;
+            }
+        }
+        throw new IllegalArgumentException("A check names no keyword: " + check);
+    }
+
     /**
      * A lower bound constrains nothing when it is zero: every length, item count and property
      * count is at least zero. Such a bound gets no check in any language.

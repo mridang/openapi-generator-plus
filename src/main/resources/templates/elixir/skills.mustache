@@ -493,12 +493,12 @@ end
 ### Credentials
 
 {{#decided.clientHasClientSchemes}}
-The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#decided.clientClientSchemes}}`{{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
+The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#decided.clientClientSchemes}}`{{snakeName}}`{{^-last}}, {{/-last}}{{/decided.clientClientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
 
 ```elixir file
 defmodule SchemeCredential do
   def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{#lambda.elixirSnake}}{{paramName}}{{/lambda.elixirSnake}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
   end
 end
 ```
@@ -512,7 +512,7 @@ Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, 
 | Security scheme | Credential | Environment variable |
 |---|---|---|
 {{#decided.clientSecuritySchemeEnvVars}}
-| `{{schemeId}}` | `{{#lambda.elixirSnake}}{{field}}{{/lambda.elixirSnake}}` | `{{envName}}` |
+| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
 {{/decided.clientSecuritySchemeEnvVars}}
 
 An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.

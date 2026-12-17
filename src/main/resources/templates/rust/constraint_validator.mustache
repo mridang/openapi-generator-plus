@@ -255,9 +255,9 @@ impl Validated for crate::models::{{classname}} {
             const CHECKS: &[Check] = &[
 {{#checks}}
                 Check {
-                    kind: Kind::{{#isMinLength}}MinLength{{/isMinLength}}{{#isMaxLength}}MaxLength{{/isMaxLength}}{{#isPattern}}Pattern{{/isPattern}}{{#isMinimum}}Minimum{{/isMinimum}}{{#isMaximum}}Maximum{{/isMaximum}}{{#isExclusiveMinimum}}ExclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}ExclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}MultipleOf{{/isMultipleOf}}{{#isMinItems}}MinItems{{/isMinItems}}{{#isMaxItems}}MaxItems{{/isMaxItems}}{{#isMinProperties}}MinProperties{{/isMinProperties}}{{#isMaxProperties}}MaxProperties{{/isMaxProperties}},
-                    limit: {{#isPattern}}0.0{{/isPattern}}{{^isPattern}}{{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}.0{{/limitDouble}}{{/isPattern}},
-                    pattern: "{{#isPattern}}{{#lambda.rustString}}{{{pattern}}}{{/lambda.rustString}}{{/isPattern}}",
+                    kind: Kind::{{checkKind}},
+                    limit: {{{checkLimit}}},
+                    pattern: "{{#lambda.rustString}}{{{checkPattern}}}{{/lambda.rustString}}",
                     rule: "{{#lambda.rustString}}{{{message}}}{{/lambda.rustString}}",
                 },
 {{/checks}}

@@ -43,6 +43,49 @@ class DecidedModelTest {
     }
 
     @Test
+    void aCopiedFieldKeepsTheSpellingOfTheLanguage() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", array(string(null)));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        pet.spellNames(name -> "bare:" + name, value -> "some:" + value, literal -> literal);
+        DecidedModel.Field field = pet.fields().get(0);
+        for (DecidedModel.Field copy : java.util.List.of(
+                field.withDefault("x"), field.withInherited().withDefault("x"), field.duplicate().withDefault("x"))) {
+            assertEquals("bare:tags", copy.fieldBareName());
+            assertEquals("some:x", copy.fieldOptionalDefault());
+        }
+    }
+
+    @Test
+    void descriptionsAreSpelledAsTheLanguageWritesOneLine() {
+        Schema<?> nameSchema = string(null);
+        nameSchema.setDescription("The name");
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", nameSchema);
+        Schema<?> described = object(props);
+        described.setDescription("A pet");
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", described);
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        pet.spellDocs(text -> "doc:" + text);
+        assertEquals("doc:" + pet.doc(), pet.docLine());
+        DecidedModel.Field name = pet.fields().get(0);
+        assertEquals("doc:" + name.doc(), name.docLine());
+        assertEquals("doc:" + name.doc(), name.withDefault("x").docLine());
+    }
+
+    @Test
+    void anEnumMemberPrintsItsLiteralAsTheLanguagesToken() {
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Status", enumOf("open"));
+        DecidedModel status = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Status"));
+        status.spellNames(name -> name, value -> value, literal -> "token:" + literal);
+        assertEquals("token:" + status.members().get(0).literal(), status.members().get(0).memberWireToken());
+    }
+
+    @Test
     void aModelWithReplacedFieldsKeepsTheEnumsItDeclares() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("status", enumOf("open", "closed"));

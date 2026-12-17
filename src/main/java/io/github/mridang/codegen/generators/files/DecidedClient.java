@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BinaryOperator;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
 /**
@@ -83,6 +85,53 @@ public class DecidedClient {
   public static DecidedClient of(
       Map<String, Object> operations, Map<String, Object> file, Map<String, Object> root) {
     return of(operations, of(file, root).data());
+  }
+
+  /** How the language writes the text of the document that describes the client. */
+  public static final class Spelling {
+    /** The key the spelling is kept under in the data of the client. */
+    public static final String KEY = "clientSpelling";
+
+    private final UnaryOperator<String> headerComment;
+    private final UnaryOperator<String> moduleDoc;
+    private final BinaryOperator<String> manifest;
+
+    /**
+     * @param headerComment how text is written in the comment at the head of a file
+     * @param moduleDoc how text is written in the documentation of the root module
+     * @param manifest how the description (first argument, empty when the document has none) or the
+     *     application name (second argument) becomes the description in the package manifest
+     */
+    public Spelling(UnaryOperator<String> headerComment, UnaryOperator<String> moduleDoc,
+        BinaryOperator<String> manifest) {
+      this.headerComment = headerComment;
+      this.moduleDoc = moduleDoc;
+      this.manifest = manifest;
+    }
+  }
+
+  private Spelling spelling() {
+    return (Spelling) Objects.requireNonNull(data.get(Spelling.KEY), "no client spelling");
+  }
+
+  /** The name of the application as the comment at the head of a file prints it. */
+  public String clientAppNameComment() {
+    return spelling().headerComment.apply(text("appName"));
+  }
+
+  /** The description of the application as the comment at the head of a file prints it. */
+  public String clientDescriptionComment() {
+    return spelling().headerComment.apply(text("appDescriptionProse"));
+  }
+
+  /** The description of the application as the documentation of the root module prints it. */
+  public String clientDescriptionModuleDoc() {
+    return spelling().moduleDoc.apply(text("appDescriptionProse"));
+  }
+
+  /** The description of the application as the package manifest prints it. */
+  public String clientManifestDescription() {
+    return spelling().manifest.apply(text("appDescription"), text("appName"));
   }
 
   /** The decided value of {@code clientSchemes}. */
@@ -349,28 +398,6 @@ public class DecidedClient {
 
   private String text(String key) {
     return Objects.toString(data.get(key), "");
-  }
-
-  /**
-   * A text as the body of the line comment that heads a file. A language whose file header is not
-   * written like its doc comments declares the prefix and the escaping of the header.
-   */
-  private String headerComment(String key) {
-    final String prefix = Objects.toString(data.get("headerCommentPrefix"), "// ");
-    final Object escape = data.get("headerCommentEscape");
-    return escape instanceof DocText.Escape
-        ? docText().comment(text(key), prefix, (DocText.Escape) escape)
-        : docText().comment(text(key), prefix);
-  }
-
-  /** The name of the API as the body of the line comment that heads a file. */
-  public String clientNameComment() {
-    return headerComment("appName");
-  }
-
-  /** The description of the API as the body of the line comment that heads a file. */
-  public String clientDescriptionComment() {
-    return headerComment("appDescriptionProse");
   }
 
   private static String xml(String value) {

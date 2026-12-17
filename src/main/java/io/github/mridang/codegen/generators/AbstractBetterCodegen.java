@@ -130,6 +130,7 @@ import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
+import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -1072,7 +1073,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
-        objs.put("decided", DecidedClient.of(objs));
+        objs.put("decided", clientView(objs));
+        objs.put("decidedClient", clientView(objs));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1234,7 +1236,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
-        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("decided", clientView(additionalProperties));
+        additionalProperties.put("decidedClient", clientView(additionalProperties));
         additionalProperties.put("docText", docText());
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
@@ -1304,6 +1307,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
             serverMap.put("serverDescription", server.getDescription());
+            serverMap.put("serverDescriptionDoc",
+                    server.getDescription() == null ? null : docProseText(server.getDescription()));
+            serverMap.put("serverUrlDoc", docProseText(Optional.ofNullable(server.getUrl()).orElse("")));
             // OpenAPI 3.2 Server `name` (D153), carried by the 3.2 loader because the model has
             // no field for it; null for a server without one and for every 3.0 or 3.1 document.
             final Object name = server.getExtensions() == null
@@ -5947,7 +5953,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
-                DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect());
+                DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect())
+                        .withDocBlock(this::docBlockText);
         decidedResponseHeaders.put(op, headers);
         d.put("hasResponseHeaders", headers.present());
         d.put("responseHeadersClassName", headers.className());
@@ -6113,6 +6120,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String effectiveConsumes = effectiveRequestMediaType(op.consumes);
         final String effectiveProduces = effectiveMediaType(op.produces);
         d.put("effectiveConsumes", effectiveConsumes);
+        d.put("effectiveConsumesComment", blockCommentText(effectiveConsumes));
         d.put("effectiveProduces", effectiveProduces);
         // H3 — true when the operation declares more than one request Content-Type
         // (e.g. setPetAvatar: image/jpeg, image/png, application/json) or a media
@@ -6289,10 +6297,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // innermost scope only, so without this mirror the op-level decorator
         // is invisible to parameter-scoped template blocks.
         propagateOpDecoratorToParams(op, d);
-        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get));
+        op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
+                .withSignatureType(this::signatureTypeSpelling)
+                .withDocSpelling(this::docProseText, this::docBlockText)
+                .withCodeSpelling(this::urlTemplateText));
         final DecidedCall call = DecidedCall.of(op, d);
         op.vendorExtensions.put("decidedCall", call);
         mirrorDecidedCall(op, call);
+        attachDocViews(op);
     }
 
     /**
@@ -6328,6 +6340,176 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * How the language writes a piece of prose from the document (a summary, a heading) in its
+     * documentation comments.
+     *
+     * @param text the prose
+     * @return the prose as it is printed
+     */
+    protected String docProseText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes a value from the document that may run over several lines (an example) in
+     * its documentation comments.
+     *
+     * @param text the value
+     * @return the value as it is printed
+     */
+    protected String docBlockText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes the description of a model, a field or an enum member as one line of
+     * documentation.
+     *
+     * @param text the description
+     * @return the description as it is printed
+     */
+    protected String docLineText(String text) {
+        return text;
+    }
+
+    private DecidedClient clientView(Map<String, Object> data) {
+        data.putIfAbsent(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(
+                this::headerCommentText, this::moduleDocText, this::manifestDescriptionText));
+        return DecidedClient.of(data);
+    }
+
+    /**
+     * How the language writes text of the document in the comment at the head of every file.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String headerCommentText(String text) {
+        return docText().comment(text, "// ");
+    }
+
+    /**
+     * How the language writes text of the document in the documentation of its root module.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String moduleDocText(String text) {
+        return text;
+    }
+
+    /**
+     * How the language writes the description of the package in its manifest.
+     *
+     * @param description the description of the document, empty when it has none
+     * @param appName the name of the application
+     * @return the description as it is printed
+     */
+    protected String manifestDescriptionText(String description, String appName) {
+        return description;
+    }
+
+    /**
+     * How the language writes the path template of an operation as a literal.
+     *
+     * @param path the path template
+     * @return the literal as it is printed
+     */
+    protected String urlTemplateText(String path) {
+        return path;
+    }
+
+    /**
+     * How the language writes text inside a block comment.
+     *
+     * @param text the text
+     * @return the text as it is printed
+     */
+    protected String blockCommentText(String text) {
+        return text;
+    }
+
+    /**
+     * An identifier without the mark that lets it be a keyword.
+     *
+     * @param name the identifier
+     * @return the identifier without the mark
+     */
+    protected String bareIdentifier(String name) {
+        return name;
+    }
+
+    /**
+     * How the language writes the default of a field that may be absent.
+     *
+     * @param value the default as an expression
+     * @return the default of the optional field
+     */
+    protected String optionalDefaultText(String value) {
+        return value;
+    }
+
+    /**
+     * How the language writes the literal of an enum member inside a runtime type name.
+     *
+     * @param literal the literal
+     * @return the token
+     */
+    protected String enumWireToken(String literal) {
+        return literal;
+    }
+
+    /**
+     * Adds to a decided validation check what the language's validator file prints for it: a function
+     * name, a condition or an argument. A language whose file needs nothing beyond the check adds nothing.
+     *
+     * @param keyword the JSON Schema keyword of the check
+     * @param check the check
+     */
+    protected void spellConstraintCheck(String keyword, Map<String, Object> check) {}
+
+    /**
+     * What the language prints for a field of a model beyond its names and types, such as the
+     * expression that decodes it, by the key its templates read under {@code spelled}.
+     *
+     * @param field the decided field
+     * @return the printed values
+     */
+    protected Map<String, String> fieldSpelling(DecidedModel.Field field) {
+        return Map.of();
+    }
+
+    private void attachDocViews(CodegenOperation op) {
+        DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
+        if (op.allParams != null) {
+            for (final CodegenParameter param : op.allParams) {
+                DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText);
+            }
+        }
+        for (final List<CodegenParameter> params : java.util.Arrays.asList(
+                op.queryParams, op.headerParams, op.cookieParams, op.formParams, op.pathParams)) {
+            if (params != null) {
+                params.forEach(
+                        param -> DecidedViews.docs(param.vendorExtensions, this::docProseText, this::docBlockText));
+            }
+        }
+        if (op.bodyParam != null) {
+            DecidedViews.docs(op.bodyParam.vendorExtensions, this::docProseText, this::docBlockText);
+        }
+    }
+
+    /**
+     * How the language spells a printed type where it annotates a signature. Most languages annotate
+     * with the printed type itself.
+     *
+     * @param type the printed type
+     * @return the annotation
+     */
+    protected String signatureTypeSpelling(String type) {
+        return type;
     }
 
     /**
@@ -6937,7 +7119,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** A decided argument under the keys the templates read it by. */
-    private static Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
+    private Map<String, Object> signatureArg(DecidedOperation.Argument argument) {
         final String kind = argument.role().key();
         final TypeRef type = argument.type();
         final Map<String, Object> m = new HashMap<>();
@@ -6946,7 +7128,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         m.put("isBody", "body".equals(kind));
         m.put("isOptions", "options".equals(kind));
         m.put("isServer", "server".equals(kind));
-        m.put("decidedSlot", new DecidedArgumentSlot(kind));
+        m.put("decidedSlot", new DecidedArgumentSlot(kind).withSignatureType(m, this::signatureTypeSpelling));
         m.put("paramName", argument.name());
         m.put("dataType", type == null ? null : type.text());
         m.put("nullable", argument.optional());
@@ -8115,6 +8297,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variant.put("variantNameLower", NamingConvention.CAMEL_CASE.apply(variantName));
                 variant.put("url", server.url);
                 variant.put("description", server.description);
+                variant.put("descriptionDoc",
+                        server.description == null ? null : docProseText(server.description));
                 variant.put(
                         "hasDescription",
                         Optional.ofNullable(server.description)
@@ -8807,6 +8991,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (Map.Entry<String, Object> entry : additionalProperties.entrySet()) {
             context.putIfAbsent(entry.getKey(), entry.getValue());
         }
+        DecidedViews.docs(context, this::docProseText, this::docBlockText);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
         try (InputStream is =
                         getClass().getClassLoader().getResourceAsStream(templatePath);
@@ -9824,6 +10009,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                view.spellDocs(this::docLineText);
+                view.spellFields(this::fieldSpelling);
+                view.spellNames(this::bareIdentifier, this::optionalDefaultText, this::enumWireToken);
+                if (model.externalDocumentation != null && model.externalDocumentation.getDescription() != null) {
+                    model.vendorExtensions.put(
+                            "externalDocText", docProseText(model.externalDocumentation.getDescription()));
+                }
+                if (model.vars != null) {
+                    model.vars.forEach(
+                            var -> DecidedViews.docs(var.vendorExtensions, this::docProseText, this::docBlockText));
+                }
+                model.vendorExtensions.put("classSnakeName", NamingConvention.SNAKE_CASE.apply(model.classname));
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -10104,6 +10301,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         constraintModels.forEach(constraintSpelling()::spell);
+        ConstraintChecks.spell(constraintModels, this::spellConstraintCheck);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

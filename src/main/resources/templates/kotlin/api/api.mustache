@@ -83,7 +83,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#variants}}
 
 {{#hasDescription}}
-        /** {{#lambda.kdoc}}{{{description}}}{{/lambda.kdoc}} */
+        /** {{{descriptionDoc}}} */
 {{/hasDescription}}
 {{#hasVariables}}
         data class {{variantName}}({{#serverVariables}}val {{camelName}}: {{#hasEnumValues}}{{enumTypeName}}{{/hasEnumValues}}{{^hasEnumValues}}String{{/hasEnumValues}}{{^-last}}, {{/-last}}{{/serverVariables}}) : {{serverTypeName}} {
@@ -130,9 +130,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
@@ -190,7 +190,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 ),
 {{/vendorExtensions.decidedCall.callTypedErrors}}
                 operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}",
+                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}",
                 decoder = {{#vendorExtensions.decidedCall.callStreamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItem}}}>(it) }{{/vendorExtensions.decidedCall.callStreamTyped}}{{^vendorExtensions.decidedCall.callStreamTyped}}null{{/vendorExtensions.decidedCall.callStreamTyped}},
 {{#vendorExtensions.decidedCall.callStreamsSse}}
                 terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
@@ -214,9 +214,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.decidedCall.callScopeSummary}}
      * {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{#pathParams}}
      * @param {{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{vendorExtensions.requiredLabelWithDefault}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
@@ -326,7 +326,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 callMaxRetries = callMaxRetries,
                 callRawQuery = {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}callRawQuery,
                 operationId = "{{#lambda.kotlinString}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}"{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
+                urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
                 decodeSuccess = { status, text ->
                     when {
 {{#vendorExtensions.decidedCall.callSuccessResponses}}

@@ -705,8 +705,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
-        additionalProperties.put("headerCommentPrefix", "# ");
-        additionalProperties.put("headerCommentEscape", DocText.Escape.NONE);
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */
@@ -1447,4 +1445,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 Map.entry("minProperties", "0 <= _size(field_value) < {limit}"),
                 Map.entry("maxProperties", "_size(field_value) > {limit}"));
     }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(final String text) {
+        return docText().comment(text, "# ", DocText.Escape.NONE);
+    }
+
 }

@@ -17,7 +17,7 @@ publishing {
         withType<MavenPublication> {
             pom {
                 description.set(
-                    "{{#lambda.kotlinChunked}}{{#appDescription}}{{#lambda.kotlinDollar}}{{{appDescription}}}{{/lambda.kotlinDollar}}{{/appDescription}}{{^appDescription}}Generated API client for {{#appName}}{{{appName}}}{{/appName}}{{/appDescription}}{{/lambda.kotlinChunked}}",
+                    "{{{decidedClient.clientManifestDescription}}}",
                 )
                 licenses {
                     license {

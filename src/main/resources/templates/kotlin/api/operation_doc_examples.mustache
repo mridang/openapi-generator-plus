@@ -2,15 +2,15 @@
 {{#-first}}
      *
 {{/-first}}
-     * {{#lambda.kdoc}}{{{heading}}} example: {{{summary}}}{{/lambda.kdoc}}
+     * {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
 {{#hasDescription}}
-     * {{#lambda.kdoc}}{{{description}}}{{/lambda.kdoc}}
+     * {{{decidedDoc.docDescription}}}
 {{/hasDescription}}
-     * `{{#lambda.kdoc}}{{{value}}}{{/lambda.kdoc}}`
+     * `{{{decidedDoc.docValue}}}`
 {{/vendorExtensions.decidedCall.callExamples}}
 {{#vendorExtensions.decidedCall.callExposedExtensions}}
 {{#-first}}
      *
 {{/-first}}
-     * {{#lambda.kdoc}}Extension {{{name}}}: {{{value}}}{{/lambda.kdoc}}
+     * Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decidedCall.callExposedExtensions}}

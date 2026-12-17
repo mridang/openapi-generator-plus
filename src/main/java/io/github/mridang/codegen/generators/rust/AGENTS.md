@@ -34,7 +34,7 @@
 The class keeps these facts, each for a reason outside the model generator:
 
 - `renamePreludeModels` in `fromOperation`: a return type or error body still carries the raw schema name, so it is pointed at the renamed model.
-- The `unraw` mustache lambda: a function name built from a raw identifier (`r#type`) drops the `r#` (`with_type`). It only edits text.
+- The `bareIdentifier` hook: a function name built from a raw identifier (`r#type`) drops the `r#` (`with_type`). Templates print `fieldBareName`.
 - Operation and parameter names are decided by `CodeNames` from the descriptor's `operationCasing`, `parameterCasing` and `injectedArguments`.
 
 Type text, reserved words and casing come from `RustModelDescriptor`, for operations too.

@@ -232,6 +232,53 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return count % 2 != 0;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String urlTemplateText(String path) {
+        return chunkKotlinString(escapeKotlinString(path));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return chunkKotlinString(description.isEmpty()
+                ? "Generated API client for " + appName
+                : description.replace("$", "\\$"));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        final String limit = String.valueOf(check.get("limit"));
+        final String bound = String.valueOf(check.get("limitDouble"));
+        final java.util.Map<String, String> functions = java.util.Map.of(
+                "minItems", "minSize", "maxItems", "maxSize", "minProperties", "minEntries", "maxProperties", "maxEntries");
+        check.put("checkFunction", functions.getOrDefault(keyword, keyword));
+        if ("pattern".equals(keyword)) {
+            check.put("checkArgument", "\"" + escapeKotlinString((String) check.get("pattern")) + "\"");
+        } else {
+            check.put("checkArgument", check.containsKey("limitDouble") ? bound : limit);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docText().comment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().comment(docText().singleLine(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
     /**
      * Registers the Kotlin escaping lambdas: {@code kotlinString} escapes raw
      * text for a string literal body, {@code kotlinDollar} escapes only the
@@ -246,17 +293,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .put(
                         "kotlinString",
                         (fragment, writer) ->
-                                writer.write(escapeKotlinString(fragment.execute())))
-                .put(
-                        "kotlinDollar",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("$", "\\$")))
-                .put(
-                        "kotlinChunked",
-                        (fragment, writer) -> writer.write(chunkKotlinString(fragment.execute())))
-                .put(
-                        "kdoc",
-                        (fragment, writer) -> writer.write(docText().comment(fragment.execute())));
+                                writer.write(escapeKotlinString(fragment.execute())));
     }
 
     /** {@inheritDoc} */
@@ -1189,6 +1226,26 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * Gives every parameter of the operation the two expressions that read it from the options
+     * object: the one that tests it for null and the one that uses its value. An options object
+     * that may be absent is read through {@code ?.} and, once tested, through {@code !!.}.
+     *
+     * @param op the operation, after its decorators were populated
+     */
+    static void spellOptionReads(CodegenOperation op) {
+        final Object decorators = op.vendorExtensions.get("op");
+        final boolean required = decorators instanceof Map
+                && Boolean.TRUE.equals(((Map<?, ?>) decorators).get("optionsParamRequired"));
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("optionProbe", "options" + (required ? "." : "?.") + param.paramName);
+                param.vendorExtensions.put("optionRead", "options" + (required ? "." : "!!.") + param.paramName);
+            }
+        }
+    }
+
+    /**
      * Puts the per-operation server before the optional-parameters object in
      * every operation signature: required parameters, then server, then the
      * options object. Adding security (which adds the options object) never
@@ -1220,6 +1277,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     continue;
                 }
                 printStreamReturn(op, decidedOperation(op).stream());
+                spellOptionReads(op);
                 addPagedItemImport(op, imports);
                 anyBodySource |= op.bodyParam != null && "BodySource".equals(op.bodyParam.dataType);
                 anyBodySource |= usesMultipartFile(op);

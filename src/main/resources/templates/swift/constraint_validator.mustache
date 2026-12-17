@@ -219,8 +219,8 @@ extension {{classname}}: ConstraintValidated {
         ("{{{vendorExtensions.wireLiteral}}}", [
 {{#checks}}
             ConstraintCheck(
-                .{{#isMinLength}}minLength{{/isMinLength}}{{#isMaxLength}}maxLength{{/isMaxLength}}{{#isPattern}}pattern{{/isPattern}}{{#isMinimum}}minimum{{/isMinimum}}{{#isMaximum}}maximum{{/isMaximum}}{{#isExclusiveMinimum}}exclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}exclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}multipleOf{{/isMultipleOf}}{{#isMinItems}}minItems{{/isMinItems}}{{#isMaxItems}}maxItems{{/isMaxItems}}{{#isMinProperties}}minProperties{{/isMinProperties}}{{#isMaxProperties}}maxProperties{{/isMaxProperties}},
-                {{#isPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/isPattern}}{{^isPattern}}{{#integerLimit}}integerLimit: {{{integerLimit}}},{{/integerLimit}}{{^integerLimit}}limit: {{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}{{/limitDouble}},{{/integerLimit}}{{/isPattern}}
+                .{{checkKind}},
+                {{{checkArgument}}},
                 rule: "{{#lambda.swiftString}}{{{message}}}{{/lambda.swiftString}}"),
 {{/checks}}
         ]),

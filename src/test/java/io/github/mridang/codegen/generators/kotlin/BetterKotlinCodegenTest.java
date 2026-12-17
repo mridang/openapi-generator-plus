@@ -940,4 +940,37 @@ class BetterKotlinCodegenTest {
       assertFalse(model.contains("_typeOf"), model);
     }
   }
+
+    @org.junit.jupiter.api.Test
+    void aValidationCheckIsSpelledForTheValidatorFile() {
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
+            new BetterKotlinCodegen().spellConstraintCheck("minItems", check);
+            org.junit.jupiter.api.Assertions.assertEquals("minSize", check.get("checkFunction"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2", "limitDouble", "2.0"));
+            new BetterKotlinCodegen().spellConstraintCheck("minimum", check);
+            org.junit.jupiter.api.Assertions.assertEquals("2.0", check.get("checkArgument"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("pattern", "a$"));
+            new BetterKotlinCodegen().spellConstraintCheck("pattern", check);
+            org.junit.jupiter.api.Assertions.assertEquals("\"a\\$\"", check.get("checkArgument"));
+        }
+    }
+
+    @org.junit.jupiter.api.Test
+    void anOptionIsReadThroughTheNullabilityOfTheOptionsObject() {
+        for (final boolean required : new boolean[] {true, false}) {
+            final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+            final org.openapitools.codegen.CodegenParameter param = new org.openapitools.codegen.CodegenParameter();
+            param.paramName = "limit";
+            op.queryParams.add(param);
+            op.vendorExtensions.put("op", Map.of("optionsParamRequired", required));
+            BetterKotlinCodegen.spellOptionReads(op);
+            assertEquals(required ? "options.limit" : "options?.limit", param.vendorExtensions.get("optionProbe"));
+            assertEquals(required ? "options.limit" : "options!!.limit", param.vendorExtensions.get("optionRead"));
+        }
+    }
 }

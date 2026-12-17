@@ -134,6 +134,7 @@ public final class EnvVarNames {
                 final Map<String, Object> entry = new LinkedHashMap<>();
                 entry.put("schemeId", scheme.getKey());
                 entry.put("field", field);
+                entry.put("snakeField", NamingConvention.SNAKE_CASE.apply(field));
                 entry.put("fieldSnake", fieldSnake);
                 entry.put("envName", name);
                 out.add(entry);

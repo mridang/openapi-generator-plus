@@ -22,7 +22,7 @@ class DecidedClientTest {
   /** The members that compute their answer; every other member hands over the value of one key. */
   private static final Set<String> COMPUTED =
       Set.of(
-          "clientNameComment",
+          "clientAppNameComment",
           "clientDescriptionComment",
           "clientDescriptionXml",
           "clientAuthorsXml",
@@ -46,7 +46,7 @@ class DecidedClientTest {
     int members = 0;
     for (final java.lang.reflect.Method method : DecidedClient.class.getDeclaredMethods()) {
       final String name = method.getName();
-      if (!name.startsWith("client") || COMPUTED.contains(name)) {
+      if (!name.startsWith("client") || method.getReturnType() != Object.class || COMPUTED.contains(name)) {
         continue;
       }
       final String key = Character.toLowerCase(name.charAt(6)) + name.substring(7);
@@ -56,6 +56,20 @@ class DecidedClientTest {
       members++;
     }
     assertEquals(43, members);
+  }
+
+  @Test
+  void writesTheTextOfTheDocumentTheWayTheLanguageSpellsIt() {
+    data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> "# " + text, text -> "//! " + text,
+        (description, name) -> description.isEmpty() ? "Client for " + name : description));
+    data.put("appName", "Store");
+    assertEquals("# Store", client.clientAppNameComment());
+    assertEquals("Client for Store", client.clientManifestDescription());
+    data.put("appDescription", "Sells pets");
+    data.put("appDescriptionProse", "Sells pets.");
+    assertEquals("# Sells pets.", client.clientDescriptionComment());
+    assertEquals("//! Sells pets.", client.clientDescriptionModuleDoc());
+    assertEquals("Sells pets", client.clientManifestDescription());
   }
 
   @Test
@@ -89,22 +103,6 @@ class DecidedClientTest {
         "apiKeyHeaderNames",
         List.of(Map.of("nameLower", "x-key"), Map.of("nameLower", ""), Map.of("name", "X")));
     assertEquals(List.of("x-key"), client.clientApiKeyHeaderLiterals());
-  }
-
-  @Test
-  void theHeaderCommentIsWrittenWithTheDeclaredPrefixAndEscaping() {
-    data.put("docText", new DocText(PythonModelDescriptor.DESCRIPTOR));
-    data.put("appName", "Pets\nand \"\"\"more\"\"\"");
-    data.put("headerCommentPrefix", "# ");
-    data.put("headerCommentEscape", DocText.Escape.NONE);
-    assertEquals("Pets\n# and \"\"\"more\"\"\"", client.clientNameComment());
-  }
-
-  @Test
-  void theHeaderCommentDefaultsToTheDocEscapingOfTheLanguage() {
-    data.put("docText", new DocText(JavaModelDescriptor.DESCRIPTOR));
-    data.put("appDescriptionProse", "a */\nb");
-    assertEquals("a *{@literal /}\n// b", client.clientDescriptionComment());
   }
 
   @Test
@@ -160,4 +158,5 @@ class DecidedClientTest {
     assertEquals("file", view.clientTagParentComment());
     assertEquals("https://root", view.clientHomepageXml());
   }
+
 }

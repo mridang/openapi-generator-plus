@@ -712,6 +712,64 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "src/auth";
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(String text) {
+        return escapeBlockComment(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String moduleDocText(String text) {
+        return docText().comment(text, "//! ");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String blockCommentText(String text) {
+        return escapeBlockComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String bareIdentifier(String name) {
+        return name.startsWith("r#") ? name.substring(2) : name;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String optionalDefaultText(String value) {
+        return optionDefault(value);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        final boolean pattern = "pattern".equals(keyword);
+        check.put("checkKind", Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1));
+        check.put("checkLimit", pattern ? "0.0"
+                : check.containsKey("limitDouble") ? String.valueOf(check.get("limitDouble")) : check.get("limit") + ".0");
+        check.put("checkPattern", pattern ? check.get("pattern") : "");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return docLines(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return text;
+    }
+
     /**
      * Adds the {@code rustdoc} lambda. Spec descriptions are prose, but rustdoc
      * reads a doc comment as Markdown: {@code <admin>} becomes an unclosed HTML
@@ -722,31 +780,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
-                // A name without its raw-identifier prefix, for the names built from it (with_type).
-                .put(
-                        "unraw",
-                        (fragment, writer) -> {
-                            final String name = fragment.execute();
-                            writer.write(name.startsWith("r#") ? name.substring(2) : name);
-                        })
-                .put(
-                        "rustdoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.Escape.RUSTDOC.apply(fragment.execute())))
-                // An optional field's default is already an Option: a null default is None, not Some(None).
-                .put(
-                        "optionDefault",
-                        (fragment, writer) -> writer.write(optionDefault(fragment.execute())))
-                .put(
-                        "docCommentInner",
-                        (fragment, writer) ->
-                                writer.write(docText().comment(fragment.execute(), "//! ")))
-                .put(
-                        "blockComment",
-                        (fragment, writer) -> writer.write(escapeBlockComment(fragment.execute())))
-                // A multi-line example is a block of doc lines: every line needs the doc prefix.
-                .put(
-                        "docLines",
-                        (fragment, writer) -> writer.write(docLines(fragment.execute())))
                 .put(
                         "rustString",
                         (fragment, writer) ->

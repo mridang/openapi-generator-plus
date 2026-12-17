@@ -87,10 +87,42 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (ops != null) {
                 for (final CodegenOperation op : ops) {
                     printStreamReturn(op, moduleName, decidedOperation(op).stream());
+                    spellParameterValues(op);
                 }
             }
         }
         return processed;
+    }
+
+    private void spellParameterValues(CodegenOperation op) {
+        for (final List<CodegenParameter> params : List.of(
+                op.allParams, op.pathParams, op.queryParams, op.headerParams, op.cookieParams)) {
+            for (final CodegenParameter param : params) {
+                param.vendorExtensions.put("argumentValue", encodedValue(param, moduleName, param.paramName));
+                param.vendorExtensions.put(
+                        "optionValue", encodedValue(param, moduleName, "options." + param.paramName));
+            }
+        }
+    }
+
+    /**
+     * The expression that hands a parameter's value to the value serializer: binary data and UUIDs
+     * pass through their encoder first, whether the parameter is one or a list of them.
+     *
+     * @param param the parameter
+     * @param moduleName the root module of the SDK
+     * @param value the expression that reads the value
+     * @return the value, encoded where its type needs it
+     */
+    static String encodedValue(CodegenParameter param, String moduleName, String value) {
+        final boolean itemsBinary = param.items != null && param.items.isByteArray;
+        if (param.isByteArray || itemsBinary) {
+            return moduleName + ".ObjectSerializer.encode_base64_param(" + value + ")";
+        }
+        if (param.isUuid || (param.items != null && param.items.isUuid)) {
+            return moduleName + ".ObjectSerializer.encode_uuid_param(" + value + ")";
+        }
+        return value;
     }
 
     @Override
@@ -909,49 +941,114 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
 
     /**
-     * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
-     * emits a model/operation data type as a bare module ALIAS in typespec
-     * position (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare
-     * alias is not a valid type — Elixir's compiler and Dialyzer flag it as an
-     * undefined/unknown type. This lambda rewrites any bare model alias into the
+     * The shared codegen emits a model/operation data type as a bare module ALIAS
+     * (e.g. {@code Category}, {@code [Tag]}, {@code Order}). A bare alias is not a
+     * valid type in typespec position — Elixir's compiler and Dialyzer flag it as an
+     * undefined/unknown type. The signature spelling rewrites any bare model alias into the
      * fully-qualified struct type {@code <ModuleName>.Models.<Name>.t()},
      * recursing through list wrappers ({@code [Tag]} becomes
      * {@code [<ModuleName>.Models.Tag.t()]}). Stdlib/primitive descriptors
      * (anything already carrying {@code (}, a {@code %{...}} map, {@code nil},
      * or {@code term()}) pass through unchanged so {@code integer()},
      * {@code String.t()}, {@code DateTime.t()}, {@code MapSet.t(...)},
-     * {@code %{String.t() => any()}} and the like are left intact. The lambda is
-     * the single source of truth for typespec rendering shared by
-     * {@code models/model.mustache} and {@code api/api.mustache}.
+     * {@code %{String.t() => any()}} and the like are left intact.
      */
+    @Override
+    protected String signatureTypeSpelling(String type) {
+        return toModuleTypespec(type, moduleName);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String headerCommentText(String text) {
+        return toLineComment(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumWireToken(String literal) {
+        return toEnumWireToken(literal);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String manifestDescriptionText(String description, String appName) {
+        return description.isEmpty()
+                ? String.valueOf(additionalProperties.get("appNameBase")) + " Elixir SDK"
+                : io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(description).replace("\\#{", "#{");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        final String limit = String.valueOf(check.get("limit"));
+        final String condition;
+        switch (keyword) {
+            case "minLength":
+                condition = "shorter?(length(String.to_charlist(field)), " + limit + ")";
+                break;
+            case "maxLength":
+                condition = "longer?(length(String.to_charlist(field)), " + limit + ")";
+                break;
+            case "pattern":
+                condition = "mismatch?(\"" + toStringLiteralBody((String) check.get("pattern")) + "\", field)";
+                break;
+            case "minimum":
+                condition = "field < " + limit;
+                break;
+            case "maximum":
+                condition = "field > " + limit;
+                break;
+            case "exclusiveMinimum":
+                condition = "field <= " + limit;
+                break;
+            case "exclusiveMaximum":
+                condition = "field >= " + limit;
+                break;
+            case "multipleOf":
+                condition = "not multiple_of?(field, " + check.get("limitDouble") + ")";
+                break;
+            case "minItems":
+                condition = "shorter?(length(field), " + limit + ")";
+                break;
+            case "maxItems":
+                condition = "longer?(length(field), " + limit + ")";
+                break;
+            case "minProperties":
+                condition = "shorter?(map_size(field), " + limit + ")";
+                break;
+            default:
+                condition = "longer?(map_size(field), " + limit + ")";
+                break;
+        }
+        check.put("checkCondition", condition);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docProseText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docBlockText(String text) {
+        return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String docLineText(String text) {
+        return docText().singleLine(io.github.mridang.codegen.generators.model.DocText.heredoc(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
                 .put(
-                        "elixirTypespec",
-                        (fragment, writer) ->
-                                writer.write(toModuleTypespec(fragment.execute(), moduleName)))
-                .put(
-                        "elixirSnake",
-                        (fragment, writer) ->
-                                writer.write(NamingConvention.SNAKE_CASE.apply(fragment.execute())))
-                .put(
-                        "elixirComment",
-                        (fragment, writer) -> writer.write(toLineComment(fragment.execute())))
-                .put(
-                        "elixirHeredoc",
-                        (fragment, writer) -> writer.write(io.github.mridang.codegen.generators.model.DocText.heredoc(fragment.execute())))
-                .put(
-                        "elixirRawText",
-                        (fragment, writer) ->
-                                writer.write(fragment.execute().replace("\\#{", "#{")))
-                .put(
                         "elixirString",
                         (fragment, writer) ->
-                                writer.write(toStringLiteralBody(fragment.execute())))
-                .put(
-                        "elixirEnumWire",
-                        (fragment, writer) -> writer.write(toEnumWireToken(fragment.execute())));
+                                writer.write(toStringLiteralBody(fragment.execute())));
     }
 
     /**

@@ -15,6 +15,14 @@ class DecidedArgumentSlotTest {
         assertEquals(List.of(false, false, false, true), slots("server"));
     }
 
+    @Test
+    void theSignatureTypeIsSpelledByTheLanguageWhenATemplateAsks() {
+        java.util.Map<String, Object> entry = new java.util.HashMap<>();
+        DecidedArgumentSlot slot = new DecidedArgumentSlot("path").withSignatureType(entry, type -> "t:" + type);
+        entry.put("dataType", "Pet");
+        assertEquals("t:Pet", slot.slotSignatureType());
+    }
+
     private static List<Boolean> slots(String kind) {
         DecidedArgumentSlot slot = new DecidedArgumentSlot(kind);
         return List.of(slot.slotPath(), slot.slotBody(), slot.slotOptions(), slot.slotServer());

@@ -84,26 +84,26 @@ defmodule {{moduleName}}.Api.{{classname}}Behaviour do
 {{#operation}}
 {{^vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
-          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
+  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
-          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
+  @callback {{operationId}}!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
 
-  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_with_http_info({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
 {{#vendorExtensions.decided.opHasPagesMethod}}
 
-  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{moduleName}}.Paginator.t()
 {{/vendorExtensions.decided.opHasPagesMethod}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{#vendorExtensions.decided.opStreamOnly}}
 
-  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
 
-  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @callback {{operationId}}_stream!({{moduleName}}.Api.{{classname}}.t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{{returnType}}}
 {{/vendorExtensions.decided.opStreamOnly}}
 {{/operation}}
@@ -179,10 +179,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
-  {{#vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opResponseSummaryDocs}}
 
-  {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{{.}}}
+  {{/vendorExtensions.decided.opResponseSummaryDocs}}
   {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
@@ -193,18 +193,18 @@ defmodule {{moduleName}}.Api.{{classname}} do
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.decided.namedExamples}}
 
-  ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
   {{/vendorExtensions.decided.namedExamples}}
   {{/pathParams}}
   {{#vendorExtensions.decided.opBodyParameter}}
     * `{{paramName}}` - {{{dataType}}}{{#description}} - {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/description}}
   {{#vendorExtensions.decided.namedExamples}}
 
-  ### `{{paramName}}` example — {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  ### `{{paramName}}` example — {{{decidedDoc.docSummary}}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
   {{/vendorExtensions.decided.namedExamples}}
   {{/vendorExtensions.decided.opBodyParameter}}
   {{#vendorExtensions.decided.opSignatureArgsNoServer}}{{#decidedSlot.slotOptions}}
@@ -217,13 +217,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-  {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
   {{#hasDescription}}
 
-  {{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docDescription}}}
   {{/hasDescription}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{^-last}}
 
 {{/-last}}
@@ -232,7 +232,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-  Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns
@@ -261,8 +261,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
-          {:ok, {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
+  @spec {{operationId}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {:ok, {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}} | {:error, Exception.t()}
   @impl true
   def {{operationId}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
     case {{operationId}}_with_http_info(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
@@ -296,8 +296,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
-          {{#lambda.elixirTypespec}}{{{returnType}}}{{/lambda.elixirTypespec}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
+  @spec {{operationId}}!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+          {{{vendorExtensions.decided.opReturnSignatureType}}}{{^vendorExtensions.decided.opReturns}}nil{{/vendorExtensions.decided.opReturns}}
   @impl true
   def {{operationId}}!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
     case {{operationId}}(api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts) do
@@ -312,7 +312,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_with_http_info(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_with_http_info(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
   @impl true
   def {{operationId}}_with_http_info(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
@@ -435,7 +435,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     path = "{{{path}}}"
 {{#pathParams}}
 {{=<% %>=}}
-    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(<%paramName%>)<%/items.isUuid%><%^items.isUuid%><%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
+    path = String.replace(path, "{<%& vendorExtensions.wireLiteral%>}", <%#vendorExtensions.decided.queryContent%>URI.encode(<%moduleName%>.ObjectSerializer.serialize(<%paramName%>), &URI.char_unreserved?/1)<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%& vendorExtensions.argumentValue%>, :path, "<%& dataType%>", nil, "<%style%>", <%isExplode%>) |> to_string()<%#vendorExtensions.decided.pathAllowReserved%> |> <%moduleName%>.ValueSerializer.allow_reserved_in_path()<%/vendorExtensions.decided.pathAllowReserved%><%/vendorExtensions.decided.queryContent%>)
 <%={{ }}=%>
 {{/pathParams}}
 {{#servers}}
@@ -483,7 +483,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       else
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       end
 {{/vendorExtensions.decided.queryRequiredNullable}}
@@ -497,7 +497,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
@@ -508,7 +508,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       if not is_nil(options) and not is_nil(options.{{paramName}}){{#isExplode}} and options.{{paramName}} != []{{/isExplode}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
-            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
+            {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),
             {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}})}]
       else
         query_params
@@ -519,7 +519,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#headerParams}}
     header_params =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
-        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.paramByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.paramByteArray}}{{^vendorExtensions.decided.paramByteArray}}{{#items.isByteArray}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/items.isByteArray}}{{^items.isByteArray}}{{#isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/isUuid}}{{^isUuid}}{{#items.isUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/items.isUuid}}{{^items.isUuid}}options.{{paramName}}{{/items.isUuid}}{{/isUuid}}{{/items.isByteArray}}{{/vendorExtensions.decided.paramByteArray}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
+        Map.put(header_params, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.queryContent}}{{moduleName}}.ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, :header, "{{{dataType}}}", nil, "{{style}}", {{isExplode}}) |> to_string(){{/vendorExtensions.decided.queryContent}})
       else
         header_params
       end
@@ -533,7 +533,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # applies the RFC 6265 cookie-octet check to every item, key and value.
     cookie_parts =
       if not is_nil(options) and not is_nil(options.<%paramName%>) do
-        case <%moduleName%>.ValueSerializer.cookie_pairs("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, <%isExplode%>, "<%& dataType%>") do
+        case <%moduleName%>.ValueSerializer.cookie_pairs("<%& vendorExtensions.wireLiteral%>", <%& vendorExtensions.optionValue%>, <%isExplode%>, "<%& dataType%>") do
           "" -> cookie_parts
           pairs -> cookie_parts ++ [pairs]
         end
@@ -550,7 +550,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
         # programmer error and would otherwise enable header injection; fail
         # closed with the identical ArgumentError the auth-cookie path raises.
         cookie_value =
-          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%#vendorExtensions.decided.paramByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/vendorExtensions.decided.paramByteArray%><%^vendorExtensions.decided.paramByteArray%><%#items.isByteArray%><%moduleName%>.ObjectSerializer.encode_base64_param(options.<%paramName%>)<%/items.isByteArray%><%^items.isByteArray%><%#isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/isUuid%><%^isUuid%><%#items.isUuid%><%moduleName%>.ObjectSerializer.encode_uuid_param(options.<%paramName%>)<%/items.isUuid%><%^items.isUuid%>options.<%paramName%><%/items.isUuid%><%/isUuid%><%/items.isByteArray%><%/vendorExtensions.decided.paramByteArray%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
+          <%#vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.encode_content_cookie(<%moduleName%>.ObjectSerializer.serialize(options.<%paramName%>))<%/vendorExtensions.decided.queryContent%><%^vendorExtensions.decided.queryContent%><%moduleName%>.ValueSerializer.serialize_styled("<%& vendorExtensions.wireLiteral%>", <%& vendorExtensions.optionValue%>, :cookie, "<%& dataType%>", nil, "<%style%>", <%isExplode%>)<%/vendorExtensions.decided.queryContent%>
           |> to_string()
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
@@ -743,7 +743,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{moduleName}}.Paginator.t()
   @impl true
   def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
@@ -834,10 +834,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{vendorExtensions.op.scopesNote}}}
 {{/vendorExtensions.decided.opHasScopeSummary}}
-  {{#vendorExtensions.decided.opResponseSummaries}}
+  {{#vendorExtensions.decided.opResponseSummaryDocs}}
 
-  {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
-  {{/vendorExtensions.decided.opResponseSummaries}}
+  {{{.}}}
+  {{/vendorExtensions.decided.opResponseSummaryDocs}}
   {{#vendorExtensions.decided.opDeprecated}}
 
   **Deprecated**: This operation is deprecated.
@@ -860,13 +860,13 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasOperationExamples}}
 {{#vendorExtensions.decided.opOperationExamples}}
-  {{#lambda.elixirHeredoc}}{{{heading}}}{{/lambda.elixirHeredoc}} example: {{#lambda.elixirHeredoc}}{{{summary}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
   {{#hasDescription}}
 
-  {{#lambda.elixirHeredoc}}{{{description}}}{{/lambda.elixirHeredoc}}
+  {{{decidedDoc.docDescription}}}
   {{/hasDescription}}
 
-      {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+      {{{decidedDoc.docValue}}}
 {{^-last}}
 
 {{/-last}}
@@ -875,7 +875,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
 {{/vendorExtensions.decided.opHasExposedExtensions}}
 {{#vendorExtensions.decided.opExposedExtensions}}
-  Extension {{#lambda.elixirHeredoc}}{{{name}}}{{/lambda.elixirHeredoc}}: {{#lambda.elixirHeredoc}}{{{value}}}{{/lambda.elixirHeredoc}}
+  Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
 
   ## Returns
@@ -886,7 +886,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_stream(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {:ok, {{{returnType}}}} | {:error, Exception.t()}
   @impl true
   def {{operationId}}_stream(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do
@@ -920,7 +920,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
   {{#vendorExtensions.decided.opDeprecated}}
   @deprecated "This operation is deprecated."
   {{/vendorExtensions.decided.opDeprecated}}
-  @spec {{operationId}}_stream!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
+  @spec {{operationId}}_stream!(t(){{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{#decidedSlot.slotPath}}{{{decidedSlot.slotSignatureType}}}{{/decidedSlot.slotPath}}{{#decidedSlot.slotBody}}{{{decidedSlot.slotSignatureType}}}{{#nullable}} | nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{moduleName}}.Api.Options.{{vendorExtensions.op.optionsClassName}}.t(){{^vendorExtensions.decided.opOptionsParamRequired}} | nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, keyword()) ::
           {{{returnType}}}
   @impl true
   def {{operationId}}_stream!(%__MODULE__{} = api{{#vendorExtensions.decided.opSignatureArgsNoServer}}, {{paramName}}{{#decidedSlot.slotBody}}{{#nullable}} \\ nil{{/nullable}}{{/decidedSlot.slotBody}}{{#decidedSlot.slotOptions}}{{^vendorExtensions.decided.opOptionsParamRequired}} \\ nil{{/vendorExtensions.decided.opOptionsParamRequired}}{{/decidedSlot.slotOptions}}{{/vendorExtensions.decided.opSignatureArgsNoServer}}, opts \\ []) do

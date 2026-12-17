@@ -831,6 +831,66 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        check.put("checkKind", keyword);
+        if ("pattern".equals(keyword)) {
+            check.put("checkArgument", "pattern: \"" + escapeSwiftString((String) check.get("pattern")) + "\"");
+        } else if (check.containsKey("integerLimit")) {
+            check.put("checkArgument", "integerLimit: " + check.get("integerLimit"));
+        } else {
+            check.put("checkArgument",
+                    "limit: " + check.getOrDefault("limitDouble", check.get("limit")));
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected java.util.Map<String, String> fieldSpelling(
+            io.github.mridang.codegen.generators.model.DecidedModel.Field field) {
+        final io.github.mridang.codegen.generators.model.Shape shape = field.shape();
+        if (shape == null) {
+            return java.util.Map.of();
+        }
+        final java.util.Map<String, String> spelled = new java.util.HashMap<>();
+        spelled.put("codec", temporalCodec(shape));
+        spelled.put("textWire", textWire(shape));
+        spelled.put("textDecode", textCoding(shape, "decode"));
+        spelled.put("textEncode", textCoding(shape, "encode"));
+        spelled.put("mapper", shape.map() ? "mapValues" : "map");
+        final io.github.mridang.codegen.generators.model.Shape item = shape.item();
+        if (item != null) {
+            spelled.put("itemDecode", textCoding(item, "decode"));
+            spelled.put("itemEncode", textCoding(item, "encode"));
+        }
+        return spelled;
+    }
+
+    /** The suffix of the serializer functions that read and write a temporal value as text. */
+    static String temporalCodec(io.github.mridang.codegen.generators.model.Shape shape) {
+        return (shape.date() ? "Date" : "") + (shape.time() ? "Time" : "") + (shape.duration() ? "Duration" : "");
+    }
+
+    /** The type a value has on the wire when every temporal value in it is text. */
+    static String textWire(@Nullable io.github.mridang.codegen.generators.model.Shape shape) {
+        if (shape != null && shape.list()) {
+            return "[" + textWire(shape.item()) + "]";
+        }
+        if (shape != null && shape.map()) {
+            return "[String: " + textWire(shape.item()) + "]";
+        }
+        return "String";
+    }
+
+    /** The expression that converts {@code $0} between its wire text and its value, element by element. */
+    static String textCoding(@Nullable io.github.mridang.codegen.generators.model.Shape shape, String direction) {
+        if (shape != null && (shape.list() || shape.map())) {
+            return "try $0." + (shape.map() ? "mapValues" : "map") + " { " + textCoding(shape.item(), direction) + " }";
+        }
+        return "try ObjectSerializer." + direction + (shape == null ? "" : temporalCodec(shape)) + "($0)";
+    }
+
     /**
      * Registers the {@code swiftString} lambda, which escapes raw text for the
      * body of a Swift string literal (an apiKey header name such as

@@ -23,9 +23,9 @@ object Servers {
 
 {{#decided.clientServerConfigs}}
     /**
-     * Server {{serverIndex}}: `{{#lambda.kdoc}}{{{serverUrl}}}{{/lambda.kdoc}}`{{#serverDescription}}
+     * Server {{serverIndex}}: `{{{serverUrlDoc}}}`{{#serverDescription}}
      *
-     * {{#lambda.kdoc}}{{{serverDescription}}}{{/lambda.kdoc}}{{/serverDescription}}
+     * {{{serverDescriptionDoc}}}{{/serverDescription}}
      */
     val SERVER_{{serverIndex}}: ServerConfiguration = ServerConfiguration(
         "{{#lambda.kotlinString}}{{{serverUrl}}}{{/lambda.kotlinString}}",

@@ -304,7 +304,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, redacted, enumModel)
                     .inheritedIf(inherited).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
         /** This field marked as one the model takes from its parent. */
@@ -312,7 +312,7 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     redacted, enumModel).inheritedIf(true).marked(marks).copying(copyArguments).wireLiteral(wireLiteral).index(index).stored(storedTypeText)
-                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this);
+                    .annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).constantAs(this).spelledAs(this);
         }
 
         private Field inheritedIf(boolean value) {
@@ -474,7 +474,22 @@ public final class DecidedModel {
             return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText,
                     boxed, readOnly, writeOnly, doc, equality, annotationLines, required, nullable, absentable,
                     obsolete, guarded, deprecated, redacted, enumModel)
-                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault);
+                    .inheritedIf(inherited).marked(marks).stored(storedTypeText).wireLiteral(wireLiteral).index(index).annotated(annotation).discriminating(discriminator).constantly(constant).deferring(buildsDefault).spelledAs(this);
+        }
+
+        private java.util.function.Function<Field, Map<String, String>> spelling = field -> Map.of();
+
+        /** What the language prints for the field beyond its names and types, by the key the template reads. */
+        public Map<String, String> spelled() {
+            return spelling.apply(this);
+        }
+
+        private Field spelledAs(Field other) {
+            this.spelling = other.spelling;
+            this.bareName = other.bareName;
+            this.optionalDefault = other.optionalDefault;
+            this.docSpelling = other.docSpelling;
+            return this;
         }
 
         private Field discriminating(boolean value) {
@@ -939,6 +954,22 @@ public final class DecidedModel {
         }
 
         /** The printed default, or null. */
+        private java.util.function.UnaryOperator<String> bareName = java.util.function.UnaryOperator.identity();
+        private java.util.function.UnaryOperator<String> optionalDefault =
+                java.util.function.UnaryOperator.identity();
+
+        /** The name of the field without the mark that lets it be a keyword, for names built from it. */
+        public String fieldBareName() {
+            return bareName.apply(name);
+        }
+
+        /** The default of the field as the language writes it for a field that may be absent. */
+        @Nullable
+        public String fieldOptionalDefault() {
+            final String text = defaultText();
+            return text == null ? null : optionalDefault.apply(text);
+        }
+
         @Nullable
         public String defaultText() {
             return defaultText;
@@ -958,6 +989,14 @@ public final class DecidedModel {
 
         public String doc() {
             return doc;
+        }
+
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+        /** The description of the field as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
         }
 
         public Equality equality() {
@@ -996,8 +1035,23 @@ public final class DecidedModel {
             return doc;
         }
 
+        private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+        /** The description of the member as the language writes it in one line of documentation. */
+        @Nullable
+        public String docLine() {
+            return doc == null ? null : docSpelling.apply(doc);
+        }
+
         public String name() {
             return name;
+        }
+
+        private java.util.function.UnaryOperator<String> wireToken = java.util.function.UnaryOperator.identity();
+
+        /** The member's literal as it is written inside a runtime type name. */
+        public String memberWireToken() {
+            return wireToken.apply(literal());
         }
 
         public String literal() {
@@ -1073,6 +1127,11 @@ public final class DecidedModel {
             this.nativeType = nativeType;
             this.test = test;
             return this;
+        }
+
+        /** The variant's name in snake case. */
+        public String variantSnakeName() {
+            return io.github.mridang.codegen.generators.NamingConvention.SNAKE_CASE.apply(name);
         }
 
         /** What the variant's value is, as a codec branches on it. */
@@ -1832,6 +1891,66 @@ public final class DecidedModel {
 
     public String doc() {
         return doc;
+    }
+
+    private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
+
+    /** The description of the model as the language writes it in one line of documentation. */
+    @Nullable
+    public String docLine() {
+        return doc == null ? null : docSpelling.apply(doc);
+    }
+
+    /**
+     * Gives the fields of the model what the language prints for each of them.
+     *
+     * @param spelling the printed values of a field, by the key the template reads
+     */
+    public void spellFields(java.util.function.Function<Field, Map<String, String>> spelling) {
+        for (final Field field : fields()) {
+            field.spelling = spelling;
+        }
+        nestedEnums().forEach(nested -> nested.spellFields(spelling));
+    }
+
+    /**
+     * Gives the fields and members of the model and of its nested enums the way the language spells
+     * what is derived from their names and values.
+     *
+     * @param bareName how a field name is written without the mark that lets it be a keyword
+     * @param optionalDefault how the default of a field that may be absent is written
+     * @param wireToken how a member's literal is written inside a runtime type name
+     */
+    public void spellNames(java.util.function.UnaryOperator<String> bareName,
+            java.util.function.UnaryOperator<String> optionalDefault,
+            java.util.function.UnaryOperator<String> wireToken) {
+        for (final Field field : fields()) {
+            field.bareName = bareName;
+            field.optionalDefault = optionalDefault;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellNames(bareName, optionalDefault, wireToken);
+            }
+        }
+        members().forEach(member -> member.wireToken = wireToken);
+        nestedEnums().forEach(nested -> nested.spellNames(bareName, optionalDefault, wireToken));
+    }
+
+    /**
+     * Gives the model, its fields, members and nested enums the way the language writes a description
+     * in one line of documentation.
+     *
+     * @param spelling how a description is written
+     */
+    public void spellDocs(java.util.function.UnaryOperator<String> spelling) {
+        this.docSpelling = spelling;
+        for (final Field field : fields()) {
+            field.docSpelling = spelling;
+            if (field.inlineEnum() != null) {
+                field.inlineEnum().spellDocs(spelling);
+            }
+        }
+        members().forEach(member -> member.docSpelling = spelling);
+        nestedEnums().forEach(nested -> nested.spellDocs(spelling));
     }
 
     @Nullable
