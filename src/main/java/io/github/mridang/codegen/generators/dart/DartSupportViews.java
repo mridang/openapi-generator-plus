@@ -8,10 +8,12 @@ import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 
 /**
@@ -59,6 +61,135 @@ public final class DartSupportViews {
         pubspec(data, doubleQuoted);
         data.put("dartServers", servers(client.clientServerConfigs(), docs));
         example(data, client);
+        barrel(data, client, docs);
+        client(data, client);
+        constraints(data, client);
+        tests(data, client);
+    }
+
+    static void barrel(Map<String, Object> data, DecidedClient client, DocText docs) {
+        final Object name = data.get("appName");
+        data.put("dartLibraryName", present(name) ? docs.comment(text(name)) : "");
+        final Object prose = data.get("appDescriptionProse");
+        data.put("dartLibraryDescription", present(prose) ? DartOperationView.doc(prose) : "");
+        final Object apiInfo = data.get("apiInfo");
+        data.put("dartApis", apiInfo instanceof Map ? list(map(apiInfo).get("apis")) : List.of());
+        data.put("dartErrorSchemas", list(client.clientErrorSchemas()));
+        data.put("dartApiKeyExports", OptionalBlock.when(present(client.clientHasApiKeyAuth())));
+        data.put("dartBasicExports", OptionalBlock.when(present(client.clientHasBasicAuth())));
+        data.put("dartClientAuthMethodExports", OptionalBlock.when(present(data.get("hasClientAuthMethod"))));
+        data.put("dartAuthorizationCodeExports", OptionalBlock.when(present(client.clientHasOAuth2AuthorizationCode())));
+        data.put("dartClientCredentialsExports", OptionalBlock.when(present(client.clientHasOAuth2ClientCredentials())));
+        data.put("dartDeviceFlow", OptionalBlock.when(present(client.clientHasOAuth2DeviceAuthorization())));
+        data.put("dartImplicitExports", OptionalBlock.when(present(client.clientHasOAuth2Implicit())));
+        data.put("dartPasswordExports", OptionalBlock.when(present(client.clientHasOAuth2Password())));
+        data.put("dartTokenManagerExports", OptionalBlock.when(present(data.get("hasOAuth2TokenManager"))));
+        data.put("dartOpenIdExports", OptionalBlock.when(present(client.clientHasOpenIdConnect())));
+    }
+
+    static void client(Map<String, Object> data, DecidedClient client) {
+        final List<?> apis = list(data.get("dartApis"));
+        final List<Map<String, Object>> groups = new ArrayList<>();
+        for (int i = 0; i < apis.size(); i++) {
+            final Map<?, ?> api = map(apis.get(i));
+            final Object operations = api.get("operations");
+            if (operations == null) {
+                continue;
+            }
+            final Map<String, Object> row = new HashMap<>();
+            for (final String key : List.of("classname", "classFilename", "clientPropertyName")) {
+                final Object own = map(operations).get(key);
+                row.put(key, text(own == null ? api.get(key) : own));
+            }
+            row.put("continues", OptionalBlock.when(i < apis.size() - 1));
+            row.put("ends", OptionalBlock.when(i == apis.size() - 1));
+            groups.add(row);
+        }
+        data.put("dartApiGroups", groups);
+        final List<?> schemes = list(client.clientClientSchemes());
+        data.put("dartSchemes", schemes);
+        final List<Map<String, Object>> names = new ArrayList<>();
+        for (int i = 0; i < schemes.size(); i++) {
+            names.add(Map.of(
+                    "paramName", DartOperationView.field(schemes.get(i), "paramName"),
+                    "continues", OptionalBlock.when(i < schemes.size() - 1)));
+        }
+        data.put("dartSchemeNotes", names.isEmpty() ? List.of() : List.of(Map.of("names", names)));
+        data.put("dartTokenPrefix", text(data.get("packageName")).toUpperCase(Locale.ROOT));
+    }
+
+    @SuppressWarnings("unchecked")
+    static void constraints(Map<String, Object> data, DecidedClient client) {
+        final boolean constrained = present(client.clientHasConstraintModels());
+        data.put("dartConstraints", OptionalBlock.when(constrained));
+        data.put("dartNoConstraints", OptionalBlock.when(!constrained));
+        for (final String key : List.of("dartConstraintHasPattern", "dartConstraintHasMultipleOf",
+                "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal")) {
+            data.put(key, OptionalBlock.when(present(data.get(key))));
+        }
+        final List<?> models = list(client.clientConstraintModels());
+        data.put("dartConstraintModels", models);
+        for (final Object model : models) {
+            final Object properties = ((CodegenModel) model).vendorExtensions.get("constraintProps");
+            for (final Object declared : list(properties)) {
+                final Map<String, Object> property = (Map<String, Object>) declared;
+                final boolean strict = present(property.get("strict"));
+                property.put("dartStrict", OptionalBlock.when(strict));
+                property.put("dartLoose", OptionalBlock.when(!strict));
+                property.put("dartNestedModels", OptionalBlock.when(present(property.get("hasNestedModel"))));
+                property.put("dartNestedItems", OptionalBlock.when(present(property.get("hasNestedItemsModel"))));
+                for (final Object check : list(property.get("checks"))) {
+                    constraintCheck((Map<String, Object>) check, present(property.get("decimalNumber")));
+                }
+            }
+        }
+    }
+
+    /** Sorts one check of a property into the one list that prints its condition. */
+    static void constraintCheck(Map<String, Object> check, boolean decimal) {
+        check.put("messageLiteral", BetterDartCodegen.escapeDartString(text(check.get("message"))));
+        check.put("patternLiteral", BetterDartCodegen.escapeDartString(text(check.get("pattern"))));
+        final boolean pattern = check.containsKey("isPattern");
+        final boolean multiple = !pattern && check.containsKey("isMultipleOf");
+        check.put("dartPatterns", OptionalBlock.when(pattern));
+        check.put("dartMultiples", OptionalBlock.when(multiple));
+        check.put("dartShorterText", OptionalBlock.when(check.containsKey("isMinLength")));
+        check.put("dartLongerText", OptionalBlock.when(check.containsKey("isMaxLength")));
+        check.put("dartShorterSize", OptionalBlock.when(
+                check.containsKey("isMinItems") || check.containsKey("isMinProperties")));
+        check.put("dartLongerSize", OptionalBlock.when(
+                check.containsKey("isMaxItems") || check.containsKey("isMaxProperties")));
+        final String operator = comparison(check);
+        final List<Map<String, String>> bound = operator.isEmpty() ? List.of() : List.of(Map.of("operator", operator));
+        check.put("dartDecimalBounds", decimal ? bound : List.of());
+        check.put("dartNumberBounds", decimal ? List.of() : bound);
+    }
+
+    private static String comparison(Map<String, Object> check) {
+        if (check.containsKey("isMinimum")) {
+            return "<";
+        }
+        if (check.containsKey("isMaximum")) {
+            return ">";
+        }
+        if (check.containsKey("isExclusiveMinimum")) {
+            return "<=";
+        }
+        return check.containsKey("isExclusiveMaximum") ? ">=" : "";
+    }
+
+    static void tests(Map<String, Object> data, DecidedClient client) {
+        data.put("dartCredentialTests", OptionalBlock.when(present(data.get("hasCredentialEnvVars"))));
+        final List<Object> named = new ArrayList<>();
+        for (final Object scheme : list(data.get("credentialSchemes"))) {
+            if (present(map(scheme).get("hasAuthSchemeTest"))) {
+                named.add(scheme);
+            }
+        }
+        data.put("dartAuthSchemeTests", named);
+        final Object authors = data.get("authors");
+        data.put("dartAuthors", authors instanceof List ? authors
+                : present(authors) ? List.of(text(authors)) : List.of());
     }
 
     static List<String> apiKeyHeaderLines(@Nullable Object names) {

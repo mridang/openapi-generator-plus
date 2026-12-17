@@ -1406,11 +1406,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Object constraintModels = additionalProperties.get("constraintModels");
-        if (constraintModels instanceof List) {
-            for (final Object model : (List<?>) constraintModels) {
-                decideConstraintConditions((CodegenModel) model);
-            }
-        }
         final boolean[] constraintKinds = constraintKinds(constraintModels);
         final String[] kindFlags = {"dartConstraintHasPattern", "dartConstraintHasMultipleOf",
             "dartConstraintHasMinSize", "dartConstraintHasMaxSize", "dartConstraintHasDecimal"};
@@ -1433,54 +1428,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return super.renderOptionsTemplate(templateName, context);
     }
 
-    /** Puts on every check of the model the Dart expression that is true when a value breaks it. */
-    @SuppressWarnings("unchecked")
-    static void decideConstraintConditions(final CodegenModel model) {
-        for (final Map<String, Object> property : (List<Map<String, Object>>) Objects.requireNonNull(
-                model.vendorExtensions.get("constraintProps"))) {
-            final boolean decimal = Boolean.TRUE.equals(property.get("decimalNumber"));
-            for (final Map<String, Object> check
-                    : (List<Map<String, Object>>) Objects.requireNonNull(property.get("checks"))) {
-                check.put("condition", constraintCondition(check, decimal));
-            }
-        }
-    }
-
-    static String constraintCondition(final Map<String, Object> check, final boolean decimal) {
-        final Object limit = check.get("limit");
-        final String bound = decimal ? "Decimal.parse('" + limit + "')" : String.valueOf(check.get("comparableLimit"));
-        if (check.containsKey("isPattern")) {
-            return "_mismatch(_" + check.get("patternName") + "Pattern, field)";
-        }
-        if (check.containsKey("isMultipleOf")) {
-            return "!_multipleOf(field, " + check.get("limitDouble") + ")";
-        }
-        if (check.containsKey("isMinLength")) {
-            return "_shorter(field.runes.length, " + limit + ")";
-        }
-        if (check.containsKey("isMaxLength")) {
-            return "_longer(field.runes.length, " + limit + ")";
-        }
-        if (check.containsKey("isMinItems") || check.containsKey("isMinProperties")) {
-            return "_shorter(field.length, " + limit + ")";
-        }
-        if (check.containsKey("isMaxItems") || check.containsKey("isMaxProperties")) {
-            return "_longer(field.length, " + limit + ")";
-        }
-        if (check.containsKey("isMinimum")) {
-            return "field < " + bound;
-        }
-        if (check.containsKey("isMaximum")) {
-            return "field > " + bound;
-        }
-        if (check.containsKey("isExclusiveMinimum")) {
-            return "field <= " + bound;
-        }
-        if (check.containsKey("isExclusiveMaximum")) {
-            return "field >= " + bound;
-        }
-        throw new IllegalStateException("No Dart condition for the check " + check.keySet());
-    }
 
     /**
      * Adds an import for every schema of an operation with several 2xx responses: the API

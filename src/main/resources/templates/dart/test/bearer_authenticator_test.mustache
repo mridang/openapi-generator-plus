@@ -353,7 +353,7 @@ void main() {
     });
   });
 
-{{#hasCredentialEnvVars}}
+{{#dartCredentialTests}}
   group('per-scheme authenticators', () {
     test('reads the token from the environment when none is passed', tags: ['authbearer010'], () {
 {{#credentialSchemes}}
@@ -414,8 +414,7 @@ void main() {
 {{/credentialSchemes}}
     });
 
-{{#credentialSchemes}}
-{{#hasAuthSchemeTest}}
+{{#dartAuthSchemeTests}}
     test('{{{authSchemeTestName}}}', tags: ['{{authSchemeTestId}}'], () {
       expect(
         () => {{className}}(
@@ -426,10 +425,9 @@ void main() {
             (e) => e.message, 'message', contains('{{emptyVariable}}'))),
       );
     });
-{{/hasAuthSchemeTest}}
-{{/credentialSchemes}}
+{{/dartAuthSchemeTests}}
   });
-{{/hasCredentialEnvVars}}
+{{/dartCredentialTests}}
 {{#metadataUrlSchemes}}
 
   group('per-scheme metadata url', () {
