@@ -713,6 +713,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         additionalProperties.put(
                 "envPrefix", NamingConvention.SNAKE_CASE.apply(distributionName).toUpperCase(Locale.ROOT));
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
+        additionalProperties.put(
+                "pyHeader",
+                new PythonFileHeader(
+                        additionalProperties, text -> docText().comment(text), this::headerCommentText));
 
         /* Package metadata options: the manifest and the README show only the
          * ones that were given. */

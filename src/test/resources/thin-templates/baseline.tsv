@@ -2221,7 +2221,6 @@ python/api/options.mustache	section:deprecated	2
 python/api/options.mustache	section:vendorExtensions.pluralExamples	2
 python/api/response_headers.mustache	branch:decided.usesDateTime	2
 python/api/response_headers.mustache	branch:isArray	1
-python/api_info.mustache	section:appDescriptionProse	1
 python/auth/__init__.mustache	branch:decided.clientHasApiKeyAuth	2
 python/auth/__init__.mustache	branch:decided.clientHasBasicAuth	1
 python/auth/__init__.mustache	branch:decided.clientHasDigestAuth	1
