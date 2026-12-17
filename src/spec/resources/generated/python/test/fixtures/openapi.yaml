@@ -487,6 +487,7 @@ paths:
             type: integer
             format: int64
       requestBody:
+        description: The scanned paperwork
         required: true
         content:
           image/*:
@@ -503,6 +504,55 @@ paths:
                 format: binary
         '404':
           description: Pet not found
+
+  # ─── Notices ─────────────────────────────────────────────────────────────────
+  # An API group whose only model is an inline response with both properties and
+  # additionalProperties (#410), with bracketed prose that a KDoc parser would read
+  # as a link (#398), and a void operation whose request body is a media range (#423).
+
+  /notices/acknowledgement:
+    post:
+      tags:
+        - notices
+      summary: Acknowledge a notice
+      operationId: acknowledgeNotice
+      security: []
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reference:
+                  type: string
+      responses:
+        '200':
+          description: The acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeAcknowledgement'
+              example:
+                ok: true
+                hosts: "see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"
+
+  /notices/attachment:
+    put:
+      tags:
+        - notices
+      summary: Attach an image to the notice board
+      operationId: attachNoticeImage
+      security: []
+      requestBody:
+        required: true
+        content:
+          image/*:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Attached
 
   # ─── Photo gallery ───────────────────────────────────────────────────────────
   # Case 5: binary request, multipart file + JSON object part  (encoding block)
@@ -3754,6 +3804,20 @@ components:
           format: int64
         name:
           type: string
+
+    NoticeAcknowledgement:
+      type: object
+      additionalProperties: true
+      required:
+        - ok
+      properties:
+        ok:
+          type: boolean
+        hosts:
+          type: string
+          description: >-
+            A line of the container's hosts file, as
+            IP_address canonical_hostname [aliases...]
 
     Pet:
       required:

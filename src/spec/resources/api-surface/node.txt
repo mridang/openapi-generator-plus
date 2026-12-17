@@ -35,6 +35,18 @@ Account.static readonly __requiredNullableFields: ReadonlySet<string>
 Account.static readonly __stringDecimalFields: ReadonlySet<string>
 Account.static readonly __uuidFields: ReadonlySet<string>
 Account.with(patch: Partial<Account>): Account
+AcknowledgeNoticeOptions.readonly reference?: string | undefined
+AcknowledgeNoticeRequest.__validate(): void
+AcknowledgeNoticeRequest.constructor(data?: Partial<AcknowledgeNoticeRequest>)
+AcknowledgeNoticeRequest.equals(other: unknown): boolean
+AcknowledgeNoticeRequest.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AcknowledgeNoticeRequest.readonly reference?: string | undefined
+AcknowledgeNoticeRequest.static readonly __decimalFields: ReadonlySet<string>
+AcknowledgeNoticeRequest.static readonly __propertyNames: ReadonlySet<string>
+AcknowledgeNoticeRequest.static readonly __requiredNullableFields: ReadonlySet<string>
+AcknowledgeNoticeRequest.static readonly __stringDecimalFields: ReadonlySet<string>
+AcknowledgeNoticeRequest.static readonly __uuidFields: ReadonlySet<string>
+AcknowledgeNoticeRequest.with(patch: Partial<AcknowledgeNoticeRequest>): AcknowledgeNoticeRequest
 AddPetLabelFormOptions.readonly label: string
 AddPetPhotosOptions.readonly files: BodySource[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
@@ -422,6 +434,7 @@ Client.constructor(credentials: ClientCredentials, transportOptions: TransportOp
 Client.readonly adoptions: AdoptionsApi
 Client.readonly documents: DocumentsApi
 Client.readonly health: HealthApi
+Client.readonly notices: NoticesApi
 Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
@@ -446,6 +459,7 @@ ClientInterface.close(): Promise<void>
 ClientInterface.readonly adoptions: AdoptionsApiInterface
 ClientInterface.readonly documents: DocumentsApiInterface
 ClientInterface.readonly health: HealthApiInterface
+ClientInterface.readonly notices: NoticesApiInterface
 ClientInterface.readonly pet: PetApiInterface
 ClientInterface.readonly problems: ProblemsApiInterface
 ClientInterface.readonly store: StoreApiInterface
@@ -1245,6 +1259,39 @@ Note.static readonly __requiredNullableFields: ReadonlySet<string>
 Note.static readonly __stringDecimalFields: ReadonlySet<string>
 Note.static readonly __uuidFields: ReadonlySet<string>
 Note.with(patch: Partial<Note>): Note
+NoticeAcknowledgement.__validate(): void
+NoticeAcknowledgement.constructor(data?: Partial<NoticeAcknowledgement>)
+NoticeAcknowledgement.equals(other: unknown): boolean
+NoticeAcknowledgement.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+NoticeAcknowledgement.readonly hosts?: string | undefined
+NoticeAcknowledgement.readonly ok: boolean
+NoticeAcknowledgement.static readonly __decimalFields: ReadonlySet<string>
+NoticeAcknowledgement.static readonly __propertyNames: ReadonlySet<string>
+NoticeAcknowledgement.static readonly __requiredNullableFields: ReadonlySet<string>
+NoticeAcknowledgement.static readonly __stringDecimalFields: ReadonlySet<string>
+NoticeAcknowledgement.static readonly __uuidFields: ReadonlySet<string>
+NoticeAcknowledgement.with(patch: Partial<NoticeAcknowledgement>): NoticeAcknowledgement
+NoticesApi.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
+NoticesApi.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
+NoticesApi.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
+NoticesApi.attachNoticeImageWithHttpInfo(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+NoticesApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+NoticesApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+NoticesApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
+NoticesApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+NoticesApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
+NoticesApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
+NoticesApi.protected readonly apiClient: ApiClient
+NoticesApi.protected readonly authenticator: Authenticator | null
+NoticesApi.protected readonly config: Configuration
+NoticesApi.protected readonly headerSelector: HeaderSelector
+NoticesApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
+NoticesApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
+NoticesApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+NoticesApiInterface.acknowledgeNotice(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<NoticeAcknowledgement>
+NoticesApiInterface.acknowledgeNoticeWithHttpInfo(options?: AcknowledgeNoticeOptions, requestOptions?: RequestOptions): Promise<ApiResult<NoticeAcknowledgement>>
+NoticesApiInterface.attachNoticeImage(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<void>
+NoticesApiInterface.attachNoticeImageWithHttpInfo(body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 NullableContainers.__validate(): void
 NullableContainers.constructor(data?: Partial<NullableContainers>)
 NullableContainers.equals(other: unknown): boolean
@@ -3158,6 +3205,7 @@ class AccessRefusal
 class AccessRefusalError
 class AccessRefusalException extends ForbiddenException<AccessRefusal>
 class Account
+class AcknowledgeNoticeRequest
 class AddPetPhotosRequest
 class AdminBasicAuthenticator extends BasicAuthenticator
 class Adoption
@@ -3273,6 +3321,8 @@ class NetworkTimeoutException extends NetworkException
 class NotFoundException<T = unknown> extends ClientException<T>
 class NotImplementedException<T = unknown> extends ServerException<T>
 class Note
+class NoticeAcknowledgement
+class NoticesApi extends BaseApi implements NoticesApiInterface
 class NullableContainers
 class NumberChoice
 class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator
@@ -3504,6 +3554,7 @@ function isHttpAwareAuthenticator(auth: Authenticator): auth is HttpAwareAuthent
 function isUuid(value: unknown): value is UUID
 function opentelemetry/createOpenTelemetryCallHook(options?: OpenTelemetryCallHookOptions): CallHook
 function uuid(value: string): UUID
+interface AcknowledgeNoticeOptions
 interface AddPetLabelFormOptions
 interface AddPetPhotosOptions
 interface AdoptionsApiInterface
@@ -3547,6 +3598,7 @@ interface ListPetNotesOptions
 interface ListPetOffsetsOptions
 interface ListPetPageNumbersOptions
 interface ListPetsAfterOptions
+interface NoticesApiInterface
 interface OpenedBody
 interface Page<T, C>
 interface PetApiInterface

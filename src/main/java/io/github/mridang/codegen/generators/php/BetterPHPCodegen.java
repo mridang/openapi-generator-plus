@@ -1817,6 +1817,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     printParameterText(op, invokerPackage);
                     DecidedBody.retypePrintedUpload(
                             op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
+                    copyBodyDocTypes(op);
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
@@ -2027,6 +2028,20 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     : "'" + PhpModelDescriptor.DESCRIPTOR.escapeString(partType) + "'");
             ext.put("phpDocNull", p.required ? "" : "|null");
             ext.put("phpDeprecatedSuffix", p.isDeprecated ? " (deprecated)" : "");
+        }
+    }
+
+    static void copyBodyDocTypes(final CodegenOperation op) {
+        final List<CodegenParameter> bodies = new ArrayList<>();
+        if (op.bodyParam != null) {
+            bodies.add(op.bodyParam);
+        }
+        op.allParams.stream().filter(p -> p.isBodyParam).forEach(bodies::add);
+        for (final CodegenParameter p : bodies) {
+            final Object docType = p.vendorExtensions.get("docType");
+            if (docType != null) {
+                p.vendorExtensions.put("phpDocType", withDsGenerics(docType.toString()));
+            }
         }
     }
 

@@ -4,12 +4,15 @@ alias petstore_client.errors.ErrorFactory = Callable[[int, petstore_client.api_h
 class petstore_client.api.adoptions_api.AdoptionsApi(petstore_client.api.base_api.BaseApi)
 class petstore_client.api.documents_api.DocumentsApi(petstore_client.api.base_api.BaseApi)
 class petstore_client.api.health_api.HealthApi(petstore_client.api.base_api.BaseApi)
+class petstore_client.api.notices_api.NoticesApi(petstore_client.api.base_api.BaseApi)
+class petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions
 class petstore_client.api.options.add_pet_label_form_options.AddPetLabelFormOptions
 class petstore_client.api.options.add_pet_label_options.AddPetLabelOptions
 class petstore_client.api.options.add_pet_options.AddPetOptions
 class petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
 class petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions
 class petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
+class petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions
 class petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
 class petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
 class petstore_client.api.options.auditr153_options.Auditr153Options
@@ -183,6 +186,7 @@ class petstore_client.json_lines_stream.JsonLinesStream(typing.Generic)
 class petstore_client.models.access_refusal.AccessRefusal(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.access_refusal_error.AccessRefusalError(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.account.Account(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.add_pet_photos_request.AddPetPhotosRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption.Adoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.adoption_outcome.AdoptionOutcome(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -254,6 +258,7 @@ class petstore_client.models.moments.Moments(petstore_client._types.ApiModel(pyd
 class petstore_client.models.native_values.NativeValues(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.nested_map_holder.NestedMapHolder(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.note.Note(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.notice_acknowledgement.NoticeAcknowledgement(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.nullable_containers.NullableContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.number_choice.NumberChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.order.Order(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -381,6 +386,7 @@ def petstore_client.call_hook.chain(*hooks: petstore_client.call_hook.CallHook) 
 export petstore_client.AccessRefusal = petstore_client.models.access_refusal.AccessRefusal
 export petstore_client.AccessRefusalError = petstore_client.models.access_refusal_error.AccessRefusalError
 export petstore_client.Account = petstore_client.models.account.Account
+export petstore_client.AcknowledgeNoticeRequest = petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest
 export petstore_client.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.Adoption = petstore_client.models.adoption.Adoption
 export petstore_client.AdoptionOutcome = petstore_client.models.adoption_outcome.AdoptionOutcome
@@ -487,6 +493,9 @@ export petstore_client.NetworkTimeoutException = petstore_client.errors.network_
 export petstore_client.NotFoundException = petstore_client.errors.not_found_exception.NotFoundException
 export petstore_client.NotImplementedException = petstore_client.errors.not_implemented_exception.NotImplementedException
 export petstore_client.Note = petstore_client.models.note.Note
+export petstore_client.NoticeAcknowledgement = petstore_client.models.notice_acknowledgement.NoticeAcknowledgement
+export petstore_client.NoticesApi = petstore_client.api.notices_api.NoticesApi
+export petstore_client.NoticesApiProtocol = petstore_client.api.notices_api.NoticesApiProtocol
 export petstore_client.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.NumberChoice = petstore_client.models.number_choice.NumberChoice
 export petstore_client.OAuth2ServerException = petstore_client.errors.oauth2_server_exception.OAuth2ServerException
@@ -636,16 +645,19 @@ export petstore_client.WrapperInner = petstore_client.models.wrapper_inner.Wrapp
 export petstore_client.api.AdoptionsApi = petstore_client.api.adoptions_api.AdoptionsApi
 export petstore_client.api.DocumentsApi = petstore_client.api.documents_api.DocumentsApi
 export petstore_client.api.HealthApi = petstore_client.api.health_api.HealthApi
+export petstore_client.api.NoticesApi = petstore_client.api.notices_api.NoticesApi
 export petstore_client.api.PetApi = petstore_client.api.pet_api.PetApi
 export petstore_client.api.ProblemsApi = petstore_client.api.problems_api.ProblemsApi
 export petstore_client.api.StoreApi = petstore_client.api.store_api.StoreApi
 export petstore_client.api.TasksApi = petstore_client.api.tasks_api.TasksApi
+export petstore_client.api.options.AcknowledgeNoticeOptions = petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions
 export petstore_client.api.options.AddPetLabelFormOptions = petstore_client.api.options.add_pet_label_form_options.AddPetLabelFormOptions
 export petstore_client.api.options.AddPetLabelOptions = petstore_client.api.options.add_pet_label_options.AddPetLabelOptions
 export petstore_client.api.options.AddPetOptions = petstore_client.api.options.add_pet_options.AddPetOptions
 export petstore_client.api.options.AddPetPhotosOptions = petstore_client.api.options.add_pet_photos_options.AddPetPhotosOptions
 export petstore_client.api.options.AddPetTreatmentOptions = petstore_client.api.options.add_pet_treatment_options.AddPetTreatmentOptions
 export petstore_client.api.options.AppendPetNoteOptions = petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions
+export petstore_client.api.options.AttachNoticeImageOptions = petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions
 export petstore_client.api.options.AttachPetFilesOptions = petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions
 export petstore_client.api.options.AuditShelvesOptions = petstore_client.api.options.audit_shelves_options.AuditShelvesOptions
 export petstore_client.api.options.Auditr153Options = petstore_client.api.options.auditr153_options.Auditr153Options
@@ -810,6 +822,7 @@ export petstore_client.errors.UpstreamFailureException = petstore_client.errors.
 export petstore_client.models.AccessRefusal = petstore_client.models.access_refusal.AccessRefusal
 export petstore_client.models.AccessRefusalError = petstore_client.models.access_refusal_error.AccessRefusalError
 export petstore_client.models.Account = petstore_client.models.account.Account
+export petstore_client.models.AcknowledgeNoticeRequest = petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest
 export petstore_client.models.AddPetPhotosRequest = petstore_client.models.add_pet_photos_request.AddPetPhotosRequest
 export petstore_client.models.Adoption = petstore_client.models.adoption.Adoption
 export petstore_client.models.AdoptionOutcome = petstore_client.models.adoption_outcome.AdoptionOutcome
@@ -881,6 +894,7 @@ export petstore_client.models.Moments = petstore_client.models.moments.Moments
 export petstore_client.models.NativeValues = petstore_client.models.native_values.NativeValues
 export petstore_client.models.NestedMapHolder = petstore_client.models.nested_map_holder.NestedMapHolder
 export petstore_client.models.Note = petstore_client.models.note.Note
+export petstore_client.models.NoticeAcknowledgement = petstore_client.models.notice_acknowledgement.NoticeAcknowledgement
 export petstore_client.models.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.models.NumberChoice = petstore_client.models.number_choice.NumberChoice
 export petstore_client.models.Order = petstore_client.models.order.Order
@@ -1026,6 +1040,27 @@ petstore_client.api.health_api.HealthApiProtocol.ping_health(self, options: pets
 petstore_client.api.health_api.HealthApiProtocol.ping_health_with_http_info(self, options: petstore_client.api.options.ping_health_options.PingHealthOptions | None = None) -> petstore_client.api_result.ApiResult[str]
 petstore_client.api.health_api.HealthApiProtocol.probe_health(self, probe: petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter, options: petstore_client.api.options.probe_health_options.ProbeHealthOptions | None = None) -> str
 petstore_client.api.health_api.HealthApiProtocol.probe_health_with_http_info(self, probe: petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter, options: petstore_client.api.options.probe_health_options.ProbeHealthOptions | None = None) -> petstore_client.api_result.ApiResult[str]
+petstore_client.api.notices_api.NoticesApi.__init__(self, api_client: petstore_client.api_client.ApiClient | None = None, config: petstore_client.configuration.Configuration | None = None, authenticator: petstore_client.auth.authenticator.Authenticator | None = None, scheme_authenticators: collections.abc.Mapping[str, petstore_client.auth.authenticator.Authenticator] | None = None)
+petstore_client.api.notices_api.NoticesApi.acknowledge_notice(self, options: petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions | None = None) -> petstore_client.models.notice_acknowledgement.NoticeAcknowledgement
+petstore_client.api.notices_api.NoticesApi.acknowledge_notice_with_http_info(self, options: petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.notice_acknowledgement.NoticeAcknowledgement]
+petstore_client.api.notices_api.NoticesApi.attach_notice_image(self, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions | None = None, request_content_type: str | None = None) -> None
+petstore_client.api.notices_api.NoticesApi.attach_notice_image_with_http_info(self, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions | None = None, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.notices_api.NoticesApiProtocol.__init__(self, *args, **kwargs)
+petstore_client.api.notices_api.NoticesApiProtocol.acknowledge_notice(self, options: petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions | None = None) -> petstore_client.models.notice_acknowledgement.NoticeAcknowledgement
+petstore_client.api.notices_api.NoticesApiProtocol.acknowledge_notice_with_http_info(self, options: petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions | None = None) -> petstore_client.api_result.ApiResult[petstore_client.models.notice_acknowledgement.NoticeAcknowledgement]
+petstore_client.api.notices_api.NoticesApiProtocol.attach_notice_image(self, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions | None = None, request_content_type: str | None = None) -> None
+petstore_client.api.notices_api.NoticesApiProtocol.attach_notice_image_with_http_info(self, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions | None = None, request_content_type: str | None = None) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__delattr__(self, name)
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__eq__(self, other)
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__init__(self, reference: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__post_init__(self) -> None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__repr__(self)
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.__setattr__(self, name, value)
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.max_retries: int | None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.raw_query: str | None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.reference: str | None
+petstore_client.api.options.acknowledge_notice_options.AcknowledgeNoticeOptions.timeout: int | None
 petstore_client.api.options.add_pet_label_form_options.AddPetLabelFormOptions.__delattr__(self, name)
 petstore_client.api.options.add_pet_label_form_options.AddPetLabelFormOptions.__eq__(self, other)
 petstore_client.api.options.add_pet_label_form_options.AddPetLabelFormOptions.__init__(self, label: str, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1091,6 +1126,16 @@ petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.note: s
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.pinned: bool | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.raw_query: str | None
 petstore_client.api.options.append_pet_note_options.AppendPetNoteOptions.timeout: int | None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__delattr__(self, name)
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__eq__(self, other)
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__init__(self, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__post_init__(self) -> None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__repr__(self)
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.__setattr__(self, name, value)
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.max_retries: int | None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.raw_query: str | None
+petstore_client.api.options.attach_notice_image_options.AttachNoticeImageOptions.timeout: int | None
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__delattr__(self, name)
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__eq__(self, other)
 petstore_client.api.options.attach_pet_files_options.AttachPetFilesOptions.__init__(self, file: petstore_client.body_source.BodySource, caption: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -2832,6 +2877,7 @@ petstore_client.client.ClientProtocol.close(self) -> None
 petstore_client.client.ClientProtocol.property adoptions: petstore_client.api.adoptions_api.AdoptionsApiProtocol
 petstore_client.client.ClientProtocol.property documents: petstore_client.api.documents_api.DocumentsApiProtocol
 petstore_client.client.ClientProtocol.property health: petstore_client.api.health_api.HealthApiProtocol
+petstore_client.client.ClientProtocol.property notices: petstore_client.api.notices_api.NoticesApiProtocol
 petstore_client.client.ClientProtocol.property pet: petstore_client.api.pet_api.PetApiProtocol
 petstore_client.client.ClientProtocol.property problems: petstore_client.api.problems_api.ProblemsApiProtocol
 petstore_client.client.ClientProtocol.property store: petstore_client.api.store_api.StoreApiProtocol
@@ -2946,6 +2992,10 @@ petstore_client.models.account.Account.id: int | None
 petstore_client.models.account.Account.model_config: dict
 petstore_client.models.account.Account.password: pydantic.types.SecretStr | None
 petstore_client.models.account.Account.username: str
+petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest.__init__(self, /, **data: Any) -> None
+petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest.model_config: dict
+petstore_client.models.acknowledge_notice_request.AcknowledgeNoticeRequest.reference: str | None
 petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.__init__(self, /, **data: Any) -> None
 petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.add_pet_photos_request.AddPetPhotosRequest.files: list[bytes]
@@ -3445,6 +3495,11 @@ petstore_client.models.note.Note.__init__(self, /, **data: Any) -> None
 petstore_client.models.note.Note.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.note.Note.model_config: dict
 petstore_client.models.note.Note.text: str | None
+petstore_client.models.notice_acknowledgement.NoticeAcknowledgement.__init__(self, /, **data: Any) -> None
+petstore_client.models.notice_acknowledgement.NoticeAcknowledgement.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.notice_acknowledgement.NoticeAcknowledgement.hosts: str | None
+petstore_client.models.notice_acknowledgement.NoticeAcknowledgement.model_config: dict
+petstore_client.models.notice_acknowledgement.NoticeAcknowledgement.ok: bool
 petstore_client.models.nullable_containers.NullableContainers.__init__(self, /, **data: Any) -> None
 petstore_client.models.nullable_containers.NullableContainers.aliases: dict[str, str] | None
 petstore_client.models.nullable_containers.NullableContainers.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -4261,6 +4316,7 @@ petstore_client.transport_options.TransportOptions.verify_ssl: bool
 protocol petstore_client.api.adoptions_api.AdoptionsApiProtocol(typing.Protocol)
 protocol petstore_client.api.documents_api.DocumentsApiProtocol(typing.Protocol)
 protocol petstore_client.api.health_api.HealthApiProtocol(typing.Protocol)
+protocol petstore_client.api.notices_api.NoticesApiProtocol(typing.Protocol)
 protocol petstore_client.api.pet_api.PetApiProtocol(typing.Protocol)
 protocol petstore_client.api.problems_api.ProblemsApiProtocol(typing.Protocol)
 protocol petstore_client.api.store_api.StoreApiProtocol(typing.Protocol)

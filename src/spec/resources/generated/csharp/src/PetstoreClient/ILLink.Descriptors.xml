@@ -15,6 +15,7 @@
         <type fullname="PetstoreClient.Models.AccessRefusal" preserve="all" />
         <type fullname="PetstoreClient.Models.AccessRefusalError" preserve="all" />
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
+        <type fullname="PetstoreClient.Models.AcknowledgeNoticeRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.AddPetPhotosRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
@@ -86,6 +87,7 @@
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
         <type fullname="PetstoreClient.Models.NestedMapHolder" preserve="all" />
         <type fullname="PetstoreClient.Models.Note" preserve="all" />
+        <type fullname="PetstoreClient.Models.NoticeAcknowledgement" preserve="all" />
         <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.NumberChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.Order" preserve="all" />

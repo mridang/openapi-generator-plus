@@ -27,6 +27,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.AcknowledgeNoticeRequest",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.AddPetPhotosRequest",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -834,6 +843,15 @@
   },
   {
     "name": "com.example.petstore.models.Note",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.NoticeAcknowledgement",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

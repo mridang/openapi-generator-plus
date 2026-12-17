@@ -13,6 +13,9 @@ from petstore_client.models.access_refusal_error import (
     AccessRefusalError as AccessRefusalError,
 )
 from petstore_client.models.account import Account as Account
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
+)
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
 )
@@ -112,6 +115,9 @@ from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
 from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
 from petstore_client.models.note import Note as Note
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgement as NoticeAcknowledgement,
+)
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
 )

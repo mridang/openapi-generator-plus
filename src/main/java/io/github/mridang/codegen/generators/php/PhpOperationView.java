@@ -322,8 +322,7 @@ public final class PhpOperationView {
         out.put("bodiless", OptionalBlock.when(!form && op.bodyParam == null));
 
         final boolean selects = flag("hasMultipleConsumes");
-        /* A media range is matched only by an operation that returns a value. */
-        final boolean ranges = selects && returns() && flag("hasMediaRangeConsumes");
+        final boolean ranges = selects && flag("hasMediaRangeConsumes");
         out.put("contentTypeSelections", OptionalBlock.when(selects));
         out.put("rangeChecks", OptionalBlock.when(ranges));
         out.put("exactChecks", OptionalBlock.when(selects && !ranges));

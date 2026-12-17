@@ -21,8 +21,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
- * class ExternalDocumentation { description: Learn more about the Pet model url:
- * https://example.com/docs/pet }
+ * A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A
+ * line that closes *_/ early, and one that holds """ triple quotes.
  *
  * @see <a href="https://example.com/docs/pet">Learn more about the Pet model</a>
  */

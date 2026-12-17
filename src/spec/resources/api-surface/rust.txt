@@ -15,6 +15,10 @@ async fn petstore::api::HealthApi::ping_health(&self, Option<&petstore::api::opt
 async fn petstore::api::HealthApi::ping_health_with_http_info(&self, Option<&petstore::api::options::PingHealthOptions>) -> Result<petstore::ApiResult<String>, petstore::errors::Error>
 async fn petstore::api::HealthApi::probe_health(&self, petstore::models::ProbeHealthProbeParameter, Option<&petstore::api::options::ProbeHealthOptions>) -> Result<String, petstore::errors::Error>
 async fn petstore::api::HealthApi::probe_health_with_http_info(&self, petstore::models::ProbeHealthProbeParameter, Option<&petstore::api::options::ProbeHealthOptions>) -> Result<petstore::ApiResult<String>, petstore::errors::Error>
+async fn petstore::api::NoticesApi::acknowledge_notice(&self, Option<&petstore::api::options::AcknowledgeNoticeOptions>) -> Result<petstore::models::NoticeAcknowledgement, petstore::errors::Error>
+async fn petstore::api::NoticesApi::acknowledge_notice_with_http_info(&self, Option<&petstore::api::options::AcknowledgeNoticeOptions>) -> Result<petstore::ApiResult<petstore::models::NoticeAcknowledgement>, petstore::errors::Error>
+async fn petstore::api::NoticesApi::attach_notice_image(&self, petstore::BodySource, Option<&petstore::api::options::AttachNoticeImageOptions>, Option<&str>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::NoticesApi::attach_notice_image_with_http_info(&self, petstore::BodySource, Option<&petstore::api::options::AttachNoticeImageOptions>, Option<&str>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet(&self, petstore::models::Pet, Option<&petstore::api::options::AddPetOptions>) -> Result<petstore::models::Pet, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_label(&self, i64, petstore::models::PetLabel, Option<&petstore::api::options::AddPetLabelOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_label_form(&self, i64, Option<&petstore::api::options::AddPetLabelFormOptions>) -> Result<(), petstore::errors::Error>
@@ -315,6 +319,7 @@ field petstore::CallOutcome::status_code: u16
 field petstore::Client::adoptions: petstore::api::AdoptionsApi
 field petstore::Client::documents: petstore::api::DocumentsApi
 field petstore::Client::health: petstore::api::HealthApi
+field petstore::Client::notices: petstore::api::NoticesApi
 field petstore::Client::pet: petstore::api::PetApi
 field petstore::Client::problems: petstore::api::ProblemsApi
 field petstore::Client::store: petstore::api::StoreApi
@@ -329,6 +334,11 @@ field petstore::api::GetMultiServerPetInfoServerMirror::region: petstore::api::G
 field petstore::api::GetMultiServerPetInfoServerRegional::region: petstore::api::GetMultiServerPetInfoServerRegionalRegion
 field petstore::api::GetStagingPetInfoServerStagingServer::environment: petstore::api::GetStagingPetInfoServerEnvironment
 field petstore::api::GetStagingPetInfoServerStagingServer::version: petstore::api::GetStagingPetInfoServerVersion
+field petstore::api::options::AcknowledgeNoticeOptions::headers: HashMap<String, String>
+field petstore::api::options::AcknowledgeNoticeOptions::max_retries: Option<u32>
+field petstore::api::options::AcknowledgeNoticeOptions::raw_query: Option<String>
+field petstore::api::options::AcknowledgeNoticeOptions::reference: Option<String>
+field petstore::api::options::AcknowledgeNoticeOptions::timeout: Option<Duration>
 field petstore::api::options::AddPetLabelFormOptions::headers: HashMap<String, String>
 field petstore::api::options::AddPetLabelFormOptions::label: String
 field petstore::api::options::AddPetLabelFormOptions::max_retries: Option<u32>
@@ -358,6 +368,10 @@ field petstore::api::options::AppendPetNoteOptions::note: Option<String>
 field petstore::api::options::AppendPetNoteOptions::pinned: Option<bool>
 field petstore::api::options::AppendPetNoteOptions::raw_query: Option<String>
 field petstore::api::options::AppendPetNoteOptions::timeout: Option<Duration>
+field petstore::api::options::AttachNoticeImageOptions::headers: HashMap<String, String>
+field petstore::api::options::AttachNoticeImageOptions::max_retries: Option<u32>
+field petstore::api::options::AttachNoticeImageOptions::raw_query: Option<String>
+field petstore::api::options::AttachNoticeImageOptions::timeout: Option<Duration>
 field petstore::api::options::AttachPetFilesOptions::caption: Option<String>
 field petstore::api::options::AttachPetFilesOptions::file: petstore::BodySource
 field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, String>
@@ -861,6 +875,7 @@ field petstore::models::AccessRefusalError::code: Option<String>
 field petstore::models::Account::id: Option<i64>
 field petstore::models::Account::password: Option<String>
 field petstore::models::Account::username: String
+field petstore::models::AcknowledgeNoticeRequest::reference: Option<String>
 field petstore::models::AddPetPhotosRequest::files: Vec<Vec<u8>>
 field petstore::models::AddPetPhotosRequest::metadata: petstore::models::PhotoMetadata
 field petstore::models::Adoption::adopted_at: petstore::date_time::DateTime
@@ -1064,6 +1079,8 @@ field petstore::models::NativeValues::since: Option<chrono::NaiveDate>
 field petstore::models::NativeValues::wait: Option<chrono::TimeDelta>
 field petstore::models::NestedMapHolder::scopes: Option<HashMap<String, HashMap<String, petstore::models::Tag>>>
 field petstore::models::Note::text: Option<String>
+field petstore::models::NoticeAcknowledgement::hosts: Option<String>
+field petstore::models::NoticeAcknowledgement::ok: bool
 field petstore::models::NullableContainers::aliases: Option<HashMap<String, String>>
 field petstore::models::NullableContainers::counters: HashMap<String, i64>
 field petstore::models::NullableContainers::labels: Option<HashMap<String, String>>
@@ -1354,6 +1371,7 @@ fn petstore::ClientTrait::close(&self)
 fn petstore::ClientTrait::documents(&self) -> &<Self as petstore::ClientTrait>::Documents
 fn petstore::ClientTrait::health(&self) -> &<Self as petstore::ClientTrait>::Health
 fn petstore::ClientTrait::is_closed(&self) -> bool
+fn petstore::ClientTrait::notices(&self) -> &<Self as petstore::ClientTrait>::Notices
 fn petstore::ClientTrait::pet(&self) -> &<Self as petstore::ClientTrait>::Pet
 fn petstore::ClientTrait::problems(&self) -> &<Self as petstore::ClientTrait>::Problems
 fn petstore::ClientTrait::store(&self) -> &<Self as petstore::ClientTrait>::Store
@@ -1519,6 +1537,11 @@ fn petstore::api::HealthApiTrait::ping_health(&self, Option<&petstore::api::opti
 fn petstore::api::HealthApiTrait::ping_health_with_http_info(&self, Option<&petstore::api::options::PingHealthOptions>) -> impl Future<Output = Result<petstore::ApiResult<String>, petstore::errors::Error>>
 fn petstore::api::HealthApiTrait::probe_health(&self, petstore::models::ProbeHealthProbeParameter, Option<&petstore::api::options::ProbeHealthOptions>) -> impl Future<Output = Result<String, petstore::errors::Error>>
 fn petstore::api::HealthApiTrait::probe_health_with_http_info(&self, petstore::models::ProbeHealthProbeParameter, Option<&petstore::api::options::ProbeHealthOptions>) -> impl Future<Output = Result<petstore::ApiResult<String>, petstore::errors::Error>>
+fn petstore::api::NoticesApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
+fn petstore::api::NoticesApiTrait::acknowledge_notice(&self, Option<&petstore::api::options::AcknowledgeNoticeOptions>) -> impl Future<Output = Result<petstore::models::NoticeAcknowledgement, petstore::errors::Error>>
+fn petstore::api::NoticesApiTrait::acknowledge_notice_with_http_info(&self, Option<&petstore::api::options::AcknowledgeNoticeOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::NoticeAcknowledgement>, petstore::errors::Error>>
+fn petstore::api::NoticesApiTrait::attach_notice_image(&self, petstore::BodySource, Option<&petstore::api::options::AttachNoticeImageOptions>, Option<&str>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::NoticesApiTrait::attach_notice_image_with_http_info(&self, petstore::BodySource, Option<&petstore::api::options::AttachNoticeImageOptions>, Option<&str>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApi::list_pet_catalog_pages(&self, Option<&petstore::api::options::ListPetCatalogOptions>) -> petstore::Paginator<petstore::models::Pet, String, petstore::models::PetCatalogPage>
 fn petstore::api::PetApi::list_pet_events_pages(&self, Option<&petstore::api::options::ListPetEventsOptions>) -> petstore::Paginator<String, String, petstore::models::PetEventPage>
 fn petstore::api::PetApi::list_pet_feed_pages(&self, Option<&petstore::api::options::ListPetFeedOptions>) -> petstore::Paginator<petstore::models::Pet, (), Vec<petstore::models::Pet>>
@@ -1735,6 +1758,12 @@ fn petstore::api::StoreApiTrait::watch_orders_stream(&self, Option<&petstore::ap
 fn petstore::api::TasksApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
 fn petstore::api::TasksApiTrait::get_current_task(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> impl Future<Output = Result<petstore::models::Task, petstore::errors::Error>>
 fn petstore::api::TasksApiTrait::get_current_task_with_http_info(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Task>, petstore::errors::Error>>
+fn petstore::api::options::AcknowledgeNoticeOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AcknowledgeNoticeOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AcknowledgeNoticeOptions::new() -> Self
+fn petstore::api::options::AcknowledgeNoticeOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AcknowledgeNoticeOptions::reference(self, String) -> Self
+fn petstore::api::options::AcknowledgeNoticeOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AddPetLabelFormOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetLabelFormOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AddPetLabelFormOptions::new(String) -> Self
@@ -1767,6 +1796,11 @@ fn petstore::api::options::AppendPetNoteOptions::note(self, String) -> Self
 fn petstore::api::options::AppendPetNoteOptions::pinned(self, bool) -> Self
 fn petstore::api::options::AppendPetNoteOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AppendPetNoteOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::AttachNoticeImageOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AttachNoticeImageOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AttachNoticeImageOptions::new() -> Self
+fn petstore::api::options::AttachNoticeImageOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AttachNoticeImageOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AttachPetFilesOptions::caption(self, String) -> Self
 fn petstore::api::options::AttachPetFilesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
@@ -2524,6 +2558,8 @@ fn petstore::models::Account::new(String) -> Self
 fn petstore::models::Account::with_id(self, i64) -> Self
 fn petstore::models::Account::with_password(self, String) -> Self
 fn petstore::models::Account::with_username(self, String) -> Self
+fn petstore::models::AcknowledgeNoticeRequest::new() -> Self
+fn petstore::models::AcknowledgeNoticeRequest::with_reference(self, String) -> Self
 fn petstore::models::AddPetPhotosRequest::new(Vec<Vec<u8>>, petstore::models::PhotoMetadata) -> Self
 fn petstore::models::AddPetPhotosRequest::with_files(self, Vec<Vec<u8>>) -> Self
 fn petstore::models::AddPetPhotosRequest::with_metadata(self, petstore::models::PhotoMetadata) -> Self
@@ -2784,6 +2820,9 @@ fn petstore::models::NestedMapHolder::new() -> Self
 fn petstore::models::NestedMapHolder::with_scopes(self, HashMap<String, HashMap<String, petstore::models::Tag>>) -> Self
 fn petstore::models::Note::new() -> Self
 fn petstore::models::Note::with_text(self, String) -> Self
+fn petstore::models::NoticeAcknowledgement::new(bool) -> Self
+fn petstore::models::NoticeAcknowledgement::with_hosts(self, String) -> Self
+fn petstore::models::NoticeAcknowledgement::with_ok(self, bool) -> Self
 fn petstore::models::NullableContainers::new(Option<HashMap<String, String>>, HashMap<String, i64>) -> Self
 fn petstore::models::NullableContainers::with_aliases(self, HashMap<String, String>) -> Self
 fn petstore::models::NullableContainers::with_counters(self, HashMap<String, i64>) -> Self
@@ -3148,16 +3187,19 @@ impl Clone for petstore::api::GetStagingPetInfoServerEnvironment
 impl Clone for petstore::api::GetStagingPetInfoServerStagingServer
 impl Clone for petstore::api::GetStagingPetInfoServerVersion
 impl Clone for petstore::api::HealthApi
+impl Clone for petstore::api::NoticesApi
 impl Clone for petstore::api::PetApi
 impl Clone for petstore::api::ProblemsApi
 impl Clone for petstore::api::StoreApi
 impl Clone for petstore::api::TasksApi
+impl Clone for petstore::api::options::AcknowledgeNoticeOptions
 impl Clone for petstore::api::options::AddPetLabelFormOptions
 impl Clone for petstore::api::options::AddPetLabelOptions
 impl Clone for petstore::api::options::AddPetOptions
 impl Clone for petstore::api::options::AddPetPhotosOptions
 impl Clone for petstore::api::options::AddPetTreatmentOptions
 impl Clone for petstore::api::options::AppendPetNoteOptions
+impl Clone for petstore::api::options::AttachNoticeImageOptions
 impl Clone for petstore::api::options::AttachPetFilesOptions
 impl Clone for petstore::api::options::AuditShelvesOptions
 impl Clone for petstore::api::options::Auditr153Options
@@ -3310,6 +3352,7 @@ impl Clone for petstore::errors::UpstreamFailureException
 impl Clone for petstore::models::AccessRefusal
 impl Clone for petstore::models::AccessRefusalError
 impl Clone for petstore::models::Account
+impl Clone for petstore::models::AcknowledgeNoticeRequest
 impl Clone for petstore::models::AddPetPhotosRequest
 impl Clone for petstore::models::Adoption
 impl Clone for petstore::models::AdoptionClassEnum
@@ -3399,6 +3442,7 @@ impl Clone for petstore::models::Moments
 impl Clone for petstore::models::NativeValues
 impl Clone for petstore::models::NestedMapHolder
 impl Clone for petstore::models::Note
+impl Clone for petstore::models::NoticeAcknowledgement
 impl Clone for petstore::models::NullableContainers
 impl Clone for petstore::models::NumberChoice
 impl Clone for petstore::models::Order
@@ -3561,12 +3605,14 @@ impl Debug for petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 impl Debug for petstore::api::GetStagingPetInfoServerEnvironment
 impl Debug for petstore::api::GetStagingPetInfoServerStagingServer
 impl Debug for petstore::api::GetStagingPetInfoServerVersion
+impl Debug for petstore::api::options::AcknowledgeNoticeOptions
 impl Debug for petstore::api::options::AddPetLabelFormOptions
 impl Debug for petstore::api::options::AddPetLabelOptions
 impl Debug for petstore::api::options::AddPetOptions
 impl Debug for petstore::api::options::AddPetPhotosOptions
 impl Debug for petstore::api::options::AddPetTreatmentOptions
 impl Debug for petstore::api::options::AppendPetNoteOptions
+impl Debug for petstore::api::options::AttachNoticeImageOptions
 impl Debug for petstore::api::options::AttachPetFilesOptions
 impl Debug for petstore::api::options::AuditShelvesOptions
 impl Debug for petstore::api::options::Auditr153Options
@@ -3755,6 +3801,7 @@ impl Debug for petstore::errors::UpstreamFailureException
 impl Debug for petstore::models::AccessRefusal
 impl Debug for petstore::models::AccessRefusalError
 impl Debug for petstore::models::Account
+impl Debug for petstore::models::AcknowledgeNoticeRequest
 impl Debug for petstore::models::AddPetPhotosRequest
 impl Debug for petstore::models::Adoption
 impl Debug for petstore::models::AdoptionClassEnum
@@ -3844,6 +3891,7 @@ impl Debug for petstore::models::Moments
 impl Debug for petstore::models::NativeValues
 impl Debug for petstore::models::NestedMapHolder
 impl Debug for petstore::models::Note
+impl Debug for petstore::models::NoticeAcknowledgement
 impl Debug for petstore::models::NullableContainers
 impl Debug for petstore::models::NumberChoice
 impl Debug for petstore::models::Order
@@ -3982,14 +4030,17 @@ impl Default for petstore::TransportOptionsBuilder
 impl Default for petstore::api::AdoptionsApi
 impl Default for petstore::api::DocumentsApi
 impl Default for petstore::api::HealthApi
+impl Default for petstore::api::NoticesApi
 impl Default for petstore::api::PetApi
 impl Default for petstore::api::ProblemsApi
 impl Default for petstore::api::StoreApi
 impl Default for petstore::api::TasksApi
+impl Default for petstore::api::options::AcknowledgeNoticeOptions
 impl Default for petstore::api::options::AddPetLabelOptions
 impl Default for petstore::api::options::AddPetOptions
 impl Default for petstore::api::options::AddPetTreatmentOptions
 impl Default for petstore::api::options::AppendPetNoteOptions
+impl Default for petstore::api::options::AttachNoticeImageOptions
 impl Default for petstore::api::options::AuditShelvesOptions
 impl Default for petstore::api::options::Auditr153Options
 impl Default for petstore::api::options::CountShelvesOptions
@@ -4089,6 +4140,7 @@ impl Default for petstore::errors::CancelledException
 impl Default for petstore::models::AccessRefusal
 impl Default for petstore::models::AccessRefusalError
 impl Default for petstore::models::Account
+impl Default for petstore::models::AcknowledgeNoticeRequest
 impl Default for petstore::models::AddPetPhotosRequest
 impl Default for petstore::models::Adoption
 impl Default for petstore::models::AdoptionClassEnum
@@ -4168,6 +4220,7 @@ impl Default for petstore::models::Moments
 impl Default for petstore::models::NativeValues
 impl Default for petstore::models::NestedMapHolder
 impl Default for petstore::models::Note
+impl Default for petstore::models::NoticeAcknowledgement
 impl Default for petstore::models::NullableContainers
 impl Default for petstore::models::NumberChoice
 impl Default for petstore::models::Order
@@ -4391,6 +4444,7 @@ impl Eq for petstore::errors::PaginationException
 impl Eq for petstore::models::AccessRefusal
 impl Eq for petstore::models::AccessRefusalError
 impl Eq for petstore::models::Account
+impl Eq for petstore::models::AcknowledgeNoticeRequest
 impl Eq for petstore::models::AdoptionClassEnum
 impl Eq for petstore::models::AdoptionOutcome
 impl Eq for petstore::models::AdoptionResult
@@ -4459,6 +4513,7 @@ impl Eq for petstore::models::Model2faSettingsValueValue
 impl Eq for petstore::models::ModelResult
 impl Eq for petstore::models::NativeValues
 impl Eq for petstore::models::Note
+impl Eq for petstore::models::NoticeAcknowledgement
 impl Eq for petstore::models::NumberChoice
 impl Eq for petstore::models::Order
 impl Eq for petstore::models::OrderStatusEnum
@@ -4653,6 +4708,7 @@ impl Hash for petstore::date_time::DateTime
 impl Hash for petstore::models::AccessRefusal
 impl Hash for petstore::models::AccessRefusalError
 impl Hash for petstore::models::Account
+impl Hash for petstore::models::AcknowledgeNoticeRequest
 impl Hash for petstore::models::AdoptionClassEnum
 impl Hash for petstore::models::AdoptionOutcome
 impl Hash for petstore::models::AdoptionResult
@@ -4721,6 +4777,7 @@ impl Hash for petstore::models::Model2faSettingsValueValue
 impl Hash for petstore::models::ModelResult
 impl Hash for petstore::models::NativeValues
 impl Hash for petstore::models::Note
+impl Hash for petstore::models::NoticeAcknowledgement
 impl Hash for petstore::models::NumberChoice
 impl Hash for petstore::models::Order
 impl Hash for petstore::models::OrderStatusEnum
@@ -4837,6 +4894,7 @@ impl PartialEq for petstore::errors::PaginationException
 impl PartialEq for petstore::models::AccessRefusal
 impl PartialEq for petstore::models::AccessRefusalError
 impl PartialEq for petstore::models::Account
+impl PartialEq for petstore::models::AcknowledgeNoticeRequest
 impl PartialEq for petstore::models::AddPetPhotosRequest
 impl PartialEq for petstore::models::Adoption
 impl PartialEq for petstore::models::AdoptionClassEnum
@@ -4926,6 +4984,7 @@ impl PartialEq for petstore::models::Moments
 impl PartialEq for petstore::models::NativeValues
 impl PartialEq for petstore::models::NestedMapHolder
 impl PartialEq for petstore::models::Note
+impl PartialEq for petstore::models::NoticeAcknowledgement
 impl PartialEq for petstore::models::NullableContainers
 impl PartialEq for petstore::models::NumberChoice
 impl PartialEq for petstore::models::Order
@@ -5072,6 +5131,7 @@ impl StructuralPartialEq for petstore::errors::PaginationException
 impl StructuralPartialEq for petstore::models::AccessRefusal
 impl StructuralPartialEq for petstore::models::AccessRefusalError
 impl StructuralPartialEq for petstore::models::Account
+impl StructuralPartialEq for petstore::models::AcknowledgeNoticeRequest
 impl StructuralPartialEq for petstore::models::AddPetPhotosRequest
 impl StructuralPartialEq for petstore::models::Adoption
 impl StructuralPartialEq for petstore::models::AdoptionClassEnum
@@ -5161,6 +5221,7 @@ impl StructuralPartialEq for petstore::models::Moments
 impl StructuralPartialEq for petstore::models::NativeValues
 impl StructuralPartialEq for petstore::models::NestedMapHolder
 impl StructuralPartialEq for petstore::models::Note
+impl StructuralPartialEq for petstore::models::NoticeAcknowledgement
 impl StructuralPartialEq for petstore::models::NullableContainers
 impl StructuralPartialEq for petstore::models::NumberChoice
 impl StructuralPartialEq for petstore::models::Order
@@ -5365,6 +5426,7 @@ impl petstore::api::GetMultiServerPetInfoServer for petstore::api::GetMultiServe
 impl petstore::api::GetPetByIdServer for petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 impl petstore::api::GetStagingPetInfoServer for petstore::api::GetStagingPetInfoServerStagingServer
 impl petstore::api::HealthApiTrait for petstore::api::HealthApi
+impl petstore::api::NoticesApiTrait for petstore::api::NoticesApi
 impl petstore::api::PetApiTrait for petstore::api::PetApi
 impl petstore::api::ProblemsApiTrait for petstore::api::ProblemsApi
 impl petstore::api::StoreApiTrait for petstore::api::StoreApi
@@ -5470,6 +5532,7 @@ impl serde::Serialize for petstore::date_time::DateTime
 impl serde::Serialize for petstore::models::AccessRefusal
 impl serde::Serialize for petstore::models::AccessRefusalError
 impl serde::Serialize for petstore::models::Account
+impl serde::Serialize for petstore::models::AcknowledgeNoticeRequest
 impl serde::Serialize for petstore::models::AddPetPhotosRequest
 impl serde::Serialize for petstore::models::Adoption
 impl serde::Serialize for petstore::models::AdoptionClassEnum
@@ -5559,6 +5622,7 @@ impl serde::Serialize for petstore::models::Moments
 impl serde::Serialize for petstore::models::NativeValues
 impl serde::Serialize for petstore::models::NestedMapHolder
 impl serde::Serialize for petstore::models::Note
+impl serde::Serialize for petstore::models::NoticeAcknowledgement
 impl serde::Serialize for petstore::models::NullableContainers
 impl serde::Serialize for petstore::models::NumberChoice
 impl serde::Serialize for petstore::models::Order
@@ -5692,6 +5756,7 @@ impl<'de> serde::Deserialize<'de> for petstore::date_time::DateTime
 impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusal
 impl<'de> serde::Deserialize<'de> for petstore::models::AccessRefusalError
 impl<'de> serde::Deserialize<'de> for petstore::models::Account
+impl<'de> serde::Deserialize<'de> for petstore::models::AcknowledgeNoticeRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::AddPetPhotosRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::Adoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionClassEnum
@@ -5781,6 +5846,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Moments
 impl<'de> serde::Deserialize<'de> for petstore::models::NativeValues
 impl<'de> serde::Deserialize<'de> for petstore::models::NestedMapHolder
 impl<'de> serde::Deserialize<'de> for petstore::models::Note
+impl<'de> serde::Deserialize<'de> for petstore::models::NoticeAcknowledgement
 impl<'de> serde::Deserialize<'de> for petstore::models::NullableContainers
 impl<'de> serde::Deserialize<'de> for petstore::models::NumberChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::Order
@@ -6058,16 +6124,19 @@ struct petstore::api::GetMultiServerPetInfoServerRegional
 struct petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 struct petstore::api::GetStagingPetInfoServerStagingServer
 struct petstore::api::HealthApi
+struct petstore::api::NoticesApi
 struct petstore::api::PetApi
 struct petstore::api::ProblemsApi
 struct petstore::api::StoreApi
 struct petstore::api::TasksApi
+struct petstore::api::options::AcknowledgeNoticeOptions
 struct petstore::api::options::AddPetLabelFormOptions
 struct petstore::api::options::AddPetLabelOptions
 struct petstore::api::options::AddPetOptions
 struct petstore::api::options::AddPetPhotosOptions
 struct petstore::api::options::AddPetTreatmentOptions
 struct petstore::api::options::AppendPetNoteOptions
+struct petstore::api::options::AttachNoticeImageOptions
 struct petstore::api::options::AttachPetFilesOptions
 struct petstore::api::options::AuditShelvesOptions
 struct petstore::api::options::Auditr153Options
@@ -6249,6 +6318,7 @@ struct petstore::errors::UpstreamFailureException
 struct petstore::models::AccessRefusal
 struct petstore::models::AccessRefusalError
 struct petstore::models::Account
+struct petstore::models::AcknowledgeNoticeRequest
 struct petstore::models::AddPetPhotosRequest
 struct petstore::models::Adoption
 struct petstore::models::AdoptionOutcome
@@ -6308,6 +6378,7 @@ struct petstore::models::Moments
 struct petstore::models::NativeValues
 struct petstore::models::NestedMapHolder
 struct petstore::models::Note
+struct petstore::models::NoticeAcknowledgement
 struct petstore::models::NullableContainers
 struct petstore::models::NumberChoice
 struct petstore::models::Order
@@ -6409,6 +6480,7 @@ trait petstore::api::GetMultiServerPetInfoServer
 trait petstore::api::GetPetByIdServer
 trait petstore::api::GetStagingPetInfoServer
 trait petstore::api::HealthApiTrait
+trait petstore::api::NoticesApiTrait
 trait petstore::api::PetApiTrait
 trait petstore::api::ProblemsApiTrait
 trait petstore::api::StoreApiTrait
@@ -6425,6 +6497,7 @@ type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes
 type petstore::ClientTrait::Adoptions: petstore::api::AdoptionsApiTrait
 type petstore::ClientTrait::Documents: petstore::api::DocumentsApiTrait
 type petstore::ClientTrait::Health: petstore::api::HealthApiTrait
+type petstore::ClientTrait::Notices: petstore::api::NoticesApiTrait
 type petstore::ClientTrait::Pet: petstore::api::PetApiTrait
 type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait

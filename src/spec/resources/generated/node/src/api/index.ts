@@ -10,6 +10,7 @@
 export * from "./adoptions-api.js";
 export * from "./documents-api.js";
 export * from "./health-api.js";
+export * from "./notices-api.js";
 export * from "./pet-api.js";
 export * from "./problems-api.js";
 export * from "./store-api.js";

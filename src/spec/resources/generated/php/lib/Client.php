@@ -25,6 +25,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 use PetstoreClient\Api\AdoptionsApi;
 use PetstoreClient\Api\DocumentsApi;
 use PetstoreClient\Api\HealthApi;
+use PetstoreClient\Api\NoticesApi;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\ProblemsApi;
 use PetstoreClient\Api\StoreApi;
@@ -73,6 +74,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var HealthApi API operations for the HealthApi group. */
     public readonly HealthApi $health;
+
+    /** @var NoticesApi API operations for the NoticesApi group. */
+    public readonly NoticesApi $notices;
 
     /** @var PetApi API operations for the PetApi group. */
     public readonly PetApi $pet;
@@ -310,6 +314,8 @@ class Client implements \PetstoreClient\ClientInterface
         $this->documents = new DocumentsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->health = new HealthApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $this->notices = new NoticesApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->pet = new PetApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
@@ -335,6 +341,12 @@ class Client implements \PetstoreClient\ClientInterface
     public function getHealth(): HealthApi
     {
         return $this->health;
+    }
+
+    /** The API operations of the NoticesApi group, the interface form of `$notices`. */
+    public function getNotices(): NoticesApi
+    {
+        return $this->notices;
     }
 
     /** The API operations of the PetApi group, the interface form of `$pet`. */

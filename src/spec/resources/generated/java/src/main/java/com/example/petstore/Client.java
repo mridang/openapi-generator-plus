@@ -13,6 +13,7 @@ package com.example.petstore;
 import com.example.petstore.api.AdoptionsApi;
 import com.example.petstore.api.DocumentsApi;
 import com.example.petstore.api.HealthApi;
+import com.example.petstore.api.NoticesApi;
 import com.example.petstore.api.PetApi;
 import com.example.petstore.api.ProblemsApi;
 import com.example.petstore.api.StoreApi;
@@ -121,6 +122,9 @@ public final class Client implements ClientInterface {
   /** API operations for the HealthApi group. */
   public final HealthApi health;
 
+  /** API operations for the NoticesApi group. */
+  public final NoticesApi notices;
+
   /** API operations for the PetApi group. */
   public final PetApi pet;
 
@@ -181,6 +185,7 @@ public final class Client implements ClientInterface {
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.health = new HealthApi(apiClient, config, authenticator, schemeAuthenticators);
+    this.notices = new NoticesApi(apiClient, config, authenticator, schemeAuthenticators);
     this.pet = new PetApi(apiClient, config, authenticator, schemeAuthenticators);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.store = new StoreApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -494,6 +499,17 @@ public final class Client implements ClientInterface {
   @Override
   public HealthApi getHealth() {
     return health;
+  }
+
+  /**
+   * Returns the API operations of the NoticesApi group, the interface form of the {@link #notices}
+   * field.
+   *
+   * @return the group
+   */
+  @Override
+  public NoticesApi getNotices() {
+    return notices;
   }
 
   /**

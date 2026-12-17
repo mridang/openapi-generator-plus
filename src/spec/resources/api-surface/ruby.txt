@@ -49,6 +49,17 @@ Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc ra
 Petstore::Client::Api::HealthApi#probe_health(probe, options = ?) [doc param probe: ProbeHealthProbeParameter; param options: ProbeHealthOptions; raise: ApiException; return: String]
 Petstore::Client::Api::HealthApi#probe_health_with_http_info(probe, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::HealthApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: HealthApi]
+Petstore::Client::Api::NoticesApi#acknowledge_notice(options = ?) [doc param options: AcknowledgeNoticeOptions; raise: ApiException; return: NoticeAcknowledgement]
+Petstore::Client::Api::NoticesApi#acknowledge_notice_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::NoticesApi#attach_notice_image(body, options = ?, request_content_type: ?) [doc param body: BodySource; param options: AttachNoticeImageOptions; param request_content_type: String, nil; raise: ApiException; return: nil]
+Petstore::Client::Api::NoticesApi#attach_notice_image_with_http_info(body, options = ?, request_content_type: ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::NoticesApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: NoticesApi]
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#headers()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#max_retries()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#raw_query()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#reference()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions#timeout()
+Petstore::Client::Api::Options::AcknowledgeNoticeOptions.new(reference: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AcknowledgeNoticeOptions]
 Petstore::Client::Api::Options::AddPetLabelFormOptions#headers()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#label()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#max_retries()
@@ -84,6 +95,11 @@ Petstore::Client::Api::Options::AppendPetNoteOptions#pinned()
 Petstore::Client::Api::Options::AppendPetNoteOptions#raw_query()
 Petstore::Client::Api::Options::AppendPetNoteOptions#timeout()
 Petstore::Client::Api::Options::AppendPetNoteOptions.new(note: ?, pinned: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AppendPetNoteOptions]
+Petstore::Client::Api::Options::AttachNoticeImageOptions#headers()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#max_retries()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#raw_query()
+Petstore::Client::Api::Options::AttachNoticeImageOptions#timeout()
+Petstore::Client::Api::Options::AttachNoticeImageOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AttachNoticeImageOptions]
 Petstore::Client::Api::Options::AttachPetFilesOptions#caption()
 Petstore::Client::Api::Options::AttachPetFilesOptions#file()
 Petstore::Client::Api::Options::AttachPetFilesOptions#headers()
@@ -1218,6 +1234,15 @@ Petstore::Client::Models::Account::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Account::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Account::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Account::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest#attribute reference?: String
+Petstore::Client::Models::AcknowledgeNoticeRequest#inspect() [doc return: String]
+Petstore::Client::Models::AcknowledgeNoticeRequest#to_s()
+Petstore::Client::Models::AcknowledgeNoticeRequest#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AcknowledgeNoticeRequest]
+Petstore::Client::Models::AcknowledgeNoticeRequest::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::JSON_KEY_MAP = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::OPENAPI_TYPES = Hash
+Petstore::Client::Models::AcknowledgeNoticeRequest::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::AddPetPhotosRequest#attribute files: Array<File>
 Petstore::Client::Models::AddPetPhotosRequest#attribute metadata: PhotoMetadata
 Petstore::Client::Models::AddPetPhotosRequest#inspect() [doc return: String]
@@ -2103,6 +2128,16 @@ Petstore::Client::Models::Note::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Note::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Note::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Note::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::NoticeAcknowledgement#attribute hosts?: String
+Petstore::Client::Models::NoticeAcknowledgement#attribute ok: Boolean
+Petstore::Client::Models::NoticeAcknowledgement#inspect() [doc return: String]
+Petstore::Client::Models::NoticeAcknowledgement#to_s()
+Petstore::Client::Models::NoticeAcknowledgement#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: NoticeAcknowledgement]
+Petstore::Client::Models::NoticeAcknowledgement::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::NoticeAcknowledgement::JSON_KEY_MAP = Hash
+Petstore::Client::Models::NoticeAcknowledgement::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::NoticeAcknowledgement::OPENAPI_TYPES = Hash
+Petstore::Client::Models::NoticeAcknowledgement::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::NullableContainers#attribute aliases?: Hash<String, String>
 Petstore::Client::Models::NullableContainers#attribute counters: Hash<String, Integer>
 Petstore::Client::Models::NullableContainers#attribute labels: Hash<String, String>
@@ -3309,6 +3344,7 @@ Petstore::Client::Petstore#adoptions() [doc return: ::Petstore::Client::Api::Ado
 Petstore::Client::Petstore#close() [doc return: void]
 Petstore::Client::Petstore#documents() [doc return: ::Petstore::Client::Api::DocumentsApi]
 Petstore::Client::Petstore#health() [doc return: ::Petstore::Client::Api::HealthApi]
+Petstore::Client::Petstore#notices() [doc return: ::Petstore::Client::Api::NoticesApi]
 Petstore::Client::Petstore#pet() [doc return: ::Petstore::Client::Api::PetApi]
 Petstore::Client::Petstore#problems() [doc return: ::Petstore::Client::Api::ProblemsApi]
 Petstore::Client::Petstore#store() [doc return: ::Petstore::Client::Api::StoreApi]
@@ -3432,12 +3468,15 @@ class Petstore::Client::Api::GetPetByIdServerCDNBackedReadEndpointForPetDetails 
 class Petstore::Client::Api::GetStagingPetInfoServer
 class Petstore::Client::Api::GetStagingPetInfoServerStagingServer < Petstore::Client::Api::GetStagingPetInfoServer
 class Petstore::Client::Api::HealthApi < Petstore::Client::Api::BaseApi
+class Petstore::Client::Api::NoticesApi < Petstore::Client::Api::BaseApi
+class Petstore::Client::Api::Options::AcknowledgeNoticeOptions
 class Petstore::Client::Api::Options::AddPetLabelFormOptions
 class Petstore::Client::Api::Options::AddPetLabelOptions
 class Petstore::Client::Api::Options::AddPetOptions
 class Petstore::Client::Api::Options::AddPetPhotosOptions
 class Petstore::Client::Api::Options::AddPetTreatmentOptions
 class Petstore::Client::Api::Options::AppendPetNoteOptions
+class Petstore::Client::Api::Options::AttachNoticeImageOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
 class Petstore::Client::Api::Options::AuditShelvesOptions
 class Petstore::Client::Api::Options::Auditr153Options
@@ -3617,6 +3656,7 @@ class Petstore::Client::JsonLinesStream include Enumerable
 class Petstore::Client::Models::AccessRefusal < Dry::Struct
 class Petstore::Client::Models::AccessRefusalError < Dry::Struct
 class Petstore::Client::Models::Account < Dry::Struct
+class Petstore::Client::Models::AcknowledgeNoticeRequest < Dry::Struct
 class Petstore::Client::Models::AddPetPhotosRequest < Dry::Struct
 class Petstore::Client::Models::Adoption < Dry::Struct
 class Petstore::Client::Models::Adoption::ClassEnum
@@ -3699,6 +3739,7 @@ class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
 class Petstore::Client::Models::Note < Dry::Struct
+class Petstore::Client::Models::NoticeAcknowledgement < Dry::Struct
 class Petstore::Client::Models::NullableContainers < Dry::Struct
 class Petstore::Client::Models::NumberChoice < Dry::Struct
 class Petstore::Client::Models::Order < Dry::Struct

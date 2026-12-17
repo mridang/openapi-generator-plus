@@ -303,6 +303,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `probeHealth` | `GET /health/probe/{probe}` | none |
+| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `attachNoticeImage` | `PUT /notices/attachment` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |

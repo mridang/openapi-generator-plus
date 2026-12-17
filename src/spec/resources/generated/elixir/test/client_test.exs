@@ -129,7 +129,17 @@ defmodule PetstoreClient.ClientTest do
   defmodule FakeClient do
     @behaviour PetstoreClient.ClientBehaviour
 
-    defstruct [:notify, :adoptions, :documents, :health, :pet, :problems, :store, :tasks]
+    defstruct [
+      :notify,
+      :adoptions,
+      :documents,
+      :health,
+      :notices,
+      :pet,
+      :problems,
+      :store,
+      :tasks
+    ]
 
     @impl true
     def adoptions(%__MODULE__{} = client), do: client.adoptions
@@ -139,6 +149,9 @@ defmodule PetstoreClient.ClientTest do
 
     @impl true
     def health(%__MODULE__{} = client), do: client.health
+
+    @impl true
+    def notices(%__MODULE__{} = client), do: client.notices
 
     @impl true
     def pet(%__MODULE__{} = client), do: client.pet
@@ -167,6 +180,7 @@ defmodule PetstoreClient.ClientTest do
         adoptions: :fake_adoptions,
         documents: :fake_documents,
         health: :fake_health,
+        notices: :fake_notices,
         pet: :fake_pet,
         problems: :fake_problems,
         store: :fake_store,
@@ -176,6 +190,7 @@ defmodule PetstoreClient.ClientTest do
     assert FakeClient.adoptions(fake) == :fake_adoptions
     assert FakeClient.documents(fake) == :fake_documents
     assert FakeClient.health(fake) == :fake_health
+    assert FakeClient.notices(fake) == :fake_notices
     assert FakeClient.pet(fake) == :fake_pet
     assert FakeClient.problems(fake) == :fake_problems
     assert FakeClient.store(fake) == :fake_store
@@ -720,6 +735,7 @@ defmodule PetstoreClient.ClientTest do
     assert client.adoptions != nil
     assert client.documents != nil
     assert client.health != nil
+    assert client.notices != nil
     assert client.pet != nil
     assert client.problems != nil
     assert client.store != nil
@@ -938,6 +954,23 @@ defmodule PetstoreClient.ClientTest do
     assert :probe_health in health_listed
     assert :probe_health! in health_listed
     assert :probe_health_with_http_info in health_listed
+
+    notices_behaviours =
+      PetstoreClient.Api.NoticesApi.module_info(:attributes)
+      |> Keyword.get_values(:behaviour)
+      |> List.flatten()
+
+    assert PetstoreClient.Api.NoticesApiBehaviour in notices_behaviours
+
+    notices_listed =
+      PetstoreClient.Api.NoticesApiBehaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
+
+    assert :acknowledge_notice in notices_listed
+    assert :acknowledge_notice! in notices_listed
+    assert :acknowledge_notice_with_http_info in notices_listed
+    assert :attach_notice_image in notices_listed
+    assert :attach_notice_image! in notices_listed
+    assert :attach_notice_image_with_http_info in notices_listed
 
     pet_behaviours =
       PetstoreClient.Api.PetApi.module_info(:attributes)
@@ -1326,6 +1359,21 @@ defmodule PetstoreClient.ClientTest do
     assert listed == declared
 
     listed =
+      PetstoreClient.Api.NoticesApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    declared =
+      PetstoreClient.Api.NoticesApi.__info__(:functions)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    assert listed == declared
+
+    listed =
       PetstoreClient.Api.PetApiBehaviour.behaviour_info(:callbacks)
       |> Enum.map(&elem(&1, 0))
       |> Enum.uniq()
@@ -1396,6 +1444,7 @@ defmodule PetstoreClient.ClientTest do
     assert :adoptions in keys
     assert :documents in keys
     assert :health in keys
+    assert :notices in keys
     assert :pet in keys
     assert :problems in keys
     assert :store in keys
@@ -1413,6 +1462,7 @@ defmodule PetstoreClient.ClientTest do
     assert client.adoptions.config.call_hook == hook
     assert client.documents.config.call_hook == hook
     assert client.health.config.call_hook == hook
+    assert client.notices.config.call_hook == hook
     assert client.pet.config.call_hook == hook
     assert client.problems.config.call_hook == hook
     assert client.store.config.call_hook == hook
