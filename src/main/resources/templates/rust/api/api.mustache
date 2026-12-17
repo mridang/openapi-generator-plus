@@ -541,11 +541,11 @@ impl {{classname}} {
         ) {
             match serialized {
                 SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                 }
                 SerializedValue::Multi(values) => {
                     for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 }
             }
@@ -569,11 +569,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -645,7 +645,7 @@ impl {{classname}} {
 {{/isArray}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                        query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
@@ -659,11 +659,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -699,7 +699,7 @@ impl {{classname}} {
 {{/isArray}}
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
-                query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
             }
         } else if let Some(serialized) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
@@ -713,11 +713,11 @@ impl {{classname}} {
         ) {
             match serialized {
                 SerializedValue::Single(v) => {
-                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                    query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                 }
                 SerializedValue::Multi(values) => {
                     for v in values {
-                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                        query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 }
             }
@@ -737,7 +737,7 @@ impl {{classname}} {
 {{/isArray}}
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
-                        query_params.push((k, v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                        query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "{{{vendorExtensions.wireLiteral}}}",
@@ -751,11 +751,11 @@ impl {{classname}} {
                 ) {
                     match serialized {
                         SerializedValue::Single(v) => {
-                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                            query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                         }
                         SerializedValue::Multi(values) => {
                             for v in values {
-                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}));
+                                query_params.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), v, {{vendorExtensions.decided.allowReserved}}));
                             }
                         }
                     }
@@ -1088,11 +1088,11 @@ impl {{classname}} {
             let items: Vec<String> = opts.{{paramName}}.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
             for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", &opts.{{paramName}}, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
-                form_pairs.push((k, serde_json::Value::String(v), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
             }
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-            form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+            form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(&opts.{{paramName}})?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.decided.formStyled}}
 {{/required}}
 {{^required}}
@@ -1103,11 +1103,11 @@ impl {{classname}} {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/isArray}}
                 for (k, v) in value_serializer::styled_form_pairs("{{{vendorExtensions.wireLiteral}}}", val, {{#isArray}}Some(&items){{/isArray}}{{^isArray}}None{{/isArray}}, "{{style}}", {{isExplode}})? {
-                    form_pairs.push((k, serde_json::Value::String(v), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                    form_pairs.push((k, serde_json::Value::String(v), {{vendorExtensions.decided.formAllowReserved}}));
                 }
 {{/vendorExtensions.decided.formStyled}}
 {{^vendorExtensions.decided.formStyled}}
-                form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}}));
+                form_pairs.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), serde_json::to_value(val)?, {{vendorExtensions.decided.formAllowReserved}}));
 {{/vendorExtensions.decided.formStyled}}
             }
 {{/required}}
@@ -1242,7 +1242,7 @@ impl {{classname}} {
         /* A JSON Lines response is returned as a stream of decoded items, not
          * read yet; the call returns once the response headers have arrived. */
         self.base
-            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}}, {{#vendorExtensions.decided.opStreamRecordSeparated}}true{{/vendorExtensions.decided.opStreamRecordSeparated}}{{^vendorExtensions.decided.opStreamRecordSeparated}}false{{/vendorExtensions.decided.opStreamRecordSeparated}})
+            .invoke_api_for_json_lines::<{{{vendorExtensions.op.streamItem}}}>(params, stream_options, {{^vendorExtensions.decided.opStreamTyped}}true{{/vendorExtensions.decided.opStreamTyped}}{{#vendorExtensions.decided.opStreamTyped}}false{{/vendorExtensions.decided.opStreamTyped}}, {{vendorExtensions.decided.opStreamRecordSeparated}})
             .await
 {{/vendorExtensions.decided.opStreamsJsonLines}}
 {{#vendorExtensions.decided.opStreamsSse}}

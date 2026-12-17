@@ -3252,9 +3252,7 @@ rust/api/api.mustache	branch:isArray	52
 rust/api/api.mustache	branch:items.isFile	4
 rust/api/api.mustache	branch:required	17
 rust/api/api.mustache	branch:serverVariables	1
-rust/api/api.mustache	branch:vendorExtensions.decided.allowReserved	26
 rust/api/api.mustache	branch:vendorExtensions.decided.cookieStyle	4
-rust/api/api.mustache	branch:vendorExtensions.decided.formAllowReserved	8
 rust/api/api.mustache	branch:vendorExtensions.decided.formStyled	4
 rust/api/api.mustache	branch:vendorExtensions.decided.namedExamples	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opAuthMethods	5
@@ -3282,7 +3280,6 @@ rust/api/api.mustache	branch:vendorExtensions.decided.opSecurityAlternatives	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opSecurityNone	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	9
-rust/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	4
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamsBinary	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamsJsonLines	1
