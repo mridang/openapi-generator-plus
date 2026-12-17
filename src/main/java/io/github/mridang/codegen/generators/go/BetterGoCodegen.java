@@ -1956,6 +1956,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             row.put("goDescriptions", serverDescriptions(row));
         }
         data.put("goClient", new GoClientView(data, docText(), BetterGoCodegen::goStringBody));
+        data.put("goDocs", new GoDocsView(data, docText()));
         return data;
     }
 
