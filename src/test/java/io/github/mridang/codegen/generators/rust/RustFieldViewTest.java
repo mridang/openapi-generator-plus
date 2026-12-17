@@ -1,0 +1,166 @@
+package io.github.mridang.codegen.generators.rust;
+
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.nullable;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenProperty;
+
+@SuppressWarnings("NullAway")
+class RustFieldViewTest {
+
+    private static final List<Boolean> YES = List.of(true);
+    private static final List<Boolean> NO = List.of();
+
+    private final CodegenProperty property = new CodegenProperty();
+
+    private RustFieldView view(Schema<?> schema, boolean required) {
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("value", schema);
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", required ? object(props, "value") : object(props));
+        property.vendorExtensions.put("decided", SharedModelGenerator
+                .generate(components, RustModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Holder"))
+                .fields()
+                .get(0));
+        return new RustFieldView(property, new DocText(RustModelDescriptor.DESCRIPTOR));
+    }
+
+    @Test
+    void theDecisionsAreTheOneContext() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(List.of(property.vendorExtensions.get("decided")), view.decided());
+    }
+
+    @Test
+    void anOrdinaryFieldIsPlain() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(YES, view.plain());
+        assertEquals(NO, view.discriminator());
+        assertEquals(NO, view.requiredDiscriminator());
+        assertEquals(NO, view.optionalDiscriminator());
+    }
+
+    @Test
+    void aRequiredFieldIsAConstructorArgument() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(YES, view.requiredPlain());
+        assertEquals(YES, view.requiredValue());
+        assertEquals(NO, view.requiredNullable());
+        assertEquals(NO, view.optional());
+        assertEquals(NO, view.optionalEmpty());
+    }
+
+    @Test
+    void aRequiredNullableFieldKeepsItsKey() {
+        final RustFieldView view = view(nullable(string(null)), true);
+        assertEquals(YES, view.requiredNullable());
+        assertEquals(NO, view.requiredValue());
+        assertEquals(YES, view.nullableDeserializer());
+    }
+
+    @Test
+    void aNullableUriHasNoNullableDeserializer() {
+        assertEquals(NO, view(nullable(primitive("string", "uri")), true).nullableDeserializer());
+    }
+
+    @Test
+    void anOptionalFieldWithoutADefaultStartsEmpty() {
+        final RustFieldView view = view(string(null), false);
+        assertEquals(YES, view.optional());
+        assertEquals(YES, view.optionalEmpty());
+        assertEquals(YES, view.withoutDefault());
+        assertEquals(YES, view.skippedWhenNone());
+        assertEquals(NO, view.namedDefault());
+        assertEquals(NO, view.optionalSeeded());
+    }
+
+    @Test
+    void anOptionalFieldWithADefaultIsSeeded() {
+        final RustFieldView view = view(withDefault(primitive("boolean", null), true), false);
+        assertEquals(YES, view.optionalSeeded());
+        assertEquals(YES, view.valueSerdeDefault());
+        assertEquals(NO, view.enumSerdeDefault());
+        assertEquals(NO, view.optionalSeededEnum());
+        assertEquals(YES, view.namedDefault());
+    }
+
+    @Test
+    void aWitherTakesTheValueOfAnOptionalField() {
+        assertEquals("String", view(string(null), false).witherType());
+        assertEquals("String", view(string(null), true).witherType());
+    }
+
+    @Test
+    void theDiscriminatorTypeOfAStringIsTheValueType() {
+        assertEquals("String", view(string(null), true).discriminatorType());
+    }
+
+    @Test
+    void aMapIsWrittenSorted() {
+        final RustFieldView view = view(map(primitive("integer", "int32")), true);
+        assertEquals(YES, view.sortedMap());
+        assertEquals(NO, view.sortedSet());
+    }
+
+    @Test
+    void aUniqueListIsWrittenSorted() {
+        final Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        final RustFieldView view = view(unique, true);
+        assertEquals(YES, List.of(view.sortedSet(), view.sortedListSet()).stream()
+                .filter(list -> !list.isEmpty())
+                .findFirst()
+                .orElse(NO));
+    }
+
+    @Test
+    void aUuidIsReadCanonically() {
+        final RustFieldView view = view(primitive("string", "uuid"), false);
+        assertEquals(YES, view.uuid());
+        assertEquals(YES, view.uuidWithoutDefault());
+    }
+
+    @Test
+    void theDocumentationOfThePropertyIsOptional() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(List.of(), view.descriptions());
+        assertEquals(List.of(), view.examples());
+        property.description = "one\ntwo";
+        property.example = "x";
+        assertEquals(List.of("one\n/// two"), view.descriptions());
+        assertEquals(List.of("x"), view.examples());
+    }
+
+    @Test
+    void theAccessNotesFollowTheSchema() {
+        final Schema<?> readOnly = string(null);
+        readOnly.setReadOnly(true);
+        assertEquals(NO, view(string(null), true).readOnly());
+        assertEquals(NO, view(string(null), true).writeOnly());
+        assertEquals(NO, view(string(null), true).deprecations());
+    }
+
+    @Test
+    void theNamedExamplesAreDocumented() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(List.of(), view.namedExamples());
+        property.vendorExtensions.put("pluralExamples", List.of(Map.of("description", "first")));
+        assertEquals(List.of(Map.of("description", "first", "descriptionDoc", "first")), view.namedExamples());
+    }
+}

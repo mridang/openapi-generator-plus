@@ -55,6 +55,7 @@ import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.model.OperationsMap;
 import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
@@ -615,6 +616,22 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             sanitizeServerEnumNames(operations.get("serverTypeDefs"));
             attachViews(apiOps == null ? List.of() : apiOps);
             result.put("rustApi", new RustApiView(result, operations, additionalProperties, docText()));
+        }
+        return result;
+    }
+
+    @Override
+    public Map<String, org.openapitools.codegen.model.ModelsMap> postProcessAllModels(
+            Map<String, org.openapitools.codegen.model.ModelsMap> objs) {
+        final Map<String, org.openapitools.codegen.model.ModelsMap> result = super.postProcessAllModels(objs);
+        for (final org.openapitools.codegen.model.ModelsMap models : result.values()) {
+            for (final org.openapitools.codegen.model.ModelMap entry : models.getModels()) {
+                final org.openapitools.codegen.CodegenModel model = entry.getModel();
+                model.vendorExtensions.put("rust", new RustModelView(model, docText()));
+                for (final org.openapitools.codegen.CodegenProperty property : model.vars) {
+                    property.vendorExtensions.put("rust", new RustFieldView(property, docText()));
+                }
+            }
         }
         return result;
     }
