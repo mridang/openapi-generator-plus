@@ -43,12 +43,20 @@ export class ParcelSeal {
 
   /** Whether this union holds a {@link object}. */
   isParcelSealBare(): boolean {
-    return this.actualInstance instanceof object;
+    return (
+      typeof this.actualInstance === "object" &&
+      this.actualInstance !== null &&
+      Object.getPrototypeOf(this.actualInstance) === Object.prototype
+    );
   }
 
   /** The held {@link object}, or null when this union holds another variant. */
   asParcelSealBare(): object | null {
-    return this.actualInstance instanceof object ? this.actualInstance : null;
+    return typeof this.actualInstance === "object" &&
+      this.actualInstance !== null &&
+      Object.getPrototypeOf(this.actualInstance) === Object.prototype
+      ? this.actualInstance
+      : null;
   }
 
   /**
