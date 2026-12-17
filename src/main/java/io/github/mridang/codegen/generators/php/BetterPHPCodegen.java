@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -1620,12 +1621,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                         hasSseMethod |= sse;
                         hasStreamMethod |= sse || Boolean.TRUE.equals(sd.get("streamsJsonLines"));
                     }
+                    printCallText(op);
+                    printParameterText(op, invokerPackage);
                     DecidedBody.retypePrintedUpload(
                             op, "\\SplFileObject", "\\" + invokerPackage + "\\" + BINARY_BODY_CLASS);
                     final Object deco = op.vendorExtensions.get("op");
                     if (deco instanceof Map) {
                         final Map<String, Object> decoMap = (Map<String, Object>) deco;
                         markUntypedMixedBodies(decoMap);
+                        printSignatureArguments(decoMap);
                         hasPagedOperation |= pagedBy(op) != null;
                     }
                 }
@@ -1720,6 +1724,150 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * Writes every argument of the signature lists of an operation in the forms the templates print: the
+     * declaration with its default, the declaration without one, the argument of a paged method and the value
+     * a paged method forwards. An argument a form leaves out is the empty text.
+     *
+     * @param decoMap the operation decorator map holding the signature lists, after the untyped bodies are marked
+     */
+    @SuppressWarnings("unchecked")
+    static void printSignatureArguments(final Map<String, Object> decoMap) {
+        for (final Map.Entry<String, Object> entry : decoMap.entrySet()) {
+            if (!entry.getKey().startsWith("signatureArgs") || !(entry.getValue() instanceof List)) {
+                continue;
+            }
+            for (final Object element : (List<Object>) entry.getValue()) {
+                if (element instanceof Map) {
+                    printSignatureArgument((Map<String, Object>) element);
+                }
+            }
+        }
+    }
+
+    private static void printSignatureArgument(final Map<String, Object> arg) {
+        final String type = Objects.toString(arg.get("dataType"), "");
+        final String name = "$" + Objects.toString(arg.get("paramName"), "");
+        final boolean optional = Boolean.TRUE.equals(arg.get("nullable"));
+        final String defaultValue = optional ? " = null" : "";
+        String plain = "";
+        String declared = "";
+        String paged = "";
+        String page = "";
+        if (Boolean.TRUE.equals(arg.get("isPath"))) {
+            plain = type + " " + name;
+            declared = plain;
+            paged = plain;
+            page = plain;
+        } else if (Boolean.TRUE.equals(arg.get("isBody"))) {
+            final boolean union = optional && !Boolean.TRUE.equals(arg.get("untypedMixed"));
+            plain = type + (union ? "|null" : "") + " " + name;
+            declared = plain + defaultValue;
+        } else if (Boolean.TRUE.equals(arg.get("isOptions"))) {
+            plain = (optional ? "?" : "") + type + " $options";
+            declared = plain + defaultValue;
+            paged = declared;
+            page = "?" + type + " $options";
+        } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
+            declared = "?" + type + " $server = null";
+        }
+        arg.put("phpParameter", declared);
+        arg.put("phpParameterNoDefault", plain);
+        arg.put("phpPagedParameter", paged);
+        arg.put("phpPageParameter", page);
+        final boolean options = Boolean.TRUE.equals(arg.get("isOptions"));
+        arg.put("phpForwardCursor", options ? "$pageOptions->withPageCursor($pageCursor)" : name);
+        arg.put("phpForwardOffset", options ? "$pageOptions->withPageCursor($pageOffset)" : name);
+        arg.put("phpForwardNumber", options ? "$pageOptions->withPageCursor($pageNumber)" : name);
+        arg.put("phpForwardUrl", options ? "$pageOptions" : name);
+        arg.put("phpPageOptionsLine", options
+                ? "        $pageOptions = " + (optional ? "$options ?? new " + type + "()" : "$options") + ";\n"
+                : "");
+    }
+
+    /**
+     * Writes the parts of an operation's methods that depend on whether the caller chooses the request content
+     * type, whether the operation is anonymous and whether its Options object must be passed.
+     *
+     * @param op the operation, already decorated by the shared pass
+     */
+    static void printCallText(final CodegenOperation op) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final boolean selects = Boolean.TRUE.equals(decorators.get("hasMultipleConsumes"));
+        op.vendorExtensions.put("phpContentTypeParameter", selects ? ", ?string $requestContentType = null" : "");
+        op.vendorExtensions.put("phpContentTypeForward", selects ? ", $requestContentType" : "");
+        op.vendorExtensions.put("phpContentTypeFallback", selects ? "$requestContentType ?? " : "");
+        final boolean hasOptions = Boolean.TRUE.equals(decorators.get("hasOptionsParam"));
+        final boolean required = Boolean.TRUE.equals(decorators.get("optionsParamRequired"));
+        op.vendorExtensions.put("phpOptionsArrow", hasOptions && required ? "->" : "?->");
+        op.vendorExtensions.put("phpOptionsDocNull", required ? "" : "|null");
+    }
+
+    /**
+     * Writes the value of each parameter as the request methods pass it on, and the other parts of a parameter's
+     * code that depend on its type or on how it is declared.
+     *
+     * @param op the operation whose parameters are written in every list they appear in
+     * @param invokerPackage the namespace of the generated runtime classes
+     */
+    static void printParameterText(final CodegenOperation op, final String invokerPackage) {
+        final Map<?, ?> decorators = op.vendorExtensions.get("op") instanceof Map
+                ? (Map<?, ?>) op.vendorExtensions.get("op")
+                : Map.of();
+        final String guard =
+                Boolean.TRUE.equals(decorators.get("optionsParamRequired")) ? "" : "$options !== null && ";
+        final List<CodegenParameter> parameters = new ArrayList<>();
+        Stream.of(op.allParams, op.pathParams, op.queryParams, op.headerParams, op.formParams, op.cookieParams)
+                .forEach(parameters::addAll);
+        if (op.bodyParam != null) {
+            parameters.add(op.bodyParam);
+        }
+        for (final CodegenParameter p : parameters) {
+            final Map<String, Object> ext = p.vendorExtensions;
+            final String variable = (p.isPathParam ? "$" : "$options->") + p.paramName;
+            final String encoded = base64Encoded(p, variable, invokerPackage);
+            final boolean itemsDate = p.items != null && p.items.isDate;
+            ext.put("phpStyledValue", encoded);
+            ext.put("phpFormValue", p.isDate || itemsDate
+                    ? repeated("ValueSerializer::formatDateOnly(" + variable + ")", p.isDate && itemsDate)
+                    : encoded);
+            ext.put("phpDateSuffix", (p.isDate ? " . '|date'" : "") + (itemsDate ? " . '|date'" : ""));
+            ext.put("phpCollectionFormat", p.collectionFormat == null || p.collectionFormat.isEmpty()
+                    ? "null"
+                    : "'" + p.collectionFormat + "'");
+            ext.put("phpOptionsGuard", guard);
+            final Object param = ext.get("param");
+            final Map<?, ?> paramDecorators = param instanceof Map ? (Map<?, ?>) param : Map.of();
+            ext.put("phpFormGuard",
+                    Boolean.TRUE.equals(paramDecorators.get("optionsNullable")) ? "$options !== null && " : "");
+            final String partType = Objects.toString(paramDecorators.get("partContentType"), "");
+            ext.put("phpPartContentType", partType.isEmpty()
+                    ? "null"
+                    : "'" + PhpModelDescriptor.DESCRIPTOR.escapeString(partType) + "'");
+            ext.put("phpDocNull", p.required ? "" : "|null");
+            ext.put("phpDeprecatedSuffix", p.isDeprecated ? " (deprecated)" : "");
+        }
+    }
+
+    private static String repeated(final String text, final boolean twice) {
+        return twice ? text + text : text;
+    }
+
+    private static String base64Encoded(
+            final CodegenParameter p, final String variable, final String invokerPackage) {
+        final String open = "\\" + invokerPackage + "\\ObjectSerializer::encodeBase64Param(";
+        String value = variable;
+        if (p.items != null && p.items.isByteArray) {
+            value = open + value + ")";
+        }
+        if (p.isByteArray) {
+            value = open + value + ")";
+        }
+        return value;
     }
 
     /**
