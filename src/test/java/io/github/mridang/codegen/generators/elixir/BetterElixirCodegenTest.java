@@ -577,4 +577,14 @@ class BetterElixirCodegenTest {
                 new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, decided::get));
         return BetterElixirCodegen.functionText(op, "Sdk");
     }
+
+    @org.junit.jupiter.api.Test
+    void theFirstSchemeCredentialNamesTheExampleKeyword() {
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of(
+                        Map.of("snakeName", "api_key", "schemeId", "apiKey"), Map.of("snakeName", "b", "schemeId", "b"))))
+                .containsEntry("elixirFirstSchemeName", "api_key")
+                .containsEntry("elixirFirstSchemeId", "apiKey");
+        assertThat(BetterElixirCodegen.firstSchemeText(List.of())).isEmpty();
+        assertThat(BetterElixirCodegen.firstSchemeText(null)).isEmpty();
+    }
 }

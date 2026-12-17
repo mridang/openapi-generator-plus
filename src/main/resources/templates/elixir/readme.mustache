@@ -293,7 +293,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 ```elixir file
 defmodule SchemeCredential do
   def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil{{#decided.clientClientSchemes}}{{#-first}}, {{snakeName}}: credential{{/-first}}{{/decided.clientClientSchemes}})
+    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
   end
 end
 ```

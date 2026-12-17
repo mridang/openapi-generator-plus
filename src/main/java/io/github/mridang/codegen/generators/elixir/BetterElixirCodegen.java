@@ -530,7 +530,21 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
+        objs.putAll(firstSchemeText(additionalProperties.get("clientSchemes")));
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * The keyword and the spec name of the client's first scheme credential, which the examples and
+     * tests of a client with scheme credentials are written with.
+     */
+    static Map<String, String> firstSchemeText(@Nullable Object clientSchemes) {
+        if (!(clientSchemes instanceof List) || ((List<?>) clientSchemes).isEmpty()) {
+            return Map.of();
+        }
+        final Map<?, ?> first = (Map<?, ?>) ((List<?>) clientSchemes).get(0);
+        return Map.of("elixirFirstSchemeName", String.valueOf(first.get("snakeName")),
+                "elixirFirstSchemeId", String.valueOf(first.get("schemeId")));
     }
 
     /** {@inheritDoc} */

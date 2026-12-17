@@ -831,9 +831,9 @@ elixir/models/model.mustache	section:vendorExtensions.pluralExamples	2
 elixir/models/model_fieldless.mustache	branch:description	2
 elixir/models/model_fieldless.mustache	branch:externalDocumentation	2
 elixir/models/model_fieldless.mustache	section:notedDeprecated	1
-elixir/readme.mustache	branch:-first	4
+elixir/readme.mustache	branch:-first	3
 elixir/readme.mustache	branch:decided.clientBinaryStreamOperation	1
-elixir/readme.mustache	branch:decided.clientClientSchemes	2
+elixir/readme.mustache	branch:decided.clientClientSchemes	1
 elixir/readme.mustache	branch:decided.clientExampleOperation	2
 elixir/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
 elixir/readme.mustache	branch:decided.clientHasClientSchemes	1
@@ -861,9 +861,9 @@ elixir/servers.mustache	section:hasVariables	2
 elixir/servers.mustache	section:serverDescription	3
 elixir/servers.mustache	section:serverName	2
 elixir/servers.mustache	section:varDescription	2
-elixir/skills.mustache	branch:-first	6
+elixir/skills.mustache	branch:-first	5
 elixir/skills.mustache	branch:decided.clientBinaryStreamOperation	1
-elixir/skills.mustache	branch:decided.clientClientSchemes	2
+elixir/skills.mustache	branch:decided.clientClientSchemes	1
 elixir/skills.mustache	branch:decided.clientExampleOperation	2
 elixir/skills.mustache	branch:decided.clientHasApiKeyAuth	1
 elixir/skills.mustache	branch:decided.clientHasBasicAuth	1
@@ -905,8 +905,7 @@ elixir/test/basic_authenticator_test.mustache	branch:generateTests	1
 elixir/test/bearer_authenticator_test.mustache	branch:generateTests	1
 elixir/test/call_hook_recipe_test.mustache	branch:generateTests	1
 elixir/test/call_hook_test.mustache	branch:generateTests	1
-elixir/test/client_test.mustache	branch:-first	13
-elixir/test/client_test.mustache	branch:decided.clientClientSchemes	10
+elixir/test/client_test.mustache	branch:-first	3
 elixir/test/client_test.mustache	branch:decided.clientHasClientSchemes	3
 elixir/test/client_test.mustache	branch:generateTests	1
 elixir/test/client_test.mustache	branch:vendorExtensions.decided.opStreamOnly	2
