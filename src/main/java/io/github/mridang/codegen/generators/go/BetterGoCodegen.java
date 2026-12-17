@@ -640,6 +640,39 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 ")"));
     }
 
+    /**
+     * Adds to the row of one Options parameter the lists the options template loops over.
+     *
+     * @param param the row, with its Go name, reader flag and enum already set
+     * @param required whether the parameter must be given
+     * @param doc how text is written in a comment
+     */
+    @SuppressWarnings("unchecked")
+    static void prepareOptionsParameter(final Map<String, Object> param, final boolean required,
+            final DocText doc) {
+        final boolean reader = isSet(param.get("isReader"));
+        param.put("goRequiredFields", OptionalBlock.when(required));
+        param.put("goPointerMarks", OptionalBlock.when(required && isSet(param.get("requiredNullable"))));
+        param.put("goReaderFields", OptionalBlock.when(!required && reader));
+        param.put("goPointerFields", OptionalBlock.when(!required && !reader));
+        final Object description = param.get("description");
+        param.put("goDescriptions", OptionalBlock.of(isSet(description) ? description : null));
+        param.put("goDeprecations", OptionalBlock.when(isSet(param.get("deprecated"))));
+        param.put("goDeprecationSeparators",
+                OptionalBlock.when(isSet(param.get("deprecated")) && isSet(description)));
+        final boolean enumerated = isSet(param.get("enumTypeName"));
+        param.put("goEnums", OptionalBlock.when(enumerated));
+        param.put("goStringEnums", OptionalBlock.when(enumerated && isSet(param.get("isStringEnum"))));
+        param.put("goIntegerEnums", OptionalBlock.when(enumerated && !isSet(param.get("isStringEnum"))));
+        final Object values = param.get("enumValues");
+        for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
+            final Map<String, Object> constant = (Map<String, Object>) value;
+            final Object note = constant.get("enumDescription");
+            constant.put("goComments", OptionalBlock.of(isSet(note)
+                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(note))) : null));
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected boolean completeOptions(DecidedOptions options) {
@@ -679,7 +712,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                 : className;
                 final String enumType = optionsBase + optionsFieldName(p.paramName);
                 final String enumBase = p.isInteger ? "int32" : p.isLong ? "int64" : "string";
-                final List<Map<String, String>> enumValues = new ArrayList<>();
+                final List<Map<String, Object>> enumValues = new ArrayList<>();
                 final Set<String> usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                 for (final String value : p._enum) {
                     final Map<String, Object> declared = declaredEnumVar(p.allowableValues, value);
@@ -691,7 +724,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     while (!usedNames.add(constName)) {
                         constName = constName + "2";
                     }
-                    final Map<String, String> constant = new LinkedHashMap<>();
+                    final Map<String, Object> constant = new LinkedHashMap<>();
                     constant.put("constName", constName);
                     constant.put(
                             "literal",
@@ -748,6 +781,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 /* The models package also holds helper types a parameter can print, such as Set. */
                 hasModelImport = true;
             }
+            prepareOptionsParameter(param, p.required, docText());
             /* A model the decided type names inside a map needs the dot-import too. */
             hasModelImport |= !decidedModels(p).isEmpty();
         }
@@ -1847,6 +1881,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("packageName", "options");
         context.put("moduleName", packageName);
+        context.put("goHeaders", new GoResponseHeadersView(headers, docText()));
         return Map.of("api/response_headers.mustache", Path.of(
                 getOutputDir(), "pkg", "options",
                 NamingConvention.SNAKE_CASE.apply(headers.className()) + ".go").toString());
