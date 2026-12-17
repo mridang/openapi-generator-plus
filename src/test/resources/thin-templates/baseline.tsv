@@ -1640,10 +1640,6 @@ kotlin/api/api_interface.mustache	section:hasJsonLinesStream	1
 kotlin/api/api_interface.mustache	section:hasPagedOps	1
 kotlin/api/api_interface.mustache	section:hasSseStream	1
 kotlin/api/api_interface.mustache	section:isDeprecated	2
-kotlin/api/api_interface.mustache	section:isServer	2
-kotlin/api/api_interface.mustache	section:returnType	4
-kotlin/api/api_interface.mustache	section:vendorExtensions.op.hasMultipleConsumes	5
-kotlin/api/api_interface.mustache	section:vendorExtensions.op.signatureArgsNoServer	5
 kotlin/api/api_interface.mustache	section:vendorExtensions.op.successVariants	1
 kotlin/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 kotlin/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import org.openapitools.codegen.CodegenServer;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedCall;
@@ -1606,6 +1607,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         out.put("kotlinContentTypeParam", selects ? ", requestContentType: String?" : "");
         out.put("kotlinContentTypeDefault", selects ? ", requestContentType: String? = null" : "");
         out.put("kotlinContentTypeArg", selects ? ", requestContentType" : "");
+        out.put("kotlinContentTypeNamed", selects ? ", requestContentType = requestContentType" : "");
         out.put("kotlinContentTypeLine", selects ? "\n            requestContentType," : "");
         out.put("kotlinContentTypeDoc", selects
                 ? "     * @param requestContentType one of the declared request content-types; when null the first "
@@ -1652,7 +1654,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     ? "invokeApiForResult<\n            " + op.returnType + ",\n        >" : "invokeApiForResult<Unit>");
             out.put("kotlinCallName", "                \"" + classname + "." + op.operationId + "\",\n");
         }
+        // Inside a loop over the servers, vendorExtensions is the server's own map.
+        for (final CodegenServer server : op.servers) {
+            for (final String key : SERVER_SCOPED) {
+                server.vendorExtensions.put(key, out.get(key));
+            }
+        }
     }
+
+    private static final List<String> SERVER_SCOPED =
+            List.of("kotlinContentTypeDefault", "kotlinContentTypeNamed", "kotlinReturnKeyword");
 
     private static String bodyArgument(CodegenOperation op) {
         if (op.getHasFormParams()) {

@@ -362,6 +362,15 @@ class BetterKotlinCodegenTest {
     }
 
     @Test
+    void aServerOfTheOperationCarriesTheTextsItsOverloadPrints() {
+        final org.openapitools.codegen.CodegenServer server = new org.openapitools.codegen.CodegenServer();
+        server.vendorExtensions = new java.util.HashMap<>();
+        called(Map.of("hasMultipleConsumes", true), op -> op.servers.add(server), "");
+        assertEquals(", requestContentType = requestContentType", server.vendorExtensions.get("kotlinContentTypeNamed"));
+        assertEquals("", server.vendorExtensions.get("kotlinReturnKeyword"));
+    }
+
+    @Test
     void aDeprecatedOperationIsMarked() {
         assertEquals("    @Deprecated(\"This operation is deprecated.\")\n",
                 called(Map.of(), op -> op.isDeprecated = true, "").get("kotlinDeprecated"));
