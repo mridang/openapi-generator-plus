@@ -1,31 +1,31 @@
 # {{appNameBase}} SDK
 
 Auto-generated Swift SDK client for the {{appName}} API.
-{{#decided.clientHasInfoBlock}}
+{{#swiftClient.sections.hasInfoBlock}}
 
 ## API information
 
-{{#appSummary}}
-{{{appSummary}}}
+{{#swiftClient.text.appSummary}}
+{{{.}}}
 
-{{/appSummary}}
-{{#infoContactName}}
-- **Contact:** {{{infoContactName}}}
-{{/infoContactName}}
-{{#infoContactEmail}}
-- **Contact email:** {{{infoContactEmail}}}
-{{/infoContactEmail}}
-{{#infoContactUrl}}
-- **Contact URL:** {{{infoContactUrl}}}
-{{/infoContactUrl}}
-{{#licenseName}}
-- **License:** {{{licenseName}}}{{#licenseUrl}} ({{{licenseUrl}}}){{/licenseUrl}}
-{{/licenseName}}
-{{#infoTermsOfService}}
-- **Terms of service:** {{{infoTermsOfService}}}
-{{/infoTermsOfService}}
+{{/swiftClient.text.appSummary}}
+{{#swiftClient.text.infoContactName}}
+- **Contact:** {{{.}}}
+{{/swiftClient.text.infoContactName}}
+{{#swiftClient.text.infoContactEmail}}
+- **Contact email:** {{{.}}}
+{{/swiftClient.text.infoContactEmail}}
+{{#swiftClient.text.infoContactUrl}}
+- **Contact URL:** {{{.}}}
+{{/swiftClient.text.infoContactUrl}}
+{{#swiftClient.text.licenseName}}
+- **License:** {{{.}}}{{#swiftClient.text.licenseUrl}} ({{{.}}}){{/swiftClient.text.licenseUrl}}
+{{/swiftClient.text.licenseName}}
+{{#swiftClient.text.infoTermsOfService}}
+- **Terms of service:** {{{.}}}
+{{/swiftClient.text.infoTermsOfService}}
 
-{{/decided.clientHasInfoBlock}}
+{{/swiftClient.sections.hasInfoBlock}}
 
 ## Requirements
 
@@ -113,21 +113,21 @@ reason for each is recorded here.
 - Name: `{{packageName}}`
 - Version: managed via git tags (SwiftPM)
 - License: {{licenseId}}
-{{#authors}}
-- Authors: {{{authors}}}
-{{/authors}}
-{{#repositoryUrl}}
-- Repository: <{{{repositoryUrl}}}>
-{{/repositoryUrl}}
-{{#homepageUrl}}
-- Homepage: <{{{homepageUrl}}}>
-{{/homepageUrl}}
-{{#documentationUrl}}
-- Documentation: <{{{documentationUrl}}}>
-{{/documentationUrl}}
-{{#issueTrackerUrl}}
-- Issues: <{{{issueTrackerUrl}}}>
-{{/issueTrackerUrl}}
+{{#swiftClient.text.authors}}
+- Authors: {{{.}}}
+{{/swiftClient.text.authors}}
+{{#swiftClient.text.repositoryUrl}}
+- Repository: <{{{.}}}>
+{{/swiftClient.text.repositoryUrl}}
+{{#swiftClient.text.homepageUrl}}
+- Homepage: <{{{.}}}>
+{{/swiftClient.text.homepageUrl}}
+{{#swiftClient.text.documentationUrl}}
+- Documentation: <{{{.}}}>
+{{/swiftClient.text.documentationUrl}}
+{{#swiftClient.text.issueTrackerUrl}}
+- Issues: <{{{.}}}>
+{{/swiftClient.text.issueTrackerUrl}}
 
 The package follows semantic versioning: a patch release only fixes bugs, a minor
 release only adds members, and a major release may change the public API. The
@@ -149,29 +149,29 @@ request timeout on `TransportOptions`; a call that exceeds it fails with
 `NetworkTimeoutException`. A call that is waiting for an OAuth2 token another call
 is already fetching stops waiting at once; the fetch finishes for the others.
 
-{{#decided.clientHasExampleOperation}}
+{{#swiftClient.exampleCalls}}
 ```swift file
 import {{packageName}}
 
-func {{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}Cancelled(client: {{clientClassName}}) async {
-    let task = {{builtin.Task}} { {{#decided.clientExampleOperation}}{{#vendorExtensions.decided.opReturns}}_ = {{/vendorExtensions.decided.opReturns}}{{/decided.clientExampleOperation}}try await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}() }
+func {{operationId}}Cancelled(client: {{clientClassName}}) async {
+    let task = {{builtin.Task}} { {{#calls}}{{#returns}}_ = {{/returns}}{{/calls}}try await client.{{property}}.{{operationId}}() }
     task.cancel()
     _ = await task.result
 }
 ```
-{{/decided.clientHasExampleOperation}}
+{{/swiftClient.exampleCalls}}
 
 ## Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`defer`). `readAll()` reads the rest into memory and leaves the stream closed.
-{{#decided.clientHasBinaryStreamOperation}}
+{{#swiftClient.binaryStreamCalls}}
 
 ```swift file
 import Foundation
 import {{packageName}}
 
-func saveDownload(client: {{clientClassName}}{{#decided.clientBinaryStreamOperation}}{{{vendorExtensions.swiftRequiredParametersTrailing}}}{{/decided.clientBinaryStreamOperation}}, to target: URL) async throws {
-    let stream = try await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{#decided.clientBinaryStreamOperation}}{{operationId}}({{{vendorExtensions.swiftRequiredArguments}}}){{/decided.clientBinaryStreamOperation}}
+func saveDownload(client: {{clientClassName}}{{#parameters}}, {{paramName}}: {{{dataType}}}{{/parameters}}, to target: URL) async throws {
+    let stream = try await client.{{property}}.{{method}}({{#parameters}}{{paramName}}: {{paramName}}{{separator}}{{/parameters}})
     defer { stream.close() }
     print(stream.statusCode)
     _ = FileManager.default.createFile(atPath: target.path, contents: nil)
@@ -182,41 +182,41 @@ func saveDownload(client: {{clientClassName}}{{#decided.clientBinaryStreamOperat
     }
 }
 ```
-{{/decided.clientHasBinaryStreamOperation}}
+{{/swiftClient.binaryStreamCalls}}
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `nil` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` fails a stream call with `ConfigurationException.unsupported` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource.of(data)`, `BodySource.ofFile(url)` or `BodySource.fromFactory(factory)` (a factory that opens a fresh sequence each time), or single use, made with `BodySource.once(stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `JsonLinesStream<T>` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early. A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
-{{#decided.clientHasJsonLinesStreamOperation}}
+{{#swiftClient.jsonLinesStreamCalls}}
 
 ```swift file
 import {{packageName}}
 
-func readJsonLinesFeed(client: {{clientClassName}}{{#decided.clientJsonLinesStreamOperation}}{{{vendorExtensions.swiftRequiredParametersTrailing}}}{{/decided.clientJsonLinesStreamOperation}}) async throws {
-    let feed = try await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{#decided.clientJsonLinesStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.swiftRequiredArguments}}}){{/decided.clientJsonLinesStreamOperation}}
+func readJsonLinesFeed(client: {{clientClassName}}{{#parameters}}, {{paramName}}: {{{dataType}}}{{/parameters}}) async throws {
+    let feed = try await client.{{property}}.{{method}}({{#parameters}}{{paramName}}: {{paramName}}{{separator}}{{/parameters}})
     defer { feed.close() }
     for try await item in feed {
         print(item)
     }
 }
 ```
-{{/decided.clientHasJsonLinesStreamOperation}}
-{{#decided.clientHasSseStreamOperation}}
+{{/swiftClient.jsonLinesStreamCalls}}
+{{#swiftClient.sseStreamCalls}}
 
 ```swift file
 import {{packageName}}
 
-func readSseFeed(client: {{clientClassName}}{{#decided.clientSseStreamOperation}}{{{vendorExtensions.swiftRequiredParametersTrailing}}}{{/decided.clientSseStreamOperation}}) async throws {
-    let feed = try await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{#decided.clientSseStreamOperation}}{{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.swiftRequiredArguments}}}){{/decided.clientSseStreamOperation}}
+func readSseFeed(client: {{clientClassName}}{{#parameters}}, {{paramName}}: {{{dataType}}}{{/parameters}}) async throws {
+    let feed = try await client.{{property}}.{{method}}({{#parameters}}{{paramName}}: {{paramName}}{{separator}}{{/parameters}})
     defer { feed.close() }
     for try await event in feed {
         print(event.data)
     }
 }
 ```
-{{/decided.clientHasSseStreamOperation}}
+{{/swiftClient.sseStreamCalls}}
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
@@ -224,13 +224,13 @@ An event stream reconnects when the connection ends, fails or stays silent for t
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Read the items with `for try await item in paginator`, or the pages with `pages()`, an `AsyncSequence` of `Page<T, C>` whose values have `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHTTPInfo` variant returns, so the status and headers stay reachable. Reading again starts again from the starting position.
 
-{{#hasPagedOperation}}
+{{#swiftClient.pagedCalls}}
 
 ```swift file
 import {{packageName}}
 
-func readEverything(client: {{clientClassName}}{{#decided.clientPagedOperation}}{{{vendorExtensions.swiftRequiredParametersTrailing}}}{{/decided.clientPagedOperation}}) async throws {
-    let list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{#decided.clientPagedOperation}}{{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.swiftRequiredArguments}}}){{/decided.clientPagedOperation}}
+func readEverything(client: {{clientClassName}}{{#parameters}}, {{paramName}}: {{{dataType}}}{{/parameters}}) async throws {
+    let list = client.{{property}}.{{method}}({{#parameters}}{{paramName}}: {{paramName}}{{separator}}{{/parameters}})
     for try await item in list {
         print(item)
     }
@@ -239,7 +239,7 @@ func readEverything(client: {{clientClassName}}{{#decided.clientPagedOperation}}
     }
 }
 ```
-{{/hasPagedOperation}}
+{{/swiftClient.pagedCalls}}
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `break` or `prefix`.
 
@@ -262,13 +262,13 @@ session itself; `build()` throws a `ConfigurationException` naming the conflict.
 
 ## Testing your code
 
-Every API group has an interface (`{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Protocol{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}`) and the client has one (`{{clientClassName}}Protocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#swiftClient.firstGroups}}{{classname}}Protocol{{/swiftClient.firstGroups}}`) and the client has one (`{{clientClassName}}Protocol`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```swift file
 import {{packageName}}
 
 // Code under test takes the group interface, never the generated class.
-func use<A: {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{classname}}Protocol{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}>(_ api: A) {}
+func use<A: {{#swiftClient.firstGroups}}{{classname}}Protocol{{/swiftClient.firstGroups}}>(_ api: A) {}
 
 // A fake conforms to the interface; the compiler lists the operations it still has to implement.
 // use(MyFake())
@@ -322,31 +322,25 @@ a header of the same name. `rawQuery` appends query text after the encoded query
 operation with no parameters and no security requirement still has the struct,
 with only these four settings: `try await api.operation(options: OperationOptions(timeout: 2000))`.
 
-{{#decided.clientHasClientSchemes}}
-{{#decided.clientHasSecuritySchemeDescriptions}}
+{{#swiftClient.schemeBlocks}}
+{{#swiftClient.sections.hasSecuritySchemeDescriptions}}
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
 
 | Operation | Method and path | OAuth scopes |
 | --- | --- | --- |
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.decided.opHasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.decided.opHasScopeSummary}}{{^vendorExtensions.decided.opHasScopeSummary}}none{{/vendorExtensions.decided.opHasScopeSummary}} |
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#swiftClient.scopeRows}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#scopes}}{{{.}}}{{/scopes}}{{#unscoped}}none{{/unscoped}} |
+{{/swiftClient.scopeRows}}
 
 ### Security schemes
 
-{{#decided.clientSecuritySchemeDescriptions}}
-- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
-{{/decided.clientSecuritySchemeDescriptions}}
+{{#swiftClient.schemeDescriptions}}
+- `{{schemeId}}`: {{{description}}}
+{{/swiftClient.schemeDescriptions}}
 
-{{/decided.clientHasSecuritySchemeDescriptions}}
+{{/swiftClient.sections.hasSecuritySchemeDescriptions}}
 
 ## One credential per security scheme
 
@@ -358,7 +352,7 @@ each named after its scheme, and any ``Authenticator`` will do:
 import {{packageName}}
 
 func clientWithSchemeCredential(authenticator: any Authenticator) throws -> {{clientClassName}} {
-    try {{clientClassName}}(host: "https://api.example.com", {{#decided.clientClientSchemes}}{{#-first}}{{{argName}}}: authenticator{{/-first}}{{/decided.clientClientSchemes}})
+    try {{clientClassName}}(host: "https://api.example.com", {{#swiftClient.firstClientSchemes}}{{{argName}}}: authenticator{{/swiftClient.firstClientSchemes}})
 }
 ```
 
@@ -378,15 +372,15 @@ without a credential otherwise. A credential that makes HTTP calls of its own (O
 OpenID Connect) is given the client's transport, so it shares its proxy, TLS and
 timeout settings.
 
-{{/decided.clientHasClientSchemes}}
-{{#decided.clientHasOAuth2DeviceAuthorization}}
+{{/swiftClient.schemeBlocks}}
+{{#swiftClient.deviceAuthorization}}
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
 
-{{/decided.clientHasOAuth2DeviceAuthorization}}
-{{#decided.clientHasDigestAuth}}
+{{/swiftClient.deviceAuthorization}}
+{{#swiftClient.digestAuth}}
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-{{/decided.clientHasDigestAuth}}
+{{/swiftClient.digestAuth}}
 ## Closing the client
 
 `client.close()` is graceful and idempotent. It marks the client closed at once: a
@@ -491,7 +485,7 @@ environment, and a `tokenProvider` callback is called before every request, so a
 refreshed elsewhere is picked up. A missing host or credential fails the call that
 builds the client with `ConfigurationException.invalidArgument`.
 
-{{#decided.clientHasSecuritySchemeEnvVars}}
+{{#swiftClient.environmentVariableBlocks}}
 Each security scheme's authenticator reads its own credentials the same way: the
 argument you pass wins, else the environment variable below, read once when the
 authenticator is built (an empty value counts as unset). A credential found in neither
@@ -504,7 +498,7 @@ variable names start with `{{envVarPrefix}}`; the `envVarPrefix` generator optio
 | `{{schemeId}}` | `{{field}}` | `{{envName}}` |
 {{/decided.clientSecuritySchemeEnvVars}}
 
-{{/decided.clientHasSecuritySchemeEnvVars}}
+{{/swiftClient.environmentVariableBlocks}}
 ## Response compression
 
 `URLSession` decodes `gzip` and `deflate` itself, so the body you read is always

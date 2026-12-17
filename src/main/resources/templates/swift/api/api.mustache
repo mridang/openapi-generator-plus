@@ -1,8 +1,7 @@
 {{>api_info}}
 import Foundation
 
-{{#operations}}
-{{#serverTypeDefs}}
+{{#operations.swiftApi.serverTypes}}
 
 /// Protocol for per-operation server URLs for {{operationId}}.
 public protocol {{serverTypeName}} {
@@ -10,7 +9,8 @@ public protocol {{serverTypeName}} {
     func getUrl() -> String
 }
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}
+{{#enums}}
 
 /// Valid values for the {{name}} server variable in {{serverTypeName}}.
 public enum {{serverTypeName}}{{enumTypeName}}: String {
@@ -18,53 +18,54 @@ public enum {{serverTypeName}}{{enumTypeName}}: String {
     case {{name}} = {{{literal}}}
 {{/enumValues}}
 }
-{{/hasEnumValues}}{{/serverVariables}}
+{{/enums}}
+{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-/// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
+/// {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Server variant for {{serverTypeName}}.{{/undescribed}}
 public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 {{#serverVariables}}
     public let {{camelName}}: {{{variableType}}}
 {{/serverVariables}}
 
-    public init({{#serverVariables}}{{camelName}}: {{{variableType}}}{{^-last}}, {{/-last}}{{/serverVariables}}) {
+    public init({{#serverVariables}}{{camelName}}: {{{variableType}}}{{separator}}{{/serverVariables}}) {
 {{#serverVariables}}
         self.{{camelName}} = {{camelName}}
 {{/serverVariables}}
     }
 
     public func getUrl() -> String {
-{{#serverVariables.0}}
+{{#templatedUrls}}
         var url = "{{url}}"
 {{#serverVariables}}
         url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{camelName}}{{variableValueSuffix}})
 {{/serverVariables}}
         return url
-{{/serverVariables.0}}
-{{^serverVariables.0}}
+{{/templatedUrls}}
+{{#fixedUrls}}
         return "{{url}}"
-{{/serverVariables.0}}
+{{/fixedUrls}}
     }
 }
 {{/variants}}
-{{/serverTypeDefs}}
+{{/operations.swiftApi.serverTypes}}
 
-/// {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
-/// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
-/// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
-/// {{#lambda.docCommentLine}}It belongs to the {{{.}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
-/// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
-public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sendable {
-    /// Creates a new `{{classname}}`.
+/// {{operations.classname}} provides methods for the {{baseName}} API group.
+{{#operations.swiftApi.tagSummaries}}
+/// {{{.}}}
+{{/operations.swiftApi.tagSummaries}}
+{{#operations.swiftApi.tagDescriptions}}
+/// {{{.}}}
+{{/operations.swiftApi.tagDescriptions}}
+{{#operations.swiftApi.tagParents}}
+/// It belongs to the {{{.}}} API group.
+{{/operations.swiftApi.tagParents}}
+{{#operations.swiftApi.tagExternalDocs}}
+/// See {{{url}}} {{{prose}}}
+{{/operations.swiftApi.tagExternalDocs}}
+public final class {{operations.classname}}: BaseApi, {{operations.classname}}Protocol, @unchecked Sendable {
+    /// Creates a new `{{operations.classname}}`.
     public override init(
         apiClient: ApiClient? = nil, config: Configuration? = nil, authenticator: Authenticator? = nil,
         schemeAuthenticators: [String: Authenticator] = [:]
@@ -73,101 +74,96 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
             apiClient: apiClient, config: config, authenticator: authenticator,
             schemeAuthenticators: schemeAuthenticators)
     }
-{{#operation}}
+{{#operations.operation}}
 
-{{#summary}}
-    /// {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
-{{/summary}}
-{{#notes}}
-    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/notes}}
-{{#vendorExtensions.decided.opHasScopeSummary}}
-    /// {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.opHasScopeSummary}}
-{{#vendorExtensions.decided.opResponseSummaries}}
-    /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opResponseSummaries}}
-{{#externalDocs}}
-    /// See {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-{{#vendorExtensions.op.signatureArgs.0}}
+{{#vendorExtensions.swiftView.summaries}}
+    /// {{{.}}}
+{{/vendorExtensions.swiftView.summaries}}
+{{#vendorExtensions.swiftView.notes}}
+    /// {{{.}}}
+{{/vendorExtensions.swiftView.notes}}
+{{#vendorExtensions.swiftView.scopeNotes}}
+    /// {{{.}}}
+{{/vendorExtensions.swiftView.scopeNotes}}
+{{#vendorExtensions.swiftView.responseSummaries}}
+    /// {{{.}}}
+{{/vendorExtensions.swiftView.responseSummaries}}
+{{#vendorExtensions.swiftView.externalDocs}}
+    /// See {{{url}}} {{{prose}}}
+{{/vendorExtensions.swiftView.externalDocs}}
+{{#vendorExtensions.swiftView.parameterHeadings}}
     ///
     /// - Parameters:
-{{#allParams}}
-{{#isPathParam}}
-    ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The {{paramName}} path parameter.{{/description}}
-{{/isPathParam}}
-{{#isBodyParam}}
-    ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The request body.{{/description}}
-{{/isBodyParam}}
-{{/allParams}}
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#decidedSlot.slotOptions}}
+{{#vendorExtensions.swiftView.argumentDocs}}
+    ///   - {{paramName}}: {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribedPaths}}The {{paramName}} path parameter.{{/undescribedPaths}}{{#undescribedBodies}}The request body.{{/undescribedBodies}}
+{{/vendorExtensions.swiftView.argumentDocs}}
+{{#vendorExtensions.swiftView.slotDocs}}
+{{#optionSlots}}
     ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-{{/decidedSlot.slotOptions}}
-{{#decidedSlot.slotServer}}
+{{/optionSlots}}
+{{#serverSlots}}
     ///   - server: Optional per-operation server override.
-{{/decidedSlot.slotServer}}
-{{/vendorExtensions.decidedCall.callSignature}}
-{{#vendorExtensions.decided.opHasMultipleConsumes}}
-    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#consumes}}{{{mediaType}}}{{^-last}}, {{/-last}}{{/consumes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
-{{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{/serverSlots}}
+{{/vendorExtensions.swiftView.slotDocs}}
+{{#vendorExtensions.swiftView.contentTypeChoices}}
+    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#vendorExtensions.swiftView.consumedTypes}}{{{mediaType}}}{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}). Defaults to the first declared type ({{vendorExtensions.op.effectiveConsumes}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
+{{/vendorExtensions.swiftView.contentTypeChoices}}
+{{#vendorExtensions.swiftView.streams}}
     ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-{{/vendorExtensions.decided.opStreamOnly}}
-{{/vendorExtensions.op.signatureArgs.0}}
+{{/vendorExtensions.swiftView.streams}}
+{{/vendorExtensions.swiftView.parameterHeadings}}
 {{>api/operation_doc_throws}}
-{{#allParams}}
-{{#vendorExtensions.decided.namedExamples}}
+{{#vendorExtensions.swiftView.namedExamples}}
     ///
-    /// ### `{{paramName}}` — {{#lambda.docCommentLine}}{{{summary}}}{{/lambda.docCommentLine}}
-    /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
+    /// ### `{{paramName}}` — {{{summary}}}
+    /// {{{prose}}}
     /// ```json
     /// {{{value}}}
     /// ```
-{{/vendorExtensions.decided.namedExamples}}
-{{/allParams}}
-{{#vendorExtensions.decided.opHasOperationExamples}}
+{{/vendorExtensions.swiftView.namedExamples}}
+{{#vendorExtensions.swiftView.exampleHeadings}}
     ///
-{{/vendorExtensions.decided.opHasOperationExamples}}
-{{#vendorExtensions.decided.opOperationExamples}}
-    /// {{#lambda.docCommentLine}}{{{heading}}} example: {{{summary}}}{{/lambda.docCommentLine}}
-{{#hasDescription}}
-    /// {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/hasDescription}}
+{{/vendorExtensions.swiftView.exampleHeadings}}
+{{#vendorExtensions.swiftView.operationExamples}}
+    /// {{{heading}}} example: {{{summary}}}
+{{#descriptions}}
+    /// {{{.}}}
+{{/descriptions}}
     /// ```json
-    /// {{#lambda.docCommentLine}}{{{value}}}{{/lambda.docCommentLine}}
+    /// {{{value}}}
     /// ```
-{{/vendorExtensions.decided.opOperationExamples}}
-{{#vendorExtensions.decided.opHasExposedExtensions}}
+{{/vendorExtensions.swiftView.operationExamples}}
+{{#vendorExtensions.swiftView.extensionHeadings}}
     ///
-{{/vendorExtensions.decided.opHasExposedExtensions}}
-{{#vendorExtensions.decided.opExposedExtensions}}
-    /// {{#lambda.docCommentLine}}Extension {{{name}}}: {{{value}}}{{/lambda.docCommentLine}}
-{{/vendorExtensions.decided.opExposedExtensions}}
-{{#vendorExtensions.decided.opStreamOnly}}
-{{{vendorExtensions.swiftDeprecation}}}    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}{{#vendorExtensions.decidedCall.callSignature}}{{#-first}}, {{/-first}}{{/vendorExtensions.decidedCall.callSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
+{{/vendorExtensions.swiftView.extensionHeadings}}
+{{#vendorExtensions.swiftView.exposedExtensions}}
+    /// Extension {{{name}}}: {{{value}}}
+{{/vendorExtensions.swiftView.exposedExtensions}}
+{{#vendorExtensions.swiftView.streams}}
+{{>api/deprecation}}
+    public func {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.contentTypeChoices}}{{vendorExtensions.swiftView.afterSignature}}streamOptions: StreamOptions? = nil) async throws -> {{{returnType}}} {
 {{>api/operation_prelude}}
 
-{{#vendorExtensions.decided.opStreamsSse}}
+{{#vendorExtensions.swiftView.sseStreams}}
         return try await invokeAPIForSse(
-            params, streamOptions: streamOptions,{{#hasSseTerminator}} terminator: "{{{sseTerminator}}}",{{/hasSseTerminator}}
-            decode: {{{vendorExtensions.swiftStreamDecoder}}})
-{{/vendorExtensions.decided.opStreamsSse}}
-{{#vendorExtensions.decided.opStreamsJsonLines}}
+            params, streamOptions: streamOptions,{{#vendorExtensions.swiftView.sseTerminators}} terminator: "{{{.}}}",{{/vendorExtensions.swiftView.sseTerminators}}
+            decode: {{>api/stream_decoder}})
+{{/vendorExtensions.swiftView.sseStreams}}
+{{#vendorExtensions.swiftView.jsonLinesStreams}}
         return try await invokeAPIForJsonLines(
             params, streamOptions: streamOptions,
-{{#vendorExtensions.decided.opStreamRecordSeparated}}
+{{#vendorExtensions.swiftView.recordSeparators}}
             recordSeparated: true,
-{{/vendorExtensions.decided.opStreamRecordSeparated}}
-            decode: {{{vendorExtensions.swiftStreamDecoder}}})
-{{/vendorExtensions.decided.opStreamsJsonLines}}
+{{/vendorExtensions.swiftView.recordSeparators}}
+            decode: {{>api/stream_decoder}})
+{{/vendorExtensions.swiftView.jsonLinesStreams}}
     }
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
-{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}) async throws{{#vendorExtensions.decided.opReturns}} -> {{{.}}}{{/vendorExtensions.decided.opReturns}} {
-        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeArgument}}})
-{{#vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.swiftView.streams}}
+{{#vendorExtensions.swiftView.calls}}
+{{>api/deprecation}}
+    public func {{operationId}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws{{#vendorExtensions.swiftView.returns}} -> {{{.}}}{{/vendorExtensions.swiftView.returns}} {
+        let result = try await {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: requestContentType{{/vendorExtensions.swiftView.contentTypeChoices}})
+{{#vendorExtensions.swiftView.returns}}
         guard let data = result.data else {
             throw ApiException(
                 statusCode: result.statusCode,
@@ -177,77 +173,77 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
             )
         }
         return data
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.voids}}
         _ = result
-{{/vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.swiftView.voids}}
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{>api/operation_doc_throws}}
-{{{vendorExtensions.swiftDeprecation}}}    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decidedCall.callSignature}}{{{vendorExtensions.swiftContentTypeParameterWithDefault}}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
-{{#vendorExtensions.decided.pagingUrlPaged}}
-        return try await {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.decidedCall.callSignature}}pageURL: nil)
+{{>api/deprecation}}
+    public func {{operationId}}WithHTTPInfo({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameterWithDefault}}}{{separator}}{{/vendorExtensions.swiftView.signature}}{{#vendorExtensions.swiftView.contentTypeChoices}}, requestContentType: String? = nil{{/vendorExtensions.swiftView.contentTypeChoices}}) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+{{#vendorExtensions.swiftView.pageRequests}}
+        return try await {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: nil)
     }
 
     /* One page of the list: the first when `pageURL` is nil, else the URL the Link header or the body named. */
-    func {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decidedCall.callSignature}}pageURL: String?) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
-{{/vendorExtensions.decided.pagingUrlPaged}}
+    func {{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.swiftView.signature}}pageURL: String?) async throws -> ApiResult<{{{vendorExtensions.decidedCall.callReturnOrBoxedVoid}}}> {
+{{/vendorExtensions.swiftView.pageRequests}}
 {{>api/operation_prelude}}
 
-{{#vendorExtensions.decided.opReturns}}
-{{#vendorExtensions.decided.opHasMultiple2xx}}
+{{#vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.multipleSuccesses}}
         /* Several 2xx responses with different schemas: the body is read as the
          * schema of the status that arrived. */
         return try await invokeAPIForResult(params) { (response: ApiHttpResponse) -> {{{vendorExtensions.op.successUnionType}}}? in
             switch response.statusCode {
-{{#vendorExtensions.decided.opSuccessResponses}}
+{{#vendorExtensions.swiftView.successResponses}}
             case {{statusCode}}:
-                return try ObjectSerializer.deserialize(response.body, as: {{{swiftDecodedType}}}.self)
-                    .map {{{swiftUnboxMap}}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
-{{/vendorExtensions.decided.opSuccessResponses}}
+                return try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuples}}TupleBox{{/tuples}}.self)
+                    .map {{#tuples}}{ $0.value }.map {{/tuples}}{ {{{vendorExtensions.op.successUnionType}}}($0) }
+{{/vendorExtensions.swiftView.successResponses}}
             default:
                 /* An undeclared success status takes the first success schema that
                  * decodes the body, in declaration order. */
                 var lastError: Error?
-{{#vendorExtensions.decided.opSuccessResponses}}
+{{#vendorExtensions.swiftView.successResponses}}
                 do {
-                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{swiftDecodedType}}}.self){{{swiftUnboxValue}}} {
+                    if let value = try ObjectSerializer.deserialize(response.body, as: {{{returnType}}}{{#tuples}}TupleBox{{/tuples}}.self){{#tuples}}?.value{{/tuples}} {
                         return {{{vendorExtensions.op.successUnionType}}}(value)
                     }
                 } catch {
                     lastError = error
                 }
-{{/vendorExtensions.decided.opSuccessResponses}}
+{{/vendorExtensions.swiftView.successResponses}}
                 if let lastError { throw lastError }
                 return nil
             }
         }
-{{/vendorExtensions.decided.opHasMultiple2xx}}
-{{^vendorExtensions.decided.opHasMultiple2xx}}
-{{#vendorExtensions.decided.opStreamsBinary}}
+{{/vendorExtensions.swiftView.multipleSuccesses}}
+{{#vendorExtensions.swiftView.singleSuccesses}}
+{{#vendorExtensions.swiftView.binaryStreams}}
         return try await invokeAPIForStream(params)
-{{/vendorExtensions.decided.opStreamsBinary}}
-{{^vendorExtensions.decided.opStreamsBinary}}
-{{#vendorExtensions.op.returnsTuple}}
+{{/vendorExtensions.swiftView.binaryStreams}}
+{{#vendorExtensions.swiftView.decodedResults}}
+{{#vendorExtensions.swiftView.tupleReturns}}
         let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
         return ApiResult(
             statusCode: boxed.statusCode, data: boxed.data?.value, rawBody: boxed.rawBody, headers: boxed.headers)
-{{/vendorExtensions.op.returnsTuple}}
-{{^vendorExtensions.op.returnsTuple}}
+{{/vendorExtensions.swiftView.tupleReturns}}
+{{#vendorExtensions.swiftView.plainReturns}}
         return try await invokeAPIForResult(params, as: {{{.}}}.self)
-{{/vendorExtensions.op.returnsTuple}}
-{{/vendorExtensions.decided.opStreamsBinary}}
-{{/vendorExtensions.decided.opHasMultiple2xx}}
-{{/vendorExtensions.decided.opReturns}}
-{{^vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.swiftView.plainReturns}}
+{{/vendorExtensions.swiftView.decodedResults}}
+{{/vendorExtensions.swiftView.singleSuccesses}}
+{{/vendorExtensions.swiftView.returns}}
+{{#vendorExtensions.swiftView.voids}}
         return try await invokeAPIForEmptyResult(params)
-{{/vendorExtensions.decided.opReturns}}
+{{/vendorExtensions.swiftView.voids}}
     }
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.swiftView.pages}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
-{{/operation}}
+{{/vendorExtensions.swiftView.pages}}
+{{/vendorExtensions.swiftView.calls}}
+{{/operations.operation}}
 }
-{{/operations}}

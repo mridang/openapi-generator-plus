@@ -27,14 +27,10 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
     /* The transport this client built; kept so ``close()`` can release it. */
     private let ownedClient: DefaultApiClient
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-    /// API operations for the {{classname}} group.
-    public let {{clientPropertyName}}: {{classname}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{#apiInfo.apis}}
+    /// API operations for the {{operations.classname}} group.
+    public let {{operations.clientPropertyName}}: {{operations.classname}}
+{{/apiInfo.apis}}
 
     /// Creates a new client with the given authenticator and transport options.
     ///
@@ -58,7 +54,7 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             baseURL: authenticator.host(), authenticator: authenticator, schemes: [:],
             transportOptions: transportOptions, callHook: callHook)
     }
-{{#decided.clientHasClientSchemes}}
+{{#swiftClient.schemeBlocks}}
 
     /// Creates a new client that holds one optional credential per security scheme
     /// the API declares, each named after its scheme.
@@ -97,7 +93,7 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             baseURL: host, authenticator: nil, schemes: schemes, transportOptions: transportOptions,
             callHook: callHook)
     }
-{{/decided.clientHasClientSchemes}}
+{{/swiftClient.schemeBlocks}}
 
     private init(
         baseURL: String,
@@ -124,15 +120,11 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             .callHook(callHook)
             .build()
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-        self.{{clientPropertyName}} = {{classname}}(
+{{#apiInfo.apis}}
+        self.{{operations.clientPropertyName}} = {{operations.classname}}(
             apiClient: apiClient, config: config, authenticator: authenticator,
             schemeAuthenticators: schemes)
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/apiInfo.apis}}
     }
 
     /// Closes the client. It is graceful and idempotent: a request already in flight

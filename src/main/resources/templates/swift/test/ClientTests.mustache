@@ -45,15 +45,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let withAuthenticator = try Client(
             authenticator: try BearerAuthenticator(host: "https://default.example.com", token: "t"))
         defer { withAuthenticator.close() }
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#swiftClient.firstGroups}}
         #expect(withAuthenticator.{{clientPropertyName}}.config.baseURL == "https://default.example.com")
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.firstGroups}}
     }
 
     // bhv: lifecycle012
@@ -580,40 +574,40 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authscheme001
     @Test("a scheme reads its own credential variables from the environment")
     func testASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() throws {
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
         _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-value", {{/envVars}}])
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
     }
 
     /* An explicit credential needs no environment at all. */
     // bhv: authscheme002
     @Test("explicit arguments need no environment")
     func testExplicitArgumentsNeedNoEnvironment() throws {
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
         _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: "explicit-value", {{/envVars}}environment: [:])
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
     }
 
-{{#decided.clientPerSchemeAuthEntries}}
-{{#metadataUrlTest}}
+{{#swiftClient.schemeWrappers}}
+{{#metadataUrlTests}}
     // bhv: authscheme700
     @Test("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
     func testASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
-        #expect({{className}}.metadataUrl == {{#lambda.quotedLiteral}}{{{oauth2MetadataUrl}}}{{/lambda.quotedLiteral}})
+        #expect({{className}}.metadataUrl == {{{.}}})
     }
 
-{{/metadataUrlTest}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/metadataUrlTests}}
+{{/swiftClient.schemeWrappers}}
     /* The credential keyword is optional: the public initializer takes the host alone. */
     // bhv: lifecycle015
     @Test("takes one optional keyword credential per security scheme named after it")
     func testTakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
         do {
             let hostAlone: (String) throws -> {{className}} = { try {{className}}(host: $0) }
             _ = hostAlone
         }
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
     }
 
     // bhv: lifecycle004
@@ -634,38 +628,34 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: authbasic003
     @Test("missing credentials fail at construction for every scheme")
     func testMissingCredentialsFailAtConstructionForEveryScheme() {
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
         do {
-{{#envVars}}
-{{#-first}}
+{{#firstEnvVars}}
             let missing = ConfigurationException.invalidArgument(
                 "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
-{{/-first}}
-{{/envVars}}
+{{/firstEnvVars}}
             #expect(throws: missing) {
                 _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [:])
             }
         }
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
     }
 
-{{#decided.clientPerSchemeAuthEntries}}
-{{#hasEmptyVariableBhv}}
-    // bhv: {{emptyVariableBhv}}
+{{#swiftClient.schemeWrappers}}
+{{#emptyVariableTests}}
+    // bhv: {{.}}
     @Test("{{className}} treats an empty variable as unset")
     func test{{className}}TreatsAnEmptyVariableAsUnset() {
-{{#envVars}}
-{{#-first}}
+{{#firstEnvVars}}
         let missing = ConfigurationException.invalidArgument(
             "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
-{{/-first}}
-{{/envVars}}
+{{/firstEnvVars}}
         #expect(throws: missing) {
             _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "", {{/envVars}}])
         }
     }
-{{/hasEmptyVariableBhv}}
-{{/decided.clientPerSchemeAuthEntries}}
+{{/emptyVariableTests}}
+{{/swiftClient.schemeWrappers}}
     // MARK: - One credential per security scheme (F857)
 
     /// A loopback server that answers every request with one JSON item and keeps
@@ -912,13 +902,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("the client provides a generated wrapper class for every security scheme the spec declares")
     func testTheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
         let declared: [Any.Type] = [
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
             {{className}}.self,
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
         ]
-{{#decided.clientPerSchemeAuthEntries}}
+{{#swiftClient.schemeWrappers}}
         #expect(declared.contains { ObjectIdentifier($0) == ObjectIdentifier({{className}}.self) })
-{{/decided.clientPerSchemeAuthEntries}}
+{{/swiftClient.schemeWrappers}}
     }
 
     // MARK: - Call hook
@@ -944,13 +934,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         #expect(request.header("X-Hook") == "from-client")
         #expect(hook.starts == 1)
         #expect(hook.finishes == 1)
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
         #expect(client.{{clientPropertyName}}.config.callHook != nil)
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     }
 
     // bhv: langswift077
@@ -958,13 +944,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     func testAClientBuiltWithoutAHookHasNoneOnAnyAPI() throws {
         let client = try {{clientClassName}}(authenticator: authenticator)
         defer { client.close() }
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
         #expect(client.{{clientPropertyName}}.config.callHook == nil)
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     }
 
     // bhv: langswift023
@@ -976,15 +958,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let viaEnvironment = try {{clientClassName}}.fromEnvironment(host: "https://example.com", token: "t", callHook: hook)
         for client in [viaToken, viaAuthenticator, viaEnvironment] {
             defer { client.close() }
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#swiftClient.firstGroups}}
             #expect(client.{{clientPropertyName}}.config.callHook != nil)
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.firstGroups}}
         }
     }
 
@@ -993,13 +969,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     func testApiGroupsAreAccessible() throws {
         let client = try {{clientClassName}}(authenticator: authenticator)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
         _ = client.{{clientPropertyName}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     }
 }
 
@@ -1052,24 +1024,16 @@ private final class SchemeTransportProbe: BaseAuthenticator, HttpAwareAuthentica
     override func authHeaders() async -> [String: String] { return [:] }
 }
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
 {{>test/FakeGroup}}
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
 private final class FakeClient: {{clientClassName}}Protocol, @unchecked Sendable {
     private let lock = NSLock()
     private var count = 0
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
     let {{clientPropertyName}} = Fake{{classname}}()
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
 
     var closed: Int {
         lock.lock()
@@ -1085,13 +1049,9 @@ private final class FakeClient: {{clientClassName}}Protocol, @unchecked Sendable
 }
 
 private func exposesEveryGroupAndCloses<C: {{clientClassName}}Protocol>(_ client: C) {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
     _ = client.{{clientPropertyName}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     client.close()
 }
 
@@ -1112,15 +1072,9 @@ private func operationNames(file: String, from start: String, to end: String?, p
 }
 
 private func firstApiAuthenticator(of client: {{clientClassName}}) -> Authenticator? {
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#swiftClient.firstGroups}}
     return client.{{clientPropertyName}}.authenticator
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.firstGroups}}
 }
 
 private func environmentClient(
@@ -1147,44 +1101,36 @@ private func environmentClient(
     func testEveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() throws {
         let client = try {{clientClassName}}(authenticator: authenticator)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
         func is{{classname}}<T: {{classname}}Protocol>(_ group: T) {}
         is{{classname}}(client.{{clientPropertyName}})
         let {{clientPropertyName}}Listed = try operationNames(
             file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
 {{#operation}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.swiftView.streams}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"))
-{{/vendorExtensions.decided.opStreamOnly}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.swiftView.streams}}
+{{#vendorExtensions.swiftView.calls}}
         #expect({{clientPropertyName}}Listed.contains("{{operationId}}"))
         #expect({{clientPropertyName}}Listed.contains("{{operationId}}WithHTTPInfo"))
-{{#vendorExtensions.decided.opHasPagesMethod}}
+{{#vendorExtensions.swiftView.pages}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.pagesMethodName}}"))
-{{/vendorExtensions.decided.opHasPagesMethod}}
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.swiftView.pages}}
+{{/vendorExtensions.swiftView.calls}}
 {{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     }
 
     // bhv: mocking002
     @Test("the group interface lists exactly the public operations of the group class")
     func testTheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() throws {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#swiftClient.groups}}
         let {{clientPropertyName}}Listed = try operationNames(
             file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
         let {{clientPropertyName}}Declared = try operationNames(
             file: "{{classname}}.swift", from: "public final class {{classname}}", to: nil, prefix: "public func ")
         #expect(Set({{clientPropertyName}}Listed) == Set({{clientPropertyName}}Declared))
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/swiftClient.groups}}
     }
 
     // bhv: mocking007

@@ -1,0 +1,19 @@
+{{#cookieReads}}
+            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}"){{lineSeparator}}
+{{/cookieReads}}
+{{#textListReads}}
+            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}").flatMap(items){{lineSeparator}}
+{{/textListReads}}
+{{#textReads}}
+            {{varName}}: headers.value(forName: "{{{wireName}}}"){{lineSeparator}}
+{{/textReads}}
+{{#parsedListReads}}
+            {{varName}}: try typedList(headers.values(forName: "{{{wireName}}}")) { item in
+                try parse(item, "{{{wireName}}}", "{{{kind}}}") { {{#booleanValues}}Bool($0){{/booleanValues}}{{#integralValues}}{{{.}}}($0){{/integralValues}}{{#decimalValues}}ExactDecimal(string: $0){{/decimalValues}}{{#floatingValues}}{{{.}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/floatingValues}}{{#dateValues}}ObjectSerializer.parseDate($0){{/dateValues}} }
+            }{{lineSeparator}}
+{{/parsedListReads}}
+{{#parsedReads}}
+            {{varName}}: try headers.value(forName: "{{{wireName}}}").map { raw in
+                try parse(raw, "{{{wireName}}}", "{{{kind}}}") { {{#booleanValues}}Bool($0){{/booleanValues}}{{#integralValues}}{{{.}}}($0){{/integralValues}}{{#decimalValues}}ExactDecimal(string: $0){{/decimalValues}}{{#floatingValues}}{{{.}}}($0).flatMap { $0.isFinite ? $0 : nil }{{/floatingValues}}{{#dateValues}}ObjectSerializer.parseDate($0){{/dateValues}} }
+            }{{lineSeparator}}
+{{/parsedReads}}

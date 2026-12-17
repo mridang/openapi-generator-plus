@@ -1,61 +1,36 @@
-{{#tupleArity}}
+{{#tuples}}
         try ObjectSerializer.encodeTuple{{{fieldText.tupleSuffix}}}{{.}}(self.{{name}}, into: &container, forKey: .{{name}})
-{{/tupleArity}}
-{{^tupleArity}}
-{{#shape.decimalString}}
-{{#required}}
+{{/tuples}}
+{{#requiredDecimalWrites}}
         try container.encode({{{fieldText.decimalText}}}, forKey: .{{name}})
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
-{{/required}}
-{{/shape.decimalString}}
-{{^shape.decimalString}}
-{{#holdsTemporal}}
-{{#shape.list}}
+{{/requiredDecimalWrites}}
+{{#optionalDecimalWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
+{{/optionalDecimalWrites}}
+{{#temporalContainers}}
 {{>models/encode_temporal_container}}
-{{/shape.list}}
-{{#shape.map}}
-{{>models/encode_temporal_container}}
-{{/shape.map}}
-{{^shape.list}}
-{{^shape.map}}
-{{#required}}
+{{/temporalContainers}}
+{{#requiredTemporalWrites}}
         try container.encode(try {{{fieldText.encodeOpen}}}{{{coded.codec}}}{{{fieldText.encodeClose}}}, forKey: .{{name}})
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(try self.{{name}}.map { try ObjectSerializer.encode{{{coded.codec}}}($0) }, forKey: .{{name}})
-{{/required}}
-{{/shape.map}}
-{{/shape.list}}
-{{/holdsTemporal}}
-{{^holdsTemporal}}
-{{#shape.uuid}}
-{{#required}}
+{{/requiredTemporalWrites}}
+{{#optionalTemporalWrites}}
+        try container.{{optionalEncoder}}(try self.{{name}}.map { try ObjectSerializer.encode{{{coded.codec}}}($0) }, forKey: .{{name}})
+{{/optionalTemporalWrites}}
+{{#requiredUuidWrites}}
         try container.encode(self.{{name}}{{{fieldText.chain}}}.uuidString.lowercased(), forKey: .{{name}})
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
-{{/required}}
-{{/shape.uuid}}
-{{^shape.uuid}}
-{{#shape.item.uuid}}
-{{#required}}
+{{/requiredUuidWrites}}
+{{#optionalUuidWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
+{{/optionalUuidWrites}}
+{{#requiredUuidItemWrites}}
         try container.encode({{{fieldText.lowercaseUuids}}}, forKey: .{{name}})
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
-{{/required}}
-{{/shape.item.uuid}}
-{{^shape.item.uuid}}
-{{#required}}
+{{/requiredUuidItemWrites}}
+{{#optionalUuidItemWrites}}
+        try container.{{optionalEncoder}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+{{/optionalUuidItemWrites}}
+{{#requiredWrites}}
         try container.encode(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
-{{/required}}
-{{^required}}
-        try container.{{#writesNull}}encode{{/writesNull}}{{^writesNull}}encodeIfPresent{{/writesNull}}(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
-{{/required}}
-{{/shape.item.uuid}}
-{{/shape.uuid}}
-{{/holdsTemporal}}
-{{/shape.decimalString}}
-{{/tupleArity}}
+{{/requiredWrites}}
+{{#optionalWrites}}
+        try container.{{optionalEncoder}}(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
+{{/optionalWrites}}

@@ -7,24 +7,16 @@ import Foundation
 /// nothing. Each group is an associated type so that ``{{clientClassName}}`` keeps its concrete
 /// group classes.
 public protocol {{clientClassName}}Protocol: Sendable {
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-    /// The type of the {{classname}} group.
-    associatedtype {{classname}}Type: {{classname}}Protocol
+{{#apiInfo.apis}}
+    /// The type of the {{operations.classname}} group.
+    associatedtype {{operations.classname}}Type: {{operations.classname}}Protocol
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-    /// API operations for the {{classname}} group.
-    var {{clientPropertyName}}: {{classname}}Type { get }
+{{/apiInfo.apis}}
+{{#apiInfo.apis}}
+    /// API operations for the {{operations.classname}} group.
+    var {{operations.clientPropertyName}}: {{operations.classname}}Type { get }
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/apiInfo.apis}}
     /// Closes the client; a fake client has nothing to release.
     func close()
 }

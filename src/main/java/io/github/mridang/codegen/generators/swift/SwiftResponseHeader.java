@@ -1,0 +1,136 @@
+package io.github.mridang.codegen.generators.swift;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.UnaryOperator;
+
+/**
+ * One declared response header as the Swift template prints it: its documentation, its field, and
+ * which of the reading statements it takes. Every choice is a list of no items or one.
+ */
+public final class SwiftResponseHeader {
+
+    private final DecidedResponseHeaders.Header header;
+    private final boolean last;
+    private final UnaryOperator<String> comment;
+    private final UnaryOperator<String> line;
+
+    SwiftResponseHeader(
+            DecidedResponseHeaders.Header header,
+            boolean last,
+            UnaryOperator<String> comment,
+            UnaryOperator<String> line) {
+        this.header = header;
+        this.last = last;
+        this.comment = comment;
+        this.line = line;
+    }
+
+    static List<SwiftResponseHeader> of(
+            List<DecidedResponseHeaders.Header> headers, UnaryOperator<String> comment, UnaryOperator<String> line) {
+        final List<SwiftResponseHeader> rows = new ArrayList<>();
+        for (int i = 0; i < headers.size(); i++) {
+            rows.add(new SwiftResponseHeader(headers.get(i), i == headers.size() - 1, comment, line));
+        }
+        return rows;
+    }
+
+    /** The description as comment text, when the header has one. */
+    public List<String> descriptions() {
+        return OptionalBlock.of(header.hasDescription() ? comment.apply(String.valueOf(header.description())) : null);
+    }
+
+    /** One item when the header has no description, for the default sentence. */
+    public List<Boolean> undescribed() {
+        return OptionalBlock.when(!header.hasDescription());
+    }
+
+    /** The example as one line of comment text, when the header has one. */
+    public List<String> examples() {
+        return OptionalBlock.of(header.hasExample() ? line.apply(header.example()) : null);
+    }
+
+    /** The name of the header as the document writes it. */
+    public String wireName() {
+        return header.wireName();
+    }
+
+    /** The name of the property that holds the header. */
+    public String varName() {
+        return header.varName();
+    }
+
+    /** The type of the property. */
+    public String fieldType() {
+        return header.fieldType();
+    }
+
+    /** The kind of value, as the parse error names it. */
+    public String kind() {
+        return header.kind();
+    }
+
+    /** What follows the header in an argument list on one line. */
+    public String separator() {
+        return last ? "" : ", ";
+    }
+
+    /** What follows the header in an argument list on several lines. */
+    public String lineSeparator() {
+        return last ? "" : ",";
+    }
+
+    /** One item when every line of the header is kept. */
+    public List<Boolean> cookieReads() {
+        return OptionalBlock.when(header.isSetCookie());
+    }
+
+    /** One item when the header is a list of text. */
+    public List<Boolean> textListReads() {
+        return OptionalBlock.when(!header.isSetCookie() && header.isString() && header.isArray());
+    }
+
+    /** One item when the header is one text. */
+    public List<Boolean> textReads() {
+        return OptionalBlock.when(!header.isSetCookie() && header.isString() && !header.isArray());
+    }
+
+    /** One item when the header is a list of values that are parsed. */
+    public List<Boolean> parsedListReads() {
+        return OptionalBlock.when(!header.isSetCookie() && !header.isString() && header.isArray());
+    }
+
+    /** One item when the header is one value that is parsed. */
+    public List<Boolean> parsedReads() {
+        return OptionalBlock.when(!header.isSetCookie() && !header.isString() && !header.isArray());
+    }
+
+    /** One item when the value is parsed as a boolean. */
+    public List<Boolean> booleanValues() {
+        return OptionalBlock.when(header.isBoolean());
+    }
+
+    /** The integer types the value is parsed as. */
+    public List<String> integralValues() {
+        final List<String> types = new ArrayList<>(OptionalBlock.of(header.isInteger() ? header.itemDataType() : null));
+        types.addAll(OptionalBlock.of(header.isLong() ? header.itemDataType() : null));
+        return types;
+    }
+
+    /** One item when the value is parsed as an exact decimal. */
+    public List<Boolean> decimalValues() {
+        return OptionalBlock.when(header.isNumber() && header.isDecimal());
+    }
+
+    /** The floating point type the value is parsed as, when it is one. */
+    public List<String> floatingValues() {
+        return OptionalBlock.of(header.isNumber() && !header.isDecimal() ? header.itemDataType() : null);
+    }
+
+    /** One item when the value is parsed as a date. */
+    public List<Boolean> dateValues() {
+        return OptionalBlock.when(header.isDateTime());
+    }
+}
