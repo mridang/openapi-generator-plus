@@ -2185,6 +2185,145 @@ PetstoreClient.Models.DocumentShapes: public static bool op_Equality(PetstoreCli
 PetstoreClient.Models.DocumentShapes: public static bool op_Inequality(PetstoreClient.Models.DocumentShapes? left, PetstoreClient.Models.DocumentShapes? right)
 PetstoreClient.Models.DocumentShapes: public string? Validation { get; init; }
 PetstoreClient.Models.DocumentShapes: public virtual bool Equals(PetstoreClient.Models.DocumentShapes? other)
+PetstoreClient.Models.DossierClassification.TemplateEnum: Confidential = 0
+PetstoreClient.Models.DossierClassification.TemplateEnum: Open = 1
+PetstoreClient.Models.DossierClassification: protected .ctor(PetstoreClient.Models.DossierClassification original)
+PetstoreClient.Models.DossierClassification: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierClassification: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierClassification: public .ctor()
+PetstoreClient.Models.DossierClassification: public PetstoreClient.Models.DossierClassification.TemplateEnum? Template { get; init; }
+PetstoreClient.Models.DossierClassification: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierClassification: public override int GetHashCode()
+PetstoreClient.Models.DossierClassification: public override string ToString()
+PetstoreClient.Models.DossierClassification: public static bool op_Equality(PetstoreClient.Models.DossierClassification? left, PetstoreClient.Models.DossierClassification? right)
+PetstoreClient.Models.DossierClassification: public static bool op_Inequality(PetstoreClient.Models.DossierClassification? left, PetstoreClient.Models.DossierClassification? right)
+PetstoreClient.Models.DossierClassification: public virtual bool Equals(PetstoreClient.Models.DossierClassification? other)
+PetstoreClient.Models.DossierFormType: DOSSIERFORMTYPELONG = 2
+PetstoreClient.Models.DossierFormType: DOSSIERFORMTYPESHORT = 1
+PetstoreClient.Models.DossierFormType: DOSSIERFORMTYPEUNKNOWN = 0
+PetstoreClient.Models.DossierHighlight: protected .ctor(PetstoreClient.Models.DossierHighlight original)
+PetstoreClient.Models.DossierHighlight: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierHighlight: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierHighlight: public .ctor()
+PetstoreClient.Models.DossierHighlight: public PetstoreClient.Models.DossierHighlightSubject? Subject { get; init; }
+PetstoreClient.Models.DossierHighlight: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierHighlight: public override int GetHashCode()
+PetstoreClient.Models.DossierHighlight: public override string ToString()
+PetstoreClient.Models.DossierHighlight: public static bool op_Equality(PetstoreClient.Models.DossierHighlight? left, PetstoreClient.Models.DossierHighlight? right)
+PetstoreClient.Models.DossierHighlight: public static bool op_Inequality(PetstoreClient.Models.DossierHighlight? left, PetstoreClient.Models.DossierHighlight? right)
+PetstoreClient.Models.DossierHighlight: public virtual bool Equals(PetstoreClient.Models.DossierHighlight? other)
+PetstoreClient.Models.DossierHighlightSubject: public .ctor(object value)
+PetstoreClient.Models.DossierHighlightSubject: public PetstoreClient.Models.DossierLetter? AsDossierLetter()
+PetstoreClient.Models.DossierHighlightSubject: public PetstoreClient.Models.DossierParcel? AsDossierParcel()
+PetstoreClient.Models.DossierHighlightSubject: public bool Equals(PetstoreClient.Models.DossierHighlightSubject? other)
+PetstoreClient.Models.DossierHighlightSubject: public bool IsDossierLetter()
+PetstoreClient.Models.DossierHighlightSubject: public bool IsDossierParcel()
+PetstoreClient.Models.DossierHighlightSubject: public object? ActualInstance { get; }
+PetstoreClient.Models.DossierHighlightSubject: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierHighlightSubject: public override int GetHashCode()
+PetstoreClient.Models.DossierHighlightSubject: public static PetstoreClient.Models.DossierHighlightSubject FromDossierLetter(PetstoreClient.Models.DossierLetter value)
+PetstoreClient.Models.DossierHighlightSubject: public static PetstoreClient.Models.DossierHighlightSubject FromDossierParcel(PetstoreClient.Models.DossierParcel value)
+PetstoreClient.Models.DossierLetter: protected .ctor(PetstoreClient.Models.DossierLetter original)
+PetstoreClient.Models.DossierLetter: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierLetter: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierLetter: public .ctor()
+PetstoreClient.Models.DossierLetter: public .ctor(long sheets)
+PetstoreClient.Models.DossierLetter: public PetstoreClient.Models.DossierSigner? Signer { get; init; }
+PetstoreClient.Models.DossierLetter: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierLetter: public override int GetHashCode()
+PetstoreClient.Models.DossierLetter: public override string ToString()
+PetstoreClient.Models.DossierLetter: public required long Sheets { get; init; }
+PetstoreClient.Models.DossierLetter: public static bool op_Equality(PetstoreClient.Models.DossierLetter? left, PetstoreClient.Models.DossierLetter? right)
+PetstoreClient.Models.DossierLetter: public static bool op_Inequality(PetstoreClient.Models.DossierLetter? left, PetstoreClient.Models.DossierLetter? right)
+PetstoreClient.Models.DossierLetter: public virtual bool Equals(PetstoreClient.Models.DossierLetter? other)
+PetstoreClient.Models.DossierParcel: protected .ctor(PetstoreClient.Models.DossierParcel original)
+PetstoreClient.Models.DossierParcel: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierParcel: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierParcel: public .ctor()
+PetstoreClient.Models.DossierParcel: public .ctor(long grams)
+PetstoreClient.Models.DossierParcel: public PetstoreClient.Models.DossierSigner? Signer { get; init; }
+PetstoreClient.Models.DossierParcel: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierParcel: public override int GetHashCode()
+PetstoreClient.Models.DossierParcel: public override string ToString()
+PetstoreClient.Models.DossierParcel: public required long Grams { get; init; }
+PetstoreClient.Models.DossierParcel: public static bool op_Equality(PetstoreClient.Models.DossierParcel? left, PetstoreClient.Models.DossierParcel? right)
+PetstoreClient.Models.DossierParcel: public static bool op_Inequality(PetstoreClient.Models.DossierParcel? left, PetstoreClient.Models.DossierParcel? right)
+PetstoreClient.Models.DossierParcel: public virtual bool Equals(PetstoreClient.Models.DossierParcel? other)
+PetstoreClient.Models.DossierRecord: protected .ctor(PetstoreClient.Models.DossierRecord original)
+PetstoreClient.Models.DossierRecord: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierRecord: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierRecord: public .ctor()
+PetstoreClient.Models.DossierRecord: public System.Collections.Generic.Dictionary<string, string>? Annotations { get; init; }
+PetstoreClient.Models.DossierRecord: public System.Collections.Generic.List<PetstoreClient.Models.DossierStep>? Steps { get; init; }
+PetstoreClient.Models.DossierRecord: public decimal? Value { get; init; }
+PetstoreClient.Models.DossierRecord: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierRecord: public override int GetHashCode()
+PetstoreClient.Models.DossierRecord: public override string ToString()
+PetstoreClient.Models.DossierRecord: public static bool op_Equality(PetstoreClient.Models.DossierRecord? left, PetstoreClient.Models.DossierRecord? right)
+PetstoreClient.Models.DossierRecord: public static bool op_Inequality(PetstoreClient.Models.DossierRecord? left, PetstoreClient.Models.DossierRecord? right)
+PetstoreClient.Models.DossierRecord: public virtual bool Equals(PetstoreClient.Models.DossierRecord? other)
+PetstoreClient.Models.DossierRemainder: protected .ctor(PetstoreClient.Models.DossierRemainder original)
+PetstoreClient.Models.DossierRemainder: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierRemainder: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierRemainder: public .ctor()
+PetstoreClient.Models.DossierRemainder: public PetstoreClient.Models.DossierFormType? Form { get; init; }
+PetstoreClient.Models.DossierRemainder: public byte[]? Seal { get; init; }
+PetstoreClient.Models.DossierRemainder: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierRemainder: public override int GetHashCode()
+PetstoreClient.Models.DossierRemainder: public override string ToString()
+PetstoreClient.Models.DossierRemainder: public static bool op_Equality(PetstoreClient.Models.DossierRemainder? left, PetstoreClient.Models.DossierRemainder? right)
+PetstoreClient.Models.DossierRemainder: public static bool op_Inequality(PetstoreClient.Models.DossierRemainder? left, PetstoreClient.Models.DossierRemainder? right)
+PetstoreClient.Models.DossierRemainder: public string? Other { get; init; }
+PetstoreClient.Models.DossierRemainder: public virtual bool Equals(PetstoreClient.Models.DossierRemainder? other)
+PetstoreClient.Models.DossierSigner: protected .ctor(PetstoreClient.Models.DossierSigner original)
+PetstoreClient.Models.DossierSigner: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierSigner: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierSigner: public .ctor()
+PetstoreClient.Models.DossierSigner: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierSigner: public override int GetHashCode()
+PetstoreClient.Models.DossierSigner: public override string ToString()
+PetstoreClient.Models.DossierSigner: public static bool op_Equality(PetstoreClient.Models.DossierSigner? left, PetstoreClient.Models.DossierSigner? right)
+PetstoreClient.Models.DossierSigner: public static bool op_Inequality(PetstoreClient.Models.DossierSigner? left, PetstoreClient.Models.DossierSigner? right)
+PetstoreClient.Models.DossierSigner: public string? Initials { get; init; }
+PetstoreClient.Models.DossierSigner: public virtual bool Equals(PetstoreClient.Models.DossierSigner? other)
+PetstoreClient.Models.DossierStanding: protected .ctor(PetstoreClient.Models.DossierStanding original)
+PetstoreClient.Models.DossierStanding: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierStanding: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierStanding: public .ctor()
+PetstoreClient.Models.DossierStanding: public .ctor(string credit)
+PetstoreClient.Models.DossierStanding: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierStanding: public override int GetHashCode()
+PetstoreClient.Models.DossierStanding: public override string ToString()
+PetstoreClient.Models.DossierStanding: public required string Credit { get; init; }
+PetstoreClient.Models.DossierStanding: public static bool op_Equality(PetstoreClient.Models.DossierStanding? left, PetstoreClient.Models.DossierStanding? right)
+PetstoreClient.Models.DossierStanding: public static bool op_Inequality(PetstoreClient.Models.DossierStanding? left, PetstoreClient.Models.DossierStanding? right)
+PetstoreClient.Models.DossierStanding: public virtual bool Equals(PetstoreClient.Models.DossierStanding? other)
+PetstoreClient.Models.DossierStep.EffectEnum: Attach = 0
+PetstoreClient.Models.DossierStep.EffectEnum: Detach = 1
+PetstoreClient.Models.DossierStep: protected .ctor(PetstoreClient.Models.DossierStep original)
+PetstoreClient.Models.DossierStep: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierStep: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierStep: public .ctor()
+PetstoreClient.Models.DossierStep: public PetstoreClient.Models.DossierStep.EffectEnum? Effect { get; init; }
+PetstoreClient.Models.DossierStep: public PetstoreClient.Models.DossierStepGate? Gate { get; init; }
+PetstoreClient.Models.DossierStep: public System.Collections.Generic.List<string>? Outputs { get; init; }
+PetstoreClient.Models.DossierStep: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierStep: public override int GetHashCode()
+PetstoreClient.Models.DossierStep: public override string ToString()
+PetstoreClient.Models.DossierStep: public static bool op_Equality(PetstoreClient.Models.DossierStep? left, PetstoreClient.Models.DossierStep? right)
+PetstoreClient.Models.DossierStep: public static bool op_Inequality(PetstoreClient.Models.DossierStep? left, PetstoreClient.Models.DossierStep? right)
+PetstoreClient.Models.DossierStep: public virtual bool Equals(PetstoreClient.Models.DossierStep? other)
+PetstoreClient.Models.DossierStepGate: protected .ctor(PetstoreClient.Models.DossierStepGate original)
+PetstoreClient.Models.DossierStepGate: protected virtual System.Type EqualityContract { get; }
+PetstoreClient.Models.DossierStepGate: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
+PetstoreClient.Models.DossierStepGate: public .ctor()
+PetstoreClient.Models.DossierStepGate: public override bool Equals(object? obj)
+PetstoreClient.Models.DossierStepGate: public override int GetHashCode()
+PetstoreClient.Models.DossierStepGate: public override string ToString()
+PetstoreClient.Models.DossierStepGate: public static bool op_Equality(PetstoreClient.Models.DossierStepGate? left, PetstoreClient.Models.DossierStepGate? right)
+PetstoreClient.Models.DossierStepGate: public static bool op_Inequality(PetstoreClient.Models.DossierStepGate? left, PetstoreClient.Models.DossierStepGate? right)
+PetstoreClient.Models.DossierStepGate: public string? Condition { get; init; }
+PetstoreClient.Models.DossierStepGate: public virtual bool Equals(PetstoreClient.Models.DossierStepGate? other)
 PetstoreClient.Models.DryFood: protected .ctor(PetstoreClient.Models.DryFood original)
 PetstoreClient.Models.DryFood: protected override System.Type EqualityContract { get; }
 PetstoreClient.Models.DryFood: protected override bool PrintMembers(System.Text.StringBuilder builder)
@@ -4248,6 +4387,7 @@ public class PetstoreClient.Errors.UpstreamFailureException : PetstoreClient.Err
 public class PetstoreClient.Models.AliasOfUnion : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.AliasOfUnion>
 public class PetstoreClient.Models.AuditShelvesResponse : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.AuditShelvesResponse>
 public class PetstoreClient.Models.CountShelvesResponse : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.CountShelvesResponse>
+public class PetstoreClient.Models.DossierHighlightSubject : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.DossierHighlightSubject>
 public class PetstoreClient.Models.IdOrCode : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.IdOrCode>
 public class PetstoreClient.Models.LabelFilter : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelFilter>
 public class PetstoreClient.Models.LabelOrNote : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.LabelOrNote>
@@ -4283,6 +4423,9 @@ public enum PetstoreClient.Models.Defaults.ModesEnum : int
 public enum PetstoreClient.Models.DocumentShapes.DirectionEnum : int
 public enum PetstoreClient.Models.DocumentShapes.ModeEnum : int
 public enum PetstoreClient.Models.DocumentShapes.SignersEnum : int
+public enum PetstoreClient.Models.DossierClassification.TemplateEnum : int
+public enum PetstoreClient.Models.DossierFormType : int
+public enum PetstoreClient.Models.DossierStep.EffectEnum : int
 public enum PetstoreClient.Models.EdgeCases.PhaseEnum : int
 public enum PetstoreClient.Models.EnumFlags.FlagEnum : int
 public enum PetstoreClient.Models.EnumFlags.RatioEnum : int
@@ -4355,6 +4498,16 @@ public record PetstoreClient.Models.Defaults : System.IEquatable<PetstoreClient.
 public record PetstoreClient.Models.DefaultsMeasure : System.IEquatable<PetstoreClient.Models.DefaultsMeasure>
 public record PetstoreClient.Models.Department : System.IEquatable<PetstoreClient.Models.Department>, System.Text.Json.Serialization.IJsonOnDeserialized
 public record PetstoreClient.Models.DocumentShapes : System.IEquatable<PetstoreClient.Models.DocumentShapes>
+public record PetstoreClient.Models.DossierClassification : System.IEquatable<PetstoreClient.Models.DossierClassification>
+public record PetstoreClient.Models.DossierHighlight : System.IEquatable<PetstoreClient.Models.DossierHighlight>
+public record PetstoreClient.Models.DossierLetter : System.IEquatable<PetstoreClient.Models.DossierLetter>
+public record PetstoreClient.Models.DossierParcel : System.IEquatable<PetstoreClient.Models.DossierParcel>
+public record PetstoreClient.Models.DossierRecord : System.IEquatable<PetstoreClient.Models.DossierRecord>
+public record PetstoreClient.Models.DossierRemainder : System.IEquatable<PetstoreClient.Models.DossierRemainder>
+public record PetstoreClient.Models.DossierSigner : System.IEquatable<PetstoreClient.Models.DossierSigner>
+public record PetstoreClient.Models.DossierStanding : System.IEquatable<PetstoreClient.Models.DossierStanding>, System.Text.Json.Serialization.IJsonOnDeserialized
+public record PetstoreClient.Models.DossierStep : System.IEquatable<PetstoreClient.Models.DossierStep>
+public record PetstoreClient.Models.DossierStepGate : System.IEquatable<PetstoreClient.Models.DossierStepGate>
 public record PetstoreClient.Models.DryFood : PetstoreClient.Models.PetFood, System.IEquatable<PetstoreClient.Models.DryFood>
 public record PetstoreClient.Models.EdgeCases : System.IEquatable<PetstoreClient.Models.EdgeCases>
 public record PetstoreClient.Models.Employee : System.IEquatable<PetstoreClient.Models.Employee>, System.Text.Json.Serialization.IJsonOnDeserialized

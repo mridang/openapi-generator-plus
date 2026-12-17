@@ -2657,6 +2657,163 @@ com/example/petstore/models/DocumentShapes: public fun equals (Ljava/lang/Object
 com/example/petstore/models/DocumentShapes: public fun hashCode ()I
 com/example/petstore/models/DocumentShapes: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/DocumentShapes: public static final field Companion Lcom/example/petstore/models/DocumentShapes$Companion;
+com/example/petstore/models/DossierClassification$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierClassification$TemplateEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification$TemplateEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierClassification$TemplateEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/DossierClassification$TemplateEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static final field CONFIDENTIAL Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static final field Companion Lcom/example/petstore/models/DossierClassification$TemplateEnum$Companion;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static final field OPEN Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification$TemplateEnum: public static fun values ()[Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification: public final fun component1 ()Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification: public final fun copy (Lcom/example/petstore/models/DossierClassification$TemplateEnum;)Lcom/example/petstore/models/DossierClassification;
+com/example/petstore/models/DossierClassification: public final fun getTemplate ()Lcom/example/petstore/models/DossierClassification$TemplateEnum;
+com/example/petstore/models/DossierClassification: public fun <init> ()V
+com/example/petstore/models/DossierClassification: public fun <init> (Lcom/example/petstore/models/DossierClassification$TemplateEnum;)V
+com/example/petstore/models/DossierClassification: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierClassification: public fun hashCode ()I
+com/example/petstore/models/DossierClassification: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierClassification: public static final field Companion Lcom/example/petstore/models/DossierClassification$Companion;
+com/example/petstore/models/DossierFormType$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierFormType$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierFormType: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/DossierFormType: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierFormType: public static final field Companion Lcom/example/petstore/models/DossierFormType$Companion;
+com/example/petstore/models/DossierFormType: public static final field DOSSIER_FORM_TYPE_LONG Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierFormType: public static final field DOSSIER_FORM_TYPE_SHORT Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierFormType: public static final field DOSSIER_FORM_TYPE_UNKNOWN Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierFormType: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/DossierFormType: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierFormType: public static fun values ()[Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierHighlight$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierHighlight: public final fun component1 ()Lcom/example/petstore/models/DossierHighlightSubject;
+com/example/petstore/models/DossierHighlight: public final fun copy (Lcom/example/petstore/models/DossierHighlightSubject;)Lcom/example/petstore/models/DossierHighlight;
+com/example/petstore/models/DossierHighlight: public final fun getSubject ()Lcom/example/petstore/models/DossierHighlightSubject;
+com/example/petstore/models/DossierHighlight: public fun <init> ()V
+com/example/petstore/models/DossierHighlight: public fun <init> (Lcom/example/petstore/models/DossierHighlightSubject;)V
+com/example/petstore/models/DossierHighlight: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierHighlight: public fun hashCode ()I
+com/example/petstore/models/DossierHighlight: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierHighlight: public static final field Companion Lcom/example/petstore/models/DossierHighlight$Companion;
+com/example/petstore/models/DossierHighlightSubject$Companion: public final fun fromDossierLetter (Lcom/example/petstore/models/DossierLetter;)Lcom/example/petstore/models/DossierHighlightSubject;
+com/example/petstore/models/DossierHighlightSubject$Companion: public final fun fromDossierParcel (Lcom/example/petstore/models/DossierParcel;)Lcom/example/petstore/models/DossierHighlightSubject;
+com/example/petstore/models/DossierHighlightSubject$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierHighlightSubject: public final fun asDossierLetter ()Lcom/example/petstore/models/DossierLetter;
+com/example/petstore/models/DossierHighlightSubject: public final fun asDossierParcel ()Lcom/example/petstore/models/DossierParcel;
+com/example/petstore/models/DossierHighlightSubject: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/DossierHighlightSubject: public final fun isDossierLetter ()Z
+com/example/petstore/models/DossierHighlightSubject: public final fun isDossierParcel ()Z
+com/example/petstore/models/DossierHighlightSubject: public fun <init> ()V
+com/example/petstore/models/DossierHighlightSubject: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/DossierHighlightSubject: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierHighlightSubject: public fun hashCode ()I
+com/example/petstore/models/DossierHighlightSubject: public static final field Companion Lcom/example/petstore/models/DossierHighlightSubject$Companion;
+com/example/petstore/models/DossierLetter$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierLetter: public final fun component1 ()J
+com/example/petstore/models/DossierLetter: public final fun component2 ()Lcom/example/petstore/models/DossierSigner;
+com/example/petstore/models/DossierLetter: public final fun copy (JLcom/example/petstore/models/DossierSigner;)Lcom/example/petstore/models/DossierLetter;
+com/example/petstore/models/DossierLetter: public final fun getSheets ()J
+com/example/petstore/models/DossierLetter: public final fun getSigner ()Lcom/example/petstore/models/DossierSigner;
+com/example/petstore/models/DossierLetter: public fun <init> (JLcom/example/petstore/models/DossierSigner;)V
+com/example/petstore/models/DossierLetter: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierLetter: public fun hashCode ()I
+com/example/petstore/models/DossierLetter: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierLetter: public static final field Companion Lcom/example/petstore/models/DossierLetter$Companion;
+com/example/petstore/models/DossierParcel$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierParcel: public final fun component1 ()J
+com/example/petstore/models/DossierParcel: public final fun component2 ()Lcom/example/petstore/models/DossierSigner;
+com/example/petstore/models/DossierParcel: public final fun copy (JLcom/example/petstore/models/DossierSigner;)Lcom/example/petstore/models/DossierParcel;
+com/example/petstore/models/DossierParcel: public final fun getGrams ()J
+com/example/petstore/models/DossierParcel: public final fun getSigner ()Lcom/example/petstore/models/DossierSigner;
+com/example/petstore/models/DossierParcel: public fun <init> (JLcom/example/petstore/models/DossierSigner;)V
+com/example/petstore/models/DossierParcel: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierParcel: public fun hashCode ()I
+com/example/petstore/models/DossierParcel: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierParcel: public static final field Companion Lcom/example/petstore/models/DossierParcel$Companion;
+com/example/petstore/models/DossierRecord$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierRecord: public final fun component1 ()Ljava/math/BigDecimal;
+com/example/petstore/models/DossierRecord: public final fun component2 ()Ljava/util/Map;
+com/example/petstore/models/DossierRecord: public final fun component3 ()Ljava/util/List;
+com/example/petstore/models/DossierRecord: public final fun copy (Ljava/math/BigDecimal;Ljava/util/Map;Ljava/util/List;)Lcom/example/petstore/models/DossierRecord;
+com/example/petstore/models/DossierRecord: public final fun getAnnotations ()Ljava/util/Map;
+com/example/petstore/models/DossierRecord: public final fun getSteps ()Ljava/util/List;
+com/example/petstore/models/DossierRecord: public final fun getValue ()Ljava/math/BigDecimal;
+com/example/petstore/models/DossierRecord: public fun <init> ()V
+com/example/petstore/models/DossierRecord: public fun <init> (Ljava/math/BigDecimal;Ljava/util/Map;Ljava/util/List;)V
+com/example/petstore/models/DossierRecord: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierRecord: public fun hashCode ()I
+com/example/petstore/models/DossierRecord: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierRecord: public static final field Companion Lcom/example/petstore/models/DossierRecord$Companion;
+com/example/petstore/models/DossierRemainder$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierRemainder: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/DossierRemainder: public final fun component2 ()Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierRemainder: public final fun component3 ()[B
+com/example/petstore/models/DossierRemainder: public final fun copy (Ljava/lang/String;Lcom/example/petstore/models/DossierFormType;[B)Lcom/example/petstore/models/DossierRemainder;
+com/example/petstore/models/DossierRemainder: public final fun getForm ()Lcom/example/petstore/models/DossierFormType;
+com/example/petstore/models/DossierRemainder: public final fun getOther ()Ljava/lang/String;
+com/example/petstore/models/DossierRemainder: public final fun getSeal ()[B
+com/example/petstore/models/DossierRemainder: public fun <init> ()V
+com/example/petstore/models/DossierRemainder: public fun <init> (Ljava/lang/String;Lcom/example/petstore/models/DossierFormType;[B)V
+com/example/petstore/models/DossierRemainder: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierRemainder: public fun hashCode ()I
+com/example/petstore/models/DossierRemainder: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierRemainder: public static final field Companion Lcom/example/petstore/models/DossierRemainder$Companion;
+com/example/petstore/models/DossierSigner$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierSigner: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/DossierSigner: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/DossierSigner;
+com/example/petstore/models/DossierSigner: public final fun getInitials ()Ljava/lang/String;
+com/example/petstore/models/DossierSigner: public fun <init> ()V
+com/example/petstore/models/DossierSigner: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/DossierSigner: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierSigner: public fun hashCode ()I
+com/example/petstore/models/DossierSigner: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierSigner: public static final field Companion Lcom/example/petstore/models/DossierSigner$Companion;
+com/example/petstore/models/DossierStanding$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierStanding: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/DossierStanding: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/DossierStanding;
+com/example/petstore/models/DossierStanding: public final fun getCredit ()Ljava/lang/String;
+com/example/petstore/models/DossierStanding: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/DossierStanding: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierStanding: public fun hashCode ()I
+com/example/petstore/models/DossierStanding: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierStanding: public static final field Companion Lcom/example/petstore/models/DossierStanding$Companion;
+com/example/petstore/models/DossierStep$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierStep$EffectEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep$EffectEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierStep$EffectEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/DossierStep$EffectEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierStep$EffectEnum: public static final field ATTACH Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep$EffectEnum: public static final field Companion Lcom/example/petstore/models/DossierStep$EffectEnum$Companion;
+com/example/petstore/models/DossierStep$EffectEnum: public static final field DETACH Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep$EffectEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/DossierStep$EffectEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep$EffectEnum: public static fun values ()[Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep: public final fun component1 ()Ljava/util/List;
+com/example/petstore/models/DossierStep: public final fun component2 ()Lcom/example/petstore/models/DossierStepGate;
+com/example/petstore/models/DossierStep: public final fun component3 ()Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep: public final fun copy (Ljava/util/List;Lcom/example/petstore/models/DossierStepGate;Lcom/example/petstore/models/DossierStep$EffectEnum;)Lcom/example/petstore/models/DossierStep;
+com/example/petstore/models/DossierStep: public final fun getEffect ()Lcom/example/petstore/models/DossierStep$EffectEnum;
+com/example/petstore/models/DossierStep: public final fun getGate ()Lcom/example/petstore/models/DossierStepGate;
+com/example/petstore/models/DossierStep: public final fun getOutputs ()Ljava/util/List;
+com/example/petstore/models/DossierStep: public fun <init> ()V
+com/example/petstore/models/DossierStep: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/DossierStepGate;Lcom/example/petstore/models/DossierStep$EffectEnum;)V
+com/example/petstore/models/DossierStep: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierStep: public fun hashCode ()I
+com/example/petstore/models/DossierStep: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierStep: public static final field Companion Lcom/example/petstore/models/DossierStep$Companion;
+com/example/petstore/models/DossierStepGate$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DossierStepGate: public final fun component1 ()Ljava/lang/String;
+com/example/petstore/models/DossierStepGate: public final fun copy (Ljava/lang/String;)Lcom/example/petstore/models/DossierStepGate;
+com/example/petstore/models/DossierStepGate: public final fun getCondition ()Ljava/lang/String;
+com/example/petstore/models/DossierStepGate: public fun <init> ()V
+com/example/petstore/models/DossierStepGate: public fun <init> (Ljava/lang/String;)V
+com/example/petstore/models/DossierStepGate: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/DossierStepGate: public fun hashCode ()I
+com/example/petstore/models/DossierStepGate: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DossierStepGate: public static final field Companion Lcom/example/petstore/models/DossierStepGate$Companion;
 com/example/petstore/models/DryFood$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DryFood: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/DryFood: public final fun component2 ()D
@@ -5135,6 +5292,34 @@ public final class com/example/petstore/models/DocumentShapes$ModeEnum : java/la
 public final class com/example/petstore/models/DocumentShapes$ModeEnum$Companion
 public final class com/example/petstore/models/DocumentShapes$SignersEnum : java/lang/Enum
 public final class com/example/petstore/models/DocumentShapes$SignersEnum$Companion
+public final class com/example/petstore/models/DossierClassification
+public final class com/example/petstore/models/DossierClassification$Companion
+public final class com/example/petstore/models/DossierClassification$TemplateEnum : java/lang/Enum
+public final class com/example/petstore/models/DossierClassification$TemplateEnum$Companion
+public final class com/example/petstore/models/DossierFormType : java/lang/Enum
+public final class com/example/petstore/models/DossierFormType$Companion
+public final class com/example/petstore/models/DossierHighlight
+public final class com/example/petstore/models/DossierHighlight$Companion
+public final class com/example/petstore/models/DossierHighlightSubject
+public final class com/example/petstore/models/DossierHighlightSubject$Companion
+public final class com/example/petstore/models/DossierLetter
+public final class com/example/petstore/models/DossierLetter$Companion
+public final class com/example/petstore/models/DossierParcel
+public final class com/example/petstore/models/DossierParcel$Companion
+public final class com/example/petstore/models/DossierRecord
+public final class com/example/petstore/models/DossierRecord$Companion
+public final class com/example/petstore/models/DossierRemainder
+public final class com/example/petstore/models/DossierRemainder$Companion
+public final class com/example/petstore/models/DossierSigner
+public final class com/example/petstore/models/DossierSigner$Companion
+public final class com/example/petstore/models/DossierStanding
+public final class com/example/petstore/models/DossierStanding$Companion
+public final class com/example/petstore/models/DossierStep
+public final class com/example/petstore/models/DossierStep$Companion
+public final class com/example/petstore/models/DossierStep$EffectEnum : java/lang/Enum
+public final class com/example/petstore/models/DossierStep$EffectEnum$Companion
+public final class com/example/petstore/models/DossierStepGate
+public final class com/example/petstore/models/DossierStepGate$Companion
 public final class com/example/petstore/models/DryFood
 public final class com/example/petstore/models/DryFood$Companion
 public final class com/example/petstore/models/EdgeCases
