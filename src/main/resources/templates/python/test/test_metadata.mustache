@@ -375,7 +375,7 @@ class TestReadmeAndSkillsText:
 
     @pytest.mark.bhv("langpython096")
     def test_readme_and_skills_name_the_credential_of_each_security_scheme(self) -> None:
-        for name in [{{#decided.clientClientSchemes}}'{{paramName}}', {{/decided.clientClientSchemes}}]:
+        for name in [{{#pySdk.schemes}}'{{paramName}}', {{/pySdk.schemes}}]:
             assert f'`{name}`' in self._read('README.md')
             assert f'`{name}`' in self._read('SKILLS.md')
 
@@ -453,9 +453,9 @@ class TestReadmeAndSkillsText:
         assert 'asyncio.run(main())' in quickstart
         assert '{{clientClassName}}.with_token(' in quickstart
         assert ' as client:' in quickstart
-{{#decided.clientHasExampleOperation}}
-        assert 'await client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}(' in quickstart
-{{/decided.clientHasExampleOperation}}
+{{#pySdk.exampleCall}}
+        assert 'await client.{{#pySdk.exampleGroups}}{{clientPropertyName}}{{/pySdk.exampleGroups}}.{{#pySdk.exampleOperations}}{{operationId}}{{/pySdk.exampleOperations}}(' in quickstart
+{{/pySdk.exampleCall}}
 
     @pytest.mark.bhv("langswift087")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(self) -> None:
@@ -579,21 +579,17 @@ class TestEveryOperationTakesOptions:
     carries the per-call timeout, headers and retry budget."""
 
     OPERATIONS = [
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#operation}}
+{{#pySdk.groups}}
+{{#pyOperations}}
         (
             '{{apiPackage}}.{{classFilename}}',
             '{{classname}}',
-            '{{operationId}}{{#vendorExtensions.decidedCall.callStreamOnly}}_stream{{/vendorExtensions.decidedCall.callStreamOnly}}',
+            '{{operationId}}{{#pyStreamOnly}}_stream{{/pyStreamOnly}}',
             '{{vendorExtensions.op.optionsClassName}}',
-            {{#vendorExtensions.op.optionsCallSettingsOnly}}True{{/vendorExtensions.op.optionsCallSettingsOnly}}{{^vendorExtensions.op.optionsCallSettingsOnly}}False{{/vendorExtensions.op.optionsCallSettingsOnly}},
+            {{pyCallSettingsOnly}},
         ),
-{{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pyOperations}}
+{{/pySdk.groups}}
     ]
 
     @pytest.mark.parametrize('module,api,operation,options_name,call_settings_only', OPERATIONS)

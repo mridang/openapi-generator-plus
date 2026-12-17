@@ -222,4 +222,68 @@ class PythonSdkViewTest {
         assertEquals("False", row.get("pyApiKey"));
         assertEquals(2, ((List<?>) row.get("pyEnvParams")).size());
     }
+
+    @Test
+    void theGroupsOfTheClientCarryTheirOperations() {
+        assertEquals(List.of(), view.groups());
+        assertEquals(List.of(), view.firstGroups());
+        final CodegenOperation operation = new CodegenOperation();
+        operation.operationId = "list_pets";
+        operation.vendorExtensions.put("op", Map.of("optionsCallSettingsOnly", true));
+        data.put("apiInfo", Map.of("apis", List.of(
+                Map.of("operations", Map.of("classname", "PetApi", "operation", List.of(operation))),
+                Map.of("classname", "StoreApi"))));
+        assertEquals(2, view.groups().size());
+        assertEquals(1, view.firstGroups().size());
+        final Map<String, Object> first = view.groups().get(0);
+        assertEquals("PetApi", first.get("classname"));
+        final Map<?, ?> call = (Map<?, ?>) ((List<?>) first.get("pyOperations")).get(0);
+        assertEquals("list_pets", call.get("operationId"));
+        assertEquals("True", call.get("pyCallSettingsOnly"));
+        assertEquals(NO, call.get("pyStreamOnly"));
+        assertEquals(YES, call.get("pyNotStreamOnly"));
+        assertEquals(NO, call.get("pyScoped"));
+        assertEquals(YES, call.get("pyUnscoped"));
+        assertEquals(List.of(), view.groups().get(1).get("pyOperations"));
+    }
+
+    @Test
+    void theSchemeCredentialsAreListedWithTheirPosition() {
+        assertEquals(NO, view.schemesNote());
+        assertEquals(List.of(), view.firstSchemes());
+        data.put("hasClientSchemes", true);
+        data.put("clientSchemes", List.of(Map.of("paramName", "a"), Map.of("paramName", "b")));
+        assertEquals(YES, view.clientSchemes());
+        assertEquals(YES, view.schemesNote());
+        assertEquals(YES, view.schemes().get(0).get("pyMore"));
+        assertEquals(NO, view.schemes().get(1).get("pyMore"));
+        assertEquals(List.of(Map.of("paramName", "a")), view.firstSchemes());
+    }
+
+    @Test
+    void signingAndTheRecursionLimitAreOptional() {
+        assertEquals(NO, view.httpSignatures());
+        assertEquals(List.of(), view.recursionLimits());
+        data.put("hasHttpSignatureMethods", true);
+        data.put("recursionLimit", 5000);
+        assertEquals(YES, view.httpSignatures());
+        assertEquals(List.of("5000"), view.recursionLimits());
+    }
+
+    @Test
+    void theModelExportsAreSeparatedByLineBreaks() {
+        final CodegenModel pet = new CodegenModel();
+        pet.classname = "Pet";
+        final CodegenModel pair = new CodegenModel();
+        pair.classname = "Pair";
+        pair.vendorExtensions.put("isTuple", true);
+        data.put("models", List.of(Map.of("model", pet), Map.of("model", pair)));
+        assertEquals(
+                List.of(
+                        Map.of("classname", "Pet", "separator", "\n    "),
+                        Map.of("classname", "Pair", "separator", "")),
+                view.modelExports());
+        data.put("roundTripModels", data.get("models"));
+        assertEquals(List.of("Pet"), view.roundTripNames());
+    }
 }

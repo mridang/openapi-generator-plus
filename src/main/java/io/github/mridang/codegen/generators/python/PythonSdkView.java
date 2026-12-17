@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedCall;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
 
 /**
  * What the logicless SDK-wide templates read, as {@code pySdk}: which optional blocks of the
@@ -304,5 +306,117 @@ public final class PythonSdkView {
 
     private static String bool(@Nullable Object value) {
         return PythonParameterView.present(value) ? "True" : "False";
+    }
+
+    /** The API groups of the client, each with its operations as {@code pyOperations}. */
+    public List<Map<String, Object>> groups() {
+        final Object info = data.get("apiInfo");
+        final Object apis = info instanceof Map ? ((Map<?, ?>) info).get("apis") : null;
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Object api : apis instanceof List ? (List<?>) apis : List.of()) {
+            final Map<String, Object> row = copy(api);
+            final Object operations = row.get("operations");
+            final List<Map<String, Object>> calls = new ArrayList<>();
+            if (operations instanceof Map) {
+                row.putAll(copy(operations));
+                final Object declared = ((Map<?, ?>) operations).get("operation");
+                for (final Object item : declared instanceof List ? (List<?>) declared : List.of()) {
+                    calls.add(operationRow((CodegenOperation) item));
+                }
+            }
+            row.put("pyOperations", calls);
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** The first API group, as no item or one. */
+    public List<Map<String, Object>> firstGroups() {
+        return first(groups());
+    }
+
+    private static Map<String, Object> operationRow(CodegenOperation operation) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("operationId", operation.operationId);
+        row.put("httpMethod", operation.httpMethod);
+        row.put("path", operation.path);
+        row.put("vendorExtensions", operation.vendorExtensions);
+        row.put("pyOperation", List.of(operation));
+        final Object call = operation.vendorExtensions.get("decidedCall");
+        final boolean streamOnly = call instanceof DecidedCall && ((DecidedCall) call).callStreamOnly();
+        row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
+        row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
+        final boolean scoped =
+                call instanceof DecidedCall && PythonParameterView.present(((DecidedCall) call).callScopeSummary());
+        row.put("pyScoped", OptionalBlock.when(scoped));
+        row.put("pyUnscoped", OptionalBlock.when(!scoped));
+        final Object view = operation.vendorExtensions.get("op");
+        final Object settingsOnly = view instanceof Map ? ((Map<?, ?>) view).get("optionsCallSettingsOnly") : null;
+        row.put("pyCallSettingsOnly", bool(settingsOnly));
+        return row;
+    }
+
+    public List<Boolean> clientSchemes() {
+        return when("hasClientSchemes");
+    }
+
+    /** Whether there is at least one scheme credential to name in prose. */
+    public List<Boolean> schemesNote() {
+        return OptionalBlock.when(!list("clientSchemes").isEmpty());
+    }
+
+    /** The scheme credentials of the client, each marked when another one follows it. */
+    public List<Map<String, Object>> schemes() {
+        final List<?> items = list("clientSchemes");
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            final Map<String, Object> row = copy(items.get(i));
+            row.put("pyMore", OptionalBlock.when(i < items.size() - 1));
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** The first scheme credential, as no item or one. */
+    public List<?> firstSchemes() {
+        return first(list("clientSchemes"));
+    }
+
+    public List<Boolean> httpSignatures() {
+        return when("hasHttpSignatureMethods");
+    }
+
+    public List<String> recursionLimits() {
+        return url("recursionLimit");
+    }
+
+    /** The exported model names, each with the line break that separates it from the next. */
+    public List<Map<String, String>> modelExports() {
+        final List<?> models = list("models");
+        final List<Map<String, String>> out = new ArrayList<>();
+        for (int i = 0; i < models.size(); i++) {
+            final Object model = ((Map<?, ?>) models.get(i)).get("model");
+            out.add(Map.of(
+                    "classname", ((CodegenModel) java.util.Objects.requireNonNull(model)).classname,
+                    "separator", i == models.size() - 1 ? "" : "\n    "));
+        }
+        return out;
+    }
+
+    /** The models the round-trip test draws values for: every model that is not a tuple. */
+    public List<String> roundTripNames() {
+        final List<String> out = new ArrayList<>();
+        for (final Object item : list("roundTripModels")) {
+            final Object model = ((Map<?, ?>) item).get("model");
+            if (model instanceof CodegenModel
+                    && !PythonParameterView.present(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
+                out.add(((CodegenModel) model).classname);
+            }
+        }
+        return out;
+    }
+
+    private static <T> List<T> first(List<T> items) {
+        return items.isEmpty() ? List.of() : List.of(items.get(0));
     }
 }

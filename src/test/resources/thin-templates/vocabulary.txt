@@ -317,3 +317,17 @@ collection pySdk.servers
 collection pySdk.spdxLicense
 collection pyVariables
 collection pyWithVariables
+collection pyMore
+collection pyNotStreamOnly
+collection pyOperations
+collection pySdk.clientSchemes
+collection pySdk.firstGroups
+collection pySdk.firstSchemes
+collection pySdk.groups
+collection pySdk.httpSignatures
+collection pySdk.modelExports
+collection pySdk.recursionLimits
+collection pySdk.roundTripNames
+collection pySdk.schemes
+collection pySdk.schemesNote
+collection pyStreamOnly

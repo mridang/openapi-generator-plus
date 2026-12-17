@@ -11,13 +11,9 @@ from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.clock import Clock
 from {{packageName}}.transport_options import TransportOptions
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
 from {{apiPackage}}.{{classFilename}} import {{classname}}, {{classname}}Protocol
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
 
 def _from_environment(variable: str) -> Optional[str]:
@@ -31,17 +27,13 @@ class {{clientClassName}}Protocol(Protocol):
     substitute a hand-written fake client in your own tests; a fake client built from fake groups
     opens no connection, and closing it does nothing.
     """
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
 
     @property
     def {{clientPropertyName}}(self) -> {{classname}}Protocol:
         """API operations for the {{classname}} group."""
         ...
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     def close(self) -> None:
         """Close the client; a fake client has nothing to release."""
@@ -59,7 +51,7 @@ class {{clientClassName}}:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme{{#decided.clientClientSchemes}}{{#-first}} (``{{/-first}}{{paramName}}{{^-last}}``, ``{{/-last}}{{#-last}}``){{/-last}}{{/decided.clientClientSchemes}}.
+    optional credential, a keyword argument named after the scheme{{#pySdk.schemesNote}} (``{{#pySdk.schemes}}{{paramName}}{{#pyMore}}``, ``{{/pyMore}}{{/pySdk.schemes}}``){{/pySdk.schemesNote}}.
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -72,13 +64,11 @@ class {{clientClassName}}:
 
         # One default authenticator, default transport
         client = {{clientClassName}}(authenticator)
-{{#decided.clientClientSchemes}}
-{{#-first}}
+{{#pySdk.firstSchemes}}
 
         # One credential per security scheme
         client = {{clientClassName}}({{paramName}}={{className}}(...))
-{{/-first}}
-{{/decided.clientClientSchemes}}
+{{/pySdk.firstSchemes}}
 
         # Custom transport (proxy, timeouts, etc.)
         transport = TransportOptions.builder() \\
@@ -98,12 +88,12 @@ class {{clientClassName}}:
         pool_manager: Optional[Any] = None,
         call_hook: Optional[CallHook] = None,
         clock: Optional[Clock] = None,
-{{#decided.clientHasClientSchemes}}
+{{#pySdk.clientSchemes}}
         *,
-{{#decided.clientClientSchemes}}
+{{#pySdk.schemes}}
         {{paramName}}: Optional[Authenticator] = None,
-{{/decided.clientClientSchemes}}
-{{/decided.clientHasClientSchemes}}
+{{/pySdk.schemes}}
+{{/pySdk.clientSchemes}}
     ) -> None:
         """Creates a new client from its credentials and transport options.
 
@@ -133,18 +123,18 @@ class {{clientClassName}}:
             clock: The source of time the client reads and waits on (token
                 expiry, the OIDC discovery cache, deadlines, retry backoff and
                 polling). ``None`` uses :class:`SystemClock`; tests pass a fake.
-{{#decided.clientClientSchemes}}
+{{#pySdk.schemes}}
             {{paramName}}: The credential of the ``{{{schemeId}}}`` security scheme.
-{{/decided.clientClientSchemes}}
+{{/pySdk.schemes}}
 
         Raises:
             ValueError: If no credential is given at all.
         """
         schemes: Dict[str, Authenticator] = {}
-{{#decided.clientClientSchemes}}
+{{#pySdk.schemes}}
         if {{paramName}} is not None:
             schemes["{{{schemeLiteral}}}"] = {{paramName}}
-{{/decided.clientClientSchemes}}
+{{/pySdk.schemes}}
         credentials = ([authenticator] if authenticator is not None else []) + list(schemes.values())
         if not credentials:
             raise ValueError('At least one credential is required')
@@ -165,16 +155,12 @@ class {{clientClassName}}:
             .call_hook(call_hook)
             .build()
         )
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#pySdk.groups}}
         # API operations for the {{classname}} group.
         self.{{clientPropertyName}}: {{classname}} = {{classname}}(
             api_client, config, authenticator, schemes
         )
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/pySdk.groups}}
 
     @classmethod
     def with_token(
