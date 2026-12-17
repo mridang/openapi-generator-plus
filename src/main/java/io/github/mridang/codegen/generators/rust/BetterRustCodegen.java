@@ -742,6 +742,45 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return optionDefault(value);
     }
 
+    /**
+     * How an API file writes the arguments of an operation: the declaration of each, the call that
+     * forwards them, and the lines a paginator derives from them. A form prints nothing for a slot
+     * that another form writes.
+     */
+    @Override
+    protected io.github.mridang.codegen.generators.operation.ArgumentSyntax argumentSyntax() {
+        return new io.github.mridang.codegen.generators.operation.ArgumentSyntax()
+                .form("declare", "*", "")
+                .form("declare", "path", "\n        %{name}: %{type},")
+                .form("declare", "body", "\n        %{name}: %{type},")
+                .form("declare", "body?", "\n        %{name}: Option<%{type}>,")
+                .form("declareServer", "*", "")
+                .form("declareServer", "server", "\n        server: Option<&dyn %{type}>,")
+                .form("declareOptions", "*", "")
+                .form("declareOptions", "options", "\n        options: Option<&%{type}>,")
+                .form("forward", "*", "")
+                .form("forward", "path", "\n            %{name},")
+                .form("forward", "body", "\n            %{name},")
+                .form("forwardServer", "*", "")
+                .form("forwardServer", "server", "\n            server,")
+                .form("forwardOptions", "*", "")
+                .form("forwardOptions", "options", "\n            options,")
+                .form("forwardPage", "*", "")
+                .form("forwardPage", "path", "\n                        %{name},")
+                .form("forwardPage", "body", "\n                        %{name},")
+                .form("forwardPage", "options", "\n                        page_options.as_ref(),")
+                .form("cloneLine", "*", "")
+                .form("cloneLine", "path", "\n                let %{name} = Clone::clone(&%{name});")
+                .form("cloneLine", "body", "\n                let %{name} = Clone::clone(&%{name});")
+                .form("baseOptionsLine", "*", "")
+                .form("baseOptionsLine", "options", "\n        let base_options: Option<%{type}> = options.cloned();")
+                .form("pageOptionsLine", "*", "")
+                .form("pageOptionsLine", "options", "                let page_options = base_options.clone();\n")
+                .form("optionsDoc", "*", "")
+                .form("optionsDoc", "options",
+                        "    /// * `options`: Options for query, header, form, and cookie parameters.\n");
+    }
+
     /** How the constraint validator of the language is written. */
     @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {

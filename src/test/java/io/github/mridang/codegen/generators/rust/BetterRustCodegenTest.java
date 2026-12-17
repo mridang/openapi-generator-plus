@@ -642,4 +642,53 @@ class BetterRustCodegenTest {
             org.junit.jupiter.api.Assertions.assertEquals("ExclusiveMinimum", check.get("checkKind"));
         }
     }
+
+    private static String argumentForm(String form, String kind, boolean optional) {
+        final java.util.Map<String, Object> argument = new java.util.HashMap<>(
+                java.util.Map.of("paramName", "pet", "dataType", "Pet", "nullable", optional));
+        return String.valueOf(new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                .withSignatureType(argument, type -> type)
+                .withSyntax(new BetterRustCodegen().argumentSyntax())
+                .slotText()
+                .get(form));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anArgumentIsDeclaredByItsSlot() {
+        assertEquals("\n        pet: Pet,", argumentForm("declare", "path", false));
+        assertEquals("\n        pet: Pet,", argumentForm("declare", "body", false));
+        assertEquals("\n        pet: Option<Pet>,", argumentForm("declare", "body", true));
+        assertEquals("", argumentForm("declare", "options", true));
+        assertEquals("\n        server: Option<&dyn Pet>,", argumentForm("declareServer", "server", true));
+        assertEquals("", argumentForm("declareServer", "path", false));
+        assertEquals("\n        options: Option<&Pet>,", argumentForm("declareOptions", "options", true));
+        assertEquals("", argumentForm("declareOptions", "body", false));
+    }
+
+    @org.junit.jupiter.api.Test
+    void anArgumentIsForwardedByItsSlot() {
+        assertEquals("\n            pet,", argumentForm("forward", "path", false));
+        assertEquals("\n            pet,", argumentForm("forward", "body", true));
+        assertEquals("", argumentForm("forward", "server", true));
+        assertEquals("\n            server,", argumentForm("forwardServer", "server", true));
+        assertEquals("\n            options,", argumentForm("forwardOptions", "options", true));
+        assertEquals("", argumentForm("forwardOptions", "path", false));
+        assertEquals("\n                        pet,", argumentForm("forwardPage", "body", false));
+        assertEquals("\n                        page_options.as_ref(),", argumentForm("forwardPage", "options", true));
+        assertEquals("", argumentForm("forwardPage", "server", true));
+    }
+
+    @org.junit.jupiter.api.Test
+    void aPaginatorDerivesItsLinesFromTheArguments() {
+        assertEquals("\n                let pet = Clone::clone(&pet);", argumentForm("cloneLine", "path", false));
+        assertEquals("", argumentForm("cloneLine", "options", true));
+        assertEquals("\n        let base_options: Option<Pet> = options.cloned();",
+                argumentForm("baseOptionsLine", "options", true));
+        assertEquals("                let page_options = base_options.clone();\n",
+                argumentForm("pageOptionsLine", "options", true));
+        assertEquals("", argumentForm("pageOptionsLine", "body", false));
+        assertEquals("    /// * `options`: Options for query, header, form, and cookie parameters.\n",
+                argumentForm("optionsDoc", "options", true));
+        assertEquals("", argumentForm("optionsDoc", "path", false));
+    }
 }

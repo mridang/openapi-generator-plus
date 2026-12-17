@@ -3244,16 +3244,12 @@ ruby/usage_statements.mustache	branch:decided.clientExampleOperation	1
 ruby/usage_statements.mustache	branch:decided.clientHasExampleOperation	2
 ruby/usage_statements.mustache	section:returnType	2
 rust/api/api.mustache	branch:-first	1
-rust/api/api.mustache	branch:decidedSlot.slotBody	15
-rust/api/api.mustache	branch:decidedSlot.slotOptions	32
-rust/api/api.mustache	branch:decidedSlot.slotPath	15
-rust/api/api.mustache	branch:decidedSlot.slotServer	21
+rust/api/api.mustache	branch:decidedSlot.slotOptions	2
 rust/api/api.mustache	branch:description	2
 rust/api/api.mustache	branch:externalDocs	2
 rust/api/api.mustache	branch:hasDescription	2
 rust/api/api.mustache	branch:isArray	52
 rust/api/api.mustache	branch:items.isFile	4
-rust/api/api.mustache	branch:nullable	26
 rust/api/api.mustache	branch:required	17
 rust/api/api.mustache	branch:serverVariables	1
 rust/api/api.mustache	branch:vendorExtensions.decided.allowReserved	26
@@ -3284,7 +3280,7 @@ rust/api/api.mustache	branch:vendorExtensions.decided.opRequiredMultipartBody	3
 rust/api/api.mustache	branch:vendorExtensions.decided.opReturns	19
 rust/api/api.mustache	branch:vendorExtensions.decided.opSecurityAlternatives	1
 rust/api/api.mustache	branch:vendorExtensions.decided.opSecurityNone	2
-rust/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	65
+rust/api/api.mustache	branch:vendorExtensions.decided.opSignatureArgs	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamOnly	9
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamRecordSeparated	2
 rust/api/api.mustache	branch:vendorExtensions.decided.opStreamTyped	4
