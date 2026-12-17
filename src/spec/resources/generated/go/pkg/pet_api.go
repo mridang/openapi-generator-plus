@@ -7430,6 +7430,7 @@ func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId i
 // Accepts the scan in any image format and returns the processed scan in whatever format the server chooses.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param body: The scanned paperwork
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries and WithRequestContentType.
 //
 // Declared errors:

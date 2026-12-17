@@ -1205,9 +1205,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * Whether the operation's signature or request body names a generated model, which is what
      * the {@code use crate::models::*;} glob of its API file resolves.
      */
-    private static boolean opNamesModel(final CodegenOperation op) {
-        final boolean returnsModel = op.returnProperty != null && referencesModel(op.returnProperty);
-        return returnsModel || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
+    private boolean opNamesModel(final CodegenOperation op) {
+        /* The shared walker knows the models of the operation. The flags of the return property do
+         * not: a model with properties and additionalProperties looks like a map there. */
+        return !decidedOperation(op).models().isEmpty()
+                || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
     }
 
     /**
@@ -1274,12 +1276,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * top-level enum, i.e. whether the options struct that carries it needs
      * {@code use crate::models::*;}.
      */
-    private static boolean referencesModel(CodegenProperty property) {
-        return property.isModel
-                || property.isEnumRef
-                || (property.items != null && referencesModel(property.items));
-    }
-
     private static boolean referencesModel(CodegenParameter parameter) {
         if (parameter.isModel || parameter.isEnumRef) {
             return true;

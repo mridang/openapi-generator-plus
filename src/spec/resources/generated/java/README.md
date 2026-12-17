@@ -238,6 +238,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 import com.example.petstore.api.AdoptionsApiInterface;
 import com.example.petstore.api.DocumentsApiInterface;
 import com.example.petstore.api.HealthApiInterface;
+import com.example.petstore.api.NoticesApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
@@ -280,6 +281,11 @@ final class FakeExample {
             @Override
             public HealthApiInterface getHealth() {
                 return fake(HealthApiInterface.class, calls);
+            }
+
+            @Override
+            public NoticesApiInterface getNotices() {
+                return fake(NoticesApiInterface.class, calls);
             }
 
             @Override
@@ -374,6 +380,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `probeHealth` | `GET /health/probe/{probe}` | none |
+| `acknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `attachNoticeImage` | `PUT /notices/attachment` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |

@@ -268,13 +268,21 @@ class PhpOperationViewTest {
     }
 
     @Test
-    void mediaRangesAreMatchedOnlyByAnOperationThatReturnsAValue() {
+    void mediaRangesAreMatchedWhetherOrNotTheOperationReturnsAValue() {
         decorators.put("hasMultipleConsumes", true);
         decorators.put("hasMediaRangeConsumes", true);
-        assertEquals(YES, view().get("exactChecks"));
+        assertEquals(YES, view().get("rangeChecks"));
+        assertEquals(NO, view().get("exactChecks"));
         op.returnType = "Pet";
         assertEquals(YES, view().get("rangeChecks"));
         assertEquals(NO, view().get("exactChecks"));
+    }
+
+    @Test
+    void consumesWithoutARangeAreMatchedExactly() {
+        decorators.put("hasMultipleConsumes", true);
+        assertEquals(YES, view().get("exactChecks"));
+        assertEquals(NO, view().get("rangeChecks"));
     }
 
     @Test

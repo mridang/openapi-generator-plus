@@ -171,6 +171,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `SearchDocuments` | `GET /search/documents` | none |
 | `PingHealth` | `GET /health/ping` | none |
 | `ProbeHealth` | `GET /health/probe/{probe}` | none |
+| `AcknowledgeNotice` | `POST /notices/acknowledgement` | none |
+| `AttachNoticeImage` | `PUT /notices/attachment` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |
 | `AddPetLabelForm` | `POST /pet/{petId}/label` | none |

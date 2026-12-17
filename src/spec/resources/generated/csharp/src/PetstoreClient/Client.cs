@@ -58,6 +58,12 @@ public sealed class Client : IClient
     /// <inheritdoc/>
     IHealthApi IClient.Health => Health;
 
+    /// <summary>API operations for the NoticesApi group.</summary>
+    public NoticesApi Notices { get; }
+
+    /// <inheritdoc/>
+    INoticesApi IClient.Notices => Notices;
+
     /// <summary>API operations for the PetApi group.</summary>
     public PetApi Pet { get; }
 
@@ -226,6 +232,7 @@ public sealed class Client : IClient
         Adoptions = new AdoptionsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Documents = new DocumentsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Health = new HealthApi(_apiClient, config, authenticator, schemeAuthenticators);
+        Notices = new NoticesApi(_apiClient, config, authenticator, schemeAuthenticators);
         Pet = new PetApi(_apiClient, config, authenticator, schemeAuthenticators);
         Problems = new ProblemsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Store = new StoreApi(_apiClient, config, authenticator, schemeAuthenticators);

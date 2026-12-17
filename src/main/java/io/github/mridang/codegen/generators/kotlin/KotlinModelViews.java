@@ -95,10 +95,7 @@ final class KotlinModelViews {
         out.put("ktDeprecatedDocs", OptionalBlock.when(deprecated));
         out.put("ktDescribedDeprecatedDocs", OptionalBlock.of(deprecated ? text : null));
         out.put("ktBareDeprecatedDocs", OptionalBlock.when(deprecated && !described));
-        /* Byte-identical with the earlier template, which printed the documentation object here and
-         * not the description. */
-        out.put("ktLinkedDocs", OptionalBlock.of(!deprecated && linked && described
-                ? comment.apply(String.valueOf(model.getExternalDocumentation())) : null));
+        out.put("ktLinkedDocs", OptionalBlock.of(!deprecated && linked ? text : null));
         out.put("ktPlainDocs", OptionalBlock.of(!deprecated && !linked ? text : null));
         out.put("ktNamedLinkDocs", OptionalBlock.when(!deprecated && !described && linked));
     }

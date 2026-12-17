@@ -17,6 +17,8 @@ __all__ = [
     "DocumentsApiProtocol",
     "HealthApi",
     "HealthApiProtocol",
+    "NoticesApi",
+    "NoticesApiProtocol",
     "PetApi",
     "PetApiProtocol",
     "ProblemsApi",
@@ -80,6 +82,7 @@ __all__ = [
     "AccessRefusal",
     "AccessRefusalError",
     "Account",
+    "AcknowledgeNoticeRequest",
     "AddPetPhotosRequest",
     "Adoption",
     "AdoptionOutcome",
@@ -152,6 +155,7 @@ __all__ = [
     "NativeValues",
     "NestedMapHolder",
     "Note",
+    "NoticeAcknowledgement",
     "NullableContainers",
     "NumberChoice",
     "Order",
@@ -277,6 +281,8 @@ from petstore_client.api.documents_api import (
 )
 from petstore_client.api.health_api import HealthApi as HealthApi
 from petstore_client.api.health_api import HealthApiProtocol as HealthApiProtocol
+from petstore_client.api.notices_api import NoticesApi as NoticesApi
+from petstore_client.api.notices_api import NoticesApiProtocol as NoticesApiProtocol
 from petstore_client.api.pet_api import PetApi as PetApi
 from petstore_client.api.pet_api import PetApiProtocol as PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi as ProblemsApi
@@ -364,6 +370,9 @@ from petstore_client.models.access_refusal_error import (
 )
 from petstore_client.models.account import (
     Account as Account,
+)
+from petstore_client.models.acknowledge_notice_request import (
+    AcknowledgeNoticeRequest as AcknowledgeNoticeRequest,
 )
 from petstore_client.models.add_pet_photos_request import (
     AddPetPhotosRequest as AddPetPhotosRequest,
@@ -580,6 +589,9 @@ from petstore_client.models.nested_map_holder import (
 )
 from petstore_client.models.note import (
     Note as Note,
+)
+from petstore_client.models.notice_acknowledgement import (
+    NoticeAcknowledgement as NoticeAcknowledgement,
 )
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,

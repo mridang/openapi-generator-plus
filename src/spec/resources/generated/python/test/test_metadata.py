@@ -747,6 +747,20 @@ class TestEveryOperationTakesOptions:
             True,
         ),
         (
+            "petstore_client.api.notices_api",
+            "NoticesApi",
+            "acknowledge_notice",
+            "AcknowledgeNoticeOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.notices_api",
+            "NoticesApi",
+            "attach_notice_image",
+            "AttachNoticeImageOptions",
+            True,
+        ),
+        (
             "petstore_client.api.pet_api",
             "PetApi",
             "add_pet",

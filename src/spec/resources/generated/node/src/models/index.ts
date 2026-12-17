@@ -10,6 +10,7 @@
 export * from "./access-refusal.js";
 export * from "./access-refusal-error.js";
 export * from "./account.js";
+export * from "./acknowledge-notice-request.js";
 export * from "./add-pet-photos-request.js";
 export * from "./adoption.js";
 export * from "./adoption-outcome.js";
@@ -83,6 +84,7 @@ export * from "./moments.js";
 export * from "./native-values.js";
 export * from "./nested-map-holder.js";
 export * from "./note.js";
+export * from "./notice-acknowledgement.js";
 export * from "./nullable-containers.js";
 export * from "./number-choice.js";
 export * from "./order.js";

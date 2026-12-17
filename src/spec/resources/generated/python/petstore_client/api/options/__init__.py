@@ -6,6 +6,12 @@ from .upload_adoption_contract_options import (
 from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .probe_health_options import ProbeHealthOptions as ProbeHealthOptions
+from .acknowledge_notice_options import (
+    AcknowledgeNoticeOptions as AcknowledgeNoticeOptions,
+)
+from .attach_notice_image_options import (
+    AttachNoticeImageOptions as AttachNoticeImageOptions,
+)
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
 from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions
