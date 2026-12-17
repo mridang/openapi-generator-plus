@@ -57,6 +57,7 @@ final class KotlinModelViews {
         out.put("ktNestedEnums", nestedEnums(view));
         variants(out, exclusive || inclusive ? view.variants() : List.of());
         out.put("ktMappings", mapped || base ? mappings(view) : List.of());
+        out.put("ktUnionMappings", mapped ? unionMappings(view) : List.of());
         final String fallback = mapped || base ? view.discriminatorDefault() : null;
         out.put("ktDefaultVariants", OptionalBlock.of(fallback));
         out.put("ktNoDefaultVariant", OptionalBlock.when(fallback == null));
@@ -164,6 +165,23 @@ final class KotlinModelViews {
         }
         out.put("ktVariants", rows);
         out.put("ktCompanions", OptionalBlock.of(factories.isEmpty() ? null : Map.of("ktFactories", factories)));
+    }
+
+    /**
+     * One row per mapped value of a union wrapper. A variant that is no model is a free-form object,
+     * read and written through the contextual serializer of {@code Any} the SDK registers.
+     */
+    private static List<Map<String, Object>> unionMappings(DecidedModel view) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Mapping mapping : view.allMapping()) {
+            final Map<String, Object> row = new LinkedHashMap<>();
+            row.put("value", mapping.value());
+            row.put("mapping", mapping);
+            row.put("ktModelMappings", mapping.plain() ? List.of() : List.of(mapping));
+            row.put("ktPlainMappings", mapping.plain() ? List.of(mapping) : List.of());
+            out.add(row);
+        }
+        return out;
     }
 
     private static List<Map<String, Object>> mappings(DecidedModel view) {

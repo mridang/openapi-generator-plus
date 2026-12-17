@@ -1801,6 +1801,9 @@ collection ktLinkedDocs
 collection ktLinks
 collection ktMappedUnions
 collection ktMappings
+collection ktUnionMappings
+collection ktModelMappings
+collection ktPlainMappings
 collection ktMemberDocs
 collection ktMembers
 collection ktNamedLinkDocs
