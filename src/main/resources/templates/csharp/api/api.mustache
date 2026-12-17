@@ -329,76 +329,10 @@ public class {{classname}} : BaseApi, I{{classname}}
         {
             /* A null Options object reads as its first missing required
              * field: the first call below throws with the canonical message. */
-{{#queryParams}}
-{{#required}}
-            RequireOption(null, nameof(options) + ".{{vendorExtensions.pascalName}}", "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/required}}
-{{/queryParams}}
-{{#headerParams}}
-{{#required}}
-            RequireOption(null, nameof(options) + ".{{vendorExtensions.pascalName}}", "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/required}}
-{{/headerParams}}
-{{#formParams}}
-{{#required}}
-            RequireOption(null, nameof(options) + ".{{vendorExtensions.pascalName}}", "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/required}}
-{{/formParams}}
-{{#cookieParams}}
-{{#required}}
-            RequireOption(null, nameof(options) + ".{{vendorExtensions.pascalName}}", "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/required}}
-{{/cookieParams}}
-        }
+{{#queryParams}}{{{vendorExtensions.cs.nullOptionsGuard}}}{{/queryParams}}{{#headerParams}}{{{vendorExtensions.cs.nullOptionsGuard}}}{{/headerParams}}{{#formParams}}{{{vendorExtensions.cs.nullOptionsGuard}}}{{/formParams}}{{#cookieParams}}{{{vendorExtensions.cs.nullOptionsGuard}}}{{/cookieParams}}        }
         ArgumentNullException.ThrowIfNull(options);
 {{/vendorExtensions.decidedCall.callOptionsRequired}}
-{{#queryParams}}
-{{#required}}
-{{^vendorExtensions.decided.queryRequiredNullable}}
-        RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{/vendorExtensions.decided.queryRequiredNullable}}
-{{#vendorExtensions.guardsEmpty}}
-        if (options.{{vendorExtensions.pascalName}}{{#vendorExtensions.decided.queryRequiredNullable}} is { Length: 0 }{{/vendorExtensions.decided.queryRequiredNullable}}{{^vendorExtensions.decided.queryRequiredNullable}}.ToString().Length == 0{{/vendorExtensions.decided.queryRequiredNullable}})
-        {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
-        }
-{{/vendorExtensions.guardsEmpty}}
-{{/required}}
-{{/queryParams}}
-{{#headerParams}}
-{{#required}}
-        RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#vendorExtensions.guardsEmpty}}
-        if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
-        {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
-        }
-{{/vendorExtensions.guardsEmpty}}
-{{/required}}
-{{/headerParams}}
-{{#formParams}}
-{{#required}}
-        RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#vendorExtensions.guardsEmpty}}
-        if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
-        {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
-        }
-{{/vendorExtensions.guardsEmpty}}
-{{/required}}
-{{/formParams}}
-{{#cookieParams}}
-{{#required}}
-        RequireOption(options.{{vendorExtensions.pascalName}}, nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}), "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
-{{#vendorExtensions.guardsEmpty}}
-        if (options.{{vendorExtensions.pascalName}}.ToString().Length == 0)
-        {
-            throw new ArgumentException("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}", nameof(options) + "." + nameof(options.{{vendorExtensions.pascalName}}));
-        }
-{{/vendorExtensions.guardsEmpty}}
-{{/required}}
-{{/cookieParams}}
-        string path = "{{{path}}}";
+{{#queryParams}}{{{vendorExtensions.cs.requiredGuard}}}{{/queryParams}}{{#headerParams}}{{{vendorExtensions.cs.requiredGuard}}}{{/headerParams}}{{#formParams}}{{{vendorExtensions.cs.requiredGuard}}}{{/formParams}}{{#cookieParams}}{{{vendorExtensions.cs.requiredGuard}}}{{/cookieParams}}        string path = "{{{path}}}";
         {{#pathParams}}
         path = path.Replace(
             "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
@@ -623,38 +557,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
                 operationId: "{{#lambda.stringLiteral}}{{{vendorExtensions.decidedCall.callSpecOperationId}}}{{/lambda.stringLiteral}}",
-                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{^vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callMultipleSuccesses}},
-                decodeByStatus: (status, body) =>
-                {
-{{#vendorExtensions.decidedCall.callSuccessResponses}}
-                    if ({{#isRange}}status is >= 200 and < 300{{/isRange}}{{^isRange}}status == {{statusCode}}{{/isRange}})
-                    {
-                        {{{returnType}}}? variant = Serializer.Deserialize<{{{returnType}}}>(body);
-                        return variant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(variant);
-                    }
-{{/vendorExtensions.decidedCall.callSuccessResponses}}
-                    /* An undeclared 2xx status names no schema: it decodes as the
-                       first declared success type that accepts the body, in
-                       declaration order. The last type's failure is the one raised. */
-{{#vendorExtensions.decidedCall.callSuccessResponses}}
-{{^isLast}}
-                    try
-                    {
-                        {{{returnType}}}? tried = Serializer.Deserialize<{{{returnType}}}>(body);
-                        if (tried is not null)
-                        {
-                            return new {{{vendorExtensions.op.successUnionType}}}(tried);
-                        }
-                    }
-                    catch (SerializationException) { }
-{{/isLast}}
-{{#isLast}}
-                    {{{returnType}}}? lastVariant = Serializer.Deserialize<{{{returnType}}}>(body);
-                    return lastVariant is null ? null : new {{{vendorExtensions.op.successUnionType}}}(lastVariant);
-{{/isLast}}
-{{/vendorExtensions.decidedCall.callSuccessResponses}}
-                }{{/vendorExtensions.decidedCall.callMultipleSuccesses}}{{/vendorExtensions.decidedCall.callStreamsAny}}{{#vendorExtensions.decidedCall.callStreamsSse}},
-                terminator: {{#hasSseTerminator}}"{{sseTerminator}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}}{{/vendorExtensions.decidedCall.callStreamsSse}}{{{vendorExtensions.cs.streamArguments}}},
+                urlTemplate: "{{#lambda.stringLiteral}}{{{path}}}{{/lambda.stringLiteral}}"{{{vendorExtensions.cs.decodeArguments}}}{{{vendorExtensions.cs.streamArguments}}},
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

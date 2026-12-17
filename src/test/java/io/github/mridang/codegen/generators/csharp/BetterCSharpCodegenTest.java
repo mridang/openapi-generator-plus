@@ -505,6 +505,8 @@ class BetterCSharpCodegenTest {
         .contains("throw new System.Text.Json.JsonException(\"Required property 'name' on Login was null\");")
         .contains("EqualityComparer<string>.Default.Equals(this.Name, other.Name)")
         .contains("ObjectSerializer.StructuralEquals(this.Tags, other.Tags)")
+        .contains("    public required string Name\n    {\n        get => _name;")
+        .contains("    [JsonPropertyName(\"tags\")]\n    public ")
         .contains("hash.Add(this.Name);")
         .contains("ObjectSerializer.StructuralHashCode(this.Tags));")
         .contains("sb.Append(\"Name=\").Append(")
@@ -532,5 +534,32 @@ class BetterCSharpCodegenTest {
     assertEquals("false", text.allowReservedLiteral());
     id.vendorExtensions.put("contentJson", true);
     assertEquals("            SerializeContentParameter(id, \"path\"),", text.pathValue());
+  }
+
+  @Test
+  @DisplayName("only a required Options field is checked, and the message names the operation")
+  void requiredOptionText() {
+    final CodegenParameter limit = new CodegenParameter();
+    limit.isHeaderParam = true;
+    limit.paramName = "limit";
+    limit.baseName = "limit";
+    limit.dataType = "string";
+    limit.vendorExtensions.put("pascalName", "Limit");
+    limit.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(limit, "string", "Limit", false));
+    final BetterCSharpCodegen.ParameterText text =
+        new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
+
+    assertEquals("", text.requiredGuard());
+    assertEquals("", text.nullOptionsGuard());
+    limit.required = true;
+    assertEquals(
+        "        RequireOption(options.Limit, nameof(options) + \".\" + nameof(options.Limit), "
+            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
+        text.requiredGuard());
+    assertEquals(
+        "            RequireOption(null, nameof(options) + \".Limit\", "
+            + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
+        text.nullOptionsGuard());
   }
 }

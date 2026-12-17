@@ -857,7 +857,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (op.pathParams != null) {
                 op.pathParams.forEach(BetterCSharpCodegen::decideNullGuard);
             }
-            attachTemplateText(op);
+            attachTemplateText(op, String.valueOf(operations.get("classname")),
+                    String.valueOf(additionalProperties.getOrDefault("sseTerminator", "")));
         }
         return result;
     }
@@ -994,6 +995,45 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + " was null\");\n        }\n";
         }
 
+        private String neverIgnored() {
+            return "    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]\n";
+        }
+
+        /** The declaration of the property, with the attributes its presence and default call for. */
+        public String declaration() {
+            final DecidedModel.Field field = decided();
+            final String wire = "    [JsonPropertyName(\"" + property.vendorExtensions.get("wireLiteral") + "\")]\n";
+            final String type = field.typeText();
+            final String name = field.name();
+            if (field.defaultText() != null) {
+                return (field.nullable() ? neverIgnored() : "") + wire
+                        + "    public " + type + " " + name + " { get; init; } = " + field.defaultText() + ";\n";
+            }
+            final StringBuilder out = new StringBuilder();
+            if (field.required()) {
+                out.append("    [JsonRequired]\n").append(field.nullable() ? neverIgnored() : "");
+            } else if (Boolean.TRUE.equals(property.vendorExtensions.get("writesNull"))) {
+                out.append(neverIgnored());
+            }
+            out.append(wire);
+            if (field.guarded()) {
+                final String backing = "_" + field.camelName();
+                return out.append("    public required ").append(type).append(' ').append(name)
+                        .append("\n    {\n        get => ").append(backing)
+                        .append(";\n        init => ").append(backing).append(" = value;\n    }\n\n")
+                        .append("    private readonly ").append(type).append(' ').append(backing)
+                        .append(" = null!;\n").toString();
+            }
+            out.append("    public ").append(field.required() ? "required " : "").append(type).append(' ')
+                    .append(name).append(" { get; init; }");
+            if (!field.required() && Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"))) {
+                out.append(" = global::").append(rootNamespace).append(".Models.")
+                        .append(property.vendorExtensions.get("siblingDefaultEnumType")).append('.')
+                        .append(property.vendorExtensions.get("siblingDefaultEnumVar")).append(';');
+            }
+            return out.append('\n').toString();
+        }
+
         /** The comparison of this property with the other record's. */
         public String equality() {
             final DecidedModel.Field field = decided();
@@ -1028,11 +1068,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /** Gives the operation and each of its parameters the C# text the API templates print. */
-    private static void attachTemplateText(CodegenOperation op) {
-        op.vendorExtensions.put("cs", new OperationText(op));
+    private static void attachTemplateText(CodegenOperation op, String apiClass, String sseTerminator) {
+        op.vendorExtensions.put("cs", new OperationText(op, sseTerminator));
         for (final List<CodegenParameter> params : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
-            params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p)));
+            params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p, apiClass + "." + op.operationId)));
         }
     }
 
@@ -1042,9 +1082,67 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     public static final class OperationText {
         private final CodegenOperation op;
+        private final String sseTerminator;
 
         OperationText(CodegenOperation op) {
+            this(op, "");
+        }
+
+        OperationText(CodegenOperation op, String sseTerminator) {
             this.op = op;
+            this.sseTerminator = sseTerminator;
+        }
+
+        /** The arguments that decode a response with several success schemas or end an event stream. */
+        public String decodeArguments() {
+            final StringBuilder out = new StringBuilder();
+            if (!call().callStreamsAny() && call().callMultipleSuccesses()) {
+                out.append(statusDecoder());
+            }
+            if (call().callStreamsSse()) {
+                out.append(",\n                terminator: ")
+                        .append(sseTerminator.isEmpty() ? "null" : "\"" + sseTerminator + "\"");
+            }
+            return out.toString();
+        }
+
+        private String statusDecoder() {
+            final List<?> rows = (List<?>) Objects.requireNonNull(call().callSuccessResponses());
+            final Object union = decorators().get("successUnionType");
+            final StringBuilder out = new StringBuilder(
+                    ",\n                decodeByStatus: (status, body) =>\n                {\n");
+            for (final Object entry : rows) {
+                final Map<?, ?> row = (Map<?, ?>) entry;
+                final Object type = row.get("returnType");
+                out.append("                    if (")
+                        .append(Boolean.TRUE.equals(row.get("isRange"))
+                                ? "status is >= 200 and < 300" : "status == " + row.get("statusCode"))
+                        .append(")\n                    {\n                        ").append(type)
+                        .append("? variant = Serializer.Deserialize<").append(type)
+                        .append(">(body);\n                        return variant is null ? null : new ")
+                        .append(union).append("(variant);\n                    }\n");
+            }
+            out.append("                    /* An undeclared 2xx status names no schema: it decodes as the\n")
+                    .append("                       first declared success type that accepts the body, in\n")
+                    .append("                       declaration order. The last type's failure is the one raised. */\n");
+            for (final Object entry : rows) {
+                final Map<?, ?> row = (Map<?, ?>) entry;
+                final Object type = row.get("returnType");
+                if (Boolean.TRUE.equals(row.get("isLast"))) {
+                    out.append("                    ").append(type)
+                            .append("? lastVariant = Serializer.Deserialize<").append(type)
+                            .append(">(body);\n                    return lastVariant is null ? null : new ")
+                            .append(union).append("(lastVariant);\n");
+                } else {
+                    out.append("                    try\n                    {\n                        ").append(type)
+                            .append("? tried = Serializer.Deserialize<").append(type)
+                            .append(">(body);\n                        if (tried is not null)\n")
+                            .append("                        {\n                            return new ").append(union)
+                            .append("(tried);\n                        }\n                    }\n")
+                            .append("                    catch (SerializationException) { }\n");
+                }
+            }
+            return out.append("                }").toString();
         }
 
         private DecidedCall call() {
@@ -1373,9 +1471,49 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     public static final class ParameterText {
         private final CodegenParameter p;
+        private final String call;
 
         ParameterText(CodegenParameter p) {
+            this(p, "");
+        }
+
+        ParameterText(CodegenParameter p, String call) {
             this.p = p;
+            this.call = call;
+        }
+
+        private String missing() {
+            return "\"Missing the required parameter '" + p.paramName + "' when calling " + call + "\"";
+        }
+
+        /** The check that reports a null Options object through this field, nothing for an optional one. */
+        public String nullOptionsGuard() {
+            return p.required
+                    ? "            RequireOption(null, nameof(options) + \"." + p.vendorExtensions.get("pascalName")
+                            + "\", " + missing() + ");\n"
+                    : "";
+        }
+
+        /** The checks that this field of the Options object is set and not empty, nothing for an optional one. */
+        public String requiredGuard() {
+            if (!p.required) {
+                return "";
+            }
+            final boolean nullableQuery = p.isQueryParam && decided().queryRequiredNullable();
+            final String field = "options." + p.vendorExtensions.get("pascalName");
+            final String name = "nameof(options) + \".\" + nameof(" + field + ")";
+            final StringBuilder out = new StringBuilder();
+            if (!nullableQuery) {
+                out.append("        RequireOption(").append(field).append(", ").append(name).append(", ")
+                        .append(missing()).append(");\n");
+            }
+            if (truthy(p.vendorExtensions.get("guardsEmpty"))) {
+                out.append("        if (").append(field)
+                        .append(nullableQuery ? " is { Length: 0 }" : ".ToString().Length == 0")
+                        .append(")\n        {\n            throw new ArgumentException(").append(missing())
+                        .append(", ").append(name).append(");\n        }\n");
+            }
+            return out.toString();
         }
 
         private DecidedParameter decided() {
