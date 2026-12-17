@@ -309,6 +309,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return processed;
     }
 
+    @Override
+    protected void printPagination(DecidedPagination paged, CodegenOperation op, Map<String, Object> view) {
+        view.put("cursorTypeArgument", paged.cursorTypeArgument("int", "None"));
+    }
+
     /**
      * What the {@code <op>_pages} methods of an api file need: the {@code Paginator}, the item
      * model (the operation's own imports cover the page model, not the model of its items) and
