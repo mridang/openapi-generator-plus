@@ -38,6 +38,514 @@ import org.openapitools.codegen.CodegenServer;
  */
 class BetterNodeCodegenTest {
 
+    private static void declareJsonContent(CodegenParameter parameter) {
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
+        parameter.setContent(content);
+    }
+
+    private static Map<String, String> requestValues(java.util.function.Consumer<CodegenParameter> kind) {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.paramName = "kind";
+        parameter.dataType = "string";
+        parameter.style = "form";
+        parameter.vendorExtensions.put("wireLiteral", "kind");
+        kind.accept(parameter);
+        parameter.vendorExtensions.put("decided",
+                io.github.mridang.codegen.generators.operation.DecidedParameter.of(parameter, "string", "Kind", true));
+        return BetterNodeCodegen.requestValues(parameter);
+    }
+
+    @Test
+    @DisplayName("a query value is written by its style, its joining and whether reserved characters stay")
+    void requestValuesOfAQueryParameter() {
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
+                requestValues(p -> p.isQueryParam = true).get("query"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'string', 'csv', 'form', false), true)",
+                requestValues(p -> {
+                    p.isQueryParam = true;
+                    p.isDate = true;
+                    p.collectionFormat = "csv";
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("query"));
+    }
+
+    @Test
+    @DisplayName("a path value is content, styled or styled with its reserved characters")
+    void requestValuesOfAPathParameter() {
+        assertEquals("ValueSerializer.serializeStyled('kind', kind, 'path', 'string', null, 'form', false) as string",
+                requestValues(p -> p.isPathParam = true).get("path"));
+        assertEquals("ValueSerializer.allowReservedInPath(ValueSerializer.serializeStyled('kind', kind, 'path', 'string', null, 'form', false) as string)",
+                requestValues(p -> {
+                    p.isPathParam = true;
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("path"));
+        assertEquals("ValueSerializer.encodePathSegment(ObjectSerializer.serialize(kind))",
+                requestValues(p -> {
+                    p.isPathParam = true;
+                    declareJsonContent(p);
+                }).get("path"));
+    }
+
+    @Test
+    @DisplayName("a header or cookie value is content or styled, and the items of a list of dates are cut")
+    void requestValuesOfHeadersAndCookies() {
+        assertEquals("ValueSerializer.serializeStyled('kind', options.kind, 'header', 'string', null, 'form', false) as string",
+                requestValues(p -> p.isHeaderParam = true).get("header"));
+        assertEquals("ObjectSerializer.serialize(options.kind)", requestValues(p -> {
+            p.isHeaderParam = true;
+            declareJsonContent(p);
+        }).get("header"));
+        final Map<String, String> cookie = requestValues(p -> {
+            p.isCookieParam = true;
+            p.items = new CodegenProperty();
+            p.items.isDate = true;
+        });
+        assertEquals("ValueSerializer.stringifyDates(options.kind)", cookie.get("cookiePairs"));
+        assertEquals("`${ ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDates(options.kind), 'cookie', 'string', null, 'form', false) }`",
+                cookie.get("cookie"));
+        assertEquals("ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(options.kind))", requestValues(p -> {
+            p.isCookieParam = true;
+            declareJsonContent(p);
+        }).get("cookie"));
+    }
+
+    @Test
+    @DisplayName("a form field is raw, styled, reserved or an encoded part")
+    void requestValuesOfFormFields() {
+        assertEquals("options.kind", requestValues(p -> p.isFormParam = true).get("form"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
+                requestValues(p -> {
+                    p.isFormParam = true;
+                    p.vendorExtensions.put("formStyled", true);
+                }).get("form"));
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'form', 'string', null, 'form', true), true)",
+                requestValues(p -> {
+                    p.isFormParam = true;
+                    p.vendorExtensions.put("allowReserved", true);
+                }).get("form"));
+        assertEquals("ValueSerializer.encodedPart(options.kind, null, [])", requestValues(p -> {
+            p.isFormParam = true;
+            p.vendorExtensions.put("partEncoded", true);
+        }).get("form"));
+        assertEquals("ValueSerializer.encodedPart(options.kind, 'text/csv', [['X-A', '1'], ['X-B', '2']])", requestValues(p -> {
+            p.isFormParam = true;
+            p.vendorExtensions.put("partEncoded", true);
+            p.vendorExtensions.put("partContentType", "text/csv");
+            p.vendorExtensions.put("partHeaders",
+                    List.of(Map.of("name", "X-A", "value", "1"), Map.of("name", "X-B", "value", "2")));
+        }).get("form"));
+    }
+
+    private static final io.github.mridang.codegen.generators.model.DocText DOC_TEXT =
+            new io.github.mridang.codegen.generators.model.DocText(NodeModelDescriptor.DESCRIPTOR);
+
+    @Test
+    @DisplayName("a schema's comment holds its description, its deprecation and its external documentation")
+    void schemaDocBlockByWhatIsKnown() {
+        assertEquals("", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, false));
+        assertEquals("/**\n * A thing.\n */\n", BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, false));
+        assertEquals("/**\n * @deprecated This schema is deprecated.\n */\n",
+                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, null, true));
+        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n */\n",
+                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", null, true));
+        final io.swagger.v3.oas.models.ExternalDocumentation docs = new io.swagger.v3.oas.models.ExternalDocumentation()
+                .url("https://example.com/items").description("More");
+        assertEquals("/**\n * @see {@link https://example.com/items} More\n */\n",
+                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, null, docs, false));
+        assertEquals("/**\n * A thing.\n *\n * @deprecated This schema is deprecated.\n"
+                        + " * @see {@link https://example.com/items} More\n */\n",
+                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, true));
+        // Pins current output, which is a defect: the description is replaced by the object's toString.
+        assertEquals("/**\n * " + DOC_TEXT.comment(docs.toString()) + "\n *\n"
+                        + " * @see {@link https://example.com/items} More\n */\n",
+                BetterNodeCodegen.schemaDocBlock(DOC_TEXT, "A thing.", docs, false));
+    }
+
+    @Test
+    @DisplayName("a described property has one comment holding its examples, constraints and notes")
+    void propertyDocBlockDescribed() {
+        final CodegenProperty property = new CodegenProperty();
+        property.description = "A size.";
+        property.example = "3";
+        property.pattern = "^a$";
+        property.setMinimum("1");
+        property.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "big", "value", "9")));
+        assertEquals("  /**\n   * A size.\n   * @example 3\n   * @example big - 9\n   * @pattern ^a$\n"
+                        + "   * @minimum 1\n   * @readonly\n   * @writeOnly\n   * @deprecated This property is deprecated.\n   */\n",
+                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
+    }
+
+    @Test
+    @DisplayName("an undescribed property has a comment per tag, or only its deprecation")
+    void propertyDocBlockUndescribed() {
+        final CodegenProperty property = new CodegenProperty();
+        assertEquals("", BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, false, false));
+        property.example = "3";
+        property.setMinLength(1);
+        property.setMaxLength(2);
+        property.setMaximum("5");
+        property.setMultipleOf(2);
+        property.setMinItems(0);
+        property.setMaxItems(4);
+        assertEquals("  /** @minLength 1 */\n  /** @maxLength 2 */\n  /** @maximum 5 */\n  /** @multipleOf 2 */\n"
+                        + "  /** @minItems 0 */\n  /** @maxItems 4 */\n  /** @example 3 */\n  /** @readonly */\n",
+                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, false, true, false));
+        assertEquals("  /** @deprecated This property is deprecated. */\n",
+                BetterNodeCodegen.propertyDocBlock(DOC_TEXT, property, true, true, true));
+    }
+
+    @Test
+    @DisplayName("the parameter list and the calls between the methods follow the request wrapper")
+    void signatureTextFollowsTheWrapperFields() {
+        final CodegenOperation op = new CodegenOperation();
+        op.vendorExtensions.put("op", Map.of(
+                "requestWrapperFields", List.of(
+                        Map.of("name", "id", "type", "string", "optional", false),
+                        Map.of("name", "options", "type", "ListOptions", "optional", true, "isOptions", true)),
+                "pagination", Map.of("requestParamName", "after")));
+        final Map<String, String> text = new HashMap<>();
+        BetterNodeCodegen.writeSignatureText(op, text);
+        assertEquals("id: string, options?: ListOptions", text.get("signature"));
+        assertEquals("id: string, options?: ListOptions, ", text.get("signatureLead"));
+        assertEquals("id, options", text.get("args"));
+        assertEquals("id, options, ", text.get("argsLead"));
+        assertEquals("id, { ...options, after: cursor }", text.get("argsCursor"));
+        assertEquals("id, { ...options, after: offset }", text.get("argsOffset"));
+        assertEquals("id, { ...options, after: pageNumber }", text.get("argsPageNumber"));
+        assertEquals("void", text.get("result"));
+        op.returnType = "Item";
+        BetterNodeCodegen.writeSignatureText(op, text);
+        assertEquals("Item", text.get("result"));
+    }
+
+    @Test
+    @DisplayName("an error response is documented by its body type when it has one")
+    void throwsDocsNameTheSchemaOrTheStatusClass() {
+        assertEquals("", BetterNodeCodegen.throwsDocs(null));
+        assertEquals("   * @throws ProblemError on HTTP 400 with a Problem body\n   * @throws NotFoundError on HTTP 404\n",
+                BetterNodeCodegen.throwsDocs(List.of(
+                        Map.of("hasSchema", true, "schemaClassName", "ProblemError", "schemaName", "Problem", "status", "400"),
+                        Map.of("hasSchema", false, "statusClassName", "NotFoundError", "status", "404"))));
+    }
+
+    @Test
+    @DisplayName("external documentation is one @see line")
+    void externalDocsTagLinksTheDocumentation() {
+        assertEquals("", BetterNodeCodegen.externalDocsTag(DOC_TEXT, null));
+        assertEquals("   * @see {@link https://example.com/items} More\n", BetterNodeCodegen.externalDocsTag(DOC_TEXT,
+                new io.swagger.v3.oas.models.ExternalDocumentation().url("https://example.com/items").description("More")));
+    }
+
+    private static CodegenOperation documented() {
+        final CodegenOperation op = new CodegenOperation();
+        final CodegenParameter path = new CodegenParameter();
+        path.paramName = "id";
+        path.description = "the id";
+        path.vendorExtensions.put("requiredLabel", " (required)");
+        op.pathParams.add(path);
+        final CodegenParameter query = new CodegenParameter();
+        query.paramName = "kind";
+        query.isDeprecated = true;
+        query.vendorExtensions.put("requiredLabel", " (optional)");
+        query.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "small", "value", "s")));
+        op.queryParams.add(query);
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.paramName = "body";
+        return op;
+    }
+
+    @Test
+    @DisplayName("the @param lines cover every parameter, its examples and the content-type selector")
+    void parameterDocsCoverEveryParameter() {
+        final CodegenOperation op = documented();
+        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true, "hasContentTypeSelector", true,
+                "effectiveConsumes", "text/csv",
+                "contentTypeOptions", List.of(Map.of("mediaTypeDoc", "text/csv"), Map.of("mediaTypeDoc", "text/plain"))));
+        assertEquals("   * @param id the id (required)\n"
+                        + "   * @param body \n"
+                        + "   * @param options options for query, header, form, and cookie parameters\n"
+                        + "   * @param options.kind  (optional) (deprecated)\n"
+                        + "   * @example options.kind: small - s\n"
+                        + "   * @param requestContentType optional request Content-Type; one of text/csv, text/plain."
+                        + " Defaults to the first declared type (text/csv) when omitted.\n",
+                BetterNodeCodegen.parameterDocs(DOC_TEXT, op));
+    }
+
+    @Test
+    @DisplayName("a paginator documents its path, body and options only")
+    void pageParameterDocsLeaveOutTheOptionFields() {
+        final CodegenOperation op = documented();
+        op.vendorExtensions.put("op", Map.of("hasOptionsParam", true));
+        assertEquals("   * @param id the id (required)\n   * @param body \n"
+                        + "   * @param options options for query, header, form, and cookie parameters\n",
+                BetterNodeCodegen.pageParameterDocs(DOC_TEXT, op));
+    }
+
+    private static Map<String, String> requestText(CodegenOperation op, Map<String, Object> decided) {
+        op.vendorExtensions.put("op", decided);
+        final Map<String, String> text = new HashMap<>();
+        new BetterNodeCodegen().writeRequestText(op, text);
+        return text;
+    }
+
+    @Test
+    @DisplayName("the body argument is the form, the body parameter or null, with its model names")
+    void requestTextOfTheBody() {
+        final CodegenOperation op = new CodegenOperation();
+        op.operationId = "listItems";
+        Map<String, String> text = requestText(op, Map.of("effectiveConsumes", "text/csv"));
+        assertEquals("null", text.get("bodyArgument"));
+        assertEquals("", text.get("bodyTypes"));
+        assertEquals("'text/csv'", text.get("contentType"));
+        assertEquals("listItems", text.get("operationId"));
+        op.operationIdOriginal = "list-items";
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.paramName = "item";
+        op.bodyParam.isModel = true;
+        op.bodyParam.baseType = "Item";
+        text = requestText(op, Map.of());
+        assertEquals("item", text.get("bodyArgument"));
+        assertEquals(",\n      'Item'", text.get("bodyTypes"));
+        assertEquals("list-items", text.get("operationId"));
+        op.bodyParam.isModel = false;
+        op.bodyParam.isArray = true;
+        op.bodyParam.items = new CodegenProperty();
+        op.bodyParam.items.isModel = true;
+        op.bodyParam.items.complexType = "Part";
+        assertEquals(",\n      'Part'", requestText(op, Map.of()).get("bodyTypes"));
+    }
+
+    @Test
+    @DisplayName("a form is sent as formBody, or as requestBody when the caller picks the content type")
+    void requestTextOfAForm() {
+        final CodegenOperation op = new CodegenOperation();
+        op.formParams.add(new CodegenParameter());
+        assertEquals("formBody", requestText(op, Map.of()).get("bodyArgument"));
+        final Map<String, String> text =
+                requestText(op, Map.of("hasContentTypeSelector", true, "effectiveConsumes", "text/csv"));
+        assertEquals("requestBody", text.get("bodyArgument"));
+        assertEquals("requestContentType ?? 'text/csv'", text.get("contentType"));
+    }
+
+    @Test
+    @DisplayName("declared error bodies are decoded by status")
+    void errorDecodersByStatus() {
+        final CodegenOperation op = new CodegenOperation();
+        assertEquals("      undefined,\n", BetterNodeCodegen.errorDecoders(op));
+        op.vendorExtensions.put("op", Map.of("hasErrorSchemaResponses", true, "errorSchemaResponses", List.of(
+                Map.of("status", "400", "schemaClassName", "ProblemError"),
+                Map.of("status", "404", "schemaClassName", "MissingError", "isLast", true))));
+        assertEquals("      {\n"
+                        + "        '400': (statusCode, responseHeaders, responseBody, request) =>\n"
+                        + "          ProblemError.fromErrorResponse(statusCode, responseHeaders, responseBody, request),\n"
+                        + "        '404': (statusCode, responseHeaders, responseBody, request) =>\n"
+                        + "          MissingError.fromErrorResponse(statusCode, responseHeaders, responseBody, request)\n"
+                        + "      },\n",
+                BetterNodeCodegen.errorDecoders(op));
+    }
+
+    @Test
+    @DisplayName("one of several success responses is matched by status and wrapped where the union needs it")
+    void memberTextByStatusAndWrapping() {
+        final Map<String, Object> plain = new HashMap<>(Map.of(
+                "statusCode", "201", "decodeJson", "decode(json)", "decodeValue", "decode(value)"));
+        BetterNodeCodegen.writeMemberText(plain);
+        assertEquals("statusCode === 201", plain.get("nodeCondition"));
+        assertEquals("decode(json)", plain.get("nodeFromJson"));
+        assertEquals("decode(value)", plain.get("nodeFromValue"));
+        final Map<String, Object> wrapped = new HashMap<>(Map.of("isRange", true, "wrapsReturn", true,
+                "wrapClass", "Result", "decodeJson", "decode(json)", "decodeWrappedValue", "decode(value)"));
+        BetterNodeCodegen.writeMemberText(wrapped);
+        assertEquals("statusCode >= 200 && statusCode < 300", wrapped.get("nodeCondition"));
+        assertEquals("new Result(decode(json))", wrapped.get("nodeFromJson"));
+        assertEquals("new Result(decode(value))", wrapped.get("nodeFromValue"));
+    }
+
+    @Test
+    @DisplayName("a property is declared optional, definitely assigned or with its default")
+    void fieldDeclarationByPresence() {
+        assertEquals("size?: number", BetterNodeCodegen.fieldDeclaration("size", false, "number", null));
+        assertEquals("size?: number = 1", BetterNodeCodegen.fieldDeclaration("size", false, "number", "1"));
+        assertEquals("size!: number", BetterNodeCodegen.fieldDeclaration("size", true, "number", null));
+        assertEquals("size: number = 1", BetterNodeCodegen.fieldDeclaration("size", true, "number", "1"));
+    }
+
+    private static CodegenProperty leaf(java.util.function.Consumer<CodegenProperty> kind) {
+        final CodegenProperty property = new CodegenProperty();
+        property.isPrimitiveType = true;
+        kind.accept(property);
+        return property;
+    }
+
+    private static String argument(String type, String kind) {
+        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "')\n";
+    }
+
+    @Test
+    @DisplayName("an element is decoded by its primitive kind")
+    void elementArgumentByPrimitiveKind() {
+        assertEquals(argument("number", "int32"), BetterNodeCodegen.elementArgument(leaf(p -> p.isInteger = true)));
+        assertEquals(argument("number", "int64"), BetterNodeCodegen.elementArgument(leaf(p -> p.isLong = true)));
+        assertEquals(argument("bigint", "bigint"), BetterNodeCodegen.elementArgument(leaf(p -> {
+            p.isLong = true;
+            p.vendorExtensions.put("isBigint", true);
+        })));
+        assertEquals(argument("boolean", "boolean"), BetterNodeCodegen.elementArgument(leaf(p -> p.isBoolean = true)));
+        assertEquals(argument("number", "double"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDouble = true)));
+        assertEquals(argument("number", "double"), BetterNodeCodegen.elementArgument(leaf(p -> p.isFloat = true)));
+        assertEquals(argument("string", "string"), BetterNodeCodegen.elementArgument(leaf(p -> p.isString = true)));
+        assertEquals(argument("Uint8Array", "byte"), BetterNodeCodegen.elementArgument(leaf(p -> p.isByteArray = true)));
+        assertEquals(argument("Date | null", "date"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDateTime = true)));
+        assertEquals(argument("string | null", "plainDate"), BetterNodeCodegen.elementArgument(leaf(p -> p.isDate = true)));
+        assertEquals("(x: unknown) => x as unknown\n", BetterNodeCodegen.elementArgument(leaf(p -> p.dataType = "unknown")));
+    }
+
+    @Test
+    @DisplayName("a nullable element says so, a decimal one names its wire form")
+    void elementArgumentNullableAndDecimal() {
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32', true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.isInteger = true;
+                    p.isNullable = true;
+                })));
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.vendorExtensions.put("isDecimalLeaf", true);
+                    p.vendorExtensions.put("isStringDecimalLeaf", true);
+                })));
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeDecimal(x, false, true)\n",
+                BetterNodeCodegen.elementArgument(leaf(p -> {
+                    p.vendorExtensions.put("isDecimalLeaf", true);
+                    p.isNullable = true;
+                })));
+    }
+
+    @Test
+    @DisplayName("an element that is a model, an enum or a container is decoded as that")
+    void elementArgumentModelsEnumsAndContainers() {
+        final CodegenProperty model = new CodegenProperty();
+        model.complexType = "Item";
+        assertEquals("Item\n", BetterNodeCodegen.elementArgument(model));
+        final CodegenProperty inline = leaf(p -> {
+            p.isEnum = true;
+            p.dataType = "'a'";
+        });
+        assertEquals("(x: unknown) => x as 'a'\n", BetterNodeCodegen.elementArgument(inline));
+        final CodegenProperty named = leaf(p -> {
+            p.isEnumRef = true;
+            p.dataType = "Kind";
+        });
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeEnum<Kind>(x, Kind as unknown as Record<string, unknown>)\n",
+                BetterNodeCodegen.elementArgument(named));
+        final CodegenProperty list = new CodegenProperty();
+        list.isArray = true;
+        list.items = model;
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n",
+                BetterNodeCodegen.elementArgument(list));
+        final CodegenProperty map = new CodegenProperty();
+        map.isMap = true;
+        map.items = list;
+        assertEquals("(x: unknown) => ObjectSerializer.deserializeMap(x, (x: unknown) => ObjectSerializer.deserializeArray(x, Item\n)\n)\n",
+                BetterNodeCodegen.elementArgument(map));
+    }
+
+    private static CodegenOperation returning(String type, java.util.function.Consumer<CodegenProperty> kind) {
+        final CodegenOperation op = new CodegenOperation();
+        op.returnType = type;
+        op.returnBaseType = type;
+        op.returnProperty = new CodegenProperty();
+        kind.accept(op.returnProperty);
+        return op;
+    }
+
+    @Test
+    @DisplayName("the response decoder follows the return type")
+    void responseDecoderByReturnType() {
+        assertEquals("null", BetterNodeCodegen.responseDecoder(new CodegenOperation()));
+        assertEquals("(json: unknown) => ObjectSerializer.deserialize(json, Item)!",
+                BetterNodeCodegen.responseDecoder(returning("Item", p -> { })));
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeEnum<Kind>(json, Kind as unknown as Record<string, unknown>)",
+                BetterNodeCodegen.responseDecoder(returning("Kind", p -> p.isEnumRef = true)));
+        final CodegenOperation text = returning("string", p -> { });
+        text.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => json as string", BetterNodeCodegen.responseDecoder(text));
+        text.returnProperty.isEnumRef = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeEnum<string>(json, string as unknown as Record<string, unknown>)",
+                BetterNodeCodegen.responseDecoder(text));
+        final CodegenOperation bytes = returning("Uint8Array", p -> p.isByteArray = true);
+        bytes.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.decodeBase64(json as string)",
+                BetterNodeCodegen.responseDecoder(bytes));
+        bytes.returnProperty.isBinary = true;
+        assertEquals("(json: unknown) => ObjectSerializer.toBinary(json)", BetterNodeCodegen.responseDecoder(bytes));
+        final CodegenOperation decimal = returning("Decimal", p -> p.vendorExtensions.put("isDecimalLeaf", true));
+        decimal.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeDecimal(json, false)!",
+                BetterNodeCodegen.responseDecoder(decimal));
+        final CodegenOperation big = returning("bigint", p -> p.vendorExtensions.put("isBigint", true));
+        big.returnTypeIsPrimitive = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint')",
+                BetterNodeCodegen.responseDecoder(big));
+    }
+
+    @Test
+    @DisplayName("a list, set or map response decodes each element")
+    void responseDecoderContainers() {
+        final CodegenProperty element = new CodegenProperty();
+        element.complexType = "Item";
+        final CodegenOperation op = returning("Array<Item>", p -> p.items = element);
+        op.isArray = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeArray(json, Item\n)",
+                BetterNodeCodegen.responseDecoder(op));
+        op.returnProperty.setUniqueItems(true);
+        assertEquals("(json: unknown) => new Set(ObjectSerializer.deserializeArray(json, Item\n))",
+                BetterNodeCodegen.responseDecoder(op));
+        op.isArray = false;
+        op.isMap = true;
+        assertEquals("(json: unknown) => ObjectSerializer.deserializeMap(json, Item\n)",
+                BetterNodeCodegen.responseDecoder(op));
+    }
+
+    @Test
+    @DisplayName("the response kind is bytes, text or a model")
+    void responseKindByReturnType() {
+        assertEquals("undefined", BetterNodeCodegen.responseKind(new CodegenOperation()));
+        final CodegenOperation bare = new CodegenOperation();
+        bare.returnType = "Item";
+        assertEquals("'model'", BetterNodeCodegen.responseKind(bare));
+        assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isBinary = true)));
+        assertEquals("'binary'", BetterNodeCodegen.responseKind(returning("Blob", p -> p.isFile = true)));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Uint8Array", p -> p.isByteArray = true)));
+        assertEquals("'string'", BetterNodeCodegen.responseKind(returning("string", p -> p.isString = true)));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Kind", p -> {
+            p.isString = true;
+            p.isEnumRef = true;
+        })));
+        assertEquals("'model'", BetterNodeCodegen.responseKind(returning("Item", p -> { })));
+    }
+
+    @Test
+    @DisplayName("the request is authenticated as the operation's security says")
+    void securityArgumentBySecurity() {
+        final CodegenOperation op = new CodegenOperation();
+        final Map<String, Object> decided = new HashMap<>();
+        op.vendorExtensions.put("op", decided);
+        assertEquals("undefined", BetterNodeCodegen.securityArgument(op));
+        decided.put("securityNone", true);
+        assertEquals("NO_AUTH", BetterNodeCodegen.securityArgument(op));
+        decided.put("hasSecuritySchemes", true);
+        decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "basic"), Map.of("schemeId", "bearer")));
+        assertEquals("this.resolveSchemeAuth(['basic', 'bearer'])", BetterNodeCodegen.securityArgument(op));
+        decided.put("hasAllOfGroup", true);
+        decided.put("securityAlternatives", List.of(
+                Map.of("schemeIds", List.of(Map.of("schemeId", "key"), Map.of("schemeId", "basic"))),
+                Map.of("schemeIds", List.of(Map.of("schemeId", "bearer")))));
+        assertEquals("this.resolveRequirementAuth([['key', 'basic'], ['bearer']])",
+                BetterNodeCodegen.securityArgument(op));
+    }
+
     @Test
     void quotesAPlainName() {
         assertEquals("'X-Api-Key'", BetterNodeCodegen.quoteSingle("X-Api-Key"));

@@ -62,7 +62,7 @@
         a%252Fb). Encode once, in the serializer. A format date value is cut
         to its date part first and then styled like any other value, so a
         matrix or label style still applies. }}
-    path = path.replace(`{${'{{{vendorExtensions.wireLiteral}}}'}}`, () => {{#vendorExtensions.decided.queryContent}}ValueSerializer.encodePathSegment(ObjectSerializer.serialize({{paramName}})){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}{{#vendorExtensions.decided.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.decided.pathAllowReserved}}ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate({{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'path', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) as string{{#vendorExtensions.decided.pathAllowReserved}}){{/vendorExtensions.decided.pathAllowReserved}}{{/vendorExtensions.decided.queryContent}});
+    path = path.replace(`{${'{{{vendorExtensions.wireLiteral}}}'}}`, () => {{{vendorExtensions.nodeText.path}}});
 {{/pathParams}}
 {{#servers}}
 {{#-first}}
@@ -86,24 +86,24 @@
     if (options?.{{paramName}} == null) {
       queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
     } else {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'query', '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{#vendorExtensions.decided.queryStyledAllowEmpty}}
     if (options?.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'query', '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
     if (options?.{{paramName}} != null) {
-      queryParams['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'query', '{{{dataType}}}', {{#vendorExtensions.decided.paramCollectionFormat}}'{{collectionFormat}}'{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}null{{/vendorExtensions.decided.paramCollectionFormat}}, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}});
+      queryParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.query}}};
     }
 {{/vendorExtensions.decided.queryStyled}}
 {{/queryParams}}
     const headerParams: Record<string, string> = {};
 {{#headerParams}}
     if (options?.{{paramName}} != null) {
-      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.queryContent}}ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'header', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) as string{{/vendorExtensions.decided.queryContent}};
+      headerParams['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.header}}};
     }
 {{/headerParams}}
 {{#hasCookieParams}}
@@ -111,7 +111,7 @@
 {{#cookieParams}}
 {{#vendorExtensions.decided.cookieStyle}}
     if (options?.{{paramName}} != null) {
-      const {{paramName}}CookiePairs = ValueSerializer.cookiePairs('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, {{isExplode}});
+      const {{paramName}}CookiePairs = ValueSerializer.cookiePairs('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.nodeText.cookiePairs}}}, {{isExplode}});
       if ({{paramName}}CookiePairs !== '') {
         cookieParts.push({{paramName}}CookiePairs);
       }
@@ -119,7 +119,7 @@
 {{/vendorExtensions.decided.cookieStyle}}
 {{^vendorExtensions.decided.cookieStyle}}
     if (options?.{{paramName}} != null) {
-      const {{paramName}}CookieValue = {{#vendorExtensions.decided.queryContent}}ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(options.{{paramName}})){{/vendorExtensions.decided.queryContent}}{{^vendorExtensions.decided.queryContent}}`${ ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'cookie', '{{{dataType}}}', null, '{{style}}', {{isExplode}}) }`{{/vendorExtensions.decided.queryContent}};
+      const {{paramName}}CookieValue = {{{vendorExtensions.nodeText.cookie}}};
       /* F840: a cookie value is sent exactly as given when every character is
        * an RFC 6265 cookie-octet (a value the caller percent-encoded stays as
        * written). Any other character, a space, comma, semicolon, quote,
@@ -143,12 +143,7 @@
     const formBody: Record<string, unknown> = {};
 {{#formParams}}
     if (options?.{{paramName}} != null) {
-{{#vendorExtensions.decided.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}, 'query', '{{{dataType}}}', null, '{{style}}', {{isExplode}}), {{#vendorExtensions.decided.formAllowReserved}}true{{/vendorExtensions.decided.formAllowReserved}}{{^vendorExtensions.decided.formAllowReserved}}false{{/vendorExtensions.decided.formAllowReserved}});
-{{/vendorExtensions.decided.formStyled}}
-{{^vendorExtensions.decided.formStyled}}
-      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{#vendorExtensions.decided.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.decided.partEncoded}}{{#vendorExtensions.decided.formAllowReserved}}ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.paramDate}}ValueSerializer.stringifyDate(options.{{paramName}}){{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{#items}}{{#isDate}}ValueSerializer.stringifyDates({{/isDate}}{{/items}}options.{{paramName}}{{#items}}{{#isDate}}){{/isDate}}{{/items}}{{/vendorExtensions.decided.paramDate}}{{#vendorExtensions.decided.formAllowReserved}}, 'form', '{{{dataType}}}', null, 'form', true), true){{/vendorExtensions.decided.formAllowReserved}}{{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}'{{{vendorExtensions.param.partContentType}}}'{{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}null{{/vendorExtensions.decided.partContentType}}, [{{#vendorExtensions.decided.partHeaders}}['{{name}}', '{{{value}}}']{{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}};
-{{/vendorExtensions.decided.formStyled}}
+      formBody['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.nodeText.form}}};
     }
 {{/formParams}}
 {{#vendorExtensions.decided.opHasContentTypeSelector}}

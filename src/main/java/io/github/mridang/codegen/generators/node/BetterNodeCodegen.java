@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.generators.operation.SuccessResponses;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.auth.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
 import io.github.mridang.codegen.generators.files.FileCondition;
@@ -21,6 +22,9 @@ import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import java.nio.file.Path;
+import com.samskivert.mustache.Escapers;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -35,6 +39,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -742,6 +747,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         objs.put("usesValueSerializer", usesValueSerializer(objs));
         objs.put("usesObjectSerializer", usesObjectSerializer(objs));
+        if (operations != null && operations.get("operation") instanceof List) {
+            for (final Object op : (List<?>) operations.get("operation")) {
+                writeCallText((CodegenOperation) op);
+            }
+        }
         return objs;
     }
 
@@ -1107,6 +1117,471 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         || leaf.isBinary
                         || Boolean.TRUE.equals(leaf.vendorExtensions.get("isDecimalLeaf"))
                         || Boolean.TRUE.equals(leaf.vendorExtensions.get("isBigint")));
+    }
+
+    /** Puts the arguments of the request call that depend on the operation on it, as {@code nodeText}. */
+    private void writeCallText(CodegenOperation op) {
+        final Map<String, String> text = new HashMap<>();
+        text.put("decoder", Boolean.TRUE.equals(nodeOpFlag(op, "hasMultiple2xx")) ? "" : responseDecoder(op) + ",");
+        text.put("security", securityArgument(op));
+        text.put("binaryBody", Boolean.toString(op.bodyParam != null && op.bodyParam.isBinary));
+        text.put("responseKind", responseKind(op));
+        writeSignatureText(op, text);
+        writeRequestText(op, text);
+        writeDocText(op, text);
+        op.vendorExtensions.put("nodeText", text);
+        for (final List<CodegenParameter> params : List.of(op.pathParams, op.queryParams, op.headerParams,
+                op.cookieParams, op.formParams)) {
+            params.forEach(parameter -> parameter.vendorExtensions.put("nodeText", requestValues(parameter)));
+        }
+    }
+
+    /** The parameter list of the operation's methods, and the argument lists of the calls between them. */
+    static void writeSignatureText(CodegenOperation op, Map<String, String> text) {
+        final Object declared = nodeOpFlag(op, "requestWrapperFields");
+        final Object pagination = nodeOpFlag(op, "pagination");
+        final Object named = pagination instanceof Map ? ((Map<?, ?>) pagination).get("requestParamName") : null;
+        final String cursorOption = named == null ? "" : Escapers.HTML.escape(named.toString());
+        final List<String> signature = new ArrayList<>();
+        final List<String> args = new ArrayList<>();
+        final List<String> cursor = new ArrayList<>();
+        final List<String> offset = new ArrayList<>();
+        final List<String> pageNumber = new ArrayList<>();
+        for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> field = (Map<?, ?>) entry;
+            final String name = String.valueOf(field.get("name"));
+            signature.add(name + (Boolean.TRUE.equals(field.get("optional")) ? "?" : "") + ": " + field.get("type"));
+            args.add(name);
+            final boolean options = Boolean.TRUE.equals(field.get("isOptions"));
+            final String spread = "{ ...options, " + cursorOption + ": ";
+            cursor.add(options ? spread + "cursor }" : name);
+            offset.add(options ? spread + "offset }" : name);
+            pageNumber.add(options ? spread + "pageNumber }" : name);
+        }
+        text.put("signature", String.join(", ", signature));
+        text.put("signatureLead", signature.stream().map(part -> part + ", ").collect(Collectors.joining()));
+        text.put("args", String.join(", ", args));
+        text.put("argsLead", args.stream().map(part -> part + ", ").collect(Collectors.joining()));
+        text.put("argsCursor", String.join(", ", cursor));
+        text.put("argsOffset", String.join(", ", offset));
+        text.put("argsPageNumber", String.join(", ", pageNumber));
+        text.put("result", op.returnType == null || op.returnType.isEmpty() ? "void" : op.returnType);
+    }
+
+    /** The arguments of the request call that follow from the body and the declared error responses. */
+    void writeRequestText(CodegenOperation op, Map<String, String> text) {
+        final boolean form = op.getHasFormParams();
+        final boolean selector = truthy(nodeOpFlag(op, "hasContentTypeSelector"));
+        final Object consumes = nodeOpFlag(op, "effectiveConsumes");
+        final String first = "'" + (consumes == null ? "" : Escapers.HTML.escape(consumes.toString())) + "'";
+        text.put("contentType", selector ? "requestContentType ?? " + first : first);
+        final CodegenParameter body = form ? null : op.bodyParam;
+        text.put("bodyArgument", form ? (selector ? "requestBody" : "formBody") : body == null ? "null" : body.paramName);
+        final StringBuilder types = new StringBuilder();
+        if (body != null && body.isModel) {
+            types.append(",\n      ").append(toStringLiteral(body.baseType));
+        }
+        if (body != null && body.isArray && body.items != null && body.items.isModel) {
+            types.append(",\n      ").append(toStringLiteral(body.items.complexType));
+        }
+        text.put("bodyTypes", types.toString());
+        text.put("operationId", op.operationIdOriginal == null ? op.operationId : op.operationIdOriginal);
+        text.put("errorDecoders", errorDecoders(op));
+        text.put("returnTag", op.returnType == null || op.returnType.isEmpty()
+                ? "" : "   * @return " + op.returnType + "\n");
+        final Object members = nodeOpFlag(op, "successResponses");
+        for (final Object entry : members instanceof List ? (List<?>) members : List.of()) {
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> member = (Map<String, Object>) entry;
+            writeMemberText(member);
+        }
+    }
+
+    /** The condition and the two decoding expressions of one of several success responses. */
+    static void writeMemberText(Map<String, Object> member) {
+        member.put("nodeCondition", truthy(member.get("isRange"))
+                ? "statusCode >= 200 && statusCode < 300" : "statusCode === " + member.get("statusCode"));
+        final boolean wraps = truthy(member.get("wrapsReturn"));
+        final String open = wraps ? "new " + member.get("wrapClass") + "(" : "";
+        final String close = wraps ? ")" : "";
+        member.put("nodeFromJson", open + orEmpty(member.get("decodeJson")) + close);
+        member.put("nodeFromValue", open + orEmpty(member.get(wraps ? "decodeWrappedValue" : "decodeValue")) + close);
+    }
+
+    private static String orEmpty(@Nullable Object value) {
+        return value == null ? "" : value.toString();
+    }
+
+    /** The map from an error status to the function that decodes its body, or {@code undefined}. */
+    static String errorDecoders(CodegenOperation op) {
+        if (!truthy(nodeOpFlag(op, "hasErrorSchemaResponses"))) {
+            return "      undefined,\n";
+        }
+        final StringBuilder out = new StringBuilder("      {\n");
+        final Object responses = nodeOpFlag(op, "errorSchemaResponses");
+        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
+            final Map<?, ?> response = (Map<?, ?>) entry;
+            out.append("        '").append(response.get("status"))
+                    .append("': (statusCode, responseHeaders, responseBody, request) =>\n          ")
+                    .append(response.get("schemaClassName"))
+                    .append(".fromErrorResponse(statusCode, responseHeaders, responseBody, request)")
+                    .append(truthy(response.get("isLast")) ? "" : ",")
+                    .append('\n');
+        }
+        return out.append("      },\n").toString();
+    }
+
+    /** The lines of the operation's documentation comments that depend on what the operation declares. */
+    private void writeDocText(CodegenOperation op, Map<String, String> text) {
+        final DocText doc = docText();
+        text.put("deprecatedMember", op.isDeprecated ? "  /** @deprecated This operation is deprecated. */\n" : "");
+        text.put("deprecatedTag", op.isDeprecated ? "   * @deprecated This operation is deprecated.\n" : "");
+        text.put("externalDocsTag", externalDocsTag(doc, op.externalDocs));
+        text.put("throwsDocs", throwsDocs(nodeOpFlag(op, "errorResponses")));
+        text.put("paramDocs", parameterDocs(doc, op));
+        text.put("pageParamDocs", pageParameterDocs(doc, op));
+    }
+
+    /** The {@code @see} line that links the operation's external documentation, empty when it has none. */
+    static String externalDocsTag(DocText doc, @Nullable ExternalDocumentation docs) {
+        if (docs == null) {
+            return "";
+        }
+        return "   * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
+                + doc.line(docs.getDescription() == null ? "" : docs.getDescription()) + "\n";
+    }
+
+    /** One {@code @throws} line per declared error response. */
+    static String throwsDocs(@Nullable Object responses) {
+        final StringBuilder out = new StringBuilder();
+        for (final Object entry : responses instanceof List ? (List<?>) responses : List.of()) {
+            final Map<?, ?> response = (Map<?, ?>) entry;
+            final boolean typed = Boolean.TRUE.equals(response.get("hasSchema"));
+            out.append("   * @throws ")
+                    .append(response.get(typed ? "schemaClassName" : "statusClassName"))
+                    .append(" on HTTP ")
+                    .append(response.get("status"))
+                    .append(typed ? " with a " + response.get("schemaName") + " body" : "")
+                    .append('\n');
+        }
+        return out.toString();
+    }
+
+    private static final String OPTIONS_PARAM_DOC =
+            "   * @param options options for query, header, form, and cookie parameters\n";
+
+    /** The {@code @param} lines of a method that sends the request. */
+    static String parameterDocs(DocText doc, CodegenOperation op) {
+        final StringBuilder out = new StringBuilder();
+        op.pathParams.forEach(p -> appendParameterDoc(out, doc, p, ""));
+        if (op.bodyParam != null) {
+            appendParameterDoc(out, doc, op.bodyParam, "");
+        }
+        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
+            out.append(OPTIONS_PARAM_DOC);
+        }
+        for (final List<CodegenParameter> params
+                : List.of(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            params.forEach(p -> appendParameterDoc(out, doc, p, "options."));
+        }
+        if (truthy(nodeOpFlag(op, "hasContentTypeSelector"))) {
+            final List<String> types = new ArrayList<>();
+            final Object options = nodeOpFlag(op, "contentTypeOptions");
+            for (final Object option : options instanceof List ? (List<?>) options : List.of()) {
+                types.add(String.valueOf(((Map<?, ?>) option).get("mediaTypeDoc")));
+            }
+            final Object first = nodeOpFlag(op, "effectiveConsumes");
+            out.append("   * @param requestContentType optional request Content-Type; one of ")
+                    .append(String.join(", ", types))
+                    .append(". Defaults to the first declared type (")
+                    .append(first == null ? "" : Escapers.HTML.escape(first.toString()))
+                    .append(") when omitted.\n");
+        }
+        return out.toString();
+    }
+
+    /** The {@code @param} lines of a method that returns a paginator. */
+    static String pageParameterDocs(DocText doc, CodegenOperation op) {
+        final StringBuilder out = new StringBuilder();
+        op.pathParams.forEach(p -> appendParameterLine(out, doc, p, "").append('\n'));
+        if (op.bodyParam != null) {
+            appendParameterLine(out, doc, op.bodyParam, "").append('\n');
+        }
+        if (truthy(nodeOpFlag(op, "hasOptionsParam"))) {
+            out.append(OPTIONS_PARAM_DOC);
+        }
+        return out.toString();
+    }
+
+    private static StringBuilder appendParameterLine(StringBuilder out, DocText doc, CodegenParameter parameter,
+            String prefix) {
+        final Object label = parameter.vendorExtensions.get("requiredLabel");
+        return out.append("   * @param ").append(prefix).append(parameter.paramName).append(' ')
+                .append(doc.line(parameter.description == null ? "" : parameter.description))
+                .append(label == null ? "" : label);
+    }
+
+    private static void appendParameterDoc(StringBuilder out, DocText doc, CodegenParameter parameter,
+            String prefix) {
+        appendParameterLine(out, doc, parameter, prefix).append(parameter.isDeprecated ? " (deprecated)" : "")
+                .append('\n');
+        final Object named = parameter.vendorExtensions.get("pluralExamples");
+        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) example;
+            out.append("   * @example ").append(prefix).append(parameter.paramName).append(": ")
+                    .append(doc.line(entry.get("summary") + " - " + entry.get("value"))).append('\n');
+        }
+    }
+
+    private static boolean truthy(@Nullable Object value) {
+        return value != null && !Boolean.FALSE.equals(value);
+    }
+
+    /** How a parameter's value is written into each part of a request, by the name a template prints. */
+    static Map<String, String> requestValues(CodegenParameter parameter) {
+        final DecidedParameter decided = Objects.requireNonNull(
+                (DecidedParameter) parameter.vendorExtensions.get("decided"), "the parameter is decided");
+        final String local = "options." + parameter.paramName;
+        final boolean content = decided.queryContent();
+        final Map<String, String> text = new HashMap<>();
+        if (parameter.isPathParam) {
+            final String styled = styledValue(parameter, parameter.paramName, "path", "null") + " as string";
+            text.put("path", content
+                    ? "ValueSerializer.encodePathSegment(ObjectSerializer.serialize(" + parameter.paramName + "))"
+                    : decided.pathAllowReserved() ? "ValueSerializer.allowReservedInPath(" + styled + ")" : styled);
+        }
+        if (parameter.isQueryParam) {
+            final String joining = parameter.collectionFormat == null || parameter.collectionFormat.isEmpty()
+                    ? "null" : "'" + parameter.collectionFormat + "'";
+            text.put("query", "ValueSerializer.maybeAllowReserved(" + styledValue(parameter, local, "query", joining)
+                    + ", " + decided.allowReserved() + ")");
+        }
+        if (parameter.isHeaderParam) {
+            text.put("header", content ? "ObjectSerializer.serialize(" + local + ")"
+                    : styledValue(parameter, local, "header", "null") + " as string");
+        }
+        if (parameter.isCookieParam) {
+            text.put("cookiePairs", dateAware(parameter, local));
+            text.put("cookie", content
+                    ? "ValueSerializer.encodeCookieComponent(ObjectSerializer.serialize(" + local + "))"
+                    : "`${ " + styledValue(parameter, local, "cookie", "null") + " }`");
+        }
+        if (parameter.isFormParam) {
+            text.put("form", formValue(parameter, decided, local));
+        }
+        return text;
+    }
+
+    private static String formValue(CodegenParameter parameter, DecidedParameter decided, String local) {
+        if (decided.formStyled()) {
+            return "ValueSerializer.maybeAllowReserved(" + styledValue(parameter, local, "query", "null") + ", "
+                    + decided.formAllowReserved() + ")";
+        }
+        String value = dateAware(parameter, local);
+        if (decided.formAllowReserved()) {
+            value = "ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('" + wireLiteral(parameter)
+                    + "', " + value + ", 'form', '" + parameter.dataType + "', null, 'form', true), true)";
+        }
+        if (!decided.partEncoded()) {
+            return value;
+        }
+        final Object contentType = decided.partContentType();
+        final List<String> headers = new ArrayList<>();
+        final Object declared = decided.partHeaders();
+        for (final Object header : declared instanceof List ? (List<?>) declared : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) header;
+            headers.add("['" + entry.get("name") + "', '" + entry.get("value") + "']");
+        }
+        return "ValueSerializer.encodedPart(" + value + ", "
+                + (contentType == null || "".equals(contentType) ? "null" : "'" + contentType + "'")
+                + ", [" + String.join(", ", headers) + "])";
+    }
+
+    private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {
+        return "ValueSerializer.serializeStyled('" + wireLiteral(parameter) + "', " + dateAware(parameter, value)
+                + ", '" + location + "', '" + parameter.dataType + "', " + joining + ", '"
+                + (parameter.style == null ? "" : parameter.style) + "', " + parameter.isExplode + ")";
+    }
+
+    /** A full date is cut to its date part before it is written, in the value or in its items. */
+    private static String dateAware(CodegenParameter parameter, String value) {
+        if (parameter.isDate) {
+            return "ValueSerializer.stringifyDate(" + value + ")";
+        }
+        return parameter.items != null && parameter.items.isDate
+                ? "ValueSerializer.stringifyDates(" + value + ")" : value;
+    }
+
+    private static String wireLiteral(CodegenParameter parameter) {
+        final Object literal = parameter.vendorExtensions.get("wireLiteral");
+        return literal == null ? "" : literal.toString();
+    }
+
+    /** The function that decodes the body of the single success response, or {@code null}. */
+    static String responseDecoder(CodegenOperation op) {
+        if (op.returnType == null || op.returnType.isEmpty()) {
+            return "null";
+        }
+        final CodegenProperty property = op.returnProperty;
+        final String items = property == null || property.items == null ? "" : elementArgument(property.items);
+        final StringBuilder out = new StringBuilder();
+        if (op.isArray && property != null) {
+            final String array = "ObjectSerializer.deserializeArray(json, " + items + ")";
+            out.append("(json: unknown) => ").append(property.getUniqueItems() ? "new Set(" + array + ")" : array);
+        }
+        if (op.isMap) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeMap(json, ").append(items).append(')');
+        }
+        if (op.isArray || op.isMap || property == null) {
+            return out.toString();
+        }
+        final String asEnum = "(json: unknown) => ObjectSerializer.deserializeEnum<" + op.returnType + ">(json, "
+                + op.returnType + " as unknown as Record<string, unknown>)";
+        if (!op.returnTypeIsPrimitive) {
+            return property.isEnumRef ? asEnum
+                    : "(json: unknown) => ObjectSerializer.deserialize(json, " + op.returnBaseType + ")!";
+        }
+        if (property.isByteArray) {
+            return property.isBinary ? "(json: unknown) => ObjectSerializer.toBinary(json)"
+                    : "(json: unknown) => ObjectSerializer.decodeBase64(json as string)";
+        }
+        if (property.isEnumRef) {
+            return asEnum;
+        }
+        final boolean decimal = flagged(property, "isDecimalLeaf");
+        final boolean bigint = flagged(property, "isBigint");
+        if (decimal) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeDecimal(json, ")
+                    .append(flagged(property, "isStringDecimalLeaf")).append(")!");
+        }
+        if (bigint) {
+            out.append("(json: unknown) => ObjectSerializer.deserializeLeaf<bigint>(json, 'bigint')");
+        } else if (!decimal) {
+            out.append("(json: unknown) => json as ").append(op.returnType);
+        }
+        return out.toString();
+    }
+
+    /**
+     * The function that decodes one element of a list or map, however deeply nested. An enum or a date is
+     * recognised before a model, so neither is mistaken for a model class.
+     */
+    static String elementArgument(CodegenProperty element) {
+        // Every element ends with a line break, which the formatter of the generated SDK removes.
+        return elementFunction(element) + "\n";
+    }
+
+    private static String elementFunction(CodegenProperty element) {
+        final String items = element.items == null ? "" : elementArgument(element.items);
+        final StringBuilder out = new StringBuilder();
+        if (element.isArray) {
+            out.append("(x: unknown) => ObjectSerializer.deserializeArray(x, ").append(items).append(')');
+        }
+        if (element.isMap) {
+            out.append("(x: unknown) => ObjectSerializer.deserializeMap(x, ").append(items).append(')');
+        }
+        if (element.isArray || element.isMap) {
+            return out.toString();
+        }
+        final String nullable = element.isNullable ? ", true" : "";
+        if (flagged(element, "isDecimalLeaf")) {
+            return "(x: unknown) => ObjectSerializer.deserializeDecimal(x, " + flagged(element, "isStringDecimalLeaf")
+                    + nullable + ")";
+        }
+        if (element.isEnum) {
+            out.append("(x: unknown) => x as ").append(element.dataType);
+        }
+        if (element.isEnumRef) {
+            out.append(String.format(Locale.ROOT,
+                    "(x: unknown) => ObjectSerializer.deserializeEnum<%1$s>(x, %1$s as unknown as Record<string, unknown>)",
+                    element.dataType));
+        }
+        if (element.isEnum || element.isEnumRef) {
+            return out.toString();
+        }
+        if (element.isByteArray) {
+            return leafArgument("Uint8Array", "byte", nullable);
+        }
+        if (element.isDateTime) {
+            out.append(leafArgument("Date | null", "date", ""));
+        }
+        if (element.isDate) {
+            out.append(leafArgument("string | null", "plainDate", ""));
+        }
+        if (element.isDateTime || element.isDate) {
+            return out.toString();
+        }
+        if (!element.isPrimitiveType) {
+            return element.complexType == null ? "" : element.complexType;
+        }
+        if (element.isInteger) {
+            return leafArgument("number", "int32", nullable);
+        }
+        if (element.isLong) {
+            return flagged(element, "isBigint") ? leafArgument("bigint", "bigint", nullable)
+                    : leafArgument("number", "int64", nullable);
+        }
+        if (element.isBoolean) {
+            return leafArgument("boolean", "boolean", nullable);
+        }
+        if (element.isDouble || element.isFloat) {
+            return (element.isDouble ? leafArgument("number", "double", nullable) : "")
+                    + (element.isFloat ? leafArgument("number", "double", nullable) : "");
+        }
+        if (element.isString) {
+            return leafArgument("string", "string", nullable);
+        }
+        return "(x: unknown) => x as " + element.dataType;
+    }
+
+    private static String leafArgument(String type, String kind, String nullable) {
+        return "(x: unknown) => ObjectSerializer.deserializeLeaf<" + type + ">(x, '" + kind + "'" + nullable + ")";
+    }
+
+    private static boolean flagged(CodegenProperty property, String key) {
+        return Boolean.TRUE.equals(property.vendorExtensions.get(key));
+    }
+
+    /** The authentication an operation's request is sent with. */
+    static String securityArgument(CodegenOperation op) {
+        if (!Boolean.TRUE.equals(nodeOpFlag(op, "hasSecuritySchemes"))) {
+            return Boolean.TRUE.equals(nodeOpFlag(op, "securityNone")) ? "NO_AUTH" : "undefined";
+        }
+        if (!Boolean.TRUE.equals(nodeOpFlag(op, "hasAllOfGroup"))) {
+            return "this.resolveSchemeAuth([" + schemeIdList(nodeOpFlag(op, "securitySchemeOrder")) + "])";
+        }
+        final List<String> alternatives = new ArrayList<>();
+        final Object declared = nodeOpFlag(op, "securityAlternatives");
+        for (final Object alternative : declared instanceof List ? (List<?>) declared : List.of()) {
+            alternatives.add("[" + schemeIdList(((Map<?, ?>) alternative).get("schemeIds")) + "]");
+        }
+        return "this.resolveRequirementAuth([" + String.join(", ", alternatives) + "])";
+    }
+
+    private static String schemeIdList(@Nullable Object schemes) {
+        final List<String> ids = new ArrayList<>();
+        for (final Object scheme : schemes instanceof List ? (List<?>) schemes : List.of()) {
+            ids.add("'" + ((Map<?, ?>) scheme).get("schemeId") + "'");
+        }
+        return String.join(", ", ids);
+    }
+
+    /** How the transport reads the body of the success response: as bytes, as text or as a model. */
+    static String responseKind(CodegenOperation op) {
+        if (op.returnType == null || op.returnType.isEmpty()) {
+            return "undefined";
+        }
+        final CodegenProperty property = op.returnProperty;
+        if (property == null) {
+            return "'model'";
+        }
+        if (property.isBinary || property.isFile) {
+            return "'binary'";
+        }
+        if (property.isByteArray || !property.isString || property.isEnumRef) {
+            return "'model'";
+        }
+        return "'string'";
     }
 
     @Nullable
@@ -2018,6 +2493,124 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return rows.toString();
     }
 
+    /** Puts the documentation comments of a model and of its properties on them, as the template prints them. */
+    private void writeDocBlocks(CodegenModel model) {
+        final Object view = model.vendorExtensions.get("decided");
+        if (!(view instanceof DecidedModel)) {
+            return;
+        }
+        final DecidedModel decidedModel = (DecidedModel) view;
+        model.vendorExtensions.put("nodeAdditionalValueType",
+                decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
+        final DocText text = docText();
+        final boolean deprecated = ((DecidedModel) view).notedDeprecated();
+        final ExternalDocumentation docs = model.externalDocumentation;
+        model.vendorExtensions.put("nodeEnumDoc", schemaDocBlock(text, model.description, null, deprecated));
+        model.vendorExtensions.put("nodeSchemaDoc", schemaDocBlock(text, model.description, docs, deprecated));
+        model.vendorExtensions.put("nodeTupleDoc", schemaDocBlock(text, model.description, null, false));
+        for (final CodegenProperty property : model.vars) {
+            final Object field = property.vendorExtensions.get("decided");
+            if (field instanceof DecidedModel.Field) {
+                property.vendorExtensions.put("nodePropertyDoc",
+                        propertyDocBlock(text, property, ((DecidedModel.Field) field).notedDeprecated(),
+                                ((DecidedModel.Field) field).notedReadOnly(),
+                                ((DecidedModel.Field) field).notedWriteOnly()));
+                final DecidedModel.Field decided = (DecidedModel.Field) field;
+                property.vendorExtensions.put("nodeDeclaration", fieldDeclaration(
+                        decided.name(), decided.required(), decided.typeText(), decided.defaultText()));
+            }
+        }
+    }
+
+    /**
+     * A property as its class declares it: optional, definitely assigned when it is required and has no
+     * default, or initialised with its default.
+     */
+    static String fieldDeclaration(String name, boolean required, String type, @Nullable String defaultText) {
+        final String marker = !required ? "?" : defaultText == null ? "!" : "";
+        return name + marker + ": " + type + (defaultText == null ? "" : " = " + defaultText);
+    }
+
+    /** The documentation comment above a schema's declaration, empty when there is nothing to say. */
+    static String schemaDocBlock(DocText text, @Nullable String description, @Nullable ExternalDocumentation docs,
+            boolean deprecated) {
+        final List<String> body = new ArrayList<>();
+        if (description != null) {
+            // Without a deprecation note the comment prints the external documentation object here (kept as is).
+            body.add(" * " + text.comment(!deprecated && docs != null ? docs.toString() : description));
+        }
+        if (deprecated) {
+            if (description != null) {
+                body.add(" *");
+            }
+            body.add(" * @deprecated This schema is deprecated.");
+        } else if (description != null && docs != null) {
+            body.add(" *");
+        }
+        if (docs != null) {
+            body.add(" * @see {@link " + (docs.getUrl() == null ? "" : Escapers.HTML.escape(docs.getUrl())) + "} "
+                    + text.line(docs.getDescription() == null ? "" : docs.getDescription()));
+        }
+        return body.isEmpty() ? "" : "/**\n" + String.join("\n", body) + "\n */\n";
+    }
+
+    /**
+     * The documentation above a property: one comment holding every tag when the property is described,
+     * otherwise a one-line comment per tag, or only the deprecation note of a deprecated property.
+     */
+    static String propertyDocBlock(DocText text, CodegenProperty property, boolean deprecated, boolean readOnly,
+            boolean writeOnly) {
+        final boolean described = property.description != null;
+        if (!described && deprecated) {
+            return "  /** @deprecated This property is deprecated. */\n";
+        }
+        final List<String> constraints = new ArrayList<>();
+        if (property.pattern != null) {
+            constraints.add("@pattern " + text.line(property.pattern));
+        }
+        addTag(constraints, text, "minLength", property.getMinLength());
+        addTag(constraints, text, "maxLength", property.getMaxLength());
+        addTag(constraints, text, "minimum", property.getMinimum());
+        addTag(constraints, text, "maximum", property.getMaximum());
+        addTag(constraints, text, "multipleOf", property.getMultipleOf());
+        addTag(constraints, text, "minItems", property.getMinItems());
+        addTag(constraints, text, "maxItems", property.getMaxItems());
+        final List<String> examples = new ArrayList<>();
+        if (property.example != null) {
+            examples.add("@example " + text.comment(property.example));
+        }
+        final Object named = property.vendorExtensions.get("pluralExamples");
+        for (final Object example : named instanceof List ? (List<?>) named : List.of()) {
+            final Map<?, ?> entry = (Map<?, ?>) example;
+            examples.add("@example " + text.line(entry.get("summary") + " - " + entry.get("value")));
+        }
+        final List<String> tags = new ArrayList<>(described ? examples : constraints);
+        tags.addAll(described ? constraints : examples);
+        if (readOnly) {
+            tags.add("@readonly");
+        }
+        if (writeOnly) {
+            tags.add("@writeOnly");
+        }
+        final StringBuilder out = new StringBuilder();
+        if (!described) {
+            tags.forEach(tag -> out.append("  /** ").append(tag).append(" */\n"));
+            return out.toString();
+        }
+        if (deprecated) {
+            tags.add("@deprecated This property is deprecated.");
+        }
+        out.append("  /**\n   * ").append(text.comment(property.description)).append('\n');
+        tags.forEach(tag -> out.append("   * ").append(tag).append('\n'));
+        return out.append("   */\n").toString();
+    }
+
+    private static void addTag(List<String> tags, DocText text, String name, @Nullable Object value) {
+        if (value != null) {
+            tags.add("@" + name + " " + text.comment(value.toString()));
+        }
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -2031,6 +2624,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 extensions.put("nestedModelRows", nestedModelRows(modelMap.getModel()));
+                writeDocBlocks(modelMap.getModel());
                 final Object libraries = extensions.get("libraryImportLines");
                 final Object models = extensions.get("modelImportLines");
                 if (libraries == null || models == null) {
