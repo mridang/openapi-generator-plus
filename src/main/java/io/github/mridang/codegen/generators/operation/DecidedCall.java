@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import javax.annotation.Nullable;
 import com.samskivert.mustache.Mustache;
 import java.util.ArrayList;
@@ -132,6 +133,12 @@ public final class DecidedCall {
   @Nullable
   public Object callContentTypeChoice() {
     return operation.vendorExtensions.get("hasMultipleConsumes");
+  }
+
+  /** The request content type argument of a logicless template: one item when the caller chooses it. */
+  public List<Boolean> callContentTypeArguments() {
+    final Object choice = callContentTypeChoice();
+    return OptionalBlock.when(choice != null && !Boolean.FALSE.equals(choice));
   }
 
   /** Whether a declared request type is a media range. */
