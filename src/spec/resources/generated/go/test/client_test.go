@@ -444,7 +444,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	t.Parallel()
 	var _ petstore.AdoptionsApiInterface = (*petstore.AdoptionsApi)(nil)
 	groupAdoptionsApi := reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem()
-	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
+	for _, name := range []string{"CreateAdoption", "CreateAdoptionWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetAdoption", "GetAdoptionWithHTTPInfo", "UploadAdoptionContract", "UploadAdoptionContractWithHTTPInfo"} {
 		if _, ok := groupAdoptionsApi.MethodByName(name); !ok {
 			t.Errorf("expected AdoptionsApiInterface to list %s", name)
 		}

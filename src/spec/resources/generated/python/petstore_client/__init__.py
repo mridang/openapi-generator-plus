@@ -99,6 +99,8 @@ __all__ = [
     "Blobs",
     "Bucket",
     "Car",
+    "CatalogEntry",
+    "CatalogEntryBase",
     "Category",
     "Circle",
     "ClientErrorModel",
@@ -122,6 +124,7 @@ __all__ = [
     "Employee",
     "EnumFlags",
     "Environment",
+    "EpisodeEntry",
     "Error",
     "File",
     "File2",
@@ -248,6 +251,7 @@ __all__ = [
     "Token",
     "TracingConfiguration",
     "TracingConfiguration2",
+    "TrackEntry",
     "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
@@ -422,6 +426,12 @@ from petstore_client.models.bucket import (
 from petstore_client.models.car import (
     Car as Car,
 )
+from petstore_client.models.catalog_entry import (
+    CatalogEntry as CatalogEntry,
+)
+from petstore_client.models.catalog_entry_base import (
+    CatalogEntryBase as CatalogEntryBase,
+)
 from petstore_client.models.category import (
     Category as Category,
 )
@@ -490,6 +500,9 @@ from petstore_client.models.enum_flags import (
 )
 from petstore_client.models.environment import (
     Environment as Environment,
+)
+from petstore_client.models.episode_entry import (
+    EpisodeEntry as EpisodeEntry,
 )
 from petstore_client.models.error import (
     Error as Error,
@@ -868,6 +881,9 @@ from petstore_client.models.tracing_configuration import (
 )
 from petstore_client.models.tracing_configuration2 import (
     TracingConfiguration2 as TracingConfiguration2,
+)
+from petstore_client.models.track_entry import (
+    TrackEntry as TrackEntry,
 )
 from petstore_client.models.treatment_choice import (
     TreatmentChoice as TreatmentChoice,

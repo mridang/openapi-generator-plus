@@ -505,6 +505,10 @@ describe 'Client' do
     _(listed).must_include 'create_adoption_with_http_info'
     _(group).must_respond_to :create_adoption
     _(group).must_respond_to :create_adoption_with_http_info
+    _(listed).must_include 'find_pets_by_status'
+    _(listed).must_include 'find_pets_by_status_with_http_info'
+    _(group).must_respond_to :find_pets_by_status
+    _(group).must_respond_to :find_pets_by_status_with_http_info
     _(listed).must_include 'get_adoption'
     _(listed).must_include 'get_adoption_with_http_info'
     _(group).must_respond_to :get_adoption

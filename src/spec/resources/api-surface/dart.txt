@@ -168,14 +168,18 @@ AdoptionsApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionO
 AdoptionsApi::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApi::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApi::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApi::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApi::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::AdoptionsApiInterface()
 AdoptionsApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApiInterface::Future<AdoptionResult> getAdoption(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
+AdoptionsApiInterface::Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
+AdoptionsApiInterface::Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AliasContainers::AliasContainers copyWith({Object? ids = copyUnset, Object? uniqueIds = copyUnset, Object? idsByName = copyUnset, Object? sessions = copyUnset, Object? bags = copyUnset, Object? bagsByName = copyUnset, Object? describedBag = copyUnset, Object? describedBags = copyUnset, Object? wrappedNotes = copyUnset, Object? bagsOrNone = copyUnset})
 AliasContainers::AliasContainers({List<String>? ids, Set<String>? uniqueIds, Map<String, String>? idsByName, List<UuidValue>? sessions, List<Map<String, Object>>? bags, Map<String, Map<String, Object>>? bagsByName, Object? describedBag, List<Map<String, Object>>? describedBags, List<Note>? wrappedNotes, List<Map<String, Object>>? bagsOrNone = const <Map<String, Object>>[]})
@@ -520,6 +524,27 @@ Car::String toString()
 Car::bool ==(Object other)
 Car::final int doorCount
 Car::int get hashCode
+CatalogEntry::CatalogEntry(Object? actualInstance)
+CatalogEntry::CatalogEntry.episodeEntry(EpisodeEntry value)
+CatalogEntry::CatalogEntry.fromJson(Object? json)
+CatalogEntry::CatalogEntry.trackEntry(TrackEntry value)
+CatalogEntry::EpisodeEntry? get asEpisodeEntry
+CatalogEntry::Object? get actualInstance
+CatalogEntry::Object? toJson()
+CatalogEntry::String toString()
+CatalogEntry::TrackEntry? get asTrackEntry
+CatalogEntry::bool ==(Object other)
+CatalogEntry::bool get isEpisodeEntry
+CatalogEntry::bool get isTrackEntry
+CatalogEntry::int get hashCode
+CatalogEntryBase::CatalogEntryBase copyWith({String? legacyCode})
+CatalogEntryBase::CatalogEntryBase({required String legacyCode})
+CatalogEntryBase::CatalogEntryBase.fromJson(Map<String, dynamic> json)
+CatalogEntryBase::Map<String, dynamic> toJson()
+CatalogEntryBase::String toString()
+CatalogEntryBase::bool ==(Object other)
+CatalogEntryBase::final String legacyCode
+CatalogEntryBase::int get hashCode
 Category::Category copyWith({Object? id = copyUnset, Object? name = copyUnset, Object? annotation = copyUnset, Object? type = copyUnset})
 Category::Category({int? id, String? name, Object? annotation, String? type = 'standard'})
 Category::Category.fromJson(Map<String, dynamic> json)
@@ -951,6 +976,21 @@ Environment::String toString()
 Environment::bool ==(Object other)
 Environment::final String? region
 Environment::int get hashCode
+EpisodeEntry::EpisodeEntry copyWith({String? legacyCode, EpisodeEntryTypeEnum? type})
+EpisodeEntry::EpisodeEntry({required String legacyCode, EpisodeEntryTypeEnum type = EpisodeEntryTypeEnum.episode})
+EpisodeEntry::EpisodeEntry.fromJson(Map<String, dynamic> json)
+EpisodeEntry::Map<String, dynamic> toJson()
+EpisodeEntry::String toString()
+EpisodeEntry::bool ==(Object other)
+EpisodeEntry::final EpisodeEntryTypeEnum type
+EpisodeEntry::final String legacyCode
+EpisodeEntry::int get hashCode
+EpisodeEntryTypeEnum::EpisodeEntryTypeEnum(String value)
+EpisodeEntryTypeEnum::String toJson()
+EpisodeEntryTypeEnum::String toString()
+EpisodeEntryTypeEnum::enum value episode
+EpisodeEntryTypeEnum::final String value
+EpisodeEntryTypeEnum::static EpisodeEntryTypeEnum fromJson(String value)
 ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrderLinesOptions::final CancellationToken? cancellationToken
 ExportOrderLinesOptions::final Map<String, String>? headers
@@ -3540,6 +3580,28 @@ TracingConfiguration::bool ==(Object other)
 TracingConfiguration::bool get isString
 TracingConfiguration::bool get isTracingConfiguration2
 TracingConfiguration::int get hashCode
+TrackEntry::Map<String, dynamic> toJson()
+TrackEntry::String toString()
+TrackEntry::TrackEntry copyWith({String? legacyCode, TrackEntryTypeEnum? type, Object? medium = copyUnset})
+TrackEntry::TrackEntry({required String legacyCode, TrackEntryTypeEnum type = TrackEntryTypeEnum.track, TrackEntryMediumEnum? medium = TrackEntryMediumEnum.audio})
+TrackEntry::TrackEntry.fromJson(Map<String, dynamic> json)
+TrackEntry::bool ==(Object other)
+TrackEntry::final String legacyCode
+TrackEntry::final TrackEntryMediumEnum? medium
+TrackEntry::final TrackEntryTypeEnum type
+TrackEntry::int get hashCode
+TrackEntryMediumEnum::String toJson()
+TrackEntryMediumEnum::String toString()
+TrackEntryMediumEnum::TrackEntryMediumEnum(String value)
+TrackEntryMediumEnum::enum value audio
+TrackEntryMediumEnum::final String value
+TrackEntryMediumEnum::static TrackEntryMediumEnum fromJson(String value)
+TrackEntryTypeEnum::String toJson()
+TrackEntryTypeEnum::String toString()
+TrackEntryTypeEnum::TrackEntryTypeEnum(String value)
+TrackEntryTypeEnum::enum value track
+TrackEntryTypeEnum::final String value
+TrackEntryTypeEnum::static TrackEntryTypeEnum fromJson(String value)
 TransportOptions::Map<String, String> get defaultHeaders
 TransportOptions::String toString()
 TransportOptions::final CancellationToken? cancellationToken
@@ -3912,6 +3974,8 @@ class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class CallInfo
 class CallOutcome
 class Car extends Vehicle
+class CatalogEntry
+class CatalogEntryBase
 class Category
 class Circle extends Shape
 class Client implements ClientInterface
@@ -3948,6 +4012,7 @@ class EdgeCases
 class Employee
 class EnumFlags
 class Environment
+class EpisodeEntry
 class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
@@ -4209,6 +4274,7 @@ class TraceContextUtil
 class TraceMemoOptions
 class TracingConfiguration
 class TracingConfiguration2
+class TrackEntry
 class TransportOptions
 class TransportOptionsBuilder
 class TreatmentChoice
@@ -4268,6 +4334,7 @@ enum DocumentShapesSignersEnum
 enum EdgeCasesPhaseEnum
 enum EnumFlagsFlagEnum
 enum EnumFlagsRatioEnum
+enum EpisodeEntryTypeEnum
 enum FulfilmentState
 enum GetMultiServerPetInfoServerChannel
 enum GetMultiServerPetInfoServerMirrorRegion
@@ -4293,6 +4360,8 @@ enum TextEntryTypeEnum
 enum TicketMood
 enum TicketTempo
 enum Tier
+enum TrackEntryMediumEnum
+enum TrackEntryTypeEnum
 enum UploadPetDocumentRequestDocumentTypeEnum
 enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart

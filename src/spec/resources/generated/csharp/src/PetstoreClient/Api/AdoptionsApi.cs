@@ -23,6 +23,8 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
 {
     private static readonly string[] CreateAdoptionAccepts = ["application/json"];
 
+    private static readonly string[] FindPetsByStatusAccepts = ["application/json"];
+
     private static readonly string[] GetAdoptionAccepts = ["application/json"];
 
     /// <summary>Initializes a new instance of <see cref="AdoptionsApi"/> with defaults.</summary>
@@ -125,6 +127,159 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                 operationName: "AdoptionsApi.CreateAdoption",
                 operationId: "createAdoption",
                 urlTemplate: "/adoptions",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Finds Pets by status
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[List<Pet>]]></returns>
+    /// <seealso href="https://example.com/docs/filtering">Find out more about filtering</seealso>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [Obsolete("This operation is deprecated.")]
+    public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> task =
+            FindPetsByStatusWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<List<Pet>> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for FindPetsByStatus but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Finds Pets by status (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
+    [Obsolete("This operation is deprecated.")]
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Pet>>
+    > FindPetsByStatusWithHttpInfoAsync(
+        FindPetsByStatusOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/findByStatus";
+
+        Dictionary<string, object?> queryParams = [];
+        if (options != null && options.Status is not null)
+        {
+            queryParams["status"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "status",
+                    options.Status,
+                    "query",
+                    "string",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options != null && options.Filter is not null)
+        {
+            Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
+                "filter",
+                options.Filter.ToDictionary(entry => entry.Key, entry => (object?)entry.Value)
+            );
+            foreach (KeyValuePair<string, string> entry in deepObj)
+            {
+                queryParams[entry.Key] = entry.Value;
+            }
+        }
+        if (options != null && options.BornAfter is not null)
+        {
+            queryParams["bornAfter"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "bornAfter",
+                    options.BornAfter,
+                    "query",
+                    "DateOnly",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options != null && options.N2ndPage is not null)
+        {
+            queryParams["2ndPage"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "2ndPage",
+                    options.N2ndPage,
+                    "query",
+                    "int",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        Dictionary<string, string> headerParams = [];
+        if (options != null && options.ReportDate is not null)
+        {
+            headerParams["Report-Date"] = (string)
+                ValueSerializer.SerializeStyled(
+                    "Report-Date",
+                    options.ReportDate,
+                    "header",
+                    "DateOnly",
+                    null,
+                    "simple",
+                    false
+                )!;
+        }
+        return await InvokeApiForResultAsync<List<Pet>>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                FindPetsByStatusAccepts,
+                "application/json",
+                typeof(List<Pet>),
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "AdoptionsApi.FindPetsByStatus",
+                operationId: "findPetsByStatus",
+                urlTemplate: "/pet/findByStatus",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,

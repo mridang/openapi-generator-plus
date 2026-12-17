@@ -1,3 +1,4 @@
+export * from "./find-pets-by-status-options.js";
 export * from "./get-adoption-options.js";
 export * from "./search-documents-options.js";
 export * from "./add-pet-label-form-options.js";

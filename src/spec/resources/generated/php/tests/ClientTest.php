@@ -585,6 +585,7 @@ test('every API group has an interface listing its operations and the with http 
     expect((new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))->implementsInterface(\PetstoreClient\Api\AdoptionsApiInterface::class))->toBeTrue();
     $adoptionsListed = get_class_methods(\PetstoreClient\Api\AdoptionsApiInterface::class);
     expect($adoptionsListed)->toContain('createAdoption')->toContain('createAdoptionWithHttpInfo');
+    expect($adoptionsListed)->toContain('findPetsByStatus')->toContain('findPetsByStatusWithHttpInfo');
     expect($adoptionsListed)->toContain('getAdoption')->toContain('getAdoptionWithHttpInfo');
     expect($adoptionsListed)->toContain('uploadAdoptionContract')->toContain('uploadAdoptionContractWithHttpInfo');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

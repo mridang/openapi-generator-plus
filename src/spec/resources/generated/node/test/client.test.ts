@@ -1445,6 +1445,8 @@ describe("mockable client", () => {
     const adoptionsListed = [
       "createAdoption",
       "createAdoptionWithHttpInfo",
+      "findPetsByStatus",
+      "findPetsByStatusWithHttpInfo",
       "getAdoption",
       "getAdoptionWithHttpInfo",
       "uploadAdoptionContract",
@@ -1717,6 +1719,8 @@ describe("mockable client", () => {
       [
         "createAdoption",
         "createAdoptionWithHttpInfo",
+        "findPetsByStatus",
+        "findPetsByStatusWithHttpInfo",
         "getAdoption",
         "getAdoptionWithHttpInfo",
         "uploadAdoptionContract",

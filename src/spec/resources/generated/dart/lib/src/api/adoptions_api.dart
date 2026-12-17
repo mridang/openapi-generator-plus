@@ -16,7 +16,9 @@ import '../value_serializer.dart';
 import '../errors/api_exception.dart';
 import '../models/adoption.dart';
 import '../models/adoption_result.dart';
+import '../models/pet.dart';
 import 'options/create_adoption_options.dart';
+import 'options/find_pets_by_status_options.dart';
 import 'options/get_adoption_options.dart';
 import 'options/upload_adoption_contract_options.dart';
 
@@ -34,6 +36,13 @@ abstract interface class AdoptionsApiInterface {
   Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
     Adoption adoption,
     CreateAdoptionOptions? options,
+  );
+  @Deprecated('This operation is deprecated.')
+  Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
+
+  @Deprecated('This operation is deprecated.')
+  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
+    FindPetsByStatusOptions? options,
   );
   Future<AdoptionResult> getAdoption(
     UuidValue adoptionId,
@@ -127,6 +136,140 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
       deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
+    );
+  }
+
+  /// Finds Pets by status
+  /// `status` Status values that need to be considered for filter
+  /// `filter` Filter criteria as key-value pairs
+  /// `bornAfter` Only return pets born on or after this date
+  /// `reportDate` Reference date for the report
+  /// `options` options for query, header, form, and cookie parameters
+  /// ### `status` — Available only
+  /// Show only pets currently in stock
+  /// ```json
+  /// available
+  /// ```
+  /// ### `status` — Sold pets
+  /// Show pets that have been sold
+  /// ```json
+  /// sold
+  /// ```
+  /// See <https://example.com/docs/filtering> Find out more about filtering
+  /// Throws `BadRequestException` on HTTP 400.
+  @Deprecated('This operation is deprecated.')
+  @override
+  Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options) async {
+    final result = await findPetsByStatusWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as List<Pet>` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for findPetsByStatus but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the findPetsByStatus operation and returns the full API result.
+  /// Throws `BadRequestException` on HTTP 400.
+  @Deprecated('This operation is deprecated.')
+  @override
+  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
+    FindPetsByStatusOptions? options,
+  ) async {
+    var path = '/pet/findByStatus';
+
+    final queryParams = <String, Object?>{};
+    if (options != null && options.status != null) {
+      queryParams['status'] = maybeAllowReserved(
+        serializeStyled(
+          'status',
+          options.status,
+          'query',
+          'String',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options != null && options.filter != null) {
+      serializeDeepObject('filter', parameterObject(options.filter)).forEach((
+        k,
+        v,
+      ) {
+        queryParams[k] = v;
+      });
+    }
+    if (options != null && options.bornAfter != null) {
+      queryParams['bornAfter'] = maybeAllowReserved(
+        serializeStyled(
+          'bornAfter',
+          (options.bornAfter == null
+              ? null
+              : stringifyDate(options.bornAfter!)),
+          'query',
+          'DateTime',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options != null && options.n2ndPage != null) {
+      queryParams['2ndPage'] = maybeAllowReserved(
+        serializeStyled(
+          '2ndPage',
+          options.n2ndPage,
+          'query',
+          'int',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+
+    final headerParams = <String, String>{};
+    if (options != null && options.reportDate != null) {
+      headerParams['Report-Date'] =
+          '${serializeStyled('Report-Date', (options.reportDate == null ? null : stringifyDate(options.reportDate!)), 'header', 'DateTime', '', 'simple', false)}';
+    }
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<List<Pet>>(
+      method: 'GET',
+      operation: 'AdoptionsApi.findPetsByStatus',
+      operationId: 'findPetsByStatus',
+      urlTemplate: '/pet/findByStatus',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'List<Pet>',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+
+      deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
 

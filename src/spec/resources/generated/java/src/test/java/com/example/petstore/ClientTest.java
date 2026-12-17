@@ -540,6 +540,8 @@ class ClientTest {
     }
     assertTrue(adoptionsListed.contains("createAdoption"));
     assertTrue(adoptionsListed.contains("createAdoptionWithHttpInfo"));
+    assertTrue(adoptionsListed.contains("findPetsByStatus"));
+    assertTrue(adoptionsListed.contains("findPetsByStatusWithHttpInfo"));
     assertTrue(adoptionsListed.contains("getAdoption"));
     assertTrue(adoptionsListed.contains("getAdoptionWithHttpInfo"));
     assertTrue(adoptionsListed.contains("uploadAdoptionContract"));

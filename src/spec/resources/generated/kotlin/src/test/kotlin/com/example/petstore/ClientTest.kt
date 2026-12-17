@@ -710,6 +710,8 @@ class ClientTest {
                 .toSet()
         assertTrue("createAdoption" in adoptionsListed)
         assertTrue("createAdoptionWithHttpInfo" in adoptionsListed)
+        assertTrue("findPetsByStatus" in adoptionsListed)
+        assertTrue("findPetsByStatusWithHttpInfo" in adoptionsListed)
         assertTrue("getAdoption" in adoptionsListed)
         assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
         assertTrue("uploadAdoptionContract" in adoptionsListed)

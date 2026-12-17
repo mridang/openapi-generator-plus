@@ -5974,13 +5974,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 }
 
-export const FindPetsByStatusStatusEnum = {
-  Available: "available",
-  Pending: "pending",
-  Sold: "sold",
-} as const;
-export type FindPetsByStatusStatusEnum =
-  (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum];
 export const UploadPetDocumentDocumentTypeEnum = {
   HealthCertificate: "health_certificate",
   VaccinationRecord: "vaccination_record",

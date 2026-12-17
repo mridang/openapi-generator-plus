@@ -37,7 +37,7 @@ public final class DartApiGroupText {
     static void decorateVariant(Map<String, Object> variant) {
         final boolean described = DartOperationView.present(variant.get("hasDescription"));
         variant.put("dartDescriptions", described
-                ? List.of(BetterDartCodegen.toDartDocLines(Objects.toString(variant.get("description"), "")))
+                ? List.of(BetterDartCodegen.toDartDocProse(Objects.toString(variant.get("description"), "")))
                 : List.of());
         variant.put("dartDefaultDescriptions", OptionalBlock.when(!described));
         variant.put("dartUrl", BetterDartCodegen.escapeDartString(Objects.toString(variant.get("url"), "")));

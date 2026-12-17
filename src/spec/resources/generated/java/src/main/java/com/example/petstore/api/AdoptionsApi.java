@@ -15,15 +15,18 @@ import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
 import com.example.petstore.Configuration;
 import com.example.petstore.api.options.CreateAdoptionOptions;
+import com.example.petstore.api.options.FindPetsByStatusOptions;
 import com.example.petstore.api.options.GetAdoptionOptions;
 import com.example.petstore.api.options.UploadAdoptionContractOptions;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Adoption;
 import com.example.petstore.models.AdoptionResult;
+import com.example.petstore.models.Pet;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -36,6 +39,9 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   private static final java.lang.reflect.Type createAdoptionTypeRef =
       new TypeReference<Adoption>() {}.getType();
+
+  private static final java.lang.reflect.Type findPetsByStatusTypeRef =
+      new TypeReference<List<Pet>>() {}.getType();
 
   private static final java.lang.reflect.Type getAdoptionTypeRef =
       new TypeReference<AdoptionResult>() {}.getType();
@@ -172,6 +178,140 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         null,
         "createAdoption",
         "/adoptions",
+        callRawQuery);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   */
+  @Deprecated
+  @Override
+  public List<Pet> findPetsByStatus() {
+    return findPetsByStatus(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   */
+  @Deprecated
+  @Override
+  public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo() {
+    return findPetsByStatusWithHttpInfo(null);
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated. Find out more about filtering
+   * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+   */
+  @Deprecated
+  @Override
+  public List<Pet> findPetsByStatus(@Nullable FindPetsByStatusOptions options) {
+    return requireBody(findPetsByStatusWithHttpInfo(options), "findPetsByStatus");
+  }
+
+  /**
+   * Finds Pets by status
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code List<Pet>}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.BadRequestException on HTTP 400
+   * @deprecated This operation is deprecated. Find out more about filtering
+   * @see <a href="https://example.com/docs/filtering">Find out more about filtering</a>
+   */
+  @Deprecated
+  @Override
+  public ApiResult<List<Pet>> findPetsByStatusWithHttpInfo(
+      @Nullable FindPetsByStatusOptions options) {
+    String path = "/pet/findByStatus";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options != null && options.status() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "status",
+          ValueSerializer.serializeStyled(
+              "status", options.status(), "query", "String", null, "form", true),
+          false);
+    }
+    if (options != null && options.filter() != null) {
+      queryParams.putAll(ValueSerializer.serializeDeepObject("filter", options.filter()));
+    }
+    if (options != null && options.bornAfter() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "bornAfter",
+          ValueSerializer.serializeStyled(
+              "bornAfter", options.bornAfter(), "query", "LocalDate", null, "form", true),
+          false);
+    }
+    if (options != null && options.n2ndPage() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "2ndPage",
+          ValueSerializer.serializeStyled(
+              "2ndPage", options.n2ndPage(), "query", "Integer", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    if (options != null && options.reportDate() != null) {
+      headerParams.put(
+          "Report-Date",
+          (String)
+              ValueSerializer.serializeStyled(
+                  "Report-Date",
+                  options.reportDate(),
+                  "header",
+                  "LocalDate",
+                  null,
+                  "simple",
+                  false));
+    }
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "findPetsByStatus",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        findPetsByStatusTypeRef,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "findPetsByStatus",
+        "/pet/findByStatus",
         callRawQuery);
   }
 

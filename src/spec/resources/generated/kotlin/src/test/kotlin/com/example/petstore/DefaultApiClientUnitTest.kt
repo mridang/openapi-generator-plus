@@ -3585,11 +3585,15 @@ class DefaultApiClientUnitTest {
             // request, connect and socket — so every one of them must classify
             // as NetworkTimeoutException. A connect or socket expiry surfacing
             // as a plain NetworkException would let the same expired deadline
-            // report under two different types.
+            // report under two different types. A read that times out closes the
+            // body channel, so the expiry can also arrive as the cause of an
+            // IOException.
             listOf<Throwable>(
                 io.ktor.client.network.sockets
                     .ConnectTimeoutException("http://localhost/slow", null),
                 java.net.SocketTimeoutException("socket timed out"),
+                java.io.IOException("channel closed", java.net.SocketTimeoutException("socket timed out")),
+                java.io.IOException("channel closed", java.io.IOException(java.net.SocketTimeoutException("socket timed out"))),
             ).forEach { expired ->
                 val engine = FakeEngine { _ -> throw expired }
                 val client = HttpClient(engine) { followRedirects = false }
