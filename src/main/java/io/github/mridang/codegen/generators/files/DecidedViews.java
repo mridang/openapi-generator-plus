@@ -835,6 +835,36 @@ public final class DecidedViews {
         }
     }
 
+    /**
+     * Attaches the view of the imports of a model to its vendor extensions.
+     *
+     * @param extensions the vendor extensions of the model
+     */
+    public static void imports(Map<String, Object> extensions) {
+        extensions.put("decidedImports", new Imports(extensions));
+    }
+
+    /** The imports of a model. */
+    public static final class Imports {
+        private final Map<String, Object> extensions;
+
+        Imports(Map<String, Object> extensions) {
+            this.extensions = extensions;
+        }
+
+        /** The lines that import other models. */
+        @Nullable
+        public Object importsModelLines() {
+            return extensions.get("modelImportLines");
+        }
+
+        /** Whether the model imports other models. */
+        @Nullable
+        public Object importsModels() {
+            return extensions.get("hasModelImportLines");
+        }
+    }
+
     /** A server of the document or a server variant of an operation. */
     public static final class Server {
         private final Map<String, Object> entry;

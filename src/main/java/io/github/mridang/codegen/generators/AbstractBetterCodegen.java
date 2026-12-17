@@ -10087,6 +10087,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 model.vendorExtensions.put("hasImportLines", !plan.lines().isEmpty());
                 model.vendorExtensions.put("libraryImportLines", plan.libraryLines());
                 model.vendorExtensions.put("hasLibraryImportLines", !plan.libraryLines().isEmpty());
+                DecidedViews.imports(model.vendorExtensions);
                 model.vendorExtensions.put("modelImportLines", plan.modelLines());
                 model.vendorExtensions.put("hasModelImportLines", !plan.modelLines().isEmpty());
             }

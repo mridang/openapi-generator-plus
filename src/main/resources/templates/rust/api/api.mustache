@@ -979,7 +979,7 @@ impl {{classname}} {
 {{/vendorExtensions.decided.opCookieParameters}}
 
 {{#vendorExtensions.decided.opFormFields}}
-{{#isMultipart}}
+{{#vendorExtensions.decided.opMultipart}}
         /* multipart/form-data. Each form param is mapped to a MultipartValue so
          * the API client's serialize_multipart_body owns the wire format:
          *   - file params (Vec<u8>)      -> Bytes (one file part; its part
@@ -1021,17 +1021,17 @@ impl {{classname}} {
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(opts.{{paramName}}.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramFile}}
 {{^vendorExtensions.decided.paramFile}}
-{{#isPrimitiveType}}
+{{#vendorExtensions.decided.paramPrimitive}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
+{{/vendorExtensions.decided.paramPrimitive}}
+{{^vendorExtensions.decided.paramPrimitive}}
 {{#vendorExtensions.decided.paramEnumReference}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(&opts.{{paramName}})){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
 {{^vendorExtensions.decided.paramEnumReference}}
             multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(&opts.{{paramName}})?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
-{{/isPrimitiveType}}
+{{/vendorExtensions.decided.paramPrimitive}}
 {{/vendorExtensions.decided.paramFile}}
 {{/isArray}}
 {{/required}}
@@ -1050,17 +1050,17 @@ impl {{classname}} {
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::File(val.clone()){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramFile}}
 {{^vendorExtensions.decided.paramFile}}
-{{#isPrimitiveType}}
+{{#vendorExtensions.decided.paramPrimitive}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
-{{/isPrimitiveType}}
-{{^isPrimitiveType}}
+{{/vendorExtensions.decided.paramPrimitive}}
+{{^vendorExtensions.decided.paramPrimitive}}
 {{#vendorExtensions.decided.paramEnumReference}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Text(object_serializer::stringify(val)){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
 {{^vendorExtensions.decided.paramEnumReference}}
                 multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{#vendorExtensions.decided.partEncoded}}MultipartValue::encoded({{/vendorExtensions.decided.partEncoded}}MultipartValue::Json(object_serializer::serialize(val)?){{#vendorExtensions.decided.partEncoded}}, {{#vendorExtensions.decided.partContentType}}Some("{{{.}}}"){{/vendorExtensions.decided.partContentType}}{{^vendorExtensions.decided.partContentType}}None{{/vendorExtensions.decided.partContentType}}, &[{{#vendorExtensions.decided.partHeaders}}("{{name}}", r#"{{{value}}}"#){{^-last}}, {{/-last}}{{/vendorExtensions.decided.partHeaders}}]){{/vendorExtensions.decided.partEncoded}}));
 {{/vendorExtensions.decided.paramEnumReference}}
-{{/isPrimitiveType}}
+{{/vendorExtensions.decided.paramPrimitive}}
 {{/vendorExtensions.decided.paramFile}}
 {{/isArray}}
             }
@@ -1102,8 +1102,8 @@ impl {{classname}} {
         let request_body: Option<Vec<u8>> = None;
         let multipart = Some(multipart);
 {{/vendorExtensions.decided.opHasMultipleConsumes}}
-{{/isMultipart}}
-{{^isMultipart}}
+{{/vendorExtensions.decided.opMultipart}}
+{{^vendorExtensions.decided.opMultipart}}
         /* application/x-www-form-urlencoded. The body is an ordered list of
          * [key, value] pairs (spec-declaration order). Array values are emitted
          * as repeated keys by serialize_body; null/absent optional fields are
@@ -1153,7 +1153,7 @@ impl {{classname}} {
         }
         let request_body = Some(serde_json::to_vec(&form_pairs)?);
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
-{{/isMultipart}}
+{{/vendorExtensions.decided.opMultipart}}
 {{/vendorExtensions.decided.opFormFields}}
 {{^vendorExtensions.decided.opFormFields}}
 {{#vendorExtensions.decided.opBodyParameter}}
@@ -1226,7 +1226,7 @@ impl {{classname}} {
             query_params,
             header_params,
             body: request_body,
-            source: {{#vendorExtensions.decided.opUploadsBodySource}}request_source{{/vendorExtensions.decided.opUploadsBodySource}}{{^vendorExtensions.decided.opUploadsBodySource}}{{#isMultipart}}{{#vendorExtensions.decided.opHasMultipleConsumes}}request_source{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}None{{/vendorExtensions.decided.opHasMultipleConsumes}}{{/isMultipart}}{{^isMultipart}}None{{/isMultipart}}{{/vendorExtensions.decided.opUploadsBodySource}},
+            source: {{#vendorExtensions.decided.opUploadsBodySource}}request_source{{/vendorExtensions.decided.opUploadsBodySource}}{{^vendorExtensions.decided.opUploadsBodySource}}{{#vendorExtensions.decided.opMultipart}}{{#vendorExtensions.decided.opHasMultipleConsumes}}request_source{{/vendorExtensions.decided.opHasMultipleConsumes}}{{^vendorExtensions.decided.opHasMultipleConsumes}}None{{/vendorExtensions.decided.opHasMultipleConsumes}}{{/vendorExtensions.decided.opMultipart}}{{^vendorExtensions.decided.opMultipart}}None{{/vendorExtensions.decided.opMultipart}}{{/vendorExtensions.decided.opUploadsBodySource}},
             multipart,
             accepts: vec![{{#produces}}"{{mediaType}}"{{^-last}}, {{/-last}}{{/produces}}],
             content_type: request_content_type,

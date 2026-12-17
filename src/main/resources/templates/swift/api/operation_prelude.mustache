@@ -97,7 +97,7 @@
         }
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{^vendorExtensions.decided.queryRequiredNullable}}
-{{#isAllowEmptyValue}}
+{{#vendorExtensions.decided.paramAllowsEmpty}}
 {{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
         do {
@@ -116,8 +116,8 @@
             queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#vendorExtensions.decided.paramDate}}date{{/vendorExtensions.decided.paramDate}}{{^vendorExtensions.decided.paramDate}}{{{dataType}}}{{/vendorExtensions.decided.paramDate}}", collectionFormat: "{{#vendorExtensions.decided.paramCollectionFormat}}{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.decided.allowReserved}}true{{/vendorExtensions.decided.allowReserved}}{{^vendorExtensions.decided.allowReserved}}false{{/vendorExtensions.decided.allowReserved}}))
         }
 {{/vendorExtensions.decided.paramOptionsRequired}}
-{{/isAllowEmptyValue}}
-{{^isAllowEmptyValue}}
+{{/vendorExtensions.decided.paramAllowsEmpty}}
+{{^vendorExtensions.decided.paramAllowsEmpty}}
 {{#vendorExtensions.decided.paramOptionsRequired}}
 {{#required}}
         do {
@@ -184,7 +184,7 @@
 {{/vendorExtensions.decided.queryDeepObject}}
         }
 {{/vendorExtensions.decided.paramOptionsRequired}}
-{{/isAllowEmptyValue}}
+{{/vendorExtensions.decided.paramAllowsEmpty}}
 {{/vendorExtensions.decided.queryRequiredNullable}}
 {{/queryParams}}
 

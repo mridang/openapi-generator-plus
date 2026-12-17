@@ -562,11 +562,11 @@ All API methods are asynchronous; call them from a coroutine.
 
 Models are generated as Kotlin data classes in the `{{invokerPackage}}.models` package; a model is copied with a changed property through `copy`.
 
-{{#models}}{{#model}}{{#-first}}{{^isEnum}}{{#vars}}{{#-first}}```kotlin file
+{{#models}}{{#model}}{{#-first}}{{^vendorExtensions.decided.enumeration}}{{#vars}}{{#-first}}```kotlin file
 import {{modelPackage}}.{{classname}}
 
 fun withSame{{nameInPascalCase}}(model: {{classname}}, other: {{classname}}): {{classname}} = model.copy({{name}} = other.{{name}})
-```{{/-first}}{{/vars}}{{/isEnum}}{{/-first}}{{/model}}{{/models}}
+```{{/-first}}{{/vars}}{{/vendorExtensions.decided.enumeration}}{{/-first}}{{/model}}{{/models}}
 
 ## Binary / File Uploads
 

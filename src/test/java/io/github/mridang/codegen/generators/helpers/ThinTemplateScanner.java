@@ -4,6 +4,7 @@ import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.MustacheException;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
+import io.github.mridang.codegen.generators.model.Shape;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -137,6 +138,12 @@ public final class ThinTemplateScanner {
         }
       }
     }
+    /* A shape answers a template only through the accessors named for that purpose. */
+    for (final Method m : Shape.class.getMethods()) {
+      if (m.getName().startsWith("shape")) {
+        names.add(m.getName());
+      }
+    }
     return names;
   }
 
@@ -203,7 +210,7 @@ public final class ThinTemplateScanner {
     } else if (path.startsWith("decided.")) {
       path = path.substring("decided.".length());
     } else {
-      path = path.replaceFirst("^(vendorExtensions\\.)?decided(Slot|Server|Variable|Operations|Scheme|Check|Checks|File|Row|Client|Examples)\\.", "");
+      path = path.replaceFirst("^(vendorExtensions\\.)?decided(Slot|Server|Variable|Operations|Scheme|Check|Checks|File|Row|Client|Examples|Imports)\\.", "");
     }
     if (allowed.contains(name) || allowed.contains(path)) {
       return Optional.empty();

@@ -355,6 +355,47 @@ public final class Shape {
         return int64() || (item != null && item.holdsInt64());
     }
 
+    /** Whether a template prints the value as a list. */
+    public boolean shapeList() {
+        return list();
+    }
+
+    /** Whether a template prints the value as a map. */
+    public boolean shapeMap() {
+        return map();
+    }
+
+    /** Whether a template prints the value as a full date. */
+    public boolean shapeDate() {
+        return date();
+    }
+
+    /** Whether a template prints the value as a time of day. */
+    public boolean shapeTime() {
+        return time();
+    }
+
+    /** Whether a template prints the value as a duration. */
+    public boolean shapeDuration() {
+        return duration();
+    }
+
+    /** Whether a template prints the value as a decimal carried as text. */
+    public boolean shapeDecimalString() {
+        return decimalString();
+    }
+
+    /** Whether a template prints the value as a 32-bit integer. */
+    public boolean shapeInt32() {
+        return int32();
+    }
+
+    /** The shape of an element of the value, as a template walks it. */
+    @javax.annotation.Nullable
+    public Shape shapeItem() {
+        return item();
+    }
+
     @Override
     public String toString() {
         return "Shape(" + kind + "," + typeText + ")";

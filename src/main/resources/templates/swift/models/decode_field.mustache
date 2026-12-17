@@ -3,7 +3,7 @@
 {{/tupleArity}}
 {{^tupleArity}}
 {{#shape}}
-{{#decimalString}}
+{{#shapeDecimalString}}
 {{#required}}
 {{#nullable}}
         self.{{name}} = try container.decode(String?.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
@@ -22,7 +22,7 @@
         self.{{name}} = try container.decodeIfPresent(String.self, forKey: .{{name}}).map { try ObjectSerializer.decodeDecimalString($0) }
 {{/defaultText}}
 {{/required}}
-{{/decimalString}}
+{{/shapeDecimalString}}
 {{/shape}}
 {{^shape.decimalString}}
 {{#checkedNumber}}

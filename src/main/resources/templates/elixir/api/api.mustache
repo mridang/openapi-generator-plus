@@ -505,7 +505,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{/vendorExtensions.decided.queryStyledAllowEmpty}}
 {{#vendorExtensions.decided.queryStyled}}
     query_params =
-      if not is_nil(options) and not is_nil(options.{{paramName}}){{#isExplode}} and options.{{paramName}} != []{{/isExplode}} do
+      if not is_nil(options) and not is_nil(options.{{paramName}}){{#vendorExtensions.decided.paramExploded}} and options.{{paramName}} != []{{/vendorExtensions.decided.paramExploded}} do
         query_params ++ [{"{{{vendorExtensions.wireLiteral}}}",
           {{moduleName}}.ValueSerializer.maybe_allow_reserved(
             {{moduleName}}.ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.decided.valueWireBase64}}{{moduleName}}.ObjectSerializer.encode_base64_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireBase64}}{{#vendorExtensions.decided.valueWireUuid}}{{moduleName}}.ObjectSerializer.encode_uuid_param(options.{{paramName}}){{/vendorExtensions.decided.valueWireUuid}}{{#vendorExtensions.decided.valueWirePlain}}options.{{paramName}}{{/vendorExtensions.decided.valueWirePlain}}, :query, "{{{dataType}}}", {{#vendorExtensions.decided.paramCollectionFormat}}:{{collectionFormat}}{{/vendorExtensions.decided.paramCollectionFormat}}{{^vendorExtensions.decided.paramCollectionFormat}}nil{{/vendorExtensions.decided.paramCollectionFormat}}, "{{style}}", {{isExplode}}),

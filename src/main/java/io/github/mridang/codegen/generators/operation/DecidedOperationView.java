@@ -137,6 +137,11 @@ public final class DecidedOperationView {
         return arguments instanceof List && !((List<?>) arguments).isEmpty();
     }
 
+    /** Whether the request body of the operation is multipart. */
+    public boolean opMultipart() {
+        return operation.isMultipart;
+    }
+
     /** The request body parameter, or null when the operation takes none. */
     @Nullable
     public Object opBodyParameter() {

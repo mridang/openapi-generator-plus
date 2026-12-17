@@ -94,9 +94,9 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
     ///
     /// - Parameters:
 {{#allParams}}
-{{#isPathParam}}
+{{#vendorExtensions.decided.paramPath}}
     ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The {{paramName}} path parameter.{{/description}}
-{{/isPathParam}}
+{{/vendorExtensions.decided.paramPath}}
 {{#vendorExtensions.decided.paramBody}}
     ///   - {{paramName}}: {{#description}}{{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{/description}}{{^description}}The request body.{{/description}}
 {{/vendorExtensions.decided.paramBody}}

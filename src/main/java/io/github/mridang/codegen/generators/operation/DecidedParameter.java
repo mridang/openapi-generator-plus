@@ -348,6 +348,26 @@ public final class DecidedParameter {
         return parameter.isBodyParam;
     }
 
+    /** Whether the parameter is part of the path. */
+    public boolean paramPath() {
+        return parameter.isPathParam;
+    }
+
+    /** Whether the parameter's type is a primitive of the language. */
+    public boolean paramPrimitive() {
+        return parameter.isPrimitiveType;
+    }
+
+    /** Whether the parameter may be sent with an empty value. */
+    public boolean paramAllowsEmpty() {
+        return parameter.isAllowEmptyValue;
+    }
+
+    /** Whether each element of the value is sent as a value of its own. */
+    public boolean paramExploded() {
+        return parameter.isExplode;
+    }
+
     @Nullable
     private Object decorator(String key) {
         final Object decorators = parameter.vendorExtensions.get("param");
