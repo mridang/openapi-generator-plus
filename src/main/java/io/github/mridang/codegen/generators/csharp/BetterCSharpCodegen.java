@@ -892,13 +892,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return Objects.requireNonNull((DecidedModel) model.vendorExtensions.get("decided"));
         }
 
-        private boolean guardsAny() {
-            return model.vars.stream().anyMatch(property -> {
-                final DecidedModel.Field field = (DecidedModel.Field) property.vendorExtensions.get("decided");
-                return field != null && !field.inherited() && field.guarded();
-            });
-        }
-
         /** The visibility of a constructor of the record. */
         public String constructorVisibility() {
             return decided().discriminatedBase() ? "protected " : "public ";
@@ -917,7 +910,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             if (view.discriminatedBase()) {
                 return inherited + " : " + DECODE_HOOK;
             }
-            if (view.composesBase() || !guardsAny()) {
+            if (view.composesBase() || !view.guardsAny()) {
                 return inherited;
             }
             return inherited + (inherited.isEmpty() ? " : " : ", ") + DECODE_HOOK;

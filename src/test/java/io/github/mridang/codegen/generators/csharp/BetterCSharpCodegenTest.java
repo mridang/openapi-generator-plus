@@ -532,6 +532,10 @@ class BetterCSharpCodegenTest {
         text.pathValue());
     assertEquals("null", text.collectionFormatArgument());
     assertEquals("false", text.allowReservedLiteral());
+    id.vendorExtensions.put("allowReserved", true);
+    id.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", true));
+    assertThat(text.pathValue()).startsWith("            ValueSerializer.AllowReservedInPath(\n");
     id.vendorExtensions.put("contentJson", true);
     assertEquals("            SerializeContentParameter(id, \"path\"),", text.pathValue());
   }
@@ -561,5 +565,49 @@ class BetterCSharpCodegenTest {
         "            RequireOption(null, nameof(options) + \".Limit\", "
             + "\"Missing the required parameter 'limit' when calling ThingsApi.ListThings\");\n",
         text.nullOptionsGuard());
+  }
+
+  @Test
+  @DisplayName("an event stream passes the configured terminator, or null without one")
+  void sseTerminatorText() {
+    final org.openapitools.codegen.CodegenOperation op =
+        new org.openapitools.codegen.CodegenOperation();
+    final Map<String, Object> deco = new HashMap<>(Map.of("streamsSse", true, "streamsAny", true));
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decidedCall",
+        io.github.mridang.codegen.generators.operation.DecidedCall.of(op, deco));
+
+    assertEquals(",\n                terminator: \"[DONE]\"",
+        new BetterCSharpCodegen.OperationText(op, "[DONE]").decodeArguments());
+    assertEquals(",\n                terminator: null",
+        new BetterCSharpCodegen.OperationText(op, "").decodeArguments());
+  }
+
+  @Test
+  @DisplayName("an abstract base that composes no base declares a protected constructor")
+  void baseConstructorText(@TempDir final Path tmp) throws IOException {
+    final String text = ProbeGenerator.generateText("csharp-plus", String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: Probe, version: 1.0.0}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Animal:",
+        "      type: object",
+        "      properties:",
+        "        kind: {type: string}",
+        "      discriminator: {propertyName: kind}",
+        "    Dog:",
+        "      allOf:",
+        "        - $ref: '#/components/schemas/Animal'",
+        "        - type: object",
+        "          properties:",
+        "            bark: {type: string}",
+        ""), tmp);
+
+    assertThat(text)
+        .contains("public abstract record Animal")
+        .contains("    protected Animal() { }");
   }
 }
