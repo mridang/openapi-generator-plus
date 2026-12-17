@@ -72,6 +72,30 @@ from petstore_client.models.defaults import Defaults as Defaults
 from petstore_client.models.defaults_measure import DefaultsMeasure as DefaultsMeasure
 from petstore_client.models.department import Department as Department
 from petstore_client.models.document_shapes import DocumentShapes as DocumentShapes
+from petstore_client.models.dossier_classification import (
+    DossierClassification as DossierClassification,
+)
+from petstore_client.models.dossier_form_type import DossierFormType as DossierFormType
+from petstore_client.models.dossier_highlight import (
+    DossierHighlight as DossierHighlight,
+)
+from petstore_client.models.dossier_highlight_subject import (
+    DossierHighlightSubject as DossierHighlightSubject,
+)
+from petstore_client.models.dossier_letter import DossierLetter as DossierLetter
+from petstore_client.models.dossier_parcel import DossierParcel as DossierParcel
+from petstore_client.models.dossier_record import DossierRecord as DossierRecord
+from petstore_client.models.dossier_record_all_of_gate import (
+    DossierRecordAllOfGate as DossierRecordAllOfGate,
+)
+from petstore_client.models.dossier_record_all_of_steps import (
+    DossierRecordAllOfSteps as DossierRecordAllOfSteps,
+)
+from petstore_client.models.dossier_remainder import (
+    DossierRemainder as DossierRemainder,
+)
+from petstore_client.models.dossier_signer import DossierSigner as DossierSigner
+from petstore_client.models.dossier_standing import DossierStanding as DossierStanding
 from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee

@@ -151,6 +151,13 @@ class DartModelViewTest {
   }
 
   @Test
+  void aFieldNamedLikeTheParameterOfTheEqualityOperatorIsReadThroughThis() {
+    DecidedModel pet = decide(props("Pet", object(props("other", string(null), "name", string(null)))), "Pet");
+    assertThat(DartModelView.field(pet.fields().get(0), false)).containsEntry("shadowedFields", List.of(true));
+    assertThat(DartModelView.field(pet.fields().get(1), true)).containsEntry("shadowedFields", List.of());
+  }
+
+  @Test
   void aPasswordIsRedacted() {
     DecidedModel user = decide(props("User", object(props("secret", string("password"), "name", string(null)))), "User");
     assertThat(DartModelView.field(user.fields().get(0), false))

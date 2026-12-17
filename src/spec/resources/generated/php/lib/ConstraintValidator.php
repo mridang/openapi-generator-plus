@@ -70,6 +70,18 @@ final class ConstraintValidator
             self::checkAllowanceTier($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\DossierLetter) {
+            self::checkDossierLetter($value, $prefix);
+            return;
+        }
+        if ($value instanceof \PetstoreClient\Models\DossierParcel) {
+            self::checkDossierParcel($value, $prefix);
+            return;
+        }
+        if ($value instanceof \PetstoreClient\Models\DossierSigner) {
+            self::checkDossierSigner($value, $prefix);
+            return;
+        }
         if ($value instanceof \PetstoreClient\Models\EdgeCases) {
             self::checkEdgeCases($value, $prefix);
             return;
@@ -328,6 +340,56 @@ final class ConstraintValidator
             $path = self::join($prefix, 'serial');
             if ($property > 18014398509481983) {
                 self::refuse($path, 'must be less than or equal to 18014398509481983');
+            }
+        }
+    }
+
+    /**
+     * Check a value of the DossierLetter model.
+     *
+     * @param \PetstoreClient\Models\DossierLetter $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkDossierLetter(\PetstoreClient\Models\DossierLetter $value, string $prefix): void
+    {
+        $property = $value->signer;
+        if ($property instanceof \PetstoreClient\Models\DossierSigner) {
+            $path = self::join($prefix, 'signer');
+            self::checkDossierSigner($property, $path);
+        }
+    }
+
+    /**
+     * Check a value of the DossierParcel model.
+     *
+     * @param \PetstoreClient\Models\DossierParcel $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkDossierParcel(\PetstoreClient\Models\DossierParcel $value, string $prefix): void
+    {
+        $property = $value->signer;
+        if ($property instanceof \PetstoreClient\Models\DossierSigner) {
+            $path = self::join($prefix, 'signer');
+            self::checkDossierSigner($property, $path);
+        }
+    }
+
+    /**
+     * Check a value of the DossierSigner model.
+     *
+     * @param \PetstoreClient\Models\DossierSigner $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkDossierSigner(\PetstoreClient\Models\DossierSigner $value, string $prefix): void
+    {
+        $property = $value->initials;
+        if ($property !== null) {
+            $path = self::join($prefix, 'initials');
+            if (mb_strlen($property, 'UTF-8') > 10) {
+                self::refuse($path, 'must be at most 10 characters long');
             }
         }
     }

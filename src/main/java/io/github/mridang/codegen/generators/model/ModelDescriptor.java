@@ -285,6 +285,8 @@ public final class ModelDescriptor {
         PLAIN_HASH,
         /** The other instance's field, {@code {a}} the field name. */
         OTHER_FIELD,
+        /** A field ({@code {a}}) read from this value where the parameter of the comparison has its name. */
+        SHADOWED_FIELD,
         /** The name a hash expression binds the field's non-null value to. */
         IMPLICIT_VALUE,
         /**

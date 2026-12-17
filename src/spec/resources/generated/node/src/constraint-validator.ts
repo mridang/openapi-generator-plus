@@ -330,6 +330,69 @@ function checkAllowanceTier(
 }
 
 /**
+ * Check a value of the DossierLetter model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkDossierLetter(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["signer"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "signer");
+      if (typeof property === "object") {
+        checkDossierSigner(property as Record<string, unknown>, path);
+      }
+    }
+  }
+}
+
+/**
+ * Check a value of the DossierParcel model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkDossierParcel(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["signer"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "signer");
+      if (typeof property === "object") {
+        checkDossierSigner(property as Record<string, unknown>, path);
+      }
+    }
+  }
+}
+
+/**
+ * Check a value of the DossierSigner model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkDossierSigner(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["initials"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "initials");
+      if (ConstraintValidator.codePoints(property) > 10) {
+        ConstraintValidator.refuse(path, "must be at most 10 characters long");
+      }
+    }
+  }
+}
+
+/**
  * Check a value of the EdgeCases model.
  *
  * @param value the value
@@ -732,6 +795,9 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Allowance: checkAllowance,
   AllowanceBadge: checkAllowanceBadge,
   AllowanceTier: checkAllowanceTier,
+  DossierLetter: checkDossierLetter,
+  DossierParcel: checkDossierParcel,
+  DossierSigner: checkDossierSigner,
   EdgeCases: checkEdgeCases,
   Order: checkOrder,
   Pet: checkPet,

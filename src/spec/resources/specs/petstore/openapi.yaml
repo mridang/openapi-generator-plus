@@ -4367,6 +4367,112 @@ components:
       properties:
         value:
           type: number
+    # Issue #436: an allOf of one inline schema and a description is that inline schema: a map, and
+    # nested in the items of a list a list, an object and an enum.
+    DossierRecord:
+      allOf:
+        - $ref: '#/components/schemas/Measurement'
+        - type: object
+          properties:
+            annotations:
+              allOf:
+                - type: object
+                  additionalProperties:
+                    type: string
+                - description: Free-form annotations of the dossier
+            steps:
+              type: array
+              items:
+                type: object
+                properties:
+                  outputs:
+                    allOf:
+                      - type: array
+                        items:
+                          type: string
+                      - description: What the step produces
+                  gate:
+                    allOf:
+                      - type: object
+                        properties:
+                          condition:
+                            type: string
+                      - description: What the step waits for
+                  effect:
+                    allOf:
+                      - type: string
+                        enum: [attach, detach]
+                      - description: What the step does
+    # Issue #437: a oneOf wrapped with a description is the oneOf; the members hold a constrained
+    # model that the validator must not read from the union.
+    DossierHighlight:
+      type: object
+      properties:
+        subject:
+          allOf:
+            - oneOf:
+                - $ref: '#/components/schemas/DossierLetter'
+                - $ref: '#/components/schemas/DossierParcel'
+            - description: The thing that was highlighted
+    DossierLetter:
+      type: object
+      required: [sheets]
+      properties:
+        sheets:
+          type: integer
+        signer:
+          $ref: '#/components/schemas/DossierSigner'
+    DossierParcel:
+      type: object
+      required: [grams]
+      properties:
+        grams:
+          type: integer
+        signer:
+          $ref: '#/components/schemas/DossierSigner'
+    DossierSigner:
+      type: object
+      properties:
+        initials:
+          type: string
+          maxLength: 10
+    # Issue #435: the enum of a property whose name starts with a symbol is named from its letters.
+    DossierClassification:
+      type: object
+      properties:
+        $template:
+          type: string
+          enum: [confidential, open]
+    # Issue #439: properties on a string schema say nothing, so the schema is a string.
+    DossierCreditLine:
+      type: string
+      required: [provider]
+      properties:
+        provider:
+          type: string
+    DossierStanding:
+      type: object
+      required: [credit]
+      properties:
+        credit:
+          $ref: '#/components/schemas/DossierCreditLine'
+    # Issue #440: enum values that start with the name of the enum (CA1712 in C#).
+    DossierFormType:
+      type: string
+      enum: [DOSSIER_FORM_TYPE_UNKNOWN, DOSSIER_FORM_TYPE_SHORT, DOSSIER_FORM_TYPE_LONG]
+    # Issue #441: a property named like the parameter of an equality operator. The bytes make
+    # Kotlin write its own equals.
+    DossierRemainder:
+      type: object
+      properties:
+        other:
+          type: string
+          nullable: true
+        form:
+          $ref: '#/components/schemas/DossierFormType'
+        seal:
+          type: string
+          format: byte
     # Issue #409: a uniqueItems array of a model that holds a slice, which Go cannot compare with ==.
     UniqueRosters:
       type: object

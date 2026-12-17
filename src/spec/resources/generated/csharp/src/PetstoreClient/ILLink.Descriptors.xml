@@ -53,6 +53,18 @@
         <type fullname="PetstoreClient.Models.DefaultsMeasure" preserve="all" />
         <type fullname="PetstoreClient.Models.Department" preserve="all" />
         <type fullname="PetstoreClient.Models.DocumentShapes" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierClassification" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierFormType" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierHighlight" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierHighlightSubject" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierLetter" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierParcel" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierRecord" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierRecordAllOfGate" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierRecordAllOfSteps" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierRemainder" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierSigner" preserve="all" />
+        <type fullname="PetstoreClient.Models.DossierStanding" preserve="all" />
         <type fullname="PetstoreClient.Models.DryFood" preserve="all" />
         <type fullname="PetstoreClient.Models.EdgeCases" preserve="all" />
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />

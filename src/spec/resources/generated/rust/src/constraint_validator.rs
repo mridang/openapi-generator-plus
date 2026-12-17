@@ -407,6 +407,35 @@ impl Validated for crate::models::AllowanceTier {
     }
 }
 
+impl Validated for crate::models::DossierLetter {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        self.signer.validate(&join(path, "signer"))?;
+        Ok(())
+    }
+}
+
+impl Validated for crate::models::DossierParcel {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        self.signer.validate(&join(path, "signer"))?;
+        Ok(())
+    }
+}
+
+impl Validated for crate::models::DossierSigner {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::MaxLength,
+                limit: 10.0,
+                pattern: "",
+                rule: "must be at most 10 characters long",
+            }];
+            check(&self.initials, &join(path, "initials"), CHECKS)?;
+        }
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::EdgeCases {
     fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
         {
@@ -654,6 +683,33 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::AllowanceTier>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::DossierLetter>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierLetter>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierLetter>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::DossierParcel>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierParcel>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierParcel>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::DossierSigner>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::DossierSigner>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::DossierSigner>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::EdgeCases>() {

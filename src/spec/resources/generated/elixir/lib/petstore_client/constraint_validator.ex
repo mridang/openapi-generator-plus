@@ -40,6 +40,15 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.AllowanceTier{} = value, prefix),
     do: check_allowance_tier(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.DossierLetter{} = value, prefix),
+    do: check_dossier_letter(value, prefix)
+
+  defp validate_value(%PetstoreClient.Models.DossierParcel{} = value, prefix),
+    do: check_dossier_parcel(value, prefix)
+
+  defp validate_value(%PetstoreClient.Models.DossierSigner{} = value, prefix),
+    do: check_dossier_signer(value, prefix)
+
   defp validate_value(%PetstoreClient.Models.EdgeCases{} = value, prefix),
     do: check_edge_cases(value, prefix)
 
@@ -195,6 +204,38 @@ defmodule PetstoreClient.ConstraintValidator do
     check_field(value.serial, prefix <> "serial", fn field, path ->
       if field > 18_014_398_509_481_983,
         do: fail(path, "must be less than or equal to 18014398509481983")
+
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_dossier_letter(value, prefix) do
+    check_field(value.signer, prefix <> "signer", fn field, path ->
+      validate_value(field, path <> ".")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_dossier_parcel(value, prefix) do
+    check_field(value.signer, prefix <> "signer", fn field, path ->
+      validate_value(field, path <> ".")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_dossier_signer(value, prefix) do
+    check_field(value.initials, prefix <> "initials", fn field, path ->
+      if longer?(length(String.to_charlist(field)), 10),
+        do: fail(path, "must be at most 10 characters long")
 
       :ok
     end)

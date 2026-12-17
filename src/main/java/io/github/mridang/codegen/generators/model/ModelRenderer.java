@@ -1455,7 +1455,10 @@ public final class ModelRenderer {
         if (holdsIdentity(t)) {
             String other = pattern(ModelDescriptor.EqualityRole.OTHER_FIELD).replace("{a}", name);
             String it = pattern(ModelDescriptor.EqualityRole.IMPLICIT_VALUE);
-            return new DecidedModel.Equality(DecidedModel.Equality.Mode.DEEP, deepEquals(t, name, other, 1),
+            // A field named like the parameter that holds the other value is hidden by it.
+            String self = other.startsWith(name + ".")
+                    ? pattern(ModelDescriptor.EqualityRole.SHADOWED_FIELD).replace("{a}", name) : name;
+            return new DecidedModel.Equality(DecidedModel.Equality.Mode.DEEP, deepEquals(t, self, other, 1),
                     deepHash(t, name, 1), deepHash(t, it, 1));
         }
         if (rule == ModelDescriptor.ContentEquality.NUMERIC) {

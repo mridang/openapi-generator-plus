@@ -1,7 +1,9 @@
 package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.rules.HoistDefsRule;
+import io.github.mridang.codegen.rules.DropScalarPropertiesRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
+import io.github.mridang.codegen.rules.UnwrapAnnotatedInlineSchemaRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -31,6 +33,10 @@ public final class SpecPreChecks {
         }
         new HoistDefsRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        // Both run before the stock normaliser and its inline model resolver, which name a model
+        // for every schema that looks like one.
+        new DropScalarPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        new UnwrapAnnotatedInlineSchemaRule().apply(openAPI, Collections.emptyMap(), logger);
         StreamedMediaTypeRule.check(openAPI, logger);
         WarnUnsupportedKeywordsRule.check(openAPI, logger);
         openAPI.addExtension(DONE, true);

@@ -338,6 +338,7 @@ loop ktPropertyExamples
 loop ktRawEnums
 loop ktRawNestedEnums
 loop ktReadOnly
+loop ktReceivers
 loop ktRedacted
 loop ktRendered
 loop ktSchemes
