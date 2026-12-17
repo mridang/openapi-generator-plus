@@ -937,6 +937,17 @@ HealthApiInterface.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Prom
 HealthApiInterface.probeHealth(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<string>
 HealthApiInterface.probeHealthWithHttpInfo(probe: ProbeHealthProbeParameter, requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
+IPAM.__validate(): void
+IPAM.constructor(data?: Partial<IPAM>)
+IPAM.equals(other: unknown): boolean
+IPAM.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+IPAM.readonly driver?: string | undefined
+IPAM.static readonly __decimalFields: ReadonlySet<string>
+IPAM.static readonly __propertyNames: ReadonlySet<string>
+IPAM.static readonly __requiredNullableFields: ReadonlySet<string>
+IPAM.static readonly __stringDecimalFields: ReadonlySet<string>
+IPAM.static readonly __uuidFields: ReadonlySet<string>
+IPAM.with(patch: Partial<IPAM>): IPAM
 InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
 InternalServerErrorException.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 JournalEntry.asLinesEntry(): LinesEntry | null
@@ -1938,6 +1949,17 @@ PlanShelvesRequest.static readonly __requiredNullableFields: ReadonlySet<string>
 PlanShelvesRequest.static readonly __stringDecimalFields: ReadonlySet<string>
 PlanShelvesRequest.static readonly __uuidFields: ReadonlySet<string>
 PlanShelvesRequest.with(patch: Partial<PlanShelvesRequest>): PlanShelvesRequest
+Platform.__validate(): void
+Platform.constructor(data?: Partial<Platform>)
+Platform.equals(other: unknown): boolean
+Platform.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Platform.readonly name?: string | undefined
+Platform.static readonly __decimalFields: ReadonlySet<string>
+Platform.static readonly __propertyNames: ReadonlySet<string>
+Platform.static readonly __requiredNullableFields: ReadonlySet<string>
+Platform.static readonly __stringDecimalFields: ReadonlySet<string>
+Platform.static readonly __uuidFields: ReadonlySet<string>
+Platform.with(patch: Partial<Platform>): Platform
 PostNoteRequest.__validate(): void
 PostNoteRequest.constructor(data?: Partial<PostNoteRequest>)
 PostNoteRequest.equals(other: unknown): boolean
@@ -2185,6 +2207,17 @@ Roster.static readonly __requiredNullableFields: ReadonlySet<string>
 Roster.static readonly __stringDecimalFields: ReadonlySet<string>
 Roster.static readonly __uuidFields: ReadonlySet<string>
 Roster.with(patch: Partial<Roster>): Roster
+Runtime.__validate(): void
+Runtime.constructor(data?: Partial<Runtime>)
+Runtime.equals(other: unknown): boolean
+Runtime.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Runtime.readonly path?: string | undefined
+Runtime.static readonly __decimalFields: ReadonlySet<string>
+Runtime.static readonly __propertyNames: ReadonlySet<string>
+Runtime.static readonly __requiredNullableFields: ReadonlySet<string>
+Runtime.static readonly __stringDecimalFields: ReadonlySet<string>
+Runtime.static readonly __uuidFields: ReadonlySet<string>
+Runtime.with(patch: Partial<Runtime>): Runtime
 SchedulePetReminderOptions.readonly channel: string
 SchedulePetReminderOptions.readonly snoozeMinutes?: number | undefined
 SearchDocumentsOptions.readonly contentTypes?: string[] | undefined
@@ -3070,10 +3103,14 @@ Workspace.__validate(): void
 Workspace.constructor(data?: Partial<Workspace>)
 Workspace.equals(other: unknown): boolean
 Workspace.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Workspace.readonly IPAM?: IPAM | undefined
 Workspace.readonly accept?: string | undefined
 Workspace.readonly attachment?: File | undefined
 Workspace.readonly channels?: WorkspaceChannels | undefined
+Workspace.readonly engine?: Runtime | undefined
 Workspace.readonly fallback?: ModelDefault | undefined
+Workspace.readonly host?: Platform | undefined
+Workspace.readonly outcome?: WorkspaceOutcomeEnum | undefined
 Workspace.readonly stage?: Environment | undefined
 Workspace.readonly worker?: Thread | undefined
 Workspace.static readonly __decimalFields: ReadonlySet<string>
@@ -3201,6 +3238,7 @@ class GetWorkspaceWindowParameter
 class GoneException<T = unknown> extends ClientException<T>
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
+class IPAM
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException<T = unknown> extends ServerException<T>
 class JournalEntry
@@ -3283,6 +3321,7 @@ class PhotoMetadata
 class PhotoMetadataLocation
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class PlanShelvesRequest
+class Platform
 class PostNoteRequest
 class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
@@ -3306,6 +3345,7 @@ class ReservedWordRequired
 class ResponseHeaders
 class ResponseTooLargeException extends ApiException
 class Roster
+class Runtime
 class Sensors
 class SerializationException extends OpenAPIException
 class ServerConfiguration
@@ -3453,6 +3493,7 @@ const TracingConfiguration: new () => TracingConfiguration
 const TracingConfigurationVariants: readonly string[]
 const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
 const UploadPetDocumentRequestDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
+const WorkspaceOutcomeEnum: { readonly ReservedName: "reserved_name"; readonly InvalidProfile: "invalid_profile"; }
 const WrapperInnerModesEnum: { readonly Low: "low"; readonly High: "high"; }
 const systemClock: Clock
 enum ApiKeyLocation
@@ -3626,4 +3667,5 @@ type UUID = string & { readonly __brand: "UUID" }
 type UploadPetDocumentDocumentTypeEnum = (typeof UploadPetDocumentDocumentTypeEnum)[keyof typeof UploadPetDocumentDocumentTypeEnum]
 type UploadPetDocumentRequestDocumentTypeEnum = (typeof UploadPetDocumentRequestDocumentTypeEnum)[keyof typeof UploadPetDocumentRequestDocumentTypeEnum]
 type WorkspaceChannelsType = Array<string> | boolean
+type WorkspaceOutcomeEnum = (typeof WorkspaceOutcomeEnum)[keyof typeof WorkspaceOutcomeEnum]
 type WrapperInnerModesEnum = (typeof WrapperInnerModesEnum)[keyof typeof WrapperInnerModesEnum]

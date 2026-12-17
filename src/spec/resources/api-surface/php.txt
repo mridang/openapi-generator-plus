@@ -2375,6 +2375,12 @@ PetstoreClient\Models\GetWorkspaceWindowParameter::public function equals(mixed 
 PetstoreClient\Models\GetWorkspaceWindowParameter::public function hash(): mixed
 PetstoreClient\Models\GetWorkspaceWindowParameter::public function withFrom(string $from): PetstoreClient\Models\GetWorkspaceWindowParameter
 PetstoreClient\Models\GetWorkspaceWindowParameter::public readonly string $from
+PetstoreClient\Models\IPAM::public function __construct(?string $driver = NULL)
+PetstoreClient\Models\IPAM::public function __toString(): string
+PetstoreClient\Models\IPAM::public function equals(mixed $other): bool
+PetstoreClient\Models\IPAM::public function hash(): mixed
+PetstoreClient\Models\IPAM::public function withDriver(?string $driver): PetstoreClient\Models\IPAM
+PetstoreClient\Models\IPAM::public readonly ?string $driver
 PetstoreClient\Models\IdOrCode::public function __construct(mixed $actualInstance = NULL)
 PetstoreClient\Models\IdOrCode::public function asString(): ?string
 PetstoreClient\Models\IdOrCode::public function equals(mixed $other): bool
@@ -2932,6 +2938,12 @@ PetstoreClient\Models\PlanShelvesRequest::public function equals(mixed $other): 
 PetstoreClient\Models\PlanShelvesRequest::public function hash(): mixed
 PetstoreClient\Models\PlanShelvesRequest::public function withSlots(Ds\Map $slots): PetstoreClient\Models\PlanShelvesRequest [doc $slots: Ds\Map<string,PetstoreClient\Models\ShelfSlot>]
 PetstoreClient\Models\PlanShelvesRequest::public readonly Ds\Map $slots [doc Ds\Map<string,PetstoreClient\Models\ShelfSlot>]
+PetstoreClient\Models\Platform::public function __construct(?string $name = NULL)
+PetstoreClient\Models\Platform::public function __toString(): string
+PetstoreClient\Models\Platform::public function equals(mixed $other): bool
+PetstoreClient\Models\Platform::public function hash(): mixed
+PetstoreClient\Models\Platform::public function withName(?string $name): PetstoreClient\Models\Platform
+PetstoreClient\Models\Platform::public readonly ?string $name
 PetstoreClient\Models\PostNoteRequest::public function __construct(string $text)
 PetstoreClient\Models\PostNoteRequest::public function __toString(): string
 PetstoreClient\Models\PostNoteRequest::public function equals(mixed $other): bool
@@ -3132,6 +3144,12 @@ PetstoreClient\Models\Roster::public function withAdditionalProperties(Ds\Map $a
 PetstoreClient\Models\Roster::public function withLabel(?string $label): PetstoreClient\Models\Roster
 PetstoreClient\Models\Roster::public readonly ?string $label
 PetstoreClient\Models\Roster::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,PetstoreClient\Models\Category>]
+PetstoreClient\Models\Runtime::public function __construct(?string $path = NULL)
+PetstoreClient\Models\Runtime::public function __toString(): string
+PetstoreClient\Models\Runtime::public function equals(mixed $other): bool
+PetstoreClient\Models\Runtime::public function hash(): mixed
+PetstoreClient\Models\Runtime::public function withPath(?string $path): PetstoreClient\Models\Runtime
+PetstoreClient\Models\Runtime::public readonly ?string $path
 PetstoreClient\Models\Sensors::protected const ADDITIONAL_PROPERTIES_INT32 = true
 PetstoreClient\Models\Sensors::protected const ADDITIONAL_PROPERTIES_TYPE = 'int'
 PetstoreClient\Models\Sensors::public function __construct(?string $site = NULL, ?Ds\Map $additionalProperties = NULL) [doc $additionalProperties: Ds\Map<string,int>|null]
@@ -3680,21 +3698,29 @@ PetstoreClient\Models\WireNameShapes::public readonly ?string $ab
 PetstoreClient\Models\WireNameShapes::public readonly ?string $code
 PetstoreClient\Models\WireNameShapes::public readonly ?string $parent
 PetstoreClient\Models\WireNameShapes::public readonly ?string $type
-PetstoreClient\Models\Workspace::public function __construct(?string $accept = NULL, ?PetstoreClient\Models\File $attachment = NULL, ?PetstoreClient\Models\Thread $worker = NULL, ?PetstoreClient\Models\Environment $stage = NULL, ?PetstoreClient\Models\ModelDefault $fallback = NULL, ?PetstoreClient\Models\WorkspaceChannels $channels = NULL)
+PetstoreClient\Models\Workspace::public function __construct(?string $accept = NULL, ?PetstoreClient\Models\File $attachment = NULL, ?PetstoreClient\Models\Thread $worker = NULL, ?PetstoreClient\Models\Environment $stage = NULL, ?PetstoreClient\Models\ModelDefault $fallback = NULL, ?PetstoreClient\Models\WorkspaceChannels $channels = NULL, ?PetstoreClient\Models\Runtime $engine = NULL, ?PetstoreClient\Models\Platform $host = NULL, ?PetstoreClient\Models\IPAM $ipam = NULL, ?PetstoreClient\Models\WorkspaceOutcomeEnum $outcome = NULL)
 PetstoreClient\Models\Workspace::public function __toString(): string
 PetstoreClient\Models\Workspace::public function equals(mixed $other): bool
 PetstoreClient\Models\Workspace::public function hash(): mixed
 PetstoreClient\Models\Workspace::public function withAccept(?string $accept): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public function withAttachment(?PetstoreClient\Models\File $attachment): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public function withChannels(?PetstoreClient\Models\WorkspaceChannels $channels): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withEngine(?PetstoreClient\Models\Runtime $engine): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public function withFallback(?PetstoreClient\Models\ModelDefault $fallback): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withHost(?PetstoreClient\Models\Platform $host): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withIpam(?PetstoreClient\Models\IPAM $ipam): PetstoreClient\Models\Workspace
+PetstoreClient\Models\Workspace::public function withOutcome(?PetstoreClient\Models\WorkspaceOutcomeEnum $outcome): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public function withStage(?PetstoreClient\Models\Environment $stage): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public function withWorker(?PetstoreClient\Models\Thread $worker): PetstoreClient\Models\Workspace
 PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Environment $stage
 PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\File $attachment
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\IPAM $ipam
 PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\ModelDefault $fallback
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Platform $host
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Runtime $engine
 PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\Thread $worker
 PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\WorkspaceChannels $channels
+PetstoreClient\Models\Workspace::public readonly ?PetstoreClient\Models\WorkspaceOutcomeEnum $outcome
 PetstoreClient\Models\Workspace::public readonly ?string $accept
 PetstoreClient\Models\WorkspaceChannels::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\WorkspaceChannels::public function asBool(): ?bool
@@ -3705,6 +3731,13 @@ PetstoreClient\Models\WorkspaceChannels::public function hash(): mixed
 PetstoreClient\Models\WorkspaceChannels::public function isBool(): bool
 PetstoreClient\Models\WorkspaceChannels::public static function build(mixed $data): PetstoreClient\Models\WorkspaceChannels
 PetstoreClient\Models\WorkspaceChannels::public static function fromBool(bool $value): PetstoreClient\Models\WorkspaceChannels
+PetstoreClient\Models\WorkspaceOutcomeEnum::case INVALID_PROFILE = 'invalid_profile'
+PetstoreClient\Models\WorkspaceOutcomeEnum::case RESERVED_NAME = 'reserved_name'
+PetstoreClient\Models\WorkspaceOutcomeEnum::public readonly string $name
+PetstoreClient\Models\WorkspaceOutcomeEnum::public readonly string $value
+PetstoreClient\Models\WorkspaceOutcomeEnum::public static function cases(): array
+PetstoreClient\Models\WorkspaceOutcomeEnum::public static function from(string|int $value): static
+PetstoreClient\Models\WorkspaceOutcomeEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Wrapper::public function __construct(?PetstoreClient\Models\WrapperInner $inner = NULL)
 PetstoreClient\Models\Wrapper::public function __toString(): string
 PetstoreClient\Models\Wrapper::public function equals(mixed $other): bool
@@ -4047,6 +4080,7 @@ class PetstoreClient\Models\FormatDefaults implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Freeform implements Ds\Hashable, Stringable
 class PetstoreClient\Models\GetStagingPetInfoServerModel implements Ds\Hashable, Stringable
 class PetstoreClient\Models\GetWorkspaceWindowParameter implements Ds\Hashable, Stringable
+class PetstoreClient\Models\IPAM implements Ds\Hashable, Stringable
 class PetstoreClient\Models\IdOrCode implements Ds\Hashable
 class PetstoreClient\Models\JournalEntry implements Ds\Hashable
 class PetstoreClient\Models\Label implements Ds\Hashable, Stringable
@@ -4096,6 +4130,7 @@ class PetstoreClient\Models\Photo implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PhotoMetadata implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PhotoMetadataLocation implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PlanShelvesRequest implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Platform implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PostNoteRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\PriceBounds implements Ds\Hashable, Stringable
 class PetstoreClient\Models\ProbeHealthProbeParameter implements Ds\Hashable
@@ -4117,6 +4152,7 @@ class PetstoreClient\Models\ReservedWordRequired implements Ds\Hashable, Stringa
 class PetstoreClient\Models\Result implements Ds\Hashable, Stringable
 class PetstoreClient\Models\RetentionLength implements Ds\Hashable
 class PetstoreClient\Models\Roster implements Ds\Hashable, Stringable
+class PetstoreClient\Models\Runtime implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Sensors implements Ds\Hashable, Stringable
 class PetstoreClient\Models\SetPetAvatarRequest implements Ds\Hashable, Stringable
 class PetstoreClient\Models\SetPetAvatarThumbnailRequest implements Ds\Hashable
@@ -4219,6 +4255,7 @@ enum PetstoreClient\Models\TicketMood: string
 enum PetstoreClient\Models\TicketTempo: int
 enum PetstoreClient\Models\Tier: string
 enum PetstoreClient\Models\UploadPetDocumentRequestDocumentTypeEnum: string
+enum PetstoreClient\Models\WorkspaceOutcomeEnum: string
 enum PetstoreClient\Models\WrapperInnerModesEnum: string
 final class PetstoreClient\Api\GetExternalPetInfoServerServer0 extends PetstoreClient\Api\GetExternalPetInfoServer
 final class PetstoreClient\Api\GetMemoServerMemos extends PetstoreClient\Api\GetMemoServer

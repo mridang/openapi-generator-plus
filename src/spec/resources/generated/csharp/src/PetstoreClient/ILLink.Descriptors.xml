@@ -64,6 +64,7 @@
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.GetStagingPetInfoServerModel" preserve="all" />
         <type fullname="PetstoreClient.Models.GetWorkspaceWindowParameter" preserve="all" />
+        <type fullname="PetstoreClient.Models.IPAM" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />
         <type fullname="PetstoreClient.Models.JournalEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Label" preserve="all" />
@@ -121,6 +122,7 @@
         <type fullname="PetstoreClient.Models.PhotoMetadata" preserve="all" />
         <type fullname="PetstoreClient.Models.PhotoMetadataLocation" preserve="all" />
         <type fullname="PetstoreClient.Models.PlanShelvesRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.Platform" preserve="all" />
         <type fullname="PetstoreClient.Models.PostNoteRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.PriceBounds" preserve="all" />
         <type fullname="PetstoreClient.Models.Priority" preserve="all" />
@@ -144,6 +146,7 @@
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.RetentionLength" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
+        <type fullname="PetstoreClient.Models.Runtime" preserve="all" />
         <type fullname="PetstoreClient.Models.Sensors" preserve="all" />
         <type fullname="PetstoreClient.Models.Separator" preserve="all" />
         <type fullname="PetstoreClient.Models.SetPetAvatarRequest" preserve="all" />

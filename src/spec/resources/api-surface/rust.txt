@@ -300,6 +300,7 @@ enum petstore::models::TracingConfiguration
 enum petstore::models::TreatmentChoice
 enum petstore::models::UploadPetDocumentRequestDocumentTypeEnum
 enum petstore::models::Vehicle
+enum petstore::models::WorkspaceOutcomeEnum
 enum petstore::models::WrapperInnerModesEnum
 field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
 field petstore::CallInfo::method: String
@@ -1022,6 +1023,7 @@ field petstore::models::Freeform::additional_properties: HashMap<String, petstor
 field petstore::models::Freeform::label: Option<String>
 field petstore::models::GetStagingPetInfoServerModel::region: Option<String>
 field petstore::models::GetWorkspaceWindowParameter::from: String
+field petstore::models::IPAM::driver: Option<String>
 field petstore::models::JournalEntry::lines_entry: Option<petstore::models::LinesEntry>
 field petstore::models::JournalEntry::text_entry: Option<petstore::models::TextEntry>
 field petstore::models::Label::text: Option<String>
@@ -1150,6 +1152,7 @@ field petstore::models::PhotoMetadata::taken_at: Option<petstore::date_time::Dat
 field petstore::models::PhotoMetadataLocation::lat: Option<f64>
 field petstore::models::PhotoMetadataLocation::lng: Option<f64>
 field petstore::models::PlanShelvesRequest::slots: HashMap<String, petstore::models::ShelfSlot>
+field petstore::models::Platform::name: Option<String>
 field petstore::models::PostNoteRequest::text: String
 field petstore::models::PriceBounds::amount: rust_decimal::Decimal
 field petstore::models::ProjectNotFound::code: Option<i32>
@@ -1181,6 +1184,7 @@ field petstore::models::ReservedWordRequired::event: String
 field petstore::models::ReservedWordRequired::type: String
 field petstore::models::Roster::additional_properties: HashMap<String, petstore::models::Category>
 field petstore::models::Roster::label: Option<String>
+field petstore::models::Runtime::path: Option<String>
 field petstore::models::Sensors::additional_properties: HashMap<String, i32>
 field petstore::models::Sensors::site: Option<String>
 field petstore::models::SetPetAvatarRequest::data: Vec<u8>
@@ -1276,7 +1280,11 @@ field petstore::models::WireNameShapes::type: Option<String>
 field petstore::models::Workspace::accept: Option<String>
 field petstore::models::Workspace::attachment: Option<petstore::models::File>
 field petstore::models::Workspace::channels: Option<petstore::models::WorkspaceChannels>
+field petstore::models::Workspace::engine: Option<petstore::models::Runtime>
 field petstore::models::Workspace::fallback: Option<petstore::models::Default>
+field petstore::models::Workspace::host: Option<petstore::models::Platform>
+field petstore::models::Workspace::ipam: Option<petstore::models::IPAM>
+field petstore::models::Workspace::outcome: Option<petstore::models::WorkspaceOutcomeEnum>
 field petstore::models::Workspace::stage: Option<petstore::models::Environment>
 field petstore::models::Workspace::worker: Option<petstore::models::Thread>
 field petstore::models::WorkspaceChannels::bool: Option<bool>
@@ -2721,6 +2729,8 @@ fn petstore::models::GetStagingPetInfoServerModel::new() -> Self
 fn petstore::models::GetStagingPetInfoServerModel::with_region(self, String) -> Self
 fn petstore::models::GetWorkspaceWindowParameter::new(String) -> Self
 fn petstore::models::GetWorkspaceWindowParameter::with_from(self, String) -> Self
+fn petstore::models::IPAM::new() -> Self
+fn petstore::models::IPAM::with_driver(self, String) -> Self
 fn petstore::models::JournalEntry::matches_any(&self) -> bool
 fn petstore::models::Label::new() -> Self
 fn petstore::models::Label::with_text(self, String) -> Self
@@ -2887,6 +2897,8 @@ fn petstore::models::PhotoMetadataLocation::with_lat(self, f64) -> Self
 fn petstore::models::PhotoMetadataLocation::with_lng(self, f64) -> Self
 fn petstore::models::PlanShelvesRequest::new(HashMap<String, petstore::models::ShelfSlot>) -> Self
 fn petstore::models::PlanShelvesRequest::with_slots(self, HashMap<String, petstore::models::ShelfSlot>) -> Self
+fn petstore::models::Platform::new() -> Self
+fn petstore::models::Platform::with_name(self, String) -> Self
 fn petstore::models::PostNoteRequest::new(String) -> Self
 fn petstore::models::PostNoteRequest::with_text(self, String) -> Self
 fn petstore::models::PriceBounds::new(rust_decimal::Decimal) -> Self
@@ -2929,6 +2941,8 @@ fn petstore::models::ReservedWordRequired::with_type(self, String) -> Self
 fn petstore::models::Roster::new() -> Self
 fn petstore::models::Roster::with_additional_properties(self, HashMap<String, petstore::models::Category>) -> Self
 fn petstore::models::Roster::with_label(self, String) -> Self
+fn petstore::models::Runtime::new() -> Self
+fn petstore::models::Runtime::with_path(self, String) -> Self
 fn petstore::models::Sensors::new() -> Self
 fn petstore::models::Sensors::with_additional_properties(self, HashMap<String, i32>) -> Self
 fn petstore::models::Sensors::with_site(self, String) -> Self
@@ -3063,7 +3077,11 @@ fn petstore::models::Workspace::new() -> Self
 fn petstore::models::Workspace::with_accept(self, String) -> Self
 fn petstore::models::Workspace::with_attachment(self, petstore::models::File) -> Self
 fn petstore::models::Workspace::with_channels(self, petstore::models::WorkspaceChannels) -> Self
+fn petstore::models::Workspace::with_engine(self, petstore::models::Runtime) -> Self
 fn petstore::models::Workspace::with_fallback(self, petstore::models::Default) -> Self
+fn petstore::models::Workspace::with_host(self, petstore::models::Platform) -> Self
+fn petstore::models::Workspace::with_ipam(self, petstore::models::IPAM) -> Self
+fn petstore::models::Workspace::with_outcome(self, petstore::models::WorkspaceOutcomeEnum) -> Self
 fn petstore::models::Workspace::with_stage(self, petstore::models::Environment) -> Self
 fn petstore::models::Workspace::with_worker(self, petstore::models::Thread) -> Self
 fn petstore::models::WorkspaceChannels::matches_any(&self) -> bool
@@ -3358,6 +3376,7 @@ impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
 impl Clone for petstore::models::GetStagingPetInfoServerModel
 impl Clone for petstore::models::GetWorkspaceWindowParameter
+impl Clone for petstore::models::IPAM
 impl Clone for petstore::models::IdOrCode
 impl Clone for petstore::models::JournalEntry
 impl Clone for petstore::models::Label
@@ -3413,6 +3432,7 @@ impl Clone for petstore::models::Photo
 impl Clone for petstore::models::PhotoMetadata
 impl Clone for petstore::models::PhotoMetadataLocation
 impl Clone for petstore::models::PlanShelvesRequest
+impl Clone for petstore::models::Platform
 impl Clone for petstore::models::PostNoteRequest
 impl Clone for petstore::models::PriceBounds
 impl Clone for petstore::models::Priority
@@ -3435,6 +3455,7 @@ impl Clone for petstore::models::ReservedWordFields
 impl Clone for petstore::models::ReservedWordRequired
 impl Clone for petstore::models::RetentionLength
 impl Clone for petstore::models::Roster
+impl Clone for petstore::models::Runtime
 impl Clone for petstore::models::Sensors
 impl Clone for petstore::models::Separator
 impl Clone for petstore::models::SetPetAvatarRequest
@@ -3498,6 +3519,7 @@ impl Clone for petstore::models::WetFood
 impl Clone for petstore::models::WireNameShapes
 impl Clone for petstore::models::Workspace
 impl Clone for petstore::models::WorkspaceChannels
+impl Clone for petstore::models::WorkspaceOutcomeEnum
 impl Clone for petstore::models::Wrapper
 impl Clone for petstore::models::WrapperInner
 impl Clone for petstore::models::WrapperInnerModesEnum
@@ -3799,6 +3821,7 @@ impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
 impl Debug for petstore::models::GetStagingPetInfoServerModel
 impl Debug for petstore::models::GetWorkspaceWindowParameter
+impl Debug for petstore::models::IPAM
 impl Debug for petstore::models::IdOrCode
 impl Debug for petstore::models::JournalEntry
 impl Debug for petstore::models::Label
@@ -3854,6 +3877,7 @@ impl Debug for petstore::models::Photo
 impl Debug for petstore::models::PhotoMetadata
 impl Debug for petstore::models::PhotoMetadataLocation
 impl Debug for petstore::models::PlanShelvesRequest
+impl Debug for petstore::models::Platform
 impl Debug for petstore::models::PostNoteRequest
 impl Debug for petstore::models::PriceBounds
 impl Debug for petstore::models::Priority
@@ -3876,6 +3900,7 @@ impl Debug for petstore::models::ReservedWordFields
 impl Debug for petstore::models::ReservedWordRequired
 impl Debug for petstore::models::RetentionLength
 impl Debug for petstore::models::Roster
+impl Debug for petstore::models::Runtime
 impl Debug for petstore::models::Sensors
 impl Debug for petstore::models::Separator
 impl Debug for petstore::models::SetPetAvatarRequest
@@ -3939,6 +3964,7 @@ impl Debug for petstore::models::WetFood
 impl Debug for petstore::models::WireNameShapes
 impl Debug for petstore::models::Workspace
 impl Debug for petstore::models::WorkspaceChannels
+impl Debug for petstore::models::WorkspaceOutcomeEnum
 impl Debug for petstore::models::Wrapper
 impl Debug for petstore::models::WrapperInner
 impl Debug for petstore::models::WrapperInnerModesEnum
@@ -4123,6 +4149,7 @@ impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
 impl Default for petstore::models::GetStagingPetInfoServerModel
 impl Default for petstore::models::GetWorkspaceWindowParameter
+impl Default for petstore::models::IPAM
 impl Default for petstore::models::JournalEntry
 impl Default for petstore::models::Label
 impl Default for petstore::models::LabelMatch
@@ -4172,6 +4199,7 @@ impl Default for petstore::models::Photo
 impl Default for petstore::models::PhotoMetadata
 impl Default for petstore::models::PhotoMetadataLocation
 impl Default for petstore::models::PlanShelvesRequest
+impl Default for petstore::models::Platform
 impl Default for petstore::models::PostNoteRequest
 impl Default for petstore::models::PriceBounds
 impl Default for petstore::models::Priority
@@ -4189,6 +4217,7 @@ impl Default for petstore::models::ReservationReceipt
 impl Default for petstore::models::ReservedWordFields
 impl Default for petstore::models::ReservedWordRequired
 impl Default for petstore::models::Roster
+impl Default for petstore::models::Runtime
 impl Default for petstore::models::Sensors
 impl Default for petstore::models::Separator
 impl Default for petstore::models::SetPetAvatarRequest
@@ -4242,6 +4271,7 @@ impl Default for petstore::models::WetFood
 impl Default for petstore::models::WireNameShapes
 impl Default for petstore::models::Workspace
 impl Default for petstore::models::WorkspaceChannels
+impl Default for petstore::models::WorkspaceOutcomeEnum
 impl Default for petstore::models::Wrapper
 impl Default for petstore::models::WrapperInner
 impl Default for petstore::models::WrapperInnerModesEnum
@@ -4343,6 +4373,7 @@ impl Display for petstore::models::TextEntryTypeEnum
 impl Display for petstore::models::TicketMood
 impl Display for petstore::models::Tier
 impl Display for petstore::models::UploadPetDocumentRequestDocumentTypeEnum
+impl Display for petstore::models::WorkspaceOutcomeEnum
 impl Display for petstore::models::WrapperInnerModesEnum
 impl Drop for petstore::DefaultApiClient
 impl Eq for petstore::CallCancelled
@@ -4409,6 +4440,7 @@ impl Eq for petstore::models::FormatDefaults
 impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::GetStagingPetInfoServerModel
 impl Eq for petstore::models::GetWorkspaceWindowParameter
+impl Eq for petstore::models::IPAM
 impl Eq for petstore::models::IdOrCode
 impl Eq for petstore::models::JournalEntry
 impl Eq for petstore::models::Label
@@ -4443,6 +4475,7 @@ impl Eq for petstore::models::PetWithOwnerStatusEnum
 impl Eq for petstore::models::Phase2
 impl Eq for petstore::models::PhaseHolder
 impl Eq for petstore::models::Photo
+impl Eq for petstore::models::Platform
 impl Eq for petstore::models::PostNoteRequest
 impl Eq for petstore::models::PriceBounds
 impl Eq for petstore::models::Priority
@@ -4462,6 +4495,7 @@ impl Eq for petstore::models::ReserveStockResponse
 impl Eq for petstore::models::ReservedWordFields
 impl Eq for petstore::models::ReservedWordRequired
 impl Eq for petstore::models::RetentionLength
+impl Eq for petstore::models::Runtime
 impl Eq for petstore::models::Separator
 impl Eq for petstore::models::SetPetAvatarRequest
 impl Eq for petstore::models::SetPetAvatarThumbnailRequest
@@ -4514,6 +4548,7 @@ impl Eq for petstore::models::WetFood
 impl Eq for petstore::models::WireNameShapes
 impl Eq for petstore::models::Workspace
 impl Eq for petstore::models::WorkspaceChannels
+impl Eq for petstore::models::WorkspaceOutcomeEnum
 impl Eq for petstore::models::Wrapper
 impl Eq for petstore::models::WrapperInner
 impl Eq for petstore::models::WrapperInnerModesEnum
@@ -4667,6 +4702,7 @@ impl Hash for petstore::models::FormatDefaults
 impl Hash for petstore::models::FulfilmentState
 impl Hash for petstore::models::GetStagingPetInfoServerModel
 impl Hash for petstore::models::GetWorkspaceWindowParameter
+impl Hash for petstore::models::IPAM
 impl Hash for petstore::models::IdOrCode
 impl Hash for petstore::models::JournalEntry
 impl Hash for petstore::models::Label
@@ -4701,6 +4737,7 @@ impl Hash for petstore::models::PetWithOwnerStatusEnum
 impl Hash for petstore::models::Phase2
 impl Hash for petstore::models::PhaseHolder
 impl Hash for petstore::models::Photo
+impl Hash for petstore::models::Platform
 impl Hash for petstore::models::PostNoteRequest
 impl Hash for petstore::models::PriceBounds
 impl Hash for petstore::models::Priority
@@ -4720,6 +4757,7 @@ impl Hash for petstore::models::ReserveStockResponse
 impl Hash for petstore::models::ReservedWordFields
 impl Hash for petstore::models::ReservedWordRequired
 impl Hash for petstore::models::RetentionLength
+impl Hash for petstore::models::Runtime
 impl Hash for petstore::models::Separator
 impl Hash for petstore::models::SetPetAvatarRequest
 impl Hash for petstore::models::SetPetAvatarThumbnailRequest
@@ -4772,6 +4810,7 @@ impl Hash for petstore::models::WetFood
 impl Hash for petstore::models::WireNameShapes
 impl Hash for petstore::models::Workspace
 impl Hash for petstore::models::WorkspaceChannels
+impl Hash for petstore::models::WorkspaceOutcomeEnum
 impl Hash for petstore::models::Wrapper
 impl Hash for petstore::models::WrapperInner
 impl Hash for petstore::models::WrapperInnerModesEnum
@@ -4864,6 +4903,7 @@ impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
 impl PartialEq for petstore::models::GetStagingPetInfoServerModel
 impl PartialEq for petstore::models::GetWorkspaceWindowParameter
+impl PartialEq for petstore::models::IPAM
 impl PartialEq for petstore::models::IdOrCode
 impl PartialEq for petstore::models::JournalEntry
 impl PartialEq for petstore::models::Label
@@ -4919,6 +4959,7 @@ impl PartialEq for petstore::models::Photo
 impl PartialEq for petstore::models::PhotoMetadata
 impl PartialEq for petstore::models::PhotoMetadataLocation
 impl PartialEq for petstore::models::PlanShelvesRequest
+impl PartialEq for petstore::models::Platform
 impl PartialEq for petstore::models::PostNoteRequest
 impl PartialEq for petstore::models::PriceBounds
 impl PartialEq for petstore::models::Priority
@@ -4941,6 +4982,7 @@ impl PartialEq for petstore::models::ReservedWordFields
 impl PartialEq for petstore::models::ReservedWordRequired
 impl PartialEq for petstore::models::RetentionLength
 impl PartialEq for petstore::models::Roster
+impl PartialEq for petstore::models::Runtime
 impl PartialEq for petstore::models::Sensors
 impl PartialEq for petstore::models::Separator
 impl PartialEq for petstore::models::SetPetAvatarRequest
@@ -5004,6 +5046,7 @@ impl PartialEq for petstore::models::WetFood
 impl PartialEq for petstore::models::WireNameShapes
 impl PartialEq for petstore::models::Workspace
 impl PartialEq for petstore::models::WorkspaceChannels
+impl PartialEq for petstore::models::WorkspaceOutcomeEnum
 impl PartialEq for petstore::models::Wrapper
 impl PartialEq for petstore::models::WrapperInner
 impl PartialEq for petstore::models::WrapperInnerModesEnum
@@ -5095,6 +5138,7 @@ impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
 impl StructuralPartialEq for petstore::models::GetStagingPetInfoServerModel
 impl StructuralPartialEq for petstore::models::GetWorkspaceWindowParameter
+impl StructuralPartialEq for petstore::models::IPAM
 impl StructuralPartialEq for petstore::models::IdOrCode
 impl StructuralPartialEq for petstore::models::JournalEntry
 impl StructuralPartialEq for petstore::models::Label
@@ -5150,6 +5194,7 @@ impl StructuralPartialEq for petstore::models::Photo
 impl StructuralPartialEq for petstore::models::PhotoMetadata
 impl StructuralPartialEq for petstore::models::PhotoMetadataLocation
 impl StructuralPartialEq for petstore::models::PlanShelvesRequest
+impl StructuralPartialEq for petstore::models::Platform
 impl StructuralPartialEq for petstore::models::PostNoteRequest
 impl StructuralPartialEq for petstore::models::PriceBounds
 impl StructuralPartialEq for petstore::models::Priority
@@ -5172,6 +5217,7 @@ impl StructuralPartialEq for petstore::models::ReservedWordFields
 impl StructuralPartialEq for petstore::models::ReservedWordRequired
 impl StructuralPartialEq for petstore::models::RetentionLength
 impl StructuralPartialEq for petstore::models::Roster
+impl StructuralPartialEq for petstore::models::Runtime
 impl StructuralPartialEq for petstore::models::Sensors
 impl StructuralPartialEq for petstore::models::Separator
 impl StructuralPartialEq for petstore::models::SetPetAvatarRequest
@@ -5235,6 +5281,7 @@ impl StructuralPartialEq for petstore::models::WetFood
 impl StructuralPartialEq for petstore::models::WireNameShapes
 impl StructuralPartialEq for petstore::models::Workspace
 impl StructuralPartialEq for petstore::models::WorkspaceChannels
+impl StructuralPartialEq for petstore::models::WorkspaceOutcomeEnum
 impl StructuralPartialEq for petstore::models::Wrapper
 impl StructuralPartialEq for petstore::models::WrapperInner
 impl StructuralPartialEq for petstore::models::WrapperInnerModesEnum
@@ -5489,6 +5536,7 @@ impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
 impl serde::Serialize for petstore::models::GetStagingPetInfoServerModel
 impl serde::Serialize for petstore::models::GetWorkspaceWindowParameter
+impl serde::Serialize for petstore::models::IPAM
 impl serde::Serialize for petstore::models::IdOrCode
 impl serde::Serialize for petstore::models::JournalEntry
 impl serde::Serialize for petstore::models::Label
@@ -5544,6 +5592,7 @@ impl serde::Serialize for petstore::models::Photo
 impl serde::Serialize for petstore::models::PhotoMetadata
 impl serde::Serialize for petstore::models::PhotoMetadataLocation
 impl serde::Serialize for petstore::models::PlanShelvesRequest
+impl serde::Serialize for petstore::models::Platform
 impl serde::Serialize for petstore::models::PostNoteRequest
 impl serde::Serialize for petstore::models::PriceBounds
 impl serde::Serialize for petstore::models::Priority
@@ -5566,6 +5615,7 @@ impl serde::Serialize for petstore::models::ReservedWordFields
 impl serde::Serialize for petstore::models::ReservedWordRequired
 impl serde::Serialize for petstore::models::RetentionLength
 impl serde::Serialize for petstore::models::Roster
+impl serde::Serialize for petstore::models::Runtime
 impl serde::Serialize for petstore::models::Sensors
 impl serde::Serialize for petstore::models::Separator
 impl serde::Serialize for petstore::models::SetPetAvatarRequest
@@ -5629,6 +5679,7 @@ impl serde::Serialize for petstore::models::WetFood
 impl serde::Serialize for petstore::models::WireNameShapes
 impl serde::Serialize for petstore::models::Workspace
 impl serde::Serialize for petstore::models::WorkspaceChannels
+impl serde::Serialize for petstore::models::WorkspaceOutcomeEnum
 impl serde::Serialize for petstore::models::Wrapper
 impl serde::Serialize for petstore::models::WrapperInner
 impl serde::Serialize for petstore::models::WrapperInnerModesEnum
@@ -5707,6 +5758,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
 impl<'de> serde::Deserialize<'de> for petstore::models::GetStagingPetInfoServerModel
 impl<'de> serde::Deserialize<'de> for petstore::models::GetWorkspaceWindowParameter
+impl<'de> serde::Deserialize<'de> for petstore::models::IPAM
 impl<'de> serde::Deserialize<'de> for petstore::models::IdOrCode
 impl<'de> serde::Deserialize<'de> for petstore::models::JournalEntry
 impl<'de> serde::Deserialize<'de> for petstore::models::Label
@@ -5762,6 +5814,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Photo
 impl<'de> serde::Deserialize<'de> for petstore::models::PhotoMetadata
 impl<'de> serde::Deserialize<'de> for petstore::models::PhotoMetadataLocation
 impl<'de> serde::Deserialize<'de> for petstore::models::PlanShelvesRequest
+impl<'de> serde::Deserialize<'de> for petstore::models::Platform
 impl<'de> serde::Deserialize<'de> for petstore::models::PostNoteRequest
 impl<'de> serde::Deserialize<'de> for petstore::models::PriceBounds
 impl<'de> serde::Deserialize<'de> for petstore::models::Priority
@@ -5784,6 +5837,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::ReservedWordFields
 impl<'de> serde::Deserialize<'de> for petstore::models::ReservedWordRequired
 impl<'de> serde::Deserialize<'de> for petstore::models::RetentionLength
 impl<'de> serde::Deserialize<'de> for petstore::models::Roster
+impl<'de> serde::Deserialize<'de> for petstore::models::Runtime
 impl<'de> serde::Deserialize<'de> for petstore::models::Sensors
 impl<'de> serde::Deserialize<'de> for petstore::models::Separator
 impl<'de> serde::Deserialize<'de> for petstore::models::SetPetAvatarRequest
@@ -5847,6 +5901,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::WetFood
 impl<'de> serde::Deserialize<'de> for petstore::models::WireNameShapes
 impl<'de> serde::Deserialize<'de> for petstore::models::Workspace
 impl<'de> serde::Deserialize<'de> for petstore::models::WorkspaceChannels
+impl<'de> serde::Deserialize<'de> for petstore::models::WorkspaceOutcomeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Wrapper
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInner
 impl<'de> serde::Deserialize<'de> for petstore::models::WrapperInnerModesEnum
@@ -6234,6 +6289,7 @@ struct petstore::models::FormatDefaults
 struct petstore::models::Freeform
 struct petstore::models::GetStagingPetInfoServerModel
 struct petstore::models::GetWorkspaceWindowParameter
+struct petstore::models::IPAM
 struct petstore::models::JournalEntry
 struct petstore::models::Label
 struct petstore::models::LabelMatch
@@ -6278,6 +6334,7 @@ struct petstore::models::Photo
 struct petstore::models::PhotoMetadata
 struct petstore::models::PhotoMetadataLocation
 struct petstore::models::PlanShelvesRequest
+struct petstore::models::Platform
 struct petstore::models::PostNoteRequest
 struct petstore::models::PriceBounds
 struct petstore::models::ProjectNotFound
@@ -6294,6 +6351,7 @@ struct petstore::models::ReservationReceipt
 struct petstore::models::ReservedWordFields
 struct petstore::models::ReservedWordRequired
 struct petstore::models::Roster
+struct petstore::models::Runtime
 struct petstore::models::Sensors
 struct petstore::models::SetPetAvatarRequest
 struct petstore::models::SetPetPreferencesRequest
@@ -6635,5 +6693,7 @@ variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::MicrochipRec
 variant petstore::models::UploadPetDocumentRequestDocumentTypeEnum::VaccinationRecord
 variant petstore::models::Vehicle::Car(petstore::models::Car)
 variant petstore::models::Vehicle::Truck(petstore::models::Truck)
+variant petstore::models::WorkspaceOutcomeEnum::InvalidProfile
+variant petstore::models::WorkspaceOutcomeEnum::ReservedName
 variant petstore::models::WrapperInnerModesEnum::High
 variant petstore::models::WrapperInnerModesEnum::Low

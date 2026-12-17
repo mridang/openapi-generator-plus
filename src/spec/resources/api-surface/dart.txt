@@ -1385,6 +1385,14 @@ HealthApiInterface::Future<String> probeHealth(ProbeHealthProbeParameter probe, 
 HealthApiInterface::HealthApiInterface()
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
+IPAM::IPAM copyWith({Object? driver = copyUnset})
+IPAM::IPAM({String? driver})
+IPAM::IPAM.fromJson(Map<String, dynamic> json)
+IPAM::Map<String, dynamic> toJson()
+IPAM::String toString()
+IPAM::bool ==(Object other)
+IPAM::final String? driver
+IPAM::int get hashCode
 IdOrCode::IdOrCode(Object? actualInstance)
 IdOrCode::IdOrCode.fromJson(Object? json)
 IdOrCode::IdOrCode.string(String value)
@@ -2434,6 +2442,14 @@ PlanShelvesRequest::String toString()
 PlanShelvesRequest::bool ==(Object other)
 PlanShelvesRequest::final Map<String, ShelfSlot> slots
 PlanShelvesRequest::int get hashCode
+Platform::Map<String, dynamic> toJson()
+Platform::Platform copyWith({Object? name = copyUnset})
+Platform::Platform({String? name})
+Platform::Platform.fromJson(Map<String, dynamic> json)
+Platform::String toString()
+Platform::bool ==(Object other)
+Platform::final String? name
+Platform::int get hashCode
 PostNoteOptions::PostNoteOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PostNoteOptions::final CancellationToken? cancellationToken
 PostNoteOptions::final Map<String, String>? headers
@@ -2749,6 +2765,14 @@ Roster::String toString()
 Roster::bool ==(Object other)
 Roster::final String? label
 Roster::int get hashCode
+Runtime::Map<String, dynamic> toJson()
+Runtime::Runtime copyWith({Object? path = copyUnset})
+Runtime::Runtime({String? path})
+Runtime::Runtime.fromJson(Map<String, dynamic> json)
+Runtime::String toString()
+Runtime::bool ==(Object other)
+Runtime::final String? path
+Runtime::int get hashCode
 SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SchedulePetReminderOptions::final CancellationToken? cancellationToken
 SchedulePetReminderOptions::final Map<String, String>? headers
@@ -3787,16 +3811,20 @@ WireNameShapes::final String? type
 WireNameShapes::int get hashCode
 Workspace::Map<String, dynamic> toJson()
 Workspace::String toString()
-Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset})
-Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels})
+Workspace::Workspace copyWith({Object? accept = copyUnset, Object? attachment = copyUnset, Object? worker = copyUnset, Object? stage = copyUnset, Object? fallback = copyUnset, Object? channels = copyUnset, Object? engine = copyUnset, Object? host = copyUnset, Object? ipam = copyUnset, Object? outcome = copyUnset})
+Workspace::Workspace({String? accept, File? attachment, Thread? worker, Environment? stage, ModelDefault? fallback, WorkspaceChannels? channels, Runtime? engine, Platform? host, IPAM? ipam, WorkspaceOutcomeEnum? outcome})
 Workspace::Workspace.fromJson(Map<String, dynamic> json)
 Workspace::bool ==(Object other)
 Workspace::final Environment? stage
 Workspace::final File? attachment
+Workspace::final IPAM? ipam
 Workspace::final ModelDefault? fallback
+Workspace::final Platform? host
+Workspace::final Runtime? engine
 Workspace::final String? accept
 Workspace::final Thread? worker
 Workspace::final WorkspaceChannels? channels
+Workspace::final WorkspaceOutcomeEnum? outcome
 Workspace::int get hashCode
 WorkspaceChannels::Object? get actualInstance
 WorkspaceChannels::Object? toJson()
@@ -3808,6 +3836,13 @@ WorkspaceChannels::bool ==(Object other)
 WorkspaceChannels::bool get isBool
 WorkspaceChannels::bool? get asBool
 WorkspaceChannels::int get hashCode
+WorkspaceOutcomeEnum::String toJson()
+WorkspaceOutcomeEnum::String toString()
+WorkspaceOutcomeEnum::WorkspaceOutcomeEnum(String value)
+WorkspaceOutcomeEnum::enum value invalidProfile
+WorkspaceOutcomeEnum::enum value reservedName
+WorkspaceOutcomeEnum::final String value
+WorkspaceOutcomeEnum::static WorkspaceOutcomeEnum fromJson(String value)
 Wrapper::Map<String, dynamic> toJson()
 Wrapper::String toString()
 Wrapper::Wrapper copyWith({Object? inner = copyUnset})
@@ -4010,6 +4045,7 @@ class GoneException extends ClientException
 class HeadMemoOptions
 class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
+class IPAM
 class IdOrCode
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
@@ -4108,6 +4144,7 @@ class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
 class PlanShelvesOptions
 class PlanShelvesRequest
+class Platform
 class PostNoteOptions
 class PostNoteRequest
 class PostNoteXmlOptions
@@ -4141,6 +4178,7 @@ class ResponseTooLargeException extends ApiException
 class Result
 class RetentionLength
 class Roster
+class Runtime
 class SchedulePetReminderOptions
 class SearchDocumentsOptions
 class SearchPetsByOwnerOptions
@@ -4294,6 +4332,7 @@ enum TicketMood
 enum TicketTempo
 enum Tier
 enum UploadPetDocumentRequestDocumentTypeEnum
+enum WorkspaceOutcomeEnum
 enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart
 final class BodySource

@@ -45,7 +45,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 | Cause chaining | no `cause` member on `SerializationException`; `OAuth2TokenException` takes an optional cause in its constructors | `Throwable.getCause` already exists |
 | Auth-header accessor | one synchronous `getAuthHeaders` | the HTTP client is synchronous |
 | Per-scheme authenticator wrappers | composed (hold a base authenticator), not subclasses; `instanceof` the base is false | the three base authenticators are `final` so SpotBugs `CT_CONSTRUCTOR_THROW` stays quiet |
-| Model named `Error` | generated as `ModelError` | would shadow `java.lang.Error` (Error Prone `JavaLangClash`) |
+| Model named like a `java.lang` type (`Error`, `Runtime`) | generated as `ModelError`, `ModelRuntime` | would shadow the `java.lang` type (Error Prone `JavaLangClash`) |
 | Reserved words | `true`, `false`, `null` and `_` are escaped too | they are illegal identifiers though not keywords (D44) |
 | `format: number`, `decimal` | `BigDecimal` | precision-preserving, like kotlin and csharp |
 | `format: binary` | `BodySource` for a raw request body, `ByteStream extends InputStream` for a success response (D119, D121) | the response is read as consumed and the request is sent as it is read |
@@ -238,7 +238,7 @@ Where: `base_api.mustache`, `api/api.mustache`, `configuration.mustache`, `clien
 Test: `BaseApiTest$CallHooks`, `ClientTest`, `ConfigurationTest`, `CallHookTest`, `OpenTelemetryCallHookTest` (golden-only, it reuses `BaseApiTest` helpers).
 
 ### Generated code never disables a tool (Guardrails, Linting)
-Rule: no generated file disables a rule set. Findings generated code cannot satisfy are named once, with a reason, in `checkstyle-suppressions.xml` (`SummaryJavadoc`, `AbbreviationAsWordInName`, `LineLength`, `MemberName`, `OverloadMethodsDeclarationOrder`, `VariableDeclarationUsageDistance`, `MethodName`/`ParameterName` for `*Options`, `MethodName` for an API file (a colliding operation name such as `submitTicket_0` stays, as in every SDK), and `Indentation` for a model file whose class name is 86 characters or longer, because google-java-format wraps such declarations), in the pom's `-Xlint:-unchecked`, `-Xlint:-deprecation`, `-Xlint:-this-escape`, `-Xlint:-dangling-doc-comments`, `-Xep:InlineMeSuggester:OFF` and `-Xep:TypeParameterUnusedInFormals:OFF`, or by a class-level `@SuppressFBWarnings(justification = "generated code")` on `Client`, `DefaultApiClient` and models.
+Rule: no generated file disables a rule set. Findings generated code cannot satisfy are named once, with a reason, in `checkstyle-suppressions.xml` (`SummaryJavadoc`, `AbbreviationAsWordInName`, `LineLength`, `MemberName`, `OverloadMethodsDeclarationOrder`, `VariableDeclarationUsageDistance`, `MethodName`/`ParameterName` for `*Options`, `MethodName` for an API file (a colliding operation name such as `submitTicket_0` stays, as in every SDK), and `Indentation` for a model file whose class name is 86 characters or longer, because google-java-format wraps such declarations), in the pom's `-Xlint:-unchecked`, `-Xlint:-deprecation`, `-Xlint:-this-escape`, `-Xlint:-dangling-doc-comments`, `-Xep:InlineMeSuggester:OFF`, `-Xep:TypeParameterUnusedInFormals:OFF` and `-Xep:VariableNameSameAsType:OFF` (a property named exactly like its type, such as `IPAM IPAM`, keeps the document's name), or by a class-level `@SuppressFBWarnings(justification = "generated code")` on `Client`, `DefaultApiClient` and models.
 Why: suppressions scattered through sources hide real defects; the house rule forbids inline `@SuppressWarnings`.
 Where: `pom.mustache`, `checkstyle_suppressions.mustache`, `client.mustache`, `default_api_client.mustache`.
 Test: `JavaBuildSpec`, `JavaStaticAnalysisSpec`.
@@ -332,7 +332,7 @@ These java gaps are known:
 - A model with required properties has no no-argument constructor: it is built with its required-argument constructor or `builder()`, and a missing required property fails in `build()` (D68, wave 2).
 - `refreshUrl` keeps its position in the public OAuth2 constructors; moving it breaks positional callers.
 - A raw `format: binary` request body is a `BodySource`, not `InputStream` or `byte[]`; a multipart file part is a `BodySource` too; a binary response is `ByteStream` (see "Streaming: binary responses" and "Streaming: uploads").
-- Only a model named `Error` is prefixed (`ModelError`); other collisions with `java.lang` or SDK type names are unguarded (D45, open).
+- Models named like a `java.lang` type or an imported type are prefixed `Model`; other collisions with SDK type names are unguarded (D45, open).
 - Object-valued query and header parameters are unsupported (D47, parked); `Set` order is unspecified (S6).
 - `BigDecimal` is written with `toString`, so a value such as `1E+3` may appear in exponent notation; `WRITE_BIGDECIMAL_AS_PLAIN` is not enabled (D83 proposed it).
 - The `FormattingSpec` and static-analysis specs do not gate tests as strictly as sources: SpotBugs does not run over generated tests (about 140 findings), javadoc with `failOnWarnings` and the OpenRewrite recipe are in the pom but run by no spec.
@@ -393,7 +393,7 @@ Rule: `ApiException.toString` renders `Response headers: {"a":"b"}` as compact J
 Where: `api_error.mustache`, `object_serializer.mustache`. Test: `ApiExceptionTest`, `ObjectSerializerTest`.
 
 ### Models
-Rule: additional properties are written with the builder (`putAdditionalProperty`, `putAllAdditionalProperties`, `removeAdditionalProperty`, `additionalProperties(map)`), `setAdditionalProperty` is gone and the read accessor is unmodifiable (wave 2); the string form of an enum constant is its wire value; a `format: password` field prints as `***` in the model's `toString` (the wire still carries the value); a schema named like a `java.lang` type (`Error`, `Exception`, `Throwable`, `String`, `Object`, the boxed numbers, `Class`, `Enum`, `Record`, `Override`, `Deprecated`, `Thread`, `System`) is prefixed `Model`; apiKey header names are escaped as Java literals in the redirect strip list.
+Rule: additional properties are written with the builder (`putAdditionalProperty`, `putAllAdditionalProperties`, `removeAdditionalProperty`, `additionalProperties(map)`), `setAdditionalProperty` is gone and the read accessor is unmodifiable (wave 2); the string form of an enum constant is its wire value; a `format: password` field prints as `***` in the model's `toString` (the wire still carries the value); a schema named like a public `java.lang` type of Java 21 is prefixed `Model` (all but `Module`, which `JavaLangClash` does not report); apiKey header names are escaped as Java literals in the redirect strip list.
 Where: `models/model.mustache`, `BetterJavaCodegen` (`JAVA_LANG_CLASHES`, `processOpenAPI`). Test: `MetadataTest`, `ObjectSerializerTest`, `BetterJavaCodegenTest`.
 
 ### Per-call authenticators get the client

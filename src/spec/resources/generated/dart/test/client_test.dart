@@ -127,7 +127,7 @@ void main() {
       'with token fails when no token provider or environment variable gives one',
       tags: ['lifecycle016'],
       () {
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           return;
@@ -145,7 +145,7 @@ void main() {
       tags: ['misc068'],
       () {
         const host = '/api/v3';
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           expect(
@@ -172,7 +172,7 @@ void main() {
       'a client built without a required host or token fails at once with a missing credential error',
       tags: ['misc204'],
       () {
-        if (Platform.environment[BearerAuthenticator
+        if (io.Platform.environment[BearerAuthenticator
                 .defaultEnvironmentVariable] !=
             null) {
           return;
@@ -297,7 +297,8 @@ void main() {
       'a client built without a host or token takes each from the environment when not passed',
       tags: ['misc187'],
       () {
-        final fromEnvironment = Platform
+        final fromEnvironment = io
+            .Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
         if (fromEnvironment == null) {
           expect(
@@ -454,7 +455,8 @@ void main() {
       'a client built without a token reads it from the environment',
       tags: ['authbearer010'],
       () {
-        final fromEnvironment = Platform
+        final fromEnvironment = io
+            .Platform
             .environment[BearerAuthenticator.defaultEnvironmentVariable];
         if (fromEnvironment == null) {
           expect(

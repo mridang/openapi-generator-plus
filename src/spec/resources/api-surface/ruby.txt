@@ -1873,6 +1873,15 @@ Petstore::Client::Models::GetWorkspaceWindowParameter::JSON_KEY_MAP = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::OPENAPI_TYPES = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::IPAM#attribute driver?: String
+Petstore::Client::Models::IPAM#inspect() [doc return: String]
+Petstore::Client::Models::IPAM#to_s()
+Petstore::Client::Models::IPAM#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: IPAM]
+Petstore::Client::Models::IPAM::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::IPAM::JSON_KEY_MAP = Hash
+Petstore::Client::Models::IPAM::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::IPAM::OPENAPI_TYPES = Hash
+Petstore::Client::Models::IPAM::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::IdOrCode.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
 Petstore::Client::Models::IdOrCode.openapi_one_of()
 Petstore::Client::Models::IdOrCode.serialize_oneof(value)
@@ -2446,6 +2455,15 @@ Petstore::Client::Models::PlanShelvesRequest::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PlanShelvesRequest::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PlanShelvesRequest::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Platform#attribute name?: String
+Petstore::Client::Models::Platform#inspect() [doc return: String]
+Petstore::Client::Models::Platform#to_s()
+Petstore::Client::Models::Platform#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Platform]
+Petstore::Client::Models::Platform::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Platform::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Platform::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Platform::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Platform::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::PostNoteRequest#attribute text: String
 Petstore::Client::Models::PostNoteRequest#inspect() [doc return: String]
 Petstore::Client::Models::PostNoteRequest#to_s()
@@ -2646,6 +2664,15 @@ Petstore::Client::Models::Roster::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Roster::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Roster::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Roster::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Runtime#attribute path?: String
+Petstore::Client::Models::Runtime#inspect() [doc return: String]
+Petstore::Client::Models::Runtime#to_s()
+Petstore::Client::Models::Runtime#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Runtime]
+Petstore::Client::Models::Runtime::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Runtime::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Runtime::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Runtime::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Runtime::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Sensors#attribute additional_properties?: untyped
 Petstore::Client::Models::Sensors#attribute site?: String
 Petstore::Client::Models::Sensors#inspect() [doc return: String]
@@ -3212,7 +3239,11 @@ Petstore::Client::Models::WireNameShapes::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Workspace#attribute accept?: String
 Petstore::Client::Models::Workspace#attribute attachment?: File
 Petstore::Client::Models::Workspace#attribute channels?: WorkspaceChannels
+Petstore::Client::Models::Workspace#attribute engine?: Runtime
 Petstore::Client::Models::Workspace#attribute fallback?: Default
+Petstore::Client::Models::Workspace#attribute host?: Platform
+Petstore::Client::Models::Workspace#attribute ipam?: IPAM
+Petstore::Client::Models::Workspace#attribute outcome?: Workspace::OutcomeEnum
 Petstore::Client::Models::Workspace#attribute stage?: Environment
 Petstore::Client::Models::Workspace#attribute worker?: Thread
 Petstore::Client::Models::Workspace#inspect() [doc return: String]
@@ -3222,6 +3253,11 @@ Petstore::Client::Models::Workspace::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Workspace::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Workspace::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Workspace::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Workspace::OutcomeEnum.all_vars()
+Petstore::Client::Models::Workspace::OutcomeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Workspace::OutcomeEnum::INVALID_PROFILE = "invalid_profile"
+Petstore::Client::Models::Workspace::OutcomeEnum::RESERVED_NAME = "reserved_name"
+Petstore::Client::Models::Workspace::OutcomeEnum::VALUES = ["reserved_name", "invalid_profile"]
 Petstore::Client::Models::Workspace::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::WorkspaceChannels.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::WorkspaceChannels.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
@@ -3643,6 +3679,7 @@ class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
 class Petstore::Client::Models::GetStagingPetInfoServerModel < Dry::Struct
 class Petstore::Client::Models::GetWorkspaceWindowParameter < Dry::Struct
+class Petstore::Client::Models::IPAM < Dry::Struct
 class Petstore::Client::Models::JournalEntry::Composite
 class Petstore::Client::Models::Label < Dry::Struct
 class Petstore::Client::Models::LabelMatch < Dry::Struct
@@ -3693,6 +3730,7 @@ class Petstore::Client::Models::Photo < Dry::Struct
 class Petstore::Client::Models::PhotoMetadata < Dry::Struct
 class Petstore::Client::Models::PhotoMetadataLocation < Dry::Struct
 class Petstore::Client::Models::PlanShelvesRequest < Dry::Struct
+class Petstore::Client::Models::Platform < Dry::Struct
 class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
@@ -3712,6 +3750,7 @@ class Petstore::Client::Models::ReservedWordFields < Dry::Struct
 class Petstore::Client::Models::ReservedWordRequired < Dry::Struct
 class Petstore::Client::Models::Result < Dry::Struct
 class Petstore::Client::Models::Roster < Dry::Struct
+class Petstore::Client::Models::Runtime < Dry::Struct
 class Petstore::Client::Models::Sensors < Dry::Struct
 class Petstore::Client::Models::Separator
 class Petstore::Client::Models::SetPetAvatarRequest < Dry::Struct
@@ -3766,6 +3805,7 @@ class Petstore::Client::Models::Vehicle < Dry::Struct
 class Petstore::Client::Models::WetFood < Dry::Struct
 class Petstore::Client::Models::WireNameShapes < Dry::Struct
 class Petstore::Client::Models::Workspace < Dry::Struct
+class Petstore::Client::Models::Workspace::OutcomeEnum
 class Petstore::Client::Models::WorkspaceChannels::Composite
 class Petstore::Client::Models::Wrapper < Dry::Struct
 class Petstore::Client::Models::WrapperInner < Dry::Struct

@@ -131,6 +131,7 @@ __all__ = [
     "GeoPoint",
     "GetStagingPetInfoServerModel",
     "GetWorkspaceWindowParameter",
+    "IPAM",
     "IdOrCode",
     "JournalEntry",
     "Label",
@@ -182,6 +183,7 @@ __all__ = [
     "PhotoMetadata",
     "PhotoMetadataLocation",
     "PlanShelvesRequest",
+    "Platform",
     "PostNoteRequest",
     "PriceBounds",
     "Priority",
@@ -205,6 +207,7 @@ __all__ = [
     "Result",
     "RetentionLength",
     "Roster",
+    "Runtime",
     "Sensors",
     "Separator",
     "SetPetAvatarRequest",
@@ -518,6 +521,9 @@ from petstore_client.models.get_staging_pet_info_server_model import (
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.ipam import (
+    IPAM as IPAM,
+)
 from petstore_client.models.id_or_code import (
     IdOrCode as IdOrCode,
 )
@@ -671,6 +677,9 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.platform import (
+    Platform as Platform,
+)
 from petstore_client.models.post_note_request import (
     PostNoteRequest as PostNoteRequest,
 )
@@ -739,6 +748,9 @@ from petstore_client.models.retention_length import (
 )
 from petstore_client.models.roster import (
     Roster as Roster,
+)
+from petstore_client.models.runtime import (
+    Runtime as Runtime,
 )
 from petstore_client.models.sensors import (
     Sensors as Sensors,

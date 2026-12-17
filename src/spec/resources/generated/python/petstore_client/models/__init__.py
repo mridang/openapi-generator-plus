@@ -88,6 +88,7 @@ from petstore_client.models.get_staging_pet_info_server_model import (
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
+from petstore_client.models.ipam import IPAM as IPAM
 from petstore_client.models.id_or_code import IdOrCode as IdOrCode
 from petstore_client.models.journal_entry import JournalEntry as JournalEntry
 from petstore_client.models.label import Label as Label
@@ -153,6 +154,7 @@ from petstore_client.models.photo_metadata_location import (
 from petstore_client.models.plan_shelves_request import (
     PlanShelvesRequest as PlanShelvesRequest,
 )
+from petstore_client.models.platform import Platform as Platform
 from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
 from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
@@ -194,6 +196,7 @@ from petstore_client.models.reserved_word_required import (
 from petstore_client.models.result import Result as Result
 from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
+from petstore_client.models.runtime import Runtime as Runtime
 from petstore_client.models.sensors import Sensors as Sensors
 from petstore_client.models.separator import Separator as Separator
 from petstore_client.models.set_pet_avatar_request import (

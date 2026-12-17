@@ -2028,6 +2028,17 @@ PetstoreClient.HttpAwareAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.Sendable
 PetstoreClient.HttpAwareAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.HttpAwareAuthenticator: func setApiClient(_: any ApiClient)
+PetstoreClient.IPAM: conforms to Swift.Decodable
+PetstoreClient.IPAM: conforms to Swift.Encodable
+PetstoreClient.IPAM: conforms to Swift.Equatable
+PetstoreClient.IPAM: conforms to Swift.Hashable
+PetstoreClient.IPAM: conforms to Swift.Sendable
+PetstoreClient.IPAM: conforms to Swift.SendableMetatype
+PetstoreClient.IPAM: func copy(driver: String?? = .none) -> IPAM
+PetstoreClient.IPAM: func encode(to: any Encoder) throws
+PetstoreClient.IPAM: init(driver: String? = nil)
+PetstoreClient.IPAM: init(from: any Decoder) throws
+PetstoreClient.IPAM: let driver: String?
 PetstoreClient.IdOrCode: conforms to Swift.Copyable
 PetstoreClient.IdOrCode: conforms to Swift.Decodable
 PetstoreClient.IdOrCode: conforms to Swift.Encodable
@@ -3678,6 +3689,17 @@ PetstoreClient.PlanShelvesRequest: func encode(to: any Encoder) throws
 PetstoreClient.PlanShelvesRequest: init(from: any Decoder) throws
 PetstoreClient.PlanShelvesRequest: init(slots: [String: ShelfSlot])
 PetstoreClient.PlanShelvesRequest: let slots: [String: ShelfSlot]
+PetstoreClient.Platform: conforms to Swift.Decodable
+PetstoreClient.Platform: conforms to Swift.Encodable
+PetstoreClient.Platform: conforms to Swift.Equatable
+PetstoreClient.Platform: conforms to Swift.Hashable
+PetstoreClient.Platform: conforms to Swift.Sendable
+PetstoreClient.Platform: conforms to Swift.SendableMetatype
+PetstoreClient.Platform: func copy(name: String?? = .none) -> Platform
+PetstoreClient.Platform: func encode(to: any Encoder) throws
+PetstoreClient.Platform: init(from: any Decoder) throws
+PetstoreClient.Platform: init(name: String? = nil)
+PetstoreClient.Platform: let name: String?
 PetstoreClient.PostNoteOptions: conforms to Swift.Sendable
 PetstoreClient.PostNoteOptions: conforms to Swift.SendableMetatype
 PetstoreClient.PostNoteOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4142,6 +4164,17 @@ PetstoreClient.Roster: init(from: any Decoder) throws
 PetstoreClient.Roster: init(label: String? = nil, additionalProperties: [String: Category] = [:])
 PetstoreClient.Roster: let additionalProperties: [String: Category]
 PetstoreClient.Roster: let label: String?
+PetstoreClient.Runtime: conforms to Swift.Decodable
+PetstoreClient.Runtime: conforms to Swift.Encodable
+PetstoreClient.Runtime: conforms to Swift.Equatable
+PetstoreClient.Runtime: conforms to Swift.Hashable
+PetstoreClient.Runtime: conforms to Swift.Sendable
+PetstoreClient.Runtime: conforms to Swift.SendableMetatype
+PetstoreClient.Runtime: func copy(path: String?? = .none) -> Runtime
+PetstoreClient.Runtime: func encode(to: any Encoder) throws
+PetstoreClient.Runtime: init(from: any Decoder) throws
+PetstoreClient.Runtime: init(path: String? = nil)
+PetstoreClient.Runtime: let path: String?
 PetstoreClient.SDKClock: conforms to Swift.Sendable
 PetstoreClient.SDKClock: conforms to Swift.SendableMetatype
 PetstoreClient.SDKClock: func now() -> Date
@@ -5717,14 +5750,18 @@ PetstoreClient.Workspace: conforms to Swift.Equatable
 PetstoreClient.Workspace: conforms to Swift.Hashable
 PetstoreClient.Workspace: conforms to Swift.Sendable
 PetstoreClient.Workspace: conforms to Swift.SendableMetatype
-PetstoreClient.Workspace: func copy(accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none, stage: Environment?? = .none, fallback: ModelDefault?? = .none, channels: WorkspaceChannels?? = .none) -> Workspace
+PetstoreClient.Workspace: func copy(accept: String?? = .none, attachment: File?? = .none, worker: Thread?? = .none, stage: Environment?? = .none, fallback: ModelDefault?? = .none, channels: WorkspaceChannels?? = .none, engine: Runtime?? = .none, host: Platform?? = .none, ipam: IPAM?? = .none, outcome: WorkspaceOutcomeEnum?? = .none) -> Workspace
 PetstoreClient.Workspace: func encode(to: any Encoder) throws
-PetstoreClient.Workspace: init(accept: String? = nil, attachment: File? = nil, worker: Thread? = nil, stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil)
+PetstoreClient.Workspace: init(accept: String? = nil, attachment: File? = nil, worker: Thread? = nil, stage: Environment? = nil, fallback: ModelDefault? = nil, channels: WorkspaceChannels? = nil, engine: Runtime? = nil, host: Platform? = nil, ipam: IPAM? = nil, outcome: WorkspaceOutcomeEnum? = nil)
 PetstoreClient.Workspace: init(from: any Decoder) throws
 PetstoreClient.Workspace: let accept: String?
 PetstoreClient.Workspace: let attachment: File?
 PetstoreClient.Workspace: let channels: WorkspaceChannels?
+PetstoreClient.Workspace: let engine: Runtime?
 PetstoreClient.Workspace: let fallback: ModelDefault?
+PetstoreClient.Workspace: let host: Platform?
+PetstoreClient.Workspace: let ipam: IPAM?
+PetstoreClient.Workspace: let outcome: WorkspaceOutcomeEnum?
 PetstoreClient.Workspace: let stage: Environment?
 PetstoreClient.Workspace: let worker: Thread?
 PetstoreClient.WorkspaceChannels: conforms to Swift.Copyable
@@ -5747,6 +5784,19 @@ PetstoreClient.WorkspaceChannels: var asBool: Bool? { get }
 PetstoreClient.WorkspaceChannels: var asStringList: [String]? { get }
 PetstoreClient.WorkspaceChannels: var isBool: Bool { get }
 PetstoreClient.WorkspaceChannels: var isStringList: Bool { get }
+PetstoreClient.WorkspaceOutcomeEnum: case invalidProfile
+PetstoreClient.WorkspaceOutcomeEnum: case reservedName
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.CaseIterable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.Decodable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.Encodable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.Equatable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.Hashable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.RawRepresentable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.Sendable
+PetstoreClient.WorkspaceOutcomeEnum: conforms to Swift.SendableMetatype
+PetstoreClient.WorkspaceOutcomeEnum: init?(rawValue: String)
+PetstoreClient.WorkspaceOutcomeEnum: var description: String { get }
 PetstoreClient.Wrapper: conforms to Swift.Decodable
 PetstoreClient.Wrapper: conforms to Swift.Encodable
 PetstoreClient.Wrapper: conforms to Swift.Equatable
@@ -5883,6 +5933,7 @@ PetstoreClient: enum TicketTempo
 PetstoreClient: enum Tier
 PetstoreClient: enum TraceContextUtil
 PetstoreClient: enum UploadPetDocumentRequestDocumentTypeEnum
+PetstoreClient: enum WorkspaceOutcomeEnum
 PetstoreClient: enum WrapperInnerModesEnum
 PetstoreClient: final class AdminBasicAuthenticator
 PetstoreClient: final class AdoptionAuthAuthorizationCodeAuthenticator
@@ -6068,6 +6119,7 @@ PetstoreClient: struct GetWorkspaceOptions
 PetstoreClient: struct GetWorkspaceWindowParameter
 PetstoreClient: struct HeadMemoOptions
 PetstoreClient: struct HeadMemoResponseHeaders
+PetstoreClient: struct IPAM
 PetstoreClient: struct IdOrCode
 PetstoreClient: struct JournalEntry
 PetstoreClient: struct Label
@@ -6142,6 +6194,7 @@ PetstoreClient: struct PingHealthOptions
 PetstoreClient: struct PlaceOrderOptions
 PetstoreClient: struct PlanShelvesOptions
 PetstoreClient: struct PlanShelvesRequest
+PetstoreClient: struct Platform
 PetstoreClient: struct PostNoteOptions
 PetstoreClient: struct PostNoteRequest
 PetstoreClient: struct PostNoteXmlOptions
@@ -6170,6 +6223,7 @@ PetstoreClient: struct ReservedWordRequired
 PetstoreClient: struct ResponseHeaders
 PetstoreClient: struct RetentionLength
 PetstoreClient: struct Roster
+PetstoreClient: struct Runtime
 PetstoreClient: struct SchedulePetReminderOptions
 PetstoreClient: struct SearchDocumentsOptions
 PetstoreClient: struct SearchPetsByOwnerOptions
