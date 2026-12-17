@@ -319,9 +319,9 @@ from {{packageName}}.models import {{{dataType}}}
 {{/bodyParam}}
 
 
-async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignature}}{{#argPath}}, {{paramName}}: {{{dataType}}}{{/argPath}}{{#argBody}}, {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}]{{/nullable}}{{/argBody}}{{/vendorExtensions.decidedCall.callSignature}}{{#vendorExtensions.decidedCall.callOptionsRequired}}{{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}, {{paramName}}: {{{dataType}}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{/vendorExtensions.decidedCall.callOptionsRequired}}{{^vendorExtensions.decidedCall.callOptionsRequired}}{{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}, {{paramName}}: Optional[{{{dataType}}}] = None{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}{{/vendorExtensions.decidedCall.callOptionsRequired}}) -> None:
+async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{decidedSlot.slotText.reportParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) -> None:
     try:
-        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignature}}{{#argPath}}{{paramName}}, {{/argPath}}{{#argBody}}{{paramName}}={{paramName}}, {{/argBody}}{{#argOptions}}{{paramName}}={{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}})
+        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.reportArgument}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")

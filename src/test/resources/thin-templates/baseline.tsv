@@ -2653,12 +2653,7 @@ python/__init__.mustache	section:hasHttpSignatureMethods	2
 python/__init__.mustache	section:recursionLimit	1
 python/_constraint_validator.mustache	section:hasNestedItemsModel	1
 python/_constraint_validator.mustache	section:hasNestedModel	1
-python/api/api.mustache	branch:argBody	6
-python/api/api.mustache	branch:argOptions	6
-python/api/api.mustache	branch:argPath	4
-python/api/api.mustache	branch:argServer	4
 python/api/api.mustache	branch:externalDocs	1
-python/api/api.mustache	branch:nullable	16
 python/api/api.mustache	branch:serverVariables	1
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callAnonymous	4
 python/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	5
@@ -2693,11 +2688,6 @@ python/api/api.mustache	section:tagExternalDocs	1
 python/api/api.mustache	section:tagParent	1
 python/api/api.mustache	section:tagSummary	1
 python/api/api.mustache	section:vendorExtensions.pluralExamples	2
-python/api/operation_args.mustache	branch:argBody	1
-python/api/operation_args.mustache	branch:argOptions	1
-python/api/operation_args.mustache	branch:argPath	1
-python/api/operation_args.mustache	branch:argServer	1
-python/api/operation_args.mustache	branch:nullable	4
 python/api/operation_args.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	1
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExamples	1
 python/api/operation_doc_examples.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	1
@@ -2705,8 +2695,6 @@ python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasExpose
 python/api/operation_doc_examples.mustache	section:vendorExtensions.op.hasOperationExamples	1
 python/api/operation_doc_raises.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	1
 python/api/operation_doc_raises.mustache	section:hasSchema	3
-python/api/operation_pages.mustache	branch:argBody	2
-python/api/operation_pages.mustache	branch:argOptions	1
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callBody	1
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callContentTypeChoice	2
 python/api/operation_pages.mustache	branch:vendorExtensions.decidedCall.callDeprecated	1
@@ -2851,9 +2839,7 @@ python/servers.mustache	section:serverDescription	3
 python/servers.mustache	section:serverName	2
 python/servers.mustache	section:varDescription	2
 python/skills.mustache	branch:-first	5
-python/skills.mustache	branch:argBody	2
-python/skills.mustache	branch:argOptions	4
-python/skills.mustache	branch:argPath	1
+python/skills.mustache	branch:argOptions	1
 python/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 python/skills.mustache	branch:decided.clientClientSchemes	1
 python/skills.mustache	branch:decided.clientHasApiKeyAuth	1
@@ -2871,8 +2857,6 @@ python/skills.mustache	branch:decided.clientPagedOperation	1
 python/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 python/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 python/skills.mustache	branch:decided.clientSseStreamOperation	1
-python/skills.mustache	branch:nullable	2
-python/skills.mustache	branch:vendorExtensions.decidedCall.callOptionsRequired	2
 python/skills.mustache	section:binaryStreamExample	3
 python/skills.mustache	section:bodyParam	1
 python/skills.mustache	section:hasAnyOAuth2	1

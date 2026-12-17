@@ -11,6 +11,7 @@ import io.github.mridang.codegen.generators.files.FileCondition;
 import io.github.mridang.codegen.generators.operation.MultipartFileParts;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
@@ -1479,6 +1480,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return DocText.Escape.RST.apply(docText().singleLine(text));
     }
 
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("parameter", "*", "%{name}: %{type}")
+                .form("parameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("parameter", "server", "%{name}: Optional['%{type}'] = None")
+                .form("forward", "*", "%{name}=%{name}")
+                .form("forward", "path", "%{name}")
+                .form("forward", "options", "options=options")
+                .form("reportParameter", "*", "%{name}: %{type}")
+                .form("reportParameter", "body?", "%{name}: Optional[%{type}]")
+                .form("reportParameter", "*?", "%{name}: Optional[%{type}] = None")
+                .form("reportArgument", "*", "%{name}=%{name}, ")
+                .form("reportArgument", "path", "%{name}, ")
+                .form("reportArgument", "options", "%{name}=%{name}");
+    }
 
     @Override
     protected String serverEnumValueSuffix() {

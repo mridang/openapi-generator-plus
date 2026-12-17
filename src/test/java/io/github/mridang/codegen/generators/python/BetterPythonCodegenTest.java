@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -678,4 +679,39 @@ class BetterPythonCodegenTest {
         model.description = "a * b";
         assertEquals("a \\\\* b", new BetterPythonCodegen().classDocstring(model));
     }
+
+    private static Map<String, String> argument(String kind, boolean optional, String name, String type) {
+        return new DecidedArgumentSlot(kind)
+                .withSyntax(new BetterPythonCodegen().argumentSyntax())
+                .withSignatureType(Map.of("paramName", name, "dataType", type, "nullable", optional), t -> t)
+                .slotText();
+    }
+
+    @Test
+    void aSignatureArgumentIsDeclaredByItsSlot() {
+        assertEquals("id: StrictStr", argument("path", false, "id", "StrictStr").get("parameter"));
+        assertEquals("body: Item", argument("body", false, "body", "Item").get("parameter"));
+        assertEquals("body: Optional[Item] = None", argument("body", true, "body", "Item").get("parameter"));
+        assertEquals("options: O", argument("options", false, "options", "O").get("parameter"));
+        assertEquals("options: Optional[O] = None", argument("options", true, "options", "O").get("parameter"));
+        assertEquals("server: Optional['S'] = None", argument("server", true, "server", "S").get("parameter"));
+    }
+
+    @Test
+    void aSignatureArgumentIsForwardedByItsSlot() {
+        assertEquals("id", argument("path", false, "id", "StrictStr").get("forward"));
+        assertEquals("body=body", argument("body", true, "body", "Item").get("forward"));
+        assertEquals("options=options", argument("options", true, "options", "O").get("forward"));
+    }
+
+    @Test
+    void theErrorHandlingExampleDeclaresAndPassesTheSameArguments() {
+        assertEquals("body: Optional[Item]", argument("body", true, "body", "Item").get("reportParameter"));
+        assertEquals("body: Item", argument("body", false, "body", "Item").get("reportParameter"));
+        assertEquals("options: Optional[O] = None", argument("options", true, "options", "O").get("reportParameter"));
+        assertEquals("id, ", argument("path", false, "id", "StrictStr").get("reportArgument"));
+        assertEquals("body=body, ", argument("body", true, "body", "Item").get("reportArgument"));
+        assertEquals("options=options", argument("options", true, "options", "O").get("reportArgument"));
+    }
+
 }

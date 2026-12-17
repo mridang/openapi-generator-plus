@@ -80,23 +80,7 @@ class {{classname}}Protocol(Protocol):
     async def {{operationId}}(
         self,
 {{#vendorExtensions.decidedCall.callSignature}}
-{{#argPath}}
-        {{paramName}}: {{{dataType}}},
-{{/argPath}}
-{{#argBody}}
-        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
-{{/argBody}}
-{{#argOptions}}
-{{^nullable}}
-        {{paramName}}: {{{dataType}}},
-{{/nullable}}
-{{#nullable}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/nullable}}
-{{/argOptions}}
-{{#argServer}}
-        {{paramName}}: Optional['{{{dataType}}}'] = None,
-{{/argServer}}
+        {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decidedCall.callSignature}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
@@ -108,23 +92,7 @@ class {{classname}}Protocol(Protocol):
     async def {{operationId}}_with_http_info(
         self,
 {{#vendorExtensions.decidedCall.callSignature}}
-{{#argPath}}
-        {{paramName}}: {{{dataType}}},
-{{/argPath}}
-{{#argBody}}
-        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
-{{/argBody}}
-{{#argOptions}}
-{{^nullable}}
-        {{paramName}}: {{{dataType}}},
-{{/nullable}}
-{{#nullable}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/nullable}}
-{{/argOptions}}
-{{#argServer}}
-        {{paramName}}: Optional['{{{dataType}}}'] = None,
-{{/argServer}}
+        {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decidedCall.callSignature}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
@@ -256,23 +224,7 @@ class {{classname}}(BaseApi):
     async def {{operationId}}(
         self,
 {{#vendorExtensions.decidedCall.callSignature}}
-{{#argPath}}
-        {{paramName}}: {{{dataType}}},
-{{/argPath}}
-{{#argBody}}
-        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
-{{/argBody}}
-{{#argOptions}}
-{{^nullable}}
-        {{paramName}}: {{{dataType}}},
-{{/nullable}}
-{{#nullable}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/nullable}}
-{{/argOptions}}
-{{#argServer}}
-        {{paramName}}: Optional['{{{dataType}}}'] = None,
-{{/argServer}}
+        {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decidedCall.callSignature}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
@@ -325,15 +277,7 @@ class {{classname}}(BaseApi):
         """
         result = await self.{{operationId}}_with_http_info(
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argPath}}
-            {{paramName}},
-{{/argPath}}
-{{#argBody}}
-            {{paramName}}={{paramName}},
-{{/argBody}}
-{{#argOptions}}
-            options=options,
-{{/argOptions}}
+            {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#servers}}
 {{#-first}}
@@ -363,23 +307,7 @@ class {{classname}}(BaseApi):
     async def {{operationId}}_with_http_info(
         self,
 {{#vendorExtensions.decidedCall.callSignature}}
-{{#argPath}}
-        {{paramName}}: {{{dataType}}},
-{{/argPath}}
-{{#argBody}}
-        {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
-{{/argBody}}
-{{#argOptions}}
-{{^nullable}}
-        {{paramName}}: {{{dataType}}},
-{{/nullable}}
-{{#nullable}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/nullable}}
-{{/argOptions}}
-{{#argServer}}
-        {{paramName}}: Optional['{{{dataType}}}'] = None,
-{{/argServer}}
+        {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decidedCall.callSignature}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
         request_content_type: Optional[str] = None,
@@ -416,15 +344,7 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
         return await self._{{operationId}}_page(
 {{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argPath}}
-            {{paramName}},
-{{/argPath}}
-{{#argBody}}
-            {{paramName}}={{paramName}},
-{{/argBody}}
-{{#argOptions}}
-            options=options,
-{{/argOptions}}
+            {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
             request_content_type=request_content_type,

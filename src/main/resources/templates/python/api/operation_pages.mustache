@@ -59,17 +59,10 @@
 
         async def fetch(cursor: Optional[{{#vendorExtensions.decidedCall.callPagination.isToken}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isToken}}{{#vendorExtensions.decidedCall.callPagination.isId}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isId}}{{#vendorExtensions.decidedCall.callPagination.isOffset}}int{{/vendorExtensions.decidedCall.callPagination.isOffset}}{{#vendorExtensions.decidedCall.callPagination.isPage}}int{{/vendorExtensions.decidedCall.callPagination.isPage}}]) -> 'ApiResult[{{{returnType}}}]':
             return await self.{{operationId}}_with_http_info(
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argPath}}
-                {{paramName}},
-{{/argPath}}
-{{#argBody}}
-                {{paramName}}={{paramName}},
-{{/argBody}}
-{{#argOptions}}
+{{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+                {{{decidedSlot.slotText.forward}}},
+{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
                 options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
                 request_content_type=request_content_type,
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
@@ -130,17 +123,10 @@
 
         async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
             return await self._{{operationId}}_page(
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argPath}}
-                {{paramName}},
-{{/argPath}}
-{{#argBody}}
-                {{paramName}}={{paramName}},
-{{/argBody}}
-{{#argOptions}}
+{{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
+                {{{decidedSlot.slotText.forward}}},
+{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}
                 options=page_options,
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 {{#vendorExtensions.decidedCall.callContentTypeChoice}}
                 request_content_type=request_content_type,
 {{/vendorExtensions.decidedCall.callContentTypeChoice}}
