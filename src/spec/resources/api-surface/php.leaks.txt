@@ -489,6 +489,10 @@ PetstoreClient\Models\LinesEntry::public readonly Ds\Vector $lines [doc Ds\Vecto
 PetstoreClient\Models\SubmitTicket::public function __construct(string $subject, ?Ds\Vector $replyChannels = NULL) [doc $replyChannels: Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>|null] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\SubmitTicket::public function withReplyChannels(Ds\Vector $replyChannels): PetstoreClient\Models\SubmitTicket [doc $replyChannels: Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 PetstoreClient\Models\SubmitTicket::public readonly Ds\Vector $replyChannels [doc Ds\Vector<PetstoreClient\Models\SubmitTicketReplyChannelsEnum>] | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\GetStagingPetInfoServerModel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\SubmitTicketOptionsModel implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\TicketSettings implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
+class PetstoreClient\Models\TicketSettingsPace implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusal implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\AccessRefusalError implements Ds\Hashable, Stringable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections
 class PetstoreClient\Models\JournalEntry implements Ds\Hashable | arrays, maps and uniqueItems sets map to the php-ds Vector, Map and Set collections

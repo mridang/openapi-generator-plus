@@ -63,6 +63,8 @@ func NewStoreApi(apiClient ApiClient, config *Configuration, authenticator Authe
 // StoreApiInterface is the set of operations StoreApi provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
 type StoreApiInterface interface {
+	AUDITR153(ctx context.Context, callOptions ...RequestOption) error
+	AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
 	AuditShelves(ctx context.Context, callOptions ...RequestOption) (*AuditShelvesResponse, error)
 	AuditShelvesWithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[AuditShelvesResponse], error)
 	CountShelves(ctx context.Context, callOptions ...RequestOption) (*CountShelvesResponse, error)
@@ -132,6 +134,8 @@ type StoreApiInterface interface {
 	SubmitTicketWithHTTPInfo(ctx context.Context, submitTicket SubmitTicket, options *opts.SubmitTicketOptions, callOptions ...RequestOption) (*ApiResult[SubmitTicket], error)
 	SubmitTicket_0(ctx context.Context, callOptions ...RequestOption) error
 	SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (*ApiResult[any], error)
+	TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error)
+	TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*ApiResult[TicketSettings], error)
 	TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[string], error)
@@ -140,6 +144,71 @@ type StoreApiInterface interface {
 }
 
 var _ StoreApiInterface = (*StoreApi)(nil)
+
+// AUDITR153 Checks the ticket audit log
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// GET /store/tickets/audits
+func (a *StoreApi) AUDITR153(ctx context.Context, callOptions ...RequestOption) error {
+	result, err := a.AUDITR153WithHTTPInfo(ctx, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// AUDITR153WithHTTPInfo performs the AUDITR153 operation and returns the full API result.
+func (a *StoreApi) AUDITR153WithHTTPInfo(ctx context.Context, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/tickets/audits"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "AUDIT_r153",
+		urlTemplate:  "/store/tickets/audits",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/json",
+		returnType:   "",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
 
 // AuditShelves Audit the shelves, answering with the slots or with a task that was accepted
 //
@@ -4669,6 +4738,149 @@ func (a *StoreApi) SubmitTicket_0WithHTTPInfo(ctx context.Context, callOptions .
 	return &ApiResult[any]{
 		StatusCode: response.StatusCode,
 		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// TicketsSettings Reads the settings of a ticket
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// GET /store/tickets/settings/{ticketCode}
+func (a *StoreApi) TicketsSettings(ctx context.Context, ticketCode string, callOptions ...RequestOption) (*TicketSettings, error) {
+	result, err := a.TicketsSettingsWithHTTPInfo(ctx, ticketCode, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiException rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("TicketsSettings", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// TicketsSettingsWithHTTPInfo performs the TicketsSettings operation and returns the full API result.
+func (a *StoreApi) TicketsSettingsWithHTTPInfo(ctx context.Context, ticketCode string, callOptions ...RequestOption) (_ *ApiResult[TicketSettings], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("ticketCode", ticketCode); err != nil {
+		return nil, fmt.Errorf("%w when calling StoreApi.TicketsSettings", err)
+	}
+
+	path := "/store/tickets/settings/{ticketCode}"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("ticketCode", ticketCode, "path", "string", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "ticketCode", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "tickets/settings",
+		urlTemplate:  "/store/tickets/settings/{ticketCode}",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "TicketSettings",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data TicketSettings
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiException (convenience-empty-body-handling). */
+	var dataPtr *TicketSettings
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiException like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[TicketSettings]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationException(fmt.Sprintf("unexpected response Content-Type '%s' for StoreApi.TicketsSettings: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[TicketSettings]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil

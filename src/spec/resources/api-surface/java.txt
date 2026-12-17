@@ -996,9 +996,13 @@ com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.exa
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.SubmitTicket> submitTicketWithHttpInfo(com.example.petstore.models.SubmitTicket, com.example.petstore.api.options.SubmitTicketOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Swatch> getSwatchWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Swatch> getSwatchWithHttpInfo(com.example.petstore.api.options.GetSwatchOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.TicketSettings> ticketsSettingsWithHttpInfo(java.lang.String)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.TicketSettings> ticketsSettingsWithHttpInfo(java.lang.String, com.example.petstore.api.options.TicketsSettingsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.TreeNode> getTreeWithHttpInfo()
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.TreeNode> getTreeWithHttpInfo(com.example.petstore.api.options.GetTreeOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<com.example.petstore.models.Workspace> getWorkspaceWithHttpInfo(java.lang.String, com.example.petstore.api.options.GetWorkspaceOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.lang.Void> auditr153WithHttpInfo()
+com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.lang.Void> auditr153WithHttpInfo(com.example.petstore.api.options.AUDITR153Options)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.lang.Void> deleteOrderWithHttpInfo(java.lang.Long)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.lang.Void> deleteOrderWithHttpInfo(java.lang.Long, com.example.petstore.api.options.DeleteOrderOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.ApiResult<java.lang.Void> headMemoWithHttpInfo(java.lang.String)
@@ -1073,6 +1077,8 @@ com.example.petstore.api.StoreApi: public com.example.petstore.models.SubmitTick
 com.example.petstore.api.StoreApi: public com.example.petstore.models.SubmitTicket submitTicket(com.example.petstore.models.SubmitTicket, com.example.petstore.api.options.SubmitTicketOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Swatch getSwatch()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Swatch getSwatch(com.example.petstore.api.options.GetSwatchOptions)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.TicketSettings ticketsSettings(java.lang.String)
+com.example.petstore.api.StoreApi: public com.example.petstore.models.TicketSettings ticketsSettings(java.lang.String, com.example.petstore.api.options.TicketsSettingsOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.TreeNode getTree()
 com.example.petstore.api.StoreApi: public com.example.petstore.models.TreeNode getTree(com.example.petstore.api.options.GetTreeOptions)
 com.example.petstore.api.StoreApi: public com.example.petstore.models.Workspace getWorkspace(java.lang.String, com.example.petstore.api.options.GetWorkspaceOptions)
@@ -1092,6 +1098,8 @@ com.example.petstore.api.StoreApi: public java.util.List<java.util.Map<java.lang
 com.example.petstore.api.StoreApi: public java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>> getTimestampGroups(com.example.petstore.api.options.GetTimestampGroupsOptions)
 com.example.petstore.api.StoreApi: public java.util.Map<java.lang.String, java.lang.Integer> getInventory()
 com.example.petstore.api.StoreApi: public java.util.Map<java.lang.String, java.lang.Integer> getInventory(com.example.petstore.api.options.GetInventoryOptions)
+com.example.petstore.api.StoreApi: public void auditr153()
+com.example.petstore.api.StoreApi: public void auditr153(com.example.petstore.api.options.AUDITR153Options)
 com.example.petstore.api.StoreApi: public void deleteOrder(java.lang.Long)
 com.example.petstore.api.StoreApi: public void deleteOrder(java.lang.Long, com.example.petstore.api.options.DeleteOrderOptions)
 com.example.petstore.api.StoreApi: public void headMemo(java.lang.String)
@@ -1122,8 +1130,10 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.StockItem> getStockItemWithHttpInfo(com.example.petstore.api.options.GetStockItemOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.SubmitTicket> submitTicketWithHttpInfo(com.example.petstore.models.SubmitTicket, com.example.petstore.api.options.SubmitTicketOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Swatch> getSwatchWithHttpInfo(com.example.petstore.api.options.GetSwatchOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.TicketSettings> ticketsSettingsWithHttpInfo(java.lang.String, com.example.petstore.api.options.TicketsSettingsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.TreeNode> getTreeWithHttpInfo(com.example.petstore.api.options.GetTreeOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<com.example.petstore.models.Workspace> getWorkspaceWithHttpInfo(java.lang.String, com.example.petstore.api.options.GetWorkspaceOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> auditr153WithHttpInfo(com.example.petstore.api.options.AUDITR153Options)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> deleteOrderWithHttpInfo(java.lang.Long, com.example.petstore.api.options.DeleteOrderOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> headMemoWithHttpInfo(java.lang.String, com.example.petstore.api.options.HeadMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> optionsMemoWithHttpInfo(java.lang.String, com.example.petstore.api.options.OptionsMemoOptions)
@@ -1162,6 +1172,7 @@ com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.StockItem getStockItem(com.example.petstore.api.options.GetStockItemOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.SubmitTicket submitTicket(com.example.petstore.models.SubmitTicket, com.example.petstore.api.options.SubmitTicketOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Swatch getSwatch(com.example.petstore.api.options.GetSwatchOptions)
+com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.TicketSettings ticketsSettings(java.lang.String, com.example.petstore.api.options.TicketsSettingsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.TreeNode getTree(com.example.petstore.api.options.GetTreeOptions)
 com.example.petstore.api.StoreApiInterface: public abstract com.example.petstore.models.Workspace getWorkspace(java.lang.String, com.example.petstore.api.options.GetWorkspaceOptions)
 com.example.petstore.api.StoreApiInterface: public abstract java.math.BigDecimal getNativeAmount(com.example.petstore.api.options.GetNativeAmountOptions)
@@ -1172,6 +1183,7 @@ com.example.petstore.api.StoreApiInterface: public abstract java.util.List<java.
 com.example.petstore.api.StoreApiInterface: public abstract java.util.List<java.util.Map<java.lang.String, com.example.petstore.models.Swatch>> getSwatchGroups(com.example.petstore.api.options.GetSwatchGroupsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>> getTimestampGroups(com.example.petstore.api.options.GetTimestampGroupsOptions)
 com.example.petstore.api.StoreApiInterface: public abstract java.util.Map<java.lang.String, java.lang.Integer> getInventory(com.example.petstore.api.options.GetInventoryOptions)
+com.example.petstore.api.StoreApiInterface: public abstract void auditr153(com.example.petstore.api.options.AUDITR153Options)
 com.example.petstore.api.StoreApiInterface: public abstract void deleteOrder(java.lang.Long, com.example.petstore.api.options.DeleteOrderOptions)
 com.example.petstore.api.StoreApiInterface: public abstract void headMemo(java.lang.String, com.example.petstore.api.options.HeadMemoOptions)
 com.example.petstore.api.StoreApiInterface: public abstract void optionsMemo(java.lang.String, com.example.petstore.api.options.OptionsMemoOptions)
@@ -1196,7 +1208,9 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.StockItem> getStockItemWithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.SubmitTicket> submitTicketWithHttpInfo(com.example.petstore.models.SubmitTicket)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Swatch> getSwatchWithHttpInfo()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.TicketSettings> ticketsSettingsWithHttpInfo(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.TreeNode> getTreeWithHttpInfo()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> auditr153WithHttpInfo()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> deleteOrderWithHttpInfo(java.lang.Long)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> headMemoWithHttpInfo(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.ApiResult<java.lang.Void> optionsMemoWithHttpInfo(java.lang.String)
@@ -1235,6 +1249,7 @@ com.example.petstore.api.StoreApiInterface: public default com.example.petstore.
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.StockItem getStockItem()
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.SubmitTicket submitTicket(com.example.petstore.models.SubmitTicket)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.Swatch getSwatch()
+com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.TicketSettings ticketsSettings(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default com.example.petstore.models.TreeNode getTree()
 com.example.petstore.api.StoreApiInterface: public default java.math.BigDecimal getNativeAmount()
 com.example.petstore.api.StoreApiInterface: public default java.util.List<com.example.petstore.models.Order> searchStore()
@@ -1244,6 +1259,7 @@ com.example.petstore.api.StoreApiInterface: public default java.util.List<java.u
 com.example.petstore.api.StoreApiInterface: public default java.util.List<java.util.Map<java.lang.String, com.example.petstore.models.Swatch>> getSwatchGroups()
 com.example.petstore.api.StoreApiInterface: public default java.util.List<java.util.Map<java.lang.String, java.time.OffsetDateTime>> getTimestampGroups()
 com.example.petstore.api.StoreApiInterface: public default java.util.Map<java.lang.String, java.lang.Integer> getInventory()
+com.example.petstore.api.StoreApiInterface: public default void auditr153()
 com.example.petstore.api.StoreApiInterface: public default void deleteOrder(java.lang.Long)
 com.example.petstore.api.StoreApiInterface: public default void headMemo(java.lang.String)
 com.example.petstore.api.StoreApiInterface: public default void optionsMemo(java.lang.String)
@@ -1262,6 +1278,15 @@ com.example.petstore.api.TasksApiInterface: public abstract com.example.petstore
 com.example.petstore.api.TasksApiInterface: public abstract com.example.petstore.models.Task getCurrentTask(com.example.petstore.api.options.GetCurrentTaskOptions)
 com.example.petstore.api.TasksApiInterface: public default com.example.petstore.ApiResult<com.example.petstore.models.Task> getCurrentTaskWithHttpInfo()
 com.example.petstore.api.TasksApiInterface: public default com.example.petstore.models.Task getCurrentTask()
+com.example.petstore.api.options.AUDITR153Options: public com.example.petstore.api.options.AUDITR153Options headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.AUDITR153Options: public com.example.petstore.api.options.AUDITR153Options maxRetries(java.lang.Integer)
+com.example.petstore.api.options.AUDITR153Options: public com.example.petstore.api.options.AUDITR153Options rawQuery(java.lang.String)
+com.example.petstore.api.options.AUDITR153Options: public com.example.petstore.api.options.AUDITR153Options timeout(java.lang.Integer)
+com.example.petstore.api.options.AUDITR153Options: public com.example.petstore.api.options.AUDITR153Options()
+com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.AUDITR153Options: public java.lang.Integer timeout()
+com.example.petstore.api.options.AUDITR153Options: public java.lang.String rawQuery()
+com.example.petstore.api.options.AUDITR153Options: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.AddPetLabelFormOptions: public com.example.petstore.api.options.AddPetLabelFormOptions rawQuery(java.lang.String)
@@ -2282,6 +2307,15 @@ com.example.petstore.api.options.TakeLockOptions: public java.lang.Integer maxRe
 com.example.petstore.api.options.TakeLockOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.TakeLockOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.TakeLockOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.TicketsSettingsOptions: public com.example.petstore.api.options.TicketsSettingsOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.TicketsSettingsOptions: public com.example.petstore.api.options.TicketsSettingsOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.TicketsSettingsOptions: public com.example.petstore.api.options.TicketsSettingsOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.TicketsSettingsOptions: public com.example.petstore.api.options.TicketsSettingsOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.TicketsSettingsOptions: public com.example.petstore.api.options.TicketsSettingsOptions()
+com.example.petstore.api.options.TicketsSettingsOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.TicketsSettingsOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.TicketsSettingsOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.TicketsSettingsOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.TraceMemoOptions: public com.example.petstore.api.options.TraceMemoOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.TraceMemoOptions: public com.example.petstore.api.options.TraceMemoOptions maxRetries(java.lang.Integer)
 com.example.petstore.api.options.TraceMemoOptions: public com.example.petstore.api.options.TraceMemoOptions rawQuery(java.lang.String)
@@ -3578,6 +3612,15 @@ com.example.petstore.models.GeoPoint: public final java.lang.String toString()
 com.example.petstore.models.GeoPoint: public java.lang.Double item0()
 com.example.petstore.models.GeoPoint: public java.lang.Double item1()
 com.example.petstore.models.GeoPoint: public java.lang.String item2()
+com.example.petstore.models.GetStagingPetInfoServerModel$Builder: public com.example.petstore.models.GetStagingPetInfoServerModel build()
+com.example.petstore.models.GetStagingPetInfoServerModel$Builder: public com.example.petstore.models.GetStagingPetInfoServerModel$Builder region(java.lang.String)
+com.example.petstore.models.GetStagingPetInfoServerModel: public boolean equals(java.lang.Object)
+com.example.petstore.models.GetStagingPetInfoServerModel: public com.example.petstore.models.GetStagingPetInfoServerModel$Builder toBuilder()
+com.example.petstore.models.GetStagingPetInfoServerModel: public com.example.petstore.models.GetStagingPetInfoServerModel()
+com.example.petstore.models.GetStagingPetInfoServerModel: public final java.lang.String region
+com.example.petstore.models.GetStagingPetInfoServerModel: public int hashCode()
+com.example.petstore.models.GetStagingPetInfoServerModel: public java.lang.String toString()
+com.example.petstore.models.GetStagingPetInfoServerModel: public static com.example.petstore.models.GetStagingPetInfoServerModel$Builder builder()
 com.example.petstore.models.GetWorkspaceWindowParameter$Builder: public com.example.petstore.models.GetWorkspaceWindowParameter build()
 com.example.petstore.models.GetWorkspaceWindowParameter$Builder: public com.example.petstore.models.GetWorkspaceWindowParameter$Builder from(java.lang.String)
 com.example.petstore.models.GetWorkspaceWindowParameter: public boolean equals(java.lang.Object)
@@ -4773,6 +4816,15 @@ com.example.petstore.models.SubmitTicket: public final java.util.List<com.exampl
 com.example.petstore.models.SubmitTicket: public int hashCode()
 com.example.petstore.models.SubmitTicket: public java.lang.String toString()
 com.example.petstore.models.SubmitTicket: public static com.example.petstore.models.SubmitTicket$Builder builder()
+com.example.petstore.models.SubmitTicketOptionsModel$Builder: public com.example.petstore.models.SubmitTicketOptionsModel build()
+com.example.petstore.models.SubmitTicketOptionsModel$Builder: public com.example.petstore.models.SubmitTicketOptionsModel$Builder urgent(java.lang.Boolean)
+com.example.petstore.models.SubmitTicketOptionsModel: public boolean equals(java.lang.Object)
+com.example.petstore.models.SubmitTicketOptionsModel: public com.example.petstore.models.SubmitTicketOptionsModel$Builder toBuilder()
+com.example.petstore.models.SubmitTicketOptionsModel: public com.example.petstore.models.SubmitTicketOptionsModel()
+com.example.petstore.models.SubmitTicketOptionsModel: public final java.lang.Boolean urgent
+com.example.petstore.models.SubmitTicketOptionsModel: public int hashCode()
+com.example.petstore.models.SubmitTicketOptionsModel: public java.lang.String toString()
+com.example.petstore.models.SubmitTicketOptionsModel: public static com.example.petstore.models.SubmitTicketOptionsModel$Builder builder()
 com.example.petstore.models.Subscription$Builder: public com.example.petstore.models.Subscription build()
 com.example.petstore.models.Subscription$Builder: public com.example.petstore.models.Subscription$Builder bucket(com.example.petstore.models.Bucket)
 com.example.petstore.models.Subscription$Builder: public com.example.petstore.models.Subscription$Builder interval(com.example.petstore.models.Subscription$IntervalEnum)
@@ -4888,6 +4940,43 @@ com.example.petstore.models.TextEntry: public final java.lang.String text
 com.example.petstore.models.TextEntry: public int hashCode()
 com.example.petstore.models.TextEntry: public java.lang.String toString()
 com.example.petstore.models.TextEntry: public static com.example.petstore.models.TextEntry$Builder builder()
+com.example.petstore.models.TicketMood: public java.lang.String getValue()
+com.example.petstore.models.TicketMood: public java.lang.String toString()
+com.example.petstore.models.TicketMood: public static com.example.petstore.models.TicketMood fromValue(java.lang.String)
+com.example.petstore.models.TicketMood: public static com.example.petstore.models.TicketMood valueOf(java.lang.String)
+com.example.petstore.models.TicketMood: public static com.example.petstore.models.TicketMood[] values()
+com.example.petstore.models.TicketMood: public static final com.example.petstore.models.TicketMood CALM
+com.example.petstore.models.TicketMood: public static final com.example.petstore.models.TicketMood URGENT
+com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings build()
+com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder options(com.example.petstore.models.SubmitTicketOptionsModel)
+com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder pace(com.example.petstore.models.TicketSettingsPace)
+com.example.petstore.models.TicketSettings$Builder: public com.example.petstore.models.TicketSettings$Builder server(com.example.petstore.models.GetStagingPetInfoServerModel)
+com.example.petstore.models.TicketSettings: public boolean equals(java.lang.Object)
+com.example.petstore.models.TicketSettings: public com.example.petstore.models.TicketSettings$Builder toBuilder()
+com.example.petstore.models.TicketSettings: public com.example.petstore.models.TicketSettings()
+com.example.petstore.models.TicketSettings: public final com.example.petstore.models.GetStagingPetInfoServerModel server
+com.example.petstore.models.TicketSettings: public final com.example.petstore.models.SubmitTicketOptionsModel options
+com.example.petstore.models.TicketSettings: public final com.example.petstore.models.TicketSettingsPace pace
+com.example.petstore.models.TicketSettings: public int hashCode()
+com.example.petstore.models.TicketSettings: public java.lang.String toString()
+com.example.petstore.models.TicketSettings: public static com.example.petstore.models.TicketSettings$Builder builder()
+com.example.petstore.models.TicketSettingsPace: public boolean equals(java.lang.Object)
+com.example.petstore.models.TicketSettingsPace: public boolean isTicketMood()
+com.example.petstore.models.TicketSettingsPace: public boolean isTicketTempo()
+com.example.petstore.models.TicketSettingsPace: public com.example.petstore.models.TicketSettingsPace(java.lang.Object)
+com.example.petstore.models.TicketSettingsPace: public int hashCode()
+com.example.petstore.models.TicketSettingsPace: public java.lang.Object getActualInstance()
+com.example.petstore.models.TicketSettingsPace: public java.util.Optional<com.example.petstore.models.TicketMood> asTicketMood()
+com.example.petstore.models.TicketSettingsPace: public java.util.Optional<com.example.petstore.models.TicketTempo> asTicketTempo()
+com.example.petstore.models.TicketSettingsPace: public static com.example.petstore.models.TicketSettingsPace ofTicketMood(com.example.petstore.models.TicketMood)
+com.example.petstore.models.TicketSettingsPace: public static com.example.petstore.models.TicketSettingsPace ofTicketTempo(com.example.petstore.models.TicketTempo)
+com.example.petstore.models.TicketTempo: public int getValue()
+com.example.petstore.models.TicketTempo: public java.lang.String toString()
+com.example.petstore.models.TicketTempo: public static com.example.petstore.models.TicketTempo fromValue(int)
+com.example.petstore.models.TicketTempo: public static com.example.petstore.models.TicketTempo valueOf(java.lang.String)
+com.example.petstore.models.TicketTempo: public static com.example.petstore.models.TicketTempo[] values()
+com.example.petstore.models.TicketTempo: public static final com.example.petstore.models.TicketTempo NUMBER_1
+com.example.petstore.models.TicketTempo: public static final com.example.petstore.models.TicketTempo NUMBER_2
 com.example.petstore.models.Tier: public java.lang.String getValue()
 com.example.petstore.models.Tier: public java.lang.String toString()
 com.example.petstore.models.Tier: public static com.example.petstore.models.Tier fromValue(java.lang.String)
@@ -5255,6 +5344,7 @@ public class com.example.petstore.models.File
 public class com.example.petstore.models.File2
 public class com.example.petstore.models.FormatDefaults
 public class com.example.petstore.models.Freeform
+public class com.example.petstore.models.GetStagingPetInfoServerModel
 public class com.example.petstore.models.GetWorkspaceWindowParameter
 public class com.example.petstore.models.IdOrCode
 public class com.example.petstore.models.JournalEntry
@@ -5345,6 +5435,7 @@ public class com.example.petstore.models.StateConflict
 public class com.example.petstore.models.StockItem
 public class com.example.petstore.models.StrictTag
 public class com.example.petstore.models.SubmitTicket
+public class com.example.petstore.models.SubmitTicketOptionsModel
 public class com.example.petstore.models.Subscription
 public class com.example.petstore.models.Surgery
 public class com.example.petstore.models.Tag
@@ -5353,6 +5444,8 @@ public class com.example.petstore.models.Tally
 public class com.example.petstore.models.Task
 public class com.example.petstore.models.TextChoice
 public class com.example.petstore.models.TextEntry
+public class com.example.petstore.models.TicketSettings
+public class com.example.petstore.models.TicketSettingsPace
 public class com.example.petstore.models.TitledDiscriminatedMembers
 public class com.example.petstore.models.TitledMembers
 public class com.example.petstore.models.Token
@@ -5419,6 +5512,7 @@ public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Envir
 public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$StagingServer extends java.lang.Record implements com.example.petstore.api.PetApi$GetStagingPetInfoServer
 public final class com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version extends java.lang.Enum<com.example.petstore.api.PetApi$GetStagingPetInfoServer$Version>
 public final class com.example.petstore.api.StoreApi$GetMemoServer$Memos extends java.lang.Record implements com.example.petstore.api.StoreApi$GetMemoServer
+public final class com.example.petstore.api.options.AUDITR153Options
 public final class com.example.petstore.api.options.AddPetLabelFormOptions
 public final class com.example.petstore.api.options.AddPetLabelOptions
 public final class com.example.petstore.api.options.AddPetOptions
@@ -5517,6 +5611,7 @@ public final class com.example.petstore.api.options.SubmitAllowanceOptions
 public final class com.example.petstore.api.options.SubmitTicket0Options
 public final class com.example.petstore.api.options.SubmitTicketOptions
 public final class com.example.petstore.api.options.TakeLockOptions
+public final class com.example.petstore.api.options.TicketsSettingsOptions
 public final class com.example.petstore.api.options.TraceMemoOptions
 public final class com.example.petstore.api.options.UpdatePetOptions
 public final class com.example.petstore.api.options.UploadAdoptionContractOptions
@@ -5615,6 +5710,7 @@ public final class com.example.petstore.models.FormatDefaults$Builder
 public final class com.example.petstore.models.Freeform$Builder
 public final class com.example.petstore.models.FulfilmentState extends java.lang.Enum<com.example.petstore.models.FulfilmentState>
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record
+public final class com.example.petstore.models.GetStagingPetInfoServerModel$Builder
 public final class com.example.petstore.models.GetWorkspaceWindowParameter$Builder
 public final class com.example.petstore.models.JournalEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.JournalEntry$TypeEnum>
 public final class com.example.petstore.models.Label$Builder
@@ -5704,6 +5800,7 @@ public final class com.example.petstore.models.StockItem$Builder
 public final class com.example.petstore.models.StrictTag$Builder
 public final class com.example.petstore.models.SubmitTicket$Builder
 public final class com.example.petstore.models.SubmitTicket$ReplyChannelsEnum extends java.lang.Enum<com.example.petstore.models.SubmitTicket$ReplyChannelsEnum>
+public final class com.example.petstore.models.SubmitTicketOptionsModel$Builder
 public final class com.example.petstore.models.Subscription$Builder
 public final class com.example.petstore.models.Subscription$IntervalEnum extends java.lang.Enum<com.example.petstore.models.Subscription$IntervalEnum>
 public final class com.example.petstore.models.Surgery$Builder
@@ -5715,6 +5812,9 @@ public final class com.example.petstore.models.Task$Builder
 public final class com.example.petstore.models.TextChoice$Builder
 public final class com.example.petstore.models.TextEntry$Builder
 public final class com.example.petstore.models.TextEntry$TypeEnum extends java.lang.Enum<com.example.petstore.models.TextEntry$TypeEnum>
+public final class com.example.petstore.models.TicketMood extends java.lang.Enum<com.example.petstore.models.TicketMood>
+public final class com.example.petstore.models.TicketSettings$Builder
+public final class com.example.petstore.models.TicketTempo extends java.lang.Enum<com.example.petstore.models.TicketTempo>
 public final class com.example.petstore.models.Tier extends java.lang.Enum<com.example.petstore.models.Tier>
 public final class com.example.petstore.models.TitledMembers$ModesEnum extends java.lang.Enum<com.example.petstore.models.TitledMembers$ModesEnum>
 public final class com.example.petstore.models.Token$Builder

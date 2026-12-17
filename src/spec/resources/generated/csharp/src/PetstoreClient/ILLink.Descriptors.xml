@@ -62,6 +62,7 @@
         <type fullname="PetstoreClient.Models.FormatDefaults" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
+        <type fullname="PetstoreClient.Models.GetStagingPetInfoServerModel" preserve="all" />
         <type fullname="PetstoreClient.Models.GetWorkspaceWindowParameter" preserve="all" />
         <type fullname="PetstoreClient.Models.IdOrCode" preserve="all" />
         <type fullname="PetstoreClient.Models.JournalEntry" preserve="all" />
@@ -165,6 +166,7 @@
         <type fullname="PetstoreClient.Models.StockItem" preserve="all" />
         <type fullname="PetstoreClient.Models.StrictTag" preserve="all" />
         <type fullname="PetstoreClient.Models.SubmitTicket" preserve="all" />
+        <type fullname="PetstoreClient.Models.SubmitTicketOptionsModel" preserve="all" />
         <type fullname="PetstoreClient.Models.Subscription" preserve="all" />
         <type fullname="PetstoreClient.Models.Surgery" preserve="all" />
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
@@ -175,6 +177,10 @@
         <type fullname="PetstoreClient.Models.TextChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TextEntry" preserve="all" />
         <type fullname="PetstoreClient.Models.Thread" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketMood" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketSettings" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketSettingsPace" preserve="all" />
+        <type fullname="PetstoreClient.Models.TicketTempo" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledDiscriminatedMembers" preserve="all" />
         <type fullname="PetstoreClient.Models.TitledMembers" preserve="all" />

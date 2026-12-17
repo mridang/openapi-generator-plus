@@ -16,6 +16,7 @@ import com.example.petstore.Configuration;
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
+import com.example.petstore.api.options.AUDITR153Options;
 import com.example.petstore.api.options.AuditShelvesOptions;
 import com.example.petstore.api.options.CountShelvesOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
@@ -52,6 +53,7 @@ import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
 import com.example.petstore.api.options.SubmitTicket0Options;
 import com.example.petstore.api.options.SubmitTicketOptions;
+import com.example.petstore.api.options.TicketsSettingsOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
 import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
@@ -75,6 +77,7 @@ import com.example.petstore.models.ShelfSlot;
 import com.example.petstore.models.StockItem;
 import com.example.petstore.models.SubmitTicket;
 import com.example.petstore.models.Swatch;
+import com.example.petstore.models.TicketSettings;
 import com.example.petstore.models.TreeNode;
 import com.example.petstore.models.Workspace;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -182,6 +185,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type submitTicketTypeRef =
       new TypeReference<SubmitTicket>() {}.getType();
+
+  private static final java.lang.reflect.Type ticketsSettingsTypeRef =
+      new TypeReference<TicketSettings>() {}.getType();
 
   private static final java.lang.reflect.Type watchOrderEnvelopesItemType =
       new TypeReference<Order>() {}.getType();
@@ -348,6 +354,85 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "auditShelves",
         "/store/shelf-audit",
+        callRawQuery);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void auditr153() {
+    auditr153(null);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> auditr153WithHttpInfo() {
+    return auditr153WithHttpInfo(null);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void auditr153(@Nullable AUDITR153Options options) {
+    auditr153WithHttpInfo(options);
+  }
+
+  /**
+   * Checks the ticket audit log
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> auditr153WithHttpInfo(@Nullable AUDITR153Options options) {
+    String path = "/store/tickets/audits";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "auditr153",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {},
+        "application/json",
+        null,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "AUDIT_r153",
+        "/store/tickets/audits",
         callRawQuery);
   }
 
@@ -3484,6 +3569,103 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         null,
         "SubmitTicket",
         "/store/tickets/resubmissions",
+        callRawQuery);
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param ticketCode (required)
+   * @return {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public TicketSettings ticketsSettings(String ticketCode) {
+    return ticketsSettings(ticketCode, null);
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param ticketCode (required)
+   * @return the API result wrapping {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(String ticketCode) {
+    return ticketsSettingsWithHttpInfo(ticketCode, null);
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * @param ticketCode (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public TicketSettings ticketsSettings(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    return requireBody(ticketsSettingsWithHttpInfo(ticketCode, options), "ticketsSettings");
+  }
+
+  /**
+   * Reads the settings of a ticket
+   *
+   * @param ticketCode (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code TicketSettings}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<TicketSettings> ticketsSettingsWithHttpInfo(
+      String ticketCode, @Nullable TicketsSettingsOptions options) {
+    if (ticketCode == null || ticketCode.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings");
+    }
+    String path =
+        "/store/tickets/settings/{ticketCode}"
+            .replace(
+                "{" + "ticketCode" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "ticketCode", ticketCode, "path", "String", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "ticketsSettings",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        ticketsSettingsTypeRef,
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "tickets/settings",
+        "/store/tickets/settings/{ticketCode}",
         callRawQuery);
   }
 

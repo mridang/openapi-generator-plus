@@ -663,6 +663,7 @@ test('every API group has an interface listing its operations and the with http 
     expect((new \ReflectionClass(\PetstoreClient\Api\StoreApi::class))->implementsInterface(\PetstoreClient\Api\StoreApiInterface::class))->toBeTrue();
     $storeListed = get_class_methods(\PetstoreClient\Api\StoreApiInterface::class);
     expect($storeListed)->toContain('auditShelves')->toContain('auditShelvesWithHttpInfo');
+    expect($storeListed)->toContain('auditr153')->toContain('auditr153WithHttpInfo');
     expect($storeListed)->toContain('countShelves')->toContain('countShelvesWithHttpInfo');
     expect($storeListed)->toContain('createAccount')->toContain('createAccountWithHttpInfo');
     expect($storeListed)->toContain('deleteOrder')->toContain('deleteOrderWithHttpInfo');
@@ -698,6 +699,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('submitAllowance')->toContain('submitAllowanceWithHttpInfo');
     expect($storeListed)->toContain('submitTicket')->toContain('submitTicketWithHttpInfo');
     expect($storeListed)->toContain('submitTicket_0')->toContain('submitTicket_0WithHttpInfo');
+    expect($storeListed)->toContain('ticketsSettings')->toContain('ticketsSettingsWithHttpInfo');
     expect($storeListed)->toContain('traceMemo')->toContain('traceMemoWithHttpInfo');
     expect($storeListed)->toContain('watchNoticesStream');
     expect($storeListed)->toContain('watchOrderEnvelopesStream');

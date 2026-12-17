@@ -112,6 +112,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `get_upstream` | `GET /upstreams/{upstreamId}` | none |
 | `take_lock` | `PUT /locks/{lockId}` | none |
 | `audit_shelves` | `GET /store/shelf-audit` | none |
+| `auditr153` | `GET /store/tickets/audits` | none |
 | `count_shelves` | `GET /store/shelf-count` | none |
 | `create_account` | `POST /store/account` | none |
 | `delete_order` | `DELETE /store/order/{orderId}` | none |
@@ -147,6 +148,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `submit_allowance` | `POST /store/allowance` | none |
 | `submit_ticket` | `POST /store/tickets` | none |
 | `submit_ticket_0` | `POST /store/tickets/resubmissions` | none |
+| `tickets_settings` | `GET /store/tickets/settings/{ticketCode}` | none |
 | `trace_memo` | `TRACE /store/memos/{memoId}/revisions` | none |
 | `watch_notices` | `GET /store/notices` | none |
 | `watch_order_envelopes` | `GET /store/orders/envelopes` | none |

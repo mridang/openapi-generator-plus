@@ -96,6 +96,11 @@ Petstore::Client::Api::Options::AuditShelvesOptions#max_retries()
 Petstore::Client::Api::Options::AuditShelvesOptions#raw_query()
 Petstore::Client::Api::Options::AuditShelvesOptions#timeout()
 Petstore::Client::Api::Options::AuditShelvesOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AuditShelvesOptions]
+Petstore::Client::Api::Options::Auditr153Options#headers()
+Petstore::Client::Api::Options::Auditr153Options#max_retries()
+Petstore::Client::Api::Options::Auditr153Options#raw_query()
+Petstore::Client::Api::Options::Auditr153Options#timeout()
+Petstore::Client::Api::Options::Auditr153Options.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: Auditr153Options]
 Petstore::Client::Api::Options::CountShelvesOptions#headers()
 Petstore::Client::Api::Options::CountShelvesOptions#max_retries()
 Petstore::Client::Api::Options::CountShelvesOptions#raw_query()
@@ -632,6 +637,11 @@ Petstore::Client::Api::Options::TakeLockOptions#max_retries()
 Petstore::Client::Api::Options::TakeLockOptions#raw_query()
 Petstore::Client::Api::Options::TakeLockOptions#timeout()
 Petstore::Client::Api::Options::TakeLockOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: TakeLockOptions]
+Petstore::Client::Api::Options::TicketsSettingsOptions#headers()
+Petstore::Client::Api::Options::TicketsSettingsOptions#max_retries()
+Petstore::Client::Api::Options::TicketsSettingsOptions#raw_query()
+Petstore::Client::Api::Options::TicketsSettingsOptions#timeout()
+Petstore::Client::Api::Options::TicketsSettingsOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: TicketsSettingsOptions]
 Petstore::Client::Api::Options::TraceMemoOptions#headers()
 Petstore::Client::Api::Options::TraceMemoOptions#max_retries()
 Petstore::Client::Api::Options::TraceMemoOptions#raw_query()
@@ -818,6 +828,8 @@ Petstore::Client::Api::ProblemsApi#take_lock_with_http_info(lock_id, options = ?
 Petstore::Client::Api::ProblemsApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: ProblemsApi]
 Petstore::Client::Api::StoreApi#audit_shelves(options = ?) [doc param options: AuditShelvesOptions; raise: ApiException; return: AuditShelvesResponse]
 Petstore::Client::Api::StoreApi#audit_shelves_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
+Petstore::Client::Api::StoreApi#auditr153(options = ?) [doc param options: Auditr153Options; raise: ApiException; return: nil]
+Petstore::Client::Api::StoreApi#auditr153_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#count_shelves(options = ?) [doc param options: CountShelvesOptions; raise: ApiException; return: CountShelvesResponse]
 Petstore::Client::Api::StoreApi#count_shelves_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#create_account(account, options = ?) [doc param account: Account; param options: CreateAccountOptions; raise: ApiException; return: Account]
@@ -885,6 +897,8 @@ Petstore::Client::Api::StoreApi#submit_ticket(submit_ticket, options = ?) [doc p
 Petstore::Client::Api::StoreApi#submit_ticket_0(options = ?) [doc param options: SubmitTicket0Options; raise: ApiException; return: nil]
 Petstore::Client::Api::StoreApi#submit_ticket_0_with_http_info(options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#submit_ticket_with_http_info(submit_ticket, options = ?) [doc raise: ApiException; raise: ::Petstore::Client::Errors::AccessRefusalException; return: ApiResult]
+Petstore::Client::Api::StoreApi#tickets_settings(ticket_code, options = ?) [doc param ticket_code: String; param options: TicketsSettingsOptions; raise: ApiException; return: TicketSettings]
+Petstore::Client::Api::StoreApi#tickets_settings_with_http_info(ticket_code, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#trace_memo(memo_id, options = ?) [doc param memo_id: String; param options: TraceMemoOptions; raise: ApiException; return: nil]
 Petstore::Client::Api::StoreApi#trace_memo_with_http_info(memo_id, options = ?) [doc raise: ApiException; return: ApiResult]
 Petstore::Client::Api::StoreApi#watch_notices_stream(options = ?, stream_options = ?) [doc param options: WatchNoticesOptions; param stream_options: StreamOptions, nil; raise: ApiException; return: SseStream]
@@ -1841,6 +1855,15 @@ Petstore::Client::Models::GeoPoint.members()
 Petstore::Client::Models::GeoPoint.new(*)
 Petstore::Client::Models::GeoPoint::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GeoPoint::TUPLE_TYPES = ["Float", "Float", "String"]
+Petstore::Client::Models::GetStagingPetInfoServerModel#attribute region?: String
+Petstore::Client::Models::GetStagingPetInfoServerModel#inspect() [doc return: String]
+Petstore::Client::Models::GetStagingPetInfoServerModel#to_s()
+Petstore::Client::Models::GetStagingPetInfoServerModel#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: GetStagingPetInfoServerModel]
+Petstore::Client::Models::GetStagingPetInfoServerModel::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::GetStagingPetInfoServerModel::JSON_KEY_MAP = Hash
+Petstore::Client::Models::GetStagingPetInfoServerModel::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::GetStagingPetInfoServerModel::OPENAPI_TYPES = Hash
+Petstore::Client::Models::GetStagingPetInfoServerModel::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::GetWorkspaceWindowParameter#attribute from: String
 Petstore::Client::Models::GetWorkspaceWindowParameter#inspect() [doc return: String]
 Petstore::Client::Models::GetWorkspaceWindowParameter#to_s()
@@ -2856,6 +2879,15 @@ Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum.validate!(value) [doc 
 Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::AUDIO = "audio"
 Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::TEXT = "text"
 Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum::VALUES = ["text", "audio"]
+Petstore::Client::Models::SubmitTicketOptionsModel#attribute urgent?: Boolean
+Petstore::Client::Models::SubmitTicketOptionsModel#inspect() [doc return: String]
+Petstore::Client::Models::SubmitTicketOptionsModel#to_s()
+Petstore::Client::Models::SubmitTicketOptionsModel#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: SubmitTicketOptionsModel]
+Petstore::Client::Models::SubmitTicketOptionsModel::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::SubmitTicketOptionsModel::JSON_KEY_MAP = Hash
+Petstore::Client::Models::SubmitTicketOptionsModel::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::SubmitTicketOptionsModel::OPENAPI_TYPES = Hash
+Petstore::Client::Models::SubmitTicketOptionsModel::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Subscription#attribute bucket?: Bucket
 Petstore::Client::Models::Subscription#attribute interval?: Subscription::IntervalEnum
 Petstore::Client::Models::Subscription#attribute rank: Rank
@@ -2962,6 +2994,30 @@ Petstore::Client::Models::Thread::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Thread::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Thread::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Thread::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TicketMood.all_vars()
+Petstore::Client::Models::TicketMood.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::TicketMood::CALM = "calm"
+Petstore::Client::Models::TicketMood::URGENT = "urgent"
+Petstore::Client::Models::TicketMood::VALUES = ["calm", "urgent"]
+Petstore::Client::Models::TicketSettings#attribute options?: SubmitTicketOptionsModel
+Petstore::Client::Models::TicketSettings#attribute pace?: TicketSettingsPace
+Petstore::Client::Models::TicketSettings#attribute server?: GetStagingPetInfoServerModel
+Petstore::Client::Models::TicketSettings#inspect() [doc return: String]
+Petstore::Client::Models::TicketSettings#to_s()
+Petstore::Client::Models::TicketSettings#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: TicketSettings]
+Petstore::Client::Models::TicketSettings::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::TicketSettings::JSON_KEY_MAP = Hash
+Petstore::Client::Models::TicketSettings::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::TicketSettings::OPENAPI_TYPES = Hash
+Petstore::Client::Models::TicketSettings::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::TicketSettingsPace.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationException; return: Object]
+Petstore::Client::Models::TicketSettingsPace.openapi_one_of()
+Petstore::Client::Models::TicketSettingsPace.serialize_oneof(value)
+Petstore::Client::Models::TicketTempo.all_vars()
+Petstore::Client::Models::TicketTempo.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::TicketTempo::NUMBER_1 = 1
+Petstore::Client::Models::TicketTempo::NUMBER_2 = 2
+Petstore::Client::Models::TicketTempo::VALUES = [1, 2]
 Petstore::Client::Models::Tier.all_vars()
 Petstore::Client::Models::Tier.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Tier::LARGE = "l"
@@ -3348,6 +3404,7 @@ class Petstore::Client::Api::Options::AddPetTreatmentOptions
 class Petstore::Client::Api::Options::AppendPetNoteOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
 class Petstore::Client::Api::Options::AuditShelvesOptions
+class Petstore::Client::Api::Options::Auditr153Options
 class Petstore::Client::Api::Options::CountShelvesOptions
 class Petstore::Client::Api::Options::CreateAccountOptions
 class Petstore::Client::Api::Options::CreateAdoptionOptions
@@ -3438,6 +3495,7 @@ class Petstore::Client::Api::Options::SubmitAllowanceOptions
 class Petstore::Client::Api::Options::SubmitTicket0Options
 class Petstore::Client::Api::Options::SubmitTicketOptions
 class Petstore::Client::Api::Options::TakeLockOptions
+class Petstore::Client::Api::Options::TicketsSettingsOptions
 class Petstore::Client::Api::Options::TraceMemoOptions
 class Petstore::Client::Api::Options::UpdatePetOptions
 class Petstore::Client::Api::Options::UploadAdoptionContractOptions
@@ -3583,6 +3641,7 @@ class Petstore::Client::Models::FormatDefaults < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
+class Petstore::Client::Models::GetStagingPetInfoServerModel < Dry::Struct
 class Petstore::Client::Models::GetWorkspaceWindowParameter < Dry::Struct
 class Petstore::Client::Models::JournalEntry::Composite
 class Petstore::Client::Models::Label < Dry::Struct
@@ -3675,6 +3734,7 @@ class Petstore::Client::Models::StockItem < Dry::Struct
 class Petstore::Client::Models::StrictTag < Dry::Struct
 class Petstore::Client::Models::SubmitTicket < Dry::Struct
 class Petstore::Client::Models::SubmitTicket::ReplyChannelsEnum
+class Petstore::Client::Models::SubmitTicketOptionsModel < Dry::Struct
 class Petstore::Client::Models::Subscription < Dry::Struct
 class Petstore::Client::Models::Subscription::IntervalEnum
 class Petstore::Client::Models::Surgery < Dry::Struct
@@ -3687,6 +3747,9 @@ class Petstore::Client::Models::TextChoice < Dry::Struct
 class Petstore::Client::Models::TextEntry < Dry::Struct
 class Petstore::Client::Models::TextEntry::TypeEnum
 class Petstore::Client::Models::Thread < Dry::Struct
+class Petstore::Client::Models::TicketMood
+class Petstore::Client::Models::TicketSettings < Dry::Struct
+class Petstore::Client::Models::TicketTempo
 class Petstore::Client::Models::Tier
 class Petstore::Client::Models::Token < Dry::Struct
 class Petstore::Client::Models::TracingConfiguration2 < Dry::Struct
@@ -3762,6 +3825,7 @@ module Petstore::Client::Models::SetPetAvatarThumbnailRequest
 module Petstore::Client::Models::SlotChoice
 module Petstore::Client::Models::SlotChoice2
 module Petstore::Client::Models::Tally
+module Petstore::Client::Models::TicketSettingsPace
 module Petstore::Client::Models::TitledDiscriminatedMembers
 module Petstore::Client::Models::TitledMembers
 module Petstore::Client::Models::TracingConfiguration

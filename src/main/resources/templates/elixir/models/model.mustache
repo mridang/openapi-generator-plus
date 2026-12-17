@@ -220,10 +220,15 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @doc false
   @spec serialize(term()) :: term()
   def serialize(value) do
-    if byte_union?() do
-      encode_byte_variant(value)
-    else
-      {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
+    cond do
+      byte_union?() ->
+        encode_byte_variant(value)
+
+      is_atom(value) and value not in [nil, true, false] ->
+        {{moduleName}}.ObjectSerializer.union_enum_value(value, __MODULE__)
+
+      true ->
+        {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
     end
   end
 
@@ -245,6 +250,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
   defp encode_byte_variant(value) when is_list(value),
     do: Enum.map(value, &encode_byte_variant/1)
+
+  defp encode_byte_variant(value) when is_atom(value) and value not in [nil, true, false],
+    do: {{moduleName}}.ObjectSerializer.union_enum_value(value, __MODULE__)
 
   defp encode_byte_variant(value),
     do: {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)

@@ -82,6 +82,9 @@ from petstore_client.models.format_defaults import FormatDefaults as FormatDefau
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
+from petstore_client.models.get_staging_pet_info_server_model import (
+    GetStagingPetInfoServerModel as GetStagingPetInfoServerModel,
+)
 from petstore_client.models.get_workspace_window_parameter import (
     GetWorkspaceWindowParameter as GetWorkspaceWindowParameter,
 )
@@ -219,6 +222,9 @@ from petstore_client.models.state_conflict import StateConflict as StateConflict
 from petstore_client.models.stock_item import StockItem as StockItem
 from petstore_client.models.strict_tag import StrictTag as StrictTag
 from petstore_client.models.submit_ticket import SubmitTicket as SubmitTicket
+from petstore_client.models.submit_ticket_options_model import (
+    SubmitTicketOptionsModel as SubmitTicketOptionsModel,
+)
 from petstore_client.models.subscription import Subscription as Subscription
 from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
@@ -229,6 +235,12 @@ from petstore_client.models.task import Task as Task
 from petstore_client.models.text_choice import TextChoice as TextChoice
 from petstore_client.models.text_entry import TextEntry as TextEntry
 from petstore_client.models.thread import Thread as Thread
+from petstore_client.models.ticket_mood import TicketMood as TicketMood
+from petstore_client.models.ticket_settings import TicketSettings as TicketSettings
+from petstore_client.models.ticket_settings_pace import (
+    TicketSettingsPace as TicketSettingsPace,
+)
+from petstore_client.models.ticket_tempo import TicketTempo as TicketTempo
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.titled_discriminated_members import (
     TitledDiscriminatedMembers as TitledDiscriminatedMembers,

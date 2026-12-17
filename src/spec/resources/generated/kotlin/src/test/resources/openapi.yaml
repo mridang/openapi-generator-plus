@@ -3255,6 +3255,40 @@ paths:
         '204':
           description: Submitted
 
+  # An all-capitals operation id is named as one word (#323).
+  /store/tickets/audits:
+    get:
+      tags: [store]
+      summary: Checks the ticket audit log
+      operationId: AUDIT_r153
+      security: []
+      responses:
+        '204':
+          description: The audit log is open
+
+  # An operation id with a slash and a path parameter typed by an alias of an alias (#337). The
+  # response names schemas like an Options and a Server class (#333) and a union property whose
+  # default is a member of one variant enum (#334).
+  /store/tickets/settings/{ticketCode}:
+    get:
+      tags: [store]
+      summary: Reads the settings of a ticket
+      operationId: tickets/settings
+      security: []
+      parameters:
+        - name: ticketCode
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/TicketCode'
+      responses:
+        '200':
+          description: The settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketSettings'
+
   # One operation for names and text that once broke a generated SDK: models named like types a
   # language owns (#300, #367), a path parameter named like a reserved word (#366), a required
   # deepObject object and a deepObject list (#361, #362), an inline enum array inside a union
@@ -3476,6 +3510,40 @@ components:
           default: [audio]
 
     # An error body whose inline object property `error` yields a model named like the typed error.
+    TicketCode:
+      $ref: '#/components/schemas/TicketReference'
+    TicketReference:
+      $ref: '#/components/schemas/TicketNumber'
+    TicketNumber:
+      type: string
+    SubmitTicketOptions:
+      type: object
+      properties:
+        urgent:
+          type: boolean
+    GetStagingPetInfoServer:
+      type: object
+      properties:
+        region:
+          type: string
+    TicketMood:
+      type: string
+      enum: [calm, urgent]
+    TicketTempo:
+      type: integer
+      enum: [1, 2]
+    TicketSettings:
+      type: object
+      properties:
+        options:
+          $ref: '#/components/schemas/SubmitTicketOptions'
+        server:
+          $ref: '#/components/schemas/GetStagingPetInfoServer'
+        pace:
+          oneOf:
+            - $ref: '#/components/schemas/TicketMood'
+            - $ref: '#/components/schemas/TicketTempo'
+          default: calm
     AccessRefusal:
       type: object
       required: [error]

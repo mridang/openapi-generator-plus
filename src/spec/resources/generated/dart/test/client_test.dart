@@ -1128,6 +1128,8 @@ void main() {
         );
         expect(storeInterface, contains(' auditShelves('));
         expect(storeInterface, contains(' auditShelvesWithHttpInfo('));
+        expect(storeInterface, contains(' auditr153('));
+        expect(storeInterface, contains(' auditr153WithHttpInfo('));
         expect(storeInterface, contains(' countShelves('));
         expect(storeInterface, contains(' countShelvesWithHttpInfo('));
         expect(storeInterface, contains(' createAccount('));
@@ -1195,6 +1197,8 @@ void main() {
         expect(storeInterface, contains(' submitTicketWithHttpInfo('));
         expect(storeInterface, contains(' submitTicket_0('));
         expect(storeInterface, contains(' submitTicket_0WithHttpInfo('));
+        expect(storeInterface, contains(' ticketsSettings('));
+        expect(storeInterface, contains(' ticketsSettingsWithHttpInfo('));
         expect(storeInterface, contains(' traceMemo('));
         expect(storeInterface, contains(' traceMemoWithHttpInfo('));
         expect(storeInterface, contains(' watchNoticesStream('));

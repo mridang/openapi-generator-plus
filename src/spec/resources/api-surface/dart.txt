@@ -1,5 +1,11 @@
 (String, int) letterRouteFromJson(Object? json)
 (double, double, String) geoPointFromJson(Object? json)
+AUDITR153Options::AUDITR153Options({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AUDITR153Options::final CancellationToken? cancellationToken
+AUDITR153Options::final Map<String, String>? headers
+AUDITR153Options::final String? rawQuery
+AUDITR153Options::final int? maxRetries
+AUDITR153Options::final int? timeout
 AbstractApiClient::AbstractApiClient(TransportOptions _transportOptions, Client _httpClient, String? _proxyAuthHeader, [bool _ownsClient = true, Clock clock = const SystemClock()]) [uses http:Client]
 AbstractApiClient::CancellationToken? get cancellationToken
 AbstractApiClient::Future<ApiHttpResponse> sendAdmittedRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
@@ -1288,6 +1294,14 @@ GetStagingPetInfoServerEnvironment::GetStagingPetInfoServerEnvironment(String va
 GetStagingPetInfoServerEnvironment::enum value SANDBOX
 GetStagingPetInfoServerEnvironment::enum value STAGING
 GetStagingPetInfoServerEnvironment::final String value
+GetStagingPetInfoServerModel::GetStagingPetInfoServerModel copyWith({Object? region = copyUnset})
+GetStagingPetInfoServerModel::GetStagingPetInfoServerModel({String? region})
+GetStagingPetInfoServerModel::GetStagingPetInfoServerModel.fromJson(Map<String, dynamic> json)
+GetStagingPetInfoServerModel::Map<String, dynamic> toJson()
+GetStagingPetInfoServerModel::String toString()
+GetStagingPetInfoServerModel::bool ==(Object other)
+GetStagingPetInfoServerModel::final String? region
+GetStagingPetInfoServerModel::int get hashCode
 GetStagingPetInfoServerStagingServer::GetStagingPetInfoServerStagingServer(GetStagingPetInfoServerEnvironment environment, GetStagingPetInfoServerVersion version)
 GetStagingPetInfoServerStagingServer::String getUrl()
 GetStagingPetInfoServerStagingServer::final GetStagingPetInfoServerEnvironment environment
@@ -3085,8 +3099,10 @@ StoreApi::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpInfo(Reser
 StoreApi::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
 StoreApi::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
+StoreApi::Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(String ticketCode, TicketsSettingsOptions? options)
 StoreApi::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
 StoreApi::Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options)
+StoreApi::Future<ApiResult<void>> auditr153WithHttpInfo(AUDITR153Options? options)
 StoreApi::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
@@ -3123,8 +3139,10 @@ StoreApi::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? opti
 StoreApi::Future<StockItem> getStockItem(GetStockItemOptions? options)
 StoreApi::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApi::Future<Swatch> getSwatch(GetSwatchOptions? options)
+StoreApi::Future<TicketSettings> ticketsSettings(String ticketCode, TicketsSettingsOptions? options)
 StoreApi::Future<TreeNode> getTree(GetTreeOptions? options)
 StoreApi::Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options)
+StoreApi::Future<void> auditr153(AUDITR153Options? options)
 StoreApi::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApi::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApi::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
@@ -3160,8 +3178,10 @@ StoreApiInterface::Future<ApiResult<ReserveStockResponse>> reserveStockWithHttpI
 StoreApiInterface::Future<ApiResult<StockItem>> getStockItemWithHttpInfo(GetStockItemOptions? options)
 StoreApiInterface::Future<ApiResult<SubmitTicket>> submitTicketWithHttpInfo(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<ApiResult<Swatch>> getSwatchWithHttpInfo(GetSwatchOptions? options)
+StoreApiInterface::Future<ApiResult<TicketSettings>> ticketsSettingsWithHttpInfo(String ticketCode, TicketsSettingsOptions? options)
 StoreApiInterface::Future<ApiResult<TreeNode>> getTreeWithHttpInfo(GetTreeOptions? options)
 StoreApiInterface::Future<ApiResult<Workspace>> getWorkspaceWithHttpInfo(String quote, GetWorkspaceOptions options)
+StoreApiInterface::Future<ApiResult<void>> auditr153WithHttpInfo(AUDITR153Options? options)
 StoreApiInterface::Future<ApiResult<void>> deleteOrderWithHttpInfo(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<ApiResult<void>> headMemoWithHttpInfo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<ApiResult<void>> optionsMemoWithHttpInfo(String memoId, OptionsMemoOptions? options)
@@ -3198,8 +3218,10 @@ StoreApiInterface::Future<SseStream<String>> watchNoticesStream(WatchNoticesOpti
 StoreApiInterface::Future<StockItem> getStockItem(GetStockItemOptions? options)
 StoreApiInterface::Future<SubmitTicket> submitTicket(SubmitTicket submitTicket, SubmitTicketOptions? options)
 StoreApiInterface::Future<Swatch> getSwatch(GetSwatchOptions? options)
+StoreApiInterface::Future<TicketSettings> ticketsSettings(String ticketCode, TicketsSettingsOptions? options)
 StoreApiInterface::Future<TreeNode> getTree(GetTreeOptions? options)
 StoreApiInterface::Future<Workspace> getWorkspace(String quote, GetWorkspaceOptions options)
+StoreApiInterface::Future<void> auditr153(AUDITR153Options? options)
 StoreApiInterface::Future<void> deleteOrder(int orderId, DeleteOrderOptions? options)
 StoreApiInterface::Future<void> headMemo(String memoId, HeadMemoOptions? options)
 StoreApiInterface::Future<void> optionsMemo(String memoId, OptionsMemoOptions? options)
@@ -3259,6 +3281,14 @@ SubmitTicketOptions::final String? rawQuery
 SubmitTicketOptions::final String? xTicketChannel
 SubmitTicketOptions::final int? maxRetries
 SubmitTicketOptions::final int? timeout
+SubmitTicketOptionsModel::Map<String, dynamic> toJson()
+SubmitTicketOptionsModel::String toString()
+SubmitTicketOptionsModel::SubmitTicketOptionsModel copyWith({Object? urgent = copyUnset})
+SubmitTicketOptionsModel::SubmitTicketOptionsModel({bool? urgent})
+SubmitTicketOptionsModel::SubmitTicketOptionsModel.fromJson(Map<String, dynamic> json)
+SubmitTicketOptionsModel::bool ==(Object other)
+SubmitTicketOptionsModel::final bool? urgent
+SubmitTicketOptionsModel::int get hashCode
 SubmitTicketReplyChannelsEnum::String toJson()
 SubmitTicketReplyChannelsEnum::String toString()
 SubmitTicketReplyChannelsEnum::SubmitTicketReplyChannelsEnum(String value)
@@ -3393,6 +3423,49 @@ Thread::Thread.fromJson(Map<String, dynamic> json)
 Thread::bool ==(Object other)
 Thread::final String? topic
 Thread::int get hashCode
+TicketMood::String toJson()
+TicketMood::String toString()
+TicketMood::TicketMood(String value)
+TicketMood::enum value calm
+TicketMood::enum value urgent
+TicketMood::final String value
+TicketMood::static TicketMood fromJson(String value)
+TicketSettings::Map<String, dynamic> toJson()
+TicketSettings::String toString()
+TicketSettings::TicketSettings copyWith({Object? options = copyUnset, Object? server = copyUnset, Object? pace = copyUnset})
+TicketSettings::TicketSettings({SubmitTicketOptionsModel? options, GetStagingPetInfoServerModel? server, TicketSettingsPace? pace})
+TicketSettings::TicketSettings.fromJson(Map<String, dynamic> json)
+TicketSettings::bool ==(Object other)
+TicketSettings::final GetStagingPetInfoServerModel? server
+TicketSettings::final SubmitTicketOptionsModel? options
+TicketSettings::final TicketSettingsPace? pace
+TicketSettings::int get hashCode
+TicketSettingsPace::Object? get actualInstance
+TicketSettingsPace::Object? toJson()
+TicketSettingsPace::String toString()
+TicketSettingsPace::TicketMood? get asTicketMood
+TicketSettingsPace::TicketSettingsPace(Object? actualInstance)
+TicketSettingsPace::TicketSettingsPace.fromJson(Object? json)
+TicketSettingsPace::TicketSettingsPace.ticketMood(TicketMood value)
+TicketSettingsPace::TicketSettingsPace.ticketTempo(TicketTempo value)
+TicketSettingsPace::TicketTempo? get asTicketTempo
+TicketSettingsPace::bool ==(Object other)
+TicketSettingsPace::bool get isTicketMood
+TicketSettingsPace::bool get isTicketTempo
+TicketSettingsPace::int get hashCode
+TicketTempo::String toString()
+TicketTempo::TicketTempo(int value)
+TicketTempo::enum value number1
+TicketTempo::enum value number2
+TicketTempo::final int value
+TicketTempo::int toJson()
+TicketTempo::static TicketTempo fromJson(int value)
+TicketsSettingsOptions::TicketsSettingsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+TicketsSettingsOptions::final CancellationToken? cancellationToken
+TicketsSettingsOptions::final Map<String, String>? headers
+TicketsSettingsOptions::final String? rawQuery
+TicketsSettingsOptions::final int? maxRetries
+TicketsSettingsOptions::final int? timeout
 Tier::String toJson()
 Tier::String toString()
 Tier::Tier(String value)
@@ -3789,6 +3862,7 @@ abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
 abstract interface class TasksApiInterface
+class AUDITR153Options
 class AccessRefusal
 class AccessRefusalError
 class AccessRefusalException extends ForbiddenException
@@ -3922,6 +3996,7 @@ class GetPetTagOptions
 class GetProjectOptions
 class GetRangeOptions
 class GetStagingPetInfoOptions
+class GetStagingPetInfoServerModel
 class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer
 class GetStockItemOptions
 class GetSwatchGroupsOptions
@@ -4110,6 +4185,7 @@ class SubmitAllowanceOptions
 class SubmitTicket
 class SubmitTicket0Options
 class SubmitTicketOptions
+class SubmitTicketOptionsModel
 class Subscription
 class Surgery
 class SystemClock extends Clock
@@ -4122,6 +4198,9 @@ class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
 class Thread
+class TicketSettings
+class TicketSettingsPace
+class TicketsSettingsOptions
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -4211,6 +4290,8 @@ enum SubscriptionIntervalEnum
 enum Swatch
 enum TaggedModesEnum
 enum TextEntryTypeEnum
+enum TicketMood
+enum TicketTempo
 enum Tier
 enum UploadPetDocumentRequestDocumentTypeEnum
 enum WrapperInnerModesEnum

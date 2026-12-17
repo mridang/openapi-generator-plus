@@ -772,6 +772,10 @@ describe 'Client' do
     _(listed).must_include 'audit_shelves_with_http_info'
     _(group).must_respond_to :audit_shelves
     _(group).must_respond_to :audit_shelves_with_http_info
+    _(listed).must_include 'auditr153'
+    _(listed).must_include 'auditr153_with_http_info'
+    _(group).must_respond_to :auditr153
+    _(group).must_respond_to :auditr153_with_http_info
     _(listed).must_include 'count_shelves'
     _(listed).must_include 'count_shelves_with_http_info'
     _(group).must_respond_to :count_shelves
@@ -906,6 +910,10 @@ describe 'Client' do
     _(listed).must_include 'submit_ticket_0_with_http_info'
     _(group).must_respond_to :submit_ticket_0
     _(group).must_respond_to :submit_ticket_0_with_http_info
+    _(listed).must_include 'tickets_settings'
+    _(listed).must_include 'tickets_settings_with_http_info'
+    _(group).must_respond_to :tickets_settings
+    _(group).must_respond_to :tickets_settings_with_http_info
     _(listed).must_include 'trace_memo'
     _(listed).must_include 'trace_memo_with_http_info'
     _(group).must_respond_to :trace_memo

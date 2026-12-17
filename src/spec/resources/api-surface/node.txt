@@ -883,6 +883,17 @@ GetPetTagOptions.readonly sizes?: string[] | undefined
 GetPetTagOptions.readonly xCriteria?: PetCriteria | undefined
 GetPetTagOptions.readonly xFingerprint?: Uint8Array<ArrayBufferLike> | undefined
 GetStagingPetInfoServer.abstract getUrl(): string
+GetStagingPetInfoServerModel.__validate(): void
+GetStagingPetInfoServerModel.constructor(data?: Partial<GetStagingPetInfoServerModel>)
+GetStagingPetInfoServerModel.equals(other: unknown): boolean
+GetStagingPetInfoServerModel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+GetStagingPetInfoServerModel.readonly region?: string | undefined
+GetStagingPetInfoServerModel.static readonly __decimalFields: ReadonlySet<string>
+GetStagingPetInfoServerModel.static readonly __propertyNames: ReadonlySet<string>
+GetStagingPetInfoServerModel.static readonly __requiredNullableFields: ReadonlySet<string>
+GetStagingPetInfoServerModel.static readonly __stringDecimalFields: ReadonlySet<string>
+GetStagingPetInfoServerModel.static readonly __uuidFields: ReadonlySet<string>
+GetStagingPetInfoServerModel.with(patch: Partial<GetStagingPetInfoServerModel>): GetStagingPetInfoServerModel
 GetStagingPetInfoServerStagingServer.constructor(environment: GetStagingPetInfoServerEnvironment, version: GetStagingPetInfoServerVersion)
 GetStagingPetInfoServerStagingServer.getUrl(): string
 GetStagingPetInfoServerStagingServer.readonly environment: GetStagingPetInfoServerEnvironment
@@ -2471,6 +2482,8 @@ StockItem.static readonly __uuidFields: ReadonlySet<string>
 StockItem.with(patch: Partial<StockItem>): StockItem
 StoreApi.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
 StoreApi.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
+StoreApi.auditr153(requestOptions?: RequestOptions): Promise<void>
+StoreApi.auditr153WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
 StoreApi.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
 StoreApi.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
@@ -2551,6 +2564,8 @@ StoreApi.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTic
 StoreApi.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
 StoreApi.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
 StoreApi.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApi.ticketsSettings(ticketCode: string, requestOptions?: RequestOptions): Promise<TicketSettings>
+StoreApi.ticketsSettingsWithHttpInfo(ticketCode: string, requestOptions?: RequestOptions): Promise<ApiResult<TicketSettings>>
 StoreApi.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
@@ -2558,6 +2573,8 @@ StoreApi.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseSt
 StoreApi.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApiInterface.auditShelves(requestOptions?: RequestOptions): Promise<AuditShelvesResponse>
 StoreApiInterface.auditShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<AuditShelvesResponse>>
+StoreApiInterface.auditr153(requestOptions?: RequestOptions): Promise<void>
+StoreApiInterface.auditr153WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.countShelves(requestOptions?: RequestOptions): Promise<CountShelvesResponse>
 StoreApiInterface.countShelvesWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<CountShelvesResponse>>
 StoreApiInterface.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
@@ -2625,6 +2642,8 @@ StoreApiInterface.submitTicket(submitTicket: DeepInput<SubmitTicket>, options?: 
 StoreApiInterface.submitTicketWithHttpInfo(submitTicket: DeepInput<SubmitTicket>, options?: SubmitTicketOptions, requestOptions?: RequestOptions): Promise<ApiResult<SubmitTicket>>
 StoreApiInterface.submitTicket_0(requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.submitTicket_0WithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApiInterface.ticketsSettings(ticketCode: string, requestOptions?: RequestOptions): Promise<TicketSettings>
+StoreApiInterface.ticketsSettingsWithHttpInfo(ticketCode: string, requestOptions?: RequestOptions): Promise<ApiResult<TicketSettings>>
 StoreApiInterface.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
@@ -2662,6 +2681,17 @@ SubmitTicket.static readonly __stringDecimalFields: ReadonlySet<string>
 SubmitTicket.static readonly __uuidFields: ReadonlySet<string>
 SubmitTicket.with(patch: Partial<SubmitTicket>): SubmitTicket
 SubmitTicketOptions.readonly xTicketChannel?: string | undefined
+SubmitTicketOptionsModel.__validate(): void
+SubmitTicketOptionsModel.constructor(data?: Partial<SubmitTicketOptionsModel>)
+SubmitTicketOptionsModel.equals(other: unknown): boolean
+SubmitTicketOptionsModel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+SubmitTicketOptionsModel.readonly urgent?: boolean | undefined
+SubmitTicketOptionsModel.static readonly __decimalFields: ReadonlySet<string>
+SubmitTicketOptionsModel.static readonly __propertyNames: ReadonlySet<string>
+SubmitTicketOptionsModel.static readonly __requiredNullableFields: ReadonlySet<string>
+SubmitTicketOptionsModel.static readonly __stringDecimalFields: ReadonlySet<string>
+SubmitTicketOptionsModel.static readonly __uuidFields: ReadonlySet<string>
+SubmitTicketOptionsModel.with(patch: Partial<SubmitTicketOptionsModel>): SubmitTicketOptionsModel
 Subscription.__validate(): void
 Subscription.constructor(data?: Partial<Subscription>)
 Subscription.equals(other: unknown): boolean
@@ -2775,6 +2805,19 @@ Thread.static readonly __requiredNullableFields: ReadonlySet<string>
 Thread.static readonly __stringDecimalFields: ReadonlySet<string>
 Thread.static readonly __uuidFields: ReadonlySet<string>
 Thread.with(patch: Partial<Thread>): Thread
+TicketSettings.__validate(): void
+TicketSettings.constructor(data?: Partial<TicketSettings>)
+TicketSettings.equals(other: unknown): boolean
+TicketSettings.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+TicketSettings.readonly options?: SubmitTicketOptionsModel | undefined
+TicketSettings.readonly pace?: TicketSettingsPace | undefined
+TicketSettings.readonly server?: GetStagingPetInfoServerModel | undefined
+TicketSettings.static readonly __decimalFields: ReadonlySet<string>
+TicketSettings.static readonly __propertyNames: ReadonlySet<string>
+TicketSettings.static readonly __requiredNullableFields: ReadonlySet<string>
+TicketSettings.static readonly __stringDecimalFields: ReadonlySet<string>
+TicketSettings.static readonly __uuidFields: ReadonlySet<string>
+TicketSettings.with(patch: Partial<TicketSettings>): TicketSettings
 TitledDiscriminatedMembers.asDryFood(): DryFood | null
 TitledDiscriminatedMembers.asWetFood(): WetFood | null
 TitledDiscriminatedMembers.constructor(instance: TitledDiscriminatedMembersType)
@@ -3152,6 +3195,7 @@ class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer
 class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer
 class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServer
+class GetStagingPetInfoServerModel
 class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer
 class GetWorkspaceWindowParameter
 class GoneException<T = unknown> extends ClientException<T>
@@ -3294,6 +3338,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
 class StreamException extends NetworkException
 class StrictTag
 class SubmitTicket
+class SubmitTicketOptionsModel
 class Subscription
 class Surgery
 class Tag
@@ -3303,6 +3348,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class TextEntry
 class Thread
+class TicketSettings
 class TitledDiscriminatedMembers
 class TitledMembers
 class Token
@@ -3398,6 +3444,10 @@ const TaggedModesEnum: { readonly Low: "low"; readonly High: "high"; }
 const Tally: new () => Tally
 const TallyVariants: readonly string[]
 const TextEntryTypeEnum: { readonly Entry: "entry"; }
+const TicketMood: { readonly Calm: "calm"; readonly Urgent: "urgent"; }
+const TicketSettingsPace: new () => TicketSettingsPace
+const TicketSettingsPaceVariants: readonly string[]
+const TicketTempo: { readonly Number1: 1; readonly Number2: 2; }
 const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
 const TracingConfiguration: new () => TracingConfiguration
 const TracingConfigurationVariants: readonly string[]
@@ -3562,6 +3612,9 @@ type Swatch = (typeof Swatch)[keyof typeof Swatch]
 type TaggedModesEnum = (typeof TaggedModesEnum)[keyof typeof TaggedModesEnum]
 type Tally = { [key: string]: number } | Medication
 type TextEntryTypeEnum = (typeof TextEntryTypeEnum)[keyof typeof TextEntryTypeEnum]
+type TicketMood = (typeof TicketMood)[keyof typeof TicketMood]
+type TicketSettingsPace = TicketMood | TicketTempo
+type TicketTempo = (typeof TicketTempo)[keyof typeof TicketTempo]
 type Tier = (typeof Tier)[keyof typeof Tier]
 type TitledDiscriminatedMembersType = DryFood | WetFood
 type TitledMembersType = Note | Tagged
