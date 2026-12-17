@@ -291,4 +291,84 @@ class DartModelViewTest {
     assertThat((List<?>) tuple.get("codedFields")).hasSize(2);
     assertThat(view.classFile()).isEmpty();
   }
+
+  @Test
+  void aDiscriminatedBaseDispatchesToItsSubtypes() {
+    Schema<?> base = object(props("kind", string(null)), "kind");
+    io.swagger.v3.oas.models.media.Discriminator discriminator = new io.swagger.v3.oas.models.media.Discriminator();
+    discriminator.setPropertyName("kind");
+    discriminator.mapping("cat", "#/components/schemas/Cat");
+    base.setDiscriminator(discriminator);
+    Map<String, Schema<?>> c = props(
+        "Animal", base,
+        "Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
+            ref("Animal"), object(props("lives", primitive("integer", "int64")))));
+    DecidedModel animal = decide(c, "Animal");
+    assertThat(animal.extended()).isTrue();
+    Map<String, Object> declared = only(view(animal, new CodegenModel()).objects());
+    assertThat(declared)
+        .containsEntry("abstractions", List.of(true))
+        .containsEntry("decoders", List.of())
+        .containsEntry("copies", List.of())
+        .containsEntry("closings", List.of());
+    Map<String, Object> dispatcher = only((List<Map<String, Object>>) declared.get("dispatchers"));
+    assertThat(dispatcher)
+        .containsEntry("discriminatorProperty", "kind")
+        .containsEntry("requiredDiscriminators", List.of(true))
+        .containsEntry("fallbacks", List.of());
+    assertThat((List<?>) dispatcher.get("mappings")).isNotEmpty();
+  }
+
+  @Test
+  void aSubtypeNamesItsParentAndOverridesIt() {
+    Schema<?> base = object(props("kind", string(null)), "kind");
+    base.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+    Map<String, Schema<?>> c = props(
+        "Animal", base,
+        "Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.allOf(
+            ref("Animal"), object(props("lives", primitive("integer", "int64")))));
+    Map<String, Object> declared = only(view(decide(c, "Cat"), new CodegenModel()).objects());
+    assertThat(declared)
+        .containsEntry("parents", List.of("Animal"))
+        .containsEntry("overrides", List.of(true))
+        .containsEntry("abstractions", List.of())
+        .containsEntry("decoders", List.of(true));
+  }
+
+  @Test
+  void aTupleOfOneItemIsMarkedSingle() {
+    Schema<?> single = object(props("item0", string(null)), "item0");
+    single.addExtension("x-generator-tuple", true);
+    Map<String, Object> tuple = only(view(decide(props("One", single), "One"), new CodegenModel()).tuples());
+    assertThat(tuple).containsEntry("arity", 1).containsEntry("singles", List.of(true));
+  }
+
+  @Test
+  void anAnyOfOfModelsGuardsEachKeyedVariant() {
+    Schema<Object> any = new Schema<>();
+    any.setAnyOf(List.of(ref("Cat"), ref("Dog")));
+    Map<String, Schema<?>> c = props(
+        "Cat", object(props("meow", string(null)), "meow"),
+        "Dog", object(props("bark", string(null)), "bark"),
+        "Animal", any);
+    Map<String, Object> union = only(view(decide(c, "Animal"), new CodegenModel()).anyOfs());
+    List<Map<String, Object>> variants = (List<Map<String, Object>>) union.get("variants");
+    assertThat(variants).hasSize(2);
+    for (Map<String, Object> variant : variants) {
+      assertThat((List<?>) variant.get("guarded")).hasSize(1);
+      assertThat(variant).containsEntry("merged", List.of()).containsEntry("freeForms", List.of());
+    }
+    assertThat(union).containsEntry("mappedDecoders", List.of()).containsEntry("triedDecoders", List.of(true));
+  }
+
+  @Test
+  void aValueVariantOfAnAnyOfIsMergedUnguarded() {
+    Schema<Object> any = new Schema<>();
+    any.setAnyOf(List.of(array(string(null)), string("byte")));
+    Map<String, Object> union = only(view(decide(props("Ids", any), "Ids"), new CodegenModel()).valueAnyOfs());
+    for (Map<String, Object> variant : (List<Map<String, Object>>) union.get("variants")) {
+      assertThat((List<?>) variant.get("merged")).hasSize(1);
+      assertThat(variant).containsEntry("guarded", List.of()).containsEntry("keyed", List.of());
+    }
+  }
 }
