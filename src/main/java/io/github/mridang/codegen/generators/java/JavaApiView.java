@@ -35,7 +35,7 @@ final class JavaApiView {
         operations.put("javaTagExternalDocs", docs instanceof Map
                 ? List.of(Map.of(
                         "url", Objects.toString(((Map<?, ?>) docs).get("url"), ""),
-                        "description", comment(Objects.toString(((Map<?, ?>) docs).get("description"), ""), docText)))
+                        "commentText", comment(Objects.toString(((Map<?, ?>) docs).get("description"), ""), docText)))
                 : List.of());
         final Object definitions = operations.get("serverTypeDefs");
         if (definitions instanceof List) {

@@ -120,7 +120,7 @@ public final class JavaOperationView {
         final String url = operation.externalDocs.getUrl();
         return List.of(Map.of(
                 "url", url == null ? "" : url,
-                "description",
+                "commentText",
                 docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(description == null ? "" : description))));
     }
 

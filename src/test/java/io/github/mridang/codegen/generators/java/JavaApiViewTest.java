@@ -33,7 +33,7 @@ class JavaApiViewTest {
         assertEquals(List.of("Pets"), operations.get("javaTagSummaries"));
         assertEquals(List.of(), operations.get("javaTagDescriptions"));
         assertEquals(List.of(), operations.get("javaTagParents"));
-        assertEquals(List.of(Map.of("url", "https://example.com", "description", "More")),
+        assertEquals(List.of(Map.of("url", "https://example.com", "commentText", "More")),
                 operations.get("javaTagExternalDocs"));
     }
 

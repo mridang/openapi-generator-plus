@@ -181,7 +181,7 @@ public final class JavaModelView {
         final Map<String, Object> doc = new HashMap<>(links().get(0));
         /* This comment has always printed the external documentation object where the description
          * belongs. It is kept as it is, because this change must not alter the output. */
-        doc.put("description", prose(String.valueOf(model.externalDocumentation)));
+        doc.put("commentText", prose(String.valueOf(model.externalDocumentation)));
         return List.of(doc);
     }
 
@@ -241,7 +241,7 @@ public final class JavaModelView {
 
     /** The property that carries the discriminator. */
     @Nullable
-    public String discriminator() {
+    public String typeProperty() {
         return decided().discriminator();
     }
 

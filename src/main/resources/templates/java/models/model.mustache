@@ -140,7 +140,7 @@ public record {{classname}}(
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.javaModel.discriminator}}",
+    property = "{{vendorExtensions.javaModel.typeProperty}}",
     visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
     defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @JsonSubTypes({
@@ -549,7 +549,7 @@ public class {{classname}} {
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.javaModel.discriminator}}",
+    property = "{{vendorExtensions.javaModel.typeProperty}}",
     visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
     defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @com.fasterxml.jackson.annotation.JsonSubTypes({

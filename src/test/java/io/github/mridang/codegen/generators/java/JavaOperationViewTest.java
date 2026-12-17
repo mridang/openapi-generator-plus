@@ -80,7 +80,7 @@ class JavaOperationViewTest {
     void externalDocumentationIsEscapedAndOptional() {
         assertEquals(List.of(), view.externalDocumentation());
         operation.externalDocs = new ExternalDocumentation().url("https://example.com").description("More");
-        assertEquals(List.of(Map.of("url", "https://example.com", "description", "More")),
+        assertEquals(List.of(Map.of("url", "https://example.com", "commentText", "More")),
                 view.externalDocumentation());
     }
 
