@@ -69,6 +69,11 @@ public final class ElixirOperationBlocks {
         return value == null ? "" : value.toString();
     }
 
+    /** Whether the operation has a function that reads it page by page. */
+    public List<Boolean> pagesMethods() {
+        return OptionalBlock.when(ElixirTemplateView.isSet(view.opHasPagesMethod()));
+    }
+
     public List<Boolean> calls() {
         return unless(view.opStreamOnly());
     }

@@ -8,15 +8,9 @@ defmodule {{moduleName}}.ReadmeTest do
     [_, rest] = String.split(readme, "### Testing your code", parts: 2)
     [section | _] = String.split(rest, "\n### ", parts: 2)
 
-{{#apiInfo}}
-{{#apis}}
-{{#-first}}
-{{#operations}}
+{{#ex.firstGroups}}
     assert section =~ "{{moduleName}}.Api.{{classname}}Behaviour"
-{{/operations}}
-{{/-first}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.firstGroups}}
     assert section =~ "{{moduleName}}.ClientBehaviour"
     assert section =~ "@behaviour"
   end
@@ -40,9 +34,9 @@ defmodule {{moduleName}}.ReadmeTest do
     quickstart = File.read!("examples/quickstart.ex")
 
     assert quickstart =~ "{{moduleName}}.{{clientClassName}}.with_token(host, token)"
-{{#decided.clientHasExampleOperation}}
-    assert quickstart =~ "{{moduleName}}.Api.{{#decided.clientExampleOperationGroup}}{{classname}}{{/decided.clientExampleOperationGroup}}.{{#decided.clientExampleOperation}}{{operationId}}{{/decided.clientExampleOperation}}(client.{{#decided.clientExampleOperationGroup}}{{clientPropertyName}}{{/decided.clientExampleOperationGroup}})"
-{{/decided.clientHasExampleOperation}}
+{{#ex.exampleCalls}}
+    assert quickstart =~ "{{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}})"
+{{/ex.exampleCalls}}
     assert quickstart =~ "{{moduleName}}.{{clientClassName}}.close(client)"
   end
 

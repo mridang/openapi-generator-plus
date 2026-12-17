@@ -1242,8 +1242,8 @@ defmodule {{moduleName}}.DefaultApiClient do
   @sensitive_redirect_headers [
     "authorization",
     "cookie",
-    "proxy-authorization"{{#decided.clientHasApiKeyHeaderNames}},{{/decided.clientHasApiKeyHeaderNames}}{{#decided.clientApiKeyHeaderNames}}
-    "{{nameLower}}"{{^-last}},{{/-last}}{{/decided.clientApiKeyHeaderNames}}
+    "proxy-authorization"{{#ex.apiKeyHeaders}},{{/ex.apiKeyHeaders}}{{#ex.apiKeyHeaderNames}}
+    "{{nameLower}}"{{comma}}{{/ex.apiKeyHeaderNames}}
   ]
 
   # Mint forwards an http:// target through the connection to the proxy and

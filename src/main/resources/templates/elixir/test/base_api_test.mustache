@@ -5675,7 +5675,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert paged == []
     assert Keyword.has_key?(functions, :export_orders_stream)
   end
-{{#decided.clientHasDigestAuth}}
+{{#ex.digestAuth}}
 
   # ---------------------------------------------------------------------------
   # D192: a Digest challenge is answered and the request replayed once
@@ -5770,6 +5770,6 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert List.last(sent_authorization(client)) == digest_header("PUT", "/things", "00000002")
     assert length(ScriptedApiClient.requests(client)) == 3
   end
-{{/decided.clientHasDigestAuth}}
+{{/ex.digestAuth}}
 end
 {{/elixirView.tests}}

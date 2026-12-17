@@ -342,8 +342,8 @@ defmodule {{moduleName}}.ServerConfigurationTest do
     @tag bhv: "misc156"
     test "the list of all generated servers keeps the order in which they are declared" do
       assert {{moduleName}}.Servers.all() == [
-{{#decided.clientServerConfigs}}               {{moduleName}}.Servers.server_{{serverIndex}}(){{^-last}},{{/-last}}
-{{/decided.clientServerConfigs}}             ]
+{{#ex.serverConfigs}}               {{moduleName}}.Servers.server_{{serverIndex}}(){{comma}}
+{{/ex.serverConfigs}}             ]
 
       assert File.read!("SKILLS.md") =~
                "returning a `ServerConfiguration`, plus a `{{moduleName}}.Servers.all/0` list."

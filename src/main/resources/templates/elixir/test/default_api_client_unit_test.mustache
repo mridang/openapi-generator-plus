@@ -1056,13 +1056,13 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert target_headers["x-trace"] == "keep"
   end
 
-  {{#decided.clientHasApiKeyHeaderNames}}
+  {{#ex.apiKeyHeaders}}
   # 3.1: spec-declared apiKey-in-header names are merged into the
   # cross-origin sensitive-header allowlist at codegen time, so an API key
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   @tag bhv: "redirects011"
   test "api key header stripped on cross origin redirect" do
-    api_key_header_names = [{{#decided.clientApiKeyHeaderNames}}"{{name}}"{{^-last}}, {{/-last}}{{/decided.clientApiKeyHeaderNames}}]
+    api_key_header_names = [{{#ex.apiKeyHeaderNames}}"{{name}}"{{spacedComma}}{{/ex.apiKeyHeaderNames}}]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()
@@ -1082,7 +1082,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     refute Map.has_key?(target_headers, String.downcase(api_key_header)),
            "API-key header #{api_key_header} leaked on cross-origin redirect"
   end
-  {{/decided.clientHasApiKeyHeaderNames}}
+  {{/ex.apiKeyHeaders}}
 
   @tag bhv: "langelixir049"
   test "a redirect from HTTPS to HTTP is the only change flagged as a downgrade" do

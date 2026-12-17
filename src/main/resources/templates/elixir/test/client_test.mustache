@@ -122,17 +122,13 @@ defmodule {{moduleName}}.ClientTest do
   defmodule FakeClient do
     @behaviour {{moduleName}}.{{clientClassName}}Behaviour
 
-    defstruct [:notify{{#apiInfo}}{{#apis}}{{#operations}}, :{{clientPropertyName}}{{/operations}}{{/apis}}{{/apiInfo}}]
+    defstruct [:notify{{#ex.groups}}, :{{clientPropertyName}}{{/ex.groups}}]
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     @impl true
     def {{clientPropertyName}}(%__MODULE__{} = client), do: client.{{clientPropertyName}}
 
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
     @impl true
     def close(%__MODULE__{notify: notify}) do
       send(notify, :fake_client_closed)
@@ -144,17 +140,13 @@ defmodule {{moduleName}}.ClientTest do
   test "a fake client built from fake groups never opens a connection and closing it does not fail" do
     fake =
       struct!(FakeClient,
-        notify: self(){{#apiInfo}}{{#apis}}{{#operations}},
-        {{clientPropertyName}}: :fake_{{clientPropertyName}}{{/operations}}{{/apis}}{{/apiInfo}}
+        notify: self(){{#ex.groups}},
+        {{clientPropertyName}}: :fake_{{clientPropertyName}}{{/ex.groups}}
       )
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     assert FakeClient.{{clientPropertyName}}(fake) == :fake_{{clientPropertyName}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
 
     assert FakeClient.close(fake) == :ok
     assert FakeClient.close(fake) == :ok
@@ -373,7 +365,7 @@ defmodule {{moduleName}}.ClientTest do
     assert {:ok, %{status_code: 200}} = Task.await(task)
   end
 
-{{#decided.clientHasClientSchemes}}
+{{#ex.schemeCredentials}}
   @tag bhv: "lifecycle015"
   test "takes one optional keyword credential per security scheme named after it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "scheme-token")
@@ -382,16 +374,10 @@ defmodule {{moduleName}}.ClientTest do
 
     assert client.authenticator == nil
     assert client.schemes == %{ "{{{elixirFirstSchemeId}}}" => credential }
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#ex.firstGroups}}
     assert client.{{clientPropertyName}}.scheme_authenticators == client.schemes
     assert client.{{clientPropertyName}}.authenticator == nil
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.firstGroups}}
   end
 
   @tag bhv: "lifecycle030"
@@ -399,19 +385,13 @@ defmodule {{moduleName}}.ClientTest do
     default = {{moduleName}}.Auth.BearerAuthenticator.new("https://default.example.com", "t")
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("https://scheme.example.com", "t")
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#ex.firstGroups}}
     with_default = {{moduleName}}.{{clientClassName}}.new(default, nil, {{elixirFirstSchemeName}}: credential)
     assert with_default.{{clientPropertyName}}.config.base_url == "https://default.example.com"
 
     schemes_only = {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
     assert schemes_only.{{clientPropertyName}}.config.base_url == "https://scheme.example.com"
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.firstGroups}}
   end
 
   @tag bhv: "langelixir022"
@@ -493,7 +473,7 @@ defmodule {{moduleName}}.ClientTest do
     refute_received {:released, _label}
   end
 
-{{/decided.clientHasClientSchemes}}
+{{/ex.schemeCredentials}}
   @tag bhv: "lifecycle002"
   test "api key header rejects crlf and non ascii" do
     for key <- ["abc\r", "abc\n", "kéy"] do
@@ -649,13 +629,9 @@ defmodule {{moduleName}}.ClientTest do
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     assert client.{{clientPropertyName}} != nil
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
   end
   @tag bhv: "auth025"
   test "a credential that sends HTTP requests uses the clients transport" do
@@ -729,7 +705,7 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 
-{{#decided.clientHasClientSchemes}}
+{{#ex.schemeCredentials}}
   @tag bhv: "misc065"
   test "scheme credentials are copied when the API is built so later map changes do not reach it" do
     credential = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "first-token")
@@ -743,7 +719,7 @@ defmodule {{moduleName}}.ClientTest do
     assert credential != client.schemes["{{{elixirFirstSchemeId}}}"]
   end
 
-{{/decided.clientHasClientSchemes}}
+{{/ex.schemeCredentials}}
 
   @tag bhv: "misc071"
   test "a client level credential that needs the HTTP transport receives the clients own transport" do
@@ -761,7 +737,7 @@ defmodule {{moduleName}}.ClientTest do
     assert Agent.get(authenticator.token_manager, & &1.api_client) == client.api_client
   end
 
-{{#decided.clientHasClientSchemes}}
+{{#ex.schemeCredentials}}
   @tag bhv: "misc072"
   test "each API group of a client holds the default and scheme credentials it was built with" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePath}}}", "default-token")
@@ -770,19 +746,13 @@ defmodule {{moduleName}}.ClientTest do
     client =
       {{moduleName}}.{{clientClassName}}.new(authenticator, nil, {{elixirFirstSchemeName}}: credential)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
-{{#-first}}
+{{#ex.firstGroups}}
     assert client.{{clientPropertyName}}.authenticator == authenticator
     assert client.{{clientPropertyName}}.scheme_authenticators == client.schemes
-{{/-first}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.firstGroups}}
   end
 
-{{/decided.clientHasClientSchemes}}
+{{/ex.schemeCredentials}}
 
   @tag bhv: "misc075"
   test "a credential keyed to a scheme the API does not declare is refused when the client is built" do
@@ -795,9 +765,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "mocking001"
   test "every API group has an interface listing its operations and the with http info variants" do
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     {{clientPropertyName}}_behaviours =
       {{moduleName}}.Api.{{classname}}.module_info(:attributes)
       |> Keyword.get_values(:behaviour)
@@ -808,26 +776,22 @@ defmodule {{moduleName}}.ClientTest do
     {{clientPropertyName}}_listed =
       {{moduleName}}.Api.{{classname}}Behaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
 {{#operation}}
-{{^vendorExtensions.decided.opStreamOnly}}
+{{#vendorExtensions.ex.calls}}
     assert :{{operationId}} in {{clientPropertyName}}_listed
     assert :{{operationId}}! in {{clientPropertyName}}_listed
     assert :{{operationId}}_with_http_info in {{clientPropertyName}}_listed
-{{/vendorExtensions.decided.opStreamOnly}}
-{{#vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.ex.calls}}
+{{#vendorExtensions.ex.streams}}
     assert :{{operationId}}_stream in {{clientPropertyName}}_listed
     assert :{{operationId}}_stream! in {{clientPropertyName}}_listed
-{{/vendorExtensions.decided.opStreamOnly}}
+{{/vendorExtensions.ex.streams}}
 {{/operation}}
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
   end
 
   @tag bhv: "mocking002"
   test "the group interface lists exactly the public operations of the group class" do
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     listed =
       {{moduleName}}.Api.{{classname}}Behaviour.behaviour_info(:callbacks)
       |> Enum.map(&elem(&1, 0))
@@ -842,9 +806,7 @@ defmodule {{moduleName}}.ClientTest do
       |> Enum.sort()
 
     assert listed == declared
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
   end
 
   @tag bhv: "mocking007"
@@ -854,13 +816,9 @@ defmodule {{moduleName}}.ClientTest do
 
     assert {{moduleName}}.{{clientClassName}}Behaviour in List.flatten(behaviours)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     assert :{{clientPropertyName}} in keys
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
     assert function_exported?({{moduleName}}.{{clientClassName}}, :close, 1)
   end
 
@@ -871,13 +829,9 @@ defmodule {{moduleName}}.ClientTest do
 
     client = {{moduleName}}.{{clientClassName}}.new(authenticator, nil, [], call_hook: hook)
 
-{{#apiInfo}}
-{{#apis}}
-{{#operations}}
+{{#ex.groups}}
     assert client.{{clientPropertyName}}.config.call_hook == hook
-{{/operations}}
-{{/apis}}
-{{/apiInfo}}
+{{/ex.groups}}
 
     assert_raise ArgumentError, fn ->
       {{moduleName}}.{{clientClassName}}.new(authenticator, nil, [], unknown: 1)

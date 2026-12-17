@@ -543,4 +543,57 @@ class BetterElixirCodegenTest {
         assertThat(BetterElixirCodegen.firstSchemeText(List.of())).isEmpty();
         assertThat(BetterElixirCodegen.firstSchemeText(null)).isEmpty();
     }
+
+    @Test
+    void aServerVariantIsDescribedByItsOwnTextOrTheDefault() {
+        final Map<String, Object> described = new HashMap<>(Map.of("hasDescription", true, "description", "eu"));
+        BetterElixirCodegen.decideServerVariant(described, text -> '<' + text + '>');
+        assertThat(described).containsEntry("elixirDescriptions", List.of("<eu>"))
+                .containsEntry("elixirDefaultDescriptions", List.of())
+                .containsEntry("elixirPlain", List.of(true)).containsEntry("elixirStructs", List.of());
+        final Map<String, Object> bare = new HashMap<>();
+        BetterElixirCodegen.decideServerVariant(bare, text -> text);
+        assertThat(bare).containsEntry("elixirDefaultDescriptions", List.of(true));
+    }
+
+    @Test
+    void theVariablesOfAServerVariantAreSeparated() {
+        final Map<String, Object> first = new HashMap<>(Map.of("hasEnumValues", true,
+                "enumValues", List.of(new HashMap<String, Object>(), new HashMap<String, Object>())));
+        final Map<String, Object> last = new HashMap<>();
+        final Map<String, Object> variant =
+                new HashMap<>(Map.of("hasVariables", true, "serverVariables", List.of(first, last)));
+        BetterElixirCodegen.decideServerVariant(variant, text -> text);
+        assertThat(variant).containsEntry("elixirStructs", List.of(true));
+        assertThat(first).containsEntry("elixirSep", ",").containsEntry("elixirEnums", List.of(true));
+        assertThat(last).containsEntry("elixirSep", "").containsEntry("elixirEnums", List.of());
+        assertThat(((List<?>) java.util.Objects.requireNonNull(first.get("enumValues"))).get(0))
+                .isEqualTo(Map.of("elixirSep", ",", "elixirSpacedSep", ", "));
+    }
+
+    @Test
+    void theSchemeAuthenticatorContextCarriesItsBlocks() {
+        final Map<String, Object> ctx = new HashMap<>(Map.of(
+                "schemeDeprecated", false, "hasEnvVars", true,
+                "hasOAuth2MetadataUrl", true, "metadataUrlLiteral", "\"u\"",
+                "constructorParams", List.of(Map.of("name", "host"), Map.of("name", "token", "isCredential", true)),
+                "superArgs", List.of("host", "token")));
+        BetterElixirCodegen.putSchemeBlocks(ctx);
+        assertThat(ctx).containsEntry("deprecations", List.of()).containsEntry("environments", List.of(true))
+                .containsEntry("metadataUrls", List.of("\"u\""))
+                .containsEntry("superArguments", List.of(
+                        Map.of("text", "host", "comma", ",", "spacedComma", ", "),
+                        Map.of("text", "token", "comma", "", "spacedComma", "")));
+        assertThat((List<?>) java.util.Objects.requireNonNull(ctx.get("credentials"))).hasSize(1);
+    }
+
+    @Test
+    void theListsOfASchemaErrorAreSeparated() {
+        final Map<String, Object> context = new HashMap<>(Map.of("statuses", List.of("400", "404")));
+        BetterElixirCodegen.putErrorSchemaLists(context);
+        assertThat(context).containsEntry("statusesSeparated", List.of(
+                Map.of("text", "400", "spacedComma", ", ", "pipe", " | "),
+                Map.of("text", "404", "spacedComma", "", "pipe", "")))
+                .doesNotContainKey("ancestorClassNamesSeparated");
+    }
 }

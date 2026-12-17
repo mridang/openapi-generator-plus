@@ -439,7 +439,13 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         putGroupOperations(objs, "PetApi", "petGroup");
         objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         objs.putAll(firstSchemeText(additionalProperties.get("clientSchemes")));
-        return super.postProcessSupportingFileData(objs);
+        final Map<String, Object> data = super.postProcessSupportingFileData(objs);
+        data.put("ex", new ElixirClientBlocks(data, new ElixirClientBlocks.Spelling(
+                text -> modelDescriptor().stringLiteral(text),
+                text -> toStringLiteralBody(text),
+                text -> docText().singleLine(text),
+                text -> docText().comment(text))));
+        return data;
     }
 
     /**
@@ -932,13 +938,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         additionalProperties.put("authorList", authorList);
         additionalProperties.put("hasAuthors", !authorList.isEmpty());
 
-        final List<String> links = new ArrayList<>();
+        final List<Map<String, String>> links = new ArrayList<>();
         addManifestLink(links, "Repository", "repositoryUrl");
         addManifestLink(links, "Homepage", "homepageUrl");
         addManifestLink(links, "Documentation", "documentationUrl");
         addManifestLink(links, "Issues", "issueTrackerUrl");
-        additionalProperties.put("hasPackageLinks", !links.isEmpty());
-        additionalProperties.put("packageLinksLiteral", "%{" + String.join(", ", links) + "}");
+        additionalProperties.put("manifestLinks", links);
         for (final String option : new String[] {"repositoryUrl", "homepageUrl"}) {
             final String literal = manifestUrlLiteral(option);
             if (literal != null) {
@@ -947,10 +952,10 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
     }
 
-    private void addManifestLink(final List<String> links, final String label, final String option) {
+    private void addManifestLink(final List<Map<String, String>> links, final String label, final String option) {
         final String url = manifestUrlLiteral(option);
         if (url != null) {
-            links.add(toElixirStringLiteral(label) + " => " + url);
+            links.add(Map.of("label", toElixirStringLiteral(label), "url", url));
         }
     }
 
@@ -1220,7 +1225,33 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 perSchemeAuthEntries.add(entry);
             }
         }
+        putSchemeBlocks(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
+    }
+
+    /** Adds the blocks and the separated lists the logicless scheme authenticator template loops over. */
+    static void putSchemeBlocks(final Map<String, Object> ctx) {
+        ctx.put("deprecations", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("schemeDeprecated"))));
+        ctx.put("environments", OptionalBlock.when(ElixirTemplateView.isSet(ctx.get("hasEnvVars"))));
+        ctx.put("metadataUrls", ElixirTemplateView.isSet(ctx.get("hasOAuth2MetadataUrl"))
+                ? OptionalBlock.of(ctx.get("metadataUrlLiteral")) : List.of());
+        final List<Map<String, Object>> parameters =
+                ElixirClientBlocks.separated((List<?>) Objects.requireNonNull(ctx.get("constructorParams")));
+        final List<Map<String, Object>> credentials = new ArrayList<>();
+        for (final Map<String, Object> parameter : parameters) {
+            final boolean credential = ElixirTemplateView.isSet(parameter.get("isCredential"));
+            parameter.put("defaults", OptionalBlock.when(credential));
+            if (credential) {
+                credentials.add(parameter);
+            }
+        }
+        ctx.put("constructorParams", parameters);
+        ctx.put("credentials", credentials);
+        final List<Map<String, Object>> arguments = new ArrayList<>();
+        for (final Object argument : (List<?>) Objects.requireNonNull(ctx.get("superArgs"))) {
+            arguments.add(Map.of("text", argument));
+        }
+        ctx.put("superArguments", ElixirClientBlocks.separated(arguments));
     }
 
     /**
@@ -1315,6 +1346,29 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected String docLineText(String text) {
         return docText().singleLine(io.github.mridang.codegen.generators.model.DocText.heredoc(io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(text)));
+    }
+
+    /** Gives the error of a schema the separated lists its logicless template loops over. */
+    @Override
+    protected String renderOptionsTemplate(String templateName, Map<String, Object> context) {
+        putErrorSchemaLists(context);
+        return super.renderOptionsTemplate(templateName, context);
+    }
+
+    static void putErrorSchemaLists(final Map<String, Object> context) {
+        for (final String key : List.of("statuses", "ancestorClassNames")) {
+            final Object values = context.get(key);
+            if (!(values instanceof List)) {
+                continue;
+            }
+            final List<?> items = (List<?>) values;
+            final List<Map<String, Object>> rows = new ArrayList<>();
+            for (int i = 0; i < items.size(); i++) {
+                final boolean last = i == items.size() - 1;
+                rows.add(Map.of("text", items.get(i), "spacedComma", last ? "" : ", ", "pipe", last ? "" : " | "));
+            }
+            context.put(key + "Separated", rows);
+        }
     }
 
     @Override
