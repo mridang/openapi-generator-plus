@@ -368,6 +368,34 @@ class BetterKotlinCodegenTest {
         assertEquals("", called(Map.of(), op -> { }, "").get("kotlinDeprecated"));
     }
 
+    private static final class SyntaxProbe extends BetterKotlinCodegen {
+        Map<String, String> written(String kind, boolean optional, String type) {
+            final Map<String, Object> entry = new java.util.HashMap<>();
+            entry.put("paramName", "value");
+            entry.put("dataType", type);
+            entry.put("nullable", optional);
+            return new io.github.mridang.codegen.generators.operation.DecidedArgumentSlot(kind)
+                    .withSignatureType(entry, spelled -> spelled)
+                    .withSyntax(argumentSyntax())
+                    .slotText();
+        }
+    }
+
+    @Test
+    void theSignatureFormsAreDeclaredForEverySlot() {
+        final SyntaxProbe probe = new SyntaxProbe();
+        assertEquals("", probe.written("path", false, "Thing").get("nullMark"));
+        assertEquals("?", probe.written("body", true, "Thing").get("nullMark"));
+        assertEquals("? = null", probe.written("server", true, "Thing").get("nullDefault"));
+        assertEquals(
+                "        val pageOptions = value ?: ListOptions()\n",
+                probe.written("options", true, "ListOptions").get("pageOptions"));
+        assertEquals("", probe.written("path", false, "Thing").get("pageOptions"));
+        assertEquals("pageOptions.copy(", probe.written("options", false, "ListOptions").get("pageArgument"));
+        assertTrue(String.valueOf(probe.written("options", false, "ListOptions").get("optionsImport"))
+                .endsWith(".options.ListOptions\n"));
+    }
+
     private static final class DescriptorProbe extends BetterKotlinCodegen {
         @Override
         protected String enumRawType(final EnumValueKind kind, final boolean isLong) {

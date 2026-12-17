@@ -1731,11 +1731,10 @@ kotlin/models/model.mustache	branch:vendorExtensions.decided.openProperties	1
 kotlin/models/model.mustache	branch:vendorExtensions.decided.positional	1
 kotlin/models/model.mustache	branch:vendorExtensions.decided.writtenEquality	1
 kotlin/models/model.mustache	section:vendorExtensions.pluralExamples	1
-kotlin/per_call_options.mustache	branch:argOptions	2
+kotlin/per_call_options.mustache	branch:argOptions	1
 kotlin/per_call_options.mustache	branch:decided.clientExampleOperation	1
 kotlin/per_call_options.mustache	branch:decided.clientHasExampleOperation	1
 kotlin/readme.mustache	branch:-first	3
-kotlin/readme.mustache	branch:argOptions	4
 kotlin/readme.mustache	branch:decided.clientBinaryStreamOperation	1
 kotlin/readme.mustache	branch:decided.clientClientSchemes	1
 kotlin/readme.mustache	branch:decided.clientHasBinaryStreamOperation	1
@@ -1754,7 +1753,6 @@ kotlin/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 kotlin/readme.mustache	branch:decided.clientSseStreamOperation	1
 kotlin/readme.mustache	branch:hasOpenTelemetryAdapter	1
 kotlin/readme.mustache	branch:licenseName	1
-kotlin/readme.mustache	branch:nullable	4
 kotlin/readme.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	2
 kotlin/readme.mustache	branch:vendorExtensions.decidedCall.callPagination.itemModel	1
 kotlin/readme.mustache	branch:vendorExtensions.decidedCall.callScopeSummary	2
@@ -1770,7 +1768,6 @@ kotlin/servers.mustache	section:serverDescription	3
 kotlin/servers.mustache	section:serverName	2
 kotlin/servers.mustache	section:varDescription	2
 kotlin/skills.mustache	branch:-first	6
-kotlin/skills.mustache	branch:argOptions	5
 kotlin/skills.mustache	branch:decided.clientBinaryStreamOperation	1
 kotlin/skills.mustache	branch:decided.clientClientSchemes	2
 kotlin/skills.mustache	branch:decided.clientHasApiKeyAuth	1
@@ -1791,7 +1788,6 @@ kotlin/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 kotlin/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 kotlin/skills.mustache	branch:decided.clientSseStreamOperation	1
 kotlin/skills.mustache	branch:hasOpenTelemetryAdapter	1
-kotlin/skills.mustache	branch:nullable	5
 kotlin/skills.mustache	branch:vendorExtensions.decidedCall.callPagination.isUrlPaged	2
 kotlin/skills.mustache	branch:vendorExtensions.decidedCall.callPagination.itemModel	1
 kotlin/skills.mustache	section:bodyParam	4

@@ -299,14 +299,9 @@ import {{invokerPackage}}.errors.ServerException
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 /* Operations are suspend functions, so they must be called from a coroutine. */
-suspend fun {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+suspend fun {{operationId}}OrReport(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
     try {
         client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     } catch (e: NotFoundException) {
@@ -416,15 +411,10 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-import java.io.FileOutputStream
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}import java.io.FileOutputStream
 import java.nio.file.Path
 
-suspend fun saveTo(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, target: Path) {
+suspend fun saveTo(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, target: Path) {
     client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { stream ->
         println(stream.statusCode)
         FileOutputStream(target.toFile()).use { out ->
@@ -451,13 +441,8 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
-suspend fun readJsonLines(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+suspend fun readJsonLines(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
     client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { feed ->
         feed.items().collect { println(it) }
     }
@@ -475,13 +460,8 @@ import {{invokerPackage}}.{{clientClassName}}
 import {{modelPackage}}.{{{dataType}}}
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
-suspend fun readEvents(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+suspend fun readEvents(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
     client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}).use { feed ->
         feed.events().collect { println(it.data) }
     }
@@ -507,13 +487,8 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#vendorExtensions.decidedCall.callPagination.itemModel}}
 import {{modelPackage}}.{{{.}}}
 {{/vendorExtensions.decidedCall.callPagination.itemModel}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}}
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
-suspend fun listEverything(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
+suspend fun listEverything(client: {{clientClassName}}{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{paramName}}: {{{dataType}}}{{{decidedSlot.slotText.nullMark}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
     val list: {{{vendorExtensions.op.pagination.paginatorType}}} = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
     list.items().collect { item: {{{vendorExtensions.op.pagination.itemType}}} -> println(item) }
     list.pages().collect { page: Page<{{{vendorExtensions.op.pagination.itemType}}}, {{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}Unit{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}{{{vendorExtensions.op.pagination.cursorType}}}{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}> ->

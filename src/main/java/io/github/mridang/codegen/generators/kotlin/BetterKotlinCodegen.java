@@ -279,7 +279,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .form("pageOptions", "options", "        val pageOptions = %{name}\n")
                 .form("pageOptions", "options?", "        val pageOptions = %{name} ?: %{type}()\n")
                 .form("pageArgument", "*", "%{name}")
-                .form("pageArgument", "options", "pageOptions.copy(");
+                .form("pageArgument", "options", "pageOptions.copy(")
+                .form("optionsImport", "*", "")
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type}\n");
     }
 
     /** {@inheritDoc} */
