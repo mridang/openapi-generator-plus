@@ -2,19 +2,27 @@
 package models
 
 {{#models}}
-{{#model}}
-{{#vendorExtensions.importBlock}}
+{{#goModels}}
+{{#vendorExtensions.goImports}}
 import (
-{{{.}}})
+{{#standard}}
+	{{{.}}}
+{{/standard}}
+{{#groups}}
+{{#gaps}}
 
-{{/vendorExtensions.importBlock}}
-{{#vendorExtensions.decided}}
-{{#genericArity}}
+{{/gaps}}
+	{{{line}}}
+{{/groups}}
+)
+
+{{/vendorExtensions.goImports}}
+{{#vendorExtensions.goDecided}}
+{{#vendorExtensions.go.genericTuples}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length.
-type {{classname}} = tuple.Tuple{{genericArity}}[{{#fields}}{{{valueTypeText}}}{{^-last}}, {{/-last}}{{/fields}}]
-{{/genericArity}}
-{{#positional}}
-{{^genericArity}}
+type {{classname}} = tuple.Tuple{{genericArity}}[{{#vendorExtensions.go.elements}}{{{type}}}{{separator}}{{/vendorExtensions.go.elements}}]
+{{/vendorExtensions.go.genericTuples}}
+{{#vendorExtensions.go.structTuples}}
 // {{classname}} is a tuple of {{arity}} elements, written and read as a JSON array of exactly that length. It is a struct because the tuple has a length the generic tuple types do not cover.
 type {{classname}} struct {
 {{#fields}}
@@ -62,23 +70,21 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/genericArity}}
-{{/positional}}
-{{^positional}}
-{{#enumeration}}
-// {{classname}} {{#description}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{^description}}is an enumeration of allowed values.{{/description}}
+{{/vendorExtensions.go.structTuples}}
+{{#vendorExtensions.go.enums}}
+// {{classname}} {{#vendorExtensions.go.descriptions}}{{{.}}}{{/vendorExtensions.go.descriptions}}{{#vendorExtensions.go.undescribed}}is an enumeration of allowed values.{{/vendorExtensions.go.undescribed}}
 type {{classname}} {{{rawType}}}
 
 const (
-{{#members}}
-{{#doc}}
-	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/doc}}
-{{^doc}}
+{{#vendorExtensions.go.members}}
+{{#docs}}
+	// {{{.}}}
+{{/docs}}
+{{#undocumented}}
 	/* {{classname}}{{name}} represents the value {{{literal}}}. */
-{{/doc}}
+{{/undocumented}}
 	{{classname}}{{name}} {{classname}} = {{{literal}}}
-{{/members}}
+{{/vendorExtensions.go.members}}
 )
 
 // All{{classname}}Values returns all allowed values of {{classname}}.
@@ -138,34 +144,33 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}", {{{rawType}}}(v))
 }
-{{/enumeration}}
-{{#object}}
-{{^discriminatedBase}}
-{{#description}}
-// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.go.enums}}
+{{#vendorExtensions.go.objects}}
+{{#vendorExtensions.go.descriptions}}
+// {{classname}} {{{.}}}
+{{/vendorExtensions.go.descriptions}}
+{{#vendorExtensions.go.undescribed}}
 // {{classname}} is a model class generated from the OpenAPI schema.
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.go.undescribed}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This schema is deprecated.
-{{/notedDeprecated}}
-{{#externalDocumentation}}
-// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
+{{/vendorExtensions.go.deprecations}}
+{{#vendorExtensions.go.externalDocs}}
+// See {{url}} {{{line}}}
+{{/vendorExtensions.go.externalDocs}}
 {{#vars}}
-{{#vendorExtensions.decidedEnum}}
+{{#vendorExtensions.go.inlineEnums}}
 // {{typeName}} is the typed enum for {{classname}}.{{name}}.
 type {{typeName}} {{{rawType}}}
 
 const (
-{{#members}}
-{{#doc}}
-	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
-{{/doc}}
+{{#vendorExtensions.go.members}}
+{{#docs}}
+	// {{{.}}}
+{{/docs}}
 	{{typeName}}{{name}} {{typeName}} = {{{literal}}}
-{{/members}}
+{{/vendorExtensions.go.members}}
 )
 
 // All{{typeName}}Values returns all allowed values.
@@ -221,41 +226,41 @@ func (v {{typeName}}) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum {{typeName}}", {{{rawType}}}(v))
 }
 
-{{/vendorExtensions.decidedEnum}}
+{{/vendorExtensions.go.inlineEnums}}
 {{/vars}}
 type {{classname}} struct {
 {{#vars}}
-{{#description}}
-	/* {{name}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
-{{/description}}
-{{#example}}
-	// Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/example}}
+{{#vendorExtensions.go.descriptions}}
+	/* {{name}} {{{.}}} */
+{{/vendorExtensions.go.descriptions}}
+{{#vendorExtensions.go.examples}}
+	// Example: {{{.}}}
+{{/vendorExtensions.go.examples}}
 {{#vendorExtensions.pluralExamples}}
 	// {{{summary}}} — {{{value}}}
 {{/vendorExtensions.pluralExamples}}
-{{#vendorExtensions.decided}}
-{{#deprecated}}
+{{#vendorExtensions.go.fields}}
+{{#vendorExtensions.go.deprecations}}
 	//
 	// Deprecated: This property is deprecated.
-{{/deprecated}}
-{{#readOnly}}
+{{/vendorExtensions.go.deprecations}}
+{{#vendorExtensions.go.readOnlyNotes}}
 	// Read-only: the server sets this property. It is still sent and received
 	// like any other property.
-{{/readOnly}}
-{{#writeOnly}}
+{{/vendorExtensions.go.readOnlyNotes}}
+{{#vendorExtensions.go.writeOnlyNotes}}
 	// Write-only: the server never returns this property. It is still sent
 	// and received like any other property.
-{{/writeOnly}}
+{{/vendorExtensions.go.writeOnlyNotes}}
 	{{! A required key is always written. A nullable optional with a schema default writes a nil
 	    as null (D222); any other optional field is omitted when unset. }}
-	{{name}} {{{typeText}}} `json:"{{{wireLiteral}}}{{^required}}{{^writesNull}},omitempty{{/writesNull}}{{/required}}"`
-{{/vendorExtensions.decided}}
+	{{name}} {{{typeText}}} `json:"{{{wireLiteral}}}{{#vendorExtensions.go.omitted}},omitempty{{/vendorExtensions.go.omitted}}"`
+{{/vendorExtensions.go.fields}}
 {{/vars}}
-{{#openProperties}}
+{{#vendorExtensions.go.open}}
 	/* AdditionalProperties holds any extra fields not defined in the schema. */
 	AdditionalProperties map[string]{{{additionalPropertiesType}}} `json:"-"`
-{{/openProperties}}
+{{/vendorExtensions.go.open}}
 }
 
 // Equal reports whether this {{classname}} is value-equal to other.
@@ -276,25 +281,23 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	return string(a) == string(b)
 }
 
-{{#hasSecrets}}
+{{#vendorExtensions.go.maskedStrings}}
 // String returns the model as JSON with every format: password property replaced
 // by "***", so a logged value never shows the secret. The copy is masked, never the
 // receiver, and MarshalJSON (the wire form) still sends the real value.
 func (o {{classname}}) String() string {
 	masked := o
-{{#fields}}
-{{#redacted}}
+{{#vendorExtensions.go.maskedFields}}
 {{{fieldText.mask}}}
-{{/redacted}}
-{{/fields}}
+{{/vendorExtensions.go.maskedFields}}
 	data, err := json.Marshal(masked)
 	if err != nil {
 		return "{{classname}}{<unprintable>}"
 	}
 	return string(data)
 }
-{{/hasSecrets}}
-{{^hasSecrets}}
+{{/vendorExtensions.go.maskedStrings}}
+{{#vendorExtensions.go.plainStrings}}
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
 func (o {{classname}}) String() string {
@@ -304,35 +307,33 @@ func (o {{classname}}) String() string {
 	}
 	return string(data)
 }
-{{/hasSecrets}}
+{{/vendorExtensions.go.plainStrings}}
 
-{{#fields}}
+{{#vendorExtensions.go.fieldViews}}
 // With{{name}} returns a copy of the model with {{name}} replaced; the receiver is unchanged.
 func (o {{classname}}) With{{name}}(value {{{valueTypeText}}}) {{classname}} {
 {{{fieldText.with}}}
 	return o
 }
-{{#required}}
-{{#nullable}}
+{{#nulling}}
 
 // Without{{name}} returns a copy of the model with {{name}} set to null; the receiver is unchanged.
 func (o {{classname}}) Without{{name}}() {{classname}} {
 	o.{{name}} = nil
 	return o
 }
-{{/nullable}}
-{{/required}}
-{{^required}}
+{{/nulling}}
+{{#unsetting}}
 
 // Without{{name}} returns a copy of the model with {{name}} left unset; the receiver is unchanged.
 func (o {{classname}}) Without{{name}}() {{classname}} {
 	o.{{name}} = nil
 	return o
 }
-{{/required}}
+{{/unsetting}}
 
-{{/fields}}
-{{#openProperties}}
+{{/vendorExtensions.go.fieldViews}}
+{{#vendorExtensions.go.open}}
 // WithAdditionalProperties returns a copy of the model that carries a copy of the given extra properties; the receiver is unchanged.
 func (o {{classname}}) WithAdditionalProperties(value map[string]{{{additionalPropertiesType}}}) {{classname}} {
 	if value == nil {
@@ -358,17 +359,17 @@ func (o {{classname}}) GetAdditionalProperties() map[string]{{{additionalPropert
 	return copied
 }
 
-{{/openProperties}}
-{{#hasFields}}
+{{/vendorExtensions.go.open}}
+{{#vendorExtensions.go.constructors}}
 // New{{classname}} creates a new {{classname}} instance.
-func New{{classname}}({{#constructorFields}}{{argName}} {{{typeText}}}{{^-last}}, {{/-last}}{{/constructorFields}}) *{{classname}} {
+func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {{{typeText}}}{{separator}}{{/vendorExtensions.go.constructorArguments}}) *{{classname}} {
 {{#presetFields}}
 	var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
 {{/presetFields}}
 	return &{{classname}}{
-{{#openProperties}}
+{{#vendorExtensions.go.open}}
 		AdditionalProperties: make(map[string]{{{additionalPropertiesType}}}),
-{{/openProperties}}
+{{/vendorExtensions.go.open}}
 {{#constructorFields}}
 		{{name}}: {{argName}},
 {{/constructorFields}}
@@ -377,39 +378,35 @@ func New{{classname}}({{#constructorFields}}{{argName}} {{{typeText}}}{{^-last}}
 {{/presetFields}}
 	}
 }
-{{/hasFields}}
+{{/vendorExtensions.go.constructors}}
 
-{{#openProperties}}
+{{#vendorExtensions.go.open}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
-{{#presetFields}}
-{{^required}}
-{{^writesNull}}
+{{#vendorExtensions.go.seededFields}}
 	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
 	if o.{{name}} == nil {
 		var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
 		o.{{name}} = &default{{name}}
 	}
-{{/writesNull}}
-{{/required}}
-{{/presetFields}}
+{{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
 		return nil, err
 	}
-{{#hasDurations}}
+{{#vendorExtensions.go.durations}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#fields}}{{#holdsDuration}}, "{{{wireLiteral}}}"{{/holdsDuration}}{{/fields}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vendorExtensions.go.durationFields}}, "{{{wireLiteral}}}"{{/vendorExtensions.go.durationFields}}); err != nil {
 		return nil, err
 	}
-{{/hasDurations}}
-{{#hasDecimals}}
+{{/vendorExtensions.go.durations}}
+{{#vendorExtensions.go.decimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#fields}}{{#holdsDecimal}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{#holdsDecimalString}}, Quoted: true{{/holdsDecimalString}}}{{/holdsDecimal}}{{/fields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
-{{/hasDecimals}}
+{{/vendorExtensions.go.decimals}}
 	extras := withoutDeclaredKeys(o.AdditionalProperties{{#fields}}, "{{{wireLiteral}}}"{{/fields}})
 	if len(extras) == 0 {
 		return b, nil
@@ -418,11 +415,11 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-{{#additionalDurations}}
+{{#vendorExtensions.go.durationExtras}}
 	if extra, err = protoduration.EncodeJSON(extra); err != nil {
 		return nil, err
 	}
-{{/additionalDurations}}
+{{/vendorExtensions.go.durationExtras}}
 	/* Merge the two JSON objects. When every struct field is omitted the
 	   base marshals to "{}" (len 2); replacing its closing brace with a
 	   comma would yield invalid JSON ("{,...}"), so return the extras
@@ -435,61 +432,56 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 }
 
 {{>models/unmarshal_json}}
-{{/openProperties}}
-{{^openProperties}}
+{{/vendorExtensions.go.open}}
+{{#vendorExtensions.go.notOpen}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
-{{#presetFields}}
-{{^required}}
-{{^writesNull}}
+{{#vendorExtensions.go.seededFields}}
 	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
 	if o.{{name}} == nil {
 		var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
 		o.{{name}} = &default{{name}}
 	}
-{{/writesNull}}
-{{/required}}
-{{/presetFields}}
+{{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
-{{#rewritesFields}}
+{{#vendorExtensions.go.rewritten}}
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
 		return nil, err
 	}
-{{#hasDurations}}
+{{#vendorExtensions.go.durations}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#fields}}{{#holdsDuration}}, "{{{wireLiteral}}}"{{/holdsDuration}}{{/fields}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vendorExtensions.go.durationFields}}, "{{{wireLiteral}}}"{{/vendorExtensions.go.durationFields}}); err != nil {
 		return nil, err
 	}
-{{/hasDurations}}
-{{#hasDecimals}}
+{{/vendorExtensions.go.durations}}
+{{#vendorExtensions.go.decimals}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#fields}}{{#holdsDecimal}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{#holdsDecimalString}}, Quoted: true{{/holdsDecimalString}}}{{/holdsDecimal}}{{/fields}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vendorExtensions.go.decimalFields}}, exactdecimal.Field{Key: "{{{wireLiteral}}}", Value: o.{{name}}{{#quoted}}, Quoted: true{{/quoted}}}{{/vendorExtensions.go.decimalFields}}); err != nil {
 		return nil, err
 	}
-{{/hasDecimals}}
+{{/vendorExtensions.go.decimals}}
 	return b, nil
-{{/rewritesFields}}
-{{^rewritesFields}}
+{{/vendorExtensions.go.rewritten}}
+{{#vendorExtensions.go.direct}}
 	return marshalJSON((Alias)(o))
-{{/rewritesFields}}
+{{/vendorExtensions.go.direct}}
 }
 
 {{>models/unmarshal_json}}
-{{/openProperties}}
-{{/discriminatedBase}}
-{{/object}}
-{{#exclusiveUnion}}
-{{#description}}
-// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.go.notOpen}}
+{{/vendorExtensions.go.objects}}
+{{#vendorExtensions.go.exclusiveUnions}}
+{{#vendorExtensions.go.descriptions}}
+// {{classname}} {{{.}}}
+{{/vendorExtensions.go.descriptions}}
+{{#vendorExtensions.go.undescribed}}
 // {{classname}} is a union type (oneOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.go.undescribed}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This schema is deprecated.
-{{/notedDeprecated}}
+{{/vendorExtensions.go.deprecations}}
 type {{classname}} struct {
 	value any
 }
@@ -510,30 +502,30 @@ func New{{classname}}(actualInstance any) {{classname}} {
 	return {{classname}}{value: actualInstance}
 }
 
-{{#variants}}
-// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+{{#vendorExtensions.go.variants}}
+// New{{classname}}From{{name}} builds the union from a {{{typeComment}}} variant.
 func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
-// As{{name}} returns the {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant, and false when the union holds another one.
+// As{{name}} returns the {{{typeComment}}} variant, and false when the union holds another one.
 func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
 	value, ok := o.value.({{{typeText}}})
 	return value, ok
 }
 
-// Is{{name}} reports whether the union holds a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+// Is{{name}} reports whether the union holds a {{{typeComment}}} variant.
 func (o {{classname}}) Is{{name}}() bool {
 	_, ok := o.value.({{{typeText}}})
 	return ok
 }
 
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case {{#distinctVariantTypes}}{{{.}}}{{^-last}}, {{/-last}}{{/distinctVariantTypes}}:
+	case {{#vendorExtensions.go.variantTypes}}{{{type}}}{{separator}}{{/vendorExtensions.go.variantTypes}}:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of {{classname}}", o.value)
@@ -541,7 +533,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#discriminatedByMapping}}
+{{#vendorExtensions.go.mappedDecoding}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
@@ -559,16 +551,16 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return nil
 {{/discriminatorMapping}}
 	}
-{{#discriminatorDefault}}
+{{#vendorExtensions.go.defaultVariants}}
 	/* defaultMapping (D187): a missing or unlisted value is the default variant. */
-	var fallback {{discriminatorDefault}}
+	var fallback {{.}}
 	if err := unmarshalValue(data, &fallback); err != nil {
 		return err
 	}
 	o.value = fallback
 	return nil
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/vendorExtensions.go.defaultVariants}}
+{{#vendorExtensions.go.strictDiscriminators}}
 	if discriminator == "" {
 		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{discriminator}}}")
 	}
@@ -577,20 +569,20 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// and producing a hard-to-debug `nil` downstream. Align by surfacing
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
-{{/discriminatorDefault}}
-{{/discriminatedByMapping}}
-{{^discriminatedByMapping}}
+{{/vendorExtensions.go.strictDiscriminators}}
+{{/vendorExtensions.go.mappedDecoding}}
+{{#vendorExtensions.go.trialDecoding}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
-{{#variants}}
+{{#vendorExtensions.go.variants}}
 	var {{localName}} {{{typeText}}}
 	if err := unmarshalValue(data, &{{localName}}); err == nil {
 		o.value = {{localName}}
 		return nil
 	}
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/discriminatedByMapping}}
+{{/vendorExtensions.go.trialDecoding}}
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -612,18 +604,18 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/exclusiveUnion}}
-{{#discriminatedBase}}
-{{#description}}
-// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.go.exclusiveUnions}}
+{{#vendorExtensions.go.bases}}
+{{#vendorExtensions.go.descriptions}}
+// {{classname}} {{{.}}}
+{{/vendorExtensions.go.descriptions}}
+{{#vendorExtensions.go.undescribed}}
 // {{classname}} is a union type (oneOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.go.undescribed}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This schema is deprecated.
-{{/notedDeprecated}}
+{{/vendorExtensions.go.deprecations}}
 type {{classname}} struct {
 	value any
 }
@@ -644,30 +636,30 @@ func New{{classname}}(actualInstance any) {{classname}} {
 	return {{classname}}{value: actualInstance}
 }
 
-{{#variants}}
-// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+{{#vendorExtensions.go.variants}}
+// New{{classname}}From{{name}} builds the union from a {{{typeComment}}} variant.
 func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
-// As{{name}} returns the {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant, and false when the union holds another one.
+// As{{name}} returns the {{{typeComment}}} variant, and false when the union holds another one.
 func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
 	value, ok := o.value.({{{typeText}}})
 	return value, ok
 }
 
-// Is{{name}} reports whether the union holds a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+// Is{{name}} reports whether the union holds a {{{typeComment}}} variant.
 func (o {{classname}}) Is{{name}}() bool {
 	_, ok := o.value.({{{typeText}}})
 	return ok
 }
 
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case {{#distinctVariantTypes}}{{{.}}}{{^-last}}, {{/-last}}{{/distinctVariantTypes}}:
+	case {{#vendorExtensions.go.variantTypes}}{{{type}}}{{separator}}{{/vendorExtensions.go.variantTypes}}:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of {{classname}}", o.value)
@@ -675,7 +667,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#discriminatedByMapping}}
+{{#vendorExtensions.go.mappedDecoding}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{discriminator}}}")
@@ -693,16 +685,16 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 		return nil
 {{/discriminatorMapping}}
 	}
-{{#discriminatorDefault}}
+{{#vendorExtensions.go.defaultVariants}}
 	/* defaultMapping (D187): a missing or unlisted value is the default variant. */
-	var fallback {{discriminatorDefault}}
+	var fallback {{.}}
 	if err := unmarshalValue(data, &fallback); err != nil {
 		return err
 	}
 	o.value = fallback
 	return nil
-{{/discriminatorDefault}}
-{{^discriminatorDefault}}
+{{/vendorExtensions.go.defaultVariants}}
+{{#vendorExtensions.go.strictDiscriminators}}
 	if discriminator == "" {
 		return fmt.Errorf("missing discriminator property %q for {{classname}}", "{{{discriminator}}}")
 	}
@@ -711,20 +703,20 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// and producing a hard-to-debug `nil` downstream. Align by surfacing
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
-{{/discriminatorDefault}}
-{{/discriminatedByMapping}}
-{{^discriminatedByMapping}}
+{{/vendorExtensions.go.strictDiscriminators}}
+{{/vendorExtensions.go.mappedDecoding}}
+{{#vendorExtensions.go.trialDecoding}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
-{{#variants}}
+{{#vendorExtensions.go.variants}}
 	var {{localName}} {{{typeText}}}
 	if err := unmarshalValue(data, &{{localName}}); err == nil {
 		o.value = {{localName}}
 		return nil
 	}
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/discriminatedByMapping}}
+{{/vendorExtensions.go.trialDecoding}}
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -746,18 +738,18 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/discriminatedBase}}
-{{#inclusiveUnion}}
-{{#description}}
-// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
+{{/vendorExtensions.go.bases}}
+{{#vendorExtensions.go.inclusiveUnions}}
+{{#vendorExtensions.go.descriptions}}
+// {{classname}} {{{.}}}
+{{/vendorExtensions.go.descriptions}}
+{{#vendorExtensions.go.undescribed}}
 // {{classname}} is a union type (anyOf).
-{{/description}}
-{{#notedDeprecated}}
+{{/vendorExtensions.go.undescribed}}
+{{#vendorExtensions.go.deprecations}}
 //
 // Deprecated: This schema is deprecated.
-{{/notedDeprecated}}
+{{/vendorExtensions.go.deprecations}}
 //
 // A non-discriminated anyOf is documented as matching ANY
 // subset of its variants, including SEVERAL at once. A first-match union
@@ -775,13 +767,13 @@ func New{{classname}}(matchedInstances ...any) {{classname}} {
 	return {{classname}}{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-{{#variants}}
-// New{{classname}}From{{name}} builds the union from a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+{{#vendorExtensions.go.variants}}
+// New{{classname}}From{{name}} builds the union from a {{{typeComment}}} variant.
 func New{{classname}}From{{name}}(value {{{typeText}}}) {{classname}} {
 	return {{classname}}{matchedInstances: []any{value}}
 }
 
-// As{{name}} returns the first retained {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant, and false when the union holds none.
+// As{{name}} returns the first retained {{{typeComment}}} variant, and false when the union holds none.
 func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
 	for _, instance := range o.matchedInstances {
 		if value, ok := instance.({{{typeText}}}); ok {
@@ -792,13 +784,13 @@ func (o {{classname}}) As{{name}}() ({{{typeText}}}, bool) {
 	return none, false
 }
 
-// Is{{name}} reports whether the union holds a {{#lambda.docComment}}{{{typeText}}}{{/lambda.docComment}} variant.
+// Is{{name}} reports whether the union holds a {{{typeComment}}} variant.
 func (o {{classname}}) Is{{name}}() bool {
 	_, ok := o.As{{name}}()
 	return ok
 }
 
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 // MarshalJSON implements the json.Marshaler interface. A single retained
 // variant is marshalled directly; several are merged into one JSON object so
 // that co-satisfied data round-trips losslessly. Earlier variants are merged
@@ -808,7 +800,7 @@ func (o {{classname}}) Is{{name}}() bool {
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case {{#distinctVariantTypes}}{{{.}}}{{^-last}}, {{/-last}}{{/distinctVariantTypes}}:
+		case {{#vendorExtensions.go.variantTypes}}{{{type}}}{{separator}}{{/vendorExtensions.go.variantTypes}}:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of {{classname}}", instance)
 		}
@@ -838,12 +830,12 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	var matched []any
-{{#variants}}
+{{#vendorExtensions.go.variants}}
 	var {{localName}} {{{typeText}}}
 	if err := unmarshalValue(data, &{{localName}}); err == nil {
 		matched = append(matched, {{localName}})
 	}
-{{/variants}}
+{{/vendorExtensions.go.variants}}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for {{classname}}")
 	}
@@ -880,8 +872,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
-{{/inclusiveUnion}}
-{{/positional}}
-{{/vendorExtensions.decided}}
-{{/model}}
+{{/vendorExtensions.go.inclusiveUnions}}
+{{/vendorExtensions.goDecided}}
+{{/goModels}}
 {{/models}}

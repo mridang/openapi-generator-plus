@@ -1762,6 +1762,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 nameVariantVariables(modelMap);
+                stampModelViews(modelMap);
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;
                 final Object planned = extensions.get("libraryImportLines");
                 if (planned == null) {
@@ -1776,26 +1777,50 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 if (standard.isEmpty() && others.isEmpty()) {
                     continue;
                 }
-                final StringBuilder block = new StringBuilder();
-                standard.forEach(line -> block.append('\t').append(line).append('\n'));
-                final List<String> own = new ArrayList<>();
-                final List<String> external = new ArrayList<>();
-                for (final String line : others) {
-                    final String path = line.replace("\"", "");
-                    (path.equals(packageName) || path.startsWith(packageName + "/") ? own : external).add(line);
-                }
-                final List<String> rest = new ArrayList<>(own);
-                rest.addAll(external);
-                for (int i = 0; i < rest.size(); i++) {
-                    if (i > 0 || !standard.isEmpty()) {
-                        block.append('\n');
-                    }
-                    block.append('\t').append(rest.get(i)).append('\n');
-                }
-                extensions.put("importBlock", block.toString());
+                extensions.put("goImports", List.of(importGroups(standard, others, packageName)));
             }
         }
         return result;
+    }
+
+    /**
+     * The imports of one model file in the order gofmt lays them out: the standard library, then this
+     * module's own packages and the external ones, each of those after a blank line.
+     *
+     * @param standard the quoted standard library paths
+     * @param others the quoted paths of every other package
+     * @param packageName the import path of the SDK
+     * @return the standard lines, and the others with whether a blank line precedes each
+     */
+    static Map<String, Object> importGroups(final List<String> standard, final List<String> others,
+            final String packageName) {
+        final List<String> own = new ArrayList<>();
+        final List<String> external = new ArrayList<>();
+        for (final String line : others) {
+            final String path = line.replace("\"", "");
+            (path.equals(packageName) || path.startsWith(packageName + "/") ? own : external).add(line);
+        }
+        final List<String> rest = new ArrayList<>(own);
+        rest.addAll(external);
+        final List<Map<String, Object>> groups = new ArrayList<>();
+        for (int i = 0; i < rest.size(); i++) {
+            groups.add(Map.of("line", rest.get(i), "gaps", OptionalBlock.when(i > 0 || !standard.isEmpty())));
+        }
+        return Map.of("standard", standard, "groups", groups);
+    }
+
+    /** Gives the model template the prepared lists of a model and of each of its properties. */
+    private void stampModelViews(final ModelMap modelMap) {
+        final CodegenModel model = modelMap.getModel();
+        modelMap.put("goModels", List.of(model));
+        final Object decided = model.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel) {
+            model.vendorExtensions.put("goDecided", List.of(decided));
+            model.vendorExtensions.put("go", new GoModelView(model, (DecidedModel) decided, docText()));
+        }
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put("go", new GoModelView.Property(property, docText()));
+        }
     }
 
     /** A path whose first segment has no dot is standard library, unless this module owns it. */

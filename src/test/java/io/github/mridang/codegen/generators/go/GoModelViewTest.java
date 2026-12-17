@@ -1,0 +1,138 @@
+package io.github.mridang.codegen.generators.go;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.github.mridang.codegen.generators.ProbeGenerator;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The blocks each decision of {@link GoModelView} selects, read from the models it renders. */
+class GoModelViewTest {
+
+  private static final String SPEC = String.join("\n",
+      "openapi: 3.0.3",
+      "info: {title: views, version: '1'}",
+      "paths: {}",
+      "components:",
+      "  schemas:",
+      "    Colour:",
+      "      type: string",
+      "      description: A colour.",
+      "      enum: [red, blue]",
+      "    Size:",
+      "      type: string",
+      "      enum: [small, large]",
+      "    Cat:",
+      "      type: object",
+      "      deprecated: true",
+      "      externalDocs: {url: 'https://cats.example', description: all cats}",
+      "      required: [name, owner]",
+      "      properties:",
+      "        name: {type: string, description: The name., example: Tom}",
+      "        owner: {type: string, nullable: true}",
+      "        lives: {type: integer, format: int32, default: 9}",
+      "        token: {type: string, format: password, readOnly: true}",
+      "        pin: {type: string, writeOnly: true, deprecated: true}",
+      "        mood:",
+      "          type: string",
+      "          enum: [calm, wild]",
+      "    Open:",
+      "      type: object",
+      "      properties:",
+      "        id: {type: string}",
+      "      additionalProperties: {type: string}",
+      "    Animal:",
+      "      description: Any animal.",
+      "      oneOf:",
+      "        - $ref: '#/components/schemas/Cat'",
+      "        - $ref: '#/components/schemas/Open'",
+      "    Mapped:",
+      "      oneOf:",
+      "        - $ref: '#/components/schemas/Cat'",
+      "        - $ref: '#/components/schemas/Open'",
+      "      discriminator:",
+      "        propertyName: kind",
+      "        mapping:",
+      "          cat: '#/components/schemas/Cat'",
+      "          open: '#/components/schemas/Open'",
+      "    Some:",
+      "      anyOf:",
+      "        - $ref: '#/components/schemas/Cat'",
+      "        - $ref: '#/components/schemas/Open'",
+      "");
+
+  private String render(Path work, String file) throws IOException {
+    final Path spec = work.resolve("spec.yaml");
+    Files.writeString(spec, SPEC);
+    final Path out = work.resolve("out");
+    ProbeGenerator.generate(
+        "go-plus", Map.of("packageName", "views", "skipFormatter", "true"), out, spec.toString());
+    try (Stream<Path> files = Files.walk(out)) {
+      final List<Path> found = files.filter(f -> f.getFileName().toString().equals(file)).collect(java.util.stream.Collectors.toList());
+      return Files.readString(found.get(0));
+    }
+  }
+
+  @Test
+  void anEnumerationPrintsItsDescriptionOrTheGeneratedSentence(@TempDir Path work) throws IOException {
+    assertThat(render(work, "colour.go")).contains("// Colour A colour.")
+        .doesNotContain("is an enumeration of allowed values");
+    assertThat(render(work, "size.go")).contains("// Size is an enumeration of allowed values.")
+        .contains("represents the value");
+  }
+
+  @Test
+  void aStructPrintsItsNotesDocumentationAndInlineEnums(@TempDir Path work) throws IOException {
+    assertThat(render(work, "cat.go"))
+        .contains("// Deprecated: This schema is deprecated.")
+        .contains("// See https://cats.example all cats")
+        .contains("/* Name The name. */")
+        .contains("// Example: Tom")
+        .contains("// Read-only: the server sets this property.")
+        .contains("// Write-only: the server never returns this property.")
+        .contains("// Deprecated: This property is deprecated.")
+        .contains("is the typed enum for Cat.")
+        .contains("`json:\"name\"`")
+        .contains("`json:\"lives,omitempty\"`")
+        .contains("func (o Cat) WithoutOwner() Cat {")
+        .doesNotContain("func (o Cat) WithoutName() Cat {")
+        .contains("func (o Cat) WithoutLives() Cat {")
+        .contains("masked")
+        .contains("required field 'name' must not be null in Cat")
+        .doesNotContain("required field 'owner' must not be null")
+        .contains("required field 'owner' is missing in Cat")
+        .contains("var defaultLives int32 = 9")
+        .contains("// An undeclared key is skipped.")
+        .contains("return marshalJSON((Alias)(o))");
+  }
+
+  @Test
+  void anOpenStructKeepsUndeclaredKeys(@TempDir Path work) throws IOException {
+    assertThat(render(work, "open.go"))
+        .contains("AdditionalProperties map[string]string")
+        .contains("// An undeclared key is kept in AdditionalProperties.")
+        .contains("additional property '%s' must not be null in Open")
+        .doesNotContain("masked");
+  }
+
+  @Test
+  void aUnionTriesItsVariantsUnlessADiscriminatorSelectsOne(@TempDir Path work) throws IOException {
+    assertThat(render(work, "animal.go"))
+        .contains("// Animal Any animal.")
+        .contains("case Cat, Open:")
+        .contains("data does not match any oneOf schemas for Animal");
+    assertThat(render(work, "mapped.go"))
+        .contains("// Mapped is a union type (oneOf).")
+        .contains("readDiscriminator(data, \"Mapped\", \"kind\")")
+        .contains("missing discriminator property");
+    assertThat(render(work, "some.go"))
+        .contains("// Some is a union type (anyOf).")
+        .contains("data does not match any anyOf schemas for Some");
+  }
+}
