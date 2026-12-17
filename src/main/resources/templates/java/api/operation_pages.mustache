@@ -1,5 +1,5 @@
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
      * item or a page, and each next page is requested only when you ask for more. Every page is an
@@ -44,16 +44,12 @@
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
-{{#vendorExtensions.decidedCall.callSignature}}
-{{#argOptions}}
-        final {{{dataType}}} pageOptions = {{#vendorExtensions.decidedCall.callOptionsRequired}}options.copy(){{/vendorExtensions.decidedCall.callOptionsRequired}}{{^vendorExtensions.decidedCall.callOptionsRequired}}options == null ? new {{{dataType}}}() : options.copy(){{/vendorExtensions.decidedCall.callOptionsRequired}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignature}}
+    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignature}}) {
+{{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptionsDeclaration}}}{{/vendorExtensions.decidedCall.callSignature}}
 {{#vendorExtensions.decidedCall.callPagination.isToken}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageCursor -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
+                pageCursor -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/argOptions}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.decidedCall.callSignature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.responsePropertyName}},
                 "{{#lambda.javaString}}{{{path}}}{{/lambda.javaString}}");
@@ -61,7 +57,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isId}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>ofCursor(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageCursor -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
+                pageCursor -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageCursor){{/argOptions}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.decidedCall.callSignature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.responsePropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -70,7 +66,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isOffset}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofOffset(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageOffset -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
+                pageOffset -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageOffset){{/argOptions}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.decidedCall.callSignature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -83,7 +79,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isPage}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofPage(
                 pageOptions.{{vendorExtensions.op.pagination.requestParamName}}(),
-                pageNumber -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber){{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignature}}),
+                pageNumber -> {{operationId}}WithHttpInfo({{#vendorExtensions.decidedCall.callSignature}}{{^-first}}, {{/-first}}{{#argOptions}}pageOptions.copy().{{vendorExtensions.op.pagination.requestParamName}}(pageNumber){{/argOptions}}{{{decidedSlot.slotText.unlessOptions}}}{{/vendorExtensions.decidedCall.callSignature}}),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
 {{#vendorExtensions.decidedCall.callPagination.hasHasMore}}
                 page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -96,7 +92,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isLink}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofLink(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}pageOptions{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl),
+                pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl),
 {{#vendorExtensions.decidedCall.callPagination.itemsFromBody}}
                 page -> page,
 {{/vendorExtensions.decidedCall.callPagination.itemsFromBody}}
@@ -108,7 +104,7 @@
 {{#vendorExtensions.decidedCall.callPagination.isBody}}
         return Paginator.<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>ofNextUrl(
                 config.getBaseUrl(),
-                pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{#argOptions}}pageOptions{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl),
+                pageUrl -> {{operationId}}Page({{#vendorExtensions.decidedCall.callSignature}}{{{decidedSlot.slotText.pageOptions}}}, {{/vendorExtensions.decidedCall.callSignature}}pageUrl),
                 page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}},
                 page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{#vendorExtensions.decidedCall.callPagination.nextUrlIsUri}} == null ? null : page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}.toString(){{/vendorExtensions.decidedCall.callPagination.nextUrlIsUri}},
                 "{{#lambda.javaString}}{{{path}}}{{/lambda.javaString}}");
@@ -117,7 +113,7 @@
 {{#vendorExtensions.decidedCall.callOptionsOptional}}
 
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
      *
      * <p>Convenience overload that omits the optional {@code options} argument; the list starts at
      * its beginning and the client's configured settings apply.
@@ -132,7 +128,7 @@
     @Deprecated
 {{/vendorExtensions.decidedCall.callDeprecated}}
     @Override
-    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{#nullable}}@Nullable {{/nullable}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
-        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{#argOptions}}null{{/argOptions}}{{^argOptions}}{{paramName}}{{/argOptions}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
+    public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServerNoOptions}}) {
+        return {{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
     }
 {{/vendorExtensions.decidedCall.callOptionsOptional}}

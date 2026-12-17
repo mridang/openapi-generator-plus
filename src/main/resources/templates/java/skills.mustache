@@ -305,12 +305,7 @@ import {{invokerPackage}}.errors.ServerException;
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 class ErrorHandling {
     static void {{operationId}}OrReport({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
         try {
@@ -382,12 +377,7 @@ import {{invokerPackage}}.{{clientClassName}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-import java.io.IOException;
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -424,12 +414,7 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 class JsonLinesFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
         try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})) {
@@ -456,12 +441,7 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 class SseFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
         try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})) {
@@ -490,12 +470,7 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#vendorExtensions.decidedCall.callPagination.itemModel}}
 import {{modelPackage}}.{{{.}}};
 {{/vendorExtensions.decidedCall.callPagination.itemModel}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}
 class ListEverything {
     static void read({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
@@ -549,12 +524,7 @@ import {{invokerPackage}}.{{clientClassName}};
 import {{modelPackage}}.{{{dataType}}};
 {{/isModel}}
 {{/bodyParam}}
-{{#vendorExtensions.decidedCall.callSignatureNoServer}}
-{{#argOptions}}
-import {{apiPackage}}.options.{{{dataType}}};
-{{/argOptions}}
-{{/vendorExtensions.decidedCall.callSignatureNoServer}}
-import java.util.concurrent.Executors;
+{{#vendorExtensions.decidedCall.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}import java.util.concurrent.Executors;
 
 class Cancellation {
     static void {{operationId}}ThenCancel({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}) {

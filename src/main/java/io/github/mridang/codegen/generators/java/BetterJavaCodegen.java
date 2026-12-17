@@ -14,6 +14,9 @@ import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.PresenceSyntax;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -244,11 +247,23 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 for (final CodegenOperation op : ops) {
                     op.vendorExtensions.put("hasOptionalBodyOnly", hasOptionalBodyOnly(op));
                     printStreamReturn(op, decidedOperation(op).stream());
+                    mirrorOperationView(op);
                 }
                 putSignatureImports(processed, ops, path -> true);
             }
         }
         return processed;
+    }
+
+    /**
+     * Puts the decided view of the operation on its servers. A server carries vendor extensions of
+     * its own, so a template inside the loop over the servers would otherwise not find the view.
+     */
+    static void mirrorOperationView(CodegenOperation op) {
+        if (op.servers != null) {
+            op.servers.forEach(
+                    server -> server.vendorExtensions.put("decided", op.vendorExtensions.get("decided")));
+        }
     }
 
     /**
@@ -648,6 +663,73 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             out.add(scheme);
         }
         return out;
+    }
+
+    /** Javadoc reads prose as HTML, so prose of the document is unescaped and then escaped for it. */
+    @Override
+    protected String docProseText(String text) {
+        return docText().comment(DocText.Unescape.DOUBLE_QUOTED.apply(text));
+    }
+
+    @Override
+    protected String docLineText(String text) {
+        return docProseText(text);
+    }
+
+    @Override
+    protected String docBlockText(String text) {
+        return javadocCode(text, docText());
+    }
+
+    /** A required property that may be null is tracked as set, because null is a value it accepts. */
+    @Override
+    protected PresenceSyntax fieldSyntax() {
+        return new PresenceSyntax()
+                .form("markSetOnCopy", "*", "")
+                .form("markSetOnCopy", "requiredNullable", "\n    builder.%{name}IsSet = true;")
+                .form("markSetOnSet", "*", "")
+                .form("markSetOnSet", "requiredNullable", "\n      this.%{name}IsSet = true;")
+                .form("setFlag", "*", "")
+                .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
+                .form("requireSet", "*", "")
+                .form("requireSet", "requiredNullable",
+                        "      if (!%{name}IsSet) {\n"
+                                + "        throw new IllegalArgumentException(\"%{name} is required\");\n"
+                                + "      }\n")
+                .form("superArgument", "*", "builder.%{name}")
+                .form("superArgument", "required",
+                        "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
+                .form("superArgument", "requiredNullable", "builder.%{name}");
+    }
+
+    /** An Options object the caller may leave out is tested for null before a field of it is read. */
+    @Override
+    protected PresenceSyntax parameterSyntax() {
+        return new PresenceSyntax()
+                .options("guard", "", "options != null && ")
+                .options("nullCheck", "java.util.Objects.isNull(options) || ", "")
+                .form("optionsGuard", "*", "%{guard}")
+                .form("optionsNullCheck", "*", "%{nullCheck}");
+    }
+
+    @Override
+    protected ArgumentSyntax argumentSyntax() {
+        return new ArgumentSyntax()
+                .form("nullableMark", "*", "")
+                .form("nullableMark", "*?", "@Nullable ")
+                .form("nullOptions", "*", "%{name}")
+                .form("nullOptions", "options", "null")
+                .form("pageOptions", "*", "%{name}")
+                .form("pageOptions", "options", "pageOptions")
+                .form("unlessOptions", "*", "%{name}")
+                .form("unlessOptions", "options", "")
+                .form("pageOptionsDeclaration", "*", "")
+                .form("pageOptionsDeclaration", "options",
+                        "        final %{type} pageOptions = options.copy();")
+                .form("pageOptionsDeclaration", "options?",
+                        "        final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
+                .form("optionsImport", "*", "")
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};\n");
     }
 
     /** Java ships an adapter on the OpenTelemetry API, an optional dependency of the SDK. */

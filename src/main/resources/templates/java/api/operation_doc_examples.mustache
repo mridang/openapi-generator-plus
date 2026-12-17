@@ -1,15 +1,15 @@
 {{#vendorExtensions.op.operationExamples}}
 {{#-first}}
      *
-     * <p>{{{heading}}} example: {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * <p>{{{heading}}} example: {{{decidedDoc.docSummary}}}
 {{/-first}}
 {{^-first}}
-     * {{{heading}}} example: {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{heading}}} example: {{{decidedDoc.docSummary}}}
 {{/-first}}
 {{#hasDescription}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{decidedDoc.docDescription}}}
 {{/hasDescription}}
-     * {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+     * {{{decidedDoc.docValue}}}
 {{/vendorExtensions.op.operationExamples}}
 {{#vendorExtensions.op.exposedExtensions}}
 {{#-first}}

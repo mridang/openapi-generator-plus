@@ -1,11 +1,11 @@
     /**
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
 {{#notes}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
+     * {{{vendorExtensions.decided.opNotesDoc}}}
 {{/notes}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-     * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+{{#vendorExtensions.decided.opResponseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.decided.opResponseSummaryDocs}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}

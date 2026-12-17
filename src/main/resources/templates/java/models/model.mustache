@@ -146,7 +146,7 @@ public record {{classname}}(
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated
@@ -157,7 +157,7 @@ public record {{classname}}(
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -169,7 +169,7 @@ public record {{classname}}(
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -335,7 +335,7 @@ public class {{classname}} {
 {{/description}}
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 @Deprecated
@@ -346,7 +346,7 @@ public class {{classname}} {
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -358,7 +358,7 @@ public class {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -632,7 +632,7 @@ public class {{classname}} {
  *
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -640,7 +640,7 @@ public class {{classname}} {
 /**
  * @deprecated This schema is deprecated.
 {{#externalDocumentation}}
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
 {{/externalDocumentation}}
  */
 {{/description}}
@@ -652,7 +652,7 @@ public class {{classname}} {
 /**
  * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -664,7 +664,7 @@ public class {{classname}} {
 /**
  * {{classname}}.
  *
- * @see <a href="{{{url}}}">{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}</a>
+ * @see <a href="{{{url}}}">{{{vendorExtensions.externalDocText}}}</a>
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
@@ -733,7 +733,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   {{/example}}
   {{#vendorExtensions.pluralExamples}}
    *
-   * <p>{{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}: {{#lambda.javadocCode}}{{{value}}}{{/lambda.javadocCode}}
+   * <p>{{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
   {{/vendorExtensions.pluralExamples}}
   {{#vendorExtensions.decided.notedReadOnly}}
    *
@@ -784,23 +784,16 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyParameter}}};
 {{/vendorExtensions.decided.nullable}}
 {{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableParameter}}};
 {{/vendorExtensions.decided.nullable}}
 {{/vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableParameter}}};
 {{/vendorExtensions.decided.required}}
 {{/vars}}
   }
@@ -859,7 +852,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
    * unmodifiable one, so the instance never shares a list with its caller. */
   private {{classname}}(Builder builder) {
 {{#vendorExtensions.decided.parentDiscriminator}}
-    super({{#vendorExtensions.decided.inheritedFields}}{{#required}}{{^nullable}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/nullable}}{{#nullable}}builder.{{name}}{{/nullable}}{{/required}}{{^required}}builder.{{name}}{{/required}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.inheritedFields}});
+    super({{#vendorExtensions.decided.inheritedFields}}{{{fieldText.superArgument}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.inheritedFields}});
 {{/vendorExtensions.decided.parentDiscriminator}}
     builder.requireNullableProperties();
 {{#vars}}
@@ -867,24 +860,16 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
 {{#vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required").clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-            new java.util.{{vendorExtensions.decided.copyImpl}}<>(
-                java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"))){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}java.util.Objects.requireNonNull(builder.{{name}}, "{{name}} is required"){{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyRequiredProperty}}};
 {{/vendorExtensions.decided.nullable}}
 {{#vendorExtensions.decided.nullable}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableProperty}}};
 {{/vendorExtensions.decided.nullable}}
 {{/vendorExtensions.decided.required}}
 {{^vendorExtensions.decided.required}}
     this.{{name}} =
-        {{#vendorExtensions.decided.equality.content}}builder.{{name}} == null ? null : builder.{{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}builder.{{name}} == null
-            ? null
-            : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-                new java.util.{{vendorExtensions.decided.copyImpl}}<>(builder.{{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}builder.{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
+        {{{vendorExtensions.decided.coded.copyNullableProperty}}};
 {{/vendorExtensions.decided.required}}
 {{/vendorExtensions.decided.inherited}}
 {{/vars}}
@@ -911,12 +896,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
   public Builder toBuilder() {
     Builder builder = new Builder();
 {{#vars}}
-    builder.{{name}} = this.{{name}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-    builder.{{name}}IsSet = true;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
+    builder.{{name}} = this.{{name}};{{{vendorExtensions.decided.fieldText.markSetOnCopy}}}
 {{/vars}}
 {{#vendorExtensions.decided.additionalValueType}}
     builder.additionalProperties.putAll(this.additionalProperties);
@@ -934,12 +914,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
 {{#vars}}
-    @Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-    private boolean {{name}}IsSet;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
+    @Nullable private {{{vendorExtensions.decided.bareType}}} {{name}}{{#vendorExtensions.decided.defaultText}} = {{{.}}}{{/vendorExtensions.decided.defaultText}};{{{vendorExtensions.decided.fieldText.setFlag}}}
 {{/vars}}
 {{#vendorExtensions.decided.additionalValueType}}
     private final java.util.Map<String, {{{vendorExtensions.decided.additionalValueType}}}> additionalProperties = new java.util.LinkedHashMap<>();
@@ -968,15 +943,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
     {{{.}}}
 {{/vendorExtensions.decided.annotations.itemDeserializer}}
     public Builder {{name}}({{#vendorExtensions.decided.annotations.nullable}}{{{.}}} {{/vendorExtensions.decided.annotations.nullable}}{{{vendorExtensions.decided.bareType}}} {{name}}) {
-      this.{{name}} = {{#vendorExtensions.decided.equality.content}}{{name}} == null ? null : {{name}}.clone(){{/vendorExtensions.decided.equality.content}}{{^vendorExtensions.decided.equality.content}}{{#vendorExtensions.decided.copyKind}}{{name}} == null
-          ? null
-          : java.util.Collections.unmodifiable{{vendorExtensions.decided.copyKind}}(
-              new java.util.{{vendorExtensions.decided.copyImpl}}<>({{name}})){{/vendorExtensions.decided.copyKind}}{{^vendorExtensions.decided.copyKind}}{{name}}{{/vendorExtensions.decided.copyKind}}{{/vendorExtensions.decided.equality.content}};
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-      this.{{name}}IsSet = true;
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
+      this.{{name}} = {{{vendorExtensions.decided.coded.copySetterArgument}}};{{{vendorExtensions.decided.fieldText.markSetOnSet}}}
       return this;
     }
 {{/vars}}
@@ -1089,16 +1056,7 @@ public class {{classname}}{{#vendorExtensions.decided.parent}} extends {{{.}}}{{
             "Unknown property '" + unknownProperty + "' on {{classname}} (unevaluatedProperties:false)");
       }
 {{/vendorExtensions.decided.closed}}
-{{#vars}}
-{{#vendorExtensions.decided.required}}
-{{#vendorExtensions.decided.nullable}}
-      if (!{{name}}IsSet) {
-        throw new IllegalArgumentException("{{name}} is required");
-      }
-{{/vendorExtensions.decided.nullable}}
-{{/vendorExtensions.decided.required}}
-{{/vars}}
-    }
+{{#vars}}{{{vendorExtensions.decided.fieldText.requireSet}}}{{/vars}}    }
 
     /**
      * Builds the instance.
