@@ -66,6 +66,14 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value is global::PetstoreClient.Models.AllowanceBadge allowanceBadgeModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceBadge)
+        )
+        {
+            ValidateAllowanceBadge(allowanceBadgeModel, prefix);
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.AllowanceTier allowanceTierModel
             && value.GetType() == typeof(global::PetstoreClient.Models.AllowanceTier)
         )
@@ -249,6 +257,15 @@ internal static class ConstraintValidator
         MaxEntries(model.Limits, 2, prefix, "limits", "must have at most 2 properties");
         ValidateModel(model.Tier, prefix + "tier.");
         ValidateItems(model.Parts, prefix, "parts");
+        ValidateItems(model.Badges, prefix, "badges");
+    }
+
+    private static void ValidateAllowanceBadge(
+        global::PetstoreClient.Models.AllowanceBadge model,
+        string prefix
+    )
+    {
+        Pattern(model.Code, "^[A-Z]+$", prefix, "code", "must match the pattern ^[A-Z]+$");
     }
 
     private static void ValidateAllowanceTier(

@@ -6246,6 +6246,16 @@ describe("BaseApi constraint validation", () => {
       "Invalid request body: parts[1].level must be greater than or equal to 0",
     );
     expect(sends).toBe(0);
+
+    const inSet = await refusal({
+      ...valid,
+      badges: new Set([{ code: "bad" }]),
+    });
+
+    expect((inSet.error as Error).message).toBe(
+      "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+    );
+    expect(inSet.sends).toBe(0);
   });
 
   // bhv: models708

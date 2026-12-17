@@ -129,7 +129,7 @@ impl<'de> serde::Deserialize<'de> for DocumentShapesDirectionEnum {
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct DocumentShapes {
     /// Signers, each a list of the fields to collect.
-    /// Example: `\[\[email\], \[email\]\]`
+    /// Example: `\[\["email"\],\["email"\]\]`
     #[serde(rename = "signers", skip_serializing_if = "Option::is_none")]
     pub signers: Option<Vec<Vec<DocumentShapesSignersEnum>>>,
     #[serde(rename = "mode", skip_serializing_if = "Option::is_none")]

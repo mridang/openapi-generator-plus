@@ -54,7 +54,7 @@ public enum DocumentShapesDirectionEnum: String, Codable, Sendable, CaseIterable
 
 public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// Signers, each a list of the fields to collect.
-  /// Example: [[email], [email]]
+  /// Example: [["email"],["email"]]
   public let signers: [[DocumentShapesSignersEnum]]?
   public let mode: DocumentShapesModeEnum?
   /// A regular expression used for validation.

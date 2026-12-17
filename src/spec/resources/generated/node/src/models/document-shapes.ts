@@ -55,7 +55,7 @@ export class DocumentShapes {
 
   /**
    * Signers, each a list of the fields to collect.
-   * @example [[email], [email]]
+   * @example [["email"],["email"]]
    */
   @Expose({ name: "signers" })
   readonly signers?: Array<Array<DocumentShapesSignersEnum>>;

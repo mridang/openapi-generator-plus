@@ -4367,6 +4367,62 @@ components:
       properties:
         value:
           type: number
+    # Issue #409: a uniqueItems array of a model that holds a slice, which Go cannot compare with ==.
+    UniqueRosters:
+      type: object
+      properties:
+        rosters:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Roster'
+    Roster:
+      type: object
+      required: [names]
+      properties:
+        names:
+          type: array
+          items:
+            type: string
+    # Issue #412: items without a type do not make the component an array, so an array of
+    # references to it decodes a flat array of objects.
+    LooseListing:
+      type: object
+      properties:
+        members:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/LooseMember'
+    LooseMember:
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+    # Issue #414: an enum of objects is not an enum type, as a map value or a plain property.
+    PortExposure:
+      type: object
+      properties:
+        exposedPorts:
+          type: object
+          additionalProperties:
+            type: object
+            default: {}
+            enum: [{}]
+        marker:
+          type: object
+          enum: [{}]
+    # Issue #422: a required decimal string that admits null through anyOf.
+    NullableBalance:
+      type: object
+      required: [balance]
+      properties:
+        balance:
+          anyOf:
+            - type: string
+              format: decimal
+            - type: 'null'
     Label:
       type: object
       properties:
@@ -5620,6 +5676,19 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Reference'
+        # Issue #408: the items of a uniqueItems set of models are checked like a list's.
+        badges:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/AllowanceBadge'
+
+    AllowanceBadge:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: '^[A-Z]+$'
 
     Reference:
       description: A numeric or textual reference, with no discriminator

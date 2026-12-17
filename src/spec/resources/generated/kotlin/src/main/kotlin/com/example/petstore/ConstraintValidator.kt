@@ -12,6 +12,7 @@
 package com.example.petstore
 
 import com.example.petstore.models.Allowance
+import com.example.petstore.models.AllowanceBadge
 import com.example.petstore.models.AllowanceTier
 import com.example.petstore.models.EdgeCases
 import com.example.petstore.models.Order
@@ -57,6 +58,10 @@ internal object ConstraintValidator {
             Allowance::class to
                 checked(
                     ::validateAllowance,
+                ),
+            AllowanceBadge::class to
+                checked(
+                    ::validateAllowanceBadge,
                 ),
             AllowanceTier::class to
                 checked(
@@ -177,6 +182,14 @@ internal object ConstraintValidator {
         maxEntries(model.limits, 2, prefix, "limits", "must have at most 2 properties")
         validateModel(model.tier, prefix + "tier.")
         validateItems(model.parts, prefix, "parts")
+        validateItems(model.badges, prefix, "badges")
+    }
+
+    private fun validateAllowanceBadge(
+        model: AllowanceBadge,
+        prefix: String,
+    ) {
+        pattern(model.code, "^[A-Z]+\$", prefix, "code", "must match the pattern ^[A-Z]+\$")
     }
 
     private fun validateAllowanceTier(

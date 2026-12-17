@@ -55,5 +55,6 @@ module Petstore::Client::Models
     attr_reader by_group: Hash[String, Array[AllowanceTier]]?
     attr_reader reference: Reference?
     attr_reader references_by_name: Hash[String, Reference]?
+    attr_reader badges: Set[AllowanceBadge]?
   end
 end

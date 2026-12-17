@@ -85,6 +85,10 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('referencesByName')]
     public readonly ?\Ds\Map $referencesByName;
 
+    /** @var \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null */
+    #[SerializedName('badges')]
+    public readonly ?\Ds\Set $badges;
+
     /**
      * @param \Ds\Vector<string>|null $codes
      * @param \Ds\Map<string, int>|null $limits
@@ -92,6 +96,7 @@ class Allowance implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $rows
      * @param \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $byGroup
      * @param \Ds\Map<string, \PetstoreClient\Models\Reference>|null $referencesByName
+     * @param \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null $badges
      */
     public function __construct(
         ?string $label = null,
@@ -110,6 +115,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         ?\Ds\Map $byGroup = null,
         ?\PetstoreClient\Models\Reference $reference = null,
         ?\Ds\Map $referencesByName = null,
+        ?\Ds\Set $badges = null,
     ) {
         $this->label = $label;
         $this->count = $count;
@@ -127,6 +133,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->byGroup = $byGroup;
         $this->reference = $reference;
         $this->referencesByName = $referencesByName;
+        $this->badges = $badges;
     }
 
     /**
@@ -151,6 +158,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -176,6 +184,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -201,6 +210,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -226,6 +236,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -251,6 +262,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -276,6 +288,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -301,6 +314,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -326,6 +340,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -353,6 +368,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -380,6 +396,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -405,6 +422,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -432,6 +450,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -459,6 +478,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -486,6 +506,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $byGroup,
             reference: $this->reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -511,6 +532,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $reference,
             referencesByName: $this->referencesByName,
+            badges: $this->badges,
         );
     }
 
@@ -538,6 +560,35 @@ class Allowance implements \Ds\Hashable, \Stringable
             byGroup: $this->byGroup,
             reference: $this->reference,
             referencesByName: $referencesByName,
+            badges: $this->badges,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with badges replaced. This model is not changed.
+     *
+     * @param \Ds\Set<\PetstoreClient\Models\AllowanceBadge>|null $badges
+     */
+    public function withBadges(?\Ds\Set $badges): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            offset: $this->offset,
+            weight: $this->weight,
+            confirmed: $this->confirmed,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+            badges: $badges,
         );
     }
 

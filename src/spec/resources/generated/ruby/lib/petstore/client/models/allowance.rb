@@ -136,7 +136,8 @@ module Petstore::Client
         rows: 'rows',
         by_group: 'byGroup',
         reference: 'reference',
-        references_by_name: 'referencesByName'
+        references_by_name: 'referencesByName',
+        badges: 'badges'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -161,7 +162,8 @@ module Petstore::Client
         rows: 'Array<Array<AllowanceTier>>',
         by_group: 'Hash<String, Array<AllowanceTier>>',
         reference: 'Reference',
-        references_by_name: 'Hash<String, Reference>'
+        references_by_name: 'Hash<String, Reference>',
+        badges: 'Set<AllowanceBadge>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -252,6 +254,7 @@ module Petstore::Client
       attribute :by_group, Types::Any.optional.meta(omittable: true)
       attribute :reference, Types::Any.optional.meta(omittable: true)
       attribute :references_by_name, Types::Any.optional.meta(omittable: true)
+      attribute :badges, Types::Any.optional.meta(omittable: true)
     end
   end
 end

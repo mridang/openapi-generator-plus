@@ -5955,6 +5955,23 @@ public class BaseApiTest
                 .SubmitAllowanceAsync(ValidAllowance with { Tier = ok with { Name = "abcd" } })
         );
 
+        ArgumentException inSet = await Assert.ThrowsAsync<ArgumentException>(() =>
+            ConstraintApi(client, true)
+                .SubmitAllowanceAsync(
+                    ValidAllowance with
+                    {
+                        Badges =
+                        [
+                            new global::PetstoreClient.Models.AllowanceBadge { Code = "bad" },
+                        ],
+                    }
+                )
+        );
+
+        Assert.Equal(
+            "Invalid request body: badges[0].code must match the pattern ^[A-Z]+$",
+            inSet.Message
+        );
         Assert.Equal(
             "Invalid request body: tier.level must be greater than or equal to 0",
             held.Message

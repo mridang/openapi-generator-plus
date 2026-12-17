@@ -23,7 +23,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     /**
      * Signers, each a list of the fields to collect.
      * @var \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null
-     * @example [[email], [email]]
+     * @example [["email"],["email"]]
      */
     #[SerializedName('signers')]
     public readonly ?\Ds\Vector $signers;

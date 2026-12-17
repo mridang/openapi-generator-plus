@@ -63,6 +63,11 @@ final class ConstraintValidator {
       validateAllowance(model, prefix);
       return;
     }
+    if (value instanceof com.example.petstore.models.AllowanceBadge model
+        && value.getClass() == com.example.petstore.models.AllowanceBadge.class) {
+      validateAllowanceBadge(model, prefix);
+      return;
+    }
     if (value instanceof com.example.petstore.models.AllowanceTier model
         && value.getClass() == com.example.petstore.models.AllowanceTier.class) {
       validateAllowanceTier(model, prefix);
@@ -189,6 +194,12 @@ final class ConstraintValidator {
     maxEntries(model.limits, 2, prefix, "limits", "must have at most 2 properties");
     validateModel(model.tier, prefix + "tier.");
     validateItems(model.parts, prefix, "parts");
+    validateItems(model.badges, prefix, "badges");
+  }
+
+  private static void validateAllowanceBadge(
+      com.example.petstore.models.AllowanceBadge model, String prefix) {
+    pattern(model.code, "^[A-Z]+$", prefix, "code", "must match the pattern ^[A-Z]+$");
   }
 
   private static void validateAllowanceTier(

@@ -171,6 +171,17 @@ impl<T: Validated> Validated for Vec<T> {
     }
 }
 
+/// The items of a set are checked like those of a list, indexed in the order
+/// the set yields them.
+impl<T: Validated, S> Validated for HashSet<T, S> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        for (index, item) in self.iter().enumerate() {
+            item.validate(&format!("{}[{}]", path, index))?;
+        }
+        Ok(())
+    }
+}
+
 /// Each pattern compiled once; `None` for a pattern the `regex` crate cannot
 /// compile (a look-around, a back-reference), which is not enforced.
 static PATTERNS: LazyLock<Mutex<HashMap<&'static str, Option<Regex>>>> =
@@ -343,6 +354,22 @@ impl Validated for crate::models::Allowance {
         }
         self.tier.validate(&join(path, "tier"))?;
         self.parts.validate(&join(path, "parts"))?;
+        self.badges.validate(&join(path, "badges"))?;
+        Ok(())
+    }
+}
+
+impl Validated for crate::models::AllowanceBadge {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::Pattern,
+                limit: 0.0,
+                pattern: "^[A-Z]+$",
+                rule: "must match the pattern ^[A-Z]+$",
+            }];
+            check(&self.code, &join(path, "code"), CHECKS)?;
+        }
         Ok(())
     }
 }
@@ -609,6 +636,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::Allowance>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::AllowanceBadge>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::AllowanceBadge>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::AllowanceBadge>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::AllowanceTier>() {
