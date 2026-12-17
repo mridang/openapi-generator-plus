@@ -546,3 +546,6 @@ loop withSchema
 loop withVariables
 loop withoutSchema
 loop withoutVariables
+loop vendorExtensions.op.scopedCalls
+loop scopes
+loop vendorExtensions.rust.unscopedCalls
