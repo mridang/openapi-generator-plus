@@ -806,4 +806,35 @@ class BetterRubyCodegenTest {
                 || anyLineIs(out, "attribute :mode, Types::Any.optional.meta(omittable: true).default('fast')"),
                 "an optional value with a default");
     }
+
+    @Test
+    void theDocumentedReturnIsTheFileTheTypeOrNil() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        final io.github.mridang.codegen.generators.operation.DecidedCall call =
+                io.github.mridang.codegen.generators.operation.DecidedCall.of(op, Map.of());
+        assertEquals("nil", BetterRubyCodegen.docReturnText(op, call));
+        op.returnType = "Pet";
+        assertEquals("Pet", BetterRubyCodegen.docReturnText(op, call));
+        op.isResponseFile = true;
+        assertEquals("StringIO", BetterRubyCodegen.docReturnText(op, call));
+    }
+
+    @Test
+    void theSuccessTypeIsATypeNameNothingOrATypePerStatus() {
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        final io.github.mridang.codegen.generators.operation.DecidedCall one =
+                io.github.mridang.codegen.generators.operation.DecidedCall.of(op, Map.of());
+        assertEquals("nil", BetterRubyCodegen.successTypeText(op, one));
+        op.returnType = "Pet";
+        assertEquals("'Pet'", BetterRubyCodegen.successTypeText(op, one));
+        op.vendorExtensions.put("deserializeReturnType", "ByteArray");
+        assertEquals("'ByteArray'", BetterRubyCodegen.successTypeText(op, one));
+        final io.github.mridang.codegen.generators.operation.DecidedCall many =
+                io.github.mridang.codegen.generators.operation.DecidedCall.of(op, Map.of(
+                        "hasMultiple2xx", true,
+                        "successResponses", List.of(
+                                Map.of("statusCode", "200", "returnType", "Pet"),
+                                Map.of("statusCode", "2XX", "isRange", true, "returnType", "Job"))));
+        assertEquals("{ 200 => 'Pet', '2XX' => 'Job' }", BetterRubyCodegen.successTypeText(op, many));
+    }
 }

@@ -67,7 +67,7 @@ module {{moduleName}}::Models
   end
 {{/positional}}
 {{^positional}}
-  class {{classname}} < {{#parent}}{{{.}}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
+  class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
 {{#nestedEnums}}
     class {{typeName}}
 {{#members}}

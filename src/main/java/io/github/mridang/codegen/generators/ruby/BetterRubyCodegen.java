@@ -1007,6 +1007,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             return;
         }
         final DecidedCall call = (DecidedCall) view;
+        op.vendorExtensions.put("rubyDocReturn", docReturnText(op, call));
+        op.vendorExtensions.put("rubyInvokeMethod",
+                call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
+        op.vendorExtensions.put("rubySuccessType", successTypeText(op, call));
         op.vendorExtensions.put("rubyAuthenticator", authenticatorText(
                 call, "::" + additionalProperties.get("moduleName") + "::"));
         op.vendorExtensions.put("rubySpecOperationId", escapeSingleQuoted(
@@ -1021,6 +1025,38 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Boolean.TRUE.equals(additionalProperties.get("hasSseTerminator"))
                         ? "'" + additionalProperties.get("sseTerminator") + "'"
                         : "nil");
+    }
+
+    /** The type the documentation of an operation's method says it returns. */
+    static String docReturnText(final CodegenOperation op, final DecidedCall call) {
+        if (op.isResponseFile) {
+            return "StringIO";
+        }
+        return call.callReturns() ? op.returnType : "nil";
+    }
+
+    /** What an operation decodes its response as: a type name, nothing, or a type per success status. */
+    static String successTypeText(final CodegenOperation op, final DecidedCall call) {
+        if (call.callMultipleSuccesses()) {
+            final List<String> entries = new ArrayList<>();
+            final Object responses = call.callSuccessResponses();
+            if (responses instanceof List) {
+                for (final Object response : (List<?>) responses) {
+                    final Map<?, ?> success = (Map<?, ?>) response;
+                    final Object status = success.get("statusCode");
+                    final String key = Boolean.TRUE.equals(success.get("isRange"))
+                            ? "'" + status + "'"
+                            : String.valueOf(status);
+                    entries.add(key + " => '" + success.get("returnType") + "'");
+                }
+            }
+            return "{ " + String.join(", ", entries) + " }";
+        }
+        final Object retyped = op.vendorExtensions.get("deserializeReturnType");
+        if (retyped != null) {
+            return "'" + retyped + "'";
+        }
+        return call.callReturns() ? "'" + op.returnType + "'" : "nil";
     }
 
     /** How an operation selects the authenticator of its request. */
