@@ -1356,6 +1356,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeTypeArrayRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // #412: items without a type do not make a referenced component an array.
+        new io.github.mridang.codegen.rules.UntypedArrayItemsRule(RawSpecReader.itemsOnlyComponents(getInputSpec()))
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // The parser reads `additionalProperties: false` as a boolean schema; the rules below and
         // every generator test for a closed model need it as Boolean.FALSE.
         new io.github.mridang.codegen.rules.NormalizeBooleanAdditionalPropertiesRule()

@@ -32,6 +32,9 @@ public class PreNormalizer extends OpenAPINormalizer {
         // constants become one enum first, or the schema is generated as an empty model.
         new io.github.mridang.codegen.rules.NormalizeConstRule()
                 .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // Only scalar constants make an enum type; this runs after the constants become enums.
+        new io.github.mridang.codegen.rules.DropStructuredEnumRule()
+                .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         super.normalize();
     }
 }

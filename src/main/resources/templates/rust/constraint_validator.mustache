@@ -173,6 +173,17 @@ impl<T: Validated> Validated for Vec<T> {
     }
 }
 
+/// The items of a set are checked like those of a list, indexed in the order
+/// the set yields them.
+impl<T: Validated, S> Validated for HashSet<T, S> {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationException> {
+        for (index, item) in self.iter().enumerate() {
+            item.validate(&format!("{}[{}]", path, index))?;
+        }
+        Ok(())
+    }
+}
+
 /// Each pattern compiled once; `None` for a pattern the `regex` crate cannot
 /// compile (a look-around, a back-reference), which is not enforced.
 static PATTERNS: LazyLock<Mutex<HashMap<&'static str, Option<Regex>>>> =
