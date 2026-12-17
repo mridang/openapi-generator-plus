@@ -948,6 +948,52 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        final String limit = String.valueOf(check.get("limit"));
+        final String condition;
+        switch (keyword) {
+            case "minLength":
+                condition = "shorter?(length(String.to_charlist(field)), " + limit + ")";
+                break;
+            case "maxLength":
+                condition = "longer?(length(String.to_charlist(field)), " + limit + ")";
+                break;
+            case "pattern":
+                condition = "mismatch?(\"" + toStringLiteralBody((String) check.get("pattern")) + "\", field)";
+                break;
+            case "minimum":
+                condition = "field < " + limit;
+                break;
+            case "maximum":
+                condition = "field > " + limit;
+                break;
+            case "exclusiveMinimum":
+                condition = "field <= " + limit;
+                break;
+            case "exclusiveMaximum":
+                condition = "field >= " + limit;
+                break;
+            case "multipleOf":
+                condition = "not multiple_of?(field, " + check.get("limitDouble") + ")";
+                break;
+            case "minItems":
+                condition = "shorter?(length(field), " + limit + ")";
+                break;
+            case "maxItems":
+                condition = "longer?(length(field), " + limit + ")";
+                break;
+            case "minProperties":
+                condition = "shorter?(map_size(field), " + limit + ")";
+                break;
+            default:
+                condition = "longer?(map_size(field), " + limit + ")";
+                break;
+        }
+        check.put("checkCondition", condition);
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String docProseText(String text) {
         return io.github.mridang.codegen.generators.model.DocText.heredoc(text);
     }

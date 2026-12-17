@@ -406,4 +406,23 @@ class BetterElixirCodegenTest {
     final String client = Files.readString(out.resolve("test/client_test.exs"));
     assertThat(client).doesNotContain("schemes[]").doesNotContain(", )");
   }
+
+    @org.junit.jupiter.api.Test
+    void aValidationCheckIsSpelledForTheValidatorFile() {
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "2"));
+            new BetterElixirCodegen().spellConstraintCheck("minLength", check);
+            org.junit.jupiter.api.Assertions.assertEquals("shorter?(length(String.to_charlist(field)), 2)", check.get("checkCondition"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "9"));
+            new BetterElixirCodegen().spellConstraintCheck("maximum", check);
+            org.junit.jupiter.api.Assertions.assertEquals("field > 9", check.get("checkCondition"));
+        }
+        {
+            final java.util.Map<String, Object> check = new java.util.HashMap<>(java.util.Map.of("limit", "3", "limitDouble", "3.0"));
+            new BetterElixirCodegen().spellConstraintCheck("multipleOf", check);
+            org.junit.jupiter.api.Assertions.assertEquals("not multiple_of?(field, 3.0)", check.get("checkCondition"));
+        }
+    }
 }

@@ -831,6 +831,20 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 SwiftModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        check.put("checkKind", keyword);
+        if ("pattern".equals(keyword)) {
+            check.put("checkArgument", "pattern: \"" + escapeSwiftString((String) check.get("pattern")) + "\"");
+        } else if (check.containsKey("integerLimit")) {
+            check.put("checkArgument", "integerLimit: " + check.get("integerLimit"));
+        } else {
+            check.put("checkArgument",
+                    "limit: " + check.getOrDefault("limitDouble", check.get("limit")));
+        }
+    }
+
     /**
      * Registers the {@code swiftString} lambda, which escapes raw text for the
      * body of a Swift string literal (an apiKey header name such as

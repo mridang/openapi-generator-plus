@@ -6419,6 +6419,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return literal;
     }
 
+    /**
+     * Adds to a decided validation check what the language's validator file prints for it: a function
+     * name, a condition or an argument. A language whose file needs nothing beyond the check adds nothing.
+     *
+     * @param keyword the JSON Schema keyword of the check
+     * @param check the check
+     */
+    protected void spellConstraintCheck(String keyword, Map<String, Object> check) {}
+
     private void attachDocViews(CodegenOperation op) {
         DecidedViews.docs(op.vendorExtensions, this::docProseText, this::docBlockText);
         if (op.allParams != null) {
@@ -10166,6 +10175,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        ConstraintChecks.spell(constraintModels, this::spellConstraintCheck);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

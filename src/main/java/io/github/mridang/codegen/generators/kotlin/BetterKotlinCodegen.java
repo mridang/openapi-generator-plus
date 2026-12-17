@@ -248,6 +248,21 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected void spellConstraintCheck(String keyword, java.util.Map<String, Object> check) {
+        final String limit = String.valueOf(check.get("limit"));
+        final String bound = String.valueOf(check.get("limitDouble"));
+        final java.util.Map<String, String> functions = java.util.Map.of(
+                "minItems", "minSize", "maxItems", "maxSize", "minProperties", "minEntries", "maxProperties", "maxEntries");
+        check.put("checkFunction", functions.getOrDefault(keyword, keyword));
+        if ("pattern".equals(keyword)) {
+            check.put("checkArgument", "\"" + escapeKotlinString((String) check.get("pattern")) + "\"");
+        } else {
+            check.put("checkArgument", check.containsKey("limitDouble") ? bound : limit);
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String docProseText(String text) {
         return docText().comment(text);
     }

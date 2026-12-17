@@ -36,42 +36,7 @@ defmodule {{moduleName}}.ConstraintValidator do
 {{#vendorExtensions.constraintProps}}
     check_field(value.{{name}}, prefix <> "{{{vendorExtensions.wireLiteral}}}", fn field, path ->
 {{#checks}}
-{{#isMinLength}}
-      if shorter?(length(String.to_charlist(field)), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMinLength}}
-{{#isMaxLength}}
-      if longer?(length(String.to_charlist(field)), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMaxLength}}
-{{#isPattern}}
-      if mismatch?("{{#lambda.elixirString}}{{{pattern}}}{{/lambda.elixirString}}", field), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isPattern}}
-{{#isMinimum}}
-      if field < {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMinimum}}
-{{#isMaximum}}
-      if field > {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMaximum}}
-{{#isExclusiveMinimum}}
-      if field <= {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isExclusiveMinimum}}
-{{#isExclusiveMaximum}}
-      if field >= {{limit}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isExclusiveMaximum}}
-{{#isMultipleOf}}
-      if not multiple_of?(field, {{limitDouble}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMultipleOf}}
-{{#isMinItems}}
-      if shorter?(length(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMinItems}}
-{{#isMaxItems}}
-      if longer?(length(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMaxItems}}
-{{#isMinProperties}}
-      if shorter?(map_size(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMinProperties}}
-{{#isMaxProperties}}
-      if longer?(map_size(field), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
-{{/isMaxProperties}}
+      if {{{checkCondition}}}, do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")
 {{/checks}}
 {{#hasNestedModel}}
       validate_value(field, path <> ".")

@@ -303,4 +303,22 @@ class ConstraintChecksTest {
     final Map<String, Object> ext = (Map<String, Object>) Objects.requireNonNull(view.get("vendorExtensions"));
     assertEquals("\\$parent", ext.get("wireLiteral"));
   }
+
+  @Test
+  void everyCheckIsSpelledWithTheKeywordItIs() {
+    final Map<String, Object> pattern = new java.util.HashMap<>(Map.of("isPattern", true));
+    final Map<String, Object> maxItems = new java.util.HashMap<>(Map.of("isMaxItems", true));
+    final CodegenModel model = new CodegenModel();
+    model.vendorExtensions.put(
+        "constraintProps", List.of(Map.of("checks", List.of(pattern, maxItems))));
+    ConstraintChecks.spell(List.of(model), (keyword, check) -> check.put("spelled", keyword));
+    assertEquals("pattern", pattern.get("spelled"));
+    assertEquals("maxItems", maxItems.get("spelled"));
+  }
+
+  @Test
+  void aCheckWithoutAKeywordIsRefused() {
+    org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalArgumentException.class, () -> ConstraintChecks.keywordOf(Map.of("limit", "3")));
+  }
 }
