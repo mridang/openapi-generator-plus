@@ -255,6 +255,7 @@ class petstore_client.models.model2fa_settings_value_value.Model2faSettingsValue
 class petstore_client.models.moments.Moments(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.native_values.NativeValues(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.nested_map_holder.NestedMapHolder(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.network.Network(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.note.Note(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.nullable_balance.NullableBalance(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.nullable_containers.NullableContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -262,6 +263,10 @@ class petstore_client.models.number_choice.NumberChoice(petstore_client._types.A
 class petstore_client.models.order.Order(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.packet.Packet(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel.Parcel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.parcel_list.ParcelList(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.parcel_seal.ParcelSeal(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.parcel_seal_keyed.ParcelSealKeyed(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet.Pet(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_after_page.PetAfterPage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.pet_archive_page.PetArchivePage(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -293,6 +298,7 @@ class petstore_client.models.price_bounds.PriceBounds(petstore_client._types.Api
 class petstore_client.models.priority.Priority(int, enum.Enum)
 class petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.project_not_found.ProjectNotFound(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.range.Range(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rank.Rank(int, enum.Enum)
 class petstore_client.models.reading.Reading(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_inline_level.ReadingInlineLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -487,6 +493,7 @@ export petstore_client.Model2faSettingsValueValue = petstore_client.models.model
 export petstore_client.Moments = petstore_client.models.moments.Moments
 export petstore_client.NativeValues = petstore_client.models.native_values.NativeValues
 export petstore_client.NestedMapHolder = petstore_client.models.nested_map_holder.NestedMapHolder
+export petstore_client.Network = petstore_client.models.network.Network
 export petstore_client.NetworkException = petstore_client.errors.network_exception.NetworkException
 export petstore_client.NetworkTimeoutException = petstore_client.errors.network_timeout_exception.NetworkTimeoutException
 export petstore_client.NotFoundException = petstore_client.errors.not_found_exception.NotFoundException
@@ -504,6 +511,10 @@ export petstore_client.Page = petstore_client.page.Page
 export petstore_client.PaginationException = petstore_client.errors.pagination_exception.PaginationException
 export petstore_client.Paginator = petstore_client.paginator.Paginator
 export petstore_client.Parcel = petstore_client.models.parcel.Parcel
+export petstore_client.ParcelList = petstore_client.models.parcel_list.ParcelList
+export petstore_client.ParcelListParcelsItem = petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem
+export petstore_client.ParcelSeal = petstore_client.models.parcel_seal.ParcelSeal
+export petstore_client.ParcelSealKeyed = petstore_client.models.parcel_seal_keyed.ParcelSealKeyed
 export petstore_client.PayloadTooLargeException = petstore_client.errors.payload_too_large_exception.PayloadTooLargeException
 export petstore_client.PaymentRequiredException = petstore_client.errors.payment_required_exception.PaymentRequiredException
 export petstore_client.Pet = petstore_client.models.pet.Pet
@@ -541,6 +552,7 @@ export petstore_client.ProbeHealthProbeParameter = petstore_client.models.probe_
 export petstore_client.ProblemsApi = petstore_client.api.problems_api.ProblemsApi
 export petstore_client.ProblemsApiProtocol = petstore_client.api.problems_api.ProblemsApiProtocol
 export petstore_client.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.Range = petstore_client.models.range.Range
 export petstore_client.Rank = petstore_client.models.rank.Rank
 export petstore_client.Reading = petstore_client.models.reading.Reading
 export petstore_client.ReadingInlineLevel = petstore_client.models.reading_inline_level.ReadingInlineLevel
@@ -888,6 +900,7 @@ export petstore_client.models.Model2faSettingsValueValue = petstore_client.model
 export petstore_client.models.Moments = petstore_client.models.moments.Moments
 export petstore_client.models.NativeValues = petstore_client.models.native_values.NativeValues
 export petstore_client.models.NestedMapHolder = petstore_client.models.nested_map_holder.NestedMapHolder
+export petstore_client.models.Network = petstore_client.models.network.Network
 export petstore_client.models.Note = petstore_client.models.note.Note
 export petstore_client.models.NullableBalance = petstore_client.models.nullable_balance.NullableBalance
 export petstore_client.models.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
@@ -895,6 +908,10 @@ export petstore_client.models.NumberChoice = petstore_client.models.number_choic
 export petstore_client.models.Order = petstore_client.models.order.Order
 export petstore_client.models.Packet = petstore_client.models.packet.Packet
 export petstore_client.models.Parcel = petstore_client.models.parcel.Parcel
+export petstore_client.models.ParcelList = petstore_client.models.parcel_list.ParcelList
+export petstore_client.models.ParcelListParcelsItem = petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem
+export petstore_client.models.ParcelSeal = petstore_client.models.parcel_seal.ParcelSeal
+export petstore_client.models.ParcelSealKeyed = petstore_client.models.parcel_seal_keyed.ParcelSealKeyed
 export petstore_client.models.Pet = petstore_client.models.pet.Pet
 export petstore_client.models.PetAfterPage = petstore_client.models.pet_after_page.PetAfterPage
 export petstore_client.models.PetArchivePage = petstore_client.models.pet_archive_page.PetArchivePage
@@ -926,6 +943,7 @@ export petstore_client.models.PriceBounds = petstore_client.models.price_bounds.
 export petstore_client.models.Priority = petstore_client.models.priority.Priority
 export petstore_client.models.ProbeHealthProbeParameter = petstore_client.models.probe_health_probe_parameter.ProbeHealthProbeParameter
 export petstore_client.models.ProjectNotFound = petstore_client.models.project_not_found.ProjectNotFound
+export petstore_client.models.Range = petstore_client.models.range.Range
 export petstore_client.models.Rank = petstore_client.models.rank.Rank
 export petstore_client.models.Reading = petstore_client.models.reading.Reading
 export petstore_client.models.ReadingInlineLevel = petstore_client.models.reading_inline_level.ReadingInlineLevel
@@ -3459,6 +3477,10 @@ petstore_client.models.nested_map_holder.NestedMapHolder.__init__(self, /, **dat
 petstore_client.models.nested_map_holder.NestedMapHolder.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.nested_map_holder.NestedMapHolder.model_config: dict
 petstore_client.models.nested_map_holder.NestedMapHolder.scopes: dict[str, dict[str, petstore_client.models.tag.Tag]] | None
+petstore_client.models.network.Network.__init__(self, /, **data: Any) -> None
+petstore_client.models.network.Network.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.network.Network.model_config: dict
+petstore_client.models.network.Network.name: str | None
 petstore_client.models.note.Note.__init__(self, /, **data: Any) -> None
 petstore_client.models.note.Note.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.note.Note.model_config: dict
@@ -3502,6 +3524,30 @@ petstore_client.models.parcel.Parcel.classvar discriminator_value_class_map: dic
 petstore_client.models.parcel.Parcel.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.parcel.Parcel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.parcel.Parcel.model_config: dict
+petstore_client.models.parcel_list.ParcelList.__init__(self, /, **data: Any) -> None
+petstore_client.models.parcel_list.ParcelList.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.parcel_list.ParcelList.model_config: dict
+petstore_client.models.parcel_list.ParcelList.page_size: int | None
+petstore_client.models.parcel_list.ParcelList.parcels: list[petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem] | None
+petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem.__init__(self, /, **data: Any) -> None
+petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem.id: str | None
+petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem.model_config: dict
+petstore_client.models.parcel_list_parcels_item.ParcelListParcelsItem.weight: int | None
+petstore_client.models.parcel_seal.ParcelSeal.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.parcel_seal.ParcelSeal.__init__(self, /, **data: Any) -> None
+petstore_client.models.parcel_seal.ParcelSeal.actual_instance: petstore_client.models.parcel_seal_keyed.ParcelSealKeyed | object | None
+petstore_client.models.parcel_seal.ParcelSeal.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.parcel_seal.ParcelSeal.classmethod get_discriminator_value(cls, obj: dict[str, Any]) -> str
+petstore_client.models.parcel_seal.ParcelSeal.classvar discriminator_value_class_map: dict[str, str]
+petstore_client.models.parcel_seal.ParcelSeal.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.parcel_seal.ParcelSeal.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.parcel_seal.ParcelSeal.model_config: dict
+petstore_client.models.parcel_seal_keyed.ParcelSealKeyed.__init__(self, /, **data: Any) -> None
+petstore_client.models.parcel_seal_keyed.ParcelSealKeyed.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.parcel_seal_keyed.ParcelSealKeyed.key: str
+petstore_client.models.parcel_seal_keyed.ParcelSealKeyed.kind: str
+petstore_client.models.parcel_seal_keyed.ParcelSealKeyed.model_config: dict
 petstore_client.models.pet.Pet.__init__(self, /, **data: Any) -> None
 petstore_client.models.pet.Pet.category: petstore_client.models.category.Category | None
 petstore_client.models.pet.Pet.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -3701,6 +3747,11 @@ petstore_client.models.project_not_found.ProjectNotFound.code: int | None
 petstore_client.models.project_not_found.ProjectNotFound.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.project_not_found.ProjectNotFound.message: str | None
 petstore_client.models.project_not_found.ProjectNotFound.model_config: dict
+petstore_client.models.range.Range.__init__(self, /, **data: Any) -> None
+petstore_client.models.range.Range.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.range.Range.max: str | None
+petstore_client.models.range.Range.min: str | None
+petstore_client.models.range.Range.model_config: dict
 petstore_client.models.rank.Rank.HIGH = 3
 petstore_client.models.rank.Rank.LOW = 1
 petstore_client.models.rank.Rank.MEDIUM = 2
@@ -4164,6 +4215,10 @@ petstore_client.models.workspace.Workspace.channels: petstore_client.models.work
 petstore_client.models.workspace.Workspace.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.workspace.Workspace.fallback: petstore_client.models.default.Default | None
 petstore_client.models.workspace.Workspace.model_config: dict
+petstore_client.models.workspace.Workspace.parcels: petstore_client.models.parcel_list.ParcelList | None
+petstore_client.models.workspace.Workspace.route: petstore_client.models.network.Network | None
+petstore_client.models.workspace.Workspace.seal: petstore_client.models.parcel_seal.ParcelSeal | None
+petstore_client.models.workspace.Workspace.span: petstore_client.models.range.Range | None
 petstore_client.models.workspace.Workspace.stage: petstore_client.models.environment.Environment | None
 petstore_client.models.workspace.Workspace.worker: petstore_client.models.thread.Thread | None
 petstore_client.models.workspace_channels.WorkspaceChannels.__init__(self, *args: Any, **kwargs: Any) -> None

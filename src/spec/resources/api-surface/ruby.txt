@@ -2113,6 +2113,15 @@ Petstore::Client::Models::NestedMapHolder::JSON_KEY_MAP = Hash
 Petstore::Client::Models::NestedMapHolder::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::NestedMapHolder::OPENAPI_TYPES = Hash
 Petstore::Client::Models::NestedMapHolder::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Network#attribute name?: String
+Petstore::Client::Models::Network#inspect() [doc return: String]
+Petstore::Client::Models::Network#to_s()
+Petstore::Client::Models::Network#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Network]
+Petstore::Client::Models::Network::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Network::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Network::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Network::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Network::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Note#attribute text?: String
 Petstore::Client::Models::Note#inspect() [doc return: String]
 Petstore::Client::Models::Note#to_s()
@@ -2194,6 +2203,44 @@ Petstore::Client::Models::Parcel.openapi_discriminator_name()
 Petstore::Client::Models::Parcel.openapi_one_of()
 Petstore::Client::Models::Parcel.packet_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::Parcel.serialize_oneof(value)
+Petstore::Client::Models::ParcelList#attribute page_size?: Integer
+Petstore::Client::Models::ParcelList#attribute parcels?: Array<ParcelListParcelsItem>
+Petstore::Client::Models::ParcelList#inspect() [doc return: String]
+Petstore::Client::Models::ParcelList#to_s()
+Petstore::Client::Models::ParcelList#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ParcelList]
+Petstore::Client::Models::ParcelList::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ParcelList::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ParcelList::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ParcelList::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ParcelList::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ParcelListParcelsItem#attribute id?: String
+Petstore::Client::Models::ParcelListParcelsItem#attribute weight?: Integer
+Petstore::Client::Models::ParcelListParcelsItem#inspect() [doc return: String]
+Petstore::Client::Models::ParcelListParcelsItem#to_s()
+Petstore::Client::Models::ParcelListParcelsItem#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ParcelListParcelsItem]
+Petstore::Client::Models::ParcelListParcelsItem::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ParcelListParcelsItem::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ParcelListParcelsItem::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ParcelListParcelsItem::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ParcelListParcelsItem::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::ParcelSeal.as_parcel_seal_keyed(value) [doc param value: Object; return: ParcelSealKeyed, nil]
+Petstore::Client::Models::ParcelSeal.build(data) [doc param data: Object; return: Object]
+Petstore::Client::Models::ParcelSeal.from_parcel_seal_keyed(variant) [doc param variant: ParcelSealKeyed; raise: ArgumentError; return: ParcelSealKeyed]
+Petstore::Client::Models::ParcelSeal.openapi_discriminator_mapping()
+Petstore::Client::Models::ParcelSeal.openapi_discriminator_name()
+Petstore::Client::Models::ParcelSeal.openapi_one_of()
+Petstore::Client::Models::ParcelSeal.parcel_seal_keyed_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::ParcelSeal.serialize_oneof(value)
+Petstore::Client::Models::ParcelSealKeyed#attribute key: String
+Petstore::Client::Models::ParcelSealKeyed#attribute kind: String
+Petstore::Client::Models::ParcelSealKeyed#inspect() [doc return: String]
+Petstore::Client::Models::ParcelSealKeyed#to_s()
+Petstore::Client::Models::ParcelSealKeyed#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ParcelSealKeyed]
+Petstore::Client::Models::ParcelSealKeyed::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ParcelSealKeyed::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ParcelSealKeyed::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ParcelSealKeyed::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ParcelSealKeyed::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Pet#attribute category?: Category
 Petstore::Client::Models::Pet#attribute homepage_url?: String
 Petstore::Client::Models::Pet#attribute id?: Integer
@@ -2530,6 +2577,16 @@ Petstore::Client::Models::ProjectNotFound::JSON_KEY_MAP = Hash
 Petstore::Client::Models::ProjectNotFound::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::ProjectNotFound::OPENAPI_TYPES = Hash
 Petstore::Client::Models::ProjectNotFound::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Range#attribute max?: String
+Petstore::Client::Models::Range#attribute min?: String
+Petstore::Client::Models::Range#inspect() [doc return: String]
+Petstore::Client::Models::Range#to_s()
+Petstore::Client::Models::Range#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Range]
+Petstore::Client::Models::Range::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Range::JSON_KEY_MAP = Hash
+Petstore::Client::Models::Range::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::Range::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Range::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Rank.all_vars()
 Petstore::Client::Models::Rank.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Rank::HIGH = 3
@@ -3269,6 +3326,10 @@ Petstore::Client::Models::Workspace#attribute accept?: String
 Petstore::Client::Models::Workspace#attribute attachment?: File
 Petstore::Client::Models::Workspace#attribute channels?: WorkspaceChannels
 Petstore::Client::Models::Workspace#attribute fallback?: Default
+Petstore::Client::Models::Workspace#attribute parcels?: ParcelList
+Petstore::Client::Models::Workspace#attribute route?: Network
+Petstore::Client::Models::Workspace#attribute seal?: ParcelSeal
+Petstore::Client::Models::Workspace#attribute span?: Range
 Petstore::Client::Models::Workspace#attribute stage?: Environment
 Petstore::Client::Models::Workspace#attribute worker?: Thread
 Petstore::Client::Models::Workspace#inspect() [doc return: String]
@@ -3720,6 +3781,7 @@ class Petstore::Client::Models::Model2faSettingsValueValue::Composite
 class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
 class Petstore::Client::Models::NestedMapHolder < Dry::Struct
+class Petstore::Client::Models::Network < Dry::Struct
 class Petstore::Client::Models::Note < Dry::Struct
 class Petstore::Client::Models::NullableBalance < Dry::Struct
 class Petstore::Client::Models::NullableContainers < Dry::Struct
@@ -3727,6 +3789,9 @@ class Petstore::Client::Models::NumberChoice < Dry::Struct
 class Petstore::Client::Models::Order < Dry::Struct
 class Petstore::Client::Models::Order::StatusEnum
 class Petstore::Client::Models::Packet < Dry::Struct
+class Petstore::Client::Models::ParcelList < Dry::Struct
+class Petstore::Client::Models::ParcelListParcelsItem < Dry::Struct
+class Petstore::Client::Models::ParcelSealKeyed < Dry::Struct
 class Petstore::Client::Models::Pet < Dry::Struct
 class Petstore::Client::Models::Pet::StatusEnum
 class Petstore::Client::Models::PetAfterPage < Dry::Struct
@@ -3758,6 +3823,7 @@ class Petstore::Client::Models::PostNoteRequest < Dry::Struct
 class Petstore::Client::Models::PriceBounds < Dry::Struct
 class Petstore::Client::Models::Priority
 class Petstore::Client::Models::ProjectNotFound < Dry::Struct
+class Petstore::Client::Models::Range < Dry::Struct
 class Petstore::Client::Models::Rank
 class Petstore::Client::Models::Reading < Dry::Struct
 class Petstore::Client::Models::ReadingInlineLevel::Composite
@@ -3874,6 +3940,7 @@ module Petstore::Client::Models::LabelFilter
 module Petstore::Client::Models::LabelOrNote
 module Petstore::Client::Models::Model2faSettingsValueValue
 module Petstore::Client::Models::Parcel
+module Petstore::Client::Models::ParcelSeal
 module Petstore::Client::Models::PetFood
 module Petstore::Client::Models::PetTreatment
 module Petstore::Client::Models::ProbeHealthProbeParameter
