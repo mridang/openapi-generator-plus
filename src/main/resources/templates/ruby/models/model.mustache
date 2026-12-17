@@ -10,12 +10,12 @@ require_relative '../types'
 {{#models}}
 {{#model}}
 {{#vendorExtensions.decided}}
-{{#defaultedTypes}}
-require_relative '{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
-{{/defaultedTypes}}
-{{#parent}}
-require '{{modulePath}}/models/{{#lambda.rubySnake}}{{{.}}}{{/lambda.rubySnake}}'
-{{/parent}}
+{{#defaultedFiles}}
+require_relative '{{{.}}}'
+{{/defaultedFiles}}
+{{#parentFile}}
+require '{{modulePath}}/models/{{{.}}}'
+{{/parentFile}}
 {{/vendorExtensions.decided}}
 {{/model}}
 {{/models}}
@@ -91,7 +91,7 @@ module {{moduleName}}
             Array<ByteArray>
         {{/bytesList}}
         {{^bytesKind}}
-            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}{{/freeForm}}
+            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{compactTypeText}}}{{/anyType}}{{/freeForm}}
         {{/bytesKind}}
         {{/variants}}
           ]
@@ -160,7 +160,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [{{{typeText}}}, nil] +value+ when it is a {{{typeText}}}, else nil
-        def as_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(value)
+        def as_{{snakeName}}(value)
           value if value.is_a?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
@@ -168,7 +168,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}_variant?(value)
+        def {{snakeName}}_variant?(value)
           value.is_a?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
@@ -178,7 +178,7 @@ module {{moduleName}}
         # @param variant [{{{typeText}}}] the variant
         # @return [{{{typeText}}}] +variant+
         # @raise [ArgumentError] if +variant+ is not a {{{typeText}}}
-        def from_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(variant)
+        def from_{{snakeName}}(variant)
           return variant if variant.is_a?(::{{moduleName}}::Models::{{{typeText}}})
 
           raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
@@ -321,7 +321,7 @@ module {{moduleName}}
         def openapi_any_of
           %i[
         {{#variants}}
-            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{#lambda.noSpaces}}{{{typeText}}}{{/lambda.noSpaces}}{{/anyType}}{{/freeForm}}
+            {{#freeForm}}Object{{/freeForm}}{{^freeForm}}{{#anyType}}AnyType{{/anyType}}{{^anyType}}{{{compactTypeText}}}{{/anyType}}{{/freeForm}}
         {{/variants}}
           ].uniq
         end
@@ -351,7 +351,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [{{{typeText}}}, nil] the retained {{{typeText}}}, or nil
-        def as_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(value)
+        def as_{{snakeName}}(value)
           matched_instances(value).find { |instance| instance.is_a?(::{{moduleName}}::Models::{{{typeText}}}) }
         end
 
@@ -359,7 +359,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}_variant?(value)
+        def {{snakeName}}_variant?(value)
           matched_instances(value).any?(::{{moduleName}}::Models::{{{typeText}}})
         end
 
@@ -369,7 +369,7 @@ module {{moduleName}}
         # @param variant [{{{typeText}}}] the variant
         # @return [{{{typeText}}}] +variant+
         # @raise [ArgumentError] if +variant+ is not a {{{typeText}}}
-        def from_{{#lambda.rubySnake}}{{name}}{{/lambda.rubySnake}}(variant)
+        def from_{{snakeName}}(variant)
           return variant if variant.is_a?(::{{moduleName}}::Models::{{{typeText}}})
 
           raise ArgumentError, "Expected a {{{typeText}}} for {{classname}}, got #{variant.class}"
@@ -766,7 +766,7 @@ module {{moduleName}}
       # @return [Object] Write-only property.
       {{/writeOnly}}
       {{#emptyDefault}}
-      {{name}}_default = {{#lambda.unfrozen}}{{{defaultText}}}{{/lambda.unfrozen}} #: {{#lambda.rbsType}}{{{storedTypeText}}}{{/lambda.rbsType}}
+      {{name}}_default = {{{unfrozenDefaultText}}} #: {{{storedSignatureType}}}
       {{/emptyDefault}}
       {{#required}}
       attribute :{{name}}, {{#shape.tuple}}Types::Instance(::{{moduleName}}::Models::{{{typeText}}}){{#nullable}}.optional{{/nullable}}{{/shape.tuple}}{{^shape.tuple}}{{#nullable}}Types::Any{{/nullable}}{{^nullable}}Types::Required{{/nullable}}{{/shape.tuple}}{{#defaultText}}.default({{#emptyDefault}}{{name}}_default.freeze{{/emptyDefault}}{{^emptyDefault}}{{{.}}}{{/emptyDefault}}){{/defaultText}}

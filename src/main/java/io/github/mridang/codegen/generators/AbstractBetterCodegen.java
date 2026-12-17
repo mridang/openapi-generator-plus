@@ -1071,7 +1071,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
-        objs.put("decided", DecidedClient.of(objs));
+        objs.put("decided", decidedClient(DecidedClient.of(objs)));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -1233,7 +1233,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new MultipleSuccessResponsesRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         detectSecuritySchemes(openAPI);
         final List<Map<String, Object>> sharedClientSchemes = securityRequirements.schemeCredentials(openAPI);
-        additionalProperties.put("decided", DecidedClient.of(additionalProperties));
+        additionalProperties.put("decided", decidedClient(DecidedClient.of(additionalProperties)));
         additionalProperties.put("clientSchemes", sharedClientSchemes);
         additionalProperties.put("hasClientSchemes", !sharedClientSchemes.isEmpty());
         final List<Map<String, Object>> sharedSchemeDescriptions = securityRequirements.schemeDescriptions(openAPI);
@@ -8113,6 +8113,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 enumVals.add(ev);
                             }
                             EnumMembers.dedupe(enumVals, "name");
+                            for (final Map<String, String> ev : enumVals) {
+                                ev.put("constantName", serverEnumMemberName(String.valueOf(ev.get("name"))));
+                            }
                             // Precomputed lowercase form so templates can use
                             // {{nameLowercase}} instead of invoking
                             // {{#lambda.lowercase}}{{name}}{{/lambda.lowercase}}.
@@ -8140,6 +8143,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         operations.put("serverTypeDefs", serverTypeDefs);
         operations.put("hasServerTypeDefs", !serverTypeDefs.isEmpty());
+    }
+
+    private DecidedClient decidedClient(DecidedClient client) {
+        return client.commenting(text -> docText().comment(text, "// "));
+    }
+
+    /** How this language writes the constant of one admitted value of a server variable. */
+    protected String serverEnumMemberName(String name) {
+        return name;
+    }
+
+    /** How this language spells the names and literals of its client-side validator. */
+    protected ConstraintSpelling constraintSpelling() {
+        return ConstraintSpelling.plain();
     }
 
     /** Puts a non-blank tag carrier value under {@code key}, HTML entities decoded. */
@@ -9992,6 +10009,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         RecursionIndirection.apply(result, modelDescriptor());
         // D189: the models the opt-in constraint validator checks, for its supporting file.
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
+        constraintModels.forEach(constraintSpelling()::spell);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put(
                 "constraintModelsBySubtype", ConstraintChecks.bySubtypeFirst(constraintModels));

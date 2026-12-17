@@ -161,7 +161,6 @@ dart/api/options.mustache	section:pluralExamples	1
 dart/api/options.mustache	section:requiredNullable	1
 dart/api/options_barrel.mustache	section:exports	1
 dart/api/response_headers.mustache	lambda:dartDocLines	2
-dart/api_info.mustache	lambda:slashComment	2
 dart/api_info.mustache	section:appDescriptionProse	1
 dart/auth/scheme_authenticator.mustache	section:envVars	1
 dart/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
@@ -172,9 +171,6 @@ dart/barrel.mustache	section:hasClientAuthMethod	1
 dart/barrel.mustache	section:hasOAuth2TokenManager	1
 dart/barrel.mustache	section:perSchemeAuthModules	1
 dart/barrel.mustache	section:perSchemeOAuthModules	1
-dart/client.mustache	lambda:uppercase	1
-dart/constraint_validator.mustache	lambda:camelcase	2
-dart/constraint_validator.mustache	lambda:pascalcase	2
 dart/constraint_validator.mustache	section:checks	2
 dart/constraint_validator.mustache	section:dartConstraintHasDecimal	1
 dart/constraint_validator.mustache	section:dartConstraintHasMaxSize	1
@@ -196,7 +192,6 @@ dart/constraint_validator.mustache	section:isMinProperties	1
 dart/constraint_validator.mustache	section:isMinimum	1
 dart/constraint_validator.mustache	section:isMultipleOf	1
 dart/constraint_validator.mustache	section:isPattern	2
-dart/constraint_validator.mustache	section:limitBeyondDouble	8
 dart/constraint_validator.mustache	section:vendorExtensions.constraintProps	2
 dart/deserialize_arg.mustache	section:isByteArray	2
 dart/deserialize_arg.mustache	section:isDate	2
@@ -216,7 +211,6 @@ dart/deserialize_arg.mustache	section:vendorExtensions.isUnionItem	2
 dart/errors/schema_exception.mustache	section:parentIsApi	1
 dart/errors/schema_exception.mustache	section:parentIsFamily	4
 dart/errors/schema_exception.mustache	section:statuses	1
-dart/models/decode.mustache	lambda:camelcase	1
 dart/models/decode.mustache	section:bytes	1
 dart/models/decode.mustache	section:castable	1
 dart/models/decode.mustache	section:date	1
@@ -241,7 +235,6 @@ dart/models/encode_close.mustache	section:decimalString	1
 dart/models/encode_close.mustache	section:duration	1
 dart/models/encode_close.mustache	section:union	1
 dart/models/encode_close.mustache	section:uuid	1
-dart/models/encode_open.mustache	lambda:camelcase	1
 dart/models/encode_open.mustache	section:bytes	1
 dart/models/encode_open.mustache	section:decimalString	1
 dart/models/encode_open.mustache	section:duration	1
@@ -250,7 +243,6 @@ dart/models/model.mustache	section:map	4
 dart/models/model.mustache	section:projected	2
 dart/models/model.mustache	section:union	4
 dart/models/model.mustache	section:vendorExtensions.pluralExamples	1
-dart/models/read.mustache	lambda:camelcase	1
 dart/models/read.mustache	section:bytes	3
 dart/models/read.mustache	section:castable	3
 dart/models/read.mustache	section:date	1
@@ -332,13 +324,9 @@ dart/test/object_serializer_test.mustache	section:isFloat	2
 dart/test/object_serializer_test.mustache	section:model.vars	2
 dart/test/object_serializer_test.mustache	section:model.vendorExtensions.isTuple	2
 dart/tuple_model.mustache	lambda:camelcase	2
-dart/union_variant.mustache	lambda:camelcase	2
-dart/union_variant.mustache	lambda:pascalcase	4
 dart/union_variant.mustache	section:bytes	1
 dart/union_variant.mustache	section:list	1
 dart/union_variant.mustache	section:map	2
-dart/union_variant_values.mustache	lambda:camelcase	2
-dart/union_variant_values.mustache	lambda:pascalcase	4
 dart/union_variant_values.mustache	section:bytes	1
 dart/union_variant_values.mustache	section:list	1
 dart/union_variant_values.mustache	section:map	2
@@ -875,7 +863,6 @@ node/api/options.mustache	section:isNullable	1
 node/api/options.mustache	section:modelImports	1
 node/api/options.mustache	section:pluralExamples	1
 node/api/options_index.mustache	section:exports	1
-node/api_info.mustache	lambda:slashComment	2
 node/api_info.mustache	section:appDescriptionProse	1
 node/auth/scheme_authenticator.mustache	section:constructorParams	1
 node/auth/scheme_authenticator.mustache	section:hasOAuth2MetadataUrl	1
@@ -1066,7 +1053,6 @@ php/api/operation_prelude.mustache	section:isExplode	4
 php/api/operation_prelude.mustache	section:isUuid	5
 php/api/operation_prelude.mustache	section:vendorExtensions.op.optionsParamRequired	7
 php/api/operation_prelude.mustache	section:vendorExtensions.phpStringTyped	5
-php/api/options.mustache	lambda:docTagValue	1
 php/api/options.mustache	section:exampleLines	1
 php/api/options.mustache	section:hasAuthField	3
 php/api/options.mustache	section:hasDocType	1
@@ -1093,7 +1079,6 @@ php/auth/scheme_authenticator.mustache	section:sensitive	1
 php/auth/scheme_authenticator.mustache	section:superArgs	1
 php/client.mustache	section:schemeCredentials	6
 php/composer.mustache	section:emitUnitTests	4
-php/constraint_validator.mustache	lambda:phpRegex	1
 php/constraint_validator.mustache	section:checks	1
 php/constraint_validator.mustache	section:constraintModels	1
 php/constraint_validator.mustache	section:constraintModelsBySubtype	2
@@ -1127,7 +1112,6 @@ php/models/model.mustache	section:int32Scalar	1
 php/models/model.mustache	section:vendorExtensions.pluralExamples	2
 php/models/model.mustache	section:writesNullTyped	1
 php/phpstan_neon.mustache	section:emitUnitTests	4
-php/readme.mustache	lambda:lowercase	2
 php/readme.mustache	section:appSummary	1
 php/readme.mustache	section:authorsText	1
 php/readme.mustache	section:credentialSchemeEnvVars	2
@@ -1142,7 +1126,6 @@ php/servers.mustache	section:serverDescription	3
 php/servers.mustache	section:serverName	2
 php/servers.mustache	section:varDescription	2
 php/servers.mustache	section:varEnumValues	1
-php/skills.mustache	lambda:lowercase	1
 php/skills.mustache	section:credentialSchemeEnvVars	2
 php/skills.mustache	section:hasAnyOAuth2	1
 php/skills.mustache	section:hasOAuth2Implicit	1
@@ -1301,7 +1284,6 @@ python/test/test_scheme_authenticators.mustache	section:isBasic	2
 python/test/test_scheme_authenticators.mustache	section:isBearer	2
 python/test/test_scheme_authenticators.mustache	section:oauth2MetadataUrlSchemes	1
 python/test/test_scheme_authenticators.mustache	section:perSchemeAuthEntries	2
-ruby/api/api.mustache	lambda:rubyConst	2
 ruby/api/api.mustache	section:enumValues	2
 ruby/api/api.mustache	section:hasEnumValues	2
 ruby/api/api.mustache	section:hasVariables	3
@@ -1315,8 +1297,6 @@ ruby/api/api.mustache	section:tagExternalDocs	1
 ruby/api/api.mustache	section:tagParent	1
 ruby/api/api.mustache	section:tagSummary	1
 ruby/api/api.mustache	section:vendorExtensions.deserializeReturnType	2
-ruby/api/api_rbs.mustache	lambda:rbsApiType	29
-ruby/api/api_rbs.mustache	lambda:rubyConst	1
 ruby/api/api_rbs.mustache	section:enumValues	1
 ruby/api/api_rbs.mustache	section:hasEnumValues	1
 ruby/api/api_rbs.mustache	section:hasVariables	1
@@ -1351,9 +1331,6 @@ ruby/auth/scheme_authenticator.mustache	section:schemeDeprecated	2
 ruby/auth/scheme_authenticator.mustache	section:superArgs	2
 ruby/auth/scheme_authenticator_rbs.mustache	section:hasOAuth2MetadataUrl	2
 ruby/auth/scheme_authenticator_rbs.mustache	section:isOAuth	2
-ruby/constraint_validator.mustache	lambda:rubyNumber	10
-ruby/constraint_validator.mustache	lambda:rubySnake	5
-ruby/constraint_validator.mustache	lambda:uppercase	2
 ruby/constraint_validator.mustache	section:checks	2
 ruby/constraint_validator.mustache	section:constraintModels	4
 ruby/constraint_validator.mustache	section:hasConstraintModels	2
@@ -1377,7 +1354,6 @@ ruby/errors/pagination_error.mustache	section:apiErrorParentFile	1
 ruby/errors/schema_error.mustache	section:parentIsFamily	1
 ruby/errors/schema_error.mustache	section:statuses	1
 ruby/errors/serialization_error.mustache	section:apiErrorParentFile	1
-ruby/gem.mustache	lambda:rubySnake	1
 ruby/gem.mustache	section:errorSchemas	1
 ruby/gem.mustache	section:hasAnyOAuth2	1
 ruby/gem.mustache	section:hasAnyOptionsClasses	1
@@ -1387,8 +1363,6 @@ ruby/gem.mustache	section:optionsRequires	1
 ruby/gemspec.mustache	section:authorList	1
 ruby/gemspec.mustache	section:hasAuthorList	2
 ruby/gemspec.mustache	section:licenseIsSpdx	2
-ruby/infrastructure_rbs.mustache	lambda:rubySnake	2
-ruby/infrastructure_rbs.mustache	lambda:uppercase	1
 ruby/infrastructure_rbs.mustache	section:brandedErrorRoot	1
 ruby/infrastructure_rbs.mustache	section:checks	1
 ruby/infrastructure_rbs.mustache	section:constraintModels	2
@@ -1399,10 +1373,6 @@ ruby/infrastructure_rbs.mustache	section:hasOAuth2Implicit	1
 ruby/infrastructure_rbs.mustache	section:hasOpenIdConnect	1
 ruby/infrastructure_rbs.mustache	section:isPattern	1
 ruby/infrastructure_rbs.mustache	section:vendorExtensions.constraintProps	1
-ruby/models/model.mustache	lambda:noSpaces	2
-ruby/models/model.mustache	lambda:rbsType	1
-ruby/models/model.mustache	lambda:rubySnake	8
-ruby/models/model.mustache	lambda:unfrozen	1
 ruby/models/model.mustache	section:any	1
 ruby/models/model.mustache	section:bytes	5
 ruby/models/model.mustache	section:decimalString	1
@@ -1415,8 +1385,6 @@ ruby/models/model.mustache	section:map	1
 ruby/models/model.mustache	section:uri	1
 ruby/models/model.mustache	section:uuid	5
 ruby/models/model.mustache	section:vendorExtensions.pluralExamples	1
-ruby/models/model_rbs.mustache	lambda:rbsType	3
-ruby/models/model_rbs.mustache	lambda:rubySnake	6
 ruby/models/model_rbs.mustache	section:any	1
 ruby/models/model_rbs.mustache	section:bytes	1
 ruby/models/model_rbs.mustache	section:uuid	1

@@ -44,7 +44,7 @@ require '{{modulePath}}/errors/serialization_exception'
 require '{{modulePath}}/errors/oauth2_server_exception'
 require '{{modulePath}}/errors/oauth2_token_exception'
 {{#errorSchemas}}
-require '{{modulePath}}/errors/{{#lambda.rubySnake}}{{className}}{{/lambda.rubySnake}}'
+require '{{modulePath}}/errors/{{classFile}}'
 {{/errorSchemas}}
 require '{{modulePath}}/version'
 require '{{modulePath}}/types'

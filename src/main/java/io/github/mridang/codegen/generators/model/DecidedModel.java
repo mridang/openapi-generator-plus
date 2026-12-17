@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -630,6 +631,18 @@ public final class DecidedModel {
             return this;
         }
 
+        /** The stored type as an RBS signature writes it. */
+        public String storedSignatureType() {
+            return RbsSpelling.of(storedTypeText());
+        }
+
+        /** The default without its freezing calls, for a value that is frozen as a whole. */
+        @Nullable
+        public String unfrozenDefaultText() {
+            final String text = defaultText();
+            return text == null ? null : text.replace(".freeze", "");
+        }
+
         /**
          * The printed type of the value the field holds, for a language whose enum is a set of constants
          * and whose field therefore holds the raw value: {@link #typeText()} with each enum the type
@@ -1208,6 +1221,39 @@ public final class DecidedModel {
         }
 
         private String distinctTypeText = "";
+        private String constructorName = "";
+        private String accessorName = "";
+
+        /**
+         * Gives the variant the two names a language derives from its distinct type text.
+         *
+         * @param constructor the name of the constructor that wraps the variant
+         * @param accessor the part of the test and accessor names that names the variant
+         */
+        public void named(String constructor, String accessor) {
+            this.constructorName = constructor;
+            this.accessorName = accessor;
+        }
+
+        /** The name of the constructor that wraps the variant. */
+        public String constructorName() {
+            return constructorName;
+        }
+
+        /** The part of the test and accessor names that names the variant. */
+        public String accessorName() {
+            return accessorName;
+        }
+
+        /** The variant's name in snake case. */
+        public String snakeName() {
+            return NamingConvention.SNAKE_CASE.apply(name);
+        }
+
+        /** The type text with no whitespace. */
+        public String compactTypeText() {
+            return typeText.replaceAll("\\s+", "");
+        }
 
         void distinct(String text) {
             this.distinctTypeText = text;
@@ -1475,6 +1521,12 @@ public final class DecidedModel {
     }
 
     private List<String> defaultedTypes = List.of();
+
+    /** The names of the files that declare the models the field defaults name. */
+    public List<String> defaultedFiles() {
+        return defaultedTypes.stream().map(NamingConvention.SNAKE_CASE::apply)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     /**
      * The other models a field default names, sorted, as {@link #resolveDefaultedTypes} found them.
@@ -1820,6 +1872,11 @@ public final class DecidedModel {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    /** The type of the additional properties as an RBS signature writes it. */
+    public String additionalSignatureType() {
+        return RbsSpelling.of(additionalPropertiesType);
     }
 
     /** The printed type of additional properties, or null. */

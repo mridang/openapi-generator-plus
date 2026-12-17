@@ -22,7 +22,7 @@ module {{moduleName}}
     # Valid values for {{name}} in {{serverTypeName}}.
     module {{serverTypeName}}{{enumTypeName}}
 {{#enumValues}}
-      {{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}} = {{{literal}}}
+      {{{constantName}}} = {{{literal}}}
 {{/enumValues}}
     end
 {{/hasEnumValues}}
@@ -44,7 +44,7 @@ module {{moduleName}}
         super()
 {{#serverVariables}}
 {{#hasEnumValues}}
-        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{#lambda.rubyConst}}{{{name}}}{{/lambda.rubyConst}}{{^-last}}, {{/-last}}{{/enumValues}}]
+        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{^-last}}, {{/-last}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end

@@ -447,17 +447,17 @@ class BetterRubyCodegenTest {
     void aModelNameThatContainsObjectKeepsItsNameInRbs() {
         assertEquals(
                 "AuditLogObjectChangeResponse",
-                BetterRubyCodegen.replaceWord("AuditLogObjectChangeResponse", "Object", "untyped"));
+                io.github.mridang.codegen.generators.model.RbsSpelling.word("AuditLogObjectChangeResponse", "Object", "untyped"));
         assertEquals(
                 "ResolvedObjectsResponse",
-                BetterRubyCodegen.replaceWord("ResolvedObjectsResponse", "Object", "untyped"));
+                io.github.mridang.codegen.generators.model.RbsSpelling.word("ResolvedObjectsResponse", "Object", "untyped"));
     }
 
     @Test
     void aWholeObjectTypeInAGenericBecomesUntyped() {
         assertEquals(
                 "Hash[String, untyped]",
-                BetterRubyCodegen.replaceWord("Hash[String, Object]", "Object", "untyped"));
+                io.github.mridang.codegen.generators.model.RbsSpelling.word("Hash[String, Object]", "Object", "untyped"));
     }
 
     @Test

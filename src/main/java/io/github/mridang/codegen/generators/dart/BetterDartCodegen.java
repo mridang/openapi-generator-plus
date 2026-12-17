@@ -1386,6 +1386,41 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected io.github.mridang.codegen.generators.ConstraintSpelling constraintSpelling() {
+        return new io.github.mridang.codegen.generators.ConstraintSpelling(
+                name -> name,
+                (model, property) ->
+                        org.openapitools.codegen.utils.StringUtils.camelize(
+                                        model, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER)
+                                + org.openapitools.codegen.utils.StringUtils.camelize(property),
+                text -> text,
+                text -> text);
+    }
+
+    /** Names the constructor and the accessors of every variant of every union, from its distinct type. */
+    private void nameUnionVariants(final Map<String, ModelsMap> models) {
+        final Map<String, com.samskivert.mustache.Mustache.Lambda> lambdas = addMustacheLambdas().build();
+        final com.samskivert.mustache.Template camel = Mustache.compiler().escapeHTML(false)
+                .compile("{{#l}}{{{t}}}{{/l}}");
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final org.openapitools.codegen.model.ModelMap modelMap : modelsMap.getModels()) {
+                final Object view = modelMap.getModel().vendorExtensions.get("decided");
+                if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel)) {
+                    continue;
+                }
+                for (final io.github.mridang.codegen.generators.model.DecidedModel.Variant variant
+                        : ((io.github.mridang.codegen.generators.model.DecidedModel) view).variants()) {
+                    final String type = variant.distinctTypeText();
+                    variant.named(
+                            camel.execute(Map.of("l", java.util.Objects.requireNonNull(lambdas.get("camelcase")), "t", type)),
+                            camel.execute(Map.of("l", java.util.Objects.requireNonNull(lambdas.get("pascalcase")), "t", type)));
+                }
+            }
+        }
+    }
+
     /**
      * Continues a multi-line description inside a {@code ///} doc comment: every
      * line break is followed by the {@code ///} prefix, so the second line of a
@@ -1441,6 +1476,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        nameUnionVariants(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final Map<String, Object> extensions = modelMap.getModel().vendorExtensions;

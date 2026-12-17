@@ -175,7 +175,7 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
   ///
   /// The token is [accessToken], or what [tokenProvider] returns on every
   /// request (use it for a token that rotates or expires), or, when neither is
-  /// given, the value of the `{{#lambda.uppercase}}{{packageName}}{{/lambda.uppercase}}_TOKEN` environment variable read
+  /// given, the value of the `{{decided.packageNameUpperCased}}_TOKEN` environment variable read
   /// now. When no token is found the client is not built: an [ArgumentError] is
   /// thrown.
   ///
