@@ -75,6 +75,8 @@ class ParcelSeal {
       );
     }
     switch (disc) {
+      case 'bare':
+        return ParcelSeal(json);
       case 'keyed':
         return ParcelSeal(ParcelSealKeyed.fromJson(json));
       default:

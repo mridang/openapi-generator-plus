@@ -575,6 +575,9 @@ class ModelRendererTest {
                 .collect(java.util.stream.Collectors.toList()));
         assertTrue(pet.allMapping().get(1).last());
         assertFalse(pet.allMapping().get(0).last());
+        assertTrue(pet.allMapping().get(0).plain());
+        assertFalse(pet.allMapping().get(1).plain());
+        assertFalse(pet.discriminatorMapping().get(0).plain());
     }
 
     @Test

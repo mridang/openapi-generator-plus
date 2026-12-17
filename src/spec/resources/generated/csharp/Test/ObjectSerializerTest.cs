@@ -4198,6 +4198,22 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
+            DisplayName = "a discriminated union decodes a value mapped to a variant with no properties as that plain object"
+        )]
+        [Trait("bhv", "unions701")]
+        public void ADiscriminatedUnionDecodesAValueMappedToAVariantWithNoPropertiesAsThatPlainObject()
+        {
+            ParcelSeal bare = _serializer.Deserialize<ParcelSeal>("{\"kind\":\"bare\"}")!;
+
+            Assert.Equal("bare", bare.AsObject()!["kind"].ToString());
+            Assert.IsType<ParcelSealKeyed>(
+                _serializer
+                    .Deserialize<ParcelSeal>("{\"kind\":\"keyed\",\"key\":\"k1\"}")!
+                    .ActualInstance
+            );
+        }
+
+        [Fact(
             DisplayName = "the then and else properties are optional and write back and the if condition is not enforced"
         )]
         [Trait("bhv", "models705")]

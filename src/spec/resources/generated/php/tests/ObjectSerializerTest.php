@@ -1810,6 +1810,17 @@ test('a discriminated union decodes a missing or unmapped discriminator as the d
 })->group('unions700');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('a discriminated union decodes a value mapped to a variant with no properties as that plain object', function (): void {
+    /** @var \PetstoreClient\Models\ParcelSeal $bare */
+    $bare = ObjectSerializer::deserialize('{"kind":"bare"}', \PetstoreClient\Models\ParcelSeal::class);
+    expect($bare->getActualInstance())->toBe(['kind' => 'bare']);
+
+    /** @var \PetstoreClient\Models\ParcelSeal $keyed */
+    $keyed = ObjectSerializer::deserialize('{"kind":"keyed","key":"k1"}', \PetstoreClient\Models\ParcelSeal::class);
+    expect($keyed->getActualInstance())->toBeInstanceOf(\PetstoreClient\Models\ParcelSealKeyed::class);
+})->group('unions701');
+
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the then and else properties are optional and write back and the if condition is not enforced', function (): void {
     /** @var \PetstoreClient\Models\Shipment $shipment */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

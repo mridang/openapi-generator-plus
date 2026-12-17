@@ -2698,6 +2698,19 @@ defmodule PetstoreClient.ObjectSerializerTest do
                )
     end
 
+    @tag bhv: "unions701"
+    test "a discriminated union decodes a value mapped to a variant with no properties as that plain object" do
+      assert PetstoreClient.ObjectSerializer.deserialize(~s({"kind":"bare"}), "ParcelSeal") == %{
+               "kind" => "bare"
+             }
+
+      assert %PetstoreClient.Models.ParcelSealKeyed{} =
+               PetstoreClient.ObjectSerializer.deserialize(
+                 ~s({"kind":"keyed","key":"k1"}),
+                 "ParcelSeal"
+               )
+    end
+
     @tag bhv: "models705"
     test "the then and else properties are optional and write back and the if condition is not enforced" do
       shipment =

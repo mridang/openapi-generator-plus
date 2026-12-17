@@ -67,6 +67,10 @@ public struct ParcelSeal: Codable, @unchecked Sendable {
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
     switch disc.kind {
+    case "bare":
+      let v = try ObjectSerializer.decodeFromData(rawData, as: AnyCodable.self)
+      self._value = v
+      return
     case "keyed":
       let v = try ObjectSerializer.decodeFromData(rawData, as: ParcelSealKeyed.self)
       self._value = v

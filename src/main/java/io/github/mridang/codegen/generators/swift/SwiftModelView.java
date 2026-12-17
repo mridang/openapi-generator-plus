@@ -286,7 +286,7 @@ public final class SwiftModelView {
         final String fallback = d.discriminatorDefault();
         final boolean defaulted = SwiftOperationView.truthy(fallback);
         final List<Map<String, Object>> cases = new ArrayList<>();
-        for (final var mapping : d.discriminatorMapping()) {
+        for (final var mapping : d.allMapping()) {
             cases.add(Map.of("value", mapping.value(), "typeName", mapping.typeName()));
         }
         return List.of(Map.of(

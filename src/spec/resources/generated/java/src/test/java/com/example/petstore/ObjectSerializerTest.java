@@ -3238,6 +3238,26 @@ class ObjectSerializerTest {
     }
 
     @Test
+    @Tag("unions701")
+    @DisplayName(
+        "a discriminated union decodes a value mapped to a variant with no properties as that plain"
+            + " object")
+    void discriminatedUnionDecodesAValueMappedToAVariantWithNoPropertiesAsThatPlainObject() {
+      com.example.petstore.models.ParcelSeal bare =
+          java.util.Objects.requireNonNull(
+              serializer.deserialize(
+                  "{\"kind\":\"bare\"}", com.example.petstore.models.ParcelSeal.class));
+      assertEquals(java.util.Map.of("kind", "bare"), bare.getActualInstance());
+      com.example.petstore.models.ParcelSeal keyed =
+          java.util.Objects.requireNonNull(
+              serializer.deserialize(
+                  "{\"kind\":\"keyed\",\"key\":\"k1\"}",
+                  com.example.petstore.models.ParcelSeal.class));
+      assertInstanceOf(
+          com.example.petstore.models.ParcelSealKeyed.class, keyed.getActualInstance());
+    }
+
+    @Test
     @Tag("models705")
     @DisplayName(
         "the then and else properties are optional and write back and the if condition is not"

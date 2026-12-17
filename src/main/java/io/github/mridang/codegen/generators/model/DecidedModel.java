@@ -1344,6 +1344,12 @@ public final class DecidedModel {
 
         Mapping(String value, String typeName, boolean last, String variantName, String variantType,
                 String fileName) {
+            this(value, typeName, last, variantName, variantType, fileName, false);
+        }
+
+        Mapping(String value, String typeName, boolean last, String variantName, String variantType,
+                String fileName, boolean plain) {
+            this.plain = plain;
             this.fileName = fileName;
             this.value = value;
             this.typeName = typeName;
@@ -1353,6 +1359,15 @@ public final class DecidedModel {
         }
 
         private final String fileName;
+        private final boolean plain;
+
+        /**
+         * True when the value selects a variant that is no model: a free-form object, which a
+         * language decodes as its plain object type and not through a model class.
+         */
+        public boolean plain() {
+            return plain;
+        }
 
         /** The file name of the selected model. */
         public String fileName() {
@@ -1450,7 +1465,7 @@ public final class DecidedModel {
         final List<Mapping> out = new ArrayList<>();
         for (Mapping entry : byValue.values()) {
             out.add(new Mapping(entry.value(), entry.typeName(), out.size() == byValue.size() - 1,
-                    entry.variantName(), entry.variantType(), entry.fileName()));
+                    entry.variantName(), entry.variantType(), entry.fileName(), entry.plain()));
         }
         return out;
     }

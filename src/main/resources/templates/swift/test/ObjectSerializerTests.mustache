@@ -1498,6 +1498,16 @@ import Testing
         #expect(box.isPacket)
     }
 
+    /* A discriminator value mapped to a variant with no properties decodes as that plain object (#456). */
+    // bhv: unions701
+    @Test("a discriminated union decodes a value mapped to a variant with no properties as that plain object")
+    func testADiscriminatedUnionDecodesAValueMappedToAVariantWithNoPropertiesAsThatPlainObject() throws {
+        let bare = try #require(try ObjectSerializer.deserialize("{\"kind\":\"bare\"}", as: ParcelSeal.self))
+        #expect(bare.isAnyCodable)
+        let keyed = try #require(try ObjectSerializer.deserialize("{\"kind\":\"keyed\",\"key\":\"k1\"}", as: ParcelSeal.self))
+        #expect(keyed.isParcelSealKeyed)
+    }
+
     /* The then and else properties are optional properties, the condition not enforced (#86). */
     // bhv: models705
     @Test("the then and else properties are optional and write back and the if condition is not enforced")

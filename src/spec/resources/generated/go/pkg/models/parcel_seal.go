@@ -92,6 +92,13 @@ func (o *ParcelSeal) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	switch discriminator {
+	case "bare":
+		var v any
+		if err := unmarshalValue(data, &v); err != nil {
+			return err
+		}
+		o.value = v
+		return nil
 	case "keyed":
 		var v ParcelSealKeyed
 		if err := unmarshalValue(data, &v); err != nil {

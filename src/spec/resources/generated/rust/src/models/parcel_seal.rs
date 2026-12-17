@@ -47,6 +47,11 @@ impl<'de> serde::Deserialize<'de> for ParcelSeal {
             D::Error::custom("missing discriminator field `kind` for ParcelSeal".to_string())
         })?;
         match discriminator {
+            "bare" => {
+                crate::object_serializer::from_json_text::<crate::json_value::JsonValue>(&text)
+                    .map(ParcelSeal::CrateJsonValueJsonValue)
+                    .map_err(D::Error::custom)
+            }
             "keyed" => crate::object_serializer::from_json_text::<ParcelSealKeyed>(&text)
                 .map(ParcelSeal::ParcelSealKeyed)
                 .map_err(D::Error::custom),

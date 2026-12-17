@@ -1854,6 +1854,27 @@ void main() {
     );
 
     test(
+      'a discriminated union decodes a value mapped to a variant with no properties as that plain object',
+      tags: ['unions701'],
+      () {
+        expect(
+          deserialize<ParcelSeal>(
+            '{"kind":"bare"}',
+            ParcelSeal.fromJson,
+          )!.actualInstance,
+          equals({'kind': 'bare'}),
+        );
+        expect(
+          deserialize<ParcelSeal>(
+            '{"kind":"keyed","key":"k1"}',
+            ParcelSeal.fromJson,
+          )!.isParcelSealKeyed,
+          isTrue,
+        );
+      },
+    );
+
+    test(
       'the then and else properties are optional and write back and the if condition is not enforced',
       tags: ['models705'],
       () {

@@ -1358,7 +1358,7 @@ public final class ModelRenderer {
             }
             for (DecidedModel.Variant v : variants) {
                 if (!v.reference() && e.getValue().key().equals(v.wireName())) {
-                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), ""));
+                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true));
                     break;
                 }
             }

@@ -2569,6 +2569,16 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("unions701")
+        @DisplayName("a discriminated union decodes a value mapped to a variant with no properties as that plain object")
+        fun aValueMappedToAVariantWithNoPropertiesDecodesAsThatPlainObject() {
+            val bare = serializer.deserialize<com.example.petstore.models.ParcelSeal>("{\"kind\":\"bare\"}")!!
+            assertEquals(mapOf("kind" to "bare"), bare.actualInstance)
+            val keyed = serializer.deserialize<com.example.petstore.models.ParcelSeal>("{\"kind\":\"keyed\",\"key\":\"k1\"}")!!
+            assertTrue(keyed.actualInstance is com.example.petstore.models.ParcelSealKeyed)
+        }
+
+        @Test
         @Tag("models705")
         @DisplayName("the then and else properties are optional and write back and the if condition is not enforced")
         fun conditionalBranchPropertiesAreOptionalProperties() {

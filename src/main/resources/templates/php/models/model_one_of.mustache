@@ -11,10 +11,10 @@ class {{classname}} implements \Ds\Hashable
 {{#mappingTables}}
     private const string DISCRIMINATOR_PROPERTY = '{{{property}}}';
 
-    /** @var array<string, class-string> */
+    /** @var array<string, class-string|'object'> */
     private const array DISCRIMINATOR_MAPPING = [
 {{#mappings}}
-        '{{{value}}}' => {{{typeName}}}::class{{separator}}
+        '{{{value}}}' => {{{reference}}}{{separator}}
 {{/mappings}}
     ];
 {{/mappingTables}}

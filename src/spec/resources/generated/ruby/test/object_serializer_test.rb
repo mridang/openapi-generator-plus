@@ -2088,6 +2088,13 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.deserialize('{"kind":"packet","weightKg":1.5}', 'Parcel')).must_be_instance_of(Petstore::Client::Models::Packet)
     end
 
+    # bhv: unions701
+    it 'a discriminated union decodes a value mapped to a variant with no properties as that plain object' do
+      bare = Petstore::Client::ObjectSerializer.deserialize('{"kind":"bare"}', 'ParcelSeal')
+      _(bare.transform_keys(&:to_s)).must_equal({ 'kind' => 'bare' })
+      _(Petstore::Client::ObjectSerializer.deserialize('{"kind":"keyed","key":"k1"}', 'ParcelSeal')).must_be_instance_of(Petstore::Client::Models::ParcelSealKeyed)
+    end
+
     # bhv: models705
     it 'the then and else properties are optional and write back and the if condition is not enforced' do
       shipment = Petstore::Client::ObjectSerializer.deserialize('{"kind":"domestic","customsCode":"C2","postcode":"2000"}', 'Shipment')

@@ -147,7 +147,7 @@ final class RubyModelValues {
     private static void putDiscriminator(final Map<String, Object> view, final DecidedModel decided) {
         final String discriminator = decided.discriminator();
         view.put("discriminators", OptionalBlock.of(truthy(discriminator) ? discriminator : null));
-        final List<DecidedModel.Mapping> mapping = decided.discriminatorMapping();
+        final List<DecidedModel.Mapping> mapping = decided.allMapping();
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < mapping.size(); i++) {
             rows.add(Map.of("value", text(mapping.get(i).value()), "typeName", text(mapping.get(i).typeName()),

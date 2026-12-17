@@ -29,6 +29,7 @@ defmodule PetstoreClient.Models.ParcelSeal do
   @doc "Discriminator mapping."
   def openapi_discriminator_mapping do
     %{
+      "bare" => :"map()",
       "keyed" => :ParcelSealKeyed
     }
   end

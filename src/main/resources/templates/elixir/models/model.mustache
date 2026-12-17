@@ -107,7 +107,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_discriminator_mapping do
     %{
   {{#exMappings}}
-      "{{{value}}}" => :{{typeName}}{{comma}}
+      "{{{value}}}" => {{{atom}}}{{comma}}
   {{/exMappings}}
     }
   end
@@ -680,11 +680,11 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_discriminator_name, do: :{{#exDiscriminators}}{{.}}{{/exDiscriminators}}
 
   @doc "Discriminator mapping: each wire value names the subtype it decodes into."
-  @spec openapi_discriminator_mapping() :: %{String.t() => {{#exMappings}}:{{typeName}}{{pipe}}{{/exMappings}}}
+  @spec openapi_discriminator_mapping() :: %{String.t() => {{#exMappings}}{{{atom}}}{{pipe}}{{/exMappings}}}
   def openapi_discriminator_mapping do
     %{
   {{#exMappings}}
-      "{{{value}}}" => :{{typeName}}{{comma}}
+      "{{{value}}}" => {{{atom}}}{{comma}}
   {{/exMappings}}
     }
   end

@@ -70,6 +70,8 @@ import {
   Audit,
   Shipment,
   Parcel,
+  ParcelSeal,
+  ParcelSealKeyed,
   Letter,
   Packet,
   EnumFlags,
@@ -4555,6 +4557,22 @@ describe("toBinary", () => {
           Parcel,
         )!.getActualInstance(),
       ).toBeInstanceOf(Packet);
+    });
+
+    // bhv: unions701
+    test("a discriminated union decodes a value mapped to a variant with no properties as that plain object", () => {
+      expect(
+        ObjectSerializer.deserialize(
+          { kind: "bare" },
+          ParcelSeal,
+        )!.getActualInstance(),
+      ).toEqual({ kind: "bare" });
+      expect(
+        ObjectSerializer.deserialize(
+          { kind: "keyed", key: "k1" },
+          ParcelSeal,
+        )!.getActualInstance(),
+      ).toBeInstanceOf(ParcelSealKeyed);
     });
 
     // bhv: models705

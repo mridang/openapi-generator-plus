@@ -70,6 +70,7 @@ module Petstore::Client
         # Discriminator's mapping (OpenAPI v3)
         def openapi_discriminator_mapping
           {
+            'bare' => :Object,
             'keyed' => :ParcelSealKeyed
           }
         end
