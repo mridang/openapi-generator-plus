@@ -1,19 +1,19 @@
-          {{{vendorExtensions.rubyAuthenticator}}}{{^hasFormParams}}{{#vendorExtensions.decidedCall.callBody}}{{#isBinary}},
-          raw_body: true{{/isBinary}}{{/vendorExtensions.decidedCall.callBody}}{{/hasFormParams}},
-{{#vendorExtensions.decidedCall.callTypedErrors}}
+          {{#vendorExtensions.rubyOp.noAuthBlocks}}::{{moduleName}}::Api::BaseApi::NO_AUTH{{/vendorExtensions.rubyOp.noAuthBlocks}}{{#vendorExtensions.rubyOp.defaultAuthBlocks}}nil{{/vendorExtensions.rubyOp.defaultAuthBlocks}}{{#vendorExtensions.rubyOp.schemeAuths}}scheme_authenticator({{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}){{/vendorExtensions.rubyOp.schemeAuths}}{{#vendorExtensions.rubyOp.requirementAuths}}requirement_authenticator({{#alternatives}}[{{#schemes}}'{{{id}}}'{{separator}}{{/schemes}}]{{separator}}{{/alternatives}}){{/vendorExtensions.rubyOp.requirementAuths}}{{#vendorExtensions.rubyOp.rawBodies}},
+          raw_body: true{{/vendorExtensions.rubyOp.rawBodies}},
+{{#vendorExtensions.rubyOp.typedErrorBlocks}}
           error_schemas: {
-{{#vendorExtensions.decidedCall.callErrorSchemaResponses}}
-            '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{^isLast}},{{/isLast}}
-{{/vendorExtensions.decidedCall.callErrorSchemaResponses}}
+{{#vendorExtensions.rubyOp.errorSchemas}}
+            '{{{status}}}' => ::{{{moduleName}}}::Errors::{{{schemaClassName}}}{{separator}}
+{{/vendorExtensions.rubyOp.errorSchemas}}
           },
-{{/vendorExtensions.decidedCall.callTypedErrors}}
+{{/vendorExtensions.rubyOp.typedErrorBlocks}}
           operation_id: '{{classname}}.{{operationId}}',
-          spec_operation_id: '{{{vendorExtensions.rubySpecOperationId}}}',
-          url_template: '{{#lambda.rubyQuoted}}{{{path}}}{{/lambda.rubyQuoted}}',
-          request_options: options{{#vendorExtensions.decidedCall.callStreamOnly}},
-          item_type: {{{vendorExtensions.rubyStreamItemType}}},
-{{#vendorExtensions.decidedCall.callStreamsSse}}
-          terminator: {{{vendorExtensions.rubyStreamTerminator}}},
-{{/vendorExtensions.decidedCall.callStreamsSse}}
-          stream_options: stream_options{{#vendorExtensions.decidedCall.callStreamRecordSeparated}},
-          record_separated: true{{/vendorExtensions.decidedCall.callStreamRecordSeparated}}{{/vendorExtensions.decidedCall.callStreamOnly}}
+          spec_operation_id: '{{{vendorExtensions.rubyOp.specOperationId}}}',
+          url_template: '{{{vendorExtensions.rubyOp.urlTemplate}}}',
+          request_options: options{{#vendorExtensions.rubyOp.streamOnlyBlocks}},
+          item_type: {{#vendorExtensions.rubyOp.itemTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.itemTypes}}{{#vendorExtensions.rubyOp.untypedItems}}nil{{/vendorExtensions.rubyOp.untypedItems}},
+{{#vendorExtensions.rubyOp.sseBlocks}}
+          terminator: {{#vendorExtensions.rubyOp.terminators}}'{{{.}}}'{{/vendorExtensions.rubyOp.terminators}}{{#vendorExtensions.rubyOp.noTerminators}}nil{{/vendorExtensions.rubyOp.noTerminators}},
+{{/vendorExtensions.rubyOp.sseBlocks}}
+          stream_options: stream_options{{#vendorExtensions.rubyOp.recordSeparatedBlocks}},
+          record_separated: true{{/vendorExtensions.rubyOp.recordSeparatedBlocks}}{{/vendorExtensions.rubyOp.streamOnlyBlocks}}

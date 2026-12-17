@@ -17,29 +17,29 @@ module {{moduleName}}
   #
   #     url = ::{{moduleName}}::Servers::SERVER_1.url('environment' => 'staging')
   module Servers
-{{#decided.clientServerConfigs}}
-    # Server {{serverIndex}}: +{{{serverUrl}}}+{{#serverDescription}}
+{{#rubyServers}}
+    # Server {{index}}: +{{{url}}}+{{#docLines}}
     #
-    # {{#lambda.docCommentLine}}{{{serverDescription}}}{{/lambda.docCommentLine}}{{/serverDescription}}
-    SERVER_{{serverIndex}} = ServerConfiguration.new(
-      url_template: '{{#lambda.rubyQuoted}}{{{serverUrl}}}{{/lambda.rubyQuoted}}',
-      description: {{#serverDescription}}'{{#lambda.rubyQuoted}}{{{serverDescription}}}{{/lambda.rubyQuoted}}'{{/serverDescription}}{{^serverDescription}}nil{{/serverDescription}},
-      variables: {{#hasVariables}}{
-{{#serverVariables}}        '{{#lambda.rubyQuoted}}{{{varName}}}{{/lambda.rubyQuoted}}' => ServerVariable.new(
-          default_value: '{{#lambda.rubyQuoted}}{{{varDefault}}}{{/lambda.rubyQuoted}}',
-          description: {{#varDescription}}'{{#lambda.rubyQuoted}}{{{varDescription}}}{{/lambda.rubyQuoted}}'{{/varDescription}}{{^varDescription}}nil{{/varDescription}},
-          enum_values: {{#hasEnumValues}}%w[{{#varEnumValues}}{{{.}}}{{^-last}} {{/-last}}{{/varEnumValues}}]{{/hasEnumValues}}{{^hasEnumValues}}[]{{/hasEnumValues}}
-        ){{^-last}},{{/-last}}
-{{/serverVariables}}      }{{/hasVariables}}{{^hasVariables}}{}{{/hasVariables}},
-      name: {{#serverName}}'{{#lambda.rubyQuoted}}{{{serverName}}}{{/lambda.rubyQuoted}}'{{/serverName}}{{^serverName}}nil{{/serverName}}
+    # {{{.}}}{{/docLines}}
+    SERVER_{{index}} = ServerConfiguration.new(
+      url_template: '{{{quotedUrl}}}',
+      description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#undescribed}}nil{{/undescribed}},
+      variables: {{#variableBlocks}}{
+{{#variables}}        '{{{name}}}' => ServerVariable.new(
+          default_value: '{{{defaultValue}}}',
+          description: {{#descriptions}}'{{{.}}}'{{/descriptions}}{{#undescribed}}nil{{/undescribed}},
+          enum_values: {{#enumBlocks}}%w[{{#words}}{{{word}}}{{gap}}{{/words}}]{{/enumBlocks}}{{#noEnums}}[]{{/noEnums}}
+        ){{separator}}
+{{/variables}}      }{{/variableBlocks}}{{#noVariables}}{}{{/noVariables}},
+      name: {{#names}}'{{{.}}}'{{/names}}{{#unnamed}}nil{{/unnamed}}
     ).freeze
 
-{{/decided.clientServerConfigs}}
+{{/rubyServers}}
     # All server configurations in declaration order.
     # @return [Array<ServerConfiguration>]
     ALL = [
-{{#decided.clientServerConfigs}}      SERVER_{{serverIndex}}{{^-last}},{{/-last}}
-{{/decided.clientServerConfigs}}    ].freeze
+{{#rubyServers}}      SERVER_{{index}}{{separator}}
+{{/rubyServers}}    ].freeze
 
     # The server the specification gives the name +name+ (OpenAPI 3.2 +name+).
     #

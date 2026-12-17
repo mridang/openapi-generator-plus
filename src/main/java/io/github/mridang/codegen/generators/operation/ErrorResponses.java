@@ -380,8 +380,7 @@ public final class ErrorResponses {
             schema.put("statuses", new ArrayList<>(e.getValue()));
             schema.put("statusList", String.join(", ", e.getValue()));
             schema.put("parentImportBlocks", OptionalBlock.when(!API.equals(parent)));
-            schema.put("familyBlocks",
-                    OptionalBlock.when(API.equals(parent) || CLIENT.equals(parent) || SERVER.equals(parent)));
+            schema.put("familyParents", OptionalBlock.when(Boolean.TRUE.equals(schema.get("parentIsFamily"))));
             schema.put("hasMultipleStatuses", e.getValue().size() > 1);
             schema.put("sampleStatus", sampleStatus(e.getValue().iterator().next()));
             schemas.add(schema);

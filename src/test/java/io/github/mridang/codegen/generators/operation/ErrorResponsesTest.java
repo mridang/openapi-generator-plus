@@ -111,8 +111,8 @@ class ErrorResponsesTest {
                 stem -> stem + "Error");
         assertEquals("409, 423", schemas.get(0).get("statusList"));
         assertEquals(List.of(true), schemas.get(0).get("parentImportBlocks"));
-        assertEquals(List.of(true), schemas.get(0).get("familyBlocks"));
-        assertEquals(List.of(), schemas.get(1).get("familyBlocks"));
+        assertEquals(List.of(true), schemas.get(0).get("familyParents"));
+        assertEquals(List.of(), schemas.get(1).get("familyParents"));
         assertEquals(List.of(), schemas.get(2).get("parentImportBlocks"));
     }
 
@@ -177,6 +177,7 @@ class ErrorResponsesTest {
         assertEquals("NotFoundException", schemas.get(0).get("parentClassName"));
         assertEquals("State", schemas.get(1).get("schemaName"));
         assertEquals(List.of("409", "423"), schemas.get(1).get("statuses"));
+        assertEquals("409, 423", schemas.get(1).get("statusList"));
         assertEquals(true, schemas.get(1).get("hasMultipleStatuses"));
         assertEquals("ClientException", schemas.get(1).get("parentClassName"));
         assertEquals("NotFoundException", schemas.get(2).get("parentClassName"));
@@ -212,6 +213,8 @@ class ErrorResponsesTest {
                         CodeNames.ERROR_SUFFIX);
         assertEquals(false, schemas.get(0).get("parentIsFamily"));
         assertEquals(true, schemas.get(1).get("parentIsFamily"));
+        assertEquals(List.of(), schemas.get(0).get("familyParents"));
+        assertEquals(List.of(true), schemas.get(1).get("familyParents"));
         assertEquals(true, schemas.get(2).get("parentIsFamily"));
         assertEquals(404, schemas.get(0).get("sampleStatus"));
     }

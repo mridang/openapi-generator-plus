@@ -1,8 +1,6 @@
 module {{moduleName}}::Models
-{{#models}}
-{{#model}}
-{{#vendorExtensions.decided}}
-{{#enumeration}}
+{{#rubyModels}}
+{{#vendorExtensions.rubyM.enumerations}}
   class {{typeName}}
 {{#members}}
     {{{name}}}: {{{rawType}}}
@@ -11,28 +9,26 @@ module {{moduleName}}::Models
     def self.all_vars: () -> Array[{{{rawType}}}]
     def self.validate!: ({{{rawType}}}?) -> {{{rawType}}}?
   end
-{{/enumeration}}
-{{#exclusiveUnion}}
+{{/vendorExtensions.rubyM.enumerations}}
+{{#vendorExtensions.rubyM.exclusiveUnions}}
   module {{classname}}
     def self.openapi_one_of: () -> Array[Symbol]
     def self.serialize_oneof: (untyped) -> untyped
-{{#variants}}
-{{#hasClass}}
+{{#vendorExtensions.rubyM.classVariants}}
     def self.as_{{snakeName}}: (untyped) -> {{{typeText}}}?
     def self.{{snakeName}}_variant?: (untyped) -> bool
     def self.from_{{snakeName}}: ({{{typeText}}}) -> {{{typeText}}}
-{{/hasClass}}
-{{/variants}}
-{{#discriminator}}
+{{/vendorExtensions.rubyM.classVariants}}
+{{#vendorExtensions.rubyM.discriminators}}
     def self.openapi_discriminator_name: () -> Symbol
-{{/discriminator}}
-{{#mapped}}
+{{/vendorExtensions.rubyM.discriminators}}
+{{#vendorExtensions.rubyM.mappedBlocks}}
     def self.openapi_discriminator_mapping: () -> Hash[String, Symbol]
-{{/mapped}}
+{{/vendorExtensions.rubyM.mappedBlocks}}
     def self.build: (untyped) -> untyped
   end
-{{/exclusiveUnion}}
-{{#inclusiveUnion}}
+{{/vendorExtensions.rubyM.exclusiveUnions}}
+{{#vendorExtensions.rubyM.inclusiveUnions}}
   module {{classname}}
     class Composite
       attr_reader anyof_matched_instances: Array[untyped]
@@ -46,29 +42,26 @@ module {{moduleName}}::Models
     def self.openapi_any_of: () -> Array[Symbol]
     def self.actual_instance: (untyped) -> untyped
     def self.matched_instances: (untyped) -> Array[untyped]
-{{#variants}}
-{{#hasClass}}
+{{#vendorExtensions.rubyM.classVariants}}
     def self.as_{{snakeName}}: (untyped) -> {{{typeText}}}?
     def self.{{snakeName}}_variant?: (untyped) -> bool
     def self.from_{{snakeName}}: ({{{typeText}}}) -> {{{typeText}}}
-{{/hasClass}}
-{{/variants}}
+{{/vendorExtensions.rubyM.classVariants}}
     def self.build: (untyped) -> untyped
   end
-{{/inclusiveUnion}}
-{{#object}}
-{{#positional}}
+{{/vendorExtensions.rubyM.inclusiveUnions}}
+{{#vendorExtensions.rubyM.signatureTuples}}
   class {{classname}} < Data
     TUPLE_TYPES: Array[String]
     OPENAPI_FORMATS: Hash[Symbol, String]
-{{#fields}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{#nullable}}?{{/nullable}}
-{{/fields}}
+{{#vendorExtensions.rubyM.tupleFields}}
+    attr_reader {{name}}: {{{storedSignatureType}}}{{#nullableMarks}}?{{/nullableMarks}}
+{{/vendorExtensions.rubyM.tupleFields}}
   end
-{{/positional}}
-{{^positional}}
-  class {{classname}} < {{{vendorExtensions.rubySuperclass}}}
-{{#nestedEnums}}
+{{/vendorExtensions.rubyM.signatureTuples}}
+{{#vendorExtensions.rubyM.signatureClasses}}
+  class {{classname}} < {{#vendorExtensions.rubyM.plainStructs}}Dry::Struct{{/vendorExtensions.rubyM.plainStructs}}{{#vendorExtensions.rubyM.parents}}{{{.}}}{{/vendorExtensions.rubyM.parents}}
+{{#vendorExtensions.rubyM.nestedEnums}}
     class {{typeName}}
 {{#members}}
       {{{name}}}: {{{rawType}}}
@@ -77,51 +70,46 @@ module {{moduleName}}::Models
       def self.all_vars: () -> Array[{{{rawType}}}]
       def self.validate!: ({{{rawType}}}?) -> {{{rawType}}}?
     end
-{{/nestedEnums}}
+{{/vendorExtensions.rubyM.nestedEnums}}
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
     OPENAPI_FORMATS: Hash[Symbol, String]
     REQUIRED_NULLABLE: Hash[Symbol, bool]
     PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
-{{#discriminatedBase}}
+{{#vendorExtensions.rubyM.baseBlocks}}
     OPENAPI_DISCRIMINATOR_NAME: String
     OPENAPI_DISCRIMINATOR_MAPPING: Hash[String, String]
     def self.build_subtype: (untyped) -> untyped
-{{/discriminatedBase}}
+{{/vendorExtensions.rubyM.baseBlocks}}
     def inspect: () -> String
     def to_s: () -> String
     def with: (**untyped) -> {{classname}}
-{{#additionalPropertiesType}}
+{{#vendorExtensions.rubyM.additionals}}
     ADDITIONAL_PROPERTIES: bool
-{{#additionalShape}}
-{{^any}}
+{{#types}}
     ADDITIONAL_PROPERTIES_TYPE: String
-{{#bytes}}
+{{#byteBlocks}}
     ADDITIONAL_PROPERTIES_FORMAT: String
-{{/bytes}}
-{{#uuid}}
+{{/byteBlocks}}
+{{#uuidBlocks}}
     ADDITIONAL_PROPERTIES_FORMAT: String
-{{/uuid}}
-{{#nullable}}
+{{/uuidBlocks}}
+{{#nullableBlocks}}
     ADDITIONAL_PROPERTIES_NULLABLE: bool
-{{/nullable}}
-{{/any}}
-{{/additionalShape}}
-    attr_reader additional_properties: Hash[String, {{#additionalShape.any}}untyped{{/additionalShape.any}}{{^additionalShape.any}}{{{additionalSignatureType}}}{{#additionalShape.nullable}}?{{/additionalShape.nullable}}{{/additionalShape.any}}]?
-{{/additionalPropertiesType}}
-{{#closed}}
+{{/nullableBlocks}}
+{{/types}}
+    attr_reader additional_properties: Hash[String, {{#untypedValues}}untyped{{/untypedValues}}{{#typedValues}}{{{.}}}{{/typedValues}}{{#nullableMarks}}?{{/nullableMarks}}]?
+{{/vendorExtensions.rubyM.additionals}}
+{{#vendorExtensions.rubyM.closedBlocks}}
     UNEVALUATED_PROPERTIES_FALSE: bool
-{{/closed}}
-{{#vars}}
-{{#vendorExtensions.decided}}
-    attr_reader {{name}}: {{{storedSignatureType}}}{{^required}}?{{/required}}
-{{/vendorExtensions.decided}}
-{{/vars}}
+{{/vendorExtensions.rubyM.closedBlocks}}
+{{#vendorExtensions.rubyM.attributes}}
+{{#decidedFields}}
+    attr_reader {{name}}: {{{storedSignatureType}}}{{#optionalMarks}}?{{/optionalMarks}}
+{{/decidedFields}}
+{{/vendorExtensions.rubyM.attributes}}
   end
-{{/positional}}
-{{/object}}
-{{/vendorExtensions.decided}}
-{{/model}}
-{{/models}}
+{{/vendorExtensions.rubyM.signatureClasses}}
+{{/rubyModels}}
 end

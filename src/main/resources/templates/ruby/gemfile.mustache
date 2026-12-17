@@ -24,10 +24,10 @@ gem 'tod', '~> 3.1'
 group :development, :test do
   gem 'better_coverage', '~> 1.1'
   gem 'bundler-audit', '~> 0.9', require: false
-{{#generateTests}}
+{{#rubyTestBlocks}}
   gem 'docker-api', '~> 2.4'
   gem 'faker', '~> 3.5'
-{{/generateTests}}
+{{/rubyTestBlocks}}
   gem 'minitest', '~> 5.0'
   gem 'opentelemetry-metrics-sdk', '~> 0.12'
   gem 'opentelemetry-sdk', '~> 1.5'
@@ -38,9 +38,9 @@ group :development, :test do
   gem 'simplecov', '~> 0.22', require: false
   gem 'simplecov-cobertura', '~> 3.1', require: false
   gem 'steep', '~> 2.0', require: false
-{{#generateTests}}
+{{#rubyTestBlocks}}
   gem 'testcontainers', '~> 0.2'
-{{/generateTests}}
+{{/rubyTestBlocks}}
   gem 'yard', '~> 0.9', require: false
 end
 

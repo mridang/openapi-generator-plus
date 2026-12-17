@@ -1,0 +1,383 @@
+package io.github.mridang.codegen.generators.ruby;
+
+import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
+import static io.github.mridang.codegen.generators.ruby.RubyClientValues.truthy;
+
+import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.Shape;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenProperty;
+
+/**
+ * The values the logicless Ruby model template and its signature file read, for one model. Every
+ * decision of those templates is made here: an optional part is a list of no items or one, a choice
+ * is several such lists of which one is filled, and a separator sits on its row.
+ */
+final class RubyModelValues {
+
+    private final DocText doc;
+
+    RubyModelValues(final DocText doc) {
+        this.doc = doc;
+    }
+
+    private static List<Boolean> when(final boolean printed) {
+        return OptionalBlock.when(printed);
+    }
+
+    private static String text(@Nullable final Object value) {
+        return value == null ? "" : String.valueOf(value);
+    }
+
+    private List<String> comments(@Nullable final Object value) {
+        return OptionalBlock.of(truthy(value) ? doc.comment(text(value)) : null);
+    }
+
+    private String line(@Nullable final Object value) {
+        return value == null ? "" : doc.line(text(value));
+    }
+
+    private static String separator(final int index, final int size, final String between) {
+        return index == size - 1 ? "" : between;
+    }
+
+    /**
+     * Adds the values of one model under {@code rubyM}.
+     *
+     * @param model the model, with its decided view attached
+     */
+    void put(final CodegenModel model) {
+        final Object attached = model.vendorExtensions.get("decided");
+        if (!(attached instanceof DecidedModel)) {
+            return;
+        }
+        final DecidedModel decided = (DecidedModel) attached;
+        final Map<String, Object> view = new HashMap<>();
+        view.put("defaultedFiles", decided.defaultedFiles());
+        final String parentFile = decided.parentFile();
+        view.put("parentFiles", OptionalBlock.of(truthy(parentFile) ? parentFile : null));
+        putDocs(view, model, decided);
+        final String parent = decided.parent();
+        view.put("plainStructs", when(!truthy(parent)));
+        view.put("parents", OptionalBlock.of(truthy(parent) ? parent : null));
+        view.put("enumerations", OptionalBlock.of(decided.enumeration() ? enumeration(model, decided) : null));
+        view.put("exclusiveUnions", when(decided.exclusiveUnion()));
+        view.put("inclusiveUnions", when(decided.inclusiveUnion()));
+        if (decided.exclusiveUnion() || decided.inclusiveUnion()) {
+            putVariants(view, decided);
+        }
+        putDiscriminator(view, decided);
+        final boolean object = decided.object();
+        final boolean fields = object && decided.hasFields();
+        view.put("tuples", when(fields && decided.positional()));
+        view.put("classes", when(fields && !decided.positional()));
+        view.put("emptyClasses", when(object && !decided.hasFields()));
+        view.put("signatureTuples", when(object && decided.positional()));
+        view.put("signatureClasses", when(object && !decided.positional()));
+        if (object) {
+            putTuple(view, decided);
+            putClass(view, model, decided);
+        }
+        model.vendorExtensions.put("rubyM", view);
+    }
+
+    private void putDocs(final Map<String, Object> view, final CodegenModel model, final DecidedModel decided) {
+        view.put("descriptions", comments(model.description));
+        view.put("undescribed", when(!truthy(model.description)));
+        view.put("deprecations", when(decided.notedDeprecated()));
+        view.put("links", model.externalDocumentation == null ? List.of() : List.of(Map.of(
+                "url", text(model.externalDocumentation.getUrl()),
+                "explanation", line(model.externalDocumentation.getDescription()))));
+    }
+
+    private Map<String, Object> enumeration(final CodegenModel model, final DecidedModel decided) {
+        final Map<String, Object> view = new HashMap<>();
+        view.put("typeName", decided.typeName());
+        view.put("descriptions", comments(model.description));
+        view.put("undescribed", when(!truthy(model.description)));
+        view.put("members", members(decided));
+        view.put("rawType", text(decided.rawType()));
+        return view;
+    }
+
+    private List<Map<String, Object>> members(final DecidedModel decided) {
+        final List<DecidedModel.Member> members = decided.members();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < members.size(); i++) {
+            final DecidedModel.Member member = members.get(i);
+            final Map<String, Object> row = new HashMap<>();
+            row.put("docs", comments(member.doc()));
+            row.put("name", member.name());
+            row.put("literal", member.literal());
+            row.put("rawType", text(decided.rawType()));
+            row.put("separator", separator(i, members.size(), ", "));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private static void putVariants(final Map<String, Object> view, final DecidedModel decided) {
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<Map<String, Object>> classes = new ArrayList<>();
+        for (final DecidedModel.Variant variant : decided.variants()) {
+            final Map<String, Object> row = new HashMap<>();
+            row.put("freeForms", when(variant.freeForm()));
+            row.put("anyTypeNames", when(!variant.freeForm() && variant.anyType()));
+            row.put("typeNames", OptionalBlock.of(
+                    variant.freeForm() || variant.anyType() ? null : text(variant.compactTypeText())));
+            row.put("byteScalars", when(variant.bytesScalar()));
+            row.put("byteLists", when(variant.bytesList()));
+            row.put("named", when(!truthy(variant.bytesKind())));
+            rows.add(row);
+            if (variant.hasClass()) {
+                classes.add(Map.of("typeText", text(variant.typeText()), "snakeName", text(variant.snakeName())));
+            }
+        }
+        view.put("variants", rows);
+        view.put("classVariants", classes);
+    }
+
+    private static void putDiscriminator(final Map<String, Object> view, final DecidedModel decided) {
+        final String discriminator = decided.discriminator();
+        view.put("discriminators", OptionalBlock.of(truthy(discriminator) ? discriminator : null));
+        final List<DecidedModel.Mapping> mapping = decided.discriminatorMapping();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        for (int i = 0; i < mapping.size(); i++) {
+            rows.add(Map.of("value", text(mapping.get(i).value()), "typeName", text(mapping.get(i).typeName()),
+                    "separator", separator(i, mapping.size(), ",")));
+        }
+        view.put("mappingRows", rows);
+        view.put("mappingBlocks", when(!rows.isEmpty()));
+        view.put("mappedBlocks", when(decided.mapped()));
+        final String fallback = decided.discriminatorDefault();
+        final boolean defaulted = truthy(fallback);
+        final boolean byMapping = decided.discriminatedByMapping();
+        view.put("defaultedBuilds", OptionalBlock.of(byMapping && defaulted ? fallback : null));
+        view.put("strictBuilds", when(byMapping && !defaulted));
+        view.put("trialBuilds", when(!byMapping));
+        view.put("baseBlocks", when(decided.discriminatedBase()));
+        view.put("baseDefaults", OptionalBlock.of(defaulted ? fallback : null));
+        view.put("baseStrict", when(!defaulted));
+    }
+
+    private static void putTuple(final Map<String, Object> view, final DecidedModel decided) {
+        view.put("arity", decided.arity());
+        final List<DecidedModel.Field> fields = decided.fields();
+        final List<Map<String, Object>> rows = new ArrayList<>();
+        final List<Map<String, Object>> formats = new ArrayList<>();
+        for (int i = 0; i < fields.size(); i++) {
+            final DecidedModel.Field field = fields.get(i);
+            rows.add(Map.of("name", text(field.name()), "typeText", text(field.typeText()),
+                    "separator", separator(i, fields.size(), ", "),
+                    "storedSignatureType", text(field.storedSignatureType()),
+                    "nullableMarks", when(field.nullable())));
+            final Shape shape = field.shape();
+            if (shape != null && shape.bytes()) {
+                formats.add(format(field, Format.BYTE));
+            }
+            if (shape != null && shape.uuid()) {
+                formats.add(format(field, Format.UUID));
+            }
+        }
+        view.put("tupleFields", rows);
+        view.put("tupleFormats", formats);
+    }
+
+    /** The wire formats a formats hash can name; the template holds how each is written. */
+    enum Format {
+        BYTE("byteFormats"),
+        UUID("uuidFormats"),
+        URI("uriFormats"),
+        IPV4("ipv4Formats"),
+        IPV6("ipv6Formats"),
+        DECIMAL("decimalFormats"),
+        INT32("int32Formats"),
+        LIST_BYTE("listByteFormats"),
+        LIST_UUID("listUuidFormats"),
+        MAP_BYTE("mapByteFormats"),
+        MAP_UUID("mapUuidFormats");
+
+        private final String key;
+
+        Format(final String key) {
+            this.key = key;
+        }
+    }
+
+    private static Map<String, Object> format(final DecidedModel.Field field, final Format format) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("name", text(field.name()));
+        for (final Format kind : Format.values()) {
+            row.put(kind.key, when(kind == format));
+        }
+        return row;
+    }
+
+    /**
+     * The entries of the formats hash of a model class for one field, in the order they are
+     * written.
+     *
+     * @param field the field
+     * @param shape the shape of the field
+     * @return the format names
+     */
+    static List<Format> formats(final DecidedModel.Field field, final Shape shape) {
+        final List<Format> formats = new ArrayList<>();
+        if (shape.bytes()) {
+            formats.add(Format.BYTE);
+        }
+        if (shape.uuid()) {
+            formats.add(Format.UUID);
+        }
+        if (shape.uri()) {
+            formats.add(Format.URI);
+        }
+        if (shape.ipv4()) {
+            formats.add(Format.IPV4);
+        }
+        if (shape.ipv6()) {
+            formats.add(Format.IPV6);
+        }
+        if (shape.decimalString()) {
+            formats.add(Format.DECIMAL);
+        }
+        if (shape.int32() && field.enumModel() == null) {
+            formats.add(Format.INT32);
+        }
+        if (shape.list()) {
+            addItemFormats(formats, shape.item(), Format.LIST_BYTE, Format.LIST_UUID);
+        }
+        if (shape.map()) {
+            addItemFormats(formats, shape.item(), Format.MAP_BYTE, Format.MAP_UUID);
+        }
+        return formats;
+    }
+
+    private static void addItemFormats(final List<Format> formats, @Nullable final Shape item, final Format bytes,
+            final Format uuid) {
+        if (item == null) {
+            return;
+        }
+        if (item.bytes()) {
+            formats.add(bytes);
+        }
+        if (item.uuid()) {
+            formats.add(uuid);
+        }
+    }
+
+    private void putClass(final Map<String, Object> view, final CodegenModel model, final DecidedModel decided) {
+        final List<Map<String, Object>> nested = new ArrayList<>();
+        for (final DecidedModel enumeration : decided.nestedEnums()) {
+            nested.add(Map.of("typeName", text(enumeration.typeName()),
+                    "declaringField", text(enumeration.declaringField()),
+                    "members", members(enumeration), "rawType", text(enumeration.rawType())));
+        }
+        view.put("nestedEnums", nested);
+        final List<Map<String, Object>> attributes = new ArrayList<>();
+        final List<Map<String, Object>> formats = new ArrayList<>();
+        final List<String> nullables = new ArrayList<>();
+        final List<String> passwords = new ArrayList<>();
+        for (int i = 0; i < model.vars.size(); i++) {
+            final CodegenProperty property = model.vars.get(i);
+            final Object attachedField = property.vendorExtensions.get("decided");
+            final Map<String, Object> row = property(property);
+            if (attachedField instanceof DecidedModel.Field) {
+                final DecidedModel.Field field = (DecidedModel.Field) attachedField;
+                row.put("decidedFields", List.of(field(field)));
+                row.put("separator", separator(i, model.vars.size(), ","));
+                final Shape shape = field.shape();
+                if (shape != null) {
+                    for (final Format format : formats(field, shape)) {
+                        formats.add(format(field, format));
+                    }
+                    if (shape.password()) {
+                        passwords.add(text(field.name()));
+                    }
+                }
+                if (field.writesNull()) {
+                    nullables.add(text(field.name()));
+                }
+            } else {
+                row.put("decidedFields", List.of());
+            }
+            attributes.add(row);
+        }
+        view.put("attributes", attributes);
+        view.put("formats", formats);
+        view.put("nullables", nullables);
+        view.put("passwords", passwords);
+        view.put("closedBlocks", when(decided.closed()));
+        final String additional = decided.additionalPropertiesType();
+        List<Map<String, Object>> open = List.of();
+        if (truthy(additional)) {
+            open = List.of(additional(decided));
+        }
+        view.put("additionals", open);
+    }
+
+    private static Map<String, Object> additional(final DecidedModel decided) {
+        final Shape shape = decided.additionalShape();
+        final Map<String, Object> view = new HashMap<>();
+        final boolean typed = shape != null && !shape.any();
+        List<Map<String, Object>> types = List.of();
+        if (shape != null && typed) {
+            types = List.of(Map.of(
+                    "type", text(decided.additionalPropertiesType()),
+                    "byteBlocks", when(shape.bytes()),
+                    "uuidBlocks", when(shape.uuid()),
+                    "nullableBlocks", when(shape.nullable())));
+        }
+        view.put("types", types);
+        final boolean any = shape != null && shape.any();
+        view.put("untypedValues", when(any));
+        view.put("typedValues", OptionalBlock.of(any ? null : text(decided.additionalSignatureType())));
+        view.put("nullableMarks", when(shape != null && !any && shape.nullable()));
+        return view;
+    }
+
+    private Map<String, Object> property(final CodegenProperty property) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("descriptions", comments(property.description));
+        row.put("samples", comments(property.example));
+        final List<Map<String, Object>> examples = new ArrayList<>();
+        for (final Object entry : list(property.vendorExtensions.get("pluralExamples"))) {
+            final Map<?, ?> example = (Map<?, ?>) entry;
+            examples.add(Map.of("summary", line(example.get("summary")),
+                    "explanation", line(example.get("description")), "value", line(example.get("value"))));
+        }
+        row.put("examples", examples);
+        return row;
+    }
+
+    static Map<String, Object> field(final DecidedModel.Field field) {
+        final Map<String, Object> row = new HashMap<>();
+        row.put("name", text(field.name()));
+        row.put("wireLiteral", text(field.wireLiteral()));
+        row.put("typeText", text(field.typeText()));
+        row.put("storedSignatureType", text(field.storedSignatureType()));
+        row.put("optionalMarks", when(!field.required()));
+        row.put("deprecations", when(field.deprecated()));
+        row.put("readOnlyBlocks", when(field.readOnly()));
+        row.put("writeOnlyBlocks", when(field.writeOnly()));
+        row.put("emptyDefaults", OptionalBlock.of(field.emptyDefault() ? text(field.unfrozenDefaultText()) : null));
+        final boolean tuple = field.shape() != null && field.shape().tuple();
+        row.put("instanceTypes", when(tuple));
+        row.put("anyTypes", when(!tuple && (!field.required() || field.nullable())));
+        row.put("requiredTypes", when(!tuple && field.required() && !field.nullable()));
+        row.put("optionalTypes", when(!field.required() || (tuple && field.nullable())));
+        row.put("omittableTypes", when(!field.required()));
+        final String declared = field.defaultText();
+        final boolean defaulted = truthy(declared);
+        row.put("storedDefaults", when(defaulted && field.emptyDefault()));
+        row.put("literalDefaults", OptionalBlock.of(defaulted && !field.emptyDefault() ? declared : null));
+        return row;
+    }
+}

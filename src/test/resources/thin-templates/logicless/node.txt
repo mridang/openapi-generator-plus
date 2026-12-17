@@ -163,7 +163,7 @@ loop exampleBlocks
 loop testBlocks
 loop decided.clientDigestAuthBlocks
 loop parentImportBlocks
-loop familyBlocks
+loop familyParents
 loop model.vendorExtensions.nestedModelRows
 loop decided.clientErrorSchemas
 loop decided.clientApiKeyHeaderNames

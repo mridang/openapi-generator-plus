@@ -17,16 +17,16 @@ import { {{schemaName}} } from '../models/index{{importFileExtension}}';
  */
 export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
   constructor(
-{{#familyBlocks}}
+{{#familyParents}}
     statusCode: number,
-{{/familyBlocks}}
+{{/familyParents}}
     message: string = '',
     responseHeaders: ResponseHeaders | null = null,
     responseBody: string | null = null,
     errorBody: {{schemaName}} | null = null,
     options?: ApiErrorOptions
   ) {
-    super({{#familyBlocks}}statusCode, {{/familyBlocks}}message, responseHeaders, responseBody, errorBody, options);
+    super({{#familyParents}}statusCode, {{/familyParents}}message, responseHeaders, responseBody, errorBody, options);
     this.name = '{{className}}';
   }
 
@@ -56,9 +56,9 @@ export class {{className}} extends {{parentClassName}}<{{schemaName}}> {
         throw new TypeError('Error body is empty');
       }
       return new {{className}}(
-{{#familyBlocks}}
+{{#familyParents}}
         statusCode,
-{{/familyBlocks}}
+{{/familyParents}}
         `API returned status code ${statusCode}`,
         responseHeaders,
         responseBody,

@@ -5,7 +5,7 @@
 # :nodoc:
 module {{moduleName}}
   module Api
-{{#operations}}
+{{#rubyApiGroups}}
 {{#serverTypeDefs}}
 
     # Server type for the {{operationId}} operation.
@@ -17,7 +17,7 @@ module {{moduleName}}
     end
 {{#variants}}
 {{#serverVariables}}
-{{#hasEnumValues}}
+{{#rubyEnumBlocks}}
 
     # Valid values for {{name}} in {{serverTypeName}}.
     module {{serverTypeName}}{{enumTypeName}}
@@ -25,133 +25,133 @@ module {{moduleName}}
       {{{constantName}}} = {{{literal}}}
 {{/enumValues}}
     end
-{{/hasEnumValues}}
+{{/rubyEnumBlocks}}
 {{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-{{#hasDescription}}
-    # {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/hasDescription}}
-{{^hasDescription}}
+{{#rubyDescriptions}}
+    # {{{.}}}
+{{/rubyDescriptions}}
+{{#rubyUndescribed}}
     # {{variantName}} server variant.
-{{/hasDescription}}
+{{/rubyUndescribed}}
     class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
-{{#hasVariables}}
-      attr_reader {{#serverVariables}}:{{snakeName}}{{^-last}}, {{/-last}}{{/serverVariables}}
+{{#rubyVariableBlocks}}
+      attr_reader {{#serverVariables}}:{{snakeName}}{{rubyListSeparator}}{{/serverVariables}}
 
-      def initialize({{#serverVariables}}{{snakeName}}:{{^-last}}, {{/-last}}{{/serverVariables}})
+      def initialize({{#serverVariables}}{{snakeName}}:{{rubyListSeparator}}{{/serverVariables}})
         super()
 {{#serverVariables}}
-{{#hasEnumValues}}
-        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{^-last}}, {{/-last}}{{/enumValues}}]
+{{#rubyEnumBlocks}}
+        allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{rubyListSeparator}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
           raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end
 
-{{/hasEnumValues}}
+{{/rubyEnumBlocks}}
         @{{snakeName}} = {{snakeName}}
 {{/serverVariables}}
       end
 
-{{/hasVariables}}
+{{/rubyVariableBlocks}}
       def url
-{{#hasVariables}}
+{{#rubyVariableBlocks}}
         values = {
 {{#serverVariables}}
-          '{{name}}' => @{{snakeName}}.to_s{{^-last}},{{/-last}}
+          '{{name}}' => @{{snakeName}}.to_s{{rubyLineSeparator}}
 {{/serverVariables}}
         }
         # One pass: a placeholder that a substituted value introduces is never expanded again.
         '{{url}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
-{{/hasVariables}}
-{{^hasVariables}}
+{{/rubyVariableBlocks}}
+{{#rubyFixedUrls}}
         '{{url}}'
-{{/hasVariables}}
+{{/rubyFixedUrls}}
       end
     end
 {{/variants}}
 {{/serverTypeDefs}}
 
     # {{classname}} provides methods for the {{baseName}} API group.
-{{#tagSummary}}
-    # {{#lambda.docCommentLine}}{{{tagSummary}}}{{/lambda.docCommentLine}}
-{{/tagSummary}}
-{{#tagDescription}}
-    # {{#lambda.docCommentLine}}{{{tagDescription}}}{{/lambda.docCommentLine}}
-{{/tagDescription}}
-{{#tagParent}}
-    # {{#lambda.docCommentLine}}It belongs to the {{{tagParent}}} API group.{{/lambda.docCommentLine}}
-{{/tagParent}}
-{{#tagExternalDocs}}
-    # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/tagExternalDocs}}
+{{#rubyTagSummaries}}
+    # {{{.}}}
+{{/rubyTagSummaries}}
+{{#rubyTagDescriptions}}
+    # {{{.}}}
+{{/rubyTagDescriptions}}
+{{#rubyTagParents}}
+    # It belongs to the {{{.}}} API group.
+{{/rubyTagParents}}
+{{#rubyTagLinks}}
+    # @see {{{url}}} {{{explanation}}}
+{{/rubyTagLinks}}
     class {{classname}} < BaseApi
       def initialize(api_client = nil, config = ::{{moduleName}}::Configuration.default_configuration, authenticator = nil,
                      scheme_authenticators = {})
         super
       end
     {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
 
-      # {{#lambda.docComment}}{{{summary}}}{{/lambda.docComment}}
-{{#notes}}
-      # {{#lambda.docComment}}{{{notes}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
-      # {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+      # {{{vendorExtensions.rubyOp.summary}}}
+{{#vendorExtensions.rubyOp.notes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.notes}}
+{{#vendorExtensions.rubyOp.scopeNotes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.scopeNotes}}
+{{#vendorExtensions.rubyOp.responseSummaries}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.responseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
       # @return [{{{returnType}}}] the open stream; close it when you stop early
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-      # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, stream_options = nil{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
+      def {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}, stream_options = nil{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
 {{>api/operation_prelude}}
-        {{#vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_sse{{/vendorExtensions.decidedCall.callStreamsSse}}{{^vendorExtensions.decidedCall.callStreamsSse}}invoke_api_for_json_lines{{/vendorExtensions.decidedCall.callStreamsSse}}(
+        {{#vendorExtensions.rubyOp.sseBlocks}}invoke_api_for_sse{{/vendorExtensions.rubyOp.sseBlocks}}{{#vendorExtensions.rubyOp.jsonLinesBlocks}}invoke_api_for_json_lines{{/vendorExtensions.rubyOp.jsonLinesBlocks}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
-          [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-          {{{vendorExtensions.rubyRequestContentType}}},
+          [{{#vendorExtensions.rubyOp.produces}}'{{mediaType}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
+          {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
 {{>api/operation_call_tail}}
         )
       end
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
 
-      # {{#lambda.docComment}}{{{summary}}}{{/lambda.docComment}}
-{{#notes}}
-      # {{#lambda.docComment}}{{{notes}}}{{/lambda.docComment}}
-{{/notes}}
-{{#vendorExtensions.decidedCall.callScopeSummary}}
-      # {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decidedCall.callScopeSummary}}
-{{#vendorExtensions.decidedCall.callResponseSummaries}}
-      # {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/vendorExtensions.decidedCall.callResponseSummaries}}
+      # {{{vendorExtensions.rubyOp.summary}}}
+{{#vendorExtensions.rubyOp.notes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.notes}}
+{{#vendorExtensions.rubyOp.scopeNotes}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.scopeNotes}}
+{{#vendorExtensions.rubyOp.responseSummaries}}
+      # {{{.}}}
+{{/vendorExtensions.rubyOp.responseSummaries}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_examples}}
-      # @return [{{{vendorExtensions.rubyDocReturn}}}]
+      # @return [{{#vendorExtensions.rubyOp.fileReturns}}StringIO{{/vendorExtensions.rubyOp.fileReturns}}{{#vendorExtensions.rubyOp.typeReturns}}{{{.}}}{{/vendorExtensions.rubyOp.typeReturns}}{{#vendorExtensions.rubyOp.noReturns}}nil{{/vendorExtensions.rubyOp.noReturns}}]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#externalDocs}}
-      # @see {{{url}}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocs}}
-      def {{operationId}}({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
-{{#vendorExtensions.decidedCall.callReturns}}
-        result = {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}{{{vendorExtensions.rubyServerArgument}}})
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.links}}
+      # @see {{{url}}} {{{explanation}}}
+{{/vendorExtensions.rubyOp.links}}
+      def {{operationId}}({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
+{{#vendorExtensions.rubyOp.returningBlocks}}
+        result = {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: server{{/vendorExtensions.rubyOp.serverBlocks}})
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
@@ -166,59 +166,59 @@ module {{moduleName}}
           )
         end
         result.data
-{{/vendorExtensions.decidedCall.callReturns}}
-{{^vendorExtensions.decidedCall.callReturns}}
-        {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}}{{{vendorExtensions.rubyServerArgument}}}).data
-{{/vendorExtensions.decidedCall.callReturns}}
+{{/vendorExtensions.rubyOp.returningBlocks}}
+{{#vendorExtensions.rubyOp.silentBlocks}}
+        {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: server{{/vendorExtensions.rubyOp.serverBlocks}}).data
+{{/vendorExtensions.rubyOp.silentBlocks}}
       end
 
       # @return [ApiResult]
       # @raise [ApiException] if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.decidedCall.callDeprecated}}
+{{#vendorExtensions.rubyOp.deprecations}}
       # @deprecated This operation is deprecated.
-{{/vendorExtensions.decidedCall.callDeprecated}}
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}})
-        {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeArgument}}})
+{{/vendorExtensions.rubyOp.deprecations}}
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+      def {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}})
+        {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{argument.paramName}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: request_content_type{{/vendorExtensions.rubyOp.choiceBlocks}})
       end
 
       # One page of the list: the first when +page_url+ is nil, else the URL the Link header or the body named.
       #
       # @api private
-      def {{operationId}}_page({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}, page_url: nil)
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-{{^vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      def {{operationId}}_with_http_info({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{decidedSlot.slotText.parameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rubyContentTypeParameter}}}{{{vendorExtensions.rubyServerParameter}}})
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+      def {{operationId}}_page({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}, page_url: nil)
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+{{#vendorExtensions.rubyOp.directBlocks}}
+      def {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{{argument.decidedSlot.slotText.parameter}}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, request_content_type: nil{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, server: nil{{/vendorExtensions.rubyOp.serverBlocks}})
+{{/vendorExtensions.rubyOp.directBlocks}}
 {{>api/operation_prelude}}
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
         if page_url
           path = page_url
           query_params.clear
           # The next URL is used as given, so the raw query is not appended again.
           options = options.copy_with(raw_query: nil) if options&.raw_query
         end
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-        {{{vendorExtensions.rubyInvokeMethod}}}(
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+        {{#vendorExtensions.rubyOp.binaryBlocks}}invoke_api_for_stream{{/vendorExtensions.rubyOp.binaryBlocks}}{{#vendorExtensions.rubyOp.decodedBlocks}}invoke_api_for_result{{/vendorExtensions.rubyOp.decodedBlocks}}(
           :{{httpMethod}}, path, query_params, header_params, request_body,
-          [{{#produces}}'{{mediaType}}'{{^-last}}, {{/-last}}{{/produces}}],
-          {{{vendorExtensions.rubyRequestContentType}}},
-{{^vendorExtensions.decidedCall.callStreamsBinary}}
-          {{{vendorExtensions.rubySuccessType}}},
-{{/vendorExtensions.decidedCall.callStreamsBinary}}
+          [{{#vendorExtensions.rubyOp.produces}}'{{mediaType}}'{{separator}}{{/vendorExtensions.rubyOp.produces}}],
+          {{#vendorExtensions.rubyOp.choiceBlocks}}resolved_content_type{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.fixedContentTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.fixedContentTypes}},
+{{#vendorExtensions.rubyOp.decodedBlocks}}
+          {{#vendorExtensions.rubyOp.successMaps}}{ {{#entries}}{{#ranges}}'{{{.}}}'{{/ranges}}{{#codes}}{{{.}}}{{/codes}} => '{{{returnType}}}'{{separator}}{{/entries}} }{{/vendorExtensions.rubyOp.successMaps}}{{#vendorExtensions.rubyOp.successTypes}}'{{{.}}}'{{/vendorExtensions.rubyOp.successTypes}}{{#vendorExtensions.rubyOp.noSuccessTypes}}nil{{/vendorExtensions.rubyOp.noSuccessTypes}},
+{{/vendorExtensions.rubyOp.decodedBlocks}}
 {{>api/operation_call_tail}}
         )
       end
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
       private :{{operationId}}_page
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-{{#vendorExtensions.decidedCall.callPaged}}
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+{{#vendorExtensions.rubyOp.pagedBlocks}}
 {{>api/operation_pages}}
-{{/vendorExtensions.decidedCall.callPaged}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
     {{/operation}}
     end
-{{/operations}}
+{{/rubyApiGroups}}
   end
 end

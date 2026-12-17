@@ -1,63 +1,63 @@
 module {{moduleName}}
   module Api
-{{#operations}}
+{{#rubyApiGroups}}
 {{#serverTypeDefs}}
     class {{serverTypeName}}
       def url: () -> String
     end
 {{#variants}}
-{{#serverVariables}}{{#hasEnumValues}}
+{{#serverVariables}}{{#rubyEnumBlocks}}
     module {{serverTypeName}}{{enumTypeName}}
 {{#enumValues}}
       {{{constantName}}}: String
 {{/enumValues}}
     end
-{{/hasEnumValues}}{{/serverVariables}}
+{{/rubyEnumBlocks}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
     class {{serverTypeName}}{{variantName}} < {{serverTypeName}}
-{{#hasVariables}}
+{{#rubyVariableBlocks}}
 {{#serverVariables}}
       attr_reader {{snakeName}}: String
 {{/serverVariables}}
-      def initialize: ({{#serverVariables}}{{snakeName}}: String{{^-last}}, {{/-last}}{{/serverVariables}}) -> void
-{{/hasVariables}}
+      def initialize: ({{#serverVariables}}{{snakeName}}: String{{rubyListSeparator}}{{/serverVariables}}) -> void
+{{/rubyVariableBlocks}}
       def url: () -> String
     end
 {{/variants}}
 {{/serverTypeDefs}}
     interface _{{classname}}Interface
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-      def {{vendorExtensions.op.streamMethodName}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, ?::{{moduleName}}::StreamOptions? stream_options{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::{{{returnType}}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-      def {{operationId}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
-      def {{operationId}}_with_http_info: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
-      {{#vendorExtensions.decidedCall.callPaged}}
-      def {{vendorExtensions.op.pagesMethodName}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
-      {{/vendorExtensions.decidedCall.callPaged}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      def {{vendorExtensions.op.streamMethodName}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}, ?::{{moduleName}}::StreamOptions? stream_options{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::{{{returnType}}}
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
+      def {{operationId}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> {{{vendorExtensions.rbsMethodReturn}}}
+      def {{operationId}}_with_http_info: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+      {{#vendorExtensions.rubyOp.pagedBlocks}}
+      def {{vendorExtensions.op.pagesMethodName}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
+      {{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
 {{/operation}}
     end
     class {{classname}} < BaseApi
       def initialize: (?::{{moduleName}}::ApiClient? api_client, ?::{{moduleName}}::Configuration config, ?::{{moduleName}}::Auth::Authenticator? authenticator, ?Hash[String, ::{{moduleName}}::Auth::Authenticator] scheme_authenticators) -> void
 {{#operation}}
-{{#vendorExtensions.decidedCall.callStreamOnly}}
-      def {{vendorExtensions.op.streamMethodName}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, ?::{{moduleName}}::StreamOptions? stream_options{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::{{{returnType}}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
-{{^vendorExtensions.decidedCall.callStreamOnly}}
-      def {{operationId}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> {{{vendorExtensions.rbsMethodReturn}}}
-      def {{operationId}}_with_http_info: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
-{{#vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      def {{operationId}}_page: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}, ?page_url: String?) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
-{{/vendorExtensions.decidedCall.callPagination.isUrlPaged}}
-      {{#vendorExtensions.decidedCall.callPaged}}
-      def {{vendorExtensions.op.pagesMethodName}}: ({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{{rbsParameter}}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}{{{vendorExtensions.rbsContentTypeParameter}}}{{{vendorExtensions.rbsServerParameter}}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
-      {{/vendorExtensions.decidedCall.callPaged}}
-{{/vendorExtensions.decidedCall.callStreamOnly}}
+{{#vendorExtensions.rubyOp.streamOnlyBlocks}}
+      def {{vendorExtensions.op.streamMethodName}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}, ?::{{moduleName}}::StreamOptions? stream_options{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::{{{returnType}}}
+{{/vendorExtensions.rubyOp.streamOnlyBlocks}}
+{{#vendorExtensions.rubyOp.callBlocks}}
+      def {{operationId}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> {{{vendorExtensions.rbsMethodReturn}}}
+      def {{operationId}}_with_http_info: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{#vendorExtensions.rubyOp.urlPagedBlocks}}
+      def {{operationId}}_page: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}, ?page_url: String?) -> ::{{moduleName}}::ApiResult[{{{vendorExtensions.rbsResultType}}}]
+{{/vendorExtensions.rubyOp.urlPagedBlocks}}
+      {{#vendorExtensions.rubyOp.pagedBlocks}}
+      def {{vendorExtensions.op.pagesMethodName}}: ({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#argument.rubyRbs}}{{#optionsBlocks}}{{#optionalMarks}}?{{/optionalMarks}}Options::{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} options{{/optionsBlocks}}{{#valueBlocks}}{{{.}}}{{#optionalMarks}}?{{/optionalMarks}} {{{argument.paramName}}}{{/valueBlocks}}{{/argument.rubyRbs}}{{/vendorExtensions.rubyOp.arguments}}{{#vendorExtensions.rubyOp.choiceBlocks}}, ?request_content_type: String?{{/vendorExtensions.rubyOp.choiceBlocks}}{{#vendorExtensions.rubyOp.serverBlocks}}, ?server: {{vendorExtensions.op.serverClassName}}?{{/vendorExtensions.rubyOp.serverBlocks}}) -> ::{{moduleName}}::Paginator[{{{vendorExtensions.op.pagination.rbsItemType}}}, {{{vendorExtensions.op.pagination.rbsPagerCursor}}}]
+      {{/vendorExtensions.rubyOp.pagedBlocks}}
+{{/vendorExtensions.rubyOp.callBlocks}}
 {{/operation}}
     end
-{{/operations}}
+{{/rubyApiGroups}}
   end
 end
