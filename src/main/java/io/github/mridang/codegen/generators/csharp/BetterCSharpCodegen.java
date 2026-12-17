@@ -1022,6 +1022,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
     }
 
+    @Override
+    protected String serverEnumValueSuffix() {
+        return ".Value";
+    }
+
     /** Gives the operation and each of its parameters the C# text the API templates print. */
     private static void attachTemplateText(CodegenOperation op) {
         op.vendorExtensions.put("cs", new OperationText(op));
@@ -1118,6 +1123,32 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             call().callSignature().forEach(arg -> out.add(arg.argOptions()
                     ? "pageOptions.WithCursor(pageCursor)" : String.valueOf(arg.get("paramName"))));
             return String.join(", ", out) + comma();
+        }
+
+        /** The declared parameters of an example method, each after a comma, without the server selector. */
+        public String exampleParameters() {
+            final StringBuilder out = new StringBuilder();
+            call().callSignatureNoServer().forEach(arg -> out.append(", ").append(declared(arg, false)));
+            return out.toString();
+        }
+
+        /** The documentation lines of the error responses the operation declares, each after a line break. */
+        public String errorDocLines() {
+            final Object rows = call().callErrorResponses();
+            if (!(rows instanceof List)) {
+                return "";
+            }
+            final StringBuilder out = new StringBuilder();
+            for (final Object entry : (List<?>) rows) {
+                final Map<?, ?> row = (Map<?, ?>) entry;
+                final boolean schema = Boolean.TRUE.equals(row.get("hasSchema"));
+                out.append("\n    /// <exception cref=\"")
+                        .append(row.get(schema ? "schemaClassName" : "statusClassName"))
+                        .append("\">Thrown on HTTP ").append(row.get("status"))
+                        .append(schema ? " with a <see cref=\"" + row.get("schemaName") + "\"/> body" : "")
+                        .append(".</exception>");
+            }
+            return out.toString();
         }
 
         /** The {@code <T>} after {@code Task}, nothing for an operation without a body. */
@@ -1363,6 +1394,66 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** Whether reserved characters are kept, as a C# literal. */
         public String allowReservedLiteral() {
             return String.valueOf(decided().allowReserved());
+        }
+
+        private boolean contentJson() {
+            return Boolean.TRUE.equals(p.vendorExtensions.get("contentJson"));
+        }
+
+        private String styled(String name, String location, String indent) {
+            return indent + "ValueSerializer.SerializeStyled(\n"
+                    + indent + "    " + name + ",\n"
+                    + indent + "    " + ("header".equals(location) || "cookie".equals(location)
+                            ? "options." + p.vendorExtensions.get("pascalName") : p.paramName) + ",\n"
+                    + indent + "    \"" + location + "\",\n"
+                    + indent + "    \"" + p.dataType + "\",\n"
+                    + indent + "    null,\n"
+                    + indent + "    \"" + p.style + "\",\n"
+                    + indent + "    " + p.isExplode + "\n"
+                    + indent + ")!";
+        }
+
+        /** The value that replaces the placeholder of a path parameter, as an argument line. */
+        public String pathValue() {
+            if (contentJson()) {
+                return "            SerializeContentParameter(" + p.paramName + ", \"path\"),";
+            }
+            final String call = "(string)ValueSerializer.SerializeStyled("
+                    + p.vendorExtensions.get("pathNameExpression") + ", " + p.paramName
+                    + ", \"path\", \"" + p.dataType + "\", null, \"" + p.style + "\", " + p.isExplode + ")!";
+            return decided().pathAllowReserved()
+                    ? "            ValueSerializer.AllowReservedInPath(\n                " + call
+                            + "\n            ),"
+                    : "            " + call + ",";
+        }
+
+        /** The text a header parameter is assigned. */
+        public String headerValue() {
+            if (contentJson()) {
+                return "SerializeContentParameter(\n                options."
+                        + p.vendorExtensions.get("pascalName") + ",\n                \"header\"\n            );";
+            }
+            return "(string)\n"
+                    + styled("\"" + p.vendorExtensions.get("wireLiteral") + "\"", "header", "                ") + ";";
+        }
+
+        /** The text the value of a cookie parameter is assigned. */
+        public String cookieValue() {
+            if (contentJson()) {
+                return "SerializeContentParameter(\n                options."
+                        + p.vendorExtensions.get("pascalName") + ",\n                \"cookie\"\n            );";
+            }
+            return "(string)\n"
+                    + styled("\"" + p.vendorExtensions.get("wireLiteral") + "\"", "cookie", "                ") + ";";
+        }
+
+        /** The fields of a deep-object query parameter, as an argument. */
+        public String deepObjectFields() {
+            final String value = "options." + p.vendorExtensions.get("pascalName");
+            return p.isMap
+                    ? value + ".ToDictionary(\n                    entry => entry.Key,\n"
+                            + "                    entry => (object?)entry.Value\n                )"
+                    : "ToDeepObjectFields(" + value + ")";
         }
 
         /** The value this form field puts in the form body. */

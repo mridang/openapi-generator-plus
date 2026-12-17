@@ -243,7 +243,7 @@ using {{packageName}}.Api.Options;
 
 public static class ErrorHandling
 {
-    public static async {{builtin.Task}} {{operationId}}OrReportAsync(global::{{packageName}}.{{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+    public static async {{builtin.Task}} {{operationId}}OrReportAsync(global::{{packageName}}.{{clientClassName}} client{{{vendorExtensions.cs.exampleParameters}}})
     {
         try
         {
@@ -352,7 +352,7 @@ using {{packageName}}.Api.Options;
 
 public static class Download
 {
-    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}}, string target)
+    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{{vendorExtensions.cs.exampleParameters}}}, string target)
     {
         await using ByteStream stream = await client.{{#decided.clientBinaryStreamGroup}}{{clientPropertyName}}{{/decided.clientBinaryStreamGroup}}.{{operationId}}Async({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         Console.WriteLine(stream.StatusCode);
@@ -392,7 +392,7 @@ using {{packageName}}.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{vendorExtensions.cs.exampleParameters}}})
     {
         await using JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientJsonLinesStreamGroup}}{{clientPropertyName}}{{/decided.clientJsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach ({{{vendorExtensions.op.streamItem}}} item in feed)
@@ -427,7 +427,7 @@ using {{packageName}}.Api.Options;
 
 public static class SseFeed
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{vendorExtensions.cs.exampleParameters}}})
     {
         await using SseStream<{{{vendorExtensions.op.streamItem}}}> feed = await client.{{#decided.clientSseStreamGroup}}{{clientPropertyName}}{{/decided.clientSseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItem}}}> item in feed)
@@ -463,7 +463,7 @@ using {{packageName}}.Api.Options;
 
 public static class ListEverything
 {
-    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.decidedCall.callSignatureNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{{vendorExtensions.cs.exampleParameters}}})
     {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{#decided.clientPagedGroup}}{{clientPropertyName}}{{/decided.clientPagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.decidedCall.callSignatureNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.decidedCall.callSignatureNoServer}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)

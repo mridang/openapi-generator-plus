@@ -6,7 +6,6 @@ csharp/api/api.mustache	branch:externalDocs	1
 csharp/api/api.mustache	branch:hasDescription	2
 csharp/api/api.mustache	branch:required	4
 csharp/api/api.mustache	branch:vendorExtensions.decided.cookieStyle	2
-csharp/api/api.mustache	branch:vendorExtensions.decided.pathAllowReserved	2
 csharp/api/api.mustache	branch:vendorExtensions.decided.queryContent	1
 csharp/api/api.mustache	branch:vendorExtensions.decided.queryDeepObject	1
 csharp/api/api.mustache	branch:vendorExtensions.decided.queryRequiredNullable	4
@@ -14,7 +13,6 @@ csharp/api/api.mustache	branch:vendorExtensions.decided.queryStyled	1
 csharp/api/api.mustache	branch:vendorExtensions.decided.queryStyledAllowEmpty	1
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callBody	2
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callDeprecated	2
-csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorResponses	2
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callErrorSchemaResponses	1
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callExamples	2
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callExposedExtensions	2
@@ -35,21 +33,18 @@ csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callSuccessResponses
 csharp/api/api.mustache	branch:vendorExtensions.decidedCall.callTypedErrors	1
 csharp/api/api.mustache	section:hasCookieParams	1
 csharp/api/api.mustache	section:hasDescription	2
-csharp/api/api.mustache	section:hasEnumValues	7
+csharp/api/api.mustache	section:hasEnumValues	1
 csharp/api/api.mustache	section:hasFormParams	1
-csharp/api/api.mustache	section:hasSchema	6
 csharp/api/api.mustache	section:hasSseTerminator	2
 csharp/api/api.mustache	section:hasVariables	2
 csharp/api/api.mustache	section:isDeprecated	4
 csharp/api/api.mustache	section:isLast	2
-csharp/api/api.mustache	section:isMap	2
 csharp/api/api.mustache	section:isRange	2
 csharp/api/api.mustache	section:required	6
 csharp/api/api.mustache	section:tagDescription	1
 csharp/api/api.mustache	section:tagExternalDocs	1
 csharp/api/api.mustache	section:tagParent	1
 csharp/api/api.mustache	section:tagSummary	1
-csharp/api/api.mustache	section:vendorExtensions.contentJson	6
 csharp/api/api.mustache	section:vendorExtensions.guardsEmpty	5
 csharp/api/api.mustache	section:vendorExtensions.guardsNull	1
 csharp/api/api.mustache	section:vendorExtensions.pluralExamples	2
@@ -164,7 +159,6 @@ csharp/readme.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 csharp/readme.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 csharp/readme.mustache	branch:decided.clientSseStreamOperation	1
 csharp/readme.mustache	branch:licenseName	1
-csharp/readme.mustache	branch:nullable	4
 csharp/readme.mustache	branch:vendorExtensions.decidedCall.callScopeSummary	2
 csharp/readme.mustache	branch:vendorExtensions.decidedCall.callStreamTyped	4
 csharp/readme.mustache	section:appSummary	1
@@ -174,7 +168,6 @@ csharp/readme.mustache	section:hasInfoBlock	1
 csharp/readme.mustache	section:hasPagedOperation	1
 csharp/readme.mustache	section:isModel	3
 csharp/servers.mustache	branch:decided.clientServerConfigs	2
-csharp/servers.mustache	section:hasEnumValues	2
 csharp/servers.mustache	section:hasVariables	2
 csharp/servers.mustache	section:serverDescription	5
 csharp/servers.mustache	section:serverName	2
@@ -196,7 +189,6 @@ csharp/skills.mustache	branch:decided.clientPagedOperation	1
 csharp/skills.mustache	branch:decided.clientSecuritySchemeDescriptions	1
 csharp/skills.mustache	branch:decided.clientSecuritySchemeEnvVars	1
 csharp/skills.mustache	branch:decided.clientSseStreamOperation	1
-csharp/skills.mustache	branch:nullable	5
 csharp/skills.mustache	branch:vendorExtensions.decidedCall.callStreamTyped	4
 csharp/skills.mustache	section:bodyParam	4
 csharp/skills.mustache	section:hasAnyOAuth2	1

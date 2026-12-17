@@ -510,4 +510,27 @@ class BetterCSharpCodegenTest {
         .contains("sb.Append(\"Name=\").Append(")
         .contains("sb.Append(\", Secret=\").Append(this.Secret is null ? \"null\" : \"***\");");
   }
+
+  @Test
+  @DisplayName("a parameter value is written as JSON content, styled, or styled with reserved characters kept")
+  void parameterValueText() {
+    final CodegenParameter id = new CodegenParameter();
+    id.isPathParam = true;
+    id.paramName = "id";
+    id.baseName = "id";
+    id.dataType = "string";
+    id.style = "simple";
+    id.vendorExtensions.put("pathNameExpression", "\"id\"");
+    id.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(id);
+
+    assertEquals(
+        "            (string)ValueSerializer.SerializeStyled(\"id\", id, \"path\", \"string\", null, \"simple\", false)!,",
+        text.pathValue());
+    assertEquals("null", text.collectionFormatArgument());
+    assertEquals("false", text.allowReservedLiteral());
+    id.vendorExtensions.put("contentJson", true);
+    assertEquals("            SerializeContentParameter(id, \"path\"),", text.pathValue());
+  }
 }
